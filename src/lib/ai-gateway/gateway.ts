@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NoObjectGeneratedError, generateObject } from "ai";
 import type { Db } from "@/lib/domain/db";
+import type { ModelTier } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
 import { ai_runs, workflow_events } from "@/lib/domain/schema";
 import type { AiRunResult, AiTask, GenerateOptions, ProvenanceEnvelope } from "./contracts";
@@ -32,11 +33,17 @@ export class GenerateError extends Error {
   }
 }
 
-/** How long one provider call may take before it is abandoned. Also used by the judge fallback. */
+/** How long one judge-fallback call may take before it is abandoned. */
 export const MODEL_CALL_TIMEOUT_MS = 120_000;
+/**
+ * Per tier for task calls. Requirement decomposition on gpt-6-luna measured 396 s for one call
+ * (19k output tokens); extraction runs detached, so a long limit stalls no tab. Reasoning calls run
+ * inside a request (gpt-6-sol: decision package 27 s, plan 19 s, draft 7 s on 2026-09-22).
+ */
+export const TIER_TIMEOUT_MS: Record<ModelTier, number> = { fast: 600_000, reasoning: 180_000 };
 /** One retry on a transient provider error, not the SDK's default two: a stalled tab costs more than a lost call. */
 export const MODEL_CALL_MAX_RETRIES = 1;
-export const callLimits = () => ({ abortSignal: AbortSignal.timeout(MODEL_CALL_TIMEOUT_MS), maxRetries: MODEL_CALL_MAX_RETRIES });
+export const callLimits = (timeoutMs = MODEL_CALL_TIMEOUT_MS) => ({ abortSignal: AbortSignal.timeout(timeoutMs), maxRetries: MODEL_CALL_MAX_RETRIES });
 
 function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
@@ -102,14 +109,14 @@ export async function generate<TInput, TOutput>(
   };
   const describe = (err: unknown) =>
     err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
-      ? `no answer within ${MODEL_CALL_TIMEOUT_MS / 1000} seconds`
+      ? `no answer within ${TIER_TIMEOUT_MS[task.tier] / 1000} seconds`
       : err instanceof Error
         ? err.message
         : String(err);
 
   const t0 = performance.now();
   try {
-    const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: user, temperature: task.temperature, ...callLimits() });
+    const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: user, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
     object = result.object;
     addUsage(result.usage);
   } catch (err) {
@@ -118,7 +125,7 @@ export async function generate<TInput, TOutput>(
       const validationMessage = err.cause instanceof Error ? err.cause.message : String(err.cause ?? err.message);
       try {
         const retryUser = `${user}\n\nYour previous response failed schema validation: ${validationMessage}\nReturn valid JSON only, matching the declared schema exactly.`;
-        const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: retryUser, temperature: task.temperature, ...callLimits() });
+        const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: retryUser, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
         object = result.object;
         addUsage(result.usage);
       } catch (err2) {
