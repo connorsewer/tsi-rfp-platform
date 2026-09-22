@@ -28,3 +28,6 @@ Saved to `.claude/skills/`: `interface-design` (dashboards, admin, SaaS craft; h
 
 ## D-009 · 2026-09-21 · Facts-registry demo overlay lives in the repo
 The KB registry has 19 rows. The D1 (10,000+ headcount) and D3 (drop HITRUST; ISO 27001 "aligned"; NIST correction) corrections are loaded as `facts_registry` rows with `source = demo_overlay`, labeled "pending Budish sign-off". The KB is not edited.
+
+## D-010 · 2026-09-21 · Sonnet builders while Opus is overloaded
+Opus 5 subagents died on server-side errors (HTTP 529/500) seven times tonight before writing a file: three on the spike, two on ingest, two on gateway. The coordinator ran the spike itself. Ingest is relaunched on Sonnet with the identical work order; the coordinator reviews its output with the same definition of done, and the end-of-day Opus review covers it when Opus is back. Reason: the Friday deadline outranks the Opus-for-code preference in `~/.claude/CLAUDE.md`. Revert to Opus for the next module once a launch succeeds.
