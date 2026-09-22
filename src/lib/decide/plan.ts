@@ -256,10 +256,8 @@ export interface ApprovePlanResult {
 
 /**
  * tier_assigned -> kickoff_pending -> planning -> drafting, in one approval.
- * Kickoff is waived for the demo. `WORKFLOW_EVENT_TYPES` has no `kickoff.waived`
- * value, so the waiver rides on the kickoff_pending -> planning state change
- * with its reason and a `kickoff_waived` flag; adding the event type is a
- * contract change and is reported, not made.
+ * Kickoff is waived for the demo: a `kickoff.waived` event carries the reason,
+ * and the kickoff_pending -> planning state change repeats it.
  */
 export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult {
   const approved_by = input.approved_by?.trim();
@@ -283,6 +281,16 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     ...actor,
     reason: `${approved_by} approved the project plan.`,
     metadata: { milestones: milestones.length },
+  });
+  emit(db, {
+    rfp_id: input.rfp_id,
+    correlation_id,
+    event_type: "kickoff.waived",
+    ...actor,
+    reason: waiver,
+    related_object_type: "rfp_opportunity",
+    related_object_id: input.rfp_id,
+    metadata: { waived_by: approved_by },
   });
   transition(db, {
     rfp_id: input.rfp_id,
