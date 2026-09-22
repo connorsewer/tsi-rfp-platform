@@ -56,9 +56,9 @@ src/app/         routes: command center, rfp/[id]/* screens, settings, policy, l
 11. **Cost telemetry** per run and per RFP from day one.
 12. **The always-human list stays human:** pursue decision, executive override, tier override, pre-decision work authorization, pricing exceptions, legal exceptions, high-risk compliance and certification claims, content promotion to trusted, final submission authorization, outcome mismatch resolution. Each is a form a person submits, recorded with actor and rationale.
 
-## Provider usage (plan §8b)
+## Provider usage (plan §8b, amended by D-011)
 
-Anthropic is the default for build, test and ingest. OpenAI is used only for the two-provider gateway test, one rehearsal pass, and the demo. The gateway refuses OpenAI calls past the ceiling in `.env` (`OPENAI_SPEND_CEILING_USD`, $10). Bulk work never touches OpenAI.
+OpenAI is the working provider for build, test, rehearsal and the demo while the Anthropic key has no credit; the tiers in Settings follow `AI_DEFAULT_PROVIDER`. The gateway refuses OpenAI calls past the ceiling in `.env` (`OPENAI_SPEND_CEILING_USD`, $10; the overnight kickoff allows raising it to $40 with a DECISIONS entry, never beyond without Connor). Bulk work (library import, dedup) never calls a model. Self-checks that spend money say so and cap themselves.
 
 ## Keys
 
