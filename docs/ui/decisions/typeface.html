@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Typeface decision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=IBM+Plex+Sans:wght@400;500;600&family=Poppins:wght@400;500;600&display=block" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&f[]=general-sans@400,500,600&f[]=satoshi@400,500,700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../prototypes/tokens.css">
+<style>
+  body { margin:0; background:var(--bg); color:var(--text); font: 14px/20px var(--font-sans); padding:24px 32px; }
+  h1 { font-size:18px; margin:0 0 4px; font-weight:600; }
+  .lede { color:var(--text-secondary); margin:0 0 20px; max-width:880px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .col { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:16px 18px; }
+  .col.rec { outline:2px solid var(--focus); outline-offset:2px; }
+  .head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+  .head b { font-size:16px; } .head span { font-size:12px; color:var(--text-secondary); font-family:Inter; }
+  .label { font:600 11px/14px Inter; color:var(--text-tertiary); letter-spacing:.02em; margin:14px 0 6px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; line-height:18px; }
+  td.n, .nums .v { font-variant-numeric:tabular-nums; }
+  th { text-align:left; font-weight:500; font-size:12px; color:var(--text-secondary); padding:0 8px 6px; border-bottom:1px solid var(--border); }
+  td { padding:7px 8px; border-bottom:1px solid var(--border); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:250px; }
+  td.n, th.n { text-align:right; }
+  .chip { display:inline-flex; align-items:center; gap:4px; font-size:12px; line-height:16px; padding:1px 6px; border-radius:var(--r-xs); border:1px dashed var(--gov-unverified-border); color:var(--gov-unverified); background:var(--gov-unverified-bg); font-weight:500; }
+  .body { font-size:15px; line-height:24px; max-width:64ch; }
+  .body p { margin:0 0 10px; }
+  .nums { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; }
+  .nums div { background:var(--surface); padding:10px 12px; }
+  .nums .v { font-size:22px; line-height:28px; font-weight:600; letter-spacing:-0.01em; }
+  .nums .k { font-size:12px; color:var(--text-secondary); }
+  .mono { font-family:var(--font-mono); font-size:12px; color:var(--text-secondary); }
+  .strip { margin-top:24px; display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .strip .c { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:10px 12px; font-size:13px; line-height:18px; }
+  .strip .m { font:12px/16px Inter; color:var(--text-secondary); margin-top:6px; }
+  .xh { font-family:Inter; font-weight:600; color:var(--text); }
+</style></head>
+<body>
+<h1>D1 · Typeface: Geist or Inter</h1>
+<p class="lede">Same data, same sizes (13 px table, 15/24 answer body, 22 px figures). Both are open license (SIL OFL) and ship in next/font/google. x-height is measured at 100 px (Inter uses its display optical size there; at 13 to 15 px the text cut applies). Width is the same 65-character title at 13 px. Recommended: Geist with Geist Mono, outlined in blue: taller x-height, 4% narrower rows, and a matched mono for the IDs on every page. Tabular figures go on numeric cells only (Inter's tnum also widens the hyphen).</p>
+<div class="cols">
+  <div class="col" data-font="Inter"></div>
+  <div class="col rec" data-font="Geist"></div>
+</div>
+<div class="label" style="margin-top:22px">ALSO EVALUATED, AT 13 PX</div>
+<div class="strip">
+  <div class="c" data-f="IBM Plex Sans" data-lic="SIL OFL" data-note="Condensed-width axis available. Capital I has serifs, so IDs read clearly."></div>
+  <div class="c" data-f="Switzer" data-lic="ITF Free Font License, not OFL" data-note="Fontshare license: free for commercial use, but not open source. Not in next/font/google."></div>
+  <div class="c" data-f="General Sans" data-lic="ITF Free Font License, not OFL" data-note="Fontshare license, not in next/font/google. Geometric forms."></div>
+  <div class="c" data-f="Satoshi" data-lic="ITF Free Font License, not OFL" data-note="Fontshare license. Capital I and lowercase l share one shape, a problem for IDs."></div>
+  <div class="c" data-f="Poppins" data-lic="SIL OFL (current)" data-note="Current app face, set at weight 500 everywhere. Widest of the set: long titles wrap first."></div>
+</div>
+<template id="t">
+  <div class="head"><b class="fname"></b><span class="meta"></span></div>
+  <div class="label">DENSE TABLE · LIBRARY, TOP BY USE</div>
+  <table><thead><tr><th>Title</th><th>Trust</th><th class="n">Used</th><th>Last used</th><th>Topic</th></tr></thead><tbody>
+    <tr><td>What is your company address?</td><td><span class="chip">◌ Unreviewed</span></td><td class="n">295</td><td>Jul 13</td><td>Company info</td></tr>
+    <tr><td>General - Please provide an overview of your collections workflow</td><td><span class="chip">◌ Unreviewed</span></td><td class="n">117</td><td>Jun 4</td><td>Compliance +3</td></tr>
+    <tr><td>General - Data Transfer / Integration Capabilities</td><td><span class="chip">◌ Unreviewed</span></td><td class="n">75</td><td>Jul 16</td><td>Pricing +1</td></tr>
+    <tr><td>ARM Describe security and confidentiality of account information.</td><td><span class="chip">◌ Unreviewed</span></td><td class="n">74</td><td>Jul 10</td><td>Info security</td></tr>
+    <tr><td>General - Debt Collection State Licenses</td><td><span class="chip">◌ Unreviewed</span></td><td class="n">69</td><td>Jul 17</td><td>Service +1</td></tr>
+    <tr><td>Please provide a list of all of your company's locations.</td><td><span class="chip">◌ Unreviewed</span></td><td class="n">61</td><td>Jun 29</td><td>Company info</td></tr>
+  </tbody></table>
+  <div class="label">LONG ANSWER BODY · SGI 4.01, VERSION 2</div>
+  <div class="body">
+    <p>TSI uses a role-based access control (RBAC) security model based on least privilege and need to know: users receive only the access necessary for their job responsibilities. Assigned roles, groups, and profiles determine access to data and functions, with controls enforced at both the application and data levels.</p>
+    <p>Privileged access is restricted to authorized personnel and the systems and functions required for their duties; administrator accounts require multi-factor authentication. Quarterly reviews reassess roles and permissions against least-privilege principles.</p>
+  </div>
+  <div class="label">NUMBER-HEAVY PANEL · LIBRARY HEALTH AND DECISION SCORES</div>
+  <div class="nums">
+    <div><div class="v">3,520</div><div class="k">Items</div></div>
+    <div><div class="v">0.1%</div><div class="k">Approved (3)</div></div>
+    <div><div class="v">0 / 3,520</div><div class="k">With an owner</div></div>
+    <div><div class="v">$2.49</div><div class="k">Model spend, all RFPs</div></div>
+    <div><div class="v">1.81</div><div class="k">Eligibility of 5</div></div>
+    <div><div class="v">2.81</div><div class="k">Attractiveness of 5</div></div>
+    <div><div class="v">2.38</div><div class="k">Feasibility of 5</div></div>
+    <div><div class="v">10,000+</div><div class="k">Headcount (D1, pending)</div></div>
+  </div>
+  <div class="label">IDS AND LOCATORS</div><p class="ids" style="margin:0;font-size:14px">SGI RFP 26-26 · req I-1.01 · row 4 · Il1 · 0O · 4,900</p><p class="mono" style="margin:2px 0 0;font-size:13px;color:var(--text)">SGI RFP 26-26 · req I-1.01 · row 4 · Il1 · 0O · f85d579a</p><p class="idnote" style="margin:2px 0 0;font:12px Inter;color:var(--text-secondary)"></p>
+</template>
+<script>
+const tpl = document.getElementById('t');
+function wd(f){ const c=document.createElement('canvas').getContext('2d'); c.font=`400 13px "${f}"`; return Math.round(c.measureText('ARM Describe security and confidentiality of account information.').width); }
+function xh(f){ const c=document.createElement('canvas').getContext('2d'); c.font=`400 100px "${f}"`; const x=c.measureText('x').actualBoundingBoxAscent, H=c.measureText('H').actualBoundingBoxAscent; return {x:(x/100).toFixed(3), r:(x/H).toFixed(2)}; }
+const fams=['Inter','Geist','IBM Plex Sans','Switzer','General Sans','Satoshi','Poppins'];
+Promise.all(fams.map(f=>document.fonts.load(`400 100px "${f}"`))).then(()=>document.fonts.ready).then(()=>{
+  for (const col of document.querySelectorAll('.col')) {
+    const f = col.dataset.font; col.append(tpl.content.cloneNode(true)); col.style.fontFamily = `"${f}"`;
+    const m = xh(f); col.querySelector('.fname').textContent = f + (f==='Geist'?' + Geist Mono (recommended)':'');
+    col.querySelector('.meta').textContent = `x-height ${m.x} em · title at 13 px ${wd(f)} px wide · SIL OFL · next/font/google`;
+    col.querySelector('.idnote').textContent = 'Top: the sans. Bottom: Geist Mono, which the spec uses for IDs, locators and hashes (distinct I, l, 1, 0, O).';
+  }
+  for (const c of document.querySelectorAll('.strip .c')) {
+    const f=c.dataset.f, m=xh(f);
+    c.innerHTML = `<div style="font-family:'${f}'">ARM Describe security and confidentiality of account information. Used 295 · 4,900 · I-1.01 l</div><div class="m"><span class="xh">${f}</span> · x ${m.x} em · ${wd(f)} px · ${c.dataset.lic}<br>${c.dataset.note}</div>`;
+  }
+  document.body.dataset.ready = '1';
+});
+</script>
+</body></html>

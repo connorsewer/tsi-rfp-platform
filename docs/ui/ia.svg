@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 730" font-family="Geist, Inter, system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4b5563"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f5fd1"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#d1d5db} .grp{fill:#f7f8fa;stroke:#e2e5ea} .t{font-weight:600;fill:#111827} .m{fill:#4b5563;font-size:12px} .s{fill:#6b7280;font-size:11px}
+      .mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;fill:#6b7280}
+      .ln{stroke:#4b5563;stroke-width:1.3;fill:none} .lb{stroke:#1f5fd1;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+      .h{font-size:12px;font-weight:600;fill:#6b7280;letter-spacing:.02em}
+      .ink{fill:#001E41} .inkt{fill:#fff;font-weight:600}
+    </style>
+  </defs>
+  <rect width="1240" height="730" fill="#fbfbfc"/>
+
+  <!-- Shell -->
+  <rect class="grp" x="20" y="20" width="1200" height="64" rx="8"/>
+  <text class="h" x="36" y="42">SHELL, EVERY PAGE</text>
+  <rect class="box" x="36" y="50" width="250" height="26" rx="5"/><text class="m" x="46" y="67">Rail: Today · RFPs · Intake · Library</text>
+  <rect class="box" x="296" y="50" width="200" height="26" rx="5"/><text class="m" x="306" y="67">⌘K palette: any RFP, item, act</text>
+  <rect class="box" x="506" y="50" width="330" height="26" rx="5" stroke="#1f5fd1"/><text class="m" x="516" y="67">Evidence panel (right, resizable)</text><text class="mono" x="712" y="67">?ev=kind:id:loc</text>
+  <rect class="box" x="846" y="50" width="170" height="26" rx="5"/><text class="m" x="856" y="67">Toasts, job tray</text>
+  <rect class="box" x="1026" y="50" width="180" height="26" rx="5"/><text class="m" x="1036" y="67">Spend meter in Settings</text>
+
+  <!-- Today -->
+  <rect class="grp" x="20" y="104" width="300" height="420" rx="8"/>
+  <text class="h" x="36" y="126">FRONT DOOR</text>
+  <rect x="36" y="136" width="268" height="40" rx="6" class="ink"/><text class="inkt" x="48" y="161">Today</text><text x="100" y="161" fill="#c7d2e3" font-size="12">/today  (/ and /work redirect)</text>
+  <text class="m" x="36" y="198">A queue of named human acts, grouped</text>
+  <text class="m" x="36" y="214">Due today · This week · Waiting on others</text>
+  <g font-size="12">
+    <rect class="box" x="36" y="228" width="268" height="30" rx="5"/><text x="48" y="247" fill="#111827">Confirm fields · Decide gates</text><text class="s" x="232" y="247">→ Package</text>
+    <rect class="box" x="36" y="264" width="268" height="30" rx="5"/><text x="48" y="283" fill="#111827">Pursue? · Tier · Hours</text><text class="s" x="240" y="283">→ Decide</text>
+    <rect class="box" x="36" y="300" width="268" height="30" rx="5"/><text x="48" y="319" fill="#111827">Approve or fix answers</text><text class="s" x="252" y="319">→ Write</text>
+    <rect class="box" x="36" y="336" width="268" height="30" rx="5"/><text x="48" y="355" fill="#111827">Approve SME dispatch</text><text class="s" x="252" y="355">→ Write</text>
+    <rect class="box" x="36" y="372" width="268" height="30" rx="5"/><text x="48" y="391" fill="#111827">Authorize submission · Receipt</text><text class="s" x="244" y="391">→ Submit</text>
+    <rect class="box" x="36" y="408" width="268" height="30" rx="5"/><text x="48" y="427" fill="#111827">Attest package · Classify intake</text><text class="s" x="232" y="427">→ Package</text>
+    <rect class="box" x="36" y="444" width="268" height="30" rx="5" stroke="#1f5fd1"/><text x="48" y="463" fill="#111827">Library reviews · Inbox proposals</text><text class="s" x="244" y="463">→ Library</text>
+  </g>
+  <text class="s" x="36" y="496">Each card: act, object, due, evidence summary,</text>
+  <text class="s" x="36" y="510">the form in a side sheet. Evidence opens in the panel.</text>
+
+  <!-- RFP workspace -->
+  <rect class="grp" x="340" y="104" width="560" height="420" rx="8"/>
+  <text class="h" x="356" y="126">RFP WORKSPACE  /rfps/[id]  (portfolio table at /rfps)</text>
+  <rect class="box" x="356" y="136" width="528" height="34" rx="6"/>
+  <text class="t" x="368" y="158">Header</text><text class="m" x="424" y="158">name · state · due + tz · owner · decision · tier · stage bar</text>
+  <!-- stages -->
+  <g>
+    <rect class="box" x="356" y="186" width="124" height="190" rx="6"/><text class="t" x="368" y="208">Package</text>
+    <text class="m" x="368" y="230">Files</text><text class="m" x="368" y="248">Fields</text><text class="m" x="368" y="266">Requirements</text><text class="m" x="368" y="284">Gates</text>
+    <text class="mono" x="368" y="310">was: package,</text><text class="mono" x="368" y="324">extraction,</text><text class="mono" x="368" y="338">requirements</text>
+
+    <rect class="box" x="490" y="186" width="124" height="190" rx="6"/><text class="t" x="502" y="208">Decide</text>
+    <text class="m" x="502" y="230">Decision package</text><text class="m" x="502" y="248">Tier, pre-decision</text><text class="m" x="502" y="266">Plan</text>
+    <text class="mono" x="502" y="310">was: decision,</text><text class="mono" x="502" y="324">plan</text>
+
+    <rect class="box" x="624" y="186" width="124" height="190" rx="6" stroke="#1f5fd1" stroke-width="1.5"/><text class="t" x="636" y="208">Write</text>
+    <text class="m" x="636" y="230">Answers</text><text class="s" x="636" y="244">list · editor · evidence</text><text class="m" x="636" y="264">SME questions</text><text class="m" x="636" y="282">Library used</text><text class="m" x="636" y="300">Facts registry</text>
+    <text class="mono" x="636" y="324">was: drafting,</text><text class="mono" x="636" y="338">review, registry</text>
+
+    <rect class="box" x="758" y="186" width="124" height="190" rx="6"/><text class="t" x="770" y="208">Submit</text>
+    <text class="m" x="770" y="230">Export</text><text class="m" x="770" y="248">Checklist, authorize</text><text class="m" x="770" y="266">Receipt, outcome</text>
+    <text class="mono" x="770" y="310">was: export,</text><text class="mono" x="770" y="324">submission</text>
+  </g>
+  <path class="ln" d="M480 280 H490" marker-end="url(#a)"/><path class="ln" d="M614 280 H624" marker-end="url(#a)"/><path class="ln" d="M748 280 H758" marker-end="url(#a)"/>
+  <rect class="box" x="356" y="390" width="528" height="30" rx="6"/><text class="t" x="368" y="410">Activity</text><text class="m" x="432" y="410">append-only events and AI runs, filterable</text><text class="mono" x="740" y="410">was: timeline</text>
+  <text class="s" x="356" y="446">Stages are the order of work, not a gate: every stage stays open.</text>
+  <text class="s" x="356" y="462">Old tab URLs redirect to their sub-view (Wave 2). Wave 1 groups the</text>
+  <text class="s" x="356" y="478">existing routes under the stage bar without moving files.</text>
+  <text class="s" x="356" y="500">Always-human acts live where their evidence lives and also appear on Today.</text>
+
+  <!-- Library -->
+  <rect class="grp" x="920" y="104" width="300" height="420" rx="8"/>
+  <text class="h" x="936" y="126">LIBRARY  /content</text>
+  <rect class="box" x="936" y="136" width="268" height="40" rx="6"/><text class="t" x="948" y="161">Home</text><text class="s" x="992" y="161">search, 3 queues, facets, health</text>
+  <rect class="box" x="936" y="186" width="268" height="40" rx="6"/><text class="t" x="948" y="211">Search and ask</text><text class="mono" x="1048" y="211">/content/search</text>
+  <rect class="box" x="936" y="236" width="268" height="40" rx="6"/><text class="t" x="948" y="261">Item detail</text><text class="mono" x="1036" y="261">/content/[id]</text>
+  <text class="s" x="948" y="292">Content · Evidence · Versions · Usage · Reviews</text>
+  <rect class="box" x="936" y="306" width="268" height="40" rx="6"/><text class="t" x="948" y="331">Review center</text><text class="mono" x="1052" y="331">/content/review</text>
+  <rect class="box" x="936" y="356" width="268" height="40" rx="6"/><text class="t" x="948" y="381">Source inbox</text><text class="mono" x="1044" y="381">/content/inbox</text>
+  <text class="s" x="936" y="420">Weekly finals and SME edits arrive as</text>
+  <text class="s" x="936" y="436">change proposals; only a named person</text>
+  <text class="s" x="936" y="452">promotes to trusted.</text>
+
+  <!-- connections -->
+  <path class="lb" d="M686 186 V178 H910 V256 H930" marker-end="url(#b)"/>
+  <text x="700" y="183" fill="#1f5fd1" font-size="10.5">Write ⇄ Library: cards per question, propose to library</text>
+  <path class="lb" d="M304 459 H316 V536 H1212 V381 H1210" marker-end="url(#b)"/>
+  <path class="ln" d="M304 243 C 330 243, 330 230, 356 230" marker-end="url(#a)"/>
+
+  <!-- SME + leadership -->
+  <rect class="grp" x="20" y="548" width="580" height="164" rx="8"/>
+  <text class="h" x="36" y="570">OUTSIDE THE TEAM</text>
+  <rect class="box" x="36" y="582" width="268" height="84" rx="6"/><text class="t" x="48" y="604">SME packet</text><text class="mono" x="130" y="604">/r/[review_id]</text>
+  <text class="m" x="48" y="624">From an email link. One item, no rail.</text><text class="m" x="48" y="642">Approve · edit and approve · return ·</text><text class="m" x="48" y="658">mark unsupported. Works at 375 px.</text>
+  <rect class="box" x="316" y="582" width="268" height="84" rx="6"/><text class="t" x="328" y="604">Leadership</text><text class="mono" x="410" y="604">/rfps</text>
+  <text class="m" x="328" y="624">Read-only portfolio table and library</text><text class="m" x="328" y="642">health. No acts rendered for viewers;</text><text class="m" x="328" y="658">a reason line says who can act.</text>
+  <text class="s" x="36" y="692">Nobody outside the four-person team lands on Today; their link goes to the one thing they own.</text>
+
+  <!-- Admin -->
+  <rect class="grp" x="620" y="548" width="600" height="164" rx="8"/>
+  <text class="h" x="636" y="570">ADMIN AND INTAKE</text>
+  <rect class="box" x="636" y="582" width="180" height="60" rx="6"/><text class="t" x="648" y="604">Intake</text><text class="mono" x="700" y="604">/intake</text><text class="m" x="648" y="626">Classify, route, convert</text>
+  <rect class="box" x="826" y="582" width="180" height="60" rx="6"/><text class="t" x="838" y="604">Settings</text><text class="m" x="838" y="626">Providers, tiers, spend</text>
+  <rect class="box" x="1016" y="582" width="188" height="60" rx="6"/><text class="t" x="1028" y="604">Policy</text><text class="m" x="1028" y="626">Every value pending approval</text>
+  <text class="s" x="636" y="672">Intake converts to an RFP; the new RFP opens at Package.</text>
+  <text class="s" x="636" y="688">Solid arrows: navigation. Dashed blue: library and RFP feed each other.</text>
+</svg>

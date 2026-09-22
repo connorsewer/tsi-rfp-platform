@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Library · TSI RFX</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="ui.css">
+<style>
+  .lib { display: grid; grid-template-columns: minmax(0,1fr) var(--panel-w); height: calc(100vh - var(--topbar-h)); }
+  .lmain { overflow: auto; min-width: 0; }
+  .ltop { padding: 16px 24px 0; }
+  .search { display: flex; gap: 8px; align-items: center; }
+  .search .input { flex: 1; }
+  .search .input svg { color: var(--text-tertiary); }
+  .search .input span.phd { color: var(--text-tertiary); flex: 1; }
+  .health { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin-top: 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .health > div { padding: 10px 14px; border-right: 1px solid var(--border); }
+  .health > div:last-child { border-right: 0; }
+  .health .k { font-size: 12px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+  .health .v { font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 2px; }
+  .health .v small { font-size: 13px; font-weight: 400; color: var(--text-secondary); letter-spacing: 0; }
+  .meter { height: 4px; background: var(--gray-100); border-radius: 2px; margin: 6px 0 4px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--gray-700); }
+  .health .n { font-size: 12px; color: var(--text-tertiary); }
+  .queues { display: flex; gap: 8px; margin-top: 12px; }
+  .qt { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); font-size: 13px; }
+  .qt b { font-variant-numeric: tabular-nums; }
+  .qt .muted { font-size: 12px; }
+  .qt[aria-current="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+  .body2 { display: grid; grid-template-columns: 184px minmax(0,1fr); gap: 0; margin-top: 14px; border-top: 1px solid var(--border); }
+  .facets { padding: 12px 10px 24px 20px; border-right: 1px solid var(--border); font-size: 13px; }
+  .facet { margin-bottom: 14px; }
+  .facet h4 { margin: 0 0 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary); display: flex; }
+  .facet h4 span { margin-left: auto; font-weight: 400; }
+  .fo { display: flex; align-items: center; gap: 8px; height: 26px; border-radius: 4px; padding: 0 4px; }
+  .fo:hover { background: var(--surface-hover); }
+  .fo .c { margin-left: auto; color: var(--text-tertiary); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .fo .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tablewrap { min-width: 0; }
+  .tbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
+  .tbar .sp { flex: 1; }
+  .tbl td.title { max-width: 0; }
+  .tbl td.title .t { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .panel2 { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .ph2 { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
+  .ph2 .sp { flex: 1; }
+  .pbody { padding: 14px; overflow: auto; }
+  .pbody h3 { margin: 8px 0 10px; font-size: 15px; line-height: 21px; font-weight: 600; }
+  .dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; font-size: 13px; margin: 0 0 14px; }
+  .dl dt { color: var(--text-secondary); } .dl dd { margin: 0; }
+  .excerpt { font-size: 14px; line-height: 22px; color: var(--text); border-top: 1px solid var(--border); padding-top: 12px; }
+  .pfoot { margin-top: auto; border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 8px; }
+</style></head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><img src="assets/tsi-primary-black.png" alt="TSI"><span>RFX</span></div>
+    <a class="nav" href="today.html"><svg class="i"><use href="#i-list-checks"/></svg>Today<span class="count hot">8</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-layers"/></svg>RFPs<span class="count">3</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-inbox"/></svg>Intake<span class="count">4</span></a>
+    <div class="grp">Library</div>
+    <a class="nav" aria-current="page" href="#"><svg class="i"><use href="#i-library-big"/></svg>Library</a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-circle-dashed"/></svg>Review<span class="count">122</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="count">0</span></a>
+    <div class="grp">Admin</div>
+    <a class="nav" href="#"><svg class="i"><use href="#i-settings"/></svg>Settings</a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-scale"/></svg>Policy</a>
+    <div class="foot"><span class="avatar">NP</span>Nikki Parker<span style="margin-left:auto" class="kbd">[</span></div>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><b>Library</b></div>
+      <div class="cmdk"><svg class="i sm"><use href="#i-search"/></svg>Search RFPs, answers, acts<span class="kbd">⌘K</span></div>
+    </header>
+    <div class="lib">
+      <div class="lmain">
+        <div class="ltop">
+          <div class="ph" style="margin-bottom:12px">
+            <div><h1>Library</h1><div class="sub" id="sub"></div></div>
+            <div class="actions"><button class="btn"><svg class="i sm"><use href="#i-file-output"/></svg>Export CSV</button></div>
+          </div>
+          <div class="search">
+            <div class="input lg"><svg class="i"><use href="#i-search"/></svg><span class="phd">Search 3,520 answers, or ask a question in plain words</span><span class="kbd">/</span></div>
+            <span class="seg"><a aria-current="true">Search</a><a>Ask</a></span>
+          </div>
+          <div class="health" id="health"></div>
+          <div class="queues" role="group" aria-label="Queues">
+            <a class="qt" aria-current="true"><svg class="i sm"><use href="#i-circle-dashed"/></svg>Needs review <b id="qrev"></b></a>
+            <a class="qt"><svg class="i sm"><use href="#i-history"/></svg>Expiring in 30 days <b>0</b><span class="muted">no review dates set</span></a>
+            <a class="qt"><svg class="i sm"><use href="#i-circle-x"/></svg>Conflicting <span class="muted">not checked yet</span></a>
+          </div>
+        </div>
+        <div class="body2">
+          <aside class="facets" id="facets" aria-label="Filters"></aside>
+          <div class="tablewrap">
+            <div class="tbar"><span id="shown"></span><span class="sp"></span><span>Sort</span><button class="btn sm">Most used <svg class="i xs"><use href="#i-chevron-down"/></svg></button><button class="btn sm ghost"><svg class="i xs"><use href="#i-columns-3"/></svg>Columns</button></div>
+            <table class="tbl" aria-label="Library items">
+              <colgroup><col><col style="width:122px"><col style="width:118px"><col style="width:84px"><col style="width:52px"></colgroup>
+              <thead><tr><th>Title</th><th>Trust</th><th>Topic</th><th>LOB</th><th class="n">Used</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <aside class="panel2" aria-label="Preview">
+        <div class="ph2"><svg class="i sm"><use href="#i-panel-right"/></svg>Preview<span class="sp"></span><span class="kbd">⌘\</span><button class="btn ghost sm" aria-label="Close preview"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+        <div class="pbody" id="preview"></div>
+        <div class="pfoot"><button class="btn primary">Open item <span class="kbd">↵</span></button><button class="btn">Send for review</button></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script><script src="data.js"></script>
+<script>
+const L = DATA.library;
+const LOB = { OTHER:'Other', TSI_CANADA:'TSI Canada', ARM:'ARM', HCRCM:'Healthcare RCM', CXBPO:'CX/BPO', LOAN_SERVICING:'Loan Servicing', DEBTNEXT:'DebtNext', VETVANTAGE:'VetVantage' };
+const TOPIC = t => t === '(none)' ? 'No topic' : ({ service_and_solution:'Service and solution', company_information:'Company info', information_security:'Info security', reporting_and_analytics:'Reporting', attachments_and_certifications:'Certifications', human_resources:'HR' }[t] || (t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g,' ')));
+const TRUST = { imported_unreviewed:['unverified','circle-dashed','Unreviewed'], review_needed:['unverified','circle-dashed','In review'], reference_only:['neutral','book-open','Reference only'], approved_trusted:['supports','circle-check','Approved'], approved_with_conditions:['supports','circle-check','Approved, conditions'], stale:['unverified','history','Stale'] };
+const TYPE = { atomic_answer:'Atomic answer', narrative:'Narrative', fact:'Fact', policy_or_control:'Policy or control' };
+const chip = s => { const [f,i,t] = TRUST[s] || ['neutral','circle-minus',s]; return `<span class="gv ${f}"><svg class="i"><use href="#i-${i}"/></svg>${t}</span>`; };
+const fmt = n => n.toLocaleString('en-US');
+const date = d => d ? new Date(d).toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'UTC' }) : '—';
+const pct = (a,b) => (100*a/b).toFixed(a && a/b < .01 ? 1 : 0);
+const rev = (L.trust.find(t => t[0]==='review_needed')||[0,0])[1];
+document.getElementById('sub').textContent = `${fmt(L.total)} items · imported from Responsive and the KB · last import Sep 21`;
+document.getElementById('qrev').textContent = rev;
+document.getElementById('health').innerHTML = [
+  ['Approved', `${fmt(L.approved)}<small> of ${fmt(L.total)}</small>`, L.approved/L.total, `${pct(L.approved,L.total)}% · target Friday: top 100`],
+  ['With an owner', `${fmt(L.owned)}<small> of ${fmt(L.total)}</small>`, L.owned/L.total, 'Owners by rule not run yet'],
+  ['Ever reviewed', `${fmt(L.reviewed)}<small> items</small>`, L.reviewed/L.total, `Median ${L.median_days} days since review`],
+  ['Stale', `<small>Not computed</small>`, 0, 'Needs review dates on items'],
+].map(([k,v,m,n]) => `<div><div class="k">${k}</div><div class="v">${v}</div><div class="meter"><i style="width:${Math.max(m*100, m ? 1 : 0)}%"></i></div><div class="n">${n}</div></div>`).join('');
+const facet = (title, rows, map, checked, more) => `<div class="facet"><h4>${title}${more ? `<span>${more}</span>` : ''}</h4>${rows.map(([k,c]) => `<div class="fo"><span class="check ${checked===k?'on':''}"></span><span class="lbl">${map(k)}</span><span class="c">${fmt(c)}</span></div>`).join('')}</div>`;
+document.getElementById('facets').innerHTML =
+  facet('Trust', L.trust, k => TRUST[k] ? TRUST[k][2] : k) +
+  facet('Line of business', L.lob, k => LOB[k] || k) +
+  facet('Topic', L.topic.slice(0,8), TOPIC, null, `${L.topic.length} total`) +
+  facet('Type', L.type, k => TYPE[k] || k) +
+  facet('Owner', [['No owner', L.total - L.owned]], k => k);
+document.getElementById('shown').textContent = `${fmt(L.total)} items`;
+const SEL = 'ARM Describe security and confidentiality of account information.';
+document.getElementById('rows').innerHTML = L.top.slice(0,40).map(i => {
+  const topic = i.topic.length ? TOPIC(i.topic[0]) + (i.topic.length > 1 ? ` +${i.topic.length-1}` : '') : '<span class="faint">No topic</span>';
+  const lob = i.lob.length > 3 ? 'All LOBs' : i.lob.map(l => LOB[l] || l).join(', ');
+  return `<tr${i.title===SEL?' aria-selected="true"':''}><td class="title"><span class="t">${i.title.replace(/</g,'&lt;')}</span></td><td>${chip(i.trust_status)}</td><td>${topic}</td><td>${lob}</td><td class="n">${i.usage_count}</td></tr>`;
+}).join('');
+const s = L.top.find(i => i.title === SEL);
+document.getElementById('preview').innerHTML = `${chip(s.trust_status)}<h3>${s.title}</h3>
+<dl class="dl"><dt>Type</dt><dd>${TYPE[s.content_type]}</dd><dt>LOB</dt><dd>${s.lob.map(l=>LOB[l]).join(', ')}</dd><dt>Topic</dt><dd>${s.topic.map(TOPIC).join(', ')}</dd>
+<dt>Owner</dt><dd class="muted">No owner yet</dd><dt>Used</dt><dd class="num">${s.usage_count} times · last ${date(s.last_used_at)}</dd><dt>Reviewed</dt><dd class="muted">Never</dd><dt>Origin</dt><dd>Responsive export</dd><dt>Length</dt><dd class="num">${fmt(s.len)} characters</dd></dl>
+<div class="excerpt">${s.body.replace(/</g,'&lt;').replace(/\n+/g,'<br>')}…</div>`;
+document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body></html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Today · TSI RFX</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="ui.css">
+<style>
+  .split { display: grid; grid-template-columns: 420px minmax(0, 1fr); height: calc(100vh - var(--topbar-h)); }
+  .queue { border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .qhead { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
+  .qhead h1 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+  .qhead .sub { font-size: 13px; color: var(--text-secondary); margin: 2px 0 12px; }
+  .qlist { overflow: auto; flex: 1; }
+  .grp { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary); padding: 14px 16px 6px; }
+  .grp .n { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+  .qi { display: grid; grid-template-columns: 18px minmax(0,1fr) auto; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--border); cursor: default; }
+  .qi:hover { background: var(--surface-hover); }
+  .qi[aria-selected="true"] { background: var(--surface-selected); box-shadow: inset 2px 0 0 var(--activity); }
+  .qi svg.i { color: var(--text-secondary); margin-top: 2px; }
+  .qi .v { font-size: 13px; line-height: 18px; font-weight: 500; }
+  .qi .o { font-size: 12px; line-height: 16px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .qi .r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .qi .due-today { color: var(--text); font-weight: 600; }
+  .qi .mini { display: flex; gap: 3px; }
+  .qi.wait .v { font-weight: 400; color: var(--text-secondary); }
+  .qfoot { border-top: 1px solid var(--border); padding: 8px 16px; display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary); }
+  .qfoot span { display: inline-flex; gap: 4px; align-items: center; }
+
+  .detail { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .dscroll { overflow: auto; flex: 1; padding: 18px 24px 24px; }
+  .dh { display: flex; align-items: flex-start; gap: 12px; }
+  .dh h2 { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+  .dh .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .dh .facts b { color: var(--text); font-weight: 500; }
+  .why { margin: 16px 0 0; padding: 10px 12px; background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--r-md); font-size: 13px; color: var(--text-secondary); display: flex; gap: 10px; }
+  .why svg { color: var(--text-secondary); margin-top: 1px; }
+  .why b { color: var(--text); font-weight: 500; }
+  .ftable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+  .ftable th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-secondary); background: var(--surface-subtle); height: 30px; padding: 0 12px; border-bottom: 1px solid var(--border); }
+  .ftable td { height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); }
+  .ftable tr:last-child td { border-bottom: 0; }
+  .ftable .fname { font-weight: 500; width: 250px; white-space: nowrap; }
+  .ftable .input { height: 28px; width: 100%; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; }
+  .ftable .input.filled { color: var(--text); border-color: var(--border-strong); }
+  .ftable .crit { margin-left: 8px; }
+  .done { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .actbar { border-top: 1px solid var(--border); background: var(--surface); padding: 10px 24px; display: flex; align-items: center; gap: 8px; }
+  .actbar .who { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+  .actbar .who b { color: var(--text); font-weight: 500; }
+  .actbar .sp { flex: 1; }
+</style></head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><img src="assets/tsi-primary-black.png" alt="TSI"><span>RFX</span></div>
+    <a class="nav" aria-current="page" href="#"><svg class="i"><use href="#i-list-checks"/></svg>Today<span class="count hot">8</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-layers"/></svg>RFPs<span class="count">3</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-inbox"/></svg>Intake<span class="count">4</span></a>
+    <div class="grp">Library</div>
+    <a class="nav" href="library.html"><svg class="i"><use href="#i-library-big"/></svg>Library</a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-circle-dashed"/></svg>Review<span class="count">122</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="count">0</span></a>
+    <div class="grp">Admin</div>
+    <a class="nav" href="#"><svg class="i"><use href="#i-settings"/></svg>Settings</a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-scale"/></svg>Policy</a>
+    <div class="foot"><span class="avatar">NP</span>Nikki Parker<span style="margin-left:auto" class="kbd">[</span></div>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><b>Today</b></div>
+      <div class="cmdk"><svg class="i sm"><use href="#i-search"/></svg>Search RFPs, answers, acts<span class="kbd">⌘K</span></div>
+    </header>
+    <div class="split">
+      <section class="queue" aria-label="Decisions">
+        <div class="qhead">
+          <h1>Today</h1>
+          <div class="sub">Tuesday, Sep 22 · 8 need you · 1 waiting on others</div>
+          <span class="seg" role="group" aria-label="Show"><a aria-current="true">Needs me <span class="faint">8</span></a><a>Waiting <span class="faint">1</span></a><a>Done today <span class="faint">0</span></a></span>
+        </div>
+        <div class="qlist" role="listbox" aria-label="Acts waiting for you">
+          <div class="grp">Due today <span class="n">2</span></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-user"/></svg><div><div class="v">Assign an owner and lead</div><div class="o">SGI RFP 26-26 · kickoff milestone is due today</div></div><div class="r"><span class="due-today">Today</span></div></div>
+          <div class="qi" role="option" aria-selected="true"><svg class="i"><use href="#i-list-checks"/></svg><div><div class="v">Confirm 11 missing fields</div><div class="o">SGI RFP 26-26 · not stated in the package text</div></div><div class="r"><span class="due-today">Today</span><span class="gv unverified count"><svg class="i"><use href="#i-circle-dashed"/></svg><b>11</b></span></div></div>
+          <div class="grp">This week <span class="n">4</span></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-scale"/></svg><div><div class="v">Decide 33 candidate gates</div><div class="o">SGI RFP 26-26 · 31 unresolved, 2 conditional</div></div><div class="r"><span>Fri, Sep 25</span><span class="gv unverified count suggested"><svg class="i"><use href="#i-circle-dashed"/></svg><b>33</b></span></div></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-octagon-x"/></svg><div><div class="v">Recheck 4.01, approved over flags</div><div class="o">SGI RFP 26-26 · HITRUST line, headcount 4,900</div></div><div class="r"><span>Before export</span><span class="mini"><span class="gv blocked count"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span><span class="gv contradicts count"><svg class="i"><use href="#i-circle-x"/></svg><b>1</b></span></span></div></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-folder-open"/></svg><div><div class="v">Attest the package</div><div class="o">Unity Health Primary &amp; Secondary Bad Debt · portal checklist</div></div><div class="r"><span>No deadline</span></div></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-folder-open"/></svg><div><div class="v">Attest the package</div><div class="o">Denver Health RFP 1190 AR Outsourcing · portal checklist</div></div><div class="r"><span>No deadline</span></div></div>
+          <div class="grp">Anytime <span class="n">2</span></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-inbox"/></svg><div><div class="v">Classify 4 intake items</div><div class="o">Intake · oldest arrived Sep 20</div></div><div class="r"><span>—</span></div></div>
+          <div class="qi" role="option"><svg class="i"><use href="#i-library-big"/></svg><div><div class="v">Start the top-100 review</div><div class="o">Library · 0 of 100 reviewed · 122 waiting</div></div><div class="r"><span>Fri, Sep 25</span></div></div>
+          <div class="grp">Waiting on others <span class="n">1</span></div>
+          <div class="qi wait" role="option"><span class="avatar sm">DS</span><div><div class="v">Dani Smathers: MFA coverage and service accounts</div><div class="o">SGI RFP 26-26 · 4.01 · you approved dispatch, nothing was sent</div></div><div class="r"><span>Thu, Sep 24</span><span class="st">Awaiting response</span></div></div>
+        </div>
+        <div class="qfoot"><span><span class="kbd">J</span><span class="kbd">K</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">⌘↵</span> record</span><span><span class="kbd">?</span> all keys</span></div>
+      </section>
+
+      <section class="detail" aria-label="Confirm 11 missing fields">
+        <div class="dscroll">
+          <div class="dh">
+            <div style="flex:1;min-width:0">
+              <h2>Confirm 11 missing fields</h2>
+              <div class="facts"><span>SGI RFP 26-26 Collection Services</span><span>Submission <b>Oct 22, 2:00 PM CST</b> · 30 days</span><span>Stage <span class="st me">Write</span></span></div>
+            </div>
+            <a class="btn ghost sm" href="#"><svg class="i sm"><use href="#i-arrow-up-right"/></svg>Open Package › Fields</a>
+          </div>
+          <div class="why"><svg class="i"><use href="#i-info"/></svg><div>Extraction read <b>Appendix E (questionnaire)</b> and <b>pages 1 to 77</b> of Additional Documents.pdf, the first 180,000 characters. These 11 fields weren't stated there. Leave a field empty to keep it missing, or mark it "Not stated" so nobody asks again. <a class="link" href="#">What extraction read</a></div></div>
+          <div class="sec"><b>Missing</b><span id="mcount"></span></div>
+          <table class="ftable" aria-label="Missing fields">
+            <thead><tr><th>Field</th><th style="width:120px">Status</th><th>Your value</th><th style="width:220px">Source</th></tr></thead>
+            <tbody id="missing"></tbody>
+          </table>
+          <div class="done"><svg class="i sm"><use href="#i-circle-check"/></svg><span id="donecount"></span><a class="link" href="#">Show</a></div>
+        </div>
+        <div class="actbar">
+          <div class="who"><span class="avatar sm">NP</span><span style="white-space:nowrap">Records as <b>Nikki Parker</b>, with the source you give</span></div>
+          <div class="sp"></div>
+          <button class="btn">Mark rest not stated</button>
+          <button class="btn primary">Confirm fields <span class="kbd">⌘↵</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script><script src="data.js"></script>
+<script>
+const LABEL = { release_datetime:'Release date', questions_deadline:'Questions deadline', q_and_a_release_datetime:'Q&A release', pre_bid_datetime:'Pre-bid meeting', submission_timezone:'Submission timezone', contract_term:'Contract term', page_limit:'Page limit', format_constraints:'Format constraints', required_artifacts:'Required artifacts', estimated_value:'Estimated value', required_certifications:'Required certifications' };
+const CRIT = new Set(['questions_deadline','submission_timezone']);
+const FILLED = {};
+const miss = DATA.fields.filter(f => f.status === 'missing');
+document.getElementById('missing').innerHTML = miss.map(f => {
+  const fill = FILLED[f.field_name];
+  return `<tr><td class="fname">${LABEL[f.field_name] || f.field_name}${CRIT.has(f.field_name) ? '<span class="crit tag">Critical date</span>' : ''}</td>
+  <td><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Missing</span></td>
+  <td><span class="input ${fill ? 'filled' : ''}">${fill ? fill[0] : 'Not stated in the package'}</span></td>
+  <td><span class="input ${fill ? 'filled' : ''}" style="font-size:12px">${fill ? fill[1] : 'Where you found it'}</span></td></tr>`;
+}).join('');
+document.getElementById('mcount').textContent = `${miss.length} fields`;
+const found = DATA.fields.filter(f => f.status !== 'missing');
+document.getElementById('donecount').textContent = `${found.length} fields already found or confirmed (1 by Nikki Parker)`;
+document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body></html>

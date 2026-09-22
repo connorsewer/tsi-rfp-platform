@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Write · SGI RFP 26-26 · TSI RFX</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="ui.css">
+<style>
+  .rh { background: var(--surface); padding: 12px 24px 0; border-bottom: 1px solid var(--border); }
+  .rh .t { display: flex; align-items: center; gap: 8px; }
+  .rh h1 { font-size: 16px; line-height: 22px; font-weight: 600; margin: 0; }
+  .rh .m { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-secondary); margin: 3px 0 6px; }
+  .rh .m b { color: var(--text); font-weight: 500; }
+  .stages { display: flex; align-items: center; }
+  .stg { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 13px; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .stg[aria-current="page"] { color: var(--text); border-color: var(--text); font-weight: 500; }
+  .stg .p { font-size: 12px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; font-weight: 400; }
+  .stg svg { color: var(--gray-700); }
+  .stages .sub { margin-left: auto; }
+  .ws { display: grid; grid-template-columns: 300px minmax(0,1fr) var(--panel-w); height: calc(100vh - var(--topbar-h) - 102px); }
+  .alist { border-right: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .alist .f { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .alist .rows { overflow: auto; flex: 1; }
+  .sg { font-size: 12px; font-weight: 500; color: var(--text-secondary); padding: 10px 12px 4px; }
+  .ar { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 8px; align-items: center; height: var(--row-h); padding: 0 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .ar .lb { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+  .ar .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar[aria-selected="true"] { background: var(--surface-selected); box-shadow: inset 2px 0 0 var(--activity); }
+  .ar .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--gray-400); }
+  .answer { overflow: auto; min-width: 0; background: var(--bg); }
+  .aw { max-width: 760px; margin: 0 auto; padding: 18px 28px 32px; }
+  .q { font-size: 15px; line-height: 22px; font-weight: 600; margin: 4px 0 6px; }
+  .qm { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--text-secondary); align-items: center; }
+  .decision { margin: 14px 0 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: 10px 12px; display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; font-size: 13px; }
+  .decision b { font-weight: 600; }
+  .decision .r { color: var(--text-secondary); margin-top: 2px; }
+  .body { margin-top: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px 20px; font-size: 15px; line-height: 24px; }
+  .body p { margin: 0 0 12px; } .body p:last-child { margin: 0; }
+  .body .bh { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+  .cite { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; margin-left: 2px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--surface-subtle); font: 500 11px/1 var(--font-mono); color: var(--text-secondary); vertical-align: 2px; }
+  .cite.on { border-color: var(--activity); background: var(--blue-50); color: var(--blue-700); }
+  .mk-red { text-decoration: underline wavy var(--gov-contradicts); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  .mk-blocked { background: var(--gov-contradicts-bg); box-shadow: inset 0 -2px 0 var(--gov-blocked); padding: 0 2px; border-radius: 2px; }
+  .checks { margin-top: 18px; }
+  .flag { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .flag:last-child { border-bottom: 0; }
+  .claims { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); }
+  .cl { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 13px; align-items: start; }
+  .cl:last-child { border-bottom: 0; }
+  .cl .n { font: 500 12px/18px var(--font-mono); color: var(--text-tertiary); }
+  .cl .meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+  .confrow { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); font-size: 12px; color: var(--text-secondary); }
+  .confrow > span { display: flex; gap: 8px; align-items: center; }
+  .abar { position: sticky; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 28px; display: flex; gap: 8px; align-items: center; }
+  .abar .sp { flex: 1; }
+  .ev { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; min-height: 0; }
+  .evh { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+  .evh .sp { flex: 1; }
+  .evtabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--border); }
+  .evtabs a { height: 32px; display: flex; align-items: center; padding: 0 8px; font-size: 12px; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; gap: 4px; }
+  .evtabs a[aria-current="page"] { color: var(--text); border-color: var(--text); font-weight: 500; }
+  .evb { overflow: auto; padding: 14px; flex: 1; }
+  .evb h3 { font-size: 14px; line-height: 20px; font-weight: 600; margin: 8px 0 8px; }
+  .kv2 { display: grid; grid-template-columns: 84px 1fr; gap: 5px 10px; font-size: 12px; margin-bottom: 12px; }
+  .kv2 dt { color: var(--text-secondary); } .kv2 dd { margin: 0; }
+  .excerpt { font-size: 14px; line-height: 22px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .fs { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .fsr { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 8px; align-items: center; height: 32px; font-size: 12px; border-radius: 4px; padding: 0 4px; }
+  .fsr .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fsr.cited .tx { color: var(--text); font-weight: 500; }
+  .fsr.on { background: var(--surface-selected); }
+  .fsr .rk { font: 500 11px var(--font-mono); color: var(--text-tertiary); }
+  .evf { border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 8px; }
+</style></head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><img src="assets/tsi-primary-black.png" alt="TSI"><span>RFX</span></div>
+    <a class="nav" href="today.html"><svg class="i"><use href="#i-list-checks"/></svg>Today<span class="count hot">8</span></a>
+    <a class="nav" aria-current="page" href="#"><svg class="i"><use href="#i-layers"/></svg>RFPs<span class="count">3</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-inbox"/></svg>Intake<span class="count">4</span></a>
+    <div class="grp">Library</div>
+    <a class="nav" href="library.html"><svg class="i"><use href="#i-library-big"/></svg>Library</a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-circle-dashed"/></svg>Review<span class="count">122</span></a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-inbox"/></svg>Inbox<span class="count">0</span></a>
+    <div class="grp">Admin</div>
+    <a class="nav" href="#"><svg class="i"><use href="#i-settings"/></svg>Settings</a>
+    <a class="nav" href="#"><svg class="i"><use href="#i-scale"/></svg>Policy</a>
+    <div class="foot"><span class="avatar">NP</span>Nikki Parker<span style="margin-left:auto" class="kbd">[</span></div>
+  </nav>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">RFPs <svg class="i xs"><use href="#i-chevron-right"/></svg><b>SGI RFP 26-26</b><svg class="i xs"><use href="#i-chevron-right"/></svg><b>Write</b></div>
+      <div class="cmdk"><svg class="i sm"><use href="#i-search"/></svg>Search RFPs, answers, acts<span class="kbd">⌘K</span></div>
+    </header>
+    <div class="rh">
+      <div class="t"><h1>Saskatchewan Government Insurance RFP 26-26 Collection Services</h1><span class="st me">Drafting</span><span class="tag">White glove</span></div>
+      <div class="m"><span>Due <b>Oct 22, 2:00 PM CST</b> · 30 days</span><span>Owner <b>Unassigned</b></span><span>Decision <b>Pursue</b>, Nikki Parker (suggested: needs diligence)</span><span>Model spend <b>$0.71</b></span></div>
+      <div class="stages" role="tablist" aria-label="Stages">
+        <a class="stg"><svg class="i sm"><use href="#i-circle-check"/></svg>Package</a>
+        <a class="stg"><svg class="i sm"><use href="#i-circle-check"/></svg>Decide</a>
+        <a class="stg" aria-current="page">Write <span class="p">1 of 83 approved</span></a>
+        <a class="stg">Submit</a>
+        <a class="stg">Activity</a>
+        <span class="seg sub"><a aria-current="true">Answers <span class="faint">83</span></a><a>SME questions <span class="faint">1</span></a><a>Library used <span class="faint">20</span></a><a>Facts registry <span class="faint">25</span></a></span>
+      </div>
+    </div>
+    <div class="ws">
+      <section class="alist" aria-label="Requirements">
+        <div class="f">
+          <div class="input"><svg class="i sm"><use href="#i-search"/></svg><span class="faint">Filter by label or words</span></div>
+          <span class="seg" style="display:flex"><a aria-current="true">All <span class="faint">83</span></a><a>Mine <span class="faint">1</span></a><a>To draft <span class="faint">82</span></a><a>Approved <span class="faint">1</span></a></span>
+        </div>
+        <div class="rows" id="alist" role="listbox" aria-label="Answers"></div>
+      </section>
+      <section class="answer" aria-label="Answer 4.01">
+        <div class="aw" id="aw"></div>
+        <div class="abar">
+          <button class="btn"><svg class="i sm"><use href="#i-message-square"/></svg>Ask an expert</button>
+          <button class="btn">Send back</button>
+          <button class="btn"><svg class="i sm"><use href="#i-refresh-cw"/></svg>Run checks</button>
+          <span class="sp"></span>
+          <button class="btn primary"><svg class="i sm"><use href="#i-pencil"/></svg>Edit answer <span class="kbd">E</span></button>
+        </div>
+      </section>
+      <aside class="ev" aria-label="Evidence">
+        <div class="evh"><svg class="i sm"><use href="#i-panel-right"/></svg>Evidence<span class="sp"></span><span class="kbd">⌘\</span><button class="btn ghost sm" aria-label="Close evidence"><svg class="i sm"><use href="#i-x"/></svg></button></div>
+        <div class="evtabs"><a aria-current="page">Source [3]</a><a>Frozen set <span class="faint">20</span></a><a>Registry</a><a>Run</a></div>
+        <div class="evb" id="evb"></div>
+        <div class="evf"><button class="btn sm"><svg class="i xs"><use href="#i-arrow-up-right"/></svg>Open in library</button><button class="btn sm">Send for review</button><button class="btn sm ghost">Compare alternatives</button></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script><script src="data.js"></script>
+<script>
+const A = DATA.answer, esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const rank = Object.fromEntries(A.sources.map(s => [s.content_item_id, s.rank]));
+const citedIds = new Set(A.claims.flatMap(c => c.source_ids));
+const TRUST = { imported_unreviewed:['unverified','circle-dashed','Unreviewed'], review_needed:['unverified','circle-dashed','In review'], reference_only:['neutral','book-open','Reference only'], approved_trusted:['supports','circle-check','Approved'], approved_with_conditions:['supports','circle-check','Approved, conditions'] };
+const chip = s => { const [f,i,t] = TRUST[s] || ['neutral','circle-minus',s]; return `<span class="gv ${f}"><svg class="i"><use href="#i-${i}"/></svg>${t}</span>`; };
+const SEL = 3;
+
+// Requirement list, grouped by section number
+const reqs = DATA.reqs.filter(r => r.kind === 'question');
+let html = '', sec = '';
+for (const r of reqs) {
+  const s = (r.label || '').split('.')[0];
+  if (s !== sec) { sec = s; html += `<div class="sg">Section ${esc(s)}</div>`; }
+  const sel = r.id === A.requirement.id;
+  const state = r.rstatus === 'approved' ? `<span class="gv blocked count" title="Approved over 1 blocked, 1 contradicts"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span>` : `<span class="dot" title="Not drafted"></span>`;
+  html += `<div class="ar" role="option"${sel ? ' aria-selected="true"' : ''}><span class="lb">${esc(r.label)}</span><span class="tx">${esc(r.text)}</span>${state}</div>`;
+}
+document.getElementById('alist').innerHTML = html;
+
+// Answer body: replace [uuid; uuid] markers with numbered citation pills; mark the two flagged phrases
+const body = A.text.split(/\n\n+/).map(p => {
+  p = esc(p).replace(/\s*\[([0-9a-f;\s-]{36,})\]/g, (_, ids) => ids.split(/;\s*/).map(id => rank[id.trim()]).sort((a,b)=>a-b).map(n => `<span class="cite${n===SEL?' on':''}">${n}</span>`).join(''));
+  p = p.replace('4,900 employees', '<span class="mk-red">4,900 employees</span>').replace('HITRUST certified', '<span class="mk-blocked">HITRUST certified</span>');
+  return `<p>${p}</p>`;
+}).join('');
+const f = A.flags, red = f.find(x => x.kind === 'number_check'), blk = f.find(x => x.kind === 'd3_certification'), amb = f.filter(x => x.verdict === 'amber');
+const band = v => v >= .8 ? 'high' : v >= .6 ? 'medium' : 'low';
+const meter = (k, v) => `<span>${k} <span class="conf" data-band="${band(v)}"><span class="bars"><i></i><i></i><i></i></span><b>${band(v)[0].toUpperCase()+band(v).slice(1)}</b> ${v.toFixed(2)}</span></span>`;
+const C = A.confidence;
+document.getElementById('aw').innerHTML = `
+  <div class="qm"><span class="mono">4.01</span><span>Narrative</span><span>Privacy and security</span><span>Mandatory</span><span>Fills Appendix E, cell F4</span></div>
+  <div class="q">${esc(A.requirement.text)}</div>
+  <div class="decision"><span class="avatar sm">NP</span><div><b>Approved version 2 over 1 blocked and 1 contradicted claim</b> · Nikki Parker, Sep 21, 11:54 PM
+    <div class="r">Reason: "Compliance (Budish) confirmed the HITRUST line is removed before submission." Editing writes version 3 and clears this approval.</div></div><span><span class="gv blocked count"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span> <span class="gv contradicts count"><svg class="i"><use href="#i-circle-x"/></svg><b>1</b></span></span></div>
+  <div class="body"><div class="bh"><span style="white-space:nowrap">Version 2 · ${A.text.length.toLocaleString()} characters · edited by Nikki Parker</span><span style="margin-left:auto;white-space:nowrap"><a class="link">Compare with version 1</a></span></div>${body}</div>
+  <div class="sec checks"><b>Checks</b><span>run on version 2</span><span style="margin-left:auto" class="gv blocked count"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span><span class="gv contradicts count"><svg class="i"><use href="#i-circle-x"/></svg><b>1</b></span><span class="gv unverified count"><svg class="i"><use href="#i-circle-dashed"/></svg><b>${amb.length}</b></span></div>
+  <div class="claims" style="padding:0 12px">
+    <div class="flag"><span class="gv blocked"><svg class="i"><use href="#i-octagon-x"/></svg>Blocked: HITRUST (D3)</span><span>${esc(blk.detail)}</span></div>
+    <div class="flag"><span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Registry says 10,000+</span><span>"4,900 employees" doesn't match Company headcount: 10,000+ (D1 overlay, <span class="pending"><svg class="i xs"><use href="#i-scale"/></svg>pending Budish sign-off</span>). <a class="link">Open fact</a></span></div>
+    <div class="flag"><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>${amb.length} sources unreviewed</span><span>Every cited library item is imported and not yet reviewed. The answer can ship; each source should get an owner review. <a class="link">Send ${amb.length} for review</a></span></div>
+  </div>
+  <div class="sec"><b>Claims</b><span>${A.claims.length}, each tied to the sources it cites</span></div>
+  <div class="claims">${A.claims.map((c,i) => `<div class="cl"><span class="n">${i+1}</span><div>${esc(c.claim_text)}<div class="meta"><span class="tag">${c.support_class === 'direct_source' ? 'Direct source' : 'Normalized from sources'}</span>${c.source_ids.map(id => `<span class="cite${rank[id]===SEL?' on':''}">${rank[id]}</span>`).join('')}</div></div><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Unreviewed sources</span></div>`).join('')}</div>
+  <div class="sec"><b>Confidence</b><span>overall ${C.overall.toFixed(2)}</span></div>
+  <div class="confrow">${meter('Source support', C.source_support)}${meter('Requirement coverage', C.requirement_coverage)}${meter('Freshness', C.freshness)}</div>`;
+
+// Evidence panel: source [3] and the frozen set
+const s3 = A.sources.find(s => s.rank === SEL);
+const LOB = { OTHER:'Other', TSI_CANADA:'TSI Canada', ARM:'ARM' };
+const usedBy = A.claims.map((c,i) => c.source_ids.includes(s3.content_item_id) ? i+1 : null).filter(Boolean);
+document.getElementById('evb').innerHTML = `${chip(s3.trust_status)} <span class="tag">Library item</span>
+  <h3>${esc(s3.title)}</h3>
+  <dl class="kv2"><dt>Cited by</dt><dd>Claims ${usedBy.join(' and ')}</dd><dt>LOB</dt><dd>${(s3.lob||[]).map(l => LOB[l]||l).join(', ')}</dd><dt>Owner</dt><dd class="muted">No owner yet</dd><dt>Used</dt><dd>${s3.usage_count} times before this RFP</dd><dt>Frozen</dt><dd class="mono">hash ${s3.content_hash.slice(0,12)}</dd></dl>
+  <div class="excerpt">${esc(s3.body || '').replace(/\n+/g,'<br>')}…</div>
+  <div class="fs"><div class="sec" style="margin:0 0 6px"><b>Frozen set</b><span>20 sources, 6 cited</span></div>
+  ${A.sources.slice(0,10).map(s => `<div class="fsr${citedIds.has(s.content_item_id)?' cited':''}${s.rank===SEL?' on':''}"><span class="rk">${s.rank}</span><span class="tx">${esc(s.title)}</span>${citedIds.has(s.content_item_id) ? '<svg class="i xs" aria-label="cited"><use href="#i-check"/></svg>' : ''}</div>`).join('')}
+  <div class="faint" style="font-size:12px;padding:6px 4px">10 more · all imported, unreviewed</div></div>`;
+const selRow = document.querySelector('.ar[aria-selected="true"]'); selRow.parentElement.scrollTop = selRow.offsetTop - 160;
+document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body></html>

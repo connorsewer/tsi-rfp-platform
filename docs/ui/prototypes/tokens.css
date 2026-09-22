@@ -1,0 +1,127 @@
+/* TSI RFX design tokens (proposal, 2026-09-22). Source of truth: docs/DESIGN.md.
+   Prototype copy only; Wave 1 WO-UI-01 ports these into src/app/globals.css. */
+
+:root {
+  /* Neutrals: cool gray on TSI's blue hue (257), very low chroma. */
+  --gray-0:  oklch(1 0 0);
+  --gray-25: oklch(0.988 0.002 257);
+  --gray-50: oklch(0.975 0.003 257);
+  --gray-100: oklch(0.955 0.004 257);
+  --gray-200: oklch(0.925 0.006 257);
+  --gray-300: oklch(0.87 0.008 257);
+  --gray-400: oklch(0.72 0.012 257);
+  --gray-500: oklch(0.54 0.015 257);
+  --gray-600: oklch(0.47 0.018 257);
+  --gray-700: oklch(0.37 0.022 257);
+  --gray-800: oklch(0.28 0.03 257);
+  --gray-900: oklch(0.21 0.04 257);
+
+  /* Brand anchors. Ink = TSI Dark Blue #001E41. Blue = TSI Bright Blue #4396F6. */
+  --ink: oklch(0.235 0.075 257);
+  --blue-500: oklch(0.66 0.165 256);
+  --blue-600: oklch(0.55 0.19 258);
+  --blue-700: oklch(0.48 0.18 259);
+  --blue-50:  oklch(0.97 0.013 256);
+  --blue-100: oklch(0.935 0.04 256);
+
+  /* Semantic surfaces and text */
+  --bg: var(--gray-25);
+  --surface: var(--gray-0);
+  --surface-subtle: var(--gray-50);
+  --surface-hover: var(--gray-100);
+  --surface-selected: var(--blue-50);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --text: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-tertiary: var(--gray-500);   /* 4.5:1 on --surface; never on --surface-subtle for body text */
+  --text-inverse: var(--gray-0);
+
+  /* Accent (decision D4, recommended option B: ink primary, blue for focus, selection, links, AI activity) */
+  --primary: var(--ink);
+  --primary-hover: oklch(0.3 0.08 257);
+  --primary-text: var(--gray-0);
+  --link: var(--blue-600);
+  --focus: var(--blue-500);
+  --selection: var(--blue-100);
+  --activity: var(--blue-600);         /* AI job running, progress, live */
+
+  /* Governance: reserved. Only evidence and governance verdicts use these four. */
+  --gov-supports: oklch(0.5 0.13 150);
+  --gov-supports-bg: oklch(0.965 0.035 150);
+  --gov-supports-border: oklch(0.83 0.08 150);
+  --gov-unverified: oklch(0.53 0.12 65);
+  --gov-unverified-bg: oklch(0.97 0.03 85);
+  --gov-unverified-border: oklch(0.85 0.09 80);
+  --gov-contradicts: oklch(0.52 0.19 27);
+  --gov-contradicts-bg: oklch(0.965 0.013 20);
+  --gov-contradicts-border: oklch(0.84 0.08 27);
+  --gov-blocked: oklch(0.3 0.09 27);     /* filled, white text: a hard stop reads as a slab, not a tint */
+  --gov-blocked-text: oklch(1 0 0);
+  --gov-neutral: var(--gray-600);
+  --gov-neutral-bg: var(--gray-100);
+  --gov-neutral-border: var(--gray-300);
+
+  /* Type */
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-2xs: 11px; --lh-2xs: 14px;
+  --text-xs: 12px;  --lh-xs: 16px;
+  --text-sm: 13px;  --lh-sm: 18px;
+  --text-base: 14px; --lh-base: 20px;
+  --text-read: 15px; --lh-read: 24px;
+  --text-md: 16px;  --lh-md: 22px;
+  --text-lg: 18px;  --lh-lg: 24px;
+  --text-xl: 22px;  --lh-xl: 28px;
+  --text-2xl: 28px; --lh-2xl: 34px;
+
+  /* Space (4 px grid) and density */
+  --s-1: 4px; --s-1h: 6px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
+  --row-h: 36px;       /* comfortable */
+  --control-h: 32px;
+  --cell-px: 12px;
+
+  /* Shape and depth */
+  --r-xs: 3px; --r-sm: 5px; --r-md: 7px; --r-lg: 10px;
+  --shadow-overlay: 0 1px 2px oklch(0.2 0.03 257 / 0.06), 0 8px 24px -4px oklch(0.2 0.03 257 / 0.14);
+  --shadow-raised: 0 1px 2px oklch(0.2 0.03 257 / 0.06);
+
+  /* Motion */
+  --dur-1: 120ms; --dur-2: 180ms; --dur-3: 240ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layout */
+  --rail-w: 224px; --rail-w-collapsed: 52px; --topbar-h: 44px; --panel-w: 400px;
+}
+
+[data-density="compact"] { --row-h: 28px; --control-h: 28px; --cell-px: 8px; }
+
+/* Option A for decision D4: blue primary. Kept so the decision page can render both. */
+[data-accent="blue"] { --primary: var(--blue-600); --primary-hover: var(--blue-700); }
+
+/* Dark theme: specified now, built in Wave 2. */
+:root[data-theme="dark"] {
+  --bg: oklch(0.17 0.012 257);
+  --surface: oklch(0.2 0.014 257);
+  --surface-subtle: oklch(0.225 0.014 257);
+  --surface-hover: oklch(0.25 0.016 257);
+  --surface-selected: oklch(0.29 0.05 258);
+  --border: oklch(0.3 0.016 257);
+  --border-strong: oklch(0.37 0.018 257);
+  --text: oklch(0.95 0.005 257);
+  --text-secondary: oklch(0.75 0.012 257);
+  --text-tertiary: oklch(0.64 0.014 257);
+  --primary: oklch(0.93 0.01 257); --primary-hover: oklch(1 0 0); --primary-text: oklch(0.2 0.03 257);
+  --link: oklch(0.74 0.13 255); --focus: oklch(0.7 0.15 256); --selection: oklch(0.32 0.07 258); --activity: oklch(0.74 0.13 255);
+  --gov-supports: oklch(0.78 0.14 150); --gov-supports-bg: oklch(0.27 0.05 150); --gov-supports-border: oklch(0.42 0.08 150);
+  --gov-unverified: oklch(0.82 0.13 80); --gov-unverified-bg: oklch(0.28 0.05 75); --gov-unverified-border: oklch(0.45 0.08 75);
+  --gov-contradicts: oklch(0.74 0.15 27); --gov-contradicts-bg: oklch(0.27 0.06 27); --gov-contradicts-border: oklch(0.45 0.1 27);
+  --gov-blocked: oklch(0.62 0.2 27); --gov-blocked-text: oklch(0.15 0.02 27);
+  --gov-neutral: oklch(0.75 0.012 257); --gov-neutral-bg: oklch(0.26 0.014 257); --gov-neutral-border: oklch(0.37 0.018 257);
+  --shadow-overlay: 0 0 0 1px oklch(0.37 0.018 257), 0 8px 24px -4px oklch(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; }
+}

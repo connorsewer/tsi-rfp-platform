@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Governance encoding</title>
+<link rel="stylesheet" href="../prototypes/tokens.css"><link rel="stylesheet" href="../prototypes/ui.css">
+<style>
+  body { padding: 24px 32px; }
+  h1 { font-size:18px; font-weight:600; margin:0 0 4px; } .lede { color:var(--text-secondary); margin:0 0 16px; max-width:900px; }
+  table.leg { border-collapse:separate; border-spacing:0; width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; }
+  .leg th { text-align:left; font:500 12px var(--font-sans); color:var(--text-secondary); background:var(--surface-subtle); padding:8px 12px; border-bottom:1px solid var(--border); }
+  .leg td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; font-size:13px; }
+  .leg tr:last-child td { border-bottom:0; }
+  .leg td:first-child { width:170px; font-weight:600; }
+  .leg td .d { font-weight:400; color:var(--text-secondary); font-size:12px; margin-top:2px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .src { font-size:12px; color:var(--text-secondary); line-height:18px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-top:16px; }
+  .box { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:12px 14px; }
+  .box h3 { margin:0 0 8px; font-size:13px; font-weight:600; }
+  .box p { margin:6px 0 0; font-size:12px; color:var(--text-secondary); }
+  .gray { filter: grayscale(1); }
+</style></head>
+<body>
+<h1>Governance and trust encoding</h1>
+<p class="lede">One component on every page. Hue, icon shape and words each carry the meaning on their own, so the chip still reads in grayscale and for color-blind users. Green, amber, red and the dark stop slab mean evidence and governance verdicts only; nothing else in the app may use them.</p>
+<table class="leg">
+<thead><tr><th>Family</th><th>Chips as they render</th><th>Enum values that map here</th></tr></thead>
+<tbody>
+<tr><td>Supports<div class="d">Evidence agrees; safe to reuse</div></td>
+<td><div class="chips">
+  <span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Supports</span>
+  <span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>In registry</span>
+  <span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Approved</span>
+  <span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Approved, conditions</span>
+  <span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Pass<span class="by">N. Parker</span></span>
+</div></td>
+<td class="src">citation verdict green · number_check green · trust approved_trusted, approved_with_conditions · gate pass, exception_approved, equivalent_control_accepted</td></tr>
+<tr><td>Unverified<div class="d">Not wrong, not checked. A person decides</div></td>
+<td><div class="chips">
+  <span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Unsure</span>
+  <span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Not in registry</span>
+  <span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Unreviewed</span>
+  <span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>In review</span>
+  <span class="gv unverified"><svg class="i"><use href="#i-history"/></svg>Stale</span>
+  <span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Missing</span>
+  <span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Unresolved</span>
+</div></td>
+<td class="src">citation amber · number_check amber · trust imported_unreviewed, review_needed, stale · extracted field missing, ambiguous · gate unresolved</td></tr>
+<tr><td>Contradicts<div class="d">Evidence disagrees</div></td>
+<td><div class="chips">
+  <span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Contradicts</span>
+  <span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Registry says 10,000+</span>
+  <span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Conflicting sources</span>
+  <span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Fail<span class="by">N. Parker</span></span>
+</div></td>
+<td class="src">citation red · number_check red · extracted field conflicting · gate fail</td></tr>
+<tr><td>Blocked<div class="d">A rule stops the act. Hard stop</div></td>
+<td><div class="chips">
+  <span class="gv blocked"><svg class="i"><use href="#i-octagon-x"/></svg>Blocked: HITRUST (D3)</span>
+  <span class="gv blocked"><svg class="i"><use href="#i-octagon-x"/></svg>Blocked</span>
+</div></td>
+<td class="src">d3_certification blocked · any refused human-gate precondition (submission authorization with unmet items)</td></tr>
+<tr><td>Out of circulation<div class="d">Kept for the record; not reusable</div></td>
+<td><div class="chips">
+  <span class="gv neutral"><svg class="i"><use href="#i-book-open"/></svg>Reference only</span>
+  <span class="gv neutral"><svg class="i"><use href="#i-lock"/></svg>One RFP only</span>
+  <span class="gv neutral"><svg class="i"><use href="#i-arrow-right"/></svg>Superseded</span>
+  <span class="gv neutral"><svg class="i"><use href="#i-archive"/></svg>Archived</span>
+  <span class="gv neutral"><svg class="i"><use href="#i-circle-slash"/></svg>Rejected</span>
+  <span class="gv neutral"><svg class="i"><use href="#i-circle-minus"/></svg>Not a gate</span>
+</div></td>
+<td class="src">trust reference_only, opportunity_specific, superseded, archived, rejected · gate not_a_gate · extracted not_applicable</td></tr>
+<tr><td>Who said it<div class="d">Suggestion vs decision</div></td>
+<td><div class="chips">
+  <span class="gv contradicts suggested"><svg class="i"><use href="#i-circle-x"/></svg>Likely fail<span class="by">suggested</span></span>
+  <span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Fail<span class="by">N. Parker, Sep 22</span></span>
+  <span class="gv supports suggested"><svg class="i"><use href="#i-circle-check"/></svg>Pass candidate<span class="by">suggested</span></span>
+</div></td>
+<td class="src">Dashed edge, white fill = the system's suggestion (gate system_classification, recommendations). Solid fill with a name = a person decided (final_disposition, decided_by).</td></tr>
+<tr><td>Roll-up<div class="d">Counts on a row</div></td>
+<td><div class="chips">
+  <span class="gv blocked count"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span>
+  <span class="gv contradicts count"><svg class="i"><use href="#i-circle-x"/></svg><b>1</b></span>
+  <span class="gv unverified count"><svg class="i"><use href="#i-circle-dashed"/></svg><b>6</b></span>
+  <span class="gv supports count"><svg class="i"><use href="#i-circle-check"/></svg><b>7</b></span>
+</div></td>
+<td class="src">Always in this order: blocked, contradicts, unverified, supports. Zero counts are omitted. Accessible name spells it out: "1 blocked, 1 contradicts, 6 unverified, 7 supports".</td></tr>
+</tbody></table>
+
+<div class="row2">
+  <div class="box"><h3>Confidence is a quantity, not a verdict</h3>
+    <div class="chips"><span class="conf" data-band="high"><span class="bars"><i></i><i></i><i></i></span><b>High</b> 0.86</span>
+    <span class="conf" data-band="medium"><span class="bars"><i></i><i></i><i></i></span><b>Medium</b> 0.72</span>
+    <span class="conf" data-band="low"><span class="bars"><i></i><i></i><i></i></span><b>Low</b> 0.40</span></div>
+    <p>Neutral bars, the band word, the number. Low confidence is not red: a low-confidence extraction is not a contradiction. Bands: low under 0.6, medium under 0.8, high at 0.8 and up (src/lib/draft/confidence.ts).</p></div>
+  <div class="box"><h3>Workflow state is neutral</h3>
+    <div class="chips"><span class="st">Package acquisition</span><span class="st me">Drafting · your move</span><span class="st done">Submitted</span><span class="tag">White glove</span></div>
+    <p>Lifecycle, response status, tier and schedule never use governance hues. A blue dot means the next act is the viewer's.</p></div>
+  <div class="box"><h3>Policy values</h3>
+    <div class="chips"><span>48 h</span><span class="pending"><svg class="i xs"><use href="#i-scale"/></svg>Pending approval: Nikki Parker / CRO</span></div>
+    <p>Every value from src/config/policy.ts carries this marker until it's approved. Not amber: it's configuration, not evidence.</p></div>
+</div>
+<div class="box" style="margin-top:16px"><h3>Grayscale check (same chips, color removed)</h3>
+  <div class="chips gray"><span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Supports</span><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Unverified</span><span class="gv contradicts"><svg class="i"><use href="#i-circle-x"/></svg>Contradicts</span><span class="gv blocked"><svg class="i"><use href="#i-octagon-x"/></svg>Blocked</span><span class="gv neutral"><svg class="i"><use href="#i-circle-slash"/></svg>Rejected</span><span class="gv contradicts suggested"><svg class="i"><use href="#i-circle-x"/></svg>Likely fail<span class="by">suggested</span></span></div></div>
+<script src="../prototypes/icons.js"></script>
+<script>document.fonts.ready.then(()=>document.body.dataset.ready='1')</script>
+</body></html>

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "skills": {
+    "better-accessibility": {
+      "source": "jakubkrehel/skills",
+      "sourceType": "github",
+      "skillPath": "skills/better-accessibility/SKILL.md",
+      "computedHash": "019387b6da56d6f46a7c0f31ca274075a7c2592aed8289b53e89533d068c2d09"
+    },
+    "better-interface": {
+      "source": "jakubkrehel/skills",
+      "sourceType": "github",
+      "skillPath": "skills/better-interface/SKILL.md",
+      "computedHash": "406267c5782510d658a914899db2fc5eb3f5f7d51620cc4c86d7e26b217fdf24"
+    },
+    "better-layout": {
+      "source": "jakubkrehel/skills",
+      "sourceType": "github",
+      "skillPath": "skills/better-layout/SKILL.md",
+      "computedHash": "cb369bccb6a337c6fd2344dacccae0d1e12a1fb85b6eb9e726b76b18a95f16d6"
+    },
+    "better-writing": {
+      "source": "jakubkrehel/skills",
+      "sourceType": "github",
+      "skillPath": "skills/better-writing/SKILL.md",
+      "computedHash": "225768480d8ba9cf6d00bb728d2a34dfb430d2134e25fc02dcedbba086b3bc5f"
+    },
+    "create-design-md": {
+      "source": "ibelick/ui-skills",
+      "sourceType": "github",
+      "skillPath": "skills/create-design-md/SKILL.md",
+      "computedHash": "5376526e2d60d21ab85fdba2ae15d1ee7be41fa3ee5b76a8717a08327d6459b1"
+    },
+    "design-review": {
+      "source": "Superfuture/design-review",
+      "sourceType": "github",
+      "skillPath": "design-review/skills/design-review/SKILL.md",
+      "computedHash": "dc79cec4dc0df7e3e96ba9f4f13a392a2cc9e0a158566c3950e547b114747cd7"
+    },
+    "improve-ui": {
+      "source": "ibelick/ui-skills",
+      "sourceType": "github",
+      "skillPath": "skills/improve-ui/SKILL.md",
+      "computedHash": "5bd7689c5508c6bd8166f796b3d1bd32255077447595b14b60fac9847dce63f1"
+    },
+    "prefer-container-queries": {
+      "source": "flornkm/skills",
+      "sourceType": "github",
+      "skillPath": "skills/prefer-container-queries/SKILL.md",
+      "computedHash": "3fa6dd9ef0abaa079079b2784ae02a355d595cf5e3936bbbf1fd7cd34119e34f"
+    },
+    "refactoring-ui": {
+      "source": "s0xDk/refactoring-ui-skill",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "d412d972e4e2786c7cf74a3fcd817d637adc746fd096bef8a5fd00fecdacb6a1"
+    },
+    "tailwind-token-consolidation": {
+      "source": "millionco/skills",
+      "sourceType": "github",
+      "skillPath": "skills/tailwind-token-consolidation/SKILL.md",
+      "computedHash": "c8672ffd1d963c56113a0e6ef8fddbd1d640bebfa82b9f162ac403d3e84518da"
+    }
+  }
+}

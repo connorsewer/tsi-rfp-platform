@@ -1,0 +1,85 @@
+# Shell
+
+Every route except `/r/[review_id]` · Wave 1 · Replaces `components/shell/*`, `app/layout.tsx` chrome, `components/rfp/workspace-header.tsx`, `app/rfps/[rfp_id]/active-tab.tsx`
+
+## Job
+Give every page the same frame, so a user always knows where they are, what's theirs to do, and where the evidence is.
+
+## Users and the act it leads to
+Everyone. The shell leads to no act itself; it gets people to the queue (Today), to a record, and to the evidence panel in one move.
+
+## Layout
+
+```
+┌ rail 224 ─────────┬ top bar 44 ────────────────────────────────────────────────────────────┐
+│ [TSI] RFX         │ RFPs › SGI RFP 26-26 › Write                  [⌕ Search RFPs, answers, acts ⌘K] │
+│ ▣ Today        8  ├──────────────────────────────────────────────────────────┬ evidence 400 ┤
+│ ◫ RFPs         3  │ (RFP routes only) RfpHeader: name · state · tier          │ Evidence  ⌘\ │
+│ ⊡ Intake       4  │   Due Oct 22, 2:00 PM CST · 30 days  Owner  Decision  $   │ tabs         │
+│ Library           │   Package  Decide  [Write 1 of 83]  Submit  Activity  [sub]│ body         │
+│  ▥ Library        │──────────────────────────────────────────────────────────│              │
+│  ◌ Review    122  │ page                                                      │ actions      │
+│  ⊡ Inbox       0  │                                                           │              │
+│ Admin             │                                                           │              │
+│  ⚙ Settings       │                                                           │              │
+│  ⚖ Policy         │                                                           │              │
+│ ───────────────── │                                                           │              │
+│ NP Nikki Parker [ │                                                           │              │
+└───────────────────┴───────────────────────────────────────────────────────────┴──────────────┘
+```
+
+Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. RFP header and stage bar: only under `/rfps/[id]/*`. Page slot. Evidence panel: optional, resizable 320 to 560 px, opened by `?ev=`.
+
+## Elements
+
+| Region | Element | Component | Source | Data | Notes |
+|---|---|---|---|---|---|
+| Rail | Logo | `next/image` | `public/brand/` (add `tsi-primary-black.png`, height 18, width computed) | | Set one dimension only (CLAUDE.md rule) |
+| Rail | Nav items with counts | `AppShell` on shadcn `sidebar` | shadcn base-nova | Today = count of open acts for the actor (same query as today.md); RFPs = active `rfp_opportunities`; Intake = `intake_events.state = received`; Review = `content_items.trust_status = review_needed`; Inbox = 0 until proposals exist | Count is bold when it's the viewer's work |
+| Rail | Footer: actor, density, theme | `avatar`, `dropdown-menu` | shadcn | `DEMO_ACTOR_ID` from `src/lib/shell/actor.ts`, `people.name` | Density (comfortable/compact) and theme (Wave 2) saved in a cookie so SSR renders the right size |
+| Top bar | Breadcrumb | `breadcrumb` | shadcn | `SEGMENT_LABELS` in `components/shell/nav.ts` | RFP segment shows the short name (solicitation number when present) |
+| Top bar | Palette trigger | `CommandPalette` (shadcn `command`, cmdk) | cmdk | RFPs, requirements of current RFP, top-8 library title matches, page acts | ⌘K anywhere; IA.md lists groups |
+| Top bar | Demo data marker | `tag` | custom | env or setting | Only when the db is the demo db; right of the palette. Model spend leaves the top bar (goes to Settings and RfpHeader) |
+| RFP | RfpHeader | custom | | `rfp_opportunities` (name, lifecycle_state, support_tier, submission_deadline + timezone, owner, lead), latest `bid_decisions` (decision + recommendation), `costForRfp()` | One line of facts, 12 px. Owner "Unassigned" is plain text plus an "Assign" link, never amber. "Decision Pursue, Nikki Parker (suggested: needs diligence)" keeps both on screen |
+| RFP | Assign owner | `combobox` in `popover` | shadcn | `people` | Existing `components/work/owner-form.tsx` action; this is an always-human act only when it changes the accountable owner, so it records actor and time |
+| RFP | StageBar | `tabs` variant line, links | shadcn | route segment | Wave 1 mapping in IA.md; stage label carries progress: "Write 1 of 83 approved", "Package ✓" when attested and extracted, "Decide ✓" when a bid decision and tier exist |
+| RFP | SubNav | `SubNav` on `toggle-group` | custom | route segment | Right side of the stage bar row. Package: Files, Fields, Requirements. Decide: Decision, Plan. Write: Answers, SME questions, Library used, Facts registry. Submit: Export, Checklist |
+| Panel | EvidencePanel | custom on `resizable` | custom | `?ev=kind:id[:locator]` via nuqs | Kinds: `chunk` (document_chunks + package_items, page/cell locator highlighted), `item` (content_items, LibraryCard), `fact` (facts_registry), `run` (ai_runs provenance: model, tier, prompt version, tokens, cost), `event` (workflow_events row) |
+| Global | Toaster | `sonner` | shadcn | | Bottom right, 4 s, Undo action where the server action supports it |
+| Global | JobTray | `JobStatus` + `popover` | custom | `jobs` where status in (queued, running) | Top bar right; appears only while a job runs |
+| Global | Skip link, landmarks | | | | Keep today's skip link; `nav`, `header`, `main`, `aside[aria-label=Evidence]` |
+
+## States
+
+| State | What renders |
+|---|---|
+| Empty (no RFPs, empty library) | Shell renders normally; counts hide instead of showing 0 except Inbox and Review |
+| Loading | Rail and top bar are static server markup; only the page slot streams (`loading.tsx` per segment, skeleton rows) |
+| AI job running | JobTray shows "Extracting SGI 26-26 · 3 of 8 windows" with `loader-circle` in activity blue; finishing fires a toast with a link |
+| Error | `error.tsx` per segment keeps the shell; message names what failed and a Retry (`retry` prop in Next 16) |
+| Partial data | RfpHeader shows "Not extracted" for missing deadline in text-secondary with a link to Package › Fields |
+| Permission-limited | Leadership viewer: rail hides Intake and Admin; acts in pages render as "Nikki Parker decides" lines, not disabled buttons |
+| Below 1024 px | Rail becomes a `sheet` (menu button in top bar); evidence panel becomes a bottom `drawer` |
+
+## Keyboard
+
+| Key | Does |
+|---|---|
+| ⌘K | Command palette |
+| [ | Collapse or expand the rail |
+| ⌘\ | Toggle the evidence panel (reopens the last evidence) |
+| G then T / R / L / I | Go to Today, RFPs, Library, Intake |
+| 1 to 5 (inside an RFP, focus not in a field) | Package, Decide, Write, Submit, Activity |
+| ⌘⇧D | Density toggle |
+| ? | Shortcuts dialog |
+| Esc | Close the topmost overlay; closes the panel when focus is in it |
+
+## Always-human rule
+The shell renders the actor on every page (rail footer) so every "Records as" line has a visible source. The owner assignment in RfpHeader records actor and time. The shell never renders a primary act itself.
+
+## Copy
+Rail labels: Today, RFPs, Intake, Library, Review, Inbox, Settings, Policy. Palette placeholder: "Search RFPs, answers, acts". Evidence panel empty: "Select a citation, a claim or a source to see its evidence here."
+
+## Open questions
+- Theme toggle placement waits for dark mode (Wave 2).
+- Real sign-in replaces `DEMO_ACTOR_ID` after Friday (content design section 9b); the rail footer is where the account menu lands.

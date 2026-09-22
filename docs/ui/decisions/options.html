@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Decision options</title>
+<link rel="stylesheet" href="../prototypes/tokens.css"><link rel="stylesheet" href="../prototypes/ui.css">
+<style>
+  body { padding: 20px 24px; background: var(--gray-100); }
+  section { margin-bottom: 28px; }
+  section > h1 { font-size: 18px; font-weight: 600; margin: 0 0 2px; }
+  section > p { margin: 0 0 12px; color: var(--text-secondary); max-width: 1000px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .opt > .cap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  .opt > .cap b { font-weight: 600; } .opt > .cap .rec { color: var(--blue-700); font-weight: 600; font-size: 12px; }
+  .frame { background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; height: 460px; position: relative; }
+  .opt.rec .frame { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .why { font-size: 12px; color: var(--text-secondary); margin-top: 8px; line-height: 17px; }
+  .why b { color: var(--text); font-weight: 600; }
+  .mini-top { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 13px; }
+  /* queue */
+  .q { display: grid; grid-template-columns: 300px 1fr; height: calc(100% - 36px); }
+  .ql { border-right: 1px solid var(--border); background: var(--surface); overflow: hidden; }
+  .qg { font-size: 11px; font-weight: 500; color: var(--text-tertiary); padding: 10px 12px 4px; display: flex; }
+  .qg span { margin-left: auto; }
+  .qi { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 17px; }
+  .qi .v { font-weight: 500; } .qi .o { font-size: 12px; color: var(--text-secondary); }
+  .qi .d { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .qi[aria-selected="true"] { background: var(--surface-selected); box-shadow: inset 2px 0 0 var(--activity); }
+  .qi svg { margin-top: 1px; color: var(--text-secondary); }
+  .qd { padding: 14px 16px; overflow: hidden; }
+  .qd h2 { font-size: 15px; font-weight: 600; margin: 0; } .qd .o { font-size: 12px; color: var(--text-secondary); margin: 2px 0 12px; }
+  .kv { display: grid; grid-template-columns: 140px minmax(0,1fr) 100px; font-size: 12.5px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+  .kv > div { padding: 6px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; min-height: 32px; }
+  .kv .in { display: block; flex: 1; height: 24px; border: 1px solid var(--border-strong); border-radius: 4px; width: 100%; background: var(--surface); }
+  .foot { position: absolute; bottom: 0; left: 300px; right: 0; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface); display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  /* rfp table */
+  .rt { padding: 14px 16px; }
+  /* rfp header */
+  .rh { background: var(--surface); padding: 12px 16px 0; border-bottom: 1px solid var(--border); }
+  .rh .t { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+  .rh .m { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 4px 0 10px; }
+  .rh .m b { color: var(--text); font-weight: 500; }
+  .stages { display: flex; gap: 0; }
+  .stg { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-size: 13px; color: var(--text-secondary); border-bottom: 2px solid transparent; }
+  .stg[aria-current="page"] { color: var(--text); border-color: var(--text); font-weight: 500; }
+  .stg .p { font-size: 11px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+  .stg svg { color: var(--gray-700); }
+  .sub { display: flex; gap: 8px; align-items: center; padding: 10px 16px; }
+  .body3 { display: grid; grid-template-columns: 220px 1fr 240px; height: calc(100% - 36px - 118px); border-top: 1px solid var(--border); }
+  .body3 > div { border-right: 1px solid var(--border); background: var(--surface); padding: 10px; font-size: 12.5px; overflow: hidden; }
+  .li { padding: 6px 8px; border-radius: 4px; display: flex; gap: 6px; } .li.sel { background: var(--surface-selected); }
+  .ph2 { height: 10px; background: var(--gray-100); border-radius: 3px; margin: 7px 0; }
+  .tabs11 { display: flex; flex-wrap: nowrap; overflow: hidden; }
+  .tabs11 a { height: 36px; display: flex; align-items: center; padding: 0 9px; font-size: 13px; color: var(--text-secondary); border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tabs11 a[aria-current="page"] { color: var(--text); border-color: var(--text); font-weight: 500; }
+  .note { position: absolute; bottom: 10px; left: 16px; right: 16px; font-size: 12px; color: var(--text-secondary); background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--r-sm); padding: 8px 10px; }
+</style></head>
+<body>
+
+<section id="d2">
+<h1>D2 · Front door: a queue of decisions, or a table of RFPs</h1>
+<p>Both show the same Tuesday. Data from the demo database (three RFPs, SGI at drafting).</p>
+<div class="pair">
+ <div class="opt rec"><div class="cap"><b>A. Today: decisions queue</b><span class="rec">Recommended</span></div>
+  <div class="frame">
+   <div class="mini-top"><b>Today</b><span class="muted">Tue Sep 22 · 8 need you · 1 waiting on others</span><span style="margin-left:auto" class="kbd">J</span><span class="kbd">K</span><span class="muted" style="font-size:12px">move</span></div>
+   <div class="q">
+    <div class="ql">
+     <div class="qg">DUE TODAY<span>2</span></div>
+     <div class="qi"><svg class="i sm"><use href="#i-user"/></svg><div><div class="v">Assign owner and lead</div><div class="o">SGI 26-26 · kickoff milestone</div></div><div class="d">Today</div></div>
+     <div class="qi" aria-selected="true"><svg class="i sm"><use href="#i-list-checks"/></svg><div><div class="v">Confirm 11 missing fields</div><div class="o">SGI 26-26 · not in the package text</div></div><div class="d">Today</div></div>
+     <div class="qg">THIS WEEK<span>5</span></div>
+     <div class="qi"><svg class="i sm"><use href="#i-scale"/></svg><div><div class="v">Decide 33 candidate gates</div><div class="o">SGI 26-26 · 31 unresolved, 2 conditional</div></div><div class="d">Sep 25</div></div>
+     <div class="qi"><svg class="i sm"><use href="#i-octagon-x"/></svg><div><div class="v">4.01 approved over a blocked claim</div><div class="o">SGI 26-26 · HITRUST, headcount</div></div><div class="d">Sep 25</div></div>
+     <div class="qi"><svg class="i sm"><use href="#i-folder-open"/></svg><div><div class="v">Attest the package</div><div class="o">Unity Health · portal checklist</div></div><div class="d">—</div></div>
+     <div class="qi"><svg class="i sm"><use href="#i-folder-open"/></svg><div><div class="v">Attest the package</div><div class="o">Denver Health 1190</div></div><div class="d">—</div></div>
+     <div class="qi"><svg class="i sm"><use href="#i-inbox"/></svg><div><div class="v">Classify 4 intake items</div><div class="o">Intake</div></div><div class="d">—</div></div>
+    </div>
+    <div class="qd">
+     <h2>Confirm 11 missing fields</h2><div class="o">SGI RFP 26-26 · Extraction read the questionnaire and pages 1 to 77. These weren't stated.</div>
+     <div class="kv">
+      <div>Questions deadline</div><div><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Missing</span></div><div><span class="in"></span></div>
+      <div>Submission timezone</div><div><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Missing</span></div><div><span class="in"></span></div>
+      <div>Contract term</div><div><span class="gv unverified"><svg class="i"><use href="#i-circle-dashed"/></svg>Missing</span></div><div><span class="in"></span></div>
+      <div>Page limit</div><div><span class="gv neutral"><svg class="i"><use href="#i-circle-minus"/></svg>Not applicable</span></div><div class="muted">N. Parker</div>
+      <div>Submission deadline</div><div>Oct 22, 2:00 PM CST</div><div class="muted">N. Parker</div>
+     </div>
+    </div>
+   </div>
+   <div class="foot"><span class="muted">Confirms as Nikki Parker</span><span style="margin-left:auto"></span><button class="btn sm">Open in RFP</button><button class="btn sm primary">Confirm 3 <span class="kbd">⌘↵</span></button></div>
+  </div>
+  <div class="why"><b>Why A:</b> Nikki's day is a list of named acts (confirm, decide, approve, attest). The queue puts each act next to its evidence and her name, and the tabs become the evidence behind the card. A team of four at about two RFPs a week needs "what needs me", not "where is everything".</div>
+ </div>
+ <div class="opt"><div class="cap"><b>B. RFP table (today's command center, restyled)</b></div>
+  <div class="frame">
+   <div class="mini-top"><b>Command center</b><span class="muted">3 active</span></div>
+   <div class="rt">
+    <table class="tbl" style="background:var(--surface);border:1px solid var(--border);border-radius:6px">
+     <thead><tr><th style="width:28%">RFP</th><th>Stage</th><th>Owner</th><th>Next action</th><th>Due</th><th class="n">Gates</th></tr></thead>
+     <tbody>
+      <tr><td class="t">SGI RFP 26-26 Collections</td><td><span class="st">Drafting</span></td><td class="muted">Unassigned</td><td>Draft the responses</td><td class="num">Oct 22</td><td class="n"><span class="gv unverified count"><svg class="i"><use href="#i-circle-dashed"/></svg><b>33</b></span></td></tr>
+      <tr><td class="t">Unity Health Bad Debt</td><td><span class="st">Package acquisition</span></td><td class="muted">Unassigned</td><td class="muted">None set</td><td class="muted">Not extracted</td><td class="n muted">—</td></tr>
+      <tr><td class="t">Denver Health 1190 AR</td><td><span class="st">Package acquisition</span></td><td class="muted">Unassigned</td><td class="muted">None set</td><td class="muted">Not extracted</td><td class="n muted">—</td></tr>
+     </tbody></table>
+   </div>
+   <div class="note">The 11 missing fields, the 33 gates, the approved-over-blocked answer, the two attestations and the 4 intake items each live on a different tab or page. Nikki opens each RFP to find them.</div>
+  </div>
+  <div class="why"><b>Why not B:</b> it answers "where is everything", which leadership asks now and then. It's still in the app as the RFPs page, one click away. As the front door it hides the eight acts behind three rows.</div>
+ </div>
+</div>
+</section>
+
+<section id="d3">
+<h1>D3 · RFP workspace: 11 tabs, or 4 stages plus Activity</h1>
+<p>Same RFP, same moment (drafting). The stage bar shows progress; sub-views keep every existing screen reachable.</p>
+<div class="pair">
+ <div class="opt rec"><div class="cap"><b>A. Package · Decide · Write · Submit · Activity</b><span class="rec">Recommended</span></div>
+  <div class="frame">
+   <div class="rh">
+    <div class="t">SGI RFP 26-26 Collection Services<span class="st me">Drafting</span><span class="tag">White glove</span></div>
+    <div class="m"><span>Due <b>Oct 22, 2:00 PM CST</b> · 30 days</span><span>Owner <b>Unassigned</b></span><span>Decision <b>Pursue</b>, N. Parker</span><span>Spend <b>$0.71</b></span></div>
+    <div class="stages">
+     <a class="stg"><svg class="i sm"><use href="#i-circle-check"/></svg>Package</a>
+     <a class="stg"><svg class="i sm"><use href="#i-circle-check"/></svg>Decide</a>
+     <a class="stg" aria-current="page">Write <span class="p">1 of 83</span></a>
+     <a class="stg">Submit</a>
+     <a class="stg" style="margin-left:auto">Activity</a>
+    </div>
+   </div>
+   <div class="sub"><span class="seg"><a aria-current="true">Answers <span class="faint">83</span></a><a>SME questions <span class="faint">1</span></a><a>Library used <span class="faint">8</span></a><a>Facts registry</a></span></div>
+   <div class="body3"><div><div class="li">1.01 <span class="muted">Not drafted</span></div><div class="li">1.02 <span class="muted">Not drafted</span></div><div class="li sel">4.01 <span class="muted">Approved v2</span></div><div class="ph2"></div><div class="ph2"></div><div class="ph2"></div></div><div><b>4.01</b> RBAC and least privilege<div class="ph2"></div><div class="ph2"></div><div class="ph2" style="width:70%"></div><div class="ph2"></div></div><div><b>Evidence</b><div class="ph2"></div><div class="ph2"></div><div class="ph2"></div></div></div>
+  </div>
+  <div class="why"><b>Why A:</b> the stages match how Nikki talks about an RFP (got the package, decided, writing, submitting). Drafting and Review merge into one Answers workspace: the queue, the editor and the evidence share one screen, so approving an answer doesn't mean switching tabs. Mapping: Package = Package + Extraction + Requirements; Decide = Decision + Plan; Write = Drafting + Review + Registry; Submit = Export + Submission.</div>
+ </div>
+ <div class="opt"><div class="cap"><b>B. Keep the 11 tabs, restyled</b></div>
+  <div class="frame">
+   <div class="rh">
+    <div class="t">SGI RFP 26-26 Collection Services<span class="st me">Drafting</span><span class="tag">White glove</span></div>
+    <div class="m"><span>Due <b>Oct 22, 2:00 PM CST</b> · 30 days</span><span>Owner <b>Unassigned</b></span><span>Decision <b>Pursue</b>, N. Parker</span><span>Spend <b>$0.71</b></span></div>
+    <div class="tabs11"><a>Package</a><a>Extraction</a><a>Requirements</a><a>Decision</a><a>Plan</a><a aria-current="page">Drafting</a><a>Review</a><a>Export</a><a>Submission</a><a>Timeline</a></div>
+   </div>
+   <div class="body3" style="grid-template-columns:260px 1fr;height:calc(100% - 118px)"><div><div class="li">1.01 <span class="muted">Not drafted</span></div><div class="li">1.02 <span class="muted">Not drafted</span></div><div class="li sel">4.01 <span class="muted">Drafted</span></div><div class="ph2"></div><div class="ph2"></div></div><div><b>4.01</b> Draft and sources<div class="ph2"></div><div class="ph2"></div><div class="ph2" style="width:70%"></div></div></div>
+   <div class="note">Approving 4.01 means leaving Drafting for Review. Registry lives under Drafting but isn't a tab. The row wraps below 1280 px.</div>
+  </div>
+  <div class="why"><b>Why not B:</b> zero migration risk for Friday, but ten peers at equal weight say nothing about where the RFP is, and the draft-to-approve loop stays split across two tabs.</div>
+ </div>
+</div>
+</section>
+
+<section id="d4">
+<h1>D4 · Accent: TSI ink for actions, or TSI blue for actions</h1>
+<p>Both keep TSI's two colors. The question is which one marks "act here" when green, amber and red already carry governance meaning.</p>
+<div class="pair">
+ <div class="opt rec"><div class="cap"><b>A. Ink primary (TSI Dark Blue #001E41); blue for focus, selection, links and AI activity</b><span class="rec">Recommended</span></div>
+  <div class="frame" style="height:250px">
+   <div class="rh"><div class="t">4.01 RBAC and least privilege<span class="st me">Drafted</span></div><div class="m"><span>Version 2</span><span><span class="job"><svg class="i xs"><use href="#i-loader-circle"/></svg>Checking claims 4 of 6</span></span></div></div>
+   <div style="padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary">Approve answer</button><button class="btn">Send back</button><button class="btn ghost">Ask an expert</button><span class="gv blocked count"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span><span class="gv contradicts count"><svg class="i"><use href="#i-circle-x"/></svg><b>1</b></span><span class="gv unverified count"><svg class="i"><use href="#i-circle-dashed"/></svg><b>6</b></span><a class="link" style="font-size:13px">source 3, row 12</a></div>
+   <table class="tbl" style="background:var(--surface)"><tbody><tr aria-selected="true"><td style="max-width:none">4.01 The application leverages RBAC following least privilege</td><td class="n" style="max-width:none"><span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Approved</span></td></tr><tr><td style="max-width:none">4.02 Multi-factor authentication for all remote access</td><td class="n" style="max-width:none"><span class="st">Not drafted</span></td></tr></tbody></table>
+  </div>
+  <div class="why"><b>Why A:</b> the only saturated colors on a work screen are the verdicts, so a red or amber chip is never competing with a blue button. Blue keeps one job: where you are and what the system is doing.</div>
+ </div>
+ <div class="opt" data-accent="blue"><div class="cap"><b>B. Blue primary (TSI Bright Blue, darkened to 4.98:1)</b></div>
+  <div class="frame" style="height:250px" data-accent="blue">
+   <div class="rh"><div class="t">4.01 RBAC and least privilege<span class="st me">Drafted</span></div><div class="m"><span>Version 2</span><span><span class="job"><svg class="i xs"><use href="#i-loader-circle"/></svg>Checking claims 4 of 6</span></span></div></div>
+   <div style="padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary">Approve answer</button><button class="btn">Send back</button><button class="btn ghost">Ask an expert</button><span class="gv blocked count"><svg class="i"><use href="#i-octagon-x"/></svg><b>1</b></span><span class="gv contradicts count"><svg class="i"><use href="#i-circle-x"/></svg><b>1</b></span><span class="gv unverified count"><svg class="i"><use href="#i-circle-dashed"/></svg><b>6</b></span><a class="link" style="font-size:13px">source 3, row 12</a></div>
+   <table class="tbl" style="background:var(--surface)"><tbody><tr aria-selected="true"><td style="max-width:none">4.01 The application leverages RBAC following least privilege</td><td class="n" style="max-width:none"><span class="gv supports"><svg class="i"><use href="#i-circle-check"/></svg>Approved</span></td></tr><tr><td style="max-width:none">4.02 Multi-factor authentication for all remote access</td><td class="n" style="max-width:none"><span class="st">Not drafted</span></td></tr></tbody></table>
+  </div>
+  <div class="why"><b>Why not B:</b> familiar and friendly, but blue then means "button", "link", "selected" and "AI running" at once, and the primary button outshouts the blocked chip beside it.</div>
+ </div>
+</div>
+</section>
+<script src="../prototypes/icons.js"></script>
+<script>document.fonts.ready.then(()=>document.body.dataset.ready='1')</script>
+</body></html>
