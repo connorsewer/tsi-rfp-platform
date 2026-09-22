@@ -69,7 +69,7 @@ export function WeightSliders({
                   value={weights[dimension]}
                   disabled={typeof score !== "number"}
                   onChange={(event) => setWeights({ ...weights, [dimension]: Number(event.target.value) })}
-                  className="h-1.5 w-full cursor-pointer appearance-none rounded-sm bg-border accent-[var(--accent-strong)] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-1.5 w-full cursor-pointer appearance-none rounded-sm bg-border accent-accent-strong outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
                   aria-describedby={`weight_${dimension}_value`}
                 />
                 <output id={`weight_${dimension}_value`} htmlFor={`weight_${dimension}`} className="w-12 shrink-0 text-right text-sm font-semibold tabular-nums">
@@ -82,14 +82,14 @@ export function WeightSliders({
         <button
           type="button"
           onClick={() => setWeights(initialWeights)}
-          className="justify-self-start rounded-sm text-sm font-semibold text-[var(--accent-strong)] underline underline-offset-4 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+          className="justify-self-start rounded-sm text-sm font-semibold text-accent-strong underline underline-offset-4 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
         >
           Back to the policy weights
         </button>
       </div>
 
       <div className="grid content-start gap-2 rounded-lg border border-border bg-muted/40 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Under these weights</p>
+        <p className="text-xs font-semibold uppercase text-muted-foreground">Under these weights</p>
         <p className="text-2xl font-semibold leading-tight">{label(ranked.recommendation)}</p>
         <p className="text-sm tabular-nums text-muted-foreground">
           {ranked.weighted_score === null ? "Nothing to weigh" : `${ranked.weighted_score.toFixed(2)} of 5`}

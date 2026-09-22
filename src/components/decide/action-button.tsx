@@ -42,7 +42,7 @@ export function ActionButton({
       >
         {pending ? busyLabel : label}
       </Button>
-      <p role="status" className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
+      <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
         {result ? result.message : hint}
       </p>
     </div>

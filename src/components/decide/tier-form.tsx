@@ -82,7 +82,7 @@ export function TierForm({
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Assigning…" : isOverride ? "Assign this tier as an override" : "Assign this tier"}
         </Button>
-        <p role="status" className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
+        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
           {result ? result.message : "The tier decides what the plan has to cover."}
         </p>
       </div>

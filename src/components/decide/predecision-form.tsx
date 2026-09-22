@@ -81,7 +81,7 @@ export function PreDecisionForm({
         <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
           {pending ? "Authorizing…" : "Authorize work before the decision"}
         </Button>
-        <p role="status" className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
+        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
           {result ? result.message : "The RFP will read work started, decision pending — never as if the decision were made."}
         </p>
       </div>

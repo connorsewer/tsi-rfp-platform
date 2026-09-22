@@ -92,7 +92,7 @@ export function weightedRecommendation(scores: DimensionScores, weights: Weights
   const eligibility = scores.eligibility;
   const capped_by_eligibility = typeof eligibility === "number" && eligibility <= ELIGIBILITY_FLOOR;
 
-  let recommendation: Recommendation =
+  const unweighted: Recommendation =
     weighted_score >= PURSUE_MIN
       ? "pursue"
       : weighted_score >= CONDITIONAL_PURSUE_MIN
@@ -103,16 +103,20 @@ export function weightedRecommendation(scores: DimensionScores, weights: Weights
 
   // An eligibility problem is never resolved by arithmetic. It holds the
   // recommendation at needs_diligence and it never pushes one down to no_pursue.
-  if (capped_by_eligibility && recommendation !== "no_pursue") recommendation = "needs_diligence";
+  const held = capped_by_eligibility && unweighted !== "no_pursue" && unweighted !== "needs_diligence";
+  const recommendation: Recommendation = held ? "needs_diligence" : unweighted;
 
   const parts = contributions
     .map((c) => `${c.dimension.replace(/_/g, " ")} ${c.score.toFixed(1)}×${c.weight}`)
     .join(", ");
-  const explanation = capped_by_eligibility
-    ? `Weighted ${weighted_score.toFixed(2)} of 5 (${parts}), held at needs diligence because eligibility scored ${eligibility!.toFixed(1)}. A person reads the gates.`
-    : `Weighted ${weighted_score.toFixed(2)} of 5 (${parts}).${missing.length ? ` Not scored: ${missing.join(", ")}.` : ""}`;
+  const base = `Weighted ${weighted_score.toFixed(2)} of 5 (${parts}).${missing.length ? ` Not scored: ${missing.join(", ")}.` : ""}`;
+  const explanation = held
+    ? `${base} Held at needs diligence because eligibility scored ${eligibility!.toFixed(1)}. A person reads the gates.`
+    : capped_by_eligibility
+      ? `${base} Eligibility scored ${eligibility!.toFixed(1)}; a person reads the gates before anything else.`
+      : base;
 
-  return { recommendation, weighted_score, contributions, missing, explanation, capped_by_eligibility };
+  return { recommendation, weighted_score, contributions, missing, explanation, capped_by_eligibility: held };
 }
 
 /** The three weight sliders, seeded from policy. Kept here so the client component imports one thing. */

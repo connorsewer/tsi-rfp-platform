@@ -67,6 +67,22 @@ describe("weightedRecommendation", () => {
     expect(result.missing).toHaveLength(3);
   });
 
+  it("never explains a no-pursue as held at needs diligence", () => {
+    // Found in the browser: weak everywhere AND eligibility at the floor read
+    // "No pursue" beside an explanation claiming it was held at needs diligence.
+    const result = weightedRecommendation({ eligibility: 1.67, attractiveness: 2.49, delivery_feasibility: 2.45 }, EQUAL);
+    expect(result.recommendation).toBe("no_pursue");
+    expect(result.capped_by_eligibility).toBe(false);
+    expect(result.explanation).not.toContain("Held at needs diligence");
+    expect(result.explanation).toContain("a person reads the gates");
+
+    // And when the cap does bite, it says so.
+    const held = weightedRecommendation({ eligibility: 2, attractiveness: 5, delivery_feasibility: 5 }, EQUAL);
+    expect(held.recommendation).toBe("needs_diligence");
+    expect(held.capped_by_eligibility).toBe(true);
+    expect(held.explanation).toContain("Held at needs diligence");
+  });
+
   it("puts the pursue line above the conditional line", () => {
     expect(PURSUE_MIN).toBeGreaterThan(CONDITIONAL_PURSUE_MIN);
   });

@@ -125,7 +125,11 @@ export async function generateDecisionPackage(
     decision_model_configuration: decisionModelConfiguration(),
   };
 
-  const run = await gateway.generate(triageDecisionPackageGeneratorTask, taskInput, { rfp_id, correlation_id });
+  const run = await gateway.generate(triageDecisionPackageGeneratorTask, taskInput, {
+    rfp_id,
+    correlation_id,
+    source_reference_ids: inputs.source_reference_ids,
+  });
   const out = run.output;
   if (out.status !== "ok" || !out.result) {
     return {

@@ -116,7 +116,7 @@ export function DecisionForm({
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Recording…" : isOverride ? "Record this override" : "Record this decision"}
         </Button>
-        <p role="status" className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
+        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
           {result ? result.message : "Nothing is sent. The decision, the actor and the rationale are written to the record."}
         </p>
       </div>

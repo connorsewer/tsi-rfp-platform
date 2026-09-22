@@ -54,7 +54,7 @@ export function ApprovePlanForm({
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Approving…" : "Approve the plan and start drafting"}
         </Button>
-        <p role="status" className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
+        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
           {result ? result.message : "Moves the RFP through kickoff pending and planning into drafting, in one recorded step."}
         </p>
       </div>

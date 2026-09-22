@@ -43,7 +43,14 @@ function resilientGateway(real: AiGateway | null, provider: AiProvider | undefin
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       if (real) {
         try {
-          return await real.generate(task, input, provider ? { ...opts, provider } : opts);
+          const run = await real.generate(task, input, provider ? { ...opts, provider } : opts);
+          // A structured refusal is as blocking as a thrown error: the task
+          // returned no result, so the stub carries the path from here.
+          const out = run.output as { status?: string; failure?: { reason_code?: string; summary?: string } | null };
+          if (out?.status === "ok") return run;
+          const why = out?.failure ? `${out.failure.reason_code}: ${out.failure.summary}` : `returned ${out?.status ?? "no status"}`;
+          console.log(`  blocked: ${task.id} ${why}`);
+          blocked.push(`${task.id} refused — ${why}`);
         } catch (err) {
           const message = (err as Error).message;
           console.log(`  blocked: ${task.id} ${message}`);

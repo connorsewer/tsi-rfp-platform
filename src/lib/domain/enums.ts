@@ -350,7 +350,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
   "requirement_gate.disposition_recorded",
   "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
-  "project_plan.generated", "milestone.status_changed",
+  "project_plan.generated", "milestone.status_changed", "kickoff.waived",
   "retrieval.snapshot_created", "response_item.drafted", "response_item.edited", "response_item.approved",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered",
   "content.import_completed", "content.trust_status_changed",

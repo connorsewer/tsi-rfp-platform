@@ -114,6 +114,7 @@ export interface RequirementCounts {
 
 export interface GateLine {
   gate_id: string;
+  source_reference_ids: string[];
   gate_category: string;
   system_classification: string;
   system_rationale: string;
@@ -125,6 +126,7 @@ export interface GateLine {
 
 export interface FieldLine {
   field_name: string;
+  source_reference_ids: string[];
   /** The human value when someone confirmed one, otherwise what the model read. */
   value: string | null;
   status: string;
@@ -141,6 +143,8 @@ export interface DecisionInputs {
   /** Extraction has to have run. Otherwise there is nothing to decide on. */
   ready: boolean;
   not_ready_reason: string | null;
+  /** Every source reference behind the fields and gates, for the provenance envelope. */
+  source_reference_ids: string[];
 }
 
 /**
@@ -158,6 +162,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     .all()
     .map((f) => ({
       field_name: f.field_name,
+      source_reference_ids: f.source_reference_ids as string[],
       value: f.human_value ?? f.normalized_value ?? f.extracted_value,
       status: f.confirmed_at ? "confirmed" : f.status,
       confidence: f.confidence,
@@ -180,6 +185,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     .all()
     .map((g) => ({
       gate_id: g.gate_id,
+      source_reference_ids: g.source_reference_ids as string[],
       gate_category: g.gate_category,
       system_classification: g.system_classification,
       system_rationale: g.system_rationale,
@@ -194,6 +200,9 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     deadline && !Number.isNaN(deadline.getTime()) ? Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000) : null;
 
   const ready = reqRows.length > 0 || fields.length > 0;
+  const source_reference_ids = [
+    ...new Set([...fields.flatMap((f) => f.source_reference_ids), ...gates.flatMap((g) => g.source_reference_ids), ...reqRows.flatMap((r) => r.source_reference_ids as string[])]),
+  ];
   return {
     rfp,
     fields,
@@ -202,6 +211,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     days_remaining,
     ready,
     not_ready_reason: ready ? null : "Extraction has not run, so there are no requirements or fields to decide on.",
+    source_reference_ids,
   };
 }
 
@@ -211,7 +221,10 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
 export function fieldsSummary(inputs: DecisionInputs): string {
   if (inputs.fields.length === 0) return "No fields were extracted.";
   return inputs.fields
-    .map((f) => `- ${f.field_name}: ${f.value ?? "(not found)"} [${f.status}, confidence ${f.confidence.toFixed(2)}${f.confirmed_by ? `, confirmed by ${f.confirmed_by}` : ""}]`)
+    .map(
+      (f) =>
+        `- ${f.field_name}: ${f.value ?? "(not found)"} [${f.status}, confidence ${f.confidence.toFixed(2)}${f.confirmed_by ? `, confirmed by ${f.confirmed_by}` : ""}] source_reference_ids: ${f.source_reference_ids.length ? f.source_reference_ids.join(", ") : "none"}`,
+    )
     .join("\n");
 }
 
@@ -228,7 +241,7 @@ export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
       : inputs.gates
           .map(
             (g) =>
-              `- [${g.gate_category}] ${g.system_classification}, disposition ${g.final_disposition}${g.decided_by ? ` by ${g.decided_by}` : " (nobody has decided it)"}: ${g.requirement_text.slice(0, 200)}`,
+              `- [${g.gate_category}] ${g.system_classification}, disposition ${g.final_disposition}${g.decided_by ? ` by ${g.decided_by}` : " (nobody has decided it)"}: ${g.requirement_text.slice(0, 200)} source_reference_ids: ${g.source_reference_ids.length ? g.source_reference_ids.join(", ") : "none"}`,
           )
           .join("\n");
   return [
@@ -278,6 +291,21 @@ export function packageById(db: Db, decision_package_id: string): DecisionPackag
       .where(eq(triage_decision_packages.decision_package_id, decision_package_id))
       .get() ?? null
   );
+}
+
+/**
+ * Which judge adapter scored a package, from the event the generation wrote.
+ * Read rather than assumed: the page must not claim calibrated TypeSafe scores
+ * when the LLM fallback produced them.
+ */
+export function packageJudgeAdapter(db: Db, decision_package_id: string): string | null {
+  const event = db
+    .select()
+    .from(workflow_events)
+    .where(eq(workflow_events.related_object_id, decision_package_id))
+    .get();
+  const meta = (event?.metadata ?? {}) as { judge_adapter?: string | null };
+  return meta.judge_adapter ?? null;
 }
 
 /** Next version number for the RFP. Versions start at 1 and never reuse. */
