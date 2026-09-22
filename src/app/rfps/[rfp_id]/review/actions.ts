@@ -1,0 +1,88 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getDb } from "@/lib/domain/db";
+import { gateway } from "@/lib/ai-gateway/index";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { approveResponse, editResponse, sendBack } from "@/lib/review/states";
+import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
+
+export interface ReviewActionResult {
+  ok: boolean;
+  message: string;
+}
+
+const refresh = (rfp_id: string) => {
+  revalidatePath(`/rfps/${rfp_id}/review`);
+  revalidatePath(`/rfps/${rfp_id}/drafting`);
+};
+
+const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
+
+/** Edits never overwrite: this writes version n+1 and leaves the status alone. */
+export async function saveEdit(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = editResponse(getDb(), {
+    response_item_id: field(formData, "response_item_id"),
+    response_text: String(formData.get("response_text") ?? ""),
+    actor_id: DEMO_ACTOR_ID,
+  });
+  refresh(rfp_id);
+  return result.ok ? { ok: true, message: `Saved as version ${result.response_item.version}.` } : { ok: false, message: result.error };
+}
+
+/** Refused while a blocked flag stands, unless the reviewer writes down why. */
+export async function approveAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = approveResponse(getDb(), {
+    response_item_id: field(formData, "response_item_id"),
+    actor_id: DEMO_ACTOR_ID,
+    override_reason: field(formData, "override_reason") || undefined,
+  });
+  refresh(rfp_id);
+  return result.ok ? { ok: true, message: `Approved version ${result.response_item.version} as ${DEMO_ACTOR_ID}.` } : { ok: false, message: result.error };
+}
+
+export async function sendAnswerBack(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = sendBack(getDb(), {
+    response_item_id: field(formData, "response_item_id"),
+    actor_id: DEMO_ACTOR_ID,
+    reason: field(formData, "reason"),
+  });
+  refresh(rfp_id);
+  return result.ok ? { ok: true, message: "Sent back to drafting." } : { ok: false, message: result.error };
+}
+
+/** The one model call on this tab. It writes a body and a recipient, nothing else. */
+export async function draftQuestion(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const domain = field(formData, "domain");
+  const open_question = field(formData, "open_question");
+  if (!domain) return { ok: false, message: "Pick the domain that owns this question." };
+  if (!open_question) return { ok: false, message: "Nothing to ask." };
+
+  const result = await draftSmeQuestion(getDb(), gateway, {
+    response_item_id: field(formData, "response_item_id"),
+    domain,
+    open_question,
+    correlation_id: `review-sme-${rfp_id}-${Date.now()}`,
+  });
+  refresh(rfp_id);
+  if (!result.ok) return { ok: false, message: result.error };
+  const { recipient } = result;
+  const routing = recipient.routing === "primary" ? "primary owner" : recipient.routing === "fallback" ? "no primary owner, routed to a backup" : "no owner on file";
+  return { ok: true, message: `Drafted for ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""} (${routing}). Waiting for your dispatch approval.` };
+}
+
+export async function approveQuestionDispatch(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = approveDispatch(getDb(), { sme_question_id: field(formData, "sme_question_id"), approved_by: DEMO_ACTOR_ID });
+  refresh(rfp_id);
+  return result.ok ? { ok: true, message: "Approved. Nothing was sent. Copy the body and send it yourself." } : { ok: false, message: result.error };
+}
+
+export async function recordQuestionAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = recordAnswer(getDb(), {
+    sme_question_id: field(formData, "sme_question_id"),
+    answer_text: String(formData.get("answer_text") ?? ""),
+    actor_id: DEMO_ACTOR_ID,
+  });
+  refresh(rfp_id);
+  return result.ok ? { ok: true, message: "Answer recorded." } : { ok: false, message: result.error };
+}

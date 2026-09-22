@@ -1,0 +1,232 @@
+import { and, eq, isNull, lt } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-drafter";
+import { domain_owners, people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
+
+/**
+ * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
+ * the UI hands over a recipient and a "Copy email" button. Nothing in this file
+ * opens a socket (AGENTS.md rule 8). Silence is never approval (BR-015): an
+ * unanswered question goes `overdue` and stays open.
+ */
+
+export type SmeQuestionRow = typeof sme_questions.$inferSelect;
+
+export interface SmeRecipient {
+  person_id: string | null;
+  name: string;
+  department: string | null;
+  responsibility: string | null;
+  /** How the row was found: the domain's primary owner, any owner, or nobody. */
+  routing: "primary" | "fallback" | "unassigned";
+}
+
+export type SmeResult = { ok: true; question: SmeQuestionRow; recipient: SmeRecipient } | { ok: false; error: string };
+export type SmeUpdate = { ok: true; question: SmeQuestionRow } | { ok: false; error: string };
+
+const UNASSIGNED: SmeRecipient = { person_id: null, name: "Unassigned", department: null, responsibility: null, routing: "unassigned" };
+
+/** Primary owner for the domain, else any current owner, else nobody. */
+export function routeToOwner(db: Db, domain: string): SmeRecipient {
+  const owners = db
+    .select()
+    .from(domain_owners)
+    .where(and(eq(domain_owners.domain, domain), isNull(domain_owners.effective_to)))
+    .all();
+  const owner = owners.find((o) => o.role_type === "primary") ?? owners[0];
+  if (!owner) return UNASSIGNED;
+  const person = db.select().from(people).where(eq(people.person_id, owner.person_id)).get();
+  if (!person) return UNASSIGNED;
+  return {
+    person_id: person.person_id,
+    name: person.name,
+    department: person.department,
+    responsibility: person.rfp_responsibility,
+    routing: owner.role_type === "primary" ? "primary" : "fallback",
+  };
+}
+
+const addDays = (days: number, from = new Date()) => new Date(from.getTime() + days * 86_400_000).toISOString();
+
+function writeEvent(
+  db: Db,
+  question: SmeQuestionRow,
+  event_type: string,
+  actor_type: "user" | "system",
+  actor_id: string,
+  previous_state: string,
+  new_state: string,
+  metadata: Record<string, unknown>,
+) {
+  db.insert(workflow_events)
+    .values({
+      correlation_id: `sme-${question.sme_question_id}`,
+      rfp_id: question.rfp_id,
+      event_type,
+      actor_type,
+      actor_id,
+      previous_state,
+      new_state,
+      related_object_type: "sme_question",
+      related_object_id: question.sme_question_id,
+      metadata,
+    })
+    .run();
+}
+
+/**
+ * The model gets the requirement, the open question and enough of the draft to
+ * see what is missing, plus who it is writing to. It does not get the SME's
+ * email address, because nothing here addresses an email.
+ */
+export async function draftSmeQuestion(
+  db: Db,
+  gateway: AiGateway,
+  input: { response_item_id: string; domain: string; open_question: string; correlation_id: string },
+): Promise<SmeResult> {
+  const item = db.select().from(response_items).where(eq(response_items.response_item_id, input.response_item_id)).get();
+  if (!item) return { ok: false, error: "No such answer." };
+  const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
+  if (!requirement) return { ok: false, error: "That answer has no requirement row." };
+
+  const recipient = routeToOwner(db, input.domain);
+  const run = await gateway.generate(
+    smeQuestionDrafterTask,
+    {
+      requirement_text: requirement.requirement_text,
+      open_question: input.open_question,
+      domain: input.domain,
+      why_it_matters_context: [
+        `Addressed to ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""}.`,
+        recipient.responsibility ? `They answer for: ${recipient.responsibility}` : null,
+        `What the drafter wrote so far: ${item.response_text.slice(0, 600)}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    },
+    { rfp_id: item.rfp_id, correlation_id: input.correlation_id },
+  );
+  if (run.output.status !== "ok" || !run.output.result) {
+    const failure = run.output.failure;
+    return { ok: false, error: failure ? `${failure.reason_code}: ${failure.summary}` : "The model drafted no question." };
+  }
+
+  const draft = run.output.result;
+  const question = db
+    .insert(sme_questions)
+    .values({
+      rfp_id: item.rfp_id,
+      requirement_id: item.requirement_id,
+      response_item_id: item.response_item_id,
+      domain: input.domain,
+      sme_person_id: recipient.person_id,
+      subject: draft.subject,
+      // Verbatim. Nikki reads what would go out, not a summary of it.
+      body: draft.body,
+      status: "pending_dispatch_approval",
+      due_at: addDays(policy.sme.default_question_due_days.value),
+      ai_run_id: run.ai_run_id,
+    })
+    .returning()
+    .get();
+
+  writeEvent(db, question, "sme_question.drafted", "system", "review.draftSmeQuestion", "draft", "pending_dispatch_approval", {
+    domain: input.domain,
+    open_question: input.open_question,
+    routing: recipient.routing,
+    recipient_name: recipient.name,
+    recipient_department: recipient.department,
+    suggested_due_days: draft.suggested_due_days,
+    response_item_id: item.response_item_id,
+  });
+  return { ok: true, question, recipient };
+}
+
+/**
+ * Approval and the start of the clock in one step: there is no moment between
+ * them in this demo, because approving does not send anything. The status says
+ * we are waiting; the due date says how long.
+ */
+export function approveDispatch(db: Db, input: { sme_question_id: string; approved_by: string }): SmeUpdate {
+  const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
+  if (!existing) return { ok: false, error: "No such question." };
+  if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${existing.status.replace(/_/g, " ")}, not waiting for approval.` };
+
+  const at = new Date().toISOString();
+  const question = db
+    .update(sme_questions)
+    .set({ status: "awaiting_response", dispatch_approved_by: input.approved_by, dispatch_approved_at: at })
+    .where(eq(sme_questions.sme_question_id, input.sme_question_id))
+    .returning()
+    .get();
+
+  writeEvent(db, question, "sme_question.dispatch_approved", "user", input.approved_by, "pending_dispatch_approval", "awaiting_response", {
+    domain: question.domain,
+    due_at: question.due_at,
+    sent: false,
+  });
+  return { ok: true, question };
+}
+
+/** The answer comes back by whatever means; a person types it here. */
+export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string }): SmeUpdate {
+  const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
+  if (!existing) return { ok: false, error: "No such question." };
+  if (!input.answer_text.trim()) return { ok: false, error: "Paste what the SME said." };
+
+  const at = new Date().toISOString();
+  const question = db
+    .update(sme_questions)
+    .set({ status: "answered", answer_text: input.answer_text, answered_at: at })
+    .where(eq(sme_questions.sme_question_id, input.sme_question_id))
+    .returning()
+    .get();
+
+  writeEvent(db, question, "sme_question.answered", "user", input.actor_id, existing.status, "answered", {
+    domain: question.domain,
+    was_overdue: existing.status === "overdue",
+    characters: input.answer_text.length,
+  });
+  return { ok: true, question };
+}
+
+/** Past due and unanswered. The row stays open: overdue is a state, not a close. */
+export function markOverdue(db: Db, now = new Date()): SmeQuestionRow[] {
+  const due = db
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.status, "awaiting_response"), lt(sme_questions.due_at, now.toISOString())))
+    .all();
+
+  return due.map((row) => {
+    const question = db.update(sme_questions).set({ status: "overdue" }).where(eq(sme_questions.sme_question_id, row.sme_question_id)).returning().get();
+    writeEvent(db, question, "sme_question.overdue", "system", "review.markOverdue", "awaiting_response", "overdue", {
+      domain: question.domain,
+      due_at: question.due_at,
+      still_open: true,
+    });
+    return question;
+  });
+}
+
+export function smeQuestionsFor(db: Db, rfp_id: string): SmeQuestionRow[] {
+  return db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all();
+}
+
+/** Distinct domains that have an owner on file, for the question's routing picker. */
+export function ownedDomains(db: Db): string[] {
+  return [
+    ...new Set(
+      db
+        .select()
+        .from(domain_owners)
+        .where(isNull(domain_owners.effective_to))
+        .all()
+        .map((o) => o.domain),
+    ),
+  ].sort();
+}
+
+export { openQuestionsFor } from "@/lib/draft/draft";

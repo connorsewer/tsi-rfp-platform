@@ -1,0 +1,152 @@
+import { desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { requirements, response_items, workflow_events } from "@/lib/domain/schema";
+
+/**
+ * WO-review item 1. The only writers of `response_items.status` after drafting.
+ * Every one of them records a person, appends to `change_history`, and writes an
+ * append-only workflow event (AGENTS.md rule 7). Nothing here sends anything.
+ */
+
+export type ResponseItemRow = typeof response_items.$inferSelect;
+export type StateResult = { ok: true; response_item: ResponseItemRow } | { ok: false; error: string };
+
+/** Ties every write on one answer to one event stream. */
+const correlationFor = (response_item_id: string) => `review-${response_item_id}`;
+
+function writeEvent(
+  db: Db,
+  item: ResponseItemRow,
+  event_type: string,
+  actor_id: string,
+  previous_state: string,
+  new_state: string,
+  reason: string | null,
+  metadata: Record<string, unknown>,
+) {
+  db.insert(workflow_events)
+    .values({
+      correlation_id: correlationFor(item.response_item_id),
+      rfp_id: item.rfp_id,
+      event_type,
+      actor_type: "user",
+      actor_id,
+      previous_state,
+      new_state,
+      reason,
+      related_object_type: "response_item",
+      related_object_id: item.response_item_id,
+      metadata,
+    })
+    .run();
+}
+
+/** The row a reviewer is looking at: highest version for that requirement. */
+export function currentVersion(db: Db, requirement_id: string): ResponseItemRow | undefined {
+  return db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+}
+
+const load = (db: Db, response_item_id: string) => db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
+
+/**
+ * An edit never overwrites a draft: it writes the next version and leaves the
+ * status where it was. A reviewer who rewrites an answer has not approved it.
+ */
+export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string }): StateResult {
+  const previous = load(db, input.response_item_id);
+  if (!previous) return { ok: false, error: "No such answer." };
+  if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
+  if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
+
+  const at = new Date().toISOString();
+  const row = db
+    .insert(response_items)
+    .values({
+      // Everything else rides along: same sources, same flags, same routing.
+      ...previous,
+      response_item_id: crypto.randomUUID(),
+      created_at: at,
+      version: previous.version + 1,
+      response_text: input.response_text,
+      edited_by: input.actor_id,
+      edited_at: at,
+      change_history: [...previous.change_history, { at, actor_id: input.actor_id, action: "edited", from_version: previous.version }],
+    })
+    .returning()
+    .get();
+
+  writeEvent(db, row, "response_item.edited", input.actor_id, previous.status, row.status, null, {
+    requirement_id: row.requirement_id,
+    from_version: previous.version,
+    version: row.version,
+    characters: row.response_text.length,
+  });
+  return { ok: true, response_item: row };
+}
+
+/**
+ * A `blocked` governance flag is a compliance stop, not a warning. Approving over
+ * one is a human decision, so it needs a written reason, and the reason lands in
+ * the event ledger where an auditor reads it.
+ */
+export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
+  const item = load(db, input.response_item_id);
+  if (!item) return { ok: false, error: "No such answer." };
+  if (item.status === "approved") return { ok: false, error: "This version is already approved." };
+
+  const blocked = item.governance_flags.filter((f) => f.verdict === "blocked");
+  const override = input.override_reason?.trim();
+  if (blocked.length > 0 && !override) {
+    return {
+      ok: false,
+      error: `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer. Edit the claim out, or record why you are approving it anyway.`,
+    };
+  }
+
+  const at = new Date().toISOString();
+  const row = db
+    .update(response_items)
+    .set({
+      status: "approved",
+      owner_approved_by: input.actor_id,
+      owner_approved_at: at,
+      change_history: [...item.change_history, { at, actor_id: input.actor_id, action: override ? "approved_with_override" : "approved", from_version: item.version }],
+    })
+    .where(eq(response_items.response_item_id, input.response_item_id))
+    .returning()
+    .get();
+
+  writeEvent(db, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+    requirement_id: row.requirement_id,
+    version: row.version,
+    override_reason: override ?? null,
+    overridden_flags: blocked.map((f) => f.claim_text),
+    note: input.note ?? null,
+  });
+  db.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+  return { ok: true, response_item: row };
+}
+
+/** Back to drafting with a reason. `needs_source` says what is missing: a source. */
+export function sendBack(db: Db, input: { response_item_id: string; actor_id: string; reason: string }): StateResult {
+  const item = load(db, input.response_item_id);
+  if (!item) return { ok: false, error: "No such answer." };
+  if (!input.reason.trim()) return { ok: false, error: "Say what is missing. The drafter reads this reason." };
+
+  const at = new Date().toISOString();
+  const row = db
+    .update(response_items)
+    .set({
+      status: "needs_source",
+      change_history: [...item.change_history, { at, actor_id: input.actor_id, action: "sent_back", from_version: item.version }],
+    })
+    .where(eq(response_items.response_item_id, input.response_item_id))
+    .returning()
+    .get();
+
+  writeEvent(db, row, "response_item.sent_back", input.actor_id, item.status, "needs_source", input.reason, {
+    requirement_id: row.requirement_id,
+    version: row.version,
+  });
+  return { ok: true, response_item: row };
+}

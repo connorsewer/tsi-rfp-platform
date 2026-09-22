@@ -232,8 +232,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {
   if (!ai_run_id) return [];
   const run = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
-  const output = run?.output as { result?: { open_questions?: string[] } } | null;
-  return output?.result?.open_questions ?? [];
+  // The gateway wraps the task output: ai_runs.output = { result: <task output>, injection_hints }.
+  const output = run?.output as { result?: { result?: { open_questions?: string[] } } } | null;
+  return output?.result?.result?.open_questions ?? [];
 }
 
 /** Current draft for a requirement: highest version. */
