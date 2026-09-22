@@ -95,9 +95,9 @@ describe("gateway.generate", () => {
 
 describe("modelMismatch", () => {
   it("refuses a model id that belongs to another provider, and allows the provider's own", () => {
-    expect(modelMismatch("anthropic", "gpt-6-astra", "reasoning")).toContain("claude-fable-5-1");
+    expect(modelMismatch("anthropic", "gpt-6-sol", "reasoning")).toContain("claude-fable-5-1");
     expect(modelMismatch("anthropic", "o4-mini", "fast")).not.toBeNull();
-    expect(modelMismatch("openai", "claude-haiku-4-5-20251001", "fast")).toContain("gpt-5-nano");
+    expect(modelMismatch("openai", "claude-haiku-4-5-20251001", "fast")).toContain("gpt-6-luna");
     expect(modelMismatch("anthropic", "claude-fable-5-1", "reasoning")).toBeNull();
     expect(modelMismatch("openai", "gpt-5-nano", "fast")).toBeNull();
     expect(modelMismatch("azure", "gpt-5-nano", "fast")).toBeNull();

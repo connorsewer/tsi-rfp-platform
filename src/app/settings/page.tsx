@@ -1,7 +1,7 @@
 import { PendingApprovalChip } from "@/components/rfp/chips";
 import { PageHeader, Panel } from "@/components/rfp/page-header";
 import { label } from "@/components/rfp/labels";
-import { defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
+import { MODEL_CATALOG, defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
 import { ceilingFor } from "@/lib/ai-gateway/spend";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
@@ -41,7 +41,7 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" lede="Which provider and model each tier uses, which keys are present, and how much has been spent." />
 
       <Section id="models" title="Providers and models" lede="The fast tier handles extraction and classification. The reasoning tier handles drafting, triage synthesis, and verification.">
-        <ModelForm tiers={tiers} defaults={defaults} />
+        <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />
       </Section>
 
       <Section id="keys" title="Keys" lede="Presence only. Keys live in .env and are never shown, logged, or sent anywhere.">

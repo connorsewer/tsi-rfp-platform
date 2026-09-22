@@ -28,31 +28,46 @@ const KEYS = {
 } as const;
 
 /**
- * Seed model ids and prices, per model_id. Source and date named per task instructions.
+ * The models the settings picker offers, with prices per model_id. Source and date named per model.
  *
- * Anthropic model ids + pricing: https://platform.claude.com/docs/en/about-claude/models/overview
- * and https://platform.claude.com/docs/en/about-claude/pricing, fetched 2026-09-21.
- *   - fast = cheapest current (non-retired) Anthropic model: Claude Haiku 4.5 ($1 / $5 per MTok).
- *   - reasoning = strongest current Anthropic model: Claude Fable 5.1, "for demanding reasoning
- *     and long-horizon agentic work" ($10 / $50 per MTok).
- * OpenAI model ids + pricing: https://developers.openai.com/api/docs/pricing, fetched 2026-09-21.
- *   - fast = gpt-5-nano ($0.05 / $0.40 per MTok), reasoning = gpt-6-astra ($10 / $50 per MTok).
- *   Seeded so the settings-page provider switch has a model id and a price without a live fetch.
+ * Anthropic: https://platform.claude.com/docs/en/about-claude/pricing, fetched 2026-09-21.
+ *   Haiku 4.5 is the cheapest current model; Fable 5.1 the strongest.
+ * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
+ *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
+ *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
+ * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
+export interface CatalogModel extends PriceEntry {
+  model_id: string;
+  label: string;
+}
+export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
+  anthropic: [
+    { model_id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5", input_per_million_usd: 1, output_per_million_usd: 5 },
+    { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50 },
+  ],
+  openai: [
+    { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5 },
+    { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10 },
+    { model_id: "gpt-5-nano", label: "GPT-5 nano", input_per_million_usd: 0.05, output_per_million_usd: 0.4 },
+  ],
+  azure: [],
+  google: [],
+};
+
 export const DEFAULT_TIERS: Tiers = {
   fast: { provider: "anthropic", model_id: "claude-haiku-4-5-20251001" },
   reasoning: { provider: "anthropic", model_id: "claude-fable-5-1" },
 };
 export const DEFAULT_OPENAI_TIERS: Tiers = {
-  fast: { provider: "openai", model_id: "gpt-5-nano" },
-  reasoning: { provider: "openai", model_id: "gpt-6-astra" },
+  fast: { provider: "openai", model_id: "gpt-6-luna" },
+  reasoning: { provider: "openai", model_id: "gpt-6-sol" },
 };
-export const DEFAULT_PRICES: PriceTable = {
-  "claude-haiku-4-5-20251001": { input_per_million_usd: 1, output_per_million_usd: 5 },
-  "claude-fable-5-1": { input_per_million_usd: 10, output_per_million_usd: 50 },
-  "gpt-5-nano": { input_per_million_usd: 0.05, output_per_million_usd: 0.4 },
-  "gpt-6-astra": { input_per_million_usd: 10, output_per_million_usd: 50 },
-};
+export const DEFAULT_PRICES: PriceTable = Object.fromEntries(
+  Object.values(MODEL_CATALOG)
+    .flat()
+    .map(({ model_id, input_per_million_usd, output_per_million_usd }) => [model_id, { input_per_million_usd, output_per_million_usd }]),
+);
 
 async function readSetting<T>(db: Db, key: string): Promise<T | undefined> {
   const row = await db.select().from(settings).where(eq(settings.key, key)).get();
@@ -83,11 +98,11 @@ export async function setTiers(tiers: Tiers, db: Db = getDb()): Promise<void> {
   await writeSetting(db, KEYS.tiers, tiers);
 }
 
+/** Stored prices with the catalog laid over them, so a model added to the catalog is priced on an existing db. */
 export async function getPrices(db: Db = getDb()): Promise<PriceTable> {
   const existing = await readSetting<PriceTable>(db, KEYS.prices);
-  if (existing) return existing;
-  await writeSetting(db, KEYS.prices, DEFAULT_PRICES);
-  return DEFAULT_PRICES;
+  if (!existing) await writeSetting(db, KEYS.prices, DEFAULT_PRICES);
+  return { ...existing, ...DEFAULT_PRICES };
 }
 
 export async function setPrices(prices: PriceTable, db: Db = getDb()): Promise<void> {
