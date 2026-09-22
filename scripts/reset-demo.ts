@@ -1,0 +1,132 @@
+/**
+ * `npx tsx scripts/reset-demo.ts [--empty]`
+ *
+ * Rehearsal tool, not part of the app. Puts the demo database back to the
+ * start of the plan §4 script: the three demo RFPs are removed with everything
+ * derived from them, then reloaded from Nikki's files (text extracted, nothing
+ * attested, nothing decided), and the intake queue is re-seeded with the
+ * Saskatchewan notice already converted to the reloaded RFP.
+ *
+ * `--empty` skips the reload so the demo can start with "Load demo packages"
+ * in Settings.
+ *
+ * Kept: content_items, people, domain_owners, facts_registry, settings,
+ * verification_ledger, and every `ai_runs` row (the spend ledger and the
+ * business case's measured tokens). AGENTS.md rule 7 (append-only events) is a
+ * rule for the app; this script deletes demo rows on purpose and says so.
+ */
+process.loadEnvFile?.(".env");
+import fs from "node:fs";
+import path from "node:path";
+import { eq, inArray, sql } from "drizzle-orm";
+import { openDb, type Db } from "@/lib/domain/db";
+import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
+import { seedIntakeQueue } from "@/lib/intake/seed";
+
+const DEMO_NAMES = ["saskatchewan", "unity", "denver"] as const satisfies readonly DemoPackageName[];
+const DEMO_RFP_NAMES = [
+  "Saskatchewan Government Insurance RFP 26-26 Collections Services",
+  "Unity Health Primary & Secondary Bad Debt RFP",
+  "Denver Health RFP No. 1190 AR Outsourcing",
+];
+
+/** Every table with an rfp_id column except rfp_opportunities itself and ai_runs (kept). */
+const RFP_TABLES = [
+  "bid_decisions", "document_chunks", "extracted_fields", "jobs", "outcome_records", "package_items", "portal_checklists",
+  "pre_decision_work_authorizations", "project_milestones", "required_artifacts", "requirement_gates", "requirements",
+  "response_items", "retrieval_snapshots", "sme_questions", "submission_authorizations", "submission_receipts",
+  "support_tier_assignments", "tasks", "triage_decision_packages", "workflow_events",
+];
+
+/** Package files live under data/packages regardless of DATABASE_PATH, so a run against a copied db must leave them alone. */
+const LIVE_DB = !process.env.DATABASE_PATH || path.resolve(process.env.DATABASE_PATH) === path.resolve("./data/rfp.sqlite");
+
+function wipe(db: Db, rfpIds: string[]): void {
+  if (rfpIds.length === 0) return;
+  const list = sql.join(rfpIds.map((id) => sql`${id}`), sql`, `);
+  db.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id in (${list}))`);
+  for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
+  db.delete(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).run();
+  if (LIVE_DB) for (const id of rfpIds) fs.rmSync(path.join("data", "packages", id), { recursive: true, force: true });
+  else console.log("[reset] DATABASE_PATH is not the live db: package files on disk were left alone");
+}
+
+async function main() {
+  const empty = process.argv.includes("--empty");
+  const db = openDb();
+
+  const demoRfps = db.select().from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_name, DEMO_RFP_NAMES)).all();
+  console.log(`[reset] removing ${demoRfps.length} demo RFPs and everything derived from them`);
+  wipe(db, demoRfps.map((r) => r.rfp_id));
+
+  const demoIntake = db.select().from(intake_events).where(eq(intake_events.source_name, "Demo data")).all();
+  const intakeIds = demoIntake.map((r) => r.intake_event_id);
+  if (intakeIds.length > 0) {
+    db.delete(workflow_events).where(inArray(workflow_events.intake_event_id, intakeIds)).run();
+    db.delete(intake_events).where(inArray(intake_events.intake_event_id, intakeIds)).run();
+  }
+  console.log(`[reset] removed ${intakeIds.length} seeded intake events`);
+
+  const seeded = seedIntakeQueue(db, { actor_id: "demo.reset" });
+  console.log(`[reset] intake queue seeded: ${seeded.length} events`);
+
+  if (empty) {
+    console.log("[reset] --empty: no packages loaded. Use Settings > Load demo packages during the demo.");
+    return;
+  }
+
+  for (const name of DEMO_NAMES) {
+    const t0 = Date.now();
+    const result = await loadDemoPackage(db, name, { correlation_id: `demo-reset-${Date.now()}`, actor_id: "demo.reset" });
+    console.log(`[reset] loaded ${name}: ${result.package_item_ids.length} files in ${((Date.now() - t0) / 1000).toFixed(1)} s (${result.rfp_id})`);
+  }
+
+  // The Saskatchewan notice in the queue is the one that became the demo RFP.
+  const sask = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_name, DEMO_RFP_NAMES[0])).get();
+  const notice = seeded.find((r) => r.subject_line?.startsWith("RFP 26-26"));
+  if (sask && notice) {
+    const now = new Date().toISOString();
+    db.update(intake_events)
+      .set({
+        state: "converted_to_rfp",
+        classification: "potential_fit",
+        recommended_action: "download_package",
+        recommended_line_of_business: sask.line_of_business,
+        review_outcome: "converted_to_rfp_opportunity",
+        reviewed_by: "nikki.parker",
+        reviewed_at: now,
+        converted_rfp_id: sask.rfp_id,
+        updated_at: now,
+      })
+      .where(eq(intake_events.intake_event_id, notice.intake_event_id))
+      .run();
+    db.update(rfp_opportunities).set({ intake_event_id: notice.intake_event_id }).where(eq(rfp_opportunities.rfp_id, sask.rfp_id)).run();
+    db.insert(workflow_events)
+      .values({
+        correlation_id: `intake-${notice.intake_event_id}`,
+        intake_event_id: notice.intake_event_id,
+        rfp_id: sask.rfp_id,
+        event_type: "intake_event.converted",
+        previous_state: "received",
+        new_state: "converted_to_rfp",
+        actor_type: "user",
+        actor_id: "nikki.parker",
+        reason: `Converted to ${sask.rfp_name}.`,
+        related_object_type: "rfp_opportunity",
+        related_object_id: sask.rfp_id,
+        metadata: { demo_reset: true },
+      })
+      .run();
+    console.log(`[reset] Saskatchewan notice linked to RFP ${sask.rfp_id}`);
+  }
+
+  const rows = db.select({ name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state, pkg: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).all();
+  for (const r of rows) console.log(`  - ${r.state.padEnd(20)} ${r.pkg.padEnd(18)} ${r.name}`);
+  console.log("[reset] done. Restart nothing: the dev server reads the same file.");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
