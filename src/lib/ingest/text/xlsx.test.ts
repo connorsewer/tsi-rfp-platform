@@ -31,3 +31,36 @@ describe("xlsx text and layout", () => {
     expect(sheet!.row_count).toBe(3);
   });
 });
+
+describe("header-aware layout on a filled questionnaire (Appendix E shape)", () => {
+  const filledPath = path.join(__dirname, "..", "__fixtures__", "filled-appendix.xlsx");
+  beforeAll(async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const cover = wb.addWorksheet("Instructions");
+    cover.addRow(["Response Form", "Response Form", "Response Form"]);
+    cover.addRow(["Proponent Instructions:"]);
+    cover.addRow(["", "Read every tab and respond in the space provided."]);
+    cover.addRow(["", "Attach supporting documents as requested."]);
+    const ws = wb.addWorksheet("Experience");
+    ws.addRow(["Appendix E - Experience", "", "Appendix E - Experience"]);
+    ws.addRow(["ID", "", "Rated Critieria", "Priority", "Proponent Substantiation"]); // header on row 2, typo kept on purpose
+    ws.addRow(["2", "", "Each proponent should include:", "", ""]);
+    ws.addRow(["", "", "General", "General", "General"]); // merged section heading
+    ws.addRow(["2.01", "", "a brief description of the proponent;", "H", "TSI Canada is a specialist provider operating since 1964 with a long answer here."]);
+    ws.addRow(["2.02", "", "prior deliveries relevant to the scope;", "H", "Another long substantiation paragraph that is longer than the question text itself."]);
+    await wb.xlsx.writeFile(filledPath);
+  });
+  afterAll(() => fs.rmSync(filledPath, { force: true }));
+
+  it("picks columns by header keywords, skips the cover tab and merged headings", async () => {
+    const layouts = await questionnaireLayoutForFile(filledPath);
+    expect(layouts.map((l) => l.sheet)).toEqual(["Experience"]);
+    const l = layouts[0];
+    expect(l.header_row).toBe(2);
+    expect(l.id_column).toBe(1);
+    expect(l.question_column_letter).toBe("C");
+    expect(l.answer_column_letter).toBe("E");
+    expect(l.question_rows).toEqual([3, 5, 6]);
+  });
+});
