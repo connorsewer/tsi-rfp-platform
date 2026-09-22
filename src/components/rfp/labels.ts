@@ -15,6 +15,12 @@ const OVERRIDES: Record<string, string> = {
   VETVANTAGE: "VetVantage",
   ARM: "ARM",
   OTHER: "Other",
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  azure: "Azure OpenAI",
+  google: "Google",
+  "llm-fallback": "LLM fallback (estimated)",
+  typesafe: "TypeSafe (calibrated)",
 };
 
 export function label(value: string | null | undefined): string {
