@@ -1,0 +1,169 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { metadataExtractorTask } from "@/lib/ai-gateway/tasks/metadata-extractor";
+import { METADATA_FIELD_NAMES } from "@/lib/ai-gateway/task-schemas";
+import { canStartExtraction } from "@/lib/ingest/portal-checklist";
+import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
+
+/**
+ * WO-extract item 2. AI-TASK-003 over the package, one `extracted_fields` row
+ * per field with its citations. Nothing here sets `human_confirmed` — that is
+ * `confirmField`'s job only (day-review H4: the human gate lives on the row).
+ */
+
+export const CAPTURED_BY = "extract.metadata";
+
+/** The only unconfirmed values that may reach `rfp_opportunities` (WO item 2). */
+const AUTO_COPY_FIELDS = ["submission_deadline", "submission_timezone", "solicitation_number", "issuer_name"] as const;
+export const AUTO_COPY_MIN_CONFIDENCE = 0.8;
+
+export interface ExtractMetadataResult {
+  status: "ok" | "skipped" | "cannot_complete_safely";
+  reason?: string;
+  ai_run_id?: string;
+  fields_written: number;
+  conflicting: number;
+  copied_to_rfp: string[];
+  context: DocumentContext | null;
+  cost_usd: number | null;
+}
+
+export async function extractMetadata(
+  db: Db,
+  gateway: AiGateway,
+  rfp_id: string,
+  correlation_id: string,
+  opts: { maxChars?: number } = {},
+): Promise<ExtractMetadataResult> {
+  const empty = { fields_written: 0, conflicting: 0, copied_to_rfp: [], context: null, cost_usd: null };
+  if (!canStartExtraction(db, rfp_id)) {
+    return { status: "skipped", reason: "The package is not attested: extraction needs a portal checklist first.", ...empty };
+  }
+
+  const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });
+  if (context.items.length === 0) {
+    return { status: "skipped", reason: "No package text to read. Run ingest first.", ...empty };
+  }
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id,
+      rfp_id,
+      event_type: "extraction.run_started",
+      actor_type: "system",
+      actor_id: "extract.extractMetadata",
+      metadata: {
+        items: context.items.length,
+        total_chars: context.total_chars,
+        trimmed: context.trimmed,
+        excluded_reference: context.excluded_reference,
+      },
+    })
+    .run();
+
+  const run = await gateway.generate(
+    metadataExtractorTask,
+    { documents: context.documents, field_names: METADATA_FIELD_NAMES },
+    { rfp_id, correlation_id },
+  );
+
+  if (run.output.status !== "ok" || !run.output.result) {
+    return {
+      status: "cannot_complete_safely",
+      reason: run.output.failure?.summary ?? "The model declined to extract metadata.",
+      ai_run_id: run.ai_run_id,
+      ...empty,
+      cost_usd: run.usage.cost_usd,
+    };
+  }
+
+  const copied_to_rfp: string[] = [];
+  const rfpRow = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  let conflicting = 0;
+  let fields_written = 0;
+
+  for (const field of run.output.result.fields) {
+    // Conflicting fields keep every citation: one source_reference per citation, all ids on the row.
+    const source_reference_ids = writeSourceReferences(db, field.citations, CAPTURED_BY);
+    db.insert(extracted_fields)
+      .values({
+        rfp_id,
+        field_name: field.field_name,
+        extracted_value: field.extracted_value,
+        normalized_value: field.normalized_value,
+        confidence: field.confidence,
+        status: field.status,
+        source_reference_ids,
+        notes: field.notes,
+        ai_run_id: run.ai_run_id,
+      })
+      .run();
+    fields_written++;
+    if (field.status === "conflicting") conflicting++;
+
+    const patch = autoCopyPatch(field.field_name, field.normalized_value ?? field.extracted_value, field.status, field.confidence, rfpRow);
+    if (patch) {
+      db.update(rfp_opportunities).set({ ...patch, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+      copied_to_rfp.push(field.field_name);
+    }
+  }
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id,
+      rfp_id,
+      event_type: "extraction.field_recorded",
+      actor_type: "system",
+      actor_id: "extract.extractMetadata",
+      metadata: { fields_written, conflicting, copied_to_rfp, ai_run_id: run.ai_run_id },
+    })
+    .run();
+
+  return { status: "ok", ai_run_id: run.ai_run_id, fields_written, conflicting, copied_to_rfp, context, cost_usd: run.usage.cost_usd };
+}
+
+/**
+ * The 0.8-and-`found` rule. Anything else is left for a human to confirm —
+ * including a conflicting deadline, which stays visible on the extraction page
+ * with every citation (vault WO-004 acceptance).
+ */
+function autoCopyPatch(
+  field_name: string,
+  value: string | null,
+  status: string,
+  confidence: number,
+  rfpRow: { issuer_name: string } | undefined,
+): Partial<{ submission_deadline: string; submission_timezone: string; solicitation_number: string; issuer_name: string }> | null {
+  if (status !== "found" || confidence < AUTO_COPY_MIN_CONFIDENCE) return null;
+  if (!value || !value.trim()) return null;
+  if (!(AUTO_COPY_FIELDS as readonly string[]).includes(field_name)) return null;
+
+  if (field_name === "submission_deadline") {
+    const iso = isoOrNull(value);
+    return iso ? { submission_deadline: iso } : null;
+  }
+  if (field_name === "submission_timezone") return { submission_timezone: value.trim() };
+  if (field_name === "solicitation_number") return { solicitation_number: value.trim() };
+  // Issuer is only filled when the row has nothing: intake's typed value wins.
+  if (field_name === "issuer_name") {
+    const current = rfpRow?.issuer_name?.trim() ?? "";
+    return current.length === 0 ? { issuer_name: value.trim() } : null;
+  }
+  return null;
+}
+
+/**
+ * Normalized deadline must already be an ISO datetime. A wall-clock string with
+ * no zone is not converted here (day review C1: the zone lives beside it in
+ * `submission_timezone`), so it is left for a human instead of guessed.
+ */
+export function isoOrNull(value: string): string | null {
+  const trimmed = value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(trimmed)) return null;
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(trimmed);
+  if (!hasZone) return trimmed.replace(" ", "T");
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}

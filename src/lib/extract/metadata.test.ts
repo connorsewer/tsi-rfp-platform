@@ -1,0 +1,145 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { document_chunks, extracted_fields, package_items, portal_checklists, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { extractMetadata } from "./metadata";
+import { confirmField } from "./confirm";
+import { createExtractStubGateway } from "./stub-gateway";
+
+function setup(opts: { issuer_name?: string } = {}) {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "Metadata test", issuer_name: opts.issuer_name ?? "Issuer", package_completeness_state: "complete_attested", lifecycle_state: "package_ready" })
+    .returning()
+    .get();
+  db.insert(portal_checklists).values({ rfp_id: rfp.rfp_id, package_complete: true, attested_by: "nikki.parker" }).run();
+  const item = db
+    .insert(package_items)
+    .values({
+      rfp_id: rfp.rfp_id,
+      source_type: "portal_download",
+      original_filename: "Solicitation.pdf",
+      normalized_display_name: "Solicitation",
+      captured_by: "tester",
+      storage_reference: "unused",
+      document_type: "solicitation",
+    })
+    .returning()
+    .get();
+  db.insert(document_chunks)
+    .values({ package_item_id: item.package_item_id, rfp_id: rfp.rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 3", text: "Closing date 14 October 2026.", char_count: 29 })
+    .run();
+  return { db, rfp_id: rfp.rfp_id, package_item_id: item.package_item_id };
+}
+
+function cite(package_item_id: string, locator_value: string, evidence: string) {
+  return { source_object_type: "package_item" as const, source_object_id: package_item_id, locator_type: "page" as const, locator_value, evidence_text: evidence };
+}
+
+function field(overrides: Record<string, unknown>) {
+  return {
+    field_name: "submission_deadline",
+    extracted_value: null,
+    normalized_value: null,
+    confidence: 0.9,
+    status: "found",
+    citations: [],
+    notes: null,
+    ...overrides,
+  };
+}
+
+function scripted(db: Db, fields: unknown[]) {
+  return createExtractStubGateway({ outputs: { "AI-TASK-003": { status: "ok", failure: null, result: { fields } } }, cost_usd: 0.0123 });
+}
+
+describe("extractMetadata", () => {
+  it("keeps every citation on a conflicting field and never copies it to the RFP row", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [
+      field({
+        field_name: "submission_deadline",
+        extracted_value: "14 October 2026 at 14:00",
+        normalized_value: "2026-10-14T14:00:00-06:00",
+        status: "conflicting",
+        confidence: 0.95,
+        citations: [cite(package_item_id, "page 3", "Closing date 14 October 2026"), cite(package_item_id, "page 41", "Addendum 2: closing date 21 October 2026")],
+        notes: "Body and addendum disagree.",
+      }),
+    ]);
+
+    const result = await extractMetadata(db, gateway, rfp_id, "c1");
+
+    expect(result.status).toBe("ok");
+    expect(result.conflicting).toBe(1);
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+    expect(row.status).toBe("conflicting");
+    expect(row.source_reference_ids).toHaveLength(2);
+    const refs = db.select().from(source_references).all();
+    expect(refs.map((r) => r.locator_value).sort()).toEqual(["page 3", "page 41"]);
+    expect(refs.every((r) => r.captured_by === "extract.metadata")).toBe(true);
+    // A conflicting deadline stays visible and unapplied (WO-004 acceptance).
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(rfp.submission_deadline).toBeNull();
+    expect(result.copied_to_rfp).toEqual([]);
+  });
+
+  it("copies to the RFP row only when status is found and confidence is at least 0.8", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: "2026-10-14T20:00:00Z", status: "found", confidence: 0.8, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
+      field({ field_name: "submission_timezone", normalized_value: "America/Regina", status: "found", confidence: 0.9 }),
+      field({ field_name: "solicitation_number", normalized_value: "RFP-26-26", status: "found", confidence: 0.79 }),
+    ]);
+
+    await extractMetadata(db, gateway, rfp_id, "c1");
+
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(rfp.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
+    expect(rfp.submission_timezone).toBe("America/Regina");
+    expect(rfp.solicitation_number).toBeNull(); // 0.79 is below the bar
+  });
+
+  it("leaves a non-empty issuer alone and never writes human_confirmed", async () => {
+    const { db, rfp_id } = setup({ issuer_name: "Saskatchewan Government Insurance" });
+    const gateway = scripted(db, [field({ field_name: "issuer_name", normalized_value: "SGI Canada", status: "found", confidence: 0.99 })]);
+
+    await extractMetadata(db, gateway, rfp_id, "c1");
+
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.issuer_name).toBe("Saskatchewan Government Insurance");
+    expect(db.select().from(extracted_fields).all().every((f) => f.status !== "human_confirmed" && f.confirmed_by === null)).toBe(true);
+  });
+
+  it("refuses to run before the package is attested", async () => {
+    const { db, rfp_id } = setup();
+    db.update(rfp_opportunities).set({ package_completeness_state: "not_started" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+
+    const result = await extractMetadata(db, scripted(db, []), rfp_id, "c1");
+
+    expect(result.status).toBe("skipped");
+    expect(db.select().from(workflow_events).all()).toHaveLength(0);
+  });
+});
+
+describe("confirmField", () => {
+  it("applies the human value to the RFP row and records the confirmation", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: null, status: "ambiguous", confidence: 0.4, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
+    ]);
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+
+    const result = confirmField(db, { extracted_field_id: row.extracted_field_id, human_value: "2026-10-14T14:00:00-06:00", confirmed_by: "nikki.parker" });
+
+    expect(result.ok).toBe(true);
+    expect(result.applied_column).toBe("submission_deadline");
+    const confirmed = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, row.extracted_field_id)).get()!;
+    expect(confirmed.status).toBe("human_confirmed");
+    expect(confirmed.confirmed_by).toBe("nikki.parker");
+    expect(confirmed.confirmed_at).not.toBeNull();
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
+    expect(db.select().from(workflow_events).all().some((e) => e.event_type === "extraction.field_confirmed")).toBe(true);
+  });
+});

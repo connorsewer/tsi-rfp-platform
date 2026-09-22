@@ -1,0 +1,212 @@
+import { eq } from "drizzle-orm";
+import type { z } from "zod";
+import type { Db } from "@/lib/domain/db";
+import { required_artifacts, requirements, workflow_events } from "@/lib/domain/schema";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { DecomposedRequirementSchema } from "@/lib/ai-gateway/task-schemas";
+import { requirementDecomposerTask } from "@/lib/ai-gateway/tasks/requirement-decomposer";
+import { canStartExtraction } from "@/lib/ingest/portal-checklist";
+import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
+import { buildDocumentContext, contextWindows, writeSourceReferences, type ContextItem } from "./context";
+
+/**
+ * WO-extract item 4. AI-TASK-004 per questionnaire or solicitation item, in
+ * page windows for long PDFs, de-duplicated by normalized text. temp_ids from
+ * the model are remapped to minted uuids (plan §5b rule 3).
+ */
+
+export const CAPTURED_BY = "extract.requirements";
+
+/** Items worth decomposing. Everything else (pricing form, terms) is handled elsewhere. */
+const DECOMPOSE_TYPES = ["questionnaire", "solicitation"];
+
+type Decomposed = z.infer<typeof DecomposedRequirementSchema>;
+
+export interface DecomposeResult {
+  status: "ok" | "skipped";
+  reason?: string;
+  requirements_written: number;
+  by_kind: Record<string, number>;
+  duplicates_dropped: number;
+  artifacts_written: number;
+  answer_slots_set: number;
+  windows: number;
+  ai_run_ids: string[];
+  cost_usd: number;
+}
+
+export async function decomposeRequirements(
+  db: Db,
+  gateway: AiGateway,
+  rfp_id: string,
+  correlation_id: string,
+  opts: { maxChars?: number; pageWindow?: number; overlap?: number } = {},
+): Promise<DecomposeResult> {
+  const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
+  if (!canStartExtraction(db, rfp_id)) {
+    return { status: "skipped", reason: "The package is not attested: extraction needs a portal checklist first.", ...empty };
+  }
+
+  // One context per item so a long PDF can be windowed without a shared budget.
+  const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars ?? 1_000_000 });
+  const items = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type));
+  if (items.length === 0) {
+    return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };
+  }
+
+  const seen = new Map<string, string>(); // normalized text -> requirement_id
+  const ai_run_ids: string[] = [];
+  const by_kind: Record<string, number> = {};
+  let requirements_written = 0;
+  let duplicates_dropped = 0;
+  let artifacts_written = 0;
+  let answer_slots_set = 0;
+  let windows = 0;
+  let cost_usd = 0;
+  let ordinal = nextOrdinal(db, rfp_id);
+
+  for (const item of items) {
+    const layouts = await layoutsFor(db, item);
+    for (const window of contextWindows(item, { pageWindow: opts.pageWindow, overlap: opts.overlap })) {
+      windows++;
+      const run = await gateway.generate(
+        requirementDecomposerTask,
+        { documents: [window.untrusted], package_attested_complete: true },
+        { rfp_id, correlation_id },
+      );
+      ai_run_ids.push(run.ai_run_id);
+      cost_usd += run.usage.cost_usd ?? 0;
+      if (run.output.status !== "ok" || !run.output.result) continue;
+
+      // Pass 1: mint an id per temp_id in this window, dropping duplicates by normalized text.
+      const minted = new Map<string, string>();
+      const kept: Decomposed[] = [];
+      for (const req of run.output.result.requirements) {
+        const key = normalize(req.normalized_requirement || req.requirement_text);
+        const existing = seen.get(key);
+        if (existing) {
+          duplicates_dropped++;
+          minted.set(req.temp_id, existing); // a child of a duplicate still hangs off the kept row
+          continue;
+        }
+        const requirement_id = crypto.randomUUID();
+        minted.set(req.temp_id, requirement_id);
+        seen.set(key, requirement_id);
+        kept.push(req);
+      }
+
+      // Pass 2: write, with parents remapped inside this window.
+      for (const req of kept) {
+        const requirement_id = minted.get(req.temp_id)!;
+        const source_reference_ids = writeSourceReferences(db, req.citations, CAPTURED_BY);
+        const answer_slot = answerSlotFor(req, layouts);
+        if (answer_slot) answer_slots_set++;
+        db.insert(requirements)
+          .values({
+            requirement_id,
+            rfp_id,
+            parent_requirement_id: req.parent_temp_id ? minted.get(req.parent_temp_id) ?? null : null,
+            ordinal: ordinal++,
+            requirement_text: req.requirement_text,
+            normalized_requirement: req.normalized_requirement,
+            category: req.category,
+            kind: req.kind,
+            mandatory_level: req.mandatory_level,
+            response_type: req.response_type,
+            character_limit: req.character_limit,
+            page_limit: req.page_limit,
+            evaluation_weight: req.evaluation_weight,
+            source_label: req.source_label,
+            answer_slot,
+            source_reference_ids,
+            ai_run_id: run.ai_run_id,
+          })
+          .run();
+        requirements_written++;
+        by_kind[req.kind] = (by_kind[req.kind] ?? 0) + 1;
+      }
+
+      for (const artifact of run.output.result.required_artifacts) {
+        const name = artifact.name.trim();
+        if (!name || artifactExists(db, rfp_id, name)) continue;
+        db.insert(required_artifacts)
+          .values({ rfp_id, name, source_reference_ids: writeSourceReferences(db, artifact.citations, CAPTURED_BY), ai_run_id: run.ai_run_id })
+          .run();
+        artifacts_written++;
+      }
+    }
+  }
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id,
+      rfp_id,
+      event_type: "extraction.requirements_recorded",
+      actor_type: "system",
+      actor_id: "extract.decomposeRequirements",
+      metadata: { requirements_written, by_kind, duplicates_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids },
+    })
+    .run();
+
+  return {
+    status: "ok",
+    requirements_written,
+    by_kind,
+    duplicates_dropped,
+    artifacts_written,
+    answer_slots_set,
+    windows,
+    ai_run_ids,
+    cost_usd,
+  };
+}
+
+function nextOrdinal(db: Db, rfp_id: string): number {
+  const rows = db.select({ ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  return rows.reduce((max, r) => Math.max(max, r.ordinal + 1), 0);
+}
+
+function artifactExists(db: Db, rfp_id: string, name: string): boolean {
+  return db
+    .select({ name: required_artifacts.name })
+    .from(required_artifacts)
+    .where(eq(required_artifacts.rfp_id, rfp_id))
+    .all()
+    .some((r) => normalize(r.name) === normalize(name));
+}
+
+export function normalize(text: string): string {
+  return text.toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
+}
+
+/** XLSX items only: the sheet layouts that hold the answer columns. */
+async function layoutsFor(db: Db, item: ContextItem): Promise<QuestionnaireLayout[]> {
+  const isSpreadsheet = item.display_name.toLowerCase().endsWith(".xlsx") || item.locators.some((l) => l.locator_type === "row");
+  if (!isSpreadsheet) return [];
+  try {
+    return await questionnaireLayout(db, item.package_item_id);
+  } catch (err) {
+    console.warn(`[extract] no sheet layout for ${item.display_name}: ${(err as Error).message}`);
+    return [];
+  }
+}
+
+/** "Mandatory Requirements row 12" or a source_label of "row 12" -> {sheet, cell: "D12"}. */
+export function answerSlotFor(req: Decomposed, layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
+  if (layouts.length === 0) return null;
+  const candidates = [...req.citations.map((c) => c.locator_value), req.source_label ?? ""];
+  for (const candidate of candidates) {
+    const row = rowNumber(candidate);
+    if (row === null) continue;
+    const layout = layouts.find((l) => candidate.toLowerCase().includes(l.sheet.toLowerCase())) ?? (layouts.length === 1 ? layouts[0] : null);
+    if (!layout || !layout.answer_column_letter) continue;
+    if (!layout.question_rows.includes(row)) continue;
+    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}` };
+  }
+  return null;
+}
+
+function rowNumber(text: string): number | null {
+  const match = /row\s*(\d+)/i.exec(text);
+  return match ? Number(match[1]) : null;
+}

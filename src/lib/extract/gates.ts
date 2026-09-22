@@ -1,0 +1,144 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
+import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
+import { writeSourceReferences } from "./context";
+
+export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
+
+/**
+ * WO-extract item 5. AI-TASK-005 recommends; a person decides. Every gate is
+ * written `unresolved` and only `decideGate` ever writes `final_disposition`
+ * (AGENTS.md rule 12, always-human list).
+ */
+
+export const CAPTURED_BY = "extract.gates";
+
+const GATE_CATEGORIES = [
+  "insurance",
+  "certification",
+  "licensing",
+  "geography",
+  "staffing",
+  "submission_condition",
+  "contractual",
+  "security",
+];
+
+export interface AssessGatesResult {
+  status: "ok" | "skipped";
+  reason?: string;
+  candidates: number;
+  gates_written: number;
+  by_classification: Record<string, number>;
+  ai_run_id?: string;
+  cost_usd: number | null;
+}
+
+export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<AssessGatesResult> {
+  const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const candidates = rows.filter(
+    (r) => (r.mandatory_level === "mandatory" || r.mandatory_level === "unknown") && GATE_CATEGORIES.includes(r.category.toLowerCase()),
+  );
+  if (candidates.length === 0) {
+    return { status: "skipped", reason: "No mandatory requirement in a gate category.", candidates: 0, gates_written: 0, by_classification: {}, cost_usd: null };
+  }
+
+  // No TSI facts yet: the content library is the retrieve module's. The task
+  // then reports uncertainty rather than inventing a capability.
+  const run = await gateway.generate(
+    gateAssessorTask,
+    {
+      requirements: candidates.map((r) => ({ requirement_id: r.requirement_id, requirement_text: r.requirement_text, category: r.category })),
+      tsi_facts: [],
+    },
+    { rfp_id, correlation_id },
+  );
+
+  if (run.output.status !== "ok" || !run.output.result) {
+    return {
+      status: "skipped",
+      reason: run.output.failure?.summary ?? "The model declined to assess gates.",
+      candidates: candidates.length,
+      gates_written: 0,
+      by_classification: {},
+      ai_run_id: run.ai_run_id,
+      cost_usd: run.usage.cost_usd,
+    };
+  }
+
+  const known = new Set(candidates.map((r) => r.requirement_id));
+  const by_classification: Record<string, number> = {};
+  let gates_written = 0;
+
+  for (const gate of run.output.result.gates) {
+    if (!known.has(gate.requirement_id)) continue; // a model-invented id is dropped, not written
+    db.insert(requirement_gates)
+      .values({
+        rfp_id,
+        requirement_id: gate.requirement_id,
+        gate_category: gate.gate_category,
+        system_classification: gate.system_classification,
+        system_rationale: gate.system_rationale,
+        confidence: gate.confidence,
+        source_reference_ids: writeSourceReferences(db, gate.citations, CAPTURED_BY),
+        // Never from the model. A person resolves it through decideGate.
+        final_disposition: "unresolved",
+        ai_run_id: run.ai_run_id,
+      })
+      .run();
+    gates_written++;
+    by_classification[gate.system_classification] = (by_classification[gate.system_classification] ?? 0) + 1;
+  }
+
+  return { status: "ok", candidates: candidates.length, gates_written, by_classification, ai_run_id: run.ai_run_id, cost_usd: run.usage.cost_usd };
+}
+
+export interface DecideGateInput {
+  gate_id: string;
+  final_disposition: GateFinalDisposition;
+  decided_by: string;
+  notes?: string;
+}
+
+export interface DecideGateResult {
+  ok: boolean;
+  error?: string;
+  previous?: string;
+}
+
+/** The only writer of `final_disposition`. */
+export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
+  const decided_by = input.decided_by.trim();
+  if (!decided_by) return { ok: false, error: "A disposition needs the person who decided it." };
+  if (!GATE_FINAL_DISPOSITION.includes(input.final_disposition)) return { ok: false, error: "Unknown disposition." };
+
+  const gate = db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, input.gate_id)).get();
+  if (!gate) return { ok: false, error: "That gate is gone." };
+
+  const now = new Date().toISOString();
+  db.update(requirement_gates)
+    .set({ final_disposition: input.final_disposition, decided_by, decided_at: now, decision_notes: input.notes?.trim() || null })
+    .where(eq(requirement_gates.gate_id, gate.gate_id))
+    .run();
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id: gate.rfp_id,
+      rfp_id: gate.rfp_id,
+      event_type: "requirement_gate.disposition_recorded",
+      actor_type: "user",
+      actor_id: decided_by,
+      related_object_type: "requirement_gate",
+      related_object_id: gate.gate_id,
+      previous_state: gate.final_disposition,
+      new_state: input.final_disposition,
+      reason: input.notes?.trim() || null,
+      metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification },
+    })
+    .run();
+
+  return { ok: true, previous: gate.final_disposition };
+}
