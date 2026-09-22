@@ -16,7 +16,7 @@ export interface DraftActionResult {
  * ponytail: ten per click, not the whole queue. One misclick on a 294-requirement
  * package would otherwise run the provider to its ceiling. Click again to continue.
  */
-const PER_CLICK = 10;
+const PER_CLICK = 3;
 
 /** Draft one answer, then read every claim back against the sources it cites. */
 export async function draftOneAnswer(rfp_id: string, requirement_id?: string): Promise<DraftActionResult> {

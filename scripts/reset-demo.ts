@@ -48,12 +48,14 @@ function wipe(db: Db, rfpIds: string[]): void {
   // Every table that references these rows is wiped below, in no particular order.
   db.run(sql`pragma foreign_keys = off`);
   db.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id in (${list}))`);
+  db.run(sql`delete from source_references where captured_by = 'draft.draftResponse' and source_reference_id in (select value from response_items, json_each(response_items.source_reference_ids) where response_items.rfp_id in (${list}))`);
   for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
   // intake_events.converted_rfp_id points at these rows (the Saskatchewan notice is linked below).
   db.update(intake_events).set({ converted_rfp_id: null }).where(inArray(intake_events.converted_rfp_id, rfpIds)).run();
   db.delete(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).run();
   db.run(sql`pragma foreign_keys = on`);
-  if (LIVE_DB) for (const id of rfpIds) fs.rmSync(path.join("data", "packages", id), { recursive: true, force: true });
+  if (LIVE_DB)
+    for (const id of rfpIds) for (const dir of ["packages", "exports"]) fs.rmSync(path.join("data", dir, id), { recursive: true, force: true });
   else console.log("[reset] DATABASE_PATH is not the live db: package files on disk were left alone");
 }
 

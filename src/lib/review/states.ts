@@ -62,8 +62,14 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   const row = db
     .insert(response_items)
     .values({
-      // Everything else rides along: same sources, same flags, same routing.
+      // Sources and routing ride along; approval and every check belong to the old text (day-2 review E1, E3).
       ...previous,
+      status: previous.status === "approved" || previous.status === "final" ? "needs_domain_review" : previous.status,
+      owner_approved_by: null,
+      owner_approved_at: null,
+      final_approved_at: null,
+      governance_flags: [],
+      risk_score: null,
       response_item_id: crypto.randomUUID(),
       created_at: at,
       version: previous.version + 1,

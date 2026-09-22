@@ -8,8 +8,10 @@ import { systemPrompt, userPrompt } from "./shared";
  * Purpose: identify candidate blockers and conditions that require human resolution.
  */
 export interface GateAssessorInput {
-  requirements: Array<{ requirement_id: string; requirement_text: string; category: string }>;
-  tsi_facts: UntrustedText[];
+  /** Solicitation text: fenced as untrusted (rule 6). source_object_id is the requirement_id the model must echo. */
+  requirements: UntrustedText[];
+  /** TSI's own registry facts: trusted application records. */
+  tsi_facts: Array<{ fact_id: string; text: string }>;
 }
 
 export type GateAssessmentsOutputT = z.infer<typeof GateAssessmentsOutput>;
@@ -32,7 +34,10 @@ export const gateAssessorTask: AiTask<GateAssessorInput, GateAssessmentsOutputT>
         ],
         prohibited: ["Finalize fail/no-bid", "Treat a low-confidence answer as proof of noncompliance", "Rely solely on historical proposals"],
       }),
-      user: userPrompt({ requirements: input.requirements }, input.tsi_facts),
+      user: userPrompt(
+        { tsi_facts: input.tsi_facts, note: "Each untrusted segment below is one requirement; its source_object_id is the requirement_id to return." },
+        input.requirements,
+      ),
     };
   },
 };

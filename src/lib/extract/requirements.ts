@@ -53,7 +53,9 @@ export async function decomposeRequirements(
   // so a 287-page package would take ten minutes of windows. What is trimmed is
   // reported in the event and on the extraction page.
   const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });
-  const items = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type));
+  // Before the inventory has typed the files, everything that is not TSI's own reference material counts.
+  const typed = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type));
+  const items = typed.length > 0 ? typed : context.items;
   if (items.length === 0) {
     return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };
   }
@@ -93,7 +95,7 @@ export async function decomposeRequirements(
 
       // Pass 1: mint an id per temp_id in this window, dropping duplicates by normalized text.
       const minted = new Map<string, string>();
-      const kept: Decomposed[] = [];
+      const kept: Array<{ req: Decomposed; requirement_id: string }> = [];
       for (const req of run.output.result.requirements) {
         if (isNoise(req.requirement_text)) {
           noise_dropped++;
@@ -109,12 +111,11 @@ export async function decomposeRequirements(
         const requirement_id = crypto.randomUUID();
         minted.set(req.temp_id, requirement_id);
         seen.set(key, requirement_id);
-        kept.push(req);
+        kept.push({ req, requirement_id }); // the id travels with the row: a model may reuse a temp_id
       }
 
       // Pass 2: write, with parents remapped inside this window.
-      for (const req of kept) {
-        const requirement_id = minted.get(req.temp_id)!;
+      for (const { req, requirement_id } of kept) {
         const source_reference_ids = writeSourceReferences(db, req.citations, CAPTURED_BY);
         const answer_slot = answerSlotFor(req, layouts);
         if (answer_slot) answer_slots_set++;

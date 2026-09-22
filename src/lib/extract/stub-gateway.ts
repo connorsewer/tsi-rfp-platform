@@ -147,8 +147,8 @@ function stubGates(input: GateAssessorInput) {
     failure: null,
     result: {
       gates: input.requirements.map((r) => ({
-        requirement_id: r.requirement_id,
-        gate_category: r.category,
+        requirement_id: r.source_object_id,
+        gate_category: /^\[([a-z_]+)\]/i.exec(r.text)?.[1] ?? "security",
         system_classification: "unresolved" as const,
         system_rationale: "Stub gateway: no TSI facts supplied, so the gate stays unresolved for a person.",
         confidence: 0.4,

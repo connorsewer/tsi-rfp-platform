@@ -53,7 +53,8 @@ export async function fillQuestionnaire(
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .where(and(eq(response_items.rfp_id, rfp_id), eq(response_items.status, "approved")))
     .orderBy(asc(requirements.ordinal))
-    .all();
+    .all()
+    .filter((r, _, all) => !all.some((o) => o.answer.requirement_id === r.answer.requirement_id && o.answer.version > r.answer.version)); // latest version only (day-2 E2)
 
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(item.storage_reference);

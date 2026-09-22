@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { ConfidenceBand } from "@/components/rfp/confidence-band";
 import { GovernanceChip, PendingApprovalChip, StateChip, type Verdict } from "@/components/rfp/chips";
@@ -40,7 +41,8 @@ interface LevelSummary { level?: string; positive_factors?: Factor[]; concerns?:
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]">) {
   const { rfp_id } = await params;
   const db = getDb();
-  const rfp = (await db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get())!;
+  const rfp = await db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) notFound();
   const pkg = latestPackage(db, rfp_id);
   const judgeAdapter = pkg ? packageJudgeAdapter(db, pkg.decision_package_id) : null;
   const decisions = decisionHistory(db, rfp_id);

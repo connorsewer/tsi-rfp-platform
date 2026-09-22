@@ -56,8 +56,8 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   const run = await gateway.generate(
     gateAssessorTask,
     {
-      requirements: candidates.map((r) => ({ requirement_id: r.requirement_id, requirement_text: r.requirement_text, category: r.category })),
-      tsi_facts: registryFacts(db),
+      requirements: candidates.map((r) => ({ source_object_type: "requirement", source_object_id: r.requirement_id, text: `[${r.category}] ${r.requirement_text}` })),
+      tsi_facts: registryFacts(db).map((f) => ({ fact_id: f.source_object_id, text: f.text })),
     },
     { rfp_id, correlation_id },
   );

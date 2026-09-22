@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { GovernanceChip, PendingApprovalChip, StateChip } from "@/components/rfp/chips";
 import { label } from "@/components/rfp/labels";
@@ -28,7 +29,8 @@ const TD = "px-3 py-3 align-top text-[15px]";
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]">) {
   const { rfp_id } = await params;
   const db = getDb();
-  const rfp = (await db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get())!;
+  const rfp = await db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) notFound();
   const { milestones, tasks } = planFor(db, rfp_id);
   const artifacts = await db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   const tier = rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier ?? null;

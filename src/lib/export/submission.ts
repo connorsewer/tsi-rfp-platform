@@ -32,14 +32,12 @@ export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .all();
-  const approved = new Set(
-    db
-      .select({ requirement_id: response_items.requirement_id })
-      .from(response_items)
-      .where(and(eq(response_items.rfp_id, rfp_id), eq(response_items.status, "approved")))
-      .all()
-      .map((r) => r.requirement_id),
-  );
+  // A requirement counts as approved only when its latest version is (day-2 E2).
+  const latestByReq = new Map<string, { version: number; status: string }>();
+  for (const r of db.select({ requirement_id: response_items.requirement_id, version: response_items.version, status: response_items.status }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
+    if ((latestByReq.get(r.requirement_id)?.version ?? 0) < r.version) latestByReq.set(r.requirement_id, r);
+  }
+  const approved = new Set([...latestByReq.entries()].filter(([, r]) => r.status === "approved").map(([id]) => id));
   const open = questions.filter((q) => !approved.has(q.requirement_id));
 
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();

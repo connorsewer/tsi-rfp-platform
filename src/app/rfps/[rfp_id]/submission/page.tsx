@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { GovernanceChip, StateChip } from "@/components/rfp/chips";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -19,7 +20,8 @@ const LABEL = "text-xs font-semibold uppercase text-muted-foreground";
 export default async function SubmissionPage({ params }: PageProps<"/rfps/[rfp_id]">) {
   const { rfp_id } = await params;
   const db = getDb();
-  const rfp = (await db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get())!;
+  const rfp = await db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) notFound();
 
   const checklist = submissionChecklist(db, rfp_id);
   const authorization = latestAuthorization(db, rfp_id);
