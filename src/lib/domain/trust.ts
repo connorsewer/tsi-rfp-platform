@@ -1,0 +1,46 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "./db";
+import type { TRUST_STATUS } from "./enums";
+import { content_items, verification_ledger, workflow_events } from "./schema";
+
+type TrustStatus = (typeof TRUST_STATUS)[number];
+
+/**
+ * The only writer of `content_items.trust_status` after import (BR-013; always-human list:
+ * "content promotion to trusted"). Writes the ledger row, the status, and the workflow event
+ * in one transaction. Importers set the status on insert only and never change it.
+ */
+export function promoteContentItem(
+  db: Db,
+  input: { content_item_id: string; to: TrustStatus; actor_id: string; note?: string; correlation_id?: string },
+) {
+  if (!input.actor_id.trim()) throw new Error("promoteContentItem: a human actor_id is required");
+  return db.transaction((tx) => {
+    const item = tx.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+    if (!item) throw new Error(`promoteContentItem: no content item ${input.content_item_id}`);
+    const ledger = tx
+      .insert(verification_ledger)
+      .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: input.to, actor_id: input.actor_id, note: input.note ?? null })
+      .returning()
+      .get();
+    tx.update(content_items)
+      .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id })
+      .where(eq(content_items.content_item_id, item.content_item_id))
+      .run();
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: input.correlation_id ?? ledger.ledger_id,
+        event_type: "content.trust_status_changed",
+        previous_state: item.trust_status,
+        new_state: input.to,
+        actor_type: "user",
+        actor_id: input.actor_id,
+        reason: input.note ?? null,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { ledger_id: ledger.ledger_id },
+      })
+      .run();
+    return ledger;
+  });
+}

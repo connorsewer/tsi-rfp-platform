@@ -126,7 +126,7 @@ describe("snapshots", () => {
       hits: [...hits].reverse(),
     });
     expect(reversed.retrieval_snapshot_id).not.toBe(first.retrieval_snapshot_id);
-    expect(snapshotId(first.source_set)).toBe(first.retrieval_snapshot_id);
+    expect(snapshotId({ rfp_id: first.rfp_id, requirement_id: first.requirement_id }, first.source_set)).toBe(first.retrieval_snapshot_id);
   });
 
   it("flags an item whose text changed after the snapshot was frozen", () => {

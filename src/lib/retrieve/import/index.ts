@@ -187,7 +187,7 @@ function statements(db: Db) {
     ),
     update: client.prepare(
       `UPDATE content_items SET title = ?, content_type = ?, content_text_or_reference = ?, content_hash = ?,
-         trust_status = ?, line_of_business_tags = ?, domain_tags = ?, origin = ?, usage_count = ?,
+         line_of_business_tags = ?, domain_tags = ?, origin = ?, usage_count = ?,
          last_used_at = ?, last_reviewed_at = ?, next_review_due_at = ?, metadata = ?, version = version + 1
        WHERE content_item_id = ?`,
     ),
@@ -212,7 +212,8 @@ function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | 
     row.next_review_due_at,
     JSON.stringify(row.metadata),
   ];
-  if (existingId) st.update.run(...args, id);
+  // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion (H2).
+  if (existingId) st.update.run(...args.slice(0, 4), ...args.slice(5), id);
   else st.insert.run(id, ...args.slice(0, 8), row.origin_ref, ...args.slice(8), new Date().toISOString());
   indexContentItem(db, {
     content_item_id: id,
@@ -330,7 +331,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     }
     if (existing) counts.library_enriched++;
     else counts.library_only++;
-    const usedCount = m["Used Count"] ? Number(m["Used Count"].replace(/,/g, "")) : (existing?.usage_count ?? null);
+    const parsedUsed = m["Used Count"] ? Number(m["Used Count"].replace(/,/g, "")) : NaN;
+    const usedCount = Number.isFinite(parsedUsed) ? parsedUsed : (existing?.usage_count ?? null);
     const tags = m["Tags"] ?? "";
     const collections = m["Collections"] ?? "";
     writeRow(
@@ -468,9 +470,13 @@ export function kbContentType(articleType: string): string {
   return "narrative";
 }
 
-/** KB `governance` + `proof_status` -> `TRUST_STATUS`. Never `approved_trusted` (BR-012). */
+/**
+ * KB `governance` + `proof_status` -> `TRUST_STATUS`. An importer never grants any approved
+ * status (BR-012, always-human list): `external-safe` + `verified` still lands as review_needed;
+ * the governance signal stays in `metadata` for the human who promotes it via promoteContentItem.
+ */
 export function kbTrustStatus(governance: string, proofStatus: string): string {
-  if (governance === "external-safe" && proofStatus === "verified") return "approved_with_conditions";
+  if (governance === "external-safe" && proofStatus === "verified") return "review_needed";
   if (governance === "needs-verification") return "review_needed";
   if (governance === "internal-only") return "reference_only";
   return "imported_unreviewed";

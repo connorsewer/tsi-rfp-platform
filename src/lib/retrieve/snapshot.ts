@@ -15,8 +15,8 @@ import type { SearchHit } from "./search";
 export type SnapshotRow = typeof retrieval_snapshots.$inferSelect;
 export type SourceSetEntry = SnapshotRow["source_set"][number];
 
-export function snapshotId(pairs: Array<{ content_item_id: string; content_hash: string }>): string {
-  const material = pairs.map((p) => `${p.content_item_id}:${p.content_hash}`).join("\n");
+export function snapshotId(scope: { rfp_id: string; requirement_id: string }, pairs: Array<{ content_item_id: string; content_hash: string }>): string {
+  const material = [`${scope.rfp_id}/${scope.requirement_id}`, ...pairs.map((p) => `${p.content_item_id}:${p.content_hash}`)].join("\n");
   return createHash("sha256").update(material, "utf8").digest("hex");
 }
 
@@ -39,7 +39,7 @@ export function createRetrievalSnapshot(db: Db, input: CreateSnapshotInput): Sna
     trust_status: h.trust_status,
     usage_count: h.usage_count,
   }));
-  const id = snapshotId(source_set);
+  const id = snapshotId({ rfp_id: input.rfp_id, requirement_id: input.requirement_id }, source_set);
   const values = {
     retrieval_snapshot_id: id,
     rfp_id: input.rfp_id,

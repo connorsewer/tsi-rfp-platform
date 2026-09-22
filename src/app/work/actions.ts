@@ -31,7 +31,7 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
     rfp_name,
     issuer_name,
     line_of_business: lob as LineOfBusiness,
-    submission_deadline: deadline ? new Date(deadline).toISOString() : null,
+    submission_deadline: deadline ? zonedLocalToIso(deadline, timezone) : null,
     submission_timezone: timezone || null,
     next_action: "Acquire the package",
   });
@@ -50,4 +50,28 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
   revalidatePath("/work");
   revalidatePath("/rfps");
   return { ok: true, rfp_id };
+}
+
+/**
+ * `datetime-local` has no zone. Interpret it in the zone the user typed (IANA name, e.g.
+ * "America/Regina"); a missing or unknown zone falls back to UTC and the row keeps the label
+ * so a human can correct it (BR-021: never assume a zone silently).
+ */
+export function zonedLocalToIso(local: string, timezone: string): string {
+  const utcGuess = new Date(`${local}Z`);
+  if (Number.isNaN(utcGuess.getTime())) return local;
+  let zone = timezone;
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone: zone });
+  } catch {
+    zone = "UTC";
+  }
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(utcGuess)
+      .map((p) => [p.type, p.value]),
+  );
+  const asIfZone = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  const offsetMs = asIfZone - utcGuess.getTime();
+  return new Date(utcGuess.getTime() - offsetMs).toISOString();
 }

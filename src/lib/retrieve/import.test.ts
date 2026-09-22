@@ -145,7 +145,7 @@ describe("facts-registry parser", () => {
 
 describe("trust status mapping", () => {
   it("maps KB governance and proof status, and never to approved_trusted", () => {
-    expect(kbTrustStatus("external-safe", "verified")).toBe("approved_with_conditions");
+    expect(kbTrustStatus("external-safe", "verified")).toBe("review_needed");
     expect(kbTrustStatus("needs-verification", "directional")).toBe("review_needed");
     expect(kbTrustStatus("internal-only", "directional")).toBe("reference_only");
     expect(kbTrustStatus("external-safe", "directional")).toBe("imported_unreviewed");
@@ -253,7 +253,7 @@ describe("importAll", () => {
       // BR-012: nothing imported is trusted.
       expect(responsiveRows.every((r) => r.trust_status === "imported_unreviewed")).toBe(true);
       expect(rows.some((r) => r.trust_status === "approved_trusted")).toBe(false);
-      expect(rows.find((r) => r.origin === "kb_wiki")?.trust_status).toBe("approved_with_conditions");
+      expect(rows.find((r) => r.origin === "kb_wiki")?.trust_status).toBe("review_needed");
 
       // The library entry enriched the Responsive row rather than adding one.
       expect(counts.library_entries).toBe(1);
