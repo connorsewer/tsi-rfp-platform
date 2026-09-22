@@ -1,0 +1,288 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { Document, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
+import ExcelJS from "exceljs";
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import { content_items } from "@/lib/domain/schema";
+import { parseLibraryDocXml } from "./import/library-doc";
+import { mapHeader, toRecord, type ResponsiveRecord } from "./import/responsive";
+import { demoOverlayRows, parseFactsRegistry, readFactsRegistry } from "./import/facts-registry";
+import { importAll, kbContentType, kbTrustStatus, lobTagsFor } from "./import";
+
+// ------------------------------------------------------------- library doc
+
+const p = (style: string | null, text: string, drawing = false) =>
+  `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}` +
+  `<w:r>${drawing ? "<w:drawing/>" : ""}<w:t>${text}</w:t></w:r></w:p>`;
+
+const metaTable = (rows: Array<[string, string]>) =>
+  `<w:tbl>${rows
+    .map(([k, v]) => `<w:tr><w:tc>${p(null, k)}</w:tc><w:tc>${p(null, v)}</w:tc></w:tr>`)
+    .join("")}</w:tbl>`;
+
+function entry(id: string, question: string, body: string[], extra: string = "") {
+  return (
+    p("Question", question) +
+    metaTable([
+      ["Question Id", id],
+      ["Tags", "multi-factor authentication;security"],
+      ["Collections", "Information Security"],
+      ["Used Count", "12"],
+      ["Last Used Date", "2026-05-01"],
+      ["Star Rating", "4"],
+      ["Status", "ACTIVE"],
+      ["Next Review Date", "2027-01-01"],
+      ["Last Reviewed Date", "2026-01-01"],
+    ]) +
+    p(null, "") +
+    p("AnswerHeader", "Response") +
+    body.map((line) => p(null, line)).join("") +
+    extra
+  );
+}
+
+const SYNTHETIC_DOC =
+  `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>` +
+  p("Title", "TSI Answer Library") +
+  p("AnswerHeader", "") + // the orphan in the cover block
+  entry("aaa111", "What is your company address?", ["500 Virginia Drive", "Fort Washington, PA"]) +
+  entry("bbb222", "Do you enforce multi-factor authentication?", ["Yes. TSI uses Entrust Identity Guard."]) +
+  entry("ccc333", "Describe your collection workflow.", ["COLLECTION APPROACH"], p(null, "", true) +
+    `<w:tbl><w:tr><w:tc>${p(null, "Stage")}</w:tc><w:tc>${p(null, "Day")}</w:tc></w:tr>` +
+    `<w:tr><w:tc>${p(null, "Letter 1")}</w:tc><w:tc>${p(null, "0")}</w:tc></w:tr></w:tbl>`) +
+  `</w:body></w:document>`;
+
+describe("library-doc parser", () => {
+  it("yields one record per Question paragraph and skips the orphan AnswerHeader", async () => {
+    const records = [];
+    for await (const r of parseLibraryDocXml(SYNTHETIC_DOC)) records.push(r);
+
+    expect(records.map((r) => r.question_id)).toEqual(["aaa111", "bbb222", "ccc333"]);
+    expect(records[0].question).toBe("What is your company address?");
+    expect(records[0].answer).toBe("500 Virginia Drive\nFort Washington, PA");
+    expect(records[0].answer).not.toContain("Response");
+    expect(records[1].metadata["Used Count"]).toBe("12");
+    expect(records[1].metadata["Collections"]).toBe("Information Security");
+    expect(Object.keys(records[1].metadata)).toHaveLength(9);
+    // In-answer tables and image anchors survive as text.
+    expect(records[2].answer).toContain("[image]");
+    expect(records[2].answer).toContain("Letter 1 | 0");
+  });
+});
+
+// -------------------------------------------------------------- responsive
+
+describe("responsive reader", () => {
+  it("maps identically whatever order the columns are in", () => {
+    // exceljs row.values is 1-based, so index 0 is a hole.
+    const orderA = [undefined, "ID", "Question", "Alternate Questions", "Answer_Response", "Tags", "Used Count (Cannot update)", "Last Used Date", "Created Date"];
+    const orderB = [undefined, "ID", "Question", "Alternate Questions", "Answer_Response", "Created Date", "Last Used Date", "Tags", "Used Count (Cannot update)"];
+    const cellsA = [undefined, "id-1", "Q?", "alt", "A.", "tag1;tag2", "7", "2026-05-01", "2023-08-22"];
+    const cellsB = [undefined, "id-1", "Q?", "alt", "A.", "2023-08-22", "2026-05-01", "tag1;tag2", "7"];
+
+    const a = toRecord(mapHeader(orderA), (i) => cellsA[i] ?? "");
+    const b = toRecord(mapHeader(orderB), (i) => cellsB[i] ?? "");
+
+    const expected: ResponsiveRecord = {
+      id: "id-1",
+      question: "Q?",
+      alternate_questions: "alt",
+      answer: "A.",
+      tags: "tag1;tag2",
+      used_count: 7,
+      last_used_date: "2026-05-01",
+      created_date: "2023-08-22",
+    };
+    expect(a).toEqual(expected);
+    expect(b).toEqual(expected);
+  });
+});
+
+// ---------------------------------------------------------- facts registry
+
+const REGISTRY_MD = `# Canonical facts
+
+| Fact | Value | Scope | Proof status | Verifier | Notes |
+|---|---|---|---|---|---|
+| Managed receivables | $60B+ | Cross-LOB | verified | Michael Orefice | Resolved. |
+| Company headcount | 4,900 | Corporate | verified | — | Total employees. |
+| PULSE denial overturn | 86% | Healthcare RCM | verified | Angela Armstrong | Validated. |
+| Operational scale | 20+ sites, 10,000+ agents | Cross-LOB | verified | — | Capacity. |
+| Certifications | SOC 2 Type II, HITRUST | Cross-LOB | external-safe | Andrew Budish | Confirm scope. |
+`;
+
+describe("facts-registry parser", () => {
+  const rows = parseFactsRegistry(REGISTRY_MD);
+  const byId = new Map(rows.map((r) => [r.fact_id, r]));
+
+  it("derives value_number and unit", () => {
+    expect(byId.get("managed-receivables")).toMatchObject({ value_number: 60e9, unit: "USD" });
+    expect(byId.get("company-headcount")).toMatchObject({ value_number: 4900, unit: null });
+    expect(byId.get("pulse-denial-overturn")).toMatchObject({ value_number: 86, unit: "%" });
+    // Non-numeric rows keep value_number null.
+    expect(byId.get("certifications")).toMatchObject({ value_number: null, governance: "external-safe" });
+  });
+
+  it("splits a two-number row into two rows", () => {
+    expect(byId.get("operational-scale-sites")).toMatchObject({ value_number: 20, unit: "sites" });
+    expect(byId.get("operational-scale-agents")).toMatchObject({ value_number: 10000, unit: "agents" });
+    expect(byId.has("operational-scale")).toBe(false);
+  });
+
+  it("keeps registry rows as source=registry and adds the demo overlay", () => {
+    expect(rows.every((r) => r.source === "registry")).toBe(true);
+    const overlay = demoOverlayRows();
+    expect(overlay.map((r) => r.label)).toEqual(["Company headcount", "Certifications"]);
+    expect(overlay.every((r) => r.source === "demo_overlay" && r.governance === "pending Budish sign-off")).toBe(true);
+    expect(overlay[0]).toMatchObject({ value_text: "10,000+", value_number: 10000 });
+    expect(overlay[1].value_text).toContain("HITRUST removed");
+  });
+});
+
+// ------------------------------------------------------------ trust status
+
+describe("trust status mapping", () => {
+  it("maps KB governance and proof status, and never to approved_trusted", () => {
+    expect(kbTrustStatus("external-safe", "verified")).toBe("approved_with_conditions");
+    expect(kbTrustStatus("needs-verification", "directional")).toBe("review_needed");
+    expect(kbTrustStatus("internal-only", "directional")).toBe("reference_only");
+    expect(kbTrustStatus("external-safe", "directional")).toBe("imported_unreviewed");
+    for (const governance of ["external-safe", "needs-verification", "internal-only", "external-approved", "gated-COI", ""]) {
+      for (const proof of ["verified", "directional", "placeholder", ""]) {
+        expect(kbTrustStatus(governance, proof)).not.toBe("approved_trusted");
+      }
+    }
+  });
+
+  it("maps article_type to a content type", () => {
+    expect(kbContentType("proof")).toBe("fact");
+    expect(kbContentType("regulatory")).toBe("policy_or_control");
+    expect(kbContentType("overview")).toBe("narrative");
+  });
+
+  it("maps collections to lines of business", () => {
+    expect(lobTagsFor("TSI Canada", "")).toEqual(["TSI_CANADA"]);
+    expect(lobTagsFor("VetVantage", "")).toEqual(["VETVANTAGE"]);
+    expect(lobTagsFor("Something New", "")).toEqual(["OTHER"]);
+    expect(lobTagsFor("TSI Canada\nInformation Security", "").sort()).toEqual(["OTHER", "TSI_CANADA"]);
+  });
+});
+
+// --------------------------------------------------------- importAll (e2e)
+
+async function fixtures(dir: string) {
+  const responsive = path.join(dir, "responsive.xlsx");
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Answer Library");
+  sheet.addRow(["ID", "Question", "Alternate Questions", "Answer_Response", "Created Date", "Last Used Date", "Tags", "Used Count (Cannot update)"]);
+  sheet.addRow(["aaa111", "What is your company address?", "", "500 Virginia Drive", "2023-08-22", "2026-07-13", "headquarters", 295]);
+  sheet.addRow(["bbb222", "Do you enforce multi-factor authentication?", "", "", "2023-08-22", "2026-05-01", "mfa;security", 8]);
+  await workbook.xlsx.writeFile(responsive);
+
+  const sme = path.join(dir, "sme.xlsx");
+  const smeBook = new ExcelJS.Workbook();
+  const smeSheet = smeBook.addWorksheet("Sheet1");
+  smeSheet.addRow(["TSI RFP SME/Contributor List"]);
+  smeSheet.addRow(["Name", "Title ", "Department", "Phone", "Email", "RFP Responsibility"]);
+  smeSheet.addRow(["Gabe Barrett", "Director", "InfoSec", "", "gabe@example.com", "Oversight of data security technical questions"]);
+  smeSheet.addRow(["Jessica Bachman", "Counsel", "Legal", "", "jess@example.com", "Legal review of RFP Terms and Conditions"]);
+  await smeBook.xlsx.writeFile(sme);
+
+  const wiki = path.join(dir, "wiki");
+  fs.mkdirSync(path.join(wiki, "09-security"), { recursive: true });
+  fs.writeFileSync(
+    path.join(wiki, "09-security", "09-1-controls.md"),
+    `---\narticle_id: "09-security-controls-001"\ntitle: "Security controls"\ndomain: "09-security"\nlob: "Cross-LOB"\narticle_type: "regulatory"\ngovernance: "external-safe"\nproof_status: "verified"\nkeywords: ["security", "encryption"]\n---\n\n# Security controls\n\nNIST-aligned controls.\n`,
+  );
+  fs.writeFileSync(path.join(wiki, "index.md"), `# Index\n\nNo front matter, so not an article.\n`);
+
+  const registry = path.join(dir, "registry.md");
+  fs.writeFileSync(registry, REGISTRY_MD);
+
+  const libraryDoc = path.join(dir, "library.docx");
+  const doc = new Document({
+    styles: { paragraphStyles: [{ id: "Question", name: "Question" }, { id: "AnswerHeader", name: "AnswerHeader" }] },
+    sections: [
+      {
+        children: [
+          new Paragraph({ text: "Do you enforce multi-factor authentication?", style: "Question" }),
+          new Table({
+            rows: ([
+              ["Question Id", "bbb222"],
+              ["Collections", "Information Security"],
+              ["Tags", "mfa;security"],
+              ["Used Count", "8"],
+              ["Star Rating", "4"],
+              ["Status", "ACTIVE"],
+              ["Last Used Date", "2026-05-01"],
+              ["Next Review Date", "2027-01-01"],
+              ["Last Reviewed Date", "2026-01-01"],
+            ] as Array<[string, string]>).map(
+              ([k, v]) => new TableRow({ children: [new TableCell({ children: [new Paragraph(k)] }), new TableCell({ children: [new Paragraph(v)] })] }),
+            ),
+          }),
+          new Paragraph({ text: "Response", style: "AnswerHeader" }),
+          new Paragraph("Yes. TSI uses Entrust Identity Guard for two-factor authentication."),
+        ],
+      },
+    ],
+  });
+  fs.writeFileSync(libraryDoc, await Packer.toBuffer(doc));
+
+  return { responsive: [responsive], smeList: sme, kbWiki: wiki, factsRegistry: registry, libraryDoc };
+}
+
+describe("importAll", () => {
+  it("imports every source, keeps imported rows unreviewed, and is idempotent", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
+    try {
+      const db = openDb(":memory:");
+      const counts = await importAll(db, await fixtures(dir));
+
+      expect(counts.responsive_rows).toBe(2);
+      expect(counts.responsive_empty_answers).toBe(1);
+      expect(counts.kb_articles).toBe(1);
+      expect(counts.people).toBe(2);
+      expect(counts.facts_rows).toBe(8); // 5 table rows, one splits in two, + 2 overlay
+
+      const rows = db.select().from(content_items).all();
+      const responsiveRows = rows.filter((r) => r.origin === "responsive_export");
+      expect(responsiveRows).toHaveLength(2);
+      // BR-012: nothing imported is trusted.
+      expect(responsiveRows.every((r) => r.trust_status === "imported_unreviewed")).toBe(true);
+      expect(rows.some((r) => r.trust_status === "approved_trusted")).toBe(false);
+      expect(rows.find((r) => r.origin === "kb_wiki")?.trust_status).toBe("approved_with_conditions");
+
+      // The library entry enriched the Responsive row rather than adding one.
+      expect(counts.library_entries).toBe(1);
+      expect(counts.library_only).toBe(0);
+      const mfa = responsiveRows.find((r) => r.origin_ref === "bbb222")!;
+      expect(mfa.line_of_business_tags).toContain("OTHER");
+      expect(mfa.domain_tags).toContain("information_security");
+      expect(mfa.metadata.star_rating).toBe("4");
+      // The Responsive answer was empty, so the library answer won.
+      expect(mfa.content_text_or_reference).toContain("Entrust Identity Guard");
+      expect(counts.library_answer_wins).toBe(1);
+
+      // Rerun: same row count, no duplicates.
+      const again = await importAll(db, await fixtures(dir));
+      expect(again.by_origin).toEqual(counts.by_origin);
+      expect(db.select().from(content_items).all()).toHaveLength(rows.length);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("readFactsRegistry", () => {
+  it("reads the real registry file when it is present", () => {
+    const file =
+      "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/knowledge/kb/wiki/current/00-corpus-governance/00-1-canonical-facts-registry.md";
+    if (!fs.existsSync(file)) return;
+    const rows = readFactsRegistry(file);
+    expect(rows.filter((r) => r.source === "registry")).toHaveLength(23); // 22 rows, one split in two
+    expect(rows.filter((r) => r.source === "demo_overlay")).toHaveLength(2);
+  });
+});

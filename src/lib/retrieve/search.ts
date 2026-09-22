@@ -1,0 +1,122 @@
+import type { Db } from "@/lib/domain/db";
+import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
+import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
+
+/**
+ * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,
+ * lexical first, filtered by LOB and tags. LOB / domain / trust filters run
+ * first as a subquery on `content_items`, then bm25 ranks what is left, then
+ * `usage_count` breaks ties (review O1: usage count is the gold signal).
+ */
+
+export type TrustStatus = (typeof TRUST_STATUS)[number];
+
+export interface SearchHit {
+  content_item_id: string;
+  title: string;
+  content_hash: string;
+  trust_status: string;
+  usage_count: number | null;
+  origin: string;
+  line_of_business_tags: string[];
+  domain_tags: string[];
+  /** 1-based position in lexical order. */
+  lexical_rank: number;
+  /** bm25 score (negative, lower is a better match). Reranking overwrites this. */
+  score: number | null;
+  snippet: string;
+}
+
+export interface SearchOptions {
+  query: string;
+  lob?: LineOfBusiness[];
+  domains?: string[];
+  trust?: TrustStatus[];
+  limit?: number;
+}
+
+interface Row {
+  content_item_id: string;
+  title: string;
+  content_hash: string;
+  trust_status: string;
+  usage_count: number | null;
+  origin: string;
+  line_of_business_tags: string | null;
+  domain_tags: string | null;
+  bm25: number;
+  snippet: string;
+}
+
+function jsonArray(text: string | null): string[] {
+  if (!text) return [];
+  try {
+    const parsed: unknown = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(", ");
+
+export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
+  ensureFts(db);
+  const match = toFtsQuery(opts.query);
+  if (!match) return [];
+
+  const where: string[] = [];
+  const params: unknown[] = [];
+  if (opts.lob?.length) {
+    where.push(`EXISTS (SELECT 1 FROM json_each(c2.line_of_business_tags) WHERE value IN (${placeholders(opts.lob.length)}))`);
+    params.push(...opts.lob);
+  }
+  if (opts.domains?.length) {
+    where.push(`EXISTS (SELECT 1 FROM json_each(c2.domain_tags) WHERE value IN (${placeholders(opts.domains.length)}))`);
+    params.push(...opts.domains);
+  }
+  if (opts.trust?.length) {
+    where.push(`c2.trust_status IN (${placeholders(opts.trust.length)})`);
+    params.push(...opts.trust);
+  }
+  const filter = where.length
+    ? `AND f.content_item_id IN (SELECT c2.content_item_id FROM content_items c2 WHERE ${where.join(" AND ")})`
+    : "";
+
+  const sql = `
+    SELECT c.content_item_id, c.title, c.content_hash, c.trust_status, c.usage_count, c.origin,
+           c.line_of_business_tags, c.domain_tags,
+           ${BM25} AS bm25,
+           snippet(content_fts, 2, '', '', ' … ', 24) AS snippet
+    FROM content_fts f
+    JOIN content_items c ON c.content_item_id = f.content_item_id
+    WHERE content_fts MATCH ? ${filter}
+    ORDER BY bm25 ASC, COALESCE(c.usage_count, 0) DESC
+    LIMIT ?`;
+
+  const rows = rawClient(db)
+    .prepare(sql)
+    .all(match, ...params, opts.limit ?? 20) as Row[];
+
+  return rows.map((r, i) => ({
+    content_item_id: r.content_item_id,
+    title: r.title,
+    content_hash: r.content_hash,
+    trust_status: r.trust_status,
+    usage_count: r.usage_count,
+    origin: r.origin,
+    line_of_business_tags: jsonArray(r.line_of_business_tags),
+    domain_tags: jsonArray(r.domain_tags),
+    lexical_rank: i + 1,
+    score: r.bm25,
+    snippet: r.snippet.replace(/\s+/g, " ").trim(),
+  }));
+}
+
+/** Full text of a hit, for reranking and snapshot loading. */
+export function contentBody(db: Db, content_item_id: string): string {
+  const row = rawClient(db)
+    .prepare(`SELECT content_text_or_reference AS body FROM content_items WHERE content_item_id = ?`)
+    .get(content_item_id) as { body: string } | undefined;
+  return row?.body ?? "";
+}

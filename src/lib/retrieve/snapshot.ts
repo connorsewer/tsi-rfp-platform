@@ -1,0 +1,82 @@
+import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, retrieval_snapshots } from "@/lib/domain/schema";
+import type { SearchHit } from "./search";
+
+/**
+ * Phase 1 of two-phase retrieval (WO-retrieve item 10, plan §5b rule 2).
+ * The snapshot id is a sha256 over the ordered (content_item_id, content_hash)
+ * pairs, so the same frozen set always has the same id and any reorder or edit
+ * produces a different one. Phase 2 (drafting) reads only through
+ * `loadSnapshotSources`, which flags items whose text has changed since.
+ */
+
+export type SnapshotRow = typeof retrieval_snapshots.$inferSelect;
+export type SourceSetEntry = SnapshotRow["source_set"][number];
+
+export function snapshotId(pairs: Array<{ content_item_id: string; content_hash: string }>): string {
+  const material = pairs.map((p) => `${p.content_item_id}:${p.content_hash}`).join("\n");
+  return createHash("sha256").update(material, "utf8").digest("hex");
+}
+
+export interface CreateSnapshotInput {
+  rfp_id: string;
+  requirement_id: string;
+  query: string;
+  filters?: Record<string, unknown>;
+  hits: SearchHit[];
+}
+
+export function createRetrievalSnapshot(db: Db, input: CreateSnapshotInput): SnapshotRow {
+  const source_set: SourceSetEntry[] = input.hits.map((h, i) => ({
+    content_item_id: h.content_item_id,
+    content_hash: h.content_hash,
+    rank: i + 1,
+    lexical_rank: h.lexical_rank,
+    score: h.score,
+    title: h.title,
+    trust_status: h.trust_status,
+    usage_count: h.usage_count,
+  }));
+  const id = snapshotId(source_set);
+  const values = {
+    retrieval_snapshot_id: id,
+    rfp_id: input.rfp_id,
+    requirement_id: input.requirement_id,
+    query: input.query,
+    filters: input.filters ?? {},
+    source_set,
+  };
+  // Same frozen set twice is the same snapshot; keep the first row.
+  db.insert(retrieval_snapshots).values(values).onConflictDoNothing().run();
+  return db.select().from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, id)).get()!;
+}
+
+export interface SnapshotSource extends SourceSetEntry {
+  /** Current text. `stale` means it no longer hashes to what the snapshot froze. */
+  body: string;
+  current_hash: string;
+  stale: boolean;
+  missing: boolean;
+}
+
+/** The only door into a frozen source set. */
+export function loadSnapshotSources(db: Db, retrieval_snapshot_id: string): SnapshotSource[] {
+  const snap = db
+    .select()
+    .from(retrieval_snapshots)
+    .where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id))
+    .get();
+  if (!snap) throw new Error(`loadSnapshotSources: no snapshot ${retrieval_snapshot_id}`);
+  return snap.source_set.map((entry) => {
+    const item = db.select().from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get();
+    return {
+      ...entry,
+      body: item?.content_text_or_reference ?? "",
+      current_hash: item?.content_hash ?? "",
+      stale: !item || item.content_hash !== entry.content_hash,
+      missing: !item,
+    };
+  });
+}
