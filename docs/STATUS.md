@@ -4,7 +4,7 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 
 ## State right now
 
-**Phase 0 (setup) complete, 2026-09-21 evening.** Repo scaffolded, contracts written, tests green, first commit. Next: Phase 1 (Tuesday) starting with the TypeSafe citation-check spike.
+**Phase 1 in progress, 2026-09-21 late evening.** Ingest and ai-gateway built (Sonnet), reviewed and fixed by the coordinator, committed. Retrieve and app shell building. **Blocker for Connor: the Anthropic key in `.env` has no credit balance; every LLM call fails. TypeSafe works. OpenAI works but is capped at $10 and reserved for the demo.**
 
 ## Task graph (one row per module; day order from plan §6)
 
@@ -15,11 +15,11 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 | 0.3 | Shared contracts: enums, schema, SourceReference, AiTask, provenance, task schemas 001–009 (+011), policy | Mon | 0.2 | coordinator | done | 4 seam tests pass |
 | 0.4 | `.env` from key files; `.env.example`; UI skills saved to `.claude/skills/` | Mon | 0.2 | coordinator | done | keys never leave `.env` |
 | 1.0 | TypeSafe citation-check spike (5 Saskatchewan answers, 30 min) | Mon | 0.3, .env | coordinator | done | 11/12 right, 147 ms median; build the typesafe adapter (docs/spikes/) |
-| 1.1 | `ai-gateway`: generate (two-provider test), judge (typesafe + llm-fallback), spend ceilings, cost telemetry, settings rows | Tue | 0.3, 1.0 | opus | todo | Anthropic default; OpenAI one small call only |
+| 1.1 | `ai-gateway`: generate (two-provider test), judge (typesafe + llm-fallback), spend ceilings, cost telemetry, settings rows | Mon | 0.3, 1.0 | sonnet + coordinator review | done | OpenAI live test passed ($0.0013); Anthropic blocked on credit; 3 review fixes (see commit 94220f0) |
 | 1.2 | Sonnet recon: structure of the 524k-word library doc + Responsive export + KB front matter | Mon | – | sonnet | done | docs/recon/library-structure-2026-09-22.md; mammoth OOMs on the library doc, parse XML |
-| 1.3 | `ingest`: upload, inventory (task 002), PDF/DOCX/XLSX text with locators -> document_chunks, filename preservation, checksums | Mon–Tue | 0.3 | opus | in progress | demo packages: Saskatchewan, Unity Health, Denver Health |
-| 1.4 | `retrieve`: import library doc, Responsive export, KB, facts registry (+D1/D3 overlay) into content_items; FTS5; two-phase search -> retrieval_snapshots | Tue | 0.3, 1.2 | opus | todo | dedup by question text; usage_count sorts |
-| 1.5 | App shell: layout, nav, TSI tokens, command center skeleton, RFP detail tabs | Tue | 0.2 | opus | todo | skills: impeccable, tsi-design-system, interface-design, baseline-ui |
+| 1.3 | `ingest`: upload, inventory (task 002), PDF/DOCX/XLSX text with locators -> document_chunks, filename preservation, checksums | Mon | 0.3 | sonnet + coordinator review | done | demo packages: Saskatchewan, Unity Health, Denver Health |
+| 1.4 | `retrieve`: import library doc, Responsive export, KB, facts registry (+D1/D3 overlay) into content_items; FTS5; two-phase search -> retrieval_snapshots | Mon–Tue | 0.3, 1.2 | opus | in progress | dedup by question text; usage_count sorts |
+| 1.5 | App shell: layout, nav, TSI tokens, command center skeleton, RFP detail tabs | Mon–Tue | 0.2 | opus | in progress | skills: impeccable, tsi-design-system, interface-design, baseline-ui |
 | 1.R | Tuesday review (fresh opus): contradictions, broken seams, human-gate bypasses | Tue | 1.1–1.5 | opus | todo | |
 | 2.1 | `extract`: tasks 003, 004, 005 with source_references; conflicting-field flag | Wed | 1.1, 1.3 | opus | todo | P0 |
 | 2.2 | `decide`: tasks 006, 007, 008; decision package w/ judge dimension scores + weight sliders; bid decision (override keeps rec); tier assignment; pre-decision auth; plan back-planned | Wed | 1.1, 2.1 | opus | todo | P1; all decisions are human forms |
@@ -37,7 +37,8 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 
 ## Blockers and open inputs
 
-- OpenAI key is in `.env` but restricted until IT approval (plan §8b). Ceiling $10.
+- **Anthropic key (TSI Marketing Machine) has no credit balance.** Connor: add credit or swap `ANTHROPIC_API_KEY` in `.env` for a funded key. Until then no extraction, drafting or fallback-judge call can run. Found 2026-09-21 ~20:45 by both builders' live checks.
+- OpenAI key is in `.env` but restricted until IT approval (plan §8b). Ceiling $10. Live two-provider test used $0.0013.
 - Connor's Anthropic key was not in the shell env; using the "TSI Marketing Machine" key file (DECISIONS.md D-003). Connor can swap the `.env` line.
 - No original solicitation PDF from Nikki. Belleville `PreviewMyBid.pdf` covers the portal moment if needed.
 
@@ -46,4 +47,4 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 - 2026-09-21 19:35 — session start. Read plan, vault contracts, environment. Context ~15%.
 - 2026-09-21 19:55 — Phase 0 done: scaffold, deps, `.env`, contracts, seam tests (4 pass), lint, typecheck, docs, UI skills. Context ~25%.
 - 2026-09-21 20:30 — Opus spike agent died 3x on API 5xx; coordinator ran the spike: 11/12 right, median 147 ms, recommend typesafe adapter. Recon done (821 library entries, join Responsive by Question Id). Ingest builder launched. Skills-refresh (Sonnet) running per Connor. Context ~40%.
-
+- 2026-09-21 21:20 — Ingest and gateway reviewed and committed (ingest blanking bug fixed: it had cleared the cover tab, not TSI's answers; gateway: object-rooted fallback schema, score mapping, one AI-TASK-002). Retrieve and app shell launched on Opus. Anthropic credit blocker logged. Context ~52%.
