@@ -1,34 +1,157 @@
 import { describe, expect, it } from "vitest";
-import { prioritize, type Prioritizable } from "./prioritize";
+import { handoffCard, prioritize, priorityLevel, riskLevel, type HandoffSubject, type Prioritizable } from "./prioritize";
 
-const row = (id: string, submission_deadline: string | null, blocker: string | null, lifecycle_state: string) =>
-  ({ id, submission_deadline, blocker, lifecycle_state }) as Prioritizable & { id: string };
+/** Fixed clock: the order and the risk level both depend on "now". */
+const NOW = new Date("2026-09-21T12:00:00.000Z");
+const hoursFromNow = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
-describe("prioritize", () => {
-  it("puts the nearest deadline first and nulls last", () => {
-    const rows = [
-      row("no-deadline", null, null, "drafting"),
-      row("late", "2026-12-01T17:00:00Z", null, "drafting"),
-      row("soon", "2026-09-23T17:00:00Z", null, "drafting"),
-      row("mid", "2026-10-15T17:00:00Z", null, "drafting"),
-      row("no-deadline-blocked", null, "Waiting on portal access", "drafting"),
-    ];
-    expect(prioritize(rows).map((r) => r.id)).toEqual(["soon", "mid", "late", "no-deadline-blocked", "no-deadline"]);
+const row = (id: string, over: Partial<Prioritizable> = {}) =>
+  ({
+    id,
+    submission_deadline: null,
+    blocker: null,
+    lifecycle_state: "drafting",
+    open_gate_count: 0,
+    at_risk_milestone_count: 0,
+    awaiting_sme_count: 0,
+    work_started_before_decision: false,
+    package_completeness_state: "complete_attested",
+    ...over,
+  }) as Prioritizable & { id: string };
+
+describe("priorityLevel", () => {
+  // One fixture per level of the spec's order (vault 08_UX/04_Command_Center.md).
+  const fixtures: Array<[number, Prioritizable & { id: string }]> = [
+    [1, row("deadline-risk", { submission_deadline: hoursFromNow(40) })],
+    [2, row("overdue-decision", { lifecycle_state: "work_started_decision_pending", work_started_before_decision: true })],
+    [3, row("blocked", { blocker: "Portal registration refused" })],
+    [4, row("open-gate", { open_gate_count: 2 })],
+    [5, row("authorization", { lifecycle_state: "submission_ready" })],
+    [6, row("milestone-delay", { at_risk_milestone_count: 1 })],
+    [6, row("awaiting-sme", { awaiting_sme_count: 3 })],
+    [8, row("informational")],
+  ];
+
+  it.each(fixtures)("puts %s at its own level", (level, fixture) => {
+    expect(priorityLevel(fixture, NOW)).toBe(level);
   });
 
-  it("breaks a deadline tie on a blocker, then on lifecycle order", () => {
-    const d = "2026-09-25T17:00:00Z";
+  it("orders the eight fixtures by level, most severe first", () => {
+    const ordered = prioritize(
+      fixtures.map(([, r]) => r),
+      NOW,
+    );
+    expect(ordered.map((r) => r.id)).toEqual([
+      "deadline-risk",
+      "overdue-decision",
+      "blocked",
+      "open-gate",
+      "authorization",
+      "milestone-delay",
+      "awaiting-sme",
+      "informational",
+    ]);
+  });
+
+  it("treats an overdue deadline as deadline risk, and a distant one as not", () => {
+    expect(priorityLevel(row("overdue", { submission_deadline: hoursFromNow(-5) }), NOW)).toBe(1);
+    expect(priorityLevel(row("far", { submission_deadline: hoursFromNow(400) }), NOW)).toBe(8);
+  });
+
+  it("reads a blocked package as a blocker even with no blocker text", () => {
+    expect(priorityLevel(row("no-access", { package_completeness_state: "blocked_access" }), NOW)).toBe(3);
+  });
+});
+
+describe("prioritize", () => {
+  it("breaks a level tie on the nearest deadline, then on process order", () => {
     const rows = [
-      row("clear-late-state", d, null, "submission_ready"),
-      row("clear-early-state", d, null, "package_acquisition"),
-      row("blocked", d, "No Q&A response", "submission_ready"),
+      row("later-deadline", { submission_deadline: hoursFromNow(60), lifecycle_state: "drafting" }),
+      row("soonest", { submission_deadline: hoursFromNow(4), lifecycle_state: "drafting" }),
+      row("same-as-soonest-earlier-state", { submission_deadline: hoursFromNow(4), lifecycle_state: "package_acquisition" }),
     ];
-    expect(prioritize(rows).map((r) => r.id)).toEqual(["blocked", "clear-early-state", "clear-late-state"]);
+    expect(prioritize(rows, NOW).map((r) => r.id)).toEqual(["same-as-soonest-earlier-state", "soonest", "later-deadline"]);
+  });
+
+  it("sorts a row with no deadline after one with a deadline at the same level", () => {
+    const rows = [row("none", { open_gate_count: 1 }), row("dated", { open_gate_count: 1, submission_deadline: hoursFromNow(500) })];
+    expect(prioritize(rows, NOW).map((r) => r.id)).toEqual(["dated", "none"]);
   });
 
   it("does not mutate its input", () => {
-    const rows = [row("b", "2026-11-01", null, "drafting"), row("a", "2026-10-01", null, "drafting")];
-    prioritize(rows);
+    const rows = [row("b", { submission_deadline: hoursFromNow(200) }), row("a", { submission_deadline: hoursFromNow(100) })];
+    prioritize(rows, NOW);
     expect(rows.map((r) => r.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("riskLevel", () => {
+  it("is red when the deadline is inside 72 hours and drafting has not started", () => {
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(40), lifecycle_state: "analysis_in_progress" }), NOW)).toBe("red");
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(-2), lifecycle_state: "package_acquisition" }), NOW)).toBe("red");
+  });
+
+  it("is not red once drafting has started, however close the deadline", () => {
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(4), lifecycle_state: "drafting" }), NOW)).toBe("green");
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(4), lifecycle_state: "final_qa" }), NOW)).toBe("green");
+  });
+
+  it("is amber on an unresolved gate or a blocker", () => {
+    expect(riskLevel(row("x", { open_gate_count: 1 }), NOW)).toBe("amber");
+    expect(riskLevel(row("x", { blocker: "No Q&A response" }), NOW)).toBe("amber");
+  });
+
+  it("is green with no crunch, no gate and no blocker", () => {
+    expect(riskLevel(row("x", { submission_deadline: hoursFromNow(500), lifecycle_state: "planning" }), NOW)).toBe("green");
+  });
+});
+
+describe("handoffCard", () => {
+  const subject = (over: Partial<HandoffSubject> = {}): HandoffSubject => ({
+    rfp_name: "Saskatchewan Government Insurance RFP 26-26 Collections Services",
+    issuer_name: "Saskatchewan Government Insurance",
+    owner_name: "Nikki Parker",
+    lead_name: "Dana Reyes",
+    lifecycle_state: "analysis_in_progress",
+    submission_deadline: hoursFromNow(40),
+    submission_timezone: "CST",
+    next_action: "Confirm the extracted deadline",
+    next_action_due_at: hoursFromNow(6),
+    blocker: null,
+    open_gate_count: 0,
+    ...over,
+  });
+
+  it("answers where, who, next and blocked in four sentences", () => {
+    const card = handoffCard(subject(), NOW);
+    expect(card.where).toContain("is at analysis in progress");
+    expect(card.where).toContain("about 40 hours away");
+    expect(card.where).toContain("(CST)");
+    expect(card.who).toBe("Nikki Parker owns it, with Dana Reyes as RFP lead.");
+    expect(card.next).toContain("Confirm the extracted deadline");
+    expect(card.blocked).toBe("Nothing is blocked.");
+    expect(card.text.split("\n")).toHaveLength(4);
+  });
+
+  it("falls back to UTC when the deadline zone is a label it cannot convert", () => {
+    const card = handoffCard(subject({ submission_timezone: "Eastern-ish" }), NOW);
+    expect(card.where).toContain("UTC, given as Eastern-ish");
+  });
+
+  it("names the blocker when there is one", () => {
+    const card = handoffCard(subject({ blocker: "Waiting on portal access" }), NOW);
+    expect(card.blocked).toBe("Blocked: Waiting on portal access.");
+  });
+
+  it("reports unresolved gates when nothing is blocked outright", () => {
+    expect(handoffCard(subject({ open_gate_count: 1 }), NOW).blocked).toBe("Nothing is blocked, but 1 requirement gate is unresolved.");
+    expect(handoffCard(subject({ open_gate_count: 4 }), NOW).blocked).toBe("Nothing is blocked, but 4 requirement gates are unresolved.");
+  });
+
+  it("names the next action when nothing is assigned or recorded", () => {
+    const card = handoffCard(subject({ owner_name: null, lead_name: null, next_action: null, next_action_due_at: null, submission_deadline: null }), NOW);
+    expect(card.who).toContain("Assign one from the RFP header");
+    expect(card.next).toContain("Set one from the RFP header");
+    expect(card.where).toContain("No submission deadline has been extracted yet");
   });
 });

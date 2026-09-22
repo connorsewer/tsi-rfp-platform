@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OwnerForm } from "@/components/work/owner-form";
 import { StateChip } from "./chips";
 import { dueInLabel, formatDeadline, formatDateTime, daysUntil } from "./dates";
 import { label } from "./labels";
@@ -17,6 +18,11 @@ export interface WorkspaceHeaderProps {
   next_action_due_at: string | null;
   blocker: string | null;
   cost_usd: number;
+  /** Owner assignment (WO-command-center item 5) needs the ids and the roster, not just the names. */
+  owner_id: string | null;
+  lead_id: string | null;
+  actor_id: string;
+  roster: Array<{ person_id: string; name: string }>;
 }
 
 function Field({ term, children }: { term: string; children: React.ReactNode }) {
@@ -64,7 +70,16 @@ export function WorkspaceHeader(props: WorkspaceHeaderProps) {
           </span>
         </Field>
         <Field term="Owner and lead">
-          {props.owner_name ?? "Unassigned"}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={props.owner_name ? undefined : "text-gov-amber"}>{props.owner_name ?? "Unassigned"}</span>
+            <OwnerForm
+              rfp_id={props.rfp_id}
+              actor_id={props.actor_id}
+              owner_id={props.owner_id}
+              lead_id={props.lead_id}
+              roster={props.roster}
+            />
+          </span>
           <span className="mt-0.5 block text-xs text-muted-foreground">Lead: {props.lead_name ?? "Unassigned"}</span>
         </Field>
         <Field term="Next action">

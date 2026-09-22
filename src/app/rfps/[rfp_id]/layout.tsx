@@ -4,6 +4,7 @@ import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { costForRfp } from "@/lib/ai-gateway/cost";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { ActiveTab } from "./active-tab";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,10 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         next_action_due_at={rfp.next_action_due_at}
         blocker={rfp.blocker}
         cost_usd={total_usd}
+        owner_id={rfp.opportunity_owner_id}
+        lead_id={rfp.rfp_lead_id}
+        actor_id={DEMO_ACTOR_ID}
+        roster={roster.map((p) => ({ person_id: p.person_id, name: p.name }))}
       />
       <ActiveTab rfpId={rfp.rfp_id} />
       {children}

@@ -355,6 +355,6 @@ export const WORKFLOW_EVENT_TYPES = [
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered",
   "content.import_completed", "content.trust_status_changed",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
-  "ai_run.completed", "rfp.state_changed",
+  "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];

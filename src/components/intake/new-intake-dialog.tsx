@@ -1,0 +1,113 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { label } from "@/components/rfp/labels";
+import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
+import { createIntake } from "@/app/intake/actions";
+
+const SELECT = "h-9 rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+
+/** The manual path: what arrived, from whom, and the files if there are any. */
+export function NewIntakeDialog() {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setError(null);
+    setPending(true);
+    const result = await createIntake(formData);
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error ?? "Could not record the intake event.");
+      return;
+    }
+    setOpen(false);
+    router.push(`/intake/${result.intake_event_id}`);
+  }
+
+  const describedBy = error ? "new-intake-error" : undefined;
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button />}>New intake</DialogTrigger>
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Record what arrived</DialogTitle>
+          <DialogDescription>
+            The subject is how duplicates are found, so paste it as it came. Classification runs after this, and you still decide the routing.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={onSubmit} className="grid gap-4">
+          <div className="grid gap-1.5">
+            <Label htmlFor="subject">Subject</Label>
+            <Input id="subject" name="subject" required aria-required="true" aria-invalid={error ? true : undefined} aria-describedby={describedBy} autoComplete="off" />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="source_channel">How it arrived</Label>
+              <select id="source_channel" name="source_channel" defaultValue="manual_upload" className={SELECT}>
+                {INTAKE_SOURCE_CHANNEL.map((channel) => (
+                  <option key={channel} value={channel}>{label(channel)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="source_name">Source name</Label>
+              <Input id="source_name" name="source_name" placeholder="Shared RFP mailbox" autoComplete="off" />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="sender_name">Sender or issuer</Label>
+              <Input id="sender_name" name="sender_name" autoComplete="off" />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="sender_email">Sender email</Label>
+              <Input id="sender_email" name="sender_email" type="email" autoComplete="off" />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="portal_name">Portal</Label>
+              <Input id="portal_name" name="portal_name" placeholder="SaskTenders" autoComplete="off" />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="portal_url">Portal link</Label>
+              <Input id="portal_url" name="portal_url" type="url" autoComplete="off" />
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="notes">Notes</Label>
+            <Textarea id="notes" name="notes" rows={3} placeholder="What the message said, and anything the subject line leaves out." />
+            <p className="text-xs text-muted-foreground">Read by the classifier along with the subject and any attached text.</p>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="files">Files</Label>
+            <Input id="files" name="files" type="file" multiple className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold" />
+            <p className="text-xs text-muted-foreground">Held with the intake event. They move into the package when you convert it to an RFP.</p>
+          </div>
+          {error && (
+            <p id="new-intake-error" role="alert" className="text-sm font-semibold text-gov-red">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="submit" disabled={pending} aria-busy={pending}>
+              {pending ? "Recording…" : "Record intake event"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
