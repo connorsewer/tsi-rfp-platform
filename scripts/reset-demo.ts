@@ -47,6 +47,8 @@ function wipe(db: Db, rfpIds: string[]): void {
   const list = sql.join(rfpIds.map((id) => sql`${id}`), sql`, `);
   db.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id in (${list}))`);
   for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
+  // intake_events.converted_rfp_id points at these rows (the Saskatchewan notice is linked below).
+  db.update(intake_events).set({ converted_rfp_id: null }).where(inArray(intake_events.converted_rfp_id, rfpIds)).run();
   db.delete(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).run();
   if (LIVE_DB) for (const id of rfpIds) fs.rmSync(path.join("data", "packages", id), { recursive: true, force: true });
   else console.log("[reset] DATABASE_PATH is not the live db: package files on disk were left alone");
