@@ -341,3 +341,20 @@ export type ModelTier = (typeof MODEL_TIER)[number];
 export const JUDGE_ADAPTER = ["typesafe", "llm-fallback"] as const;
 export const NUMBER_CHECK_VERDICT = ["green", "amber", "red"] as const;
 export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
+
+/** Workflow event types in use. The column is free text; new modules add here first (day-1 review S3). */
+export const WORKFLOW_EVENT_TYPES = [
+  "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted",
+  "package_item.captured", "package_item.superseded", "package_item.text_extracted", "package.inventory_recorded",
+  "portal_checklist.attested", "package.completeness_changed",
+  "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
+  "requirement_gate.disposition_recorded",
+  "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
+  "project_plan.generated", "milestone.status_changed",
+  "retrieval.snapshot_created", "response_item.drafted", "response_item.edited", "response_item.approved",
+  "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered",
+  "content.import_completed", "content.trust_status_changed",
+  "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
+  "ai_run.completed", "rfp.state_changed",
+] as const;
+export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];

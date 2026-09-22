@@ -35,13 +35,13 @@ export function estimateInputTokens(promptText: string): number {
   return Math.ceil(promptText.length / 4);
 }
 
-/** For the pre-call ceiling estimate: an unpriced model costs 0 (not persisted as truth). */
+/** Pre-call ceiling estimate. An unpriced model estimates as Infinity so the ceiling refuses it: add a price in settings first (day-1 review R3). */
 export function estimateCostUsd(
   inputTokens: number,
   outputTokens: number,
   price: { input_per_million_usd: number; output_per_million_usd: number } | null,
 ): number {
-  if (!price) return 0;
+  if (!price) return Number.POSITIVE_INFINITY;
   return (inputTokens / 1_000_000) * price.input_per_million_usd + (outputTokens / 1_000_000) * price.output_per_million_usd;
 }
 
@@ -72,7 +72,7 @@ async function spentSince(db: Db, provider: AiProvider, since: string): Promise<
   const row = await db
     .select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)
-    .where(and(eq(ai_runs.provider, provider), gte(ai_runs.generated_at, since)))
+    .where(and(eq(ai_runs.provider, provider), gte(ai_runs.generated_at, since), sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`))
     .get();
   return row?.total ?? 0;
 }

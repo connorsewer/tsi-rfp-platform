@@ -93,6 +93,12 @@ export async function loadDemoPackage(db: Db, name: DemoPackageName, opts: { cor
   const actor_id = opts.actor_id ?? "demo-load";
   const correlation_id = opts.correlation_id;
 
+  // Idempotent: a second click in a rehearsal must not create a second RFP (day-1 review C6).
+  const already = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_name, spec.rfp_name)).get();
+  if (already) {
+    const ids = db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, already.rfp_id)).all();
+    return { rfp_id: already.rfp_id, package_item_ids: ids.map((r) => r.id) };
+  }
   const rfp = db
     .insert(rfp_opportunities)
     .values({ rfp_name: spec.rfp_name, issuer_name: spec.issuer_name, line_of_business: spec.line_of_business })

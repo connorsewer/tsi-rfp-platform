@@ -317,6 +317,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   say("library doc: streaming word/document.xml");
   for await (const rec of parseLibraryDoc(paths.libraryDoc)) {
     counts.library_entries++;
+    if (!rec.question_id) { say(`library doc: entry without Question Id skipped: ${rec.question.slice(0, 80)}`); continue; }
     const m = rec.metadata;
     const status = (m["Status"] ?? "").trim().toUpperCase();
     if (status && status !== "ACTIVE") counts.library_non_active++;

@@ -74,6 +74,7 @@ Only in `.env` (git-ignored). Never in code, docs, prompts, logs, tests, fixture
 
 ## Conventions
 
+- `workflow_events.actor_id`: humans are `first.last` (demo constant in `src/lib/shell/actor.ts`); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
 - Run `npm test` before and after every change.
 - Conventional commits (coordinator only).
 - Directory names in the Cowork workspace contain spaces. Quote paths.
