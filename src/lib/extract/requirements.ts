@@ -7,7 +7,7 @@ import type { DecomposedRequirementSchema } from "@/lib/ai-gateway/task-schemas"
 import { requirementDecomposerTask } from "@/lib/ai-gateway/tasks/requirement-decomposer";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { questionnaireLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
-import { buildDocumentContext, contextWindows, writeSourceReferences, type ContextItem } from "./context";
+import { buildDocumentContext, contextWindows, isSpreadsheet, writeSourceReferences, type ContextItem } from "./context";
 
 /**
  * WO-extract item 4. AI-TASK-004 per questionnaire or solicitation item, in
@@ -54,7 +54,7 @@ export async function decomposeRequirements(
   // reported in the event and on the extraction page.
   const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });
   // Before the inventory has typed the files, everything that is not TSI's own reference material counts.
-  const typed = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type));
+  const typed = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type) || isSpreadsheet(i.display_name));
   const items = typed.length > 0 ? typed : context.items;
   if (items.length === 0) {
     return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };

@@ -60,10 +60,15 @@ export const DEFAULT_MAX_CHARS = 180_000;
 /** Questionnaire and solicitation first; TSI's own prior responses trimmed first. */
 const PRIORITY = ["questionnaire", "solicitation", "submission_form", "pricing_form", "addendum", "terms", "attachment"];
 
-function priorityOf(document_type: string): number {
+function priorityOf(document_type: string, filename: string | null): number {
+  if (isSpreadsheet(filename)) return 0; // a workbook is the questionnaire whatever the inventory called it
   const i = PRIORITY.indexOf(document_type);
   if (i >= 0) return i;
   return document_type.includes("prior_response") || document_type === "reference" ? 99 : PRIORITY.length;
+}
+
+export function isSpreadsheet(filename: string | null | undefined): boolean {
+  return /\.xlsx?$/i.test(filename ?? "");
 }
 
 export function chunkPrefix(locator_value: string): string {
@@ -85,7 +90,7 @@ export function buildDocumentContext(db: Db, rfp_id: string, opts: BuildContextO
       }
       return true;
     })
-    .sort((a, b) => priorityOf(a.document_type) - priorityOf(b.document_type) || a.normalized_display_name.localeCompare(b.normalized_display_name));
+    .sort((a, b) => priorityOf(a.document_type, a.original_filename) - priorityOf(b.document_type, b.original_filename) || a.normalized_display_name.localeCompare(b.normalized_display_name));
 
   const items: ContextItem[] = [];
   const trimmed: string[] = [];
