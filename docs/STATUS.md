@@ -14,10 +14,10 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 | 0.2 | Repo: Next 16, TS strict, Tailwind 4, shadcn, Drizzle + better-sqlite3, Vitest | Mon | – | coordinator | done | AI SDK v7, Zod v4 |
 | 0.3 | Shared contracts: enums, schema, SourceReference, AiTask, provenance, task schemas 001–009 (+011), policy | Mon | 0.2 | coordinator | done | 4 seam tests pass |
 | 0.4 | `.env` from key files; `.env.example`; UI skills saved to `.claude/skills/` | Mon | 0.2 | coordinator | done | keys never leave `.env` |
-| 1.0 | TypeSafe citation-check spike (5 Saskatchewan answers, 30 min) | Tue | 0.3, .env | opus | todo | decides typesafe adapter vs fallback-only |
+| 1.0 | TypeSafe citation-check spike (5 Saskatchewan answers, 30 min) | Mon | 0.3, .env | coordinator | done | 11/12 right, 147 ms median; build the typesafe adapter (docs/spikes/) |
 | 1.1 | `ai-gateway`: generate (two-provider test), judge (typesafe + llm-fallback), spend ceilings, cost telemetry, settings rows | Tue | 0.3, 1.0 | opus | todo | Anthropic default; OpenAI one small call only |
-| 1.2 | Sonnet recon: structure of the 524k-word library doc + Responsive export + KB front matter | Tue | – | sonnet | todo | report only; feeds 1.4 |
-| 1.3 | `ingest`: upload, inventory (task 002), PDF/DOCX/XLSX text with locators -> document_chunks, filename preservation, checksums | Tue | 0.3 | opus | todo | demo packages: Saskatchewan, Unity Health, Denver Health |
+| 1.2 | Sonnet recon: structure of the 524k-word library doc + Responsive export + KB front matter | Mon | – | sonnet | done | docs/recon/library-structure-2026-09-22.md; mammoth OOMs on the library doc, parse XML |
+| 1.3 | `ingest`: upload, inventory (task 002), PDF/DOCX/XLSX text with locators -> document_chunks, filename preservation, checksums | Mon–Tue | 0.3 | opus | in progress | demo packages: Saskatchewan, Unity Health, Denver Health |
 | 1.4 | `retrieve`: import library doc, Responsive export, KB, facts registry (+D1/D3 overlay) into content_items; FTS5; two-phase search -> retrieval_snapshots | Tue | 0.3, 1.2 | opus | todo | dedup by question text; usage_count sorts |
 | 1.5 | App shell: layout, nav, TSI tokens, command center skeleton, RFP detail tabs | Tue | 0.2 | opus | todo | skills: impeccable, tsi-design-system, interface-design, baseline-ui |
 | 1.R | Tuesday review (fresh opus): contradictions, broken seams, human-gate bypasses | Tue | 1.1–1.5 | opus | todo | |
@@ -45,3 +45,5 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 
 - 2026-09-21 19:35 — session start. Read plan, vault contracts, environment. Context ~15%.
 - 2026-09-21 19:55 — Phase 0 done: scaffold, deps, `.env`, contracts, seam tests (4 pass), lint, typecheck, docs, UI skills. Context ~25%.
+- 2026-09-21 20:30 — Opus spike agent died 3x on API 5xx; coordinator ran the spike: 11/12 right, median 147 ms, recommend typesafe adapter. Recon done (821 library entries, join Responsive by Question Id). Ingest builder launched. Skills-refresh (Sonnet) running per Connor. Context ~40%.
+
