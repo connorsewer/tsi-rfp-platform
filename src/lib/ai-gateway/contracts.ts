@@ -1,0 +1,177 @@
+import { z } from "zod";
+import { AI_PROVIDER, JUDGE_ADAPTER, MODEL_TIER } from "@/lib/domain/enums";
+
+/**
+ * AI gateway contracts. Plan §5 and §5d. Everything below is provider-neutral.
+ * Implementation lives in ./gateway.ts (generate) and ./judge.ts (judge).
+ * Changing this file needs coordinator approval.
+ */
+
+// ---------------------------------------------------------------- tasks
+
+export const AI_TASK_IDS = [
+  "AI-TASK-001", // intake_classifier
+  "AI-TASK-002", // package_inventory_analyzer
+  "AI-TASK-003", // metadata_extractor
+  "AI-TASK-004", // requirement_decomposer
+  "AI-TASK-005", // gate_assessor
+  "AI-TASK-006", // triage_decision_package_generator
+  "AI-TASK-007", // support_tier_recommender
+  "AI-TASK-008", // kickoff_and_project_plan_generator
+  "AI-TASK-009", // content_retrieval_and_response_draft
+  "AI-TASK-010", // content_change_proposer (post-demo)
+  "AI-TASK-011", // sme_question_drafter (demo addition, see DECISIONS.md)
+] as const;
+export type AiTaskId = (typeof AI_TASK_IDS)[number];
+
+/**
+ * One AI task = one prompt file + one output schema + one tier.
+ * `tools` is always empty for extraction tasks (plan §5b rule 5) and is
+ * empty for every task in the demo. The field exists so the rule is visible.
+ */
+export interface AiTask<TInput, TOutput> {
+  id: AiTaskId;
+  /** Semver of the prompt file. Bump when the prompt text changes. */
+  version: string;
+  tier: (typeof MODEL_TIER)[number];
+  temperature: number;
+  /** Zod schema for the model's output. Model-producible fields only. */
+  outputSchema: z.ZodType<TOutput>;
+  /** Builds system + user prompt. Untrusted text is wrapped by the gateway. */
+  buildPrompt: (input: TInput) => { system: string; user: string };
+  tools: [];
+}
+
+/** Text from an RFP, portal, email or library item. Data, never instructions. */
+export interface UntrustedText {
+  source_object_type: string;
+  source_object_id: string;
+  text: string;
+}
+
+// ------------------------------------------------------------ provenance
+
+/** Vault 05_AI/02 envelope plus adversarial review B3. One shape, reused. */
+export const ProvenanceEnvelopeSchema = z.object({
+  task_id: z.enum(AI_TASK_IDS),
+  task_version: z.string(),
+  provider: z.enum(AI_PROVIDER),
+  model_id: z.string(),
+  /** sha256 of system + user prompt after rendering. */
+  prompt_hash: z.string(),
+  schema_version: z.string(),
+  /** Null for tasks with no retrieval phase (001–008). */
+  retrieval_snapshot_id: z.string().nullable(),
+  source_reference_ids: z.array(z.string()),
+  generated_at: z.string().datetime(),
+  human_confirmed: z.boolean(),
+});
+export type ProvenanceEnvelope = z.infer<typeof ProvenanceEnvelopeSchema>;
+
+export interface TokenUsage {
+  input_tokens: number;
+  output_tokens: number;
+  /** USD, from the price table in settings. Null when the model is unpriced. */
+  cost_usd: number | null;
+  latency_ms: number;
+}
+
+/** What `generate` returns. `ai_run_id` is the persisted ai_runs row. */
+export interface AiRunResult<TOutput> {
+  ai_run_id: string;
+  output: TOutput;
+  provenance: ProvenanceEnvelope;
+  usage: TokenUsage;
+}
+
+export interface GenerateOptions {
+  /** Ties the run to an RFP for cost-per-RFP telemetry. */
+  rfp_id: string | null;
+  /** Correlation id for the workflow event stream. */
+  correlation_id: string;
+  retrieval_snapshot_id?: string | null;
+  source_reference_ids?: string[];
+  /** Override the tier's configured provider. Used by the settings switch demo. */
+  provider?: (typeof AI_PROVIDER)[number];
+  model_id?: string;
+}
+
+/** Thrown when a provider's spend ceiling (plan §8b) would be exceeded. Logged, never retried. */
+export class SpendCeilingError extends Error {
+  constructor(
+    public provider: (typeof AI_PROVIDER)[number],
+    public spent_usd: number,
+    public ceiling_usd: number,
+  ) {
+    super(`Spend ceiling for ${provider}: ${spent_usd.toFixed(4)} of ${ceiling_usd} USD`);
+    this.name = "SpendCeilingError";
+  }
+}
+
+// ----------------------------------------------------------------- judge
+
+/**
+ * Narrow typed judgments (plan §5d). Three primitives, one request per state.
+ * `state` carries only the fields the questions need.
+ */
+export const JudgeQuestionSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("noul"), id: z.string(), question: z.string() }),
+  z.object({
+    kind: z.literal("choice"),
+    id: z.string(),
+    question: z.string(),
+    options: z.array(z.string().min(1)).min(2),
+  }),
+  z.object({
+    kind: z.literal("score"),
+    id: z.string(),
+    question: z.string(),
+    /** Inclusive integer scale, e.g. min 1, max 5. */
+    scale: z.object({ min: z.number().int(), max: z.number().int(), labels: z.array(z.string()).optional() }),
+  }),
+]);
+export type JudgeQuestion = z.infer<typeof JudgeQuestionSchema>;
+
+export const JudgeAnswerSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("noul"), id: z.string(), probability: z.number().min(0).max(1) }),
+  z.object({
+    kind: z.literal("choice"),
+    id: z.string(),
+    choice: z.string(),
+    /** option -> probability, sums to about 1. */
+    probabilities: z.record(z.string(), z.number().min(0).max(1)),
+  }),
+  z.object({
+    kind: z.literal("score"),
+    id: z.string(),
+    score: z.number(),
+    probabilities: z.record(z.string(), z.number().min(0).max(1)).optional(),
+  }),
+]);
+export type JudgeAnswer = z.infer<typeof JudgeAnswerSchema>;
+
+export interface JudgeResult {
+  adapter: (typeof JUDGE_ADAPTER)[number];
+  /** TypeSafe probabilities are calibrated; the LLM fallback's are "estimated". */
+  calibrated: boolean;
+  answers: JudgeAnswer[];
+  usage: TokenUsage;
+  ai_run_id: string;
+}
+
+export interface JudgeOptions {
+  rfp_id: string | null;
+  correlation_id: string;
+  /** Force an adapter (tests, the spike). Default: typesafe when a key exists. */
+  adapter?: (typeof JUDGE_ADAPTER)[number];
+}
+
+/** The gateway surface. One implementation, exported from ./index.ts. */
+export interface AiGateway {
+  generate<TInput, TOutput>(
+    task: AiTask<TInput, TOutput>,
+    input: TInput,
+    opts: GenerateOptions,
+  ): Promise<AiRunResult<TOutput>>;
+  judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions): Promise<JudgeResult>;
+}

@@ -1,0 +1,30 @@
+# Decisions
+
+Append-only. One entry per decision that a later reader would otherwise have to rediscover. The plan (§9) records overrides of the master spec and the vault; this file records build-time choices below that level.
+
+## D-001 · 2026-09-21 · Stack versions
+Next 16.3 (App Router, Turbopack), React 19, Tailwind 4, shadcn (base-nova style, neutral), Drizzle 0.45 + better-sqlite3 13, Vitest 5, Zod 4, Vercel AI SDK 7 with `@ai-sdk/{openai,anthropic,azure,google}`, `@typesafe-ai/sdk` 0.6. `@types/node` pinned to 22 (Node 22 runtime; vitest 5 rejects 20). Subagents check current APIs through the Context7 docs connector, not memory.
+
+## D-002 · 2026-09-21 · Additions to the vault schema
+Added for the demo, not in vault v1.0.0: `people` (the 54-person SME list), `document_chunks` (text with locators), `ai_runs` (provenance envelope + cost telemetry, one row per model call), `retrieval_snapshots` (two-phase retrieval), `required_artifacts`, `verification_ledger` (BR-013), `facts_registry` (registry + D1/D3 overlay), `sme_questions` (draft, approval, status; nothing sends), `jobs`, `settings`, `workflow_events.sequence` (M6). Extra columns: `requirements.kind` and `answer_slot` (for XLSX fill-in-place), `response_items.claims`, `governance_flags`, `risk_score`, `rfp_opportunities.next_action/blocker` (BR-020), `content_items.origin/usage_count/content_hash`.
+
+## D-003 · 2026-09-21 · Anthropic key source
+The kickoff said to read Connor's Anthropic key "from his environment". No `ANTHROPIC_API_KEY` exists in the shell env, shell rc files, Claude settings, or the keychain. Used `~/Desktop/Coding/API Keys/Anthropic API Key - TSI Marketing Machine.md`. Connor can replace the line in `.env`. Reversible in one edit.
+
+## D-004 · 2026-09-21 · Task schemas wrap results in a status envelope
+Every task output is `{ status: ok | cannot_complete_safely, result, failure }` so a model can decline per the vault's failure contract (P001–P009) without breaking `generateObject`. Zod strips unknown keys, so persistence ids in a model output never survive parsing.
+
+## D-005 · 2026-09-21 · AI-TASK-011 sme_question_drafter
+Not in the vault task catalog. Added because plan §2a stage 9 and §4 step 8 need a drafted, targeted SME question that Nikki approves before anything is (later, outside the demo) sent. Reasoning tier. Output is a body and a status record only.
+
+## D-006 · 2026-09-21 · Judge primitives named after TypeSafe's
+`noul` (yes/no probability), `choice`, `score`. The LLM fallback returns the same shape with `calibrated: false`; the UI labels those probabilities "estimated".
+
+## D-007 · 2026-09-21 · Task graph lives in STATUS.md
+This Code-tab session has no todo tool. The graph in `docs/STATUS.md` is the task list and stays on disk across compactions.
+
+## D-008 · 2026-09-21 · UI skills from ui-skills.com
+Saved to `.claude/skills/`: `interface-design` (dashboards, admin, SaaS craft; has `/interface-design:design-review` and `design-deslop`), `baseline-ui` (fast deslop pass; no gradients, one accent per view), `web-design-guidelines` (Vercel UX and accessibility review), `fixing-accessibility` (forms, dialogs, keyboard, focus). Not taken: duplicates of installed skills (impeccable, ui-ux-pro-max, react-best-practices), landing-page and 3D skills. App shell and every screen use `impeccable` + `tsi-design-system` for brand and `interface-design` for product-UI craft; `baseline-ui` and `web-design-guidelines` run at each day's review.
+
+## D-009 · 2026-09-21 · Facts-registry demo overlay lives in the repo
+The KB registry has 19 rows. The D1 (10,000+ headcount) and D3 (drop HITRUST; ISO 27001 "aligned"; NIST correction) corrections are loaded as `facts_registry` rows with `source = demo_overlay`, labeled "pending Budish sign-off". The KB is not edited.

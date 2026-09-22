@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1790038182270,
+      "tag": "0000_funny_gabe_jones",
+      "breakpoints": true
+    }
+  ]
+}

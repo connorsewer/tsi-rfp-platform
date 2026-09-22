@@ -1,0 +1,312 @@
+import { z } from "zod";
+import {
+  ATTRACTIVENESS_LEVEL,
+  CAPTURE_COMPLETENESS,
+  EXTRACTED_FIELD_STATUS,
+  FEASIBILITY_LEVEL,
+  GATE_SYSTEM_CLASSIFICATION,
+  INTAKE_CLASSIFICATION,
+  INTAKE_RECOMMENDED_ACTION,
+  LINE_OF_BUSINESS,
+  MANDATORY_LEVEL,
+  PURSUIT_DECISION,
+  RESPONSE_TYPE,
+  SUPPORT_TIER,
+  VERSION_STATUS,
+} from "@/lib/domain/enums";
+import { CitedClaimSchema, SourceLocatorSchema } from "@/lib/domain/source-reference";
+
+/**
+ * Task-output schemas: what a model may produce, and nothing else.
+ * No ids, no timestamps, no actor fields (plan §5b rule 2; review B4).
+ * The app maps these onto the Drizzle rows and adds the provenance envelope.
+ *
+ * Every task can also return the vault's structured failure instead of a result.
+ * Vault sources: 05_AI/prompts/P001–P009, 04_Data/schemas/*.
+ */
+
+export const TASK_SCHEMA_VERSION = "1.0.0";
+
+const confidence = z.number().min(0).max(1);
+const citations = z.array(SourceLocatorSchema);
+
+export const TaskFailureSchema = z.object({
+  reason_code: z.enum([
+    "missing_source",
+    "incomplete_package",
+    "schema_conflict",
+    "permission_denied",
+    "suspected_injection",
+    "unsupported_action",
+    "other",
+  ]),
+  summary: z.string(),
+  missing_inputs: z.array(z.string()),
+  required_human_action: z.string(),
+});
+export type TaskFailure = z.infer<typeof TaskFailureSchema>;
+
+/** Wraps a result schema so a task can decline safely. */
+export function taskOutput<T extends z.ZodTypeAny>(result: T) {
+  return z.object({
+    status: z.enum(["ok", "cannot_complete_safely"]),
+    result: result.nullable(),
+    failure: TaskFailureSchema.nullable(),
+  });
+}
+
+// ------------------------------------------------ AI-TASK-001 intake_classifier
+export const IntakeClassificationSchema = z.object({
+  classification: z.enum(INTAKE_CLASSIFICATION),
+  recommended_action: z.enum(INTAKE_RECOMMENDED_ACTION).nullable(),
+  recommended_line_of_business: z.enum(LINE_OF_BUSINESS).nullable(),
+  rfx_type: z.enum(["rfp", "rfi", "rfq", "questionnaire", "renewal", "unknown"]),
+  urgency: z.enum(["low", "normal", "high", "urgent", "unknown"]),
+  recommendation_confidence: confidence,
+  recommendation_rationale: z.string(),
+  /** Always true in the demo. Present so a reviewer sees the field. */
+  human_review_required: z.boolean(),
+  duplicate_candidate_note: z.string().nullable(),
+  citations,
+});
+export const IntakeClassificationOutput = taskOutput(IntakeClassificationSchema);
+
+// ------------------------------------------ AI-TASK-002 package_inventory_analyzer
+export const PackageInventoryItemSchema = z.object({
+  /** Verbatim. The app checks it matches an uploaded file. */
+  original_filename: z.string(),
+  normalized_display_name: z.string(),
+  /** e.g. solicitation, questionnaire, pricing_form, submission_form, addendum, terms, reference. */
+  document_type: z.string(),
+  version_status: z.enum(VERSION_STATUS),
+  required_for_response: z.boolean(),
+  capture_completeness: z.enum(CAPTURE_COMPLETENESS),
+  rationale: z.string(),
+});
+export const PackageInventorySchema = z.object({
+  items: z.array(PackageInventoryItemSchema),
+  /** Things the model expects in a package of this kind but did not see. */
+  suspected_missing: z.array(z.string()),
+});
+export const PackageInventoryOutput = taskOutput(PackageInventorySchema);
+
+// ------------------------------------------------ AI-TASK-003 metadata_extractor
+/** Fields the demo extracts. Others may appear under `other_fields`. */
+export const METADATA_FIELD_NAMES = [
+  "issuer_name",
+  "rfp_name",
+  "solicitation_number",
+  "release_datetime",
+  "questions_deadline",
+  "q_and_a_release_datetime",
+  "pre_bid_datetime",
+  "submission_deadline",
+  "submission_timezone",
+  "submission_method",
+  "contract_term",
+  "page_limit",
+  "format_constraints",
+  "required_artifacts",
+  "line_of_business",
+  "service_scope",
+  "estimated_value",
+  "insurance_minimums",
+  "required_certifications",
+] as const;
+
+export const ExtractedFieldSchema = z.object({
+  field_name: z.string(),
+  /** Verbatim from the source. */
+  extracted_value: z.string().nullable(),
+  /** Normalized: ISO datetime, integer, or canonical string. JSON-encoded when structured. */
+  normalized_value: z.string().nullable(),
+  confidence,
+  status: z.enum(EXTRACTED_FIELD_STATUS).exclude(["human_confirmed"]),
+  /** Two or more citations when status is conflicting. */
+  citations,
+  notes: z.string().nullable(),
+});
+export const MetadataExtractionSchema = z.object({
+  fields: z.array(ExtractedFieldSchema),
+});
+export const MetadataExtractionOutput = taskOutput(MetadataExtractionSchema);
+
+// --------------------------------------------- AI-TASK-004 requirement_decomposer
+export const DecomposedRequirementSchema = z.object({
+  /** Stable within one output, e.g. "R-014". The app mints uuids and remaps parents. */
+  temp_id: z.string(),
+  parent_temp_id: z.string().nullable(),
+  requirement_text: z.string().min(1),
+  normalized_requirement: z.string().min(1),
+  /** e.g. security, compliance, experience, pricing, implementation, reporting, legal, instructions. */
+  category: z.string(),
+  /** question = needs an answer; instruction = how to respond; boilerplate = no action. */
+  kind: z.enum(["question", "instruction", "boilerplate"]),
+  mandatory_level: z.enum(MANDATORY_LEVEL),
+  response_type: z.enum(RESPONSE_TYPE),
+  character_limit: z.number().int().min(0).nullable(),
+  page_limit: z.number().min(0).nullable(),
+  evaluation_weight: z.number().min(0).max(100).nullable(),
+  /** Original label in the source, e.g. "3.2.1" or "Tab B row 7". */
+  source_label: z.string().nullable(),
+  citations,
+});
+export const RequirementDecompositionSchema = z.object({
+  requirements: z.array(DecomposedRequirementSchema),
+  /** Submission artifacts named in the instructions (signed forms, pricing sheet). */
+  required_artifacts: z.array(z.object({ name: z.string(), citations })),
+});
+export const RequirementDecompositionOutput = taskOutput(RequirementDecompositionSchema);
+
+// ----------------------------------------------------- AI-TASK-005 gate_assessor
+export const GateAssessmentSchema = z.object({
+  /** requirement_id from the input list. */
+  requirement_id: z.string(),
+  /** e.g. insurance, certification, geography, licensing, staffing, submission_condition, contractual. */
+  gate_category: z.string(),
+  system_classification: z.enum(GATE_SYSTEM_CLASSIFICATION),
+  system_rationale: z.string(),
+  confidence,
+  citations,
+});
+export const GateAssessmentsSchema = z.object({
+  gates: z.array(GateAssessmentSchema),
+});
+export const GateAssessmentsOutput = taskOutput(GateAssessmentsSchema);
+
+// ----------------------------------- AI-TASK-006 triage_decision_package_generator
+const factor = z.object({ text: z.string(), citations });
+export const TriageDecisionPackageSchema = z.object({
+  package_completeness_summary: z.string(),
+  executive_summary: z.string(),
+  gate_summary: z.object({
+    classification: z.enum(GATE_SYSTEM_CLASSIFICATION),
+    blockers: z.array(factor),
+    conditions: z.array(factor),
+  }),
+  attractiveness_summary: z.object({
+    level: z.enum(ATTRACTIVENESS_LEVEL),
+    positive_factors: z.array(factor),
+    concerns: z.array(factor),
+  }),
+  delivery_feasibility_summary: z.object({
+    level: z.enum(FEASIBILITY_LEVEL),
+    factors: z.array(factor),
+    days_remaining: z.number().int().nullable(),
+  }),
+  risk_summary: z.object({
+    level: z.enum(["low", "moderate", "high", "critical", "unknown"]),
+    risks: z.array(factor),
+  }),
+  missing_information: z.array(z.string()),
+  recommended_decision: z.enum(PURSUIT_DECISION),
+  recommended_support_tier: z.enum(SUPPORT_TIER),
+  recommendation_confidence: confidence,
+  confidence_by_dimension: z.object({
+    eligibility: confidence,
+    attractiveness: confidence,
+    delivery_feasibility: confidence,
+  }),
+  material_assumptions: z.array(z.string()),
+  recommended_next_action: z.string(),
+});
+export const TriageDecisionPackageOutput = taskOutput(TriageDecisionPackageSchema);
+
+// ------------------------------------------- AI-TASK-007 support_tier_recommender
+export const SupportTierRecommendationSchema = z.object({
+  recommended_tier: z.enum(SUPPORT_TIER),
+  rationale: z.string(),
+  dimension_assessments: z.array(
+    z.object({
+      /** value, strategic_importance, complexity, risk, content_coverage, capacity */
+      dimension: z.string(),
+      level: z.string(),
+      rationale: z.string(),
+    }),
+  ),
+  deliverables: z.array(z.string()),
+  capacity_impact: z.string(),
+  confidence,
+});
+export const SupportTierRecommendationOutput = taskOutput(SupportTierRecommendationSchema);
+
+// ------------------------------------ AI-TASK-008 kickoff_and_project_plan_generator
+export const ProjectPlanSchema = z.object({
+  /** Back-planned from the submission deadline. planned_at is ISO datetime. */
+  milestones: z.array(
+    z.object({
+      milestone_type: z.string(),
+      title: z.string(),
+      planned_at: z.string(),
+      /** Role, not a person: rfp_lead, proposal_writer, sme_infosec, executive_sponsor... */
+      owner_role: z.string(),
+      source_deadline: z.boolean(),
+      rationale: z.string(),
+    }),
+  ),
+  tasks: z.array(
+    z.object({
+      title: z.string(),
+      task_type: z.string(),
+      owner_role: z.string(),
+      start_at: z.string(),
+      due_at: z.string(),
+      milestone_type: z.string().nullable(),
+      /** Effort estimate with its uncertainty (plan §2b.10). */
+      effort_hours_low: z.number().min(0).nullable(),
+      effort_hours_high: z.number().min(0).nullable(),
+    }),
+  ),
+  assumptions: z.array(z.string()),
+});
+export const ProjectPlanOutput = taskOutput(ProjectPlanSchema);
+
+// -------------------------------- AI-TASK-009 content_retrieval_and_response_draft
+export const ConfidenceProfileSchema = z.object({
+  source_support: confidence,
+  requirement_coverage: confidence,
+  freshness: confidence,
+  /** 1.0 = low risk, well controlled (vault 05_AI/02). */
+  promise_risk: confidence,
+  overall: confidence,
+});
+export type ConfidenceProfile = z.infer<typeof ConfidenceProfileSchema>;
+
+export const ResponseDraftSchema = z.object({
+  response_text: z.string().min(1),
+  /** Every material statement, with the frozen-source ids that support it. */
+  claims: z.array(CitedClaimSchema),
+  confidence_profile: ConfidenceProfileSchema,
+  unsupported_inferences: z.array(z.string()),
+  /** Domain names from the content taxonomy, e.g. information_security, legal. */
+  required_domain_reviews: z.array(z.string()),
+  /** Questions the drafter could not answer from the sources. Feeds AI-TASK-011. */
+  open_questions: z.array(z.string()),
+});
+export const ResponseDraftOutput = taskOutput(ResponseDraftSchema);
+
+// ------------------------------------------ AI-TASK-011 sme_question_drafter (demo)
+export const SmeQuestionDraftSchema = z.object({
+  /** Domain from the content taxonomy; the app routes to the SME list. */
+  domain: z.string(),
+  subject: z.string(),
+  /** The email body Nikki will read before approving. Nothing sends. */
+  body: z.string(),
+  what_is_needed: z.string(),
+  why_it_matters: z.string(),
+  suggested_due_days: z.number().int().min(1).max(14),
+});
+export const SmeQuestionDraftOutput = taskOutput(SmeQuestionDraftSchema);
+
+export const TASK_OUTPUT_SCHEMAS = {
+  "AI-TASK-001": IntakeClassificationOutput,
+  "AI-TASK-002": PackageInventoryOutput,
+  "AI-TASK-003": MetadataExtractionOutput,
+  "AI-TASK-004": RequirementDecompositionOutput,
+  "AI-TASK-005": GateAssessmentsOutput,
+  "AI-TASK-006": TriageDecisionPackageOutput,
+  "AI-TASK-007": SupportTierRecommendationOutput,
+  "AI-TASK-008": ProjectPlanOutput,
+  "AI-TASK-009": ResponseDraftOutput,
+  "AI-TASK-011": SmeQuestionDraftOutput,
+} as const;

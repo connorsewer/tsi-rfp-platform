@@ -1,0 +1,89 @@
+/**
+ * Policy values. Every number here is UNAPPROVED (plan §2b.9). The UI shows
+ * them as editable configuration marked "pending approval", never as rules.
+ * Sources: vault 03_Workflow/support_tiers.yaml (approval_status: proposed),
+ * 05_AI/02 routing thresholds (starting defaults), plan §5d (judge threshold),
+ * plan §8b (spend ceilings), Nikki interview (decision SLA, effort cap: proposed).
+ */
+
+export type PolicyStatus = "pending_approval" | "approved";
+
+export interface PolicyValue<T> {
+  value: T;
+  status: PolicyStatus;
+  /** Who must approve. Shown in the UI. */
+  approver: string;
+  note: string;
+}
+
+const pending = <T>(value: T, approver: string, note: string): PolicyValue<T> => ({
+  value,
+  status: "pending_approval",
+  approver,
+  note,
+});
+
+export const policy = {
+  decision: {
+    /** Hours from decision-package publication to a recorded bid decision. */
+    decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
+    /** Default cap on pre-decision work. Nikki authorizes per RFP. */
+    pre_decision_effort_cap_hours: pending(8, "Nikki Parker / CRO", "Vault BR-006: leadership decision required."),
+    /** Weights for the decision package re-rank sliders. Sum is not required to be 1. */
+    dimension_weights: pending(
+      { eligibility: 1.0, attractiveness: 1.0, delivery_feasibility: 1.0 },
+      "Nikki Parker / CRO",
+      "Equal weights until leadership sets priorities.",
+    ),
+  },
+  tiers: {
+    /** Estimated annual value thresholds, USD. Above white_glove_min -> White Glove candidate. */
+    white_glove_min_annual_value_usd: pending(1_000_000, "CRO", "Vault support_tiers.yaml: thresholds require leadership approval."),
+    automated_max_annual_value_usd: pending(100_000, "CRO", "Same source."),
+    /** Complexity levels that push a candidate up a tier. */
+    white_glove_complexity: pending(["high", "exceptional"] as const, "CRO", "Proposed trigger from interviews."),
+  },
+  drafting: {
+    /** Vault 05_AI/02 default routing thresholds. */
+    source_support_min: pending(0.8, "Nikki Parker", "Below this: domain review required."),
+    freshness_min: pending(0.75, "Nikki Parker", "Below this: content-owner review required."),
+    promise_risk_min: pending(0.85, "Nikki Parker / Legal", "Below this: ops or legal review required."),
+    requirement_coverage_min: pending(0.9, "Nikki Parker", "Below this: return to drafting."),
+    /** TypeSafe cookbook accept line; checked against Saskatchewan answers before the demo. */
+    citation_check_accept: pending(0.8, "Connor Laughlin", "Plan §5d. Tuned on the spike."),
+  },
+  governance: {
+    /** flag: amber/green/red shown, nothing blocked. reject is off until the registry is populated. */
+    number_check_mode: pending<"flag" | "reject">("flag", "Connor Laughlin", "Plan §5b rule 4; review B1."),
+    /** D3: certification claims that may never appear as asserted. */
+    blocked_certification_claims: pending(
+      ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
+      "Budish (Compliance)",
+      "D3 overlay, pending Budish sign-off. ISO 27001 may be described as 'aligned'.",
+    ),
+  },
+  sme: {
+    default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
+  },
+  spend: {
+    /** USD per provider for the week. Enforced by the gateway; only Connor edits (plan §8b). */
+    ceilings_usd: pending(
+      { openai: 10, anthropic: 100, azure: 0, google: 0 },
+      "Connor Laughlin",
+      "OpenAI restricted until IT approval. Env vars OPENAI_SPEND_CEILING_USD / ANTHROPIC_SPEND_CEILING_USD override.",
+    ),
+  },
+} as const;
+
+export type Policy = typeof policy;
+
+/** Flat list for the policy page. */
+export function policyEntries(): Array<{ path: string; entry: PolicyValue<unknown> }> {
+  const out: Array<{ path: string; entry: PolicyValue<unknown> }> = [];
+  for (const [group, values] of Object.entries(policy)) {
+    for (const [key, entry] of Object.entries(values)) {
+      out.push({ path: `${group}.${key}`, entry: entry as PolicyValue<unknown> });
+    }
+  }
+  return out;
+}

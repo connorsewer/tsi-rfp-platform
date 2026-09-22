@@ -1,0 +1,700 @@
+import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import * as E from "./enums";
+
+/**
+ * Persistence schema. Mirrors vault-v1.0.0/04_Data/schemas/* with these
+ * demo additions (docs/DECISIONS.md): ai_runs (provenance + cost), retrieval_snapshots,
+ * jobs, settings, people, sme_questions, verification_ledger, workflow_events.sequence.
+ *
+ * Conventions: ids are uuid text minted by the app; datetimes are ISO-8601 text;
+ * JSON columns are text with mode json. Rows that came from a model carry `ai_run_id`.
+ */
+
+const uuid = () => text().$defaultFn(() => crypto.randomUUID());
+const now = () => text().$defaultFn(() => new Date().toISOString());
+const json = <T>() => text({ mode: "json" }).$type<T>();
+
+// ------------------------------------------------------------------ people
+
+export const people = sqliteTable("people", {
+  person_id: uuid().primaryKey(),
+  name: text().notNull(),
+  email: text(),
+  department: text(),
+  title: text(),
+  /** Free text from the SME list: what they answer for. */
+  rfp_responsibility: text(),
+  created_at: now().notNull(),
+});
+
+export const domain_owners = sqliteTable("domain_owners", {
+  domain_owner_id: uuid().primaryKey(),
+  person_id: text().notNull().references(() => people.person_id),
+  domain: text().notNull(),
+  subdomain: text(),
+  line_of_business: text({ enum: E.LINE_OF_BUSINESS }),
+  role_type: text({ enum: E.DOMAIN_OWNER_ROLE }).notNull(),
+  effective_from: now().notNull(),
+  effective_to: text(),
+});
+
+// ------------------------------------------------------------------ intake
+
+export const intake_events = sqliteTable("intake_events", {
+  intake_event_id: uuid().primaryKey(),
+  received_datetime: now().notNull(),
+  source_channel: text({ enum: E.INTAKE_SOURCE_CHANNEL }).notNull(),
+  source_name: text(),
+  sender_name: text(),
+  sender_email: text(),
+  subject_line: text(),
+  raw_message_reference: text(),
+  portal_name: text(),
+  portal_url: text(),
+  state: text({ enum: E.INTAKE_STATE }).notNull().default("received"),
+  classification: text({ enum: E.INTAKE_CLASSIFICATION }).notNull().default("unclassified"),
+  recommended_action: text({ enum: E.INTAKE_RECOMMENDED_ACTION }),
+  recommended_owner_id: text(),
+  recommended_line_of_business: text({ enum: E.LINE_OF_BUSINESS }),
+  recommendation_confidence: real(),
+  recommendation_rationale: text(),
+  human_review_required: integer({ mode: "boolean" }).notNull().default(true),
+  review_outcome: text({ enum: E.INTAKE_REVIEW_OUTCOME }),
+  reviewed_by: text(),
+  reviewed_at: text(),
+  converted_rfp_id: text(),
+  duplicate_of_intake_event_id: text(),
+  ai_run_id: text(),
+  created_at: now().notNull(),
+  updated_at: now().notNull(),
+});
+
+// --------------------------------------------------------------------- rfp
+
+export const rfp_opportunities = sqliteTable("rfp_opportunities", {
+  rfp_id: uuid().primaryKey(),
+  intake_event_id: text().references(() => intake_events.intake_event_id),
+  zoho_rfp_record_id: text(),
+  zoho_deal_id: text(),
+  rfp_name: text().notNull(),
+  solicitation_number: text(),
+  issuer_name: text().notNull(),
+  account_id: text(),
+  account_type: text({ enum: E.ACCOUNT_TYPE }).notNull().default("unknown"),
+  line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),
+  service_scope: json<string[]>().notNull().default([]),
+  opportunity_owner_id: text(),
+  rfp_lead_id: text(),
+  proposal_writer_ids: json<string[]>().notNull().default([]),
+  lifecycle_state: text({ enum: E.RFP_LIFECYCLE_STATE }).notNull().default("package_acquisition"),
+  package_completeness_state: text({ enum: E.PACKAGE_COMPLETENESS_STATE }).notNull().default("not_started"),
+  decision_state: text({ enum: E.DECISION_STATE }).notNull().default("not_started"),
+  submission_state: text({ enum: E.SUBMISSION_STATE }).notNull().default("not_started"),
+  release_datetime: text(),
+  questions_deadline: text(),
+  q_and_a_release_datetime: text(),
+  pre_bid_datetime: text(),
+  /** Normalized ISO. BR-021: the source text and timezone are kept in extracted_fields. */
+  submission_deadline: text(),
+  submission_timezone: text(),
+  submission_method: json<string[]>().notNull().default([]),
+  estimated_annual_value_usd: real(),
+  estimated_total_value_usd: real(),
+  value_source: text(),
+  strategic_value: text({ enum: E.STRATEGIC_VALUE }).notNull().default("unknown"),
+  complexity_candidate: text({ enum: E.COMPLEXITY }).notNull().default("unknown"),
+  support_tier: text({ enum: E.SUPPORT_TIER }),
+  work_started_before_decision: integer({ mode: "boolean" }).notNull().default(false),
+  risk_summary: text(),
+  /** Command center fields (BR-020). */
+  next_action: text(),
+  next_action_due_at: text(),
+  blocker: text(),
+  created_at: now().notNull(),
+  updated_at: now().notNull(),
+});
+
+export const package_items = sqliteTable(
+  "package_items",
+  {
+    package_item_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    source_type: text({ enum: E.PACKAGE_SOURCE_TYPE }).notNull(),
+    /** Verbatim, never renamed (BR-007). */
+    original_filename: text(),
+    normalized_display_name: text().notNull(),
+    portal_section_name: text(),
+    mime_type: text(),
+    checksum: text(),
+    source_url: text(),
+    downloaded_or_captured_at: now().notNull(),
+    captured_by: text().notNull(),
+    version_status: text({ enum: E.VERSION_STATUS }).notNull().default("unknown"),
+    supersedes_package_item_id: text(),
+    required_for_response: integer({ mode: "boolean" }).notNull().default(false),
+    document_type: text().notNull().default("unknown"),
+    capture_completeness: text({ enum: E.CAPTURE_COMPLETENESS }).notNull().default("full"),
+    /** Path under data/packages/<rfp_id>/. */
+    storage_reference: text().notNull(),
+    size_bytes: integer(),
+    page_count: integer(),
+    /** Set by ingest once text with locators is stored in document_chunks. */
+    text_extracted_at: text(),
+    ai_run_id: text(),
+  },
+  (t) => [index("package_items_rfp_idx").on(t.rfp_id)],
+);
+
+/** Text of a package item, split so every chunk has a locator (page, sheet row, paragraph). */
+export const document_chunks = sqliteTable(
+  "document_chunks",
+  {
+    chunk_id: uuid().primaryKey(),
+    package_item_id: text().notNull().references(() => package_items.package_item_id),
+    rfp_id: text().notNull(),
+    ordinal: integer().notNull(),
+    locator_type: text({ enum: E.LOCATOR_TYPE }).notNull(),
+    locator_value: text().notNull(),
+    text: text().notNull(),
+    char_count: integer().notNull(),
+  },
+  (t) => [index("document_chunks_item_idx").on(t.package_item_id, t.ordinal)],
+);
+
+export const portal_checklists = sqliteTable("portal_checklists", {
+  portal_checklist_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  portal_name: text(),
+  portal_url: text(),
+  downloadable_files_checked: integer({ mode: "boolean" }).notNull().default(false),
+  questionnaire_sections_checked: integer({ mode: "boolean" }).notNull().default(false),
+  upload_sections_checked: integer({ mode: "boolean" }).notNull().default(false),
+  q_and_a_checked: integer({ mode: "boolean" }).notNull().default(false),
+  addenda_checked: integer({ mode: "boolean" }).notNull().default(false),
+  submission_instructions_checked: integer({ mode: "boolean" }).notNull().default(false),
+  non_downloadable_content_captured: integer({ mode: "boolean" }).notNull().default(false),
+  hidden_tabs_or_sections_checked: integer({ mode: "boolean" }).notNull().default(false),
+  character_limits_checked: integer({ mode: "boolean" }).notNull().default(false),
+  package_complete: integer({ mode: "boolean" }).notNull().default(false),
+  known_gaps: json<string[]>().notNull().default([]),
+  access_blockers: json<string[]>().notNull().default([]),
+  attested_by: text(),
+  attested_at: text(),
+  last_checked_at: text(),
+  new_updates_found: integer({ mode: "boolean" }).notNull().default(false),
+});
+
+// ------------------------------------------------------------ provenance
+
+export const source_references = sqliteTable(
+  "source_references",
+  {
+    source_reference_id: uuid().primaryKey(),
+    source_object_type: text({ enum: E.SOURCE_OBJECT_TYPE }).notNull(),
+    source_object_id: text().notNull(),
+    locator_type: text({ enum: E.LOCATOR_TYPE }).notNull(),
+    locator_value: text().notNull(),
+    evidence_text: text(),
+    checksum: text(),
+    captured_at: now().notNull(),
+    captured_by: text().notNull(),
+  },
+  (t) => [index("source_references_object_idx").on(t.source_object_type, t.source_object_id)],
+);
+
+/** One row per model call. The provenance envelope and the cost telemetry live here. */
+export const ai_runs = sqliteTable(
+  "ai_runs",
+  {
+    ai_run_id: uuid().primaryKey(),
+    rfp_id: text(),
+    correlation_id: text().notNull(),
+    task_id: text().notNull(),
+    task_version: text().notNull(),
+    kind: text({ enum: ["generate", "judge"] }).notNull(),
+    provider: text({ enum: E.AI_PROVIDER }).notNull(),
+    model_id: text().notNull(),
+    tier: text({ enum: E.MODEL_TIER }),
+    judge_adapter: text({ enum: E.JUDGE_ADAPTER }),
+    prompt_hash: text().notNull(),
+    schema_version: text().notNull(),
+    retrieval_snapshot_id: text(),
+    source_reference_ids: json<string[]>().notNull().default([]),
+    input_tokens: integer().notNull().default(0),
+    output_tokens: integer().notNull().default(0),
+    cost_usd: real(),
+    latency_ms: integer().notNull().default(0),
+    status: text({ enum: ["ok", "cannot_complete_safely", "schema_invalid", "error", "refused_ceiling"] }).notNull(),
+    /** Validated output, or the failure object. Kept for the audit trail. */
+    output: json<unknown>(),
+    error: text(),
+    generated_at: now().notNull(),
+  },
+  (t) => [index("ai_runs_rfp_idx").on(t.rfp_id), index("ai_runs_provider_idx").on(t.provider)],
+);
+
+/** Phase 1 of two-phase retrieval: the frozen source set the drafter sees. */
+export const retrieval_snapshots = sqliteTable("retrieval_snapshots", {
+  /** sha256 over the ordered (content_item_id, content_hash) pairs. */
+  retrieval_snapshot_id: text().primaryKey(),
+  rfp_id: text().notNull(),
+  requirement_id: text().notNull(),
+  query: text().notNull(),
+  filters: json<Record<string, unknown>>().notNull().default({}),
+  /** Ordered set. rank after reranking; lexical_rank before. */
+  source_set: json<
+    Array<{
+      content_item_id: string;
+      content_hash: string;
+      rank: number;
+      lexical_rank: number;
+      score: number | null;
+      title: string;
+      trust_status: string;
+      usage_count: number | null;
+    }>
+  >().notNull(),
+  created_at: now().notNull(),
+});
+
+// ------------------------------------------------------------ extraction
+
+export const extracted_fields = sqliteTable(
+  "extracted_fields",
+  {
+    extracted_field_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    field_name: text().notNull(),
+    extracted_value: text(),
+    normalized_value: text(),
+    confidence: real().notNull(),
+    status: text({ enum: E.EXTRACTED_FIELD_STATUS }).notNull(),
+    source_reference_ids: json<string[]>().notNull().default([]),
+    human_value: text(),
+    confirmed_by: text(),
+    confirmed_at: text(),
+    notes: text(),
+    ai_run_id: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("extracted_fields_rfp_idx").on(t.rfp_id)],
+);
+
+export const requirements = sqliteTable(
+  "requirements",
+  {
+    requirement_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    parent_requirement_id: text(),
+    ordinal: integer().notNull().default(0),
+    requirement_text: text().notNull(),
+    normalized_requirement: text().notNull(),
+    category: text().notNull(),
+    kind: text({ enum: ["question", "instruction", "boilerplate"] }).notNull().default("question"),
+    mandatory_level: text({ enum: E.MANDATORY_LEVEL }).notNull().default("unknown"),
+    response_type: text({ enum: E.RESPONSE_TYPE }).notNull().default("narrative"),
+    character_limit: integer(),
+    page_limit: real(),
+    evaluation_weight: real(),
+    source_label: text(),
+    /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
+    answer_slot: json<{ sheet: string; cell: string } | null>(),
+    proposed_domain_owner_id: text(),
+    status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
+    source_reference_ids: json<string[]>().notNull().default([]),
+    ai_run_id: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
+);
+
+export const required_artifacts = sqliteTable("required_artifacts", {
+  required_artifact_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  name: text().notNull(),
+  source_reference_ids: json<string[]>().notNull().default([]),
+  provided: integer({ mode: "boolean" }).notNull().default(false),
+  ai_run_id: text(),
+});
+
+export const requirement_gates = sqliteTable(
+  "requirement_gates",
+  {
+    gate_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    gate_category: text().notNull(),
+    system_classification: text({ enum: E.GATE_SYSTEM_CLASSIFICATION }).notNull(),
+    system_rationale: text().notNull(),
+    confidence: real().notNull(),
+    source_reference_ids: json<string[]>().notNull().default([]),
+    final_disposition: text({ enum: E.GATE_FINAL_DISPOSITION }).notNull().default("unresolved"),
+    decided_by: text(),
+    decided_at: text(),
+    decision_notes: text(),
+    ai_run_id: text(),
+  },
+  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
+);
+
+// -------------------------------------------------------------- decision
+
+export const triage_decision_packages = sqliteTable(
+  "triage_decision_packages",
+  {
+    decision_package_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    version: integer().notNull().default(1),
+    package_completeness_summary: text().notNull(),
+    executive_summary: text().notNull(),
+    gate_summary: json<Record<string, unknown>>().notNull(),
+    attractiveness_summary: json<Record<string, unknown>>().notNull(),
+    delivery_feasibility_summary: json<Record<string, unknown>>().notNull(),
+    risk_summary: json<Record<string, unknown>>().notNull(),
+    missing_information: json<string[]>().notNull().default([]),
+    recommended_decision: text({ enum: E.PURSUIT_DECISION }).notNull(),
+    recommended_support_tier: text({ enum: E.SUPPORT_TIER }).notNull(),
+    recommendation_confidence: real().notNull(),
+    /** Judge scores per dimension so weight sliders re-rank without a model call. */
+    dimension_scores: json<Record<string, number>>().notNull().default({}),
+    material_assumptions: json<string[]>().notNull().default([]),
+    required_decision_owner_id: text(),
+    decision_due_at: text(),
+    source_reference_ids: json<string[]>().notNull().default([]),
+    ai_run_id: text(),
+    generated_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("triage_pkg_rfp_version_idx").on(t.rfp_id, t.version)],
+);
+
+export const bid_decisions = sqliteTable("bid_decisions", {
+  bid_decision_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  decision: text({ enum: E.PURSUIT_DECISION }).notNull(),
+  decision_source: text({ enum: E.DECISION_SOURCE }).notNull(),
+  /** Always a human (BR-002). */
+  decision_owner_id: text().notNull(),
+  decided_at: now().notNull(),
+  rationale: text().notNull(),
+  conditions: json<string[]>().notNull().default([]),
+  /** Kept even when overridden (BR-005). */
+  system_recommendation: text({ enum: E.PURSUIT_DECISION }).notNull(),
+  decision_package_id: text(),
+  override_flag: integer({ mode: "boolean" }).notNull().default(false),
+  override_reason: text(),
+  evidence_reference_ids: json<string[]>().notNull().default([]),
+  next_action: text().notNull(),
+});
+
+export const pre_decision_work_authorizations = sqliteTable("pre_decision_work_authorizations", {
+  authorization_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  authorized_by: text().notNull(),
+  authorized_at: now().notNull(),
+  decision_due_at: text().notNull(),
+  permitted_task_types: json<string[]>().notNull().default([]),
+  prohibited_task_types: json<string[]>().notNull().default([]),
+  effort_cap_hours: real().notNull(),
+  actual_effort_hours: real().notNull().default(0),
+  expiration_at: text().notNull(),
+  escalation_owner_id: text().notNull(),
+  status: text({ enum: E.PRE_DECISION_AUTH_STATUS }).notNull().default("active"),
+});
+
+export const support_tier_assignments = sqliteTable("support_tier_assignments", {
+  support_tier_assignment_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  recommended_tier: text({ enum: E.SUPPORT_TIER }).notNull(),
+  recommendation_rationale: text(),
+  assigned_tier: text({ enum: E.SUPPORT_TIER }).notNull(),
+  assigned_by: text().notNull(),
+  assigned_at: now().notNull(),
+  override_flag: integer({ mode: "boolean" }).notNull().default(false),
+  override_reason: text(),
+  service_package_version: text().notNull().default("proposed-1.0.0"),
+  deliverables: json<string[]>().notNull().default([]),
+  capacity_impact: text().notNull().default(""),
+  ai_run_id: text(),
+});
+
+// ------------------------------------------------------------------ plan
+
+export const project_milestones = sqliteTable(
+  "project_milestones",
+  {
+    milestone_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    milestone_type: text().notNull(),
+    title: text().notNull(),
+    planned_at: text().notNull(),
+    actual_at: text(),
+    status: text({ enum: E.MILESTONE_STATUS }).notNull().default("not_started"),
+    owner_id: text(),
+    owner_role: text(),
+    source_deadline: integer({ mode: "boolean" }).notNull().default(false),
+    escalation_rule_id: text(),
+    ai_run_id: text(),
+  },
+  (t) => [index("project_milestones_rfp_idx").on(t.rfp_id, t.planned_at)],
+);
+
+export const tasks = sqliteTable(
+  "tasks",
+  {
+    task_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    milestone_id: text(),
+    task_type: text().notNull(),
+    title: text().notNull(),
+    description: text().notNull().default(""),
+    owner_id: text(),
+    owner_role: text(),
+    backup_owner_id: text(),
+    start_at: text().notNull(),
+    due_at: text().notNull(),
+    completed_at: text(),
+    status: text({ enum: E.TASK_STATUS }).notNull().default("not_started"),
+    dependency_task_ids: json<string[]>().notNull().default([]),
+    required_artifact_type: text(),
+    support_tier_source: integer({ mode: "boolean" }).notNull().default(false),
+    escalation_status: text({ enum: E.ESCALATION_STATUS }).notNull().default("none"),
+    effort_hours_low: real(),
+    effort_hours_high: real(),
+    ai_run_id: text(),
+  },
+  (t) => [index("tasks_rfp_idx").on(t.rfp_id, t.due_at)],
+);
+
+// --------------------------------------------------------------- content
+
+export const content_items = sqliteTable(
+  "content_items",
+  {
+    content_item_id: uuid().primaryKey(),
+    /** The question or heading. Retrieval matches on this and the body. */
+    title: text().notNull(),
+    content_type: text({ enum: E.CONTENT_TYPE }).notNull(),
+    /** The answer or article body. */
+    content_text_or_reference: text().notNull(),
+    /** sha256 of title + body. Used by retrieval snapshots and dedup. */
+    content_hash: text().notNull(),
+    trust_status: text({ enum: E.TRUST_STATUS }).notNull().default("imported_unreviewed"),
+    line_of_business_tags: json<string[]>().notNull().default([]),
+    domain_tags: json<string[]>().notNull().default([]),
+    /** responsive_export | library_doc | kb_wiki | facts_registry */
+    origin: text().notNull(),
+    /** Row number, file path, or article id in the origin. */
+    origin_ref: text(),
+    /** Responsive usage count (review O1: the gold signal). */
+    usage_count: integer(),
+    last_used_at: text(),
+    owner_id: text(),
+    approver_id: text(),
+    last_reviewed_at: text(),
+    next_review_due_at: text(),
+    review_cadence: text({ enum: E.REVIEW_CADENCE }),
+    usage_conditions: text(),
+    /** KB front matter: governance, proof_status, article_type, keywords. */
+    metadata: json<Record<string, unknown>>().notNull().default({}),
+    version: integer().notNull().default(1),
+    created_at: now().notNull(),
+  },
+  (t) => [index("content_items_origin_idx").on(t.origin), index("content_items_hash_idx").on(t.content_hash)],
+);
+
+/** Append-only. Written when a human changes trust status (BR-013). */
+export const verification_ledger = sqliteTable("verification_ledger", {
+  ledger_id: uuid().primaryKey(),
+  content_item_id: text().notNull().references(() => content_items.content_item_id),
+  from_trust_status: text({ enum: E.TRUST_STATUS }).notNull(),
+  to_trust_status: text({ enum: E.TRUST_STATUS }).notNull(),
+  actor_id: text().notNull(),
+  note: text(),
+  at: now().notNull(),
+});
+
+/** Canonical-facts registry rows plus the demo overlay (D1, D3). */
+export const facts_registry = sqliteTable("facts_registry", {
+  fact_id: text().primaryKey(),
+  label: text().notNull(),
+  value_text: text().notNull(),
+  /** Numeric form when the fact is a number, for the number check. */
+  value_number: real(),
+  unit: text(),
+  /** e.g. registry | demo_overlay */
+  source: text().notNull(),
+  governance: text().notNull(),
+  as_of: text(),
+  note: text(),
+});
+
+// -------------------------------------------------------------- response
+
+export type GovernanceFlag = {
+  kind: "number_check" | "d3_certification" | "trust_status" | "promise_expansion" | "citation_check";
+  verdict: "green" | "amber" | "red" | "blocked";
+  claim_text: string;
+  detail: string;
+  fact_id?: string;
+  source_id?: string;
+  probability?: number;
+  calibrated?: boolean;
+};
+
+export const response_items = sqliteTable(
+  "response_items",
+  {
+    response_item_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    version: integer().notNull().default(1),
+    response_text: text().notNull(),
+    status: text({ enum: E.RESPONSE_ITEM_STATUS }).notNull().default("drafted"),
+    source_content_item_ids: json<string[]>().notNull().default([]),
+    source_reference_ids: json<string[]>().notNull().default([]),
+    claims: json<Array<{ claim_text: string; source_ids: string[]; support_class: string }>>().notNull().default([]),
+    confidence_profile: json<{
+      source_support: number;
+      requirement_coverage: number;
+      freshness: number;
+      promise_risk: number;
+      overall: number;
+    }>(),
+    unsupported_inferences: json<string[]>().notNull().default([]),
+    required_domain_reviews: json<string[]>().notNull().default([]),
+    governance_flags: json<GovernanceFlag[]>().notNull().default([]),
+    /** Judge review-triage score, 1–5. Null until scored. */
+    risk_score: real(),
+    retrieval_snapshot_id: text(),
+    ai_run_id: text(),
+    edited_by: text(),
+    edited_at: text(),
+    owner_approved_by: text(),
+    owner_approved_at: text(),
+    final_approved_at: text(),
+    change_history: json<Array<{ at: string; actor_id: string; action: string; from_version?: number }>>()
+      .notNull()
+      .default([]),
+    created_at: now().notNull(),
+  },
+  (t) => [index("response_items_rfp_idx").on(t.rfp_id), index("response_items_req_idx").on(t.requirement_id)],
+);
+
+/** Nothing sends. This is the draft, the approval record, and the tracked status (plan §5b rule 7). */
+export const sme_questions = sqliteTable(
+  "sme_questions",
+  {
+    sme_question_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text(),
+    response_item_id: text(),
+    domain: text().notNull(),
+    sme_person_id: text().references(() => people.person_id),
+    subject: text().notNull(),
+    body: text().notNull(),
+    status: text({ enum: E.SME_QUESTION_STATUS }).notNull().default("draft"),
+    dispatch_approved_by: text(),
+    dispatch_approved_at: text(),
+    due_at: text(),
+    answered_at: text(),
+    answer_text: text(),
+    ai_run_id: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
+);
+
+// ------------------------------------------------------------ submission
+
+export const submission_authorizations = sqliteTable("submission_authorizations", {
+  submission_authorization_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  package_version: text().notNull(),
+  package_checksum: text().notNull(),
+  submission_method: text({ enum: E.SUBMISSION_METHOD }).notNull(),
+  authorized_by: text().notNull(),
+  authorized_at: now().notNull(),
+  conditions: json<string[]>().notNull().default([]),
+  status: text({ enum: E.SUBMISSION_AUTH_STATUS }).notNull().default("authorized"),
+});
+
+export const submission_receipts = sqliteTable("submission_receipts", {
+  submission_receipt_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  submitted_at: text().notNull(),
+  submission_method: text({ enum: E.SUBMISSION_METHOD }).notNull(),
+  submitted_by: text().notNull(),
+  confirmation_type: text({ enum: E.CONFIRMATION_TYPE }).notNull(),
+  confirmation_identifier: text(),
+  evidence_references: json<string[]>().notNull().default([]),
+  delivery_status: text({ enum: E.DELIVERY_STATUS }).notNull().default("unknown"),
+  owner_notified_at: text(),
+  zoho_updated_at: text(),
+});
+
+export const outcome_records = sqliteTable("outcome_records", {
+  outcome_record_id: uuid().primaryKey(),
+  rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+  deal_status: text(),
+  rfp_disposition: text(),
+  reconciliation_status: text({ enum: E.RECONCILIATION_STATUS }).notNull().default("pending_confirmation"),
+  final_outcome: text({ enum: E.FINAL_OUTCOME }),
+  outcome_reason: text(),
+  confirmed_by: text(),
+  confirmed_at: text(),
+  client_feedback: text(),
+});
+
+// ---------------------------------------------------------------- events
+
+/** Append-only (plan §5b rule 6; review M6). Never update or delete a row. */
+export const workflow_events = sqliteTable(
+  "workflow_events",
+  {
+    sequence: integer().primaryKey({ autoIncrement: true }),
+    event_id: uuid().notNull().unique(),
+    correlation_id: text().notNull(),
+    rfp_id: text(),
+    intake_event_id: text(),
+    event_type: text().notNull(),
+    previous_state: text(),
+    new_state: text(),
+    actor_type: text({ enum: E.ACTOR_TYPE }).notNull(),
+    actor_id: text().notNull(),
+    event_at: now().notNull(),
+    reason: text(),
+    related_object_type: text(),
+    related_object_id: text(),
+    metadata: json<Record<string, unknown>>().notNull().default({}),
+  },
+  (t) => [index("workflow_events_rfp_idx").on(t.rfp_id, t.sequence)],
+);
+
+// ------------------------------------------------------------ jobs, settings
+
+export const jobs = sqliteTable(
+  "jobs",
+  {
+    job_id: uuid().primaryKey(),
+    kind: text().notNull(),
+    rfp_id: text(),
+    correlation_id: text().notNull(),
+    payload: json<Record<string, unknown>>().notNull().default({}),
+    status: text({ enum: E.JOB_STATUS }).notNull().default("queued"),
+    progress: real().notNull().default(0),
+    progress_message: text(),
+    result: json<unknown>(),
+    error: text(),
+    created_at: now().notNull(),
+    started_at: text(),
+    finished_at: text(),
+  },
+  (t) => [index("jobs_status_idx").on(t.status, t.created_at)],
+);
+
+/** Key-value settings: provider per tier, model ids, price table. Keys never store secrets. */
+export const settings = sqliteTable("settings", {
+  key: text().primaryKey(),
+  value: json<unknown>().notNull(),
+  updated_at: now().notNull(),
+});

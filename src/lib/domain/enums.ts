@@ -1,0 +1,343 @@
+/**
+ * Enums. Source of truth: vault-v1.0.0/04_Data/enum_catalog.yaml and
+ * 03_Workflow/state_machine.yaml, frozen 2026-08-03. Additions are listed in
+ * docs/DECISIONS.md (VETVANTAGE per adversarial review M8).
+ *
+ * Each value is a readonly tuple so Drizzle (`text({ enum })`) and Zod
+ * (`z.enum`) share one list. Do not add enums here without coordinator approval.
+ */
+
+export const LINE_OF_BUSINESS = [
+  "ARM",
+  "HCRCM",
+  "CXBPO",
+  "DEBTNEXT",
+  "LOAN_SERVICING",
+  "VETVANTAGE",
+  "TSI_CANADA",
+  "OTHER",
+] as const;
+export type LineOfBusiness = (typeof LINE_OF_BUSINESS)[number];
+
+// SourceReference
+export const SOURCE_OBJECT_TYPE = [
+  "package_item",
+  "portal_capture",
+  "email",
+  "zoho_record",
+  "content_item",
+  "transcript",
+  "other",
+] as const;
+export const LOCATOR_TYPE = [
+  "page",
+  "section",
+  "paragraph",
+  "table",
+  "row",
+  "cell",
+  "portal_tab",
+  "portal_field",
+  "screenshot_region",
+  "email",
+  "record_field",
+  "line_range",
+  "whole_document",
+] as const;
+
+// IntakeEvent
+export const INTAKE_SOURCE_CHANNEL = [
+  "shared_mailbox",
+  "direct_employee_email",
+  "portal_notification",
+  "sales_forward",
+  "executive_forward",
+  "aggregator_email",
+  "client_or_prospect_direct",
+  "manual_upload",
+  "other",
+] as const;
+export const INTAKE_CLASSIFICATION = [
+  "unclassified",
+  "obvious_non_fit",
+  "potential_fit",
+  "needs_registration",
+  "needs_package_download",
+  "needs_owner_review",
+  "duplicate_candidate",
+  "unclear",
+] as const;
+export const INTAKE_RECOMMENDED_ACTION = [
+  "close",
+  "route",
+  "park",
+  "download_package",
+  "request_information",
+  "create_rfp_record",
+  "urgent_review",
+] as const;
+export const INTAKE_REVIEW_OUTCOME = [
+  "deleted_untracked",
+  "passed_before_zoho",
+  "routed",
+  "parked",
+  "converted_to_rfp_opportunity",
+  "pending",
+] as const;
+export const INTAKE_STATE = [
+  "received",
+  "classified",
+  "routed",
+  "package_acquisition",
+  "parked",
+  "closed_pre_zoho",
+  "converted_to_rfp",
+] as const;
+
+// RfpOpportunity
+export const ACCOUNT_TYPE = ["unknown", "new_logo", "existing_client", "renewal", "expansion", "mixed"] as const;
+export const PACKAGE_COMPLETENESS_STATE = [
+  "not_started",
+  "incomplete_unknown",
+  "incomplete_known",
+  "blocked_access",
+  "complete_attested",
+] as const;
+export const STRATEGIC_VALUE = ["unknown", "low", "moderate", "high", "critical"] as const;
+export const COMPLEXITY = ["unknown", "low", "moderate", "high", "exceptional"] as const;
+export const SUPPORT_TIER = ["white_glove", "standard", "automated"] as const;
+export const RFP_LIFECYCLE_STATE = [
+  "package_acquisition",
+  "package_ready",
+  "analysis_in_progress",
+  "decision_package_ready",
+  "decision_pending",
+  "work_started_decision_pending",
+  "no_pursue_closed",
+  "pursue_approved",
+  "tier_assigned",
+  "kickoff_pending",
+  "planning",
+  "drafting",
+  "owner_review",
+  "domain_review",
+  "final_qa",
+  "submission_ready",
+  "submitted",
+  "awaiting_outcome",
+  "won_closed",
+  "lost_closed",
+  "cancelled_closed",
+  "withdrawn_closed",
+] as const;
+export type RfpLifecycleState = (typeof RFP_LIFECYCLE_STATE)[number];
+export const DECISION_STATE = [
+  "not_started",
+  "owner_review_needed",
+  "diligence_in_progress",
+  "parked_pending_information",
+  "work_started_decision_pending",
+  "pursue",
+  "conditional_pursue",
+  "no_pursue",
+] as const;
+export const SUBMISSION_STATE = [
+  "not_started",
+  "preparing",
+  "authorized",
+  "submitted_unconfirmed",
+  "confirmed",
+  "failed_or_rejected",
+] as const;
+
+// PackageItem
+export const PACKAGE_SOURCE_TYPE = [
+  "email_attachment",
+  "portal_download",
+  "portal_capture",
+  "manual_upload",
+  "addendum",
+  "external_link",
+] as const;
+export const VERSION_STATUS = ["current", "superseded", "addendum", "reference", "unknown"] as const;
+export const CAPTURE_COMPLETENESS = ["full", "partial", "screenshot_only", "inaccessible"] as const;
+
+// ExtractedField
+export const EXTRACTED_FIELD_STATUS = [
+  "found",
+  "ambiguous",
+  "conflicting",
+  "missing",
+  "not_applicable",
+  "human_confirmed",
+] as const;
+
+// Requirement
+export const MANDATORY_LEVEL = ["mandatory", "scored", "requested", "informational", "unknown"] as const;
+export const RESPONSE_TYPE = [
+  "narrative",
+  "yes_no",
+  "checkbox",
+  "file_upload",
+  "form",
+  "pricing",
+  "attachment",
+  "portal_text",
+  "physical_delivery",
+] as const;
+export const REQUIREMENT_STATUS = [
+  "unreviewed",
+  "confirmed",
+  "assigned",
+  "drafted",
+  "reviewed",
+  "complete",
+  "not_applicable",
+] as const;
+
+// RequirementGate
+export const GATE_SYSTEM_CLASSIFICATION = [
+  "pass_candidate",
+  "conditional_candidate",
+  "unresolved",
+  "likely_fail_candidate",
+] as const;
+export const GATE_FINAL_DISPOSITION = [
+  "pass",
+  "exception_approved",
+  "equivalent_control_accepted",
+  "unresolved",
+  "fail",
+  "not_a_gate",
+] as const;
+
+// Decision
+export const PURSUIT_DECISION = [
+  "pursue",
+  "no_pursue",
+  "conditional_pursue",
+  "needs_diligence",
+  "park_pending_information",
+] as const;
+export const DECISION_SOURCE = [
+  "standard_owner_decision",
+  "owner_pre_decided",
+  "executive_override",
+  "committee_decision",
+] as const;
+export const PRE_DECISION_AUTH_STATUS = ["active", "expired", "decision_reached", "cancelled"] as const;
+export const ATTRACTIVENESS_LEVEL = ["low", "moderate", "high", "critical", "unknown"] as const;
+export const FEASIBILITY_LEVEL = [
+  "feasible",
+  "feasible_with_conditions",
+  "at_risk",
+  "not_feasible",
+  "unknown",
+] as const;
+
+// Plan
+export const MILESTONE_STATUS = [
+  "not_started",
+  "at_risk",
+  "in_progress",
+  "complete",
+  "waived",
+  "missed",
+  "cancelled",
+] as const;
+export const TASK_STATUS = ["not_started", "in_progress", "blocked", "at_risk", "complete", "cancelled"] as const;
+export const ESCALATION_STATUS = ["none", "warning", "escalated", "resolved"] as const;
+
+// Events and people
+export const ACTOR_TYPE = ["user", "system", "integration"] as const;
+export const DOMAIN_OWNER_ROLE = ["primary", "backup", "approver", "contributor"] as const;
+
+// Content
+export const CONTENT_TYPE = [
+  "atomic_answer",
+  "fact",
+  "narrative",
+  "policy_or_control",
+  "attachment",
+  "past_response_example",
+  "source_document",
+] as const;
+export const TRUST_STATUS = [
+  "imported_unreviewed",
+  "review_needed",
+  "approved_trusted",
+  "approved_with_conditions",
+  "reference_only",
+  "opportunity_specific",
+  "stale",
+  "superseded",
+  "archived",
+  "rejected",
+] as const;
+export const REVIEW_CADENCE = [
+  "per_use",
+  "monthly",
+  "quarterly",
+  "semiannual",
+  "annual",
+  "event_driven",
+  "none",
+] as const;
+
+// Response
+export const RESPONSE_ITEM_STATUS = [
+  "not_started",
+  "drafted",
+  "needs_source",
+  "needs_domain_review",
+  "owner_review",
+  "approved",
+  "final",
+] as const;
+/** Provenance claim support classes (vault 05_AI/02). */
+export const SUPPORT_CLASS = [
+  "direct_source",
+  "normalized_source",
+  "approved_internal",
+  "owner_provided",
+  "historical_example",
+  "inference",
+  "unsupported",
+] as const;
+
+// SME questions (not in the vault; demo addition, see DECISIONS.md)
+export const SME_QUESTION_STATUS = [
+  "draft",
+  "pending_dispatch_approval",
+  "approved_for_dispatch",
+  "awaiting_response",
+  "answered",
+  "overdue",
+  "withdrawn",
+] as const;
+
+// Submission and outcome
+export const SUBMISSION_METHOD = ["email", "portal", "hard_copy", "usb", "mixed"] as const;
+export const SUBMISSION_AUTH_STATUS = ["authorized", "revoked", "used", "expired"] as const;
+export const CONFIRMATION_TYPE = [
+  "portal_screen",
+  "portal_email",
+  "delivery_receipt",
+  "read_receipt",
+  "return_acknowledgement",
+  "shipping_tracking",
+  "manual_attestation",
+  "other",
+] as const;
+export const DELIVERY_STATUS = ["submitted", "accepted", "delivered", "failed", "unknown"] as const;
+export const RECONCILIATION_STATUS = ["aligned", "mismatch", "pending_confirmation"] as const;
+export const FINAL_OUTCOME = ["won", "lost", "withdrawn", "cancelled", "no_decision", "unknown"] as const;
+
+// AI gateway
+export const AI_PROVIDER = ["anthropic", "openai", "azure", "google"] as const;
+export type AiProvider = (typeof AI_PROVIDER)[number];
+export const MODEL_TIER = ["fast", "reasoning"] as const;
+export type ModelTier = (typeof MODEL_TIER)[number];
+export const JUDGE_ADAPTER = ["typesafe", "llm-fallback"] as const;
+export const NUMBER_CHECK_VERDICT = ["green", "amber", "red"] as const;
+export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelled"] as const;
