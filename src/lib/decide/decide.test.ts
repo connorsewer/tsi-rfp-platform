@@ -1,0 +1,396 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import {
+  extracted_fields,
+  pre_decision_work_authorizations,
+  project_milestones,
+  requirement_gates,
+  requirements,
+  rfp_opportunities,
+  support_tier_assignments,
+  tasks,
+  triage_decision_packages,
+  workflow_events,
+} from "@/lib/domain/schema";
+import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { policy } from "@/config/policy";
+import { generateDecisionPackage } from "./package";
+import { recordBidDecision } from "./decision";
+import { authorizePreDecisionWork } from "./predecision";
+import { assignTier, recommendTier } from "./tier";
+import { approvePlan, generatePlan, planFor } from "./plan";
+import { createDecideStubGateway, stubPackage } from "./stub-gateway";
+
+const DEADLINE = "2026-11-20T17:00:00.000Z";
+
+function setup(state: RfpLifecycleState = "analysis_in_progress") {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(rfp_opportunities)
+    .values({
+      rfp_name: "Decide test",
+      issuer_name: "Province of Testing",
+      lifecycle_state: state,
+      submission_deadline: DEADLINE,
+      opportunity_owner_id: "nikki.parker",
+      estimated_annual_value_usd: 2_000_000,
+    })
+    .returning()
+    .get();
+  // Extraction's output is the decide module's input.
+  const requirement = db
+    .insert(requirements)
+    .values({ rfp_id: rfp.rfp_id, requirement_text: "Carry $5M liability cover.", normalized_requirement: "carry $5m liability cover.", category: "insurance", mandatory_level: "mandatory" })
+    .returning()
+    .get();
+  db.insert(requirements)
+    .values({ rfp_id: rfp.rfp_id, requirement_text: "Describe your security program.", normalized_requirement: "describe your security program.", category: "security", mandatory_level: "scored" })
+    .run();
+  db.insert(requirement_gates)
+    .values({ rfp_id: rfp.rfp_id, requirement_id: requirement.requirement_id, gate_category: "insurance", system_classification: "unresolved", system_rationale: "No TSI facts supplied.", confidence: 0.4 })
+    .run();
+  db.insert(extracted_fields)
+    .values({ rfp_id: rfp.rfp_id, field_name: "submission_deadline", extracted_value: DEADLINE, normalized_value: DEADLINE, confidence: 0.9, status: "found", confirmed_by: "nikki.parker", confirmed_at: new Date().toISOString() })
+    .run();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+const state = (db: Db, rfp_id: string) => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state;
+const events = (db: Db, rfp_id: string) => db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).all();
+
+/** The package the test path needs: recommends pursue, so an override is provable. */
+function pursuePackage() {
+  const base = stubPackage();
+  return { ...base, result: { ...base.result, recommended_decision: "pursue" as const, recommended_support_tier: "standard" as const, recommendation_confidence: 0.72 } };
+}
+
+describe("generateDecisionPackage", () => {
+  it("scores three dimensions with the judge, versions per RFP, and walks analysis -> package ready -> decision pending", async () => {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ scores: { eligibility: 4, attractiveness: 5, delivery_feasibility: 3 } });
+
+    const first = await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    expect(first.status).toBe("ok");
+    expect(first.decision_package!.version).toBe(1);
+    expect(first.dimension_scores).toEqual({ eligibility: 4, attractiveness: 5, delivery_feasibility: 3 });
+    expect(first.decision_package!.dimension_scores).toEqual({ eligibility: 4, attractiveness: 5, delivery_feasibility: 3 });
+    expect(first.decision_package!.required_decision_owner_id).toBe("nikki.parker");
+    expect(first.decision_package!.decision_due_at).not.toBeNull();
+    expect(state(db, rfp_id)).toBe("decision_pending");
+
+    // The judge saw the same three dimensions, on a score scale.
+    expect(gateway.judgeCalls).toHaveLength(1);
+    expect(gateway.judgeCalls[0].questions.map((q) => q.id)).toEqual(["eligibility", "attractiveness", "delivery_feasibility"]);
+    expect(gateway.judgeCalls[0].questions.every((q) => q.kind === "score")).toBe(true);
+
+    const types = events(db, rfp_id).map((e) => e.event_type);
+    expect(types).toContain("decision_package.generated");
+    expect(types.filter((t) => t === "rfp.state_changed")).toHaveLength(2);
+
+    // A second generation versions up and does not move the state again.
+    const second = await generateDecisionPackage(db, gateway, rfp_id, "c2");
+    expect(second.decision_package!.version).toBe(2);
+    expect(state(db, rfp_id)).toBe("decision_pending");
+    expect(db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp_id)).all()).toHaveLength(2);
+  });
+
+  it("keeps the package when the judge is unavailable, with no dimension scores", async () => {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ judgeError: "no TypeSafe key" });
+    const result = await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    expect(result.status).toBe("ok");
+    expect(result.dimension_scores).toEqual({});
+    expect(result.judge_blocked_reason).toContain("TypeSafe");
+    expect(state(db, rfp_id)).toBe("decision_pending");
+  });
+
+  it("refuses to run before extraction", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Bare", issuer_name: "X", lifecycle_state: "analysis_in_progress" }).returning().get();
+    const result = await generateDecisionPackage(db, createDecideStubGateway(), rfp.rfp_id, "c1");
+    expect(result.status).toBe("skipped");
+    expect(result.reason).toContain("Extraction");
+  });
+
+  it("refuses to run from a state that has not reached analysis", async () => {
+    const { db, rfp_id } = setup("package_acquisition");
+    await expect(generateDecisionPackage(db, createDecideStubGateway(), rfp_id, "c1")).rejects.toThrow(/package acquisition/);
+  });
+});
+
+describe("recordBidDecision", () => {
+  async function decidable() {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() }, scores: { eligibility: 4, attractiveness: 4, delivery_feasibility: 4 } });
+    const pkg = await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    return { db, rfp_id, gateway, decision_package_id: pkg.decision_package!.decision_package_id };
+  }
+
+  it("needs an owner and a rationale, every time", async () => {
+    const { db, rfp_id } = await decidable();
+    expect(() => recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "  ", rationale: "Strong fit." })).toThrow(/person who made it/);
+    expect(() => recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "   " })).toThrow(/rationale/);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("decision_pending");
+  });
+
+  it("keeps the system recommendation, flags the override, and demands a reason for it", async () => {
+    const { db, rfp_id } = await decidable();
+    expect(() =>
+      recordBidDecision(db, { rfp_id, decision: "no_pursue", decision_source: "executive_override", decision_owner_id: "hasan.zaidi", rationale: "Wrong segment." }),
+    ).toThrow(/differs from the package's recommendation/);
+
+    const result = recordBidDecision(db, {
+      rfp_id,
+      decision: "no_pursue",
+      decision_source: "executive_override",
+      decision_owner_id: "hasan.zaidi",
+      rationale: "Wrong segment for us this year.",
+      override_reason: "Executive call: the segment is off-strategy regardless of the score.",
+    });
+    expect(result.override_flag).toBe(true);
+    expect(result.bid_decision.system_recommendation).toBe("pursue");
+    expect(result.bid_decision.override_reason).toContain("off-strategy");
+    expect(result.new_state).toBe("no_pursue_closed");
+    expect(state(db, rfp_id)).toBe("no_pursue_closed");
+  });
+
+  it("records a matching decision with no override and moves to pursue approved", async () => {
+    const { db, rfp_id } = await decidable();
+    const result = recordBidDecision(db, {
+      rfp_id,
+      decision: "pursue",
+      decision_source: "standard_owner_decision",
+      decision_owner_id: "nikki.parker",
+      rationale: "Incumbent-adjacent, deadline is workable.",
+    });
+    expect(result.override_flag).toBe(false);
+    expect(result.bid_decision.override_reason).toBeNull();
+    expect(state(db, rfp_id)).toBe("pursue_approved");
+    const event = events(db, rfp_id).find((e) => e.event_type === "bid_decision.recorded")!;
+    expect(event.actor_id).toBe("nikki.parker");
+    expect(event.actor_type).toBe("user");
+    expect(event.reason).toContain("Incumbent-adjacent");
+  });
+
+  it("leaves the RFP where it is for needs diligence, and only moves the decision state", async () => {
+    const { db, rfp_id } = await decidable();
+    recordBidDecision(db, {
+      rfp_id,
+      decision: "needs_diligence",
+      decision_source: "standard_owner_decision",
+      decision_owner_id: "nikki.parker",
+      rationale: "Insurance gate is unresolved.",
+      override_reason: "Not ready to decide until the insurance gate is settled.",
+    });
+    expect(state(db, rfp_id)).toBe("decision_pending");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.decision_state).toBe("diligence_in_progress");
+  });
+
+  it("refuses a decision on an RFP that is not pending one", async () => {
+    const { db, rfp_id } = setup("drafting");
+    db.insert(triage_decision_packages)
+      .values({
+        rfp_id,
+        version: 1,
+        package_completeness_summary: "x",
+        executive_summary: "x",
+        gate_summary: {},
+        attractiveness_summary: {},
+        delivery_feasibility_summary: {},
+        risk_summary: {},
+        recommended_decision: "pursue",
+        recommended_support_tier: "standard",
+        recommendation_confidence: 0.5,
+      })
+      .run();
+    expect(() =>
+      recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Late." }),
+    ).toThrow(/A bid decision runs from decision pending or work started decision pending/);
+  });
+
+  it("refuses a decision with no package to have recommended anything", async () => {
+    const { db, rfp_id } = setup("decision_pending");
+    expect(() =>
+      recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "No package." }),
+    ).toThrow(/Generate the decision package/);
+  });
+});
+
+describe("authorizePreDecisionWork", () => {
+  it("defaults the cap from policy, moves to work started, and closes when the decision lands", async () => {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() } });
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+
+    const auth = authorizePreDecisionWork(db, { rfp_id, authorized_by: "nikki.parker" });
+    expect(auth.authorization.effort_cap_hours).toBe(policy.decision.pre_decision_effort_cap_hours.value);
+    expect(auth.authorization.permitted_task_types).toEqual([...policy.decision.pre_decision_permitted_task_types.value]);
+    expect(auth.authorization.expiration_at).toBe(auth.authorization.decision_due_at);
+    expect(state(db, rfp_id)).toBe("work_started_decision_pending");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.work_started_before_decision).toBe(true);
+
+    // A decision is still recordable from the work-started state, and it closes the authorization.
+    recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Worth it." });
+    expect(state(db, rfp_id)).toBe("pursue_approved");
+    expect(db.select().from(pre_decision_work_authorizations).where(eq(pre_decision_work_authorizations.rfp_id, rfp_id)).get()!.status).toBe("decision_reached");
+  });
+
+  it("needs the person authorizing it", async () => {
+    const { db, rfp_id } = setup("decision_pending");
+    expect(() => authorizePreDecisionWork(db, { rfp_id, authorized_by: "" })).toThrow(/person authorizing/);
+  });
+});
+
+describe("tier", () => {
+  async function pursued() {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() } });
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Good fit." });
+    return { db, rfp_id, gateway };
+  }
+
+  it("recommends without writing an assignment row; only a person's assignment writes one", async () => {
+    const { db, rfp_id, gateway } = await pursued();
+    const rec = await recommendTier(db, gateway, rfp_id, "c1");
+    expect(rec.status).toBe("ok");
+    expect(rec.recommendation!.recommended_tier).toBe("standard");
+    expect(db.select().from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp_id)).all()).toHaveLength(0);
+    expect(state(db, rfp_id)).toBe("pursue_approved");
+  });
+
+  it("needs a reason to assign a tier other than the recommended one, and records both", async () => {
+    const { db, rfp_id, gateway } = await pursued();
+    await recommendTier(db, gateway, rfp_id, "c1");
+
+    expect(() => assignTier(db, { rfp_id, assigned_tier: "white_glove", assigned_by: "nikki.parker" })).toThrow(/override of the recommended standard tier/);
+
+    const result = assignTier(db, {
+      rfp_id,
+      assigned_tier: "white_glove",
+      assigned_by: "nikki.parker",
+      override_reason: "Strategic account and an executive is watching it.",
+    });
+    expect(result.override_flag).toBe(true);
+    expect(result.assignment.recommended_tier).toBe("standard");
+    expect(result.assignment.assigned_tier).toBe("white_glove");
+    expect(result.assignment.deliverables.length).toBeGreaterThan(5);
+    expect(result.assignment.service_package_version).toBe("proposed-1.0.0");
+    expect(state(db, rfp_id)).toBe("tier_assigned");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.support_tier).toBe("white_glove");
+    expect(events(db, rfp_id).map((e) => e.event_type)).toContain("support_tier.overridden");
+  });
+
+  it("records a matching assignment as assigned, not overridden", async () => {
+    const { db, rfp_id, gateway } = await pursued();
+    await recommendTier(db, gateway, rfp_id, "c1");
+    const result = assignTier(db, { rfp_id, assigned_tier: "standard", assigned_by: "nikki.parker" });
+    expect(result.override_flag).toBe(false);
+    expect(result.assignment.override_reason).toBeNull();
+    expect(events(db, rfp_id).map((e) => e.event_type)).toContain("support_tier.assigned");
+  });
+
+  it("needs the person assigning it", async () => {
+    const { db, rfp_id, gateway } = await pursued();
+    await recommendTier(db, gateway, rfp_id, "c1");
+    expect(() => assignTier(db, { rfp_id, assigned_tier: "standard", assigned_by: " " })).toThrow(/person making it/);
+  });
+});
+
+describe("plan", () => {
+  async function tiered() {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() } });
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Good fit." });
+    await recommendTier(db, gateway, rfp_id, "c1");
+    assignTier(db, { rfp_id, assigned_tier: "standard", assigned_by: "nikki.parker" });
+    return { db, rfp_id, gateway };
+  }
+
+  it("back-plans: every milestone and task lands at or before the deadline, and the submission milestone is the deadline", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    const result = await generatePlan(db, gateway, rfp_id, "c1");
+    expect(result.status).toBe("ok");
+    expect(result.milestones.length).toBeGreaterThan(0);
+
+    const deadlineMs = new Date(DEADLINE).getTime();
+    for (const m of result.milestones) expect(new Date(m.planned_at).getTime()).toBeLessThanOrEqual(deadlineMs);
+    for (const t of result.tasks) {
+      expect(new Date(t.due_at).getTime()).toBeLessThanOrEqual(deadlineMs);
+      expect(new Date(t.start_at).getTime()).toBeLessThanOrEqual(new Date(t.due_at).getTime());
+    }
+
+    const submission = result.milestones.filter((m) => m.source_deadline);
+    expect(submission).toHaveLength(1);
+    expect(submission[0].planned_at).toBe(DEADLINE);
+
+    // The stub deliberately puts one task past the deadline; it was pulled back and recorded.
+    expect(result.clamped).toBeGreaterThan(0);
+    const event = events(db, rfp_id).find((e) => e.event_type === "project_plan.generated")!;
+    expect(event.metadata.clamped_dates).toBe(result.clamped);
+    expect(result.tasks.every((t) => t.effort_hours_low !== null && t.effort_hours_high !== null)).toBe(true);
+  });
+
+  it("adds a submission milestone at the deadline when the model returns none", async () => {
+    const { db, rfp_id } = await tiered();
+    const noSubmission = createDecideStubGateway({
+      outputs: {
+        "AI-TASK-008": {
+          status: "ok",
+          failure: null,
+          result: {
+            milestones: [{ milestone_type: "content_complete", title: "Drafted", planned_at: "2026-11-10T17:00:00.000Z", owner_role: "proposal_writer", source_deadline: false, rationale: "x" }],
+            tasks: [],
+            assumptions: [],
+          },
+        },
+      },
+    });
+    const result = await generatePlan(db, noSubmission, rfp_id, "c1");
+    expect(result.submission_milestone_added).toBe(true);
+    expect(result.milestones.find((m) => m.source_deadline)!.planned_at).toBe(DEADLINE);
+  });
+
+  it("refuses to plan with no deadline and with no tier", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    db.update(rfp_opportunities).set({ submission_deadline: null }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const noDeadline = await generatePlan(db, gateway, rfp_id, "c1");
+    expect(noDeadline.status).toBe("skipped");
+    expect(noDeadline.reason).toContain("deadline");
+  });
+
+  it("replaces the plan on a re-run rather than stacking a second copy", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    const first = await generatePlan(db, gateway, rfp_id, "c1");
+    const second = await generatePlan(db, gateway, rfp_id, "c2");
+    expect(db.select().from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).all()).toHaveLength(second.milestones.length);
+    expect(db.select().from(tasks).where(eq(tasks.rfp_id, rfp_id)).all()).toHaveLength(second.tasks.length);
+    expect(second.milestones.length).toBe(first.milestones.length);
+  });
+
+  it("approves in one step: tier assigned -> kickoff pending -> planning -> drafting, with the waiver recorded", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    await generatePlan(db, gateway, rfp_id, "c1");
+
+    const result = approvePlan(db, { rfp_id, approved_by: "nikki.parker", kickoff_waiver_reason: "Demo walkthrough; kickoff held offline." });
+    expect(result.states).toEqual(["kickoff_pending", "planning", "drafting"]);
+    expect(result.kickoff_waived).toBe(true);
+    expect(state(db, rfp_id)).toBe("drafting");
+
+    const waiver = events(db, rfp_id).find((e) => e.new_state === "planning")!;
+    expect(waiver.metadata.kickoff_waived).toBe(true);
+    expect(waiver.reason).toContain("held offline");
+    expect(waiver.actor_id).toBe("nikki.parker");
+  });
+
+  it("refuses to approve with no plan, and refuses a second approval", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    expect(() => approvePlan(db, { rfp_id, approved_by: "nikki.parker" })).toThrow(/Generate the project plan/);
+    await generatePlan(db, gateway, rfp_id, "c1");
+    approvePlan(db, { rfp_id, approved_by: "nikki.parker" });
+    expect(() => approvePlan(db, { rfp_id, approved_by: "nikki.parker" })).toThrow(/Plan approval runs from tier assigned/);
+    expect(planFor(db, rfp_id).milestones.length).toBeGreaterThan(0);
+  });
+});

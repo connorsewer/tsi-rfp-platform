@@ -31,3 +31,6 @@ The KB registry has 19 rows. The D1 (10,000+ headcount) and D3 (drop HITRUST; IS
 
 ## D-010 · 2026-09-21 · Sonnet builders while Opus is overloaded
 Opus 5 subagents died on server-side errors (HTTP 529/500) seven times tonight before writing a file: three on the spike, two on ingest, two on gateway. The coordinator ran the spike itself. Ingest and ai-gateway are relaunched on Sonnet with the identical work orders (gateway after its third Opus failure); the coordinator reviews its output with the same definition of done, and the end-of-day Opus review covers it when Opus is back. Reason: the Friday deadline outranks the Opus-for-code preference in `~/.claude/CLAUDE.md`. Revert to Opus for the next module once a launch succeeds.
+
+## D-011 · 2026-09-22 · OpenAI is the working provider for now
+Connor is holding off on Anthropic API credit. `AI_DEFAULT_PROVIDER=openai` in `.env`; the settings seed follows it, and the live db's tiers were switched to the OpenAI seed (fast `gpt-5-nano`, reasoning `gpt-6-astra`). Plan §8b's $10 ceiling stays in `.env` (`OPENAI_SPEND_CEILING_USD`); Connor raises it by editing that line. Bulk work (library import, dedup) never calls a model anyway. Revert by setting the env var back to `anthropic` and re-saving tiers in Settings.

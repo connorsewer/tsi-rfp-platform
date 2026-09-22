@@ -37,7 +37,7 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 
 ## Blockers and open inputs
 
-- **Anthropic key (TSI Marketing Machine) has no credit balance.** Connor: add credit or swap `ANTHROPIC_API_KEY` in `.env` for a funded key. Until then no extraction, drafting or fallback-judge call can run. Found 2026-09-21 ~20:45 by both builders' live checks.
+- Anthropic credit on hold (Connor, 2026-09-22). OpenAI is the working provider (D-011); the $10 ceiling in `.env` is the live limit. Watch spend on the settings page; Connor raises `OPENAI_SPEND_CEILING_USD` if the reasoning tier needs it.
 - OpenAI key is in `.env` but restricted until IT approval (plan §8b). Ceiling $10. Live two-provider test used $0.0013.
 - Connor's Anthropic key was not in the shell env; using the "TSI Marketing Machine" key file (DECISIONS.md D-003). Connor can swap the `.env` line.
 - No original solicitation PDF from Nikki. Belleville `PreviewMyBid.pdf` covers the portal moment if needed.

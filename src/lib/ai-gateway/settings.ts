@@ -71,11 +71,13 @@ async function writeSetting(db: Db, key: string, value: unknown): Promise<void> 
 export async function getTiers(db: Db = getDb()): Promise<Tiers> {
   const existing = await readSetting<Tiers>(db, KEYS.tiers);
   if (existing) return existing;
-  await writeSetting(db, KEYS.tiers, DEFAULT_TIERS);
+  // Seed follows AI_DEFAULT_PROVIDER (D-011: OpenAI while the Anthropic account has no credit).
+  const seed = process.env.AI_DEFAULT_PROVIDER === "openai" ? DEFAULT_OPENAI_TIERS : DEFAULT_TIERS;
+  await writeSetting(db, KEYS.tiers, seed);
   // Seed the price table (with OpenAI entries) at the same time, so the settings-page
   // provider switch has somewhere to read an OpenAI model id and price from.
   await getPrices(db);
-  return DEFAULT_TIERS;
+  return seed;
 }
 
 export async function setTiers(tiers: Tiers, db: Db = getDb()): Promise<void> {

@@ -1,0 +1,291 @@
+import { desc, eq, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import {
+  extracted_fields,
+  requirement_gates,
+  requirements,
+  rfp_opportunities,
+  triage_decision_packages,
+  workflow_events,
+} from "@/lib/domain/schema";
+import * as E from "@/lib/domain/enums";
+
+/**
+ * Shared plumbing for the decide module: read the RFP, guard its state, move it,
+ * and write an event. Five files need the same three lines, so they live once.
+ *
+ * Conventions come from `src/lib/intake/` and `src/lib/extract/`: events are
+ * inserted directly (there is no events helper in domain/), `actor_id` is
+ * `first.last` for a person and `<module>.<function>` for the system, and a
+ * lifecycle move always writes `rfp.state_changed` next to its own event.
+ */
+
+export type RfpRow = typeof rfp_opportunities.$inferSelect;
+export type DecisionPackageRow = typeof triage_decision_packages.$inferSelect;
+
+export function loadRfp(db: Db, rfp_id: string): RfpRow {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) throw new Error(`No such RFP: ${rfp_id}`);
+  return rfp;
+}
+
+/** Reads the state machine out loud when it refuses. The message reaches the UI. */
+export function requireState(rfp: RfpRow, allowed: readonly E.RfpLifecycleState[], what: string): void {
+  if (allowed.includes(rfp.lifecycle_state)) return;
+  const reads = allowed.map((s) => s.replace(/_/g, " ")).join(" or ");
+  throw new Error(`${what} runs from ${reads}. This RFP is ${rfp.lifecycle_state.replace(/_/g, " ")}.`);
+}
+
+export interface EmitInput {
+  rfp_id: string;
+  correlation_id: string;
+  event_type: E.WorkflowEventType;
+  actor_id: string;
+  actor_type?: (typeof E.ACTOR_TYPE)[number];
+  previous_state?: string | null;
+  new_state?: string | null;
+  reason?: string | null;
+  related_object_type?: string | null;
+  related_object_id?: string | null;
+  metadata?: Record<string, unknown>;
+}
+
+/** Append-only (AGENTS.md rule 7). Nothing in this module updates or deletes one. */
+export function emit(db: Db, input: EmitInput): void {
+  db.insert(workflow_events)
+    .values({
+      correlation_id: input.correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: input.event_type,
+      previous_state: input.previous_state ?? null,
+      new_state: input.new_state ?? null,
+      actor_type: input.actor_type ?? "system",
+      actor_id: input.actor_id,
+      reason: input.reason ?? null,
+      related_object_type: input.related_object_type ?? null,
+      related_object_id: input.related_object_id ?? null,
+      metadata: input.metadata ?? {},
+    })
+    .run();
+}
+
+export interface TransitionInput {
+  rfp_id: string;
+  from: E.RfpLifecycleState;
+  to: E.RfpLifecycleState;
+  correlation_id: string;
+  actor_id: string;
+  actor_type?: (typeof E.ACTOR_TYPE)[number];
+  reason: string;
+  metadata?: Record<string, unknown>;
+  /** Written in the same statement as the state, e.g. next_action for the command center. */
+  patch?: Partial<typeof rfp_opportunities.$inferInsert>;
+}
+
+/** One lifecycle move: the row, then its `rfp.state_changed` event. */
+export function transition(db: Db, input: TransitionInput): void {
+  db.update(rfp_opportunities)
+    .set({ ...input.patch, lifecycle_state: input.to, updated_at: new Date().toISOString() })
+    .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
+    .run();
+  emit(db, {
+    rfp_id: input.rfp_id,
+    correlation_id: input.correlation_id,
+    event_type: "rfp.state_changed",
+    actor_id: input.actor_id,
+    actor_type: input.actor_type ?? "system",
+    previous_state: input.from,
+    new_state: input.to,
+    reason: input.reason,
+    related_object_type: "rfp_opportunity",
+    related_object_id: input.rfp_id,
+    metadata: input.metadata ?? {},
+  });
+}
+
+// ------------------------------------------------- what the decision rests on
+
+export interface RequirementCounts {
+  total: number;
+  by_kind: Record<string, number>;
+  by_category: Record<string, number>;
+  by_mandatory_level: Record<string, number>;
+}
+
+export interface GateLine {
+  gate_id: string;
+  gate_category: string;
+  system_classification: string;
+  system_rationale: string;
+  final_disposition: string;
+  requirement_text: string;
+  decided_by: string | null;
+  decision_notes: string | null;
+}
+
+export interface FieldLine {
+  field_name: string;
+  /** The human value when someone confirmed one, otherwise what the model read. */
+  value: string | null;
+  status: string;
+  confidence: number;
+  confirmed_by: string | null;
+}
+
+export interface DecisionInputs {
+  rfp: RfpRow;
+  fields: FieldLine[];
+  counts: RequirementCounts;
+  gates: GateLine[];
+  days_remaining: number | null;
+  /** Extraction has to have run. Otherwise there is nothing to decide on. */
+  ready: boolean;
+  not_ready_reason: string | null;
+}
+
+/**
+ * The decide module's input, all of it from the extract module's tables.
+ * A confirmed field beats the model's read (`human_value` wins), which is the
+ * whole point of the confirm step.
+ */
+export function decisionInputs(db: Db, rfp_id: string, now = new Date()): DecisionInputs {
+  const rfp = loadRfp(db, rfp_id);
+
+  const fields: FieldLine[] = db
+    .select()
+    .from(extracted_fields)
+    .where(eq(extracted_fields.rfp_id, rfp_id))
+    .all()
+    .map((f) => ({
+      field_name: f.field_name,
+      value: f.human_value ?? f.normalized_value ?? f.extracted_value,
+      status: f.confirmed_at ? "confirmed" : f.status,
+      confidence: f.confidence,
+      confirmed_by: f.confirmed_by,
+    }));
+
+  const reqRows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const counts: RequirementCounts = { total: reqRows.length, by_kind: {}, by_category: {}, by_mandatory_level: {} };
+  for (const r of reqRows) {
+    counts.by_kind[r.kind] = (counts.by_kind[r.kind] ?? 0) + 1;
+    counts.by_category[r.category] = (counts.by_category[r.category] ?? 0) + 1;
+    counts.by_mandatory_level[r.mandatory_level] = (counts.by_mandatory_level[r.mandatory_level] ?? 0) + 1;
+  }
+
+  const reqText = new Map(reqRows.map((r) => [r.requirement_id, r.requirement_text] as const));
+  const gates: GateLine[] = db
+    .select()
+    .from(requirement_gates)
+    .where(eq(requirement_gates.rfp_id, rfp_id))
+    .all()
+    .map((g) => ({
+      gate_id: g.gate_id,
+      gate_category: g.gate_category,
+      system_classification: g.system_classification,
+      system_rationale: g.system_rationale,
+      final_disposition: g.final_disposition,
+      requirement_text: reqText.get(g.requirement_id) ?? "(requirement not found)",
+      decided_by: g.decided_by,
+      decision_notes: g.decision_notes,
+    }));
+
+  const deadline = rfp.submission_deadline ? new Date(rfp.submission_deadline) : null;
+  const days_remaining =
+    deadline && !Number.isNaN(deadline.getTime()) ? Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000) : null;
+
+  const ready = reqRows.length > 0 || fields.length > 0;
+  return {
+    rfp,
+    fields,
+    counts,
+    gates,
+    days_remaining,
+    ready,
+    not_ready_reason: ready ? null : "Extraction has not run, so there are no requirements or fields to decide on.",
+  };
+}
+
+// ------------------------------------------------------- prompt input strings
+
+/** Untrusted source text never reaches these summaries as instructions — the gateway fences what does. */
+export function fieldsSummary(inputs: DecisionInputs): string {
+  if (inputs.fields.length === 0) return "No fields were extracted.";
+  return inputs.fields
+    .map((f) => `- ${f.field_name}: ${f.value ?? "(not found)"} [${f.status}, confidence ${f.confidence.toFixed(2)}${f.confirmed_by ? `, confirmed by ${f.confirmed_by}` : ""}]`)
+    .join("\n");
+}
+
+export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
+  const kinds = Object.entries(inputs.counts.by_kind).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
+  const levels = Object.entries(inputs.counts.by_mandatory_level).map(([k, n]) => `${k} ${n}`).join(", ") || "none";
+  const categories = Object.entries(inputs.counts.by_category)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${k} ${n}`)
+    .join(", ") || "none";
+  const gateLines =
+    inputs.gates.length === 0
+      ? "No gates were assessed."
+      : inputs.gates
+          .map(
+            (g) =>
+              `- [${g.gate_category}] ${g.system_classification}, disposition ${g.final_disposition}${g.decided_by ? ` by ${g.decided_by}` : " (nobody has decided it)"}: ${g.requirement_text.slice(0, 200)}`,
+          )
+          .join("\n");
+  return [
+    `Requirements: ${inputs.counts.total} total. By kind: ${kinds}. By mandatory level: ${levels}.`,
+    `By category: ${categories}.`,
+    "",
+    "Gates:",
+    gateLines,
+  ].join("\n");
+}
+
+export function packageCompletenessSummary(inputs: DecisionInputs): string {
+  const missing = inputs.fields.filter((f) => f.status === "missing" || f.status === "ambiguous").map((f) => f.field_name);
+  return [
+    `Package completeness state: ${inputs.rfp.package_completeness_state.replace(/_/g, " ")}.`,
+    `Deadline: ${inputs.rfp.submission_deadline ?? "not extracted"}${inputs.rfp.submission_timezone ? ` ${inputs.rfp.submission_timezone}` : ""}.`,
+    inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining}.`,
+    missing.length ? `Fields still missing or ambiguous: ${missing.join(", ")}.` : "No field is missing or ambiguous.",
+  ].join(" ");
+}
+
+/** No capacity model in the demo. Say so rather than invent one. */
+export function capacitySnapshot(inputs: DecisionInputs): string {
+  const open = inputs.gates.filter((g) => g.final_disposition === "unresolved").length;
+  return `No capacity system is connected, so treat team capacity as unknown. ${open} of ${inputs.gates.length} gates are still unresolved.`;
+}
+
+// ------------------------------------------------------------ package lookup
+
+/** Latest package version for the RFP, or null when none has been generated. */
+export function latestPackage(db: Db, rfp_id: string): DecisionPackageRow | null {
+  return (
+    db
+      .select()
+      .from(triage_decision_packages)
+      .where(eq(triage_decision_packages.rfp_id, rfp_id))
+      .orderBy(desc(triage_decision_packages.version))
+      .get() ?? null
+  );
+}
+
+export function packageById(db: Db, decision_package_id: string): DecisionPackageRow | null {
+  return (
+    db
+      .select()
+      .from(triage_decision_packages)
+      .where(eq(triage_decision_packages.decision_package_id, decision_package_id))
+      .get() ?? null
+  );
+}
+
+/** Next version number for the RFP. Versions start at 1 and never reuse. */
+export function nextPackageVersion(db: Db, rfp_id: string): number {
+  const row = db
+    .select({ max: sql<number | null>`max(${triage_decision_packages.version})` })
+    .from(triage_decision_packages)
+    .where(eq(triage_decision_packages.rfp_id, rfp_id))
+    .get();
+  return (row?.max ?? 0) + 1;
+}

@@ -1,0 +1,265 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { ai_runs, rfp_opportunities, support_tier_assignments } from "@/lib/domain/schema";
+import * as E from "@/lib/domain/enums";
+import { policy } from "@/config/policy";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { supportTierRecommenderTask, type SupportTierRecommenderInput } from "@/lib/ai-gateway/tasks/support-tier-recommender";
+import { SupportTierRecommendationSchema } from "@/lib/ai-gateway/task-schemas";
+import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition } from "./context";
+
+/**
+ * WO-decide item 5. The support tier is a separate question from the pursue
+ * decision (vault support_tiers.yaml: "tier is separate from pursue decision").
+ * AI-TASK-007 recommends; a person assigns. The recommendation alone writes no
+ * `support_tier_assignments` row — the row is the human act.
+ */
+
+export type SupportTier = (typeof E.SUPPORT_TIER)[number];
+export type TierAssignmentRow = typeof support_tier_assignments.$inferSelect;
+
+/**
+ * Service packages from vault 03_Workflow/support_tiers.yaml v1.0.0,
+ * `approval_status: proposed`. Read as deliverables, not promises: the page
+ * shows them under the same pending-approval mark the thresholds carry.
+ */
+export const SERVICE_PACKAGE_VERSION = "proposed-1.0.0";
+export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
+  white_glove: [
+    "Live kickoff call (required unless the CRO waives it)",
+    "Dedicated RFP lead",
+    "Custom strategy",
+    "Custom research where justified",
+    "Custom design where justified",
+    "Full project plan",
+    "Compliance matrix (by complexity, or when the RFP requires one)",
+    "Planned domain reviews",
+    "Trigger-based executive review",
+    "Debrief (required unless waived)",
+  ],
+  standard: [
+    "Live kickoff call (required unless the simple path is waived)",
+    "Assigned RFP lead",
+    "Standard strategy",
+    "Targeted research",
+    "Standard design templates",
+    "Standard project plan",
+    "Compliance matrix on recommendation",
+    "Gap and controlled-domain reviews",
+    "Executive review by exception only",
+    "Trigger-based debrief",
+  ],
+  automated: [
+    "Asynchronous kickoff by default",
+    "RFP lead oversight only",
+    "Structured strategy inputs",
+    "Minimal research",
+    "Standard template design",
+    "Lightweight project plan",
+    "Compliance matrix only if required",
+    "Domain reviews by exception only",
+    "No executive review unless an exception",
+    "Debrief on manual or exception trigger",
+  ],
+};
+
+export type TierRecommendation = ReturnType<typeof parseRecommendation>;
+
+function parseRecommendation(output: unknown) {
+  const parsed = SupportTierRecommendationSchema.safeParse(output);
+  return parsed.success ? parsed.data : null;
+}
+
+export interface RecommendTierResult {
+  status: "ok" | "skipped";
+  reason?: string;
+  recommendation: NonNullable<TierRecommendation> | null;
+  ai_run_id: string | null;
+  cost_usd: number;
+}
+
+/** Runs once a pursue decision exists; a re-run from later states changes no state. */
+const RECOMMENDABLE_STATES = ["pursue_approved", "tier_assigned"] as const;
+
+export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<RecommendTierResult> {
+  const inputs = decisionInputs(db, rfp_id);
+  requireState(inputs.rfp, RECOMMENDABLE_STATES, "A tier recommendation");
+  const pkg = latestPackage(db, rfp_id);
+
+  const taskInput: SupportTierRecommenderInput = {
+    pursuit_context: `Pursue decision recorded. ${pkg ? `The decision package recommended ${pkg.recommended_support_tier.replace(/_/g, " ")}.` : "No decision package is on file."}`,
+    value_and_strategic_context: [
+      inputs.rfp.estimated_annual_value_usd === null
+        ? "Estimated annual value: not extracted."
+        : `Estimated annual value: ${inputs.rfp.estimated_annual_value_usd} USD (source: ${inputs.rfp.value_source ?? "unknown"}).`,
+      `Strategic value: ${inputs.rfp.strategic_value}. Account type: ${inputs.rfp.account_type}. Line of business: ${inputs.rfp.line_of_business}.`,
+    ].join(" "),
+    complexity: `Complexity candidate: ${inputs.rfp.complexity_candidate}. ${inputs.counts.total} requirements across ${Object.keys(inputs.counts.by_category).length} categories; ${inputs.gates.length} gates, ${inputs.gates.filter((g) => g.final_disposition === "unresolved").length} unresolved.`,
+    deadline_days_remaining: inputs.days_remaining,
+    capacity_snapshot: "No capacity system is connected, so treat team capacity as unknown and say what you assumed.",
+    tier_policy_summary: tierPolicySummary(),
+  };
+
+  const run = await gateway.generate(supportTierRecommenderTask, taskInput, { rfp_id, correlation_id });
+  const out = run.output;
+  if (out.status !== "ok" || !out.result) {
+    return {
+      status: "skipped",
+      reason: out.failure ? `${out.failure.reason_code}: ${out.failure.summary}` : "The model returned no recommendation.",
+      recommendation: null,
+      ai_run_id: run.ai_run_id,
+      cost_usd: run.usage.cost_usd ?? 0,
+    };
+  }
+  return { status: "ok", recommendation: out.result, ai_run_id: run.ai_run_id, cost_usd: run.usage.cost_usd ?? 0 };
+}
+
+/**
+ * The most recent AI-TASK-007 recommendation for the RFP, read back out of its
+ * `ai_runs` row. No second table and no extra event type: the provenance row
+ * the gateway already wrote is the record (AGENTS.md rule 4).
+ */
+export function latestTierRecommendation(db: Db, rfp_id: string): { recommendation: NonNullable<TierRecommendation>; ai_run_id: string } | null {
+  const runs = db
+    .select()
+    .from(ai_runs)
+    .where(and(eq(ai_runs.rfp_id, rfp_id), eq(ai_runs.task_id, "AI-TASK-007")))
+    .orderBy(desc(ai_runs.generated_at))
+    .all();
+  for (const run of runs) {
+    const output = run.output as { status?: string; result?: unknown } | null;
+    const parsed = parseRecommendation(output?.result);
+    if (parsed) return { recommendation: parsed, ai_run_id: run.ai_run_id };
+  }
+  return null;
+}
+
+export interface AssignTierInput {
+  rfp_id: string;
+  assigned_tier: SupportTier;
+  /** A person. Tier assignment and tier override are both on the always-human list. */
+  assigned_by: string;
+  /** Required when the assigned tier differs from the recommendation. */
+  override_reason?: string | null;
+  /** Defaults to the latest AI-TASK-007 recommendation, then the package's tier. */
+  recommended_tier?: SupportTier;
+  recommendation_rationale?: string | null;
+  capacity_impact?: string;
+  correlation_id?: string;
+}
+
+export interface AssignTierResult {
+  assignment: TierAssignmentRow;
+  override_flag: boolean;
+  previous_state: E.RfpLifecycleState;
+  new_state: E.RfpLifecycleState;
+}
+
+const ASSIGNABLE_STATES = ["pursue_approved", "tier_assigned"] as const;
+
+export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
+  if (!E.SUPPORT_TIER.includes(input.assigned_tier)) throw new Error("Pick a support tier.");
+  const assigned_by = input.assigned_by?.trim();
+  if (!assigned_by) throw new Error("A tier assignment needs the person making it.");
+
+  const rfp = loadRfp(db, input.rfp_id);
+  requireState(rfp, ASSIGNABLE_STATES, "A tier assignment");
+
+  const fromModel = latestTierRecommendation(db, input.rfp_id);
+  const pkg = latestPackage(db, input.rfp_id);
+  const recommended_tier = input.recommended_tier ?? fromModel?.recommendation.recommended_tier ?? pkg?.recommended_support_tier;
+  if (!recommended_tier) throw new Error("Run the tier recommendation before assigning a tier.");
+
+  const override_flag = input.assigned_tier !== recommended_tier;
+  const override_reason = input.override_reason?.trim() ?? "";
+  if (override_flag && !override_reason) {
+    throw new Error(`This is an override of the recommended ${recommended_tier.replace(/_/g, " ")} tier. Say why.`);
+  }
+
+  const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
+  const row = db
+    .insert(support_tier_assignments)
+    .values({
+      rfp_id: input.rfp_id,
+      recommended_tier,
+      recommendation_rationale: input.recommendation_rationale ?? fromModel?.recommendation.rationale ?? null,
+      assigned_tier: input.assigned_tier,
+      assigned_by,
+      override_flag,
+      override_reason: override_flag ? override_reason : null,
+      service_package_version: SERVICE_PACKAGE_VERSION,
+      deliverables: TIER_DELIVERABLES[input.assigned_tier],
+      capacity_impact: input.capacity_impact ?? fromModel?.recommendation.capacity_impact ?? "",
+      ai_run_id: fromModel?.ai_run_id ?? null,
+    })
+    .returning()
+    .get();
+
+  emit(db, {
+    rfp_id: input.rfp_id,
+    correlation_id,
+    event_type: override_flag ? "support_tier.overridden" : "support_tier.assigned",
+    actor_id: assigned_by,
+    actor_type: "user",
+    reason: override_flag ? override_reason : `Assigned the recommended ${input.assigned_tier.replace(/_/g, " ")} tier.`,
+    related_object_type: "support_tier_assignment",
+    related_object_id: row.support_tier_assignment_id,
+    metadata: {
+      assigned_tier: input.assigned_tier,
+      recommended_tier,
+      override_flag,
+      service_package_version: SERVICE_PACKAGE_VERSION,
+      deliverables: row.deliverables,
+    },
+  });
+
+  if (rfp.lifecycle_state === "pursue_approved") {
+    transition(db, {
+      rfp_id: input.rfp_id,
+      from: "pursue_approved",
+      to: "tier_assigned",
+      correlation_id,
+      actor_id: assigned_by,
+      actor_type: "user",
+      reason: `${input.assigned_tier.replace(/_/g, " ")} tier assigned by ${assigned_by}.`,
+      metadata: { support_tier_assignment_id: row.support_tier_assignment_id, override_flag },
+      patch: { support_tier: input.assigned_tier, next_action: "Generate and approve the project plan" },
+    });
+  } else {
+    // Re-assignment from `tier_assigned`: a new row, the same state, the tier updated.
+    db.update(rfp_opportunities)
+      .set({ support_tier: input.assigned_tier, updated_at: new Date().toISOString() })
+      .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
+      .run();
+  }
+
+  return {
+    assignment: row,
+    override_flag,
+    previous_state: rfp.lifecycle_state,
+    new_state: rfp.lifecycle_state === "pursue_approved" ? "tier_assigned" : rfp.lifecycle_state,
+  };
+}
+
+/** Assignments for the RFP, newest first. A re-assignment never rewrites the first one. */
+export function tierHistory(db: Db, rfp_id: string): TierAssignmentRow[] {
+  return db
+    .select()
+    .from(support_tier_assignments)
+    .where(eq(support_tier_assignments.rfp_id, rfp_id))
+    .orderBy(desc(support_tier_assignments.assigned_at))
+    .all();
+}
+
+/** Thresholds as configuration, marked unapproved, exactly as the prompt must see them. */
+export function tierPolicySummary(): string {
+  const t = policy.tiers;
+  return [
+    `Tier policy version ${SERVICE_PACKAGE_VERSION}, approval status proposed. Do not treat these as approved rules.`,
+    `White Glove candidate above ${t.white_glove_min_annual_value_usd.value} USD estimated annual value (pending approval by ${t.white_glove_min_annual_value_usd.approver}).`,
+    `Automated candidate at or below ${t.automated_max_annual_value_usd.value} USD.`,
+    `Complexity that pushes a candidate up a tier: ${t.white_glove_complexity.value.join(", ")}.`,
+    "Dimensions: value, strategic importance, account type, relationship strength, complexity, risk, content coverage, delivery capacity, executive direction.",
+    "The tier is independent of the pursue decision. An override needs an approver and a rationale.",
+  ].join("\n");
+}
