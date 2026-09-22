@@ -1,0 +1,265 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { content_items, facts_registry, requirements, response_items, rfp_opportunities, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
+import { assertFlagMode, extractNumbers, numberCheck } from "./numbers";
+import { certificationCheck } from "./certifications";
+import { trustFlags } from "./trust";
+import { promiseCheck } from "./promises";
+import { riskScore, runGovernance } from "./run";
+import { registryOverlayView } from "./registry";
+
+/** Judge stub: fixed choices by option text, fixed probability for `noul`. */
+function stubGateway(script: { choices?: string[]; probabilities?: number[]; throws?: boolean } = {}): AiGateway & { questions: JudgeQuestion[][] } {
+  const questions: JudgeQuestion[][] = [];
+  let choiceIndex = 0;
+  let noulIndex = 0;
+  return {
+    questions,
+    async generate() {
+      throw new Error("governance never calls generate");
+    },
+    async judge(_state, qs): Promise<JudgeResult> {
+      if (script.throws) throw new Error("judge is unavailable");
+      questions.push(qs);
+      return {
+        adapter: "typesafe",
+        calibrated: true,
+        answers: qs.map((q) => {
+          if (q.kind === "choice") {
+            const choice = script.choices?.[choiceIndex++] ?? q.options[0];
+            return { kind: "choice" as const, id: q.id, choice, probabilities: { [choice]: 0.9 } };
+          }
+          return { kind: "noul" as const, id: q.id, probability: script.probabilities?.[noulIndex++] ?? 0.95 };
+        }),
+        usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 },
+        ai_run_id: `stub-judge-${questions.length}`,
+      };
+    },
+  };
+}
+
+const FACTS = [
+  { fact_id: "managed-receivables", label: "Managed receivables", value_text: "$60B+", value_number: 60e9, unit: "USD", source: "registry", governance: "verified", note: null },
+  { fact_id: "company-headcount", label: "Company headcount", value_text: "4,900", value_number: 4900, unit: null, source: "registry", governance: "verified", note: null },
+  { fact_id: "pulse-denial-overturn", label: "PULSE denial overturn", value_text: "86%", value_number: 86, unit: "%", source: "registry", governance: "verified", note: null },
+  { fact_id: "certifications", label: "Certifications", value_text: "SOC 2 Type II, HITRUST, FISMA, ISO 27001", value_number: null, unit: null, source: "registry", governance: "external-safe", note: null },
+];
+
+function seedFacts(db: Db) {
+  for (const row of FACTS) db.insert(facts_registry).values(row).run();
+  for (const row of demoOverlayRows()) db.insert(facts_registry).values(row).run();
+}
+
+function seed() {
+  const db = openDb(":memory:");
+  seedFacts(db);
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Governance test", issuer_name: "Province of Testing" }).returning().get();
+  const requirement = db
+    .insert(requirements)
+    .values({ rfp_id: rfp.rfp_id, requirement_text: "Describe your scale.", normalized_requirement: "describe your scale.", category: "company" })
+    .returning()
+    .get();
+  return { db, rfp_id: rfp.rfp_id, requirement_id: requirement.requirement_id };
+}
+
+function seedResponse(db: Db, rfp_id: string, requirement_id: string, response_text: string, extra: Partial<typeof response_items.$inferInsert> = {}) {
+  return db
+    .insert(response_items)
+    .values({ rfp_id, requirement_id, response_text, confidence_profile: { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 }, ...extra })
+    .returning()
+    .get();
+}
+
+describe("extractNumbers", () => {
+  it("reads the seven written forms with their unit and modifier", () => {
+    const text = "We manage $60B+ in receivables, employ 4,900 people, overturn 86% of denials, run 10,000+ agents, have served over 50 years from 20 locations on ~$454M of revenue.";
+    const found = extractNumbers(text);
+    const by = (t: string) => found.find((n) => n.text === t);
+
+    expect(by("$60B+")).toMatchObject({ value: 60e9, unit: "USD", modifier: "at_least" });
+    expect(by("4,900 people")).toMatchObject({ value: 4900, unit: "people", modifier: "exact" });
+    expect(by("86%")).toMatchObject({ value: 86, unit: "%", modifier: "exact" });
+    expect(by("10,000+ agents")).toMatchObject({ value: 10000, unit: "agents", modifier: "at_least" });
+    expect(by("over 50 years")).toMatchObject({ value: 50, unit: "years", modifier: "at_least" });
+    expect(by("20 locations")).toMatchObject({ value: 20, unit: "locations", modifier: "exact" });
+    expect(by("~$454M")).toMatchObject({ value: 454e6, unit: "USD", modifier: "approximate" });
+  });
+
+  it("keeps the surrounding sentence and skips a standard's own number", () => {
+    const [mention] = extractNumbers("TSI holds SOC 2 Type II and manages $60B+ in receivables today.");
+    expect(mention.text).toBe("$60B+");
+    expect(mention.context).toContain("receivables");
+    expect(mention.context.length).toBeLessThanOrEqual(80 + mention.text.length);
+  });
+});
+
+describe("numberCheck", () => {
+  it("is green when the number matches the fact the judge picked", async () => {
+    const { db, rfp_id } = seed();
+    const gateway = stubGateway({ choices: ["Managed receivables"] });
+    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", rfp_id);
+    expect(flags).toHaveLength(1);
+    expect(flags[0]).toMatchObject({ kind: "number_check", verdict: "green", fact_id: "managed-receivables" });
+  });
+
+  it("respects a floor: 61 billion still matches $60B+", async () => {
+    const { db } = seed();
+    const gateway = stubGateway({ choices: ["Managed receivables"] });
+    const { flags } = await numberCheck(db, gateway, "TSI manages $61B in receivables.", "test");
+    expect(flags[0].verdict).toBe("green");
+  });
+
+  it("is red for 4,900 and names the D1 overlay and the registry row it supersedes", async () => {
+    const { db } = seed();
+    const gateway = stubGateway({ choices: ["Company headcount"] });
+    const { flags } = await numberCheck(db, gateway, "TSI employs 4,900 employees across the country.", "test");
+    expect(flags[0].verdict).toBe("red");
+    expect(flags[0].detail).toContain("registry says 10,000+ (D1 overlay, pending sign-off)");
+    expect(flags[0].detail).toContain("4,900");
+  });
+
+  it('is amber when the judge answers "none of these"', async () => {
+    const { db } = seed();
+    const gateway = stubGateway({ choices: ["none of these"] });
+    const { flags } = await numberCheck(db, gateway, "TSI employs 4,900 employees.", "test");
+    expect(flags[0].verdict).toBe("amber");
+    expect(flags[0].detail).toContain("not in the registry yet");
+  });
+
+  it("is amber with no candidate at all", async () => {
+    const { db } = seed();
+    const gateway = stubGateway();
+    const { flags, calls } = await numberCheck(db, gateway, "The contract runs for 7 years.", "test");
+    expect(flags[0].verdict).toBe("amber");
+    expect(calls).toBe(0);
+  });
+
+  it("falls back to exact matching when the judge is gone, and says so", async () => {
+    const { db } = seed();
+    const { flags, fallback } = await numberCheck(db, stubGateway({ throws: true }), "TSI employs 4,900 employees.", "test");
+    expect(fallback).toBe(true);
+    expect(flags[0].verdict).toBe("red");
+    expect(flags[0].detail).toContain("no judge was available");
+  });
+
+  it("throws rather than pretend to reject", () => {
+    expect(() => assertFlagMode("reject")).toThrow(/not implemented/);
+    expect(() => assertFlagMode("flag")).not.toThrow();
+  });
+});
+
+describe("certificationCheck", () => {
+  it("blocks every D3 variant", () => {
+    const text = "TSI is HITRUST certified, HITRUST-certified, holds HITRUST CSF certification, is ISO 27001 certified and ISO/IEC 27001 certified.";
+    const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
+    expect(blocked).toHaveLength(5);
+    expect(blocked.every((f) => f.kind === "d3_certification")).toBe(true);
+    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("no allowed phrasing");
+    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("ISO 27001 aligned");
+  });
+
+  it("is amber for a certification the registry row does not list", () => {
+    const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", "FISMA, NIST CSF 2.0, HIPAA");
+    const soc = flags.find((f) => /SOC/i.test(f.claim_text));
+    expect(soc).toMatchObject({ verdict: "amber" });
+    expect(soc!.detail).toContain("needs Compliance confirmation");
+    expect(flags.find((f) => /HIPAA/i.test(f.claim_text))).toBeUndefined();
+  });
+});
+
+describe("trustFlags", () => {
+  it("maps every trust status to a verdict", () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const ids = (["approved_trusted", "review_needed", "stale"] as const).map(
+      (trust_status) =>
+        db
+          .insert(content_items)
+          .values({ title: `Item ${trust_status}`, content_type: "atomic_answer", content_text_or_reference: "body", content_hash: trust_status, trust_status, origin: "responsive_export" })
+          .returning()
+          .get().content_item_id,
+    );
+    const item = seedResponse(db, rfp_id, requirement_id, "Any text.", { source_content_item_ids: [...ids, "gone"] });
+    const flags = trustFlags(db, item);
+    expect(flags.map((f) => f.verdict)).toEqual(["green", "amber", "red", "amber"]);
+    expect(flags[1].detail).toContain("Not approved: review_needed");
+  });
+});
+
+describe("promiseCheck", () => {
+  const sources = [{ content_item_id: "c1", title: "Service levels", text: "TSI responds to escalations within five business days." }];
+
+  it("is red for a recovery guarantee, whatever the sources say", async () => {
+    const gateway = stubGateway({ probabilities: [1] });
+    const { flags } = await promiseCheck(gateway, "We guarantee a 30% lift in recovery.", sources, "test");
+    expect(flags).toHaveLength(1);
+    expect(flags[0]).toMatchObject({ kind: "promise_expansion", verdict: "red" });
+    expect(flags[0].detail).toContain("Compliance");
+  });
+
+  it("is amber below the promise line and red when contradicted", async () => {
+    const gateway = stubGateway({ probabilities: [0.5, 0.1] });
+    const { flags, promise_risk } = await promiseCheck(
+      gateway,
+      "TSI will respond within five business days. TSI will always answer within one hour.",
+      sources,
+      "test",
+    );
+    expect(flags.map((f) => f.verdict)).toEqual(["amber", "red"]);
+    expect(promise_risk).toBe(0);
+  });
+
+  it("leaves a supported commitment alone", async () => {
+    const gateway = stubGateway({ probabilities: [0.95] });
+    const { flags, promise_risk } = await promiseCheck(gateway, "TSI will respond within five business days.", sources, "test");
+    expect(flags).toHaveLength(0);
+    expect(promise_risk).toBe(1);
+  });
+});
+
+describe("runGovernance", () => {
+  it("appends its flags, keeps citation_check, and records the event", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const citation: GovernanceFlag = { kind: "citation_check", verdict: "green", claim_text: "A cited claim.", detail: "Read as supports at 0.91." };
+    const item = seedResponse(db, rfp_id, requirement_id, "TSI employs 4,900 employees and is HITRUST certified.", { governance_flags: [citation] });
+
+    const result = await runGovernance(db, stubGateway({ choices: ["Company headcount"] }), item.response_item_id, "run-1");
+    const saved = db.select().from(response_items).where(eq(response_items.response_item_id, item.response_item_id)).get()!;
+
+    expect(saved.governance_flags).toContainEqual(citation);
+    expect(saved.governance_flags.filter((f) => f.kind === "number_check")).toHaveLength(1);
+    expect(saved.governance_flags.filter((f) => f.kind === "d3_certification").some((f) => f.verdict === "blocked")).toBe(true);
+    expect(saved.status).toBe("needs_domain_review");
+    expect(saved.required_domain_reviews).toContain("compliance");
+    expect(saved.risk_score).toBe(result.risk_score);
+
+    const event = db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.governance_checked")).get();
+    expect(event?.related_object_id).toBe(item.response_item_id);
+
+    // A second run replaces its own flags and still leaves the citation one alone.
+    await runGovernance(db, stubGateway({ choices: ["Company headcount"] }), item.response_item_id, "run-2");
+    const again = db.select().from(response_items).where(eq(response_items.response_item_id, item.response_item_id)).get()!;
+    expect(again.governance_flags.filter((f) => f.kind === "number_check")).toHaveLength(1);
+    expect(again.governance_flags.filter((f) => f.kind === "citation_check")).toHaveLength(1);
+  });
+
+  it("scores risk from the verdict counts", () => {
+    expect(riskScore({ green: 5, amber: 0, red: 0, blocked: 0 })).toBe(1);
+    expect(riskScore({ green: 0, amber: 2, red: 0, blocked: 0 })).toBe(2);
+    expect(riskScore({ green: 0, amber: 0, red: 0, blocked: 2 })).toBe(5);
+  });
+});
+
+describe("registryOverlayView", () => {
+  it("puts the pending overlay rows first and pairs them with what they supersede", () => {
+    const { db } = seed();
+    const rows = registryOverlayView(db);
+    const overlay = rows.find((r) => r.fact_id === "demo-d1-company-headcount")!;
+    expect(rows[0].pending_sign_off).toBe(true);
+    expect(overlay.source).toBe("D1 overlay, pending sign-off");
+    expect(overlay.supersedes).toMatchObject({ fact_id: "company-headcount", value_text: "4,900" });
+    expect(rows.find((r) => r.fact_id === "company-headcount")!.superseded_by?.value_text).toBe("10,000+");
+  });
+});

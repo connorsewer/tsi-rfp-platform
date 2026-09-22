@@ -13,7 +13,9 @@ import { estimatedDraftCostUsd, latestDraftingJob } from "@/lib/draft/batch";
 import { routingFor } from "@/lib/draft/confidence";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { policy } from "@/config/policy";
+import { GovernancePanel } from "@/components/governance/governance-panel";
 import { draftOneAnswer, draftRemainingAnswers } from "./actions";
+import { runGovernanceChecks } from "./governance-actions";
 
 export const metadata = { title: "Drafting · TSI RFX platform" };
 export const dynamic = "force-dynamic";
@@ -339,8 +341,9 @@ export default async function DraftingPage({ params, searchParams }: PageProps<"
                     <p className="mt-2 text-sm text-muted-foreground">This version carries no confidence profile.</p>
                   )}
 
-                  {/* governance panel: src/components/governance/governance-panel.tsx */}
                 </Panel>
+
+                <GovernancePanel rfpId={rfp_id} responseItemId={item.response_item_id} flags={item.governance_flags} riskScore={item.risk_score} runChecks={runGovernanceChecks} />
 
                 {(item.unsupported_inferences.length > 0 || openQuestions.length > 0) && (
                   <Panel className="p-5">

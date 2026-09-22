@@ -1,0 +1,102 @@
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import type { GovernanceFlag } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
+
+/**
+ * WO-governance item 4. A draft may repeat what a source says; it may not extend
+ * it. Every sentence that commits TSI to something is read back against the
+ * frozen sources, and a recovery or outcome guarantee is red whatever the sources
+ * say (compliance gate 3: no guaranteed rates or outcomes without a qualifier).
+ */
+
+export interface PromiseSource {
+  content_item_id: string;
+  title: string;
+  text: string;
+}
+
+export const PROMISE_QUESTION = "Does the cited source text support this commitment as stated, without extending it?";
+
+/** A sentence that binds TSI to a future act, a number, or an absolute. */
+const COMMITMENT = /\b(will|shall|guarantees?|guaranteed|guarantee|ensures?|ensure|commits?|committed|always|never|100%|within \d+ (?:business )?days?)\b/i;
+
+/** An outcome promise: a rate, a lift, a recovery. */
+const OUTCOME = /\b(recover\w*|collection rate|lift|improvement|increase|result\w*|outcome\w*|liquidation|yield)\b/i;
+const QUALIFIER = /\b(not a guarantee|no guarantee|depends?|vary|varies|historical|illustrative|estimate[sd]?|subject to|typical|may|could)\b/i;
+
+export const GUARANTEE_DETAIL =
+  "A recovery or outcome guarantee. Compliance does not allow a guaranteed rate or result without a qualifier; this cannot go out as written.";
+
+/** Sentences, keeping the terminator. Good enough for prose; a list item is one sentence. */
+export function commitmentSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && COMMITMENT.test(s));
+}
+
+/** Always red: a guarantee about recovery or outcomes with nothing qualifying it. */
+export function isOutcomeGuarantee(sentence: string): boolean {
+  return /\bguarantee/i.test(sentence) && OUTCOME.test(sentence) && !QUALIFIER.test(sentence);
+}
+
+export interface PromiseCheckResult {
+  flags: GovernanceFlag[];
+  /** 1 minus the share of commitment sentences that came back amber or red. */
+  promise_risk: number;
+  calls: number;
+  cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+}
+
+export async function promiseCheck(
+  gateway: AiGateway,
+  response_text: string,
+  sources: PromiseSource[],
+  correlation_id: string,
+  rfp_id: string | null = null,
+): Promise<PromiseCheckResult> {
+  const min = policy.drafting.promise_risk_min.value;
+  const sentences = commitmentSentences(response_text);
+  const result: PromiseCheckResult = { flags: [], promise_risk: 1, calls: 0, cost_usd: 0, input_tokens: 0, output_tokens: 0 };
+  if (sentences.length === 0) return result;
+
+  const sourceText = sources.map((s) => `${s.title}\n${s.text}`).join("\n\n").slice(0, 8_000);
+  const question: JudgeQuestion = { kind: "noul", id: "promise", question: PROMISE_QUESTION };
+
+  for (const sentence of sentences) {
+    if (isOutcomeGuarantee(sentence)) {
+      result.flags.push({ kind: "promise_expansion", verdict: "red", claim_text: sentence, detail: GUARANTEE_DETAIL });
+      continue;
+    }
+    if (sources.length === 0) {
+      result.flags.push({ kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: "No source was frozen for this draft, so nothing supports this commitment." });
+      continue;
+    }
+    const judged = await gateway.judge({ commitment: sentence, source_text: sourceText }, [question], { rfp_id, correlation_id });
+    result.calls += 1;
+    result.cost_usd += judged.usage.cost_usd ?? 0;
+    result.input_tokens += judged.usage.input_tokens;
+    result.output_tokens += judged.usage.output_tokens;
+
+    const answer = judged.answers.find((a) => a.id === "promise");
+    const probability = answer?.kind === "noul" ? answer.probability : 0;
+    if (probability >= min) continue;
+    result.flags.push({
+      kind: "promise_expansion",
+      verdict: probability < 0.2 ? "red" : "amber",
+      claim_text: sentence,
+      probability,
+      calibrated: judged.calibrated,
+      detail:
+        probability < 0.2
+          ? `The sources contradict this commitment or say nothing like it (${probability.toFixed(2)}).`
+          : `The sources support this commitment at ${probability.toFixed(2)}, below the ${min.toFixed(2)} line. It may be promising more than the source does.`,
+    });
+  }
+
+  const flagged = result.flags.length;
+  result.promise_risk = 1 - flagged / sentences.length;
+  return result;
+}
