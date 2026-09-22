@@ -1,0 +1,224 @@
+import { createHash, randomUUID } from "node:crypto";
+import { generateObject } from "ai";
+import { TypeSafeClient, choice, noul, score } from "@typesafe-ai/sdk";
+import type { EntryType, ScoreCriteria } from "@typesafe-ai/sdk";
+import { z } from "zod";
+import type { Db } from "@/lib/domain/db";
+import { getDb } from "@/lib/domain/db";
+import { ai_runs } from "@/lib/domain/schema";
+import { JudgeAnswerSchema, type JudgeAnswer, type JudgeOptions, type JudgeQuestion, type JudgeResult } from "./contracts";
+import { TASK_SCHEMA_VERSION } from "./task-schemas";
+import { resolveModel } from "./providers";
+import { getPrices, getTiers, priceFor } from "./settings";
+import { wrapUntrusted } from "./trust-boundary";
+import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
+
+/**
+ * `AiGateway.judge` (work order item 6). Two adapters:
+ * - `typesafe`: TypeSafe Jev, the SDK shape the spike found (docs/spikes/typesafe-citation-check-2026-09-22.md).
+ * - `llm-fallback`: one `generateObject` call on the fast tier, `calibrated: false`.
+ * Adapter choice: `opts.adapter` > `TYPESAFE_API_KEY` present ? typesafe : fallback.
+ */
+export async function judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db = getDb()): Promise<JudgeResult> {
+  const adapter = opts.adapter ?? (process.env.TYPESAFE_API_KEY ? "typesafe" : "llm-fallback");
+  return adapter === "typesafe" ? judgeTypesafe(state, questions, opts, db) : judgeFallback(state, questions, opts, db);
+}
+
+function sha256(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+// ------------------------------------------------------------ typesafe adapter
+
+interface TypesafeNoulAnswer {
+  noul: number;
+}
+interface TypesafeChoiceAnswer {
+  choice: string;
+  confidence: number;
+  probabilities: Record<string, number>;
+}
+interface TypesafeScoreAnswer {
+  score: number;
+  confidence: number;
+  probabilities?: Record<string, number>;
+}
+
+function buildTypesafeQuestions(questions: JudgeQuestion[]) {
+  const out: Record<string, ReturnType<typeof choice> | ReturnType<typeof noul> | ReturnType<typeof score>> = {};
+  for (const q of questions) {
+    if (q.kind === "noul") {
+      out[q.id] = noul(q.question);
+    } else if (q.kind === "choice") {
+      const options: Record<string, string> = {};
+      for (const opt of q.options) options[opt] = q.descriptions?.[opt] ?? opt;
+      out[q.id] = choice(q.question, options);
+    } else {
+      // TypeSafe scores levels 0..n-1 by position in `criteria`; the contract scores min..max.
+      // One criterion per level, in order; the answer is shifted back by `min` below.
+      out[q.id] = score(q.question, scoreCriteria(q) as unknown as ScoreCriteria);
+    }
+  }
+  return out;
+}
+
+/** One label per integer level from min to max; contract labels are used when they fit, else "level N". */
+export function scoreCriteria(q: Extract<JudgeQuestion, { kind: "score" }>): string[] {
+  const n = q.scale.max - q.scale.min + 1;
+  const labels = q.scale.labels ?? [];
+  return Array.from({ length: n }, (_, i) => labels[i] ?? `level ${q.scale.min + i}`);
+}
+
+/** TypeSafe score (0-based position, may be fractional) -> contract scale; probabilities re-keyed to contract levels. */
+export function fromTypesafeScore(q: Extract<JudgeQuestion, { kind: "score" }>, a: TypesafeScoreAnswer): Extract<JudgeAnswer, { kind: "score" }> {
+  const probabilities = a.probabilities
+    ? Object.fromEntries(Object.entries(a.probabilities).map(([level, p]) => [String(q.scale.min + Number(level)), p]))
+    : undefined;
+  return { kind: "score", id: q.id, score: q.scale.min + a.score, probabilities };
+}
+
+async function judgeTypesafe(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db): Promise<JudgeResult> {
+  const client = new TypeSafeClient({ timeout: 30_000 }); // apiKey from env TYPESAFE_API_KEY
+  const tsQuestions = buildTypesafeQuestions(questions);
+
+  const t0 = performance.now();
+  const res = await client.systemOne({ state: state as EntryType, questions: tsQuestions });
+  const latencyMs = Math.round(performance.now() - t0);
+
+  const answers: JudgeAnswer[] = questions.map((q) => {
+    const raw = res.answers[q.id];
+    if (q.kind === "noul") {
+      const a = raw as unknown as TypesafeNoulAnswer;
+      return { kind: "noul", id: q.id, probability: a.noul };
+    }
+    if (q.kind === "choice") {
+      const a = raw as unknown as TypesafeChoiceAnswer;
+      return { kind: "choice", id: q.id, choice: a.choice, probabilities: a.probabilities };
+    }
+    return fromTypesafeScore(q, raw as unknown as TypesafeScoreAnswer);
+  });
+
+  const tiers = await getTiers(db);
+  const costPerCall = process.env.TYPESAFE_PRICE_PER_CALL_USD ? Number(process.env.TYPESAFE_PRICE_PER_CALL_USD) : null;
+  const ai_run_id = randomUUID();
+
+  await db.insert(ai_runs).values({
+    ai_run_id,
+    rfp_id: opts.rfp_id,
+    correlation_id: opts.correlation_id,
+    task_id: "JUDGE",
+    task_version: "1.0.0",
+    kind: "judge",
+    // The enum has no TypeSafe value (work order item 6); record the configured fast-tier provider.
+    provider: tiers.fast.provider,
+    model_id: "jev",
+    tier: null,
+    judge_adapter: "typesafe",
+    prompt_hash: sha256(JSON.stringify({ state, questions })),
+    schema_version: TASK_SCHEMA_VERSION,
+    retrieval_snapshot_id: null,
+    source_reference_ids: [],
+    input_tokens: res.usage.input_tokens,
+    output_tokens: res.usage.output_tokens,
+    cost_usd: costPerCall,
+    latency_ms: latencyMs,
+    status: "ok",
+    output: { answers, calibrated: true, typesafe_model: res.model },
+    error: null,
+  });
+
+  return {
+    adapter: "typesafe",
+    calibrated: true,
+    answers,
+    usage: { input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens, cost_usd: costPerCall, latency_ms: latencyMs },
+    ai_run_id,
+  };
+}
+
+// ------------------------------------------------------------ llm-fallback adapter
+
+// Object root: OpenAI structured outputs reject a top-level array.
+const JudgeAnswersSchema = z.object({ answers: z.array(JudgeAnswerSchema) });
+
+async function judgeFallback(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db): Promise<JudgeResult> {
+  const tiers = await getTiers(db);
+  const { provider, model_id: modelId } = tiers.fast;
+
+  const system = [
+    "You are a calibrated judge. Answer each question about the supplied state.",
+    "For a `noul` question, return a probability the answer is true.",
+    "For a `choice` question, return the chosen option and a probability distribution over every option.",
+    "For a `score` question, return a numeric score between scale.min and scale.max (inclusive), plus a probability per integer level keyed by the level number.",
+    "Return one answer per question, in the same order, matching each question's `id` and `kind` exactly.",
+  ].join("\n");
+  const user = [
+    `Questions (JSON):\n${JSON.stringify(questions, null, 2)}`,
+    wrapUntrusted([{ source_object_type: "other", source_object_id: "judge_state", text: JSON.stringify(state) }]),
+  ].join("\n\n");
+
+  const prices = await getPrices(db);
+  const price = priceFor(prices, modelId);
+  const promptHash = sha256(`${system}\n\n${user}`);
+  const estimateUsd = estimateCostUsd(estimateInputTokens(system + user), ROUGH_MAX_OUTPUT_TOKENS, price);
+
+  await ensureSpendAllowed(
+    provider,
+    estimateUsd,
+    {
+      rfp_id: opts.rfp_id,
+      correlation_id: opts.correlation_id,
+      task_id: "JUDGE",
+      task_version: "1.0.0",
+      kind: "judge",
+      model_id: modelId,
+      tier: "fast",
+      judge_adapter: "llm-fallback",
+      prompt_hash: promptHash,
+      schema_version: TASK_SCHEMA_VERSION,
+    },
+    db,
+  );
+
+  const model = resolveModel(provider, modelId);
+  const t0 = performance.now();
+  const result = await generateObject({ model, schema: JudgeAnswersSchema, instructions: system, prompt: user, temperature: 0 });
+  const latencyMs = Math.round(performance.now() - t0);
+
+  const answers = result.object.answers;
+  const usage = { input: result.usage.inputTokens ?? 0, output: result.usage.outputTokens ?? 0 };
+  const costUsd = actualCostUsd(usage.input, usage.output, price);
+  const ai_run_id = randomUUID();
+
+  await db.insert(ai_runs).values({
+    ai_run_id,
+    rfp_id: opts.rfp_id,
+    correlation_id: opts.correlation_id,
+    task_id: "JUDGE",
+    task_version: "1.0.0",
+    kind: "judge",
+    provider,
+    model_id: modelId,
+    tier: "fast",
+    judge_adapter: "llm-fallback",
+    prompt_hash: promptHash,
+    schema_version: TASK_SCHEMA_VERSION,
+    retrieval_snapshot_id: null,
+    source_reference_ids: [],
+    input_tokens: usage.input,
+    output_tokens: usage.output,
+    cost_usd: costUsd,
+    latency_ms: latencyMs,
+    status: "ok",
+    output: { answers, calibrated: false },
+    error: null,
+  });
+
+  return {
+    adapter: "llm-fallback",
+    calibrated: false,
+    answers,
+    usage: { input_tokens: usage.input, output_tokens: usage.output, cost_usd: costUsd, latency_ms: latencyMs },
+    ai_run_id,
+  };
+}

@@ -1,0 +1,51 @@
+import { intakeClassifierTask } from "./intake-classifier";
+import { packageInventoryAnalyzerTask } from "./package-inventory-analyzer";
+import { metadataExtractorTask } from "./metadata-extractor";
+import { requirementDecomposerTask } from "./requirement-decomposer";
+import { gateAssessorTask } from "./gate-assessor";
+import { triageDecisionPackageGeneratorTask } from "./triage-decision-package-generator";
+import { supportTierRecommenderTask } from "./support-tier-recommender";
+import { kickoffAndProjectPlanGeneratorTask } from "./kickoff-and-project-plan-generator";
+import { contentRetrievalAndResponseDraftTask } from "./content-retrieval-and-response-draft";
+import { smeQuestionDrafterTask } from "./sme-question-drafter";
+
+export {
+  intakeClassifierTask,
+  packageInventoryAnalyzerTask,
+  metadataExtractorTask,
+  requirementDecomposerTask,
+  gateAssessorTask,
+  triageDecisionPackageGeneratorTask,
+  supportTierRecommenderTask,
+  kickoffAndProjectPlanGeneratorTask,
+  contentRetrievalAndResponseDraftTask,
+  smeQuestionDrafterTask,
+};
+
+export type {
+  IntakeClassifierInput,
+  IntakeClassificationOutputT,
+} from "./intake-classifier";
+export type { PackageInventoryInput, PackageInventoryOutputT } from "./package-inventory-analyzer";
+export type { MetadataExtractorInput, MetadataExtractionOutputT } from "./metadata-extractor";
+export type { RequirementDecomposerInput, RequirementDecompositionOutputT } from "./requirement-decomposer";
+export type { GateAssessorInput, GateAssessmentsOutputT } from "./gate-assessor";
+export type { TriageDecisionPackageInput, TriageDecisionPackageOutputT } from "./triage-decision-package-generator";
+export type { SupportTierRecommenderInput, SupportTierRecommendationOutputT } from "./support-tier-recommender";
+export type { KickoffAndProjectPlanInput, ProjectPlanOutputT } from "./kickoff-and-project-plan-generator";
+export type { ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT } from "./content-retrieval-and-response-draft";
+export type { SmeQuestionDrafterInput, SmeQuestionDraftOutputT } from "./sme-question-drafter";
+
+/** Every task, keyed by id — matches `TASK_OUTPUT_SCHEMAS` in ../task-schemas.ts. */
+export const TASKS = {
+  "AI-TASK-001": intakeClassifierTask,
+  "AI-TASK-002": packageInventoryAnalyzerTask,
+  "AI-TASK-003": metadataExtractorTask,
+  "AI-TASK-004": requirementDecomposerTask,
+  "AI-TASK-005": gateAssessorTask,
+  "AI-TASK-006": triageDecisionPackageGeneratorTask,
+  "AI-TASK-007": supportTierRecommenderTask,
+  "AI-TASK-008": kickoffAndProjectPlanGeneratorTask,
+  "AI-TASK-009": contentRetrievalAndResponseDraftTask,
+  "AI-TASK-011": smeQuestionDrafterTask,
+} as const;

@@ -1,0 +1,132 @@
+import { and, asc, eq, gte, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { getDb } from "@/lib/domain/db";
+import type { AiProvider, ModelTier } from "@/lib/domain/enums";
+import { JUDGE_ADAPTER } from "@/lib/domain/enums";
+import { ai_runs } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
+import { SpendCeilingError } from "./contracts";
+import { getSpendWindowStart, setSpendWindowStart } from "./settings";
+
+type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
+
+/**
+ * Per-provider spend ceiling (work order item 3). Ceilings from env, falling back to
+ * `policy.spend.ceilings_usd`. Checked before every real provider call (generate.ts and
+ * judge.ts's llm-fallback adapter — the top-level build note: "a spend check happens
+ * before any provider call").
+ */
+const ENV_CEILING_VAR: Partial<Record<AiProvider, string>> = {
+  openai: "OPENAI_SPEND_CEILING_USD",
+  anthropic: "ANTHROPIC_SPEND_CEILING_USD",
+};
+
+export function ceilingFor(provider: AiProvider): number {
+  const envVar = ENV_CEILING_VAR[provider];
+  const envVal = envVar ? process.env[envVar] : undefined;
+  if (envVal !== undefined && envVal !== "") return Number(envVal);
+  return policy.spend.ceilings_usd.value[provider] ?? 0;
+}
+
+/** Rough estimate: input chars / 4, plus a flat rough max-output-token allowance. */
+export const ROUGH_MAX_OUTPUT_TOKENS = 2000;
+
+export function estimateInputTokens(promptText: string): number {
+  return Math.ceil(promptText.length / 4);
+}
+
+/** For the pre-call ceiling estimate: an unpriced model costs 0 (not persisted as truth). */
+export function estimateCostUsd(
+  inputTokens: number,
+  outputTokens: number,
+  price: { input_per_million_usd: number; output_per_million_usd: number } | null,
+): number {
+  if (!price) return 0;
+  return (inputTokens / 1_000_000) * price.input_per_million_usd + (outputTokens / 1_000_000) * price.output_per_million_usd;
+}
+
+/** For the persisted `ai_runs.cost_usd`: null when the model is unpriced (contract requires this, not 0). */
+export function actualCostUsd(
+  inputTokens: number,
+  outputTokens: number,
+  price: { input_per_million_usd: number; output_per_million_usd: number } | null,
+): number | null {
+  return price ? estimateCostUsd(inputTokens, outputTokens, price) : null;
+}
+
+async function windowStart(db: Db): Promise<string> {
+  const stored = await getSpendWindowStart(db);
+  if (stored) return stored;
+  const first = await db
+    .select({ generated_at: ai_runs.generated_at })
+    .from(ai_runs)
+    .orderBy(asc(ai_runs.generated_at))
+    .limit(1)
+    .get();
+  const start = first?.generated_at ?? new Date().toISOString();
+  await setSpendWindowStart(start, db);
+  return start;
+}
+
+async function spentSince(db: Db, provider: AiProvider, since: string): Promise<number> {
+  const row = await db
+    .select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.provider, provider), gte(ai_runs.generated_at, since)))
+    .get();
+  return row?.total ?? 0;
+}
+
+export interface SpendCheckContext {
+  rfp_id: string | null;
+  correlation_id: string;
+  task_id: string;
+  task_version: string;
+  kind: "generate" | "judge";
+  model_id: string;
+  tier?: ModelTier | null;
+  judge_adapter?: JudgeAdapter | null;
+  prompt_hash: string;
+  schema_version: string;
+}
+
+/**
+ * Throws `SpendCeilingError` (and records a `refused_ceiling` ai_runs row) when
+ * `spent + estimate > ceiling`. No retry — the caller must not call the provider.
+ */
+export async function ensureSpendAllowed(
+  provider: AiProvider,
+  estimateUsd: number,
+  ctx: SpendCheckContext,
+  db: Db = getDb(),
+): Promise<void> {
+  const ceiling = ceilingFor(provider);
+  const since = await windowStart(db);
+  const spent = await spentSince(db, provider, since);
+  if (spent + estimateUsd <= ceiling) return;
+
+  await db.insert(ai_runs).values({
+    rfp_id: ctx.rfp_id,
+    correlation_id: ctx.correlation_id,
+    task_id: ctx.task_id,
+    task_version: ctx.task_version,
+    kind: ctx.kind,
+    provider,
+    model_id: ctx.model_id,
+    tier: ctx.tier ?? null,
+    judge_adapter: ctx.judge_adapter ?? null,
+    prompt_hash: ctx.prompt_hash,
+    schema_version: ctx.schema_version,
+    retrieval_snapshot_id: null,
+    source_reference_ids: [],
+    input_tokens: 0,
+    output_tokens: 0,
+    cost_usd: 0,
+    latency_ms: 0,
+    status: "refused_ceiling",
+    output: null,
+    error: `Spend ceiling for ${provider}: ${spent.toFixed(4)} + est ${estimateUsd.toFixed(4)} > ${ceiling} USD`,
+  });
+
+  throw new SpendCeilingError(provider, spent, ceiling);
+}

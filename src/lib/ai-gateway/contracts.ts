@@ -121,6 +121,8 @@ export const JudgeQuestionSchema = z.discriminatedUnion("kind", [
     id: z.string(),
     question: z.string(),
     options: z.array(z.string().min(1)).min(2),
+    /** Optional one-line description per option; improves judge accuracy (spike). */
+    descriptions: z.record(z.string(), z.string()).optional(),
   }),
   z.object({
     kind: z.literal("score"),
