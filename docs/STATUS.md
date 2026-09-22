@@ -4,7 +4,7 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 
 ## State right now
 
-**Phase 1 in progress, 2026-09-21 late evening.** Ingest and ai-gateway built (Sonnet), reviewed and fixed by the coordinator, committed. Retrieve and app shell building. **Blocker for Connor: the Anthropic key in `.env` has no credit balance; every LLM call fails. TypeSafe works. OpenAI works but is capped at $10 and reserved for the demo.**
+**Overnight session (Fable, kickoff 2026-09-22) running the numbered list in `spec/KICKOFF-2026-09-22-overnight.md`.** Wednesday modules (extract, command center, decide) reviewed and fixed. Package tab and `draft` building on Opus. OpenAI is the working provider (D-011); Anthropic has no credit. `npm run demo:reset` rebuilds the demo state for rehearsals. **For Connor in the morning: read the log's last line, then `deliverables/demo-talk-track.md` in the Cowork project folder.**
 
 ## Task graph (one row per module; day order from plan §6)
 
@@ -21,11 +21,12 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 | 1.4 | `retrieve`: import library doc, Responsive export, KB, facts registry (+D1/D3 overlay) into content_items; FTS5; two-phase search -> retrieval_snapshots | Mon | 0.3, 1.2 | opus + coordinator review | done | 3,520 items, 180 MB RSS; fixed exceljs stream race; day-1 reviewer covers the rest | dedup by question text; usage_count sorts |
 | 1.5 | App shell: layout, nav, TSI tokens, command center skeleton, RFP detail tabs | Mon | 0.2 | opus + coordinator review | done | build green; browser-checked /work, /rfps/[id]/timeline, /settings, /policy | skills: impeccable, tsi-design-system, interface-design, baseline-ui |
 | 1.R | Day-1 review (fresh opus): contradictions, broken seams, human-gate bypasses | Mon | 1.1–1.5 | opus + coordinator | done | 30 findings; blocker + 5 highs fixed; 24 medium/low logged in docs/reviews/2026-09-21-day-review.md for Wed morning |
-| 2.1 | `extract`: tasks 003, 004, 005 with source_references; conflicting-field flag | Mon night | 1.1, 1.3 | opus | in progress | WO-extract.md; launched 23:30 |
-| 2.2 | `decide` (WO-decide.md written; launch after 2.1 lands): tasks 006, 007, 008; decision package w/ judge dimension scores + weight sliders; bid decision (override keeps rec); tier assignment; pre-decision auth; plan back-planned | Wed | 1.1, 2.1 | opus | todo | P1; all decisions are human forms |
-| 2.3 | Command center: 3 RFPs, state/owner/next/due/blockers; intake classification (task 001) with confirm; audit timeline | Mon night | 1.5 | opus | in progress | WO-command-center.md; launched 23:30 |
+| 2.1 | `extract`: tasks 003, 004, 005 with source_references; conflicting-field flag | Mon night | 1.1, 1.3 | opus + coordinator review | done | reviewed 918b689: re-runs idempotent (fields replaced unless human-confirmed; requirements and gates dedup) |
+| 2.2 | `decide`: tasks 006, 007, 008; decision package w/ judge dimension scores + weight sliders; bid decision (override keeps rec); tier assignment; pre-decision auth; plan back-planned | Wed | 1.1, 2.1 | opus + coordinator review | done | 33bfa33; previous session browser-checked and fixed 4 defects; overnight added kickoff.waived event (fbe0633) |
+| 2.4 | Package tab: inventory by original filename, portal checklist attestation form, `attestPackage` moves package_acquisition -> package_ready | Wed night | 1.3 | opus + coordinator review | in progress | WO-package-tab.md; transition + tests landed in 918b689 |
+| 2.3 | Command center: 3 RFPs, state/owner/next/due/blockers; intake classification (task 001) with confirm; audit timeline | Mon night | 1.5 | opus + coordinator review | done | reviewed 918b689: duplicate direction fixed (original was flagged as duplicate of its own resend), detail page read-only, selfcheck on a scratch db |
 | 2.R | Wednesday review | Wed | 2.1–2.3 | opus | todo | |
-| 3.1 | `draft`: task 009 from frozen snapshot; confidence bands; citation check + rerank via judge | Thu | 1.4, 1.1 | opus | todo | P0 |
+| 3.1 | `draft`: task 009 from frozen snapshot; confidence bands; citation check + rerank via judge | Thu | 1.4, 1.1 | opus | in progress | P0; WO-draft.md; launched 22:17 |
 | 3.2 | `governance`: number check (flag), D3 rule, trust-status flag, promise expansion via judge, registry matching | Thu | 3.1 | opus | todo | P0; pure TS + judge |
 | 3.3 | `review`: per-answer states, edit in place, approve, risk triage, SME questions (task 011), dispatch approval, status | Thu | 3.1, 3.2 | opus | todo | P0/P1; nothing sends |
 | 3.4 | `export`: DOCX of approved answers; XLSX fill-in-place (Appendix E); settings + cost per RFP; policy page | Thu | 3.3 | opus | todo | P0 |
@@ -41,6 +42,7 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 - OpenAI key is in `.env` but restricted until IT approval (plan §8b). Ceiling $10. Live two-provider test used $0.0013.
 - Connor's Anthropic key was not in the shell env; using the "TSI Marketing Machine" key file (DECISIONS.md D-003). Connor can swap the `.env` line.
 - No original solicitation PDF from Nikki. Belleville `PreviewMyBid.pdf` covers the portal moment if needed.
+- The reasoning-tier model id `gpt-6-astra` (D-011) is not on OpenAI's public price page (fetched 2026-09-22; see the Cowork project `research/openai-pricing-snapshot-2026-09-22.md`). The gateway prices it from a local placeholder ($10/$50 per 1M), so recorded reasoning costs are estimates. The business case prices from listed models and says so.
 
 ## Log
 
@@ -56,3 +58,4 @@ Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21
 - 2026-09-22 00:20 — command-center landed and committed as recovery point (104 tests, build green, browser-checked by builder). FULL REVIEWS DUE for extract and command-center. Then: add lifecycle_state transition to attestPackage; launch decide (WO-decide.md, Opus). Two builder slots free.
 - 2026-09-22 00:50 — Connor: OpenAI is the working provider (D-011), repo pushed to github.com/connorsewer/tsi-rfp-platform (private). Overnight kickoff written: Cowork project `spec/KICKOFF-2026-09-22-overnight.md` (numbered order of work through rehearsals and deliverables). A task chip in the desktop app starts a fresh Fable session with it; this session continues meanwhile. decide builder running.
 - 2026-09-22 01:40 — decide committed (feat(decide)) by the previous session; kickoff.waived added to enums. OpenAI ai_runs are priced correctly (3–6 c per reasoning call). Remaining decide notes handed to the overnight session. Previous session now stands down.
+- 2026-09-22 ~01:45 (overnight session) — Kickoff item 1 done: extract + command-center reviews applied (918b689), attestPackage lifecycle transition + Package tab WO written, Opus builder launched. Item 2: decide reviewed (tests 31 green, pages render, kickoff.waived emitted, fbe0633). Thursday event types added to the enum. `draft` builder launched (WO-draft). `scripts/reset-demo.ts` + `npm run demo:reset` for rehearsals (37f9383); a test run against a copied db deleted the live package files (script now guards on DATABASE_PATH); all 13 restored from source by checksum. Stray second Saskatchewan RFP (intake selfcheck artifact) repointed to the demo RFP. 141 tests green. Context ~45%.
