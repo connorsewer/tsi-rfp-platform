@@ -1,0 +1,90 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { document_chunks, package_items, workflow_events } from "@/lib/domain/schema";
+import * as E from "@/lib/domain/enums";
+import { extractPdfText } from "./text/pdf";
+import { extractDocxText } from "./text/docx";
+import { extractXlsxText } from "./text/xlsx";
+import type { ExtractedChunk } from "./text/types";
+
+export interface ExtractTextResult {
+  chunk_count: number;
+  method?: string;
+  page_count?: number;
+  capped?: boolean;
+}
+
+/**
+ * WO-ingest step 5. Dispatches by mime type, writes `document_chunks`, sets
+ * `text_extracted_at`, and appends `package_item.text_extracted`. Idempotent:
+ * rerunning deletes and rewrites this item's chunks.
+ */
+export async function extractText(
+  db: Db,
+  package_item_id: string,
+  opts: { correlation_id: string; actor_type?: (typeof E.ACTOR_TYPE)[number] },
+): Promise<ExtractTextResult> {
+  const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!item) throw new Error(`extractText: no package_item ${package_item_id}`);
+
+  let chunks: ExtractedChunk[];
+  let page_count: number | undefined;
+  let method: string | undefined;
+  let capped: boolean | undefined;
+
+  if (item.mime_type === "application/pdf") {
+    const r = await extractPdfText(item.storage_reference);
+    ({ chunks, page_count, capped } = r);
+  } else if (item.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || item.mime_type === "application/msword") {
+    const r = await extractDocxText(item.storage_reference);
+    chunks = r.chunks;
+    method = r.method;
+  } else if (item.mime_type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || item.mime_type === "application/vnd.ms-excel") {
+    ({ chunks } = await extractXlsxText(item.storage_reference));
+  } else {
+    throw new Error(`extractText: unsupported mime type "${item.mime_type}" for ${item.original_filename ?? package_item_id}`);
+  }
+
+  // Idempotent rerun: drop this item's prior chunks before writing the new set.
+  db.delete(document_chunks).where(eq(document_chunks.package_item_id, package_item_id)).run();
+  if (chunks.length) {
+    db.insert(document_chunks)
+      .values(
+        chunks.map((c) => ({
+          package_item_id,
+          rfp_id: item.rfp_id,
+          ordinal: c.ordinal,
+          locator_type: c.locator_type,
+          locator_value: c.locator_value,
+          text: c.text,
+          char_count: c.char_count,
+        })),
+      )
+      .run();
+  }
+
+  const text_extracted_at = new Date().toISOString();
+  db.update(package_items)
+    .set({ text_extracted_at, ...(page_count != null ? { page_count } : {}) })
+    .where(eq(package_items.package_item_id, package_item_id))
+    .run();
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id: opts.correlation_id,
+      rfp_id: item.rfp_id,
+      event_type: "package_item.text_extracted",
+      actor_type: opts.actor_type ?? "system",
+      actor_id: "ingest.extractText",
+      related_object_type: "package_item",
+      related_object_id: package_item_id,
+      metadata: {
+        chunk_count: chunks.length,
+        ...(method ? { method } : {}),
+        ...(capped ? { capped: true } : {}),
+      },
+    })
+    .run();
+
+  return { chunk_count: chunks.length, method, page_count, capped };
+}
