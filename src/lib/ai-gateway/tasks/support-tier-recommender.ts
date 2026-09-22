@@ -35,7 +35,7 @@ export const supportTierRecommenderTask: AiTask<SupportTierRecommenderInput, Sup
           "Flag requests that exceed what the package supports.",
           "Explain capacity tradeoffs rather than silently absorbing them.",
         ],
-        prohibited: ["Assume tiers are approved when the configuration is marked draft/pending_approval", "Downgrade a deal solely for team capacity without surfacing the conflict"],
+        prohibited: ["Present the tier policy as approved when it is marked proposed or pending approval: recommend under it and say so in the rationale", "Refuse to recommend because the policy is unapproved or capacity is unknown: recommend, state the assumption", "Downgrade a deal solely for team capacity without surfacing the conflict"],
       }),
       user: userPrompt({
         pursuit_context: input.pursuit_context,

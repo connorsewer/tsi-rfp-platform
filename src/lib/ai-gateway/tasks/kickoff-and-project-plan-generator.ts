@@ -10,6 +10,8 @@ import { systemPrompt, userPrompt } from "./shared";
  */
 export interface KickoffAndProjectPlanInput {
   submission_deadline: string;
+  /** Where the deadline came from (extracted field's citations, or a person's confirmation). */
+  deadline_source: string | null;
   tier: string;
   requirements_summary: string;
   owner_input: string | null;
@@ -35,11 +37,13 @@ export const kickoffAndProjectPlanGeneratorTask: AiTask<KickoffAndProjectPlanInp
           "Include portal-entry and finalization time as explicit tasks.",
           "Assign a backup role or flag a missing backup for every owner role.",
           "Never schedule required work after the submission deadline.",
+          "The deadline, tier, counts and roles are application records; plan from them as given and put any assumption in `assumptions`.",
         ],
         prohibited: ["Send notifications", "Assign an unvalidated SME as a final owner", "Waive a required review gate"],
       }),
       user: userPrompt({
         submission_deadline: input.submission_deadline,
+        deadline_source: input.deadline_source,
         tier: input.tier,
         requirements_summary: input.requirements_summary,
         owner_input: input.owner_input,

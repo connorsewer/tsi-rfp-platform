@@ -102,8 +102,12 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     };
   }
 
+  const deadlineField = inputs.fields.find((f) => f.field_name === "submission_deadline");
   const taskInput: KickoffAndProjectPlanInput = {
     submission_deadline: deadline,
+    deadline_source: deadlineField
+      ? `${deadlineField.status}${deadlineField.confirmed_by ? ` by ${deadlineField.confirmed_by}` : ""}; source_reference_ids: ${deadlineField.source_reference_ids.join(", ") || "none"}`
+      : "from the application record (typed or confirmed on the RFP)",
     tier,
     requirements_summary: requirementsSummary(inputs),
     owner_input: null,

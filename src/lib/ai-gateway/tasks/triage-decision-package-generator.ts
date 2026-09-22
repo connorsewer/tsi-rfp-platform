@@ -33,6 +33,7 @@ export const triageDecisionPackageGeneratorTask: AiTask<TriageDecisionPackageInp
           "Preserve an executive or owner-pre-decided lane while still showing the full analysis.",
           "Explain assumptions explicitly.",
           "Keep attractiveness, delivery feasibility, and risk as separate dimensions — do not collapse them into one unexplained score.",
+          "The summaries are the application's own records of extraction and gate results. Synthesize from them; list what is thin or uncited under missing_information rather than declining.",
         ],
         prohibited: ["Make the final pursue/no-pursue decision", "Equate high strategic value with feasibility", "Hide dissenting evidence"],
       }),
