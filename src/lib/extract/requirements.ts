@@ -49,8 +49,10 @@ export async function decomposeRequirements(
     return { status: "skipped", reason: "The package is not attested: extraction needs a portal checklist first.", ...empty };
   }
 
-  // One context per item so a long PDF can be windowed without a shared budget.
-  const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars ?? 1_000_000 });
+  // Same budget as metadata (D-012): the fast tier reads about 40 pages a minute,
+  // so a 287-page package would take ten minutes of windows. What is trimmed is
+  // reported in the event and on the extraction page.
+  const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });
   const items = context.items.filter((i) => DECOMPOSE_TYPES.includes(i.document_type));
   if (items.length === 0) {
     return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };
@@ -116,6 +118,8 @@ export async function decomposeRequirements(
         const source_reference_ids = writeSourceReferences(db, req.citations, CAPTURED_BY);
         const answer_slot = answerSlotFor(req, layouts);
         if (answer_slot) answer_slots_set++;
+        // A questionnaire row with a response cell needs an answer, however it is phrased.
+        const kind = answer_slot ? "question" : req.kind;
         db.insert(requirements)
           .values({
             requirement_id,
@@ -125,7 +129,7 @@ export async function decomposeRequirements(
             requirement_text: req.requirement_text,
             normalized_requirement: req.normalized_requirement,
             category: req.category,
-            kind: req.kind,
+            kind,
             mandatory_level: req.mandatory_level,
             response_type: req.response_type,
             character_limit: req.character_limit,
@@ -138,7 +142,7 @@ export async function decomposeRequirements(
           })
           .run();
         requirements_written++;
-        by_kind[req.kind] = (by_kind[req.kind] ?? 0) + 1;
+        by_kind[kind] = (by_kind[kind] ?? 0) + 1;
       }
 
       for (const artifact of run.output.result.required_artifacts) {
@@ -159,7 +163,7 @@ export async function decomposeRequirements(
       event_type: "extraction.requirements_recorded",
       actor_type: "system",
       actor_id: "extract.decomposeRequirements",
-      metadata: { requirements_written, by_kind, duplicates_dropped, noise_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids },
+      metadata: { requirements_written, by_kind, duplicates_dropped, noise_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids, trimmed: context.trimmed },
     })
     .run();
 

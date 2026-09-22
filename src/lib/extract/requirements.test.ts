@@ -186,7 +186,9 @@ describe("decomposeRequirements", () => {
     const result = await decomposeRequirements(db, gateway, rfp_id, "c1");
 
     expect(result.answer_slots_set).toBe(1);
-    expect(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).get()!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2" });
+    const row = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).get()!;
+    expect(row.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2" });
+    expect(row.kind).toBe("question"); // a row with a response cell needs an answer, whatever the model called it
   });
 });
 
