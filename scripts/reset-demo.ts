@@ -12,7 +12,9 @@
  *
  * Kept: content_items, people, domain_owners, facts_registry, settings,
  * verification_ledger, and every `ai_runs` row (the spend ledger and the
- * business case's measured tokens). AGENTS.md rule 7 (append-only events) is a
+ * business case's measured tokens). Approved content with no ledger row is
+ * demoted to review_needed (A7), and folders under data/intake and
+ * data/packages that no row points at are removed (A21). AGENTS.md rule 7 (append-only events) is a
  * rule for the app; this script deletes demo rows on purpose and says so.
  */
 process.loadEnvFile?.(".env");
@@ -23,6 +25,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
 import { seedIntakeQueue } from "@/lib/intake/seed";
+import { demoteUnledgeredTrust } from "@/lib/retrieve/trust";
 
 const DEMO_NAMES = ["saskatchewan", "unity", "denver"] as const satisfies readonly DemoPackageName[];
 const DEMO_RFP_NAMES = [
@@ -59,6 +62,22 @@ function wipe(db: Db, rfpIds: string[]): void {
   else console.log("[reset] DATABASE_PATH is not the live db: package files on disk were left alone");
 }
 
+/** Earlier resets and deleted intake events leave folders behind (A21). Live db only, like wipe(). */
+function removeOrphanFolders(db: Db): void {
+  if (!LIVE_DB) return;
+  const referenced = {
+    intake: new Set(db.select({ id: intake_events.intake_event_id }).from(intake_events).all().map((r) => r.id)),
+    packages: new Set(db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).all().map((r) => r.id)),
+  };
+  for (const [dir, ids] of Object.entries(referenced)) {
+    const root = path.join("data", dir);
+    if (!fs.existsSync(root)) continue;
+    const orphans = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && !ids.has(d.name));
+    for (const d of orphans) fs.rmSync(path.join(root, d.name), { recursive: true, force: true });
+    console.log(`[reset] removed ${orphans.length} orphaned folders under data/${dir}`);
+  }
+}
+
 async function main() {
   const empty = process.argv.includes("--empty");
   const db = openDb();
@@ -75,8 +94,12 @@ async function main() {
   }
   console.log(`[reset] removed ${intakeIds.length} seeded intake events`);
 
+  const demoted = demoteUnledgeredTrust(db);
+  console.log(`[reset] ${demoted.length} approved content items had no ledger row: moved to review needed`);
+
   const seeded = seedIntakeQueue(db, { actor_id: "demo.reset" });
   console.log(`[reset] intake queue seeded: ${seeded.length} events`);
+  removeOrphanFolders(db);
 
   if (empty) {
     console.log("[reset] --empty: no packages loaded. Use Settings > Load demo packages during the demo.");

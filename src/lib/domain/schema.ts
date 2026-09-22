@@ -656,7 +656,7 @@ export const workflow_events = sqliteTable(
     correlation_id: text().notNull(),
     rfp_id: text(),
     intake_event_id: text(),
-    event_type: text().notNull(),
+    event_type: text({ enum: E.WORKFLOW_EVENT_TYPES }).notNull(),
     previous_state: text(),
     new_state: text(),
     actor_type: text({ enum: E.ACTOR_TYPE }).notNull(),

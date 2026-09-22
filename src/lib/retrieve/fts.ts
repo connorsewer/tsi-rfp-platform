@@ -102,9 +102,14 @@ export function tagText(...parts: Array<string | string[] | null | undefined>): 
 
 const MAX_TERMS = 40;
 
+/** Words that match everything and rank nothing. Also used by the draft self-check's overlap figure. */
+export const STOPWORDS = new Set(
+  "the a an and or of to in for with on at by is are be as that this it its we our you your from not all any each per".split(" "),
+);
+
 /**
  * Text -> FTS5 MATCH expression. Quoted phrases in the input stay phrases;
- * every other token is quoted individually (so `RBAC/MFA`, `24x7` and stray
+ * stopwords outside them are dropped; every other token is quoted individually (so `RBAC/MFA`, `24x7` and stray
  * punctuation cannot break the query syntax) and the terms are OR'd for recall.
  */
 export function toFtsQuery(text: string): string {
@@ -116,7 +121,7 @@ export function toFtsQuery(text: string): string {
   });
   const seen = new Set<string>();
   for (const token of rest.toLowerCase().split(/[^a-z0-9]+/i)) {
-    if (token.length < 2) continue;
+    if (token.length < 2 || STOPWORDS.has(token)) continue;
     if (seen.has(token)) continue;
     seen.add(token);
     if (seen.size > MAX_TERMS) break;

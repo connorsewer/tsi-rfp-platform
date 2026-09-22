@@ -5,17 +5,23 @@ import { GovernanceChip, TrustChip, type Verdict } from "@/components/rfp/chips"
 import { label } from "@/components/rfp/labels";
 import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
 import { DraftButton } from "@/components/draft/draft-button";
+import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { ActionForm, CopyButton } from "@/components/review/review-forms";
+import { Input } from "@/components/ui/input";
 import { VersionPicker } from "@/components/draft/version-picker";
 import { getDb } from "@/lib/domain/db";
 import { requirements, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { draftVersions, openQuestionsFor } from "@/lib/draft/draft";
-import { estimatedDraftCostUsd, latestDraftingJob } from "@/lib/draft/batch";
+import { DRAFTS_PER_CLICK, estimatedDraftCostUsd, latestDraftingJob } from "@/lib/draft/batch";
+import { isJobLive } from "@/lib/extract/jobs";
+import { ownedDomains, smeQuestionsFor } from "@/lib/review/sme";
 import { routingFor } from "@/lib/draft/confidence";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { policy } from "@/config/policy";
 import { GovernancePanel } from "@/components/governance/governance-panel";
 import { draftOneAnswer, draftRemainingAnswers } from "./actions";
 import { runGovernanceChecks } from "./governance-actions";
+import { approveQuestionDispatch, draftQuestion, recordQuestionAnswer } from "../review/actions";
 
 export const metadata = { title: "Drafting · TSI RFX platform" };
 export const dynamic = "force-dynamic";
@@ -84,12 +90,16 @@ export default async function DraftingPage({ params, searchParams }: PageProps<"
   const frozen = item?.retrieval_snapshot_id ? frozenSourcesFor(db, item.retrieval_snapshot_id) : null;
   const rankById = new Map((frozen?.used ?? []).map((s) => [s.content_item_id, s.rank] as const));
   const citationFlags = (item?.governance_flags ?? []).filter((f) => f.kind === "citation_check");
-  const routing = item?.confidence_profile ? routingFor(item.confidence_profile, policy) : null;
+  const routing = item?.confidence_profile ? routingFor(item.confidence_profile, policy, { claims: item.claims.length }) : null;
   const openQuestions = item ? openQuestionsFor(db, item.ai_run_id) : [];
 
   const remaining = questions.length - latest.size;
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const job = latestDraftingJob(db, rfp_id);
+  const drafting = isJobLive(job);
+  // Questions asked before any draft exists (nothing relevant in the library).
+  const smeQuestions = selected && !item ? smeQuestionsFor(db, rfp_id).filter((q) => q.requirement_id === selected.requirement_id && !q.response_item_id) : [];
+  const domains = selected && !item ? ownedDomains(db) : [];
 
   return (
     <>
@@ -102,17 +112,23 @@ export default async function DraftingPage({ params, searchParams }: PageProps<"
             run={draftRemainingAnswers}
             variant="outline"
             label="Draft all remaining"
-            busyLabel="Drafting…"
-            disabled={remaining === 0}
+            busyLabel="Starting…"
+            disabled={remaining === 0 || drafting}
             hint={
               remaining === 0
                 ? "Every question has a draft."
-                : `${remaining} without a draft${perDraft ? ` · about $${(perDraft * Math.min(remaining, 10)).toFixed(2)} for the next 10` : ""}`
+                : `${remaining} without a draft${perDraft ? ` · about $${(perDraft * Math.min(remaining, DRAFTS_PER_CLICK)).toFixed(2)} for the next ${DRAFTS_PER_CLICK}` : ""}`
             }
           />
         }
       />
 
+      <AutoRefresh active={drafting} />
+      {drafting && job && (
+        <p className="mb-4 text-sm text-muted-foreground" role="status">
+          Drafting in the background: {job.progress_message ?? "starting"} ({Math.round(job.progress * 100)}%). This page updates on its own.
+        </p>
+      )}
       {job?.status === "failed" && (
         <p className="mb-4 text-sm text-gov-red" role="status">
           Last run stopped: {job.error}
@@ -199,12 +215,82 @@ export default async function DraftingPage({ params, searchParams }: PageProps<"
             )}
 
             {!item ? (
-              <Panel>
-                <EmptyState
-                  title="No draft for this question yet"
-                  body="Drafting retrieves the library answers that match, freezes that set, and writes from it. You see the sources it used before you read a word of the draft."
-                />
-              </Panel>
+              <>
+                <Panel>
+                  <EmptyState
+                    title="No draft for this question yet"
+                    body="Drafting retrieves the library answers that match, freezes that set, and writes from it. You see the sources it used before you read a word of the draft. When nothing in the library is relevant, ask an expert below instead."
+                  />
+                </Panel>
+                {selected && (
+                  <Panel className="p-5">
+                    <h2 className="text-base font-semibold">Ask an expert</h2>
+                    <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
+                      One model call writes the question. Nothing sends: approving the dispatch records who approved it and hands you the body to send yourself.
+                    </p>
+                    <ActionForm
+                      className="mt-3 flex flex-wrap items-end gap-3"
+                      action={draftQuestion.bind(null, rfp_id)}
+                      submitLabel="Draft SME question"
+                      busyLabel="Drafting…"
+                    >
+                      <input type="hidden" name="requirement_id" value={selected.requirement_id} />
+                      <span className="flex min-w-64 flex-1 flex-col gap-1">
+                        <label htmlFor="sme-open-question" className="text-xs font-medium text-muted-foreground">What do you need to know?</label>
+                        <Input id="sme-open-question" name="open_question" required aria-required="true" autoComplete="off" />
+                      </span>
+                      <span className="flex flex-col gap-1">
+                        <label htmlFor="sme-domain" className="text-xs font-medium text-muted-foreground">Routes to the owner of</label>
+                        <select
+                          id="sme-domain"
+                          name="domain"
+                          defaultValue=""
+                          className="h-9 rounded-md border border-border bg-card px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          <option value="">Pick a domain</option>
+                          {domains.map((domain) => (
+                            <option key={domain} value={domain}>{label(domain)}</option>
+                          ))}
+                        </select>
+                      </span>
+                    </ActionForm>
+                    {smeQuestions.length > 0 && (
+                      <ul className="mt-5 flex flex-col gap-5">
+                        {smeQuestions.map((question) => (
+                          <li key={question.sme_question_id} className="border-t border-border pt-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <h3 className="text-sm font-semibold">{question.subject}</h3>
+                              <GovernanceChip verdict={question.status === "answered" ? "green" : "amber"}>{label(question.status)}</GovernanceChip>
+                            </div>
+                            <pre className="mt-2 max-w-3xl whitespace-pre-wrap text-pretty font-sans text-sm leading-relaxed">{question.body}</pre>
+                            <div className="mt-3 flex flex-wrap items-center gap-3">
+                              <CopyButton text={`${question.subject}\n\n${question.body}`} name={label(question.domain)} />
+                              {question.status === "pending_dispatch_approval" && (
+                                <ActionForm className="flex items-center gap-3" action={approveQuestionDispatch.bind(null, rfp_id)} submitLabel="Approve dispatch" busyLabel="Approving…" variant="default">
+                                  <input type="hidden" name="sme_question_id" value={question.sme_question_id} />
+                                </ActionForm>
+                              )}
+                            </div>
+                            {question.answer_text ? (
+                              <p className="mt-3 max-w-3xl text-pretty text-sm leading-relaxed">{question.answer_text}</p>
+                            ) : (
+                              question.status !== "pending_dispatch_approval" && (
+                                <ActionForm className="mt-3 flex flex-wrap items-end gap-3" action={recordQuestionAnswer.bind(null, rfp_id)} submitLabel="Record answer" busyLabel="Recording…">
+                                  <input type="hidden" name="sme_question_id" value={question.sme_question_id} />
+                                  <span className="flex min-w-64 flex-1 flex-col gap-1">
+                                    <label htmlFor={`answer-${question.sme_question_id}`} className="text-xs font-medium text-muted-foreground">What the SME said</label>
+                                    <Input id={`answer-${question.sme_question_id}`} name="answer_text" autoComplete="off" />
+                                  </span>
+                                </ActionForm>
+                              )
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </Panel>
+                )}
+              </>
             ) : (
               <>
                 {frozen && (
@@ -300,7 +386,7 @@ export default async function DraftingPage({ params, searchParams }: PageProps<"
                       <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {(
                           [
-                            ["Source support", item.confidence_profile.source_support],
+                            ["Source support", item.claims.length === 0 ? null : item.confidence_profile.source_support],
                             ["Requirement coverage", item.confidence_profile.requirement_coverage],
                             ["Freshness", item.confidence_profile.freshness],
                             ["Promise risk", item.confidence_profile.promise_risk],
@@ -310,7 +396,7 @@ export default async function DraftingPage({ params, searchParams }: PageProps<"
                           <div key={name} className="flex flex-col gap-1">
                             <dt className={LABEL}>{name}</dt>
                             <dd>
-                              <ConfidenceBand value={value} name={name} />
+                              {value === null ? <span className="text-sm text-muted-foreground">No claims to check</span> : <ConfidenceBand value={value} name={name} />}
                             </dd>
                           </div>
                         ))}

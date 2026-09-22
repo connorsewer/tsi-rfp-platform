@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
-import { content_items, response_items, type GovernanceFlag } from "@/lib/domain/schema";
+import { response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { routingFor } from "./confidence";
+import { frozenSourcesFor } from "./sources";
 
 /**
  * WO-draft item 3. Every claim is read back against the sources it cites
@@ -24,7 +25,6 @@ export const CITATION_DESCRIPTIONS: Record<string, string> = {
 
 /** Sources per claim. Beyond three the judge cost stops buying confidence (spike). */
 export const MAX_SOURCES_PER_CLAIM = 3;
-const SOURCE_CHARS = 2_000;
 
 const question: JudgeQuestion = {
   kind: "choice",
@@ -44,7 +44,10 @@ export function verdictFor(choice: string, probability: number, accept: number):
 
 export interface CitationCheckResult {
   flags: GovernanceFlag[];
+  /** Share of claims with a green read. 1 when `no_claims`: nothing was checked, so read `no_claims`, not this. */
   source_support: number;
+  /** The draft cited nothing. Not the same as every claim failing; routing says which (day review L9). */
+  no_claims: boolean;
   /** Judge calls made. One per claim-source pair. */
   calls: number;
   cost_usd: number;
@@ -61,6 +64,11 @@ export async function checkCitations(
   const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!item) throw new Error(`checkCitations: no response item ${response_item_id}`);
   const accept = policy.drafting.citation_check_accept.value;
+  // The judge reads the frozen slice the drafter read, never the live row (audit A13).
+  const frozen = item.retrieval_snapshot_id ? frozenSourcesFor(db, item.retrieval_snapshot_id) : null;
+  const sliceById = new Map((frozen?.sources ?? []).map((s) => [s.source_object_id, s.text] as const));
+  const titleById = new Map((frozen?.used ?? []).map((s) => [s.content_item_id, s.title] as const));
+  const staleIds = new Set((frozen?.stale ?? []).map((s) => s.content_item_id));
 
   const flags: GovernanceFlag[] = [];
   const greenClaims = new Set<string>();
@@ -71,14 +79,17 @@ export async function checkCitations(
 
   for (const claim of item.claims) {
     for (const source_id of claim.source_ids.slice(0, MAX_SOURCES_PER_CLAIM)) {
-      const source = db.select().from(content_items).where(eq(content_items.content_item_id, source_id)).get();
-      if (!source) {
-        flags.push({ kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: "The cited library item is gone. Nobody checked this claim." });
+      const passage = sliceById.get(source_id);
+      if (!passage) {
+        const detail = staleIds.has(source_id)
+          ? "The library text changed or was removed after the draft was written. Nobody checked this claim."
+          : "The cited item is not in the frozen set the drafter saw. Nobody checked this claim.";
+        flags.push({ kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail });
         continue;
       }
       // One state, one question (spike: `noul` added nothing next to the choice).
       const result = await gateway.judge(
-        { claim: claim.claim_text, source_passage: `${source.title}\n${source.content_text_or_reference}`.slice(0, SOURCE_CHARS) },
+        { claim: claim.claim_text, source_passage: passage },
         [question],
         { rfp_id: item.rfp_id, correlation_id },
       );
@@ -102,17 +113,18 @@ export async function checkCitations(
         source_id,
         probability,
         calibrated: result.calibrated,
-        detail: `Read as "${answer.choice.replace(/_/g, " ")}" at ${probability.toFixed(2)}${result.calibrated ? "" : " (estimated, not calibrated)"}. Accept line ${accept.toFixed(2)} in ${source.title}.`,
+        detail: `Read as "${answer.choice.replace(/_/g, " ")}" at ${probability.toFixed(2)}${result.calibrated ? "" : " (estimated, not calibrated)"}. Accept line ${accept.toFixed(2)} in ${titleById.get(source_id) ?? source_id}.`,
       });
     }
   }
 
-  const source_support = item.claims.length === 0 ? 0 : greenClaims.size / item.claims.length;
-  const profile = item.confidence_profile ? { ...item.confidence_profile, source_support } : null;
+  const no_claims = item.claims.length === 0;
+  const source_support = no_claims ? 1 : greenClaims.size / item.claims.length;
+  const profile = item.confidence_profile && !no_claims ? { ...item.confidence_profile, source_support } : item.confidence_profile;
   // Source support just moved, so the routing moves with it (WO item 4).
   // A human may already have moved this item on; the check never pulls it back.
   const reroutable = item.status === "drafted" || item.status === "needs_domain_review";
-  const routing = profile && reroutable ? routingFor(profile, policy) : null;
+  const routing = profile && reroutable ? routingFor(profile, policy, { claims: item.claims.length }) : null;
 
   db.update(response_items)
     .set({
@@ -124,5 +136,5 @@ export async function checkCitations(
     .where(eq(response_items.response_item_id, response_item_id))
     .run();
 
-  return { flags, source_support, calls, cost_usd, input_tokens, output_tokens };
+  return { flags, source_support, no_claims, calls, cost_usd, input_tokens, output_tokens };
 }

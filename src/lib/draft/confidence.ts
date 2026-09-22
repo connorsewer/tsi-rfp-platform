@@ -36,10 +36,12 @@ export interface RoutingOutcome {
 const below = (dimension: string, value: number, min: number) =>
   `${dimension} ${value.toFixed(2)} is below ${min.toFixed(2)}.`;
 
-export function routingFor(profile: ConfidenceProfile, policy: typeof Policy): RoutingOutcome {
+/** `claims: 0` means nothing was cited, so source support has nothing to measure and the reason says so. */
+export function routingFor(profile: ConfidenceProfile, policy: typeof Policy, opts: { claims?: number } = {}): RoutingOutcome {
   const d = policy.drafting;
   const reasons: RoutingOutcome["reasons"] = [];
-  if (profile.source_support < d.source_support_min.value)
+  if (opts.claims === 0) reasons.push({ review: REVIEWS.domain, because: "No claims to check. The draft cites no source." });
+  else if (profile.source_support < d.source_support_min.value)
     reasons.push({ review: REVIEWS.domain, because: below("Source support", profile.source_support, d.source_support_min.value) });
   if (profile.freshness < d.freshness_min.value)
     reasons.push({ review: REVIEWS.content_owner, because: below("Freshness", profile.freshness, d.freshness_min.value) });

@@ -36,17 +36,37 @@ function allowedPhrasing(phrase: string): string {
   return "Compliance has to supply the allowed phrasing.";
 }
 
+/** Any HITRUST token, with the words that usually ride along ("CSF r2 validated"). */
+const HITRUST = /\bHITRUST\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status))*/gi;
+/** Any ISO 27001 mention: "ISO/IEC 27001", "ISO 27001:2022", with a trailing claim word when there is one. */
+const ISO_27001 = /\bISO(?:\/IEC)?[\s-]*27001(?::\d{4})?(?:[\s-]+(?:certified|certification|compliant|compliance|accredited))?/gi;
+const ALIGNED = /\balign(?:ed|ment)\b/i;
+
+/** Sentences, so "aligned" only excuses the ISO mention it sits next to. */
+const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
+
 export function certificationCheck(text: string, certifications_row: string = D3_CERTIFICATIONS): GovernanceFlag[] {
   const flags: GovernanceFlag[] = [];
+  const taken: Array<[number, number]> = [];
+  const block = (claim: string, at: number, phrase: string) => {
+    if (taken.some(([a, b]) => at < b && at + claim.length > a)) return;
+    taken.push([at, at + claim.length]);
+    flags.push({
+      kind: "d3_certification",
+      verdict: "blocked",
+      claim_text: claim,
+      detail: `"${claim}" may not be asserted (D3, ${COMPLIANCE_APPROVER}). ${allowedPhrasing(phrase)}`,
+    });
+  };
 
-  for (const phrase of policy.governance.blocked_certification_claims.value) {
-    for (const hit of text.matchAll(blockedPattern(phrase))) {
-      flags.push({
-        kind: "d3_certification",
-        verdict: "blocked",
-        claim_text: hit[0],
-        detail: `"${hit[0]}" may not be asserted (D3, ${policy.governance.blocked_certification_claims.approver}). ${allowedPhrasing(phrase)}`,
-      });
+  for (const { text: sentence, start } of sentences(text)) {
+    const aligned = ALIGNED.test(sentence);
+    for (const hit of sentence.matchAll(HITRUST)) block(hit[0], start + hit.index, "HITRUST");
+    if (!aligned) for (const hit of sentence.matchAll(ISO_27001)) block(hit[0], start + hit.index, "ISO 27001");
+    // The governed list still counts for anything it names beyond the two rules above.
+    for (const phrase of policy.governance.blocked_certification_claims.value) {
+      if (aligned && /iso/i.test(phrase)) continue;
+      for (const hit of sentence.matchAll(blockedPattern(phrase))) block(hit[0], start + hit.index, phrase);
     }
   }
 

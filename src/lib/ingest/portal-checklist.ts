@@ -58,6 +58,8 @@ export async function attestPackage(
   attested_by: string,
   opts: { correlation_id: string },
 ): Promise<{ portal_checklist_id: string; state: PackageCompletenessState; lifecycle_advanced: boolean }> {
+  attested_by = attested_by.trim();
+  if (!attested_by) throw new Error("Name the person attesting this package."); // BR-008
   const state = completenessState(checklist, attested_by);
   const now = new Date().toISOString();
 
@@ -111,7 +113,7 @@ export async function attestPackage(
       rfp_id,
       event_type: "portal_checklist.attested",
       actor_type: "user",
-      actor_id: attested_by || "unknown",
+      actor_id: attested_by,
       related_object_type: "portal_checklist",
       related_object_id: row.portal_checklist_id,
       metadata: { state },
@@ -141,7 +143,7 @@ export async function attestPackage(
         actor_id: "ingest.attestPackage",
         previous_state: "package_acquisition",
         new_state: "package_ready",
-        reason: `Package attested as ${state.replace(/_/g, " ")} by ${attested_by || "unknown"}`,
+        reason: `Package attested as ${state.replace(/_/g, " ")} by ${attested_by}`,
         metadata: { portal_checklist_id: row.portal_checklist_id },
       })
       .run();

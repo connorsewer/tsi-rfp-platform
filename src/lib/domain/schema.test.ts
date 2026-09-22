@@ -15,8 +15,8 @@ describe("shared contracts", () => {
       .get();
     db.insert(workflow_events)
       .values([
-        { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "created", actor_type: "system", actor_id: "test" },
-        { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "start_analysis", actor_type: "user", actor_id: "nikki" },
+        { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "rfp.created", actor_type: "system", actor_id: "test" },
+        { correlation_id: "c1", rfp_id: rfp.rfp_id, event_type: "rfp.state_changed", actor_type: "user", actor_id: "nikki" },
       ])
       .run();
     const rows = db.select().from(workflow_events).all();

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { label } from "@/components/rfp/labels";
-import { AI_PROVIDER, MODEL_TIER, type AiProvider } from "@/lib/domain/enums";
+import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
 
@@ -18,8 +18,9 @@ const TIER_NOTE: Record<string, string> = {
   reasoning: "Drafting, triage synthesis, verification.",
 };
 
-export function ModelForm({ tiers, defaultProvider }: { tiers: Tiers; defaultProvider: AiProvider }) {
+export function ModelForm({ tiers, defaults }: { tiers: Tiers; defaults: Record<AiProvider, Record<ModelTier, string>> }) {
   const [result, setResult] = useState<ActionResult | null>(null);
+  const [models, setModels] = useState<Record<ModelTier, string>>({ fast: tiers.fast.model_id, reasoning: tiers.reasoning.model_id });
   const [pending, start] = useTransition();
   const router = useRouter();
 
@@ -43,7 +44,13 @@ export function ModelForm({ tiers, defaultProvider }: { tiers: Tiers; defaultPro
           </legend>
           <div className="grid gap-1.5">
             <Label htmlFor={`${tier}_provider`}>Provider</Label>
-            <select id={`${tier}_provider`} name={`${tier}_provider`} defaultValue={tiers[tier].provider} className={SELECT}>
+            <select
+              id={`${tier}_provider`}
+              name={`${tier}_provider`}
+              defaultValue={tiers[tier].provider}
+              className={SELECT}
+              onChange={(e) => setModels((m) => ({ ...m, [tier]: defaults[e.target.value as AiProvider][tier] }))}
+            >
               {AI_PROVIDER.map((p) => (
                 <option key={p} value={p}>{label(p)}</option>
               ))}
@@ -51,18 +58,16 @@ export function ModelForm({ tiers, defaultProvider }: { tiers: Tiers; defaultPro
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor={`${tier}_model_id`}>Model id</Label>
-            <Input id={`${tier}_model_id`} name={`${tier}_model_id`} defaultValue={tiers[tier].model_id} autoComplete="off" />
+            <Input
+              id={`${tier}_model_id`}
+              name={`${tier}_model_id`}
+              value={models[tier]}
+              onChange={(e) => setModels((m) => ({ ...m, [tier]: e.target.value }))}
+              autoComplete="off"
+            />
           </div>
         </fieldset>
       ))}
-      <div className="grid max-w-xs gap-1.5">
-        <Label htmlFor="default_provider">Default provider</Label>
-        <select id="default_provider" name="default_provider" defaultValue={defaultProvider} className={SELECT}>
-          {AI_PROVIDER.map((p) => (
-            <option key={p} value={p}>{label(p)}</option>
-          ))}
-        </select>
-      </div>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Saving…" : "Save models"}

@@ -7,7 +7,8 @@ import {
 } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { bandFor } from "@/lib/draft/confidence";
-import { content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, recordEvent, stamp } from "./paths";
 
 /**
@@ -45,14 +46,15 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error(`exportApprovedDocx: no RFP ${rfp_id}`);
 
+  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
   const rows = db
-    .select({ requirement: requirements, answer: response_items })
-    .from(response_items)
-    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-    .where(and(eq(response_items.rfp_id, rfp_id), eq(response_items.status, "approved")))
+    .select()
+    .from(requirements)
+    .where(eq(requirements.rfp_id, rfp_id))
     .orderBy(asc(requirements.ordinal))
     .all()
-    .filter((r, _, all) => !all.some((o) => o.answer.requirement_id === r.answer.requirement_id && o.answer.version > r.answer.version)); // latest version only (day-2 E2)
+    .filter((requirement) => approved.has(requirement.requirement_id))
+    .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
   const answeredIds = new Set(rows.map((r) => r.requirement.requirement_id));
   const open = db

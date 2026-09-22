@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { bid_decisions, pre_decision_work_authorizations, rfp_opportunities } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
@@ -167,7 +167,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   // An open pre-decision authorization has served its purpose once a decision exists.
   db.update(pre_decision_work_authorizations)
     .set({ status: "decision_reached" })
-    .where(eq(pre_decision_work_authorizations.rfp_id, input.rfp_id))
+    .where(and(eq(pre_decision_work_authorizations.rfp_id, input.rfp_id), eq(pre_decision_work_authorizations.status, "active")))
     .run();
 
   return {

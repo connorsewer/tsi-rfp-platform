@@ -300,7 +300,7 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/r
 
                 <h3 className="mt-5 text-base font-semibold">Edit the answer</h3>
                 <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-                  Saving writes version {item.version + 1} and leaves the status where it is. Nothing you edit is lost.
+                  Saving writes version {item.version + 1}. Checks run again on the new text, and an approved answer goes back to review. Earlier versions are kept.
                 </p>
                 <ActionForm
                   className="mt-3 flex flex-col gap-3"

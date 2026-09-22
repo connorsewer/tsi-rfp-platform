@@ -1,6 +1,8 @@
+import type { WorkflowEventType } from "@/lib/domain/enums";
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items, workflow_events } from "@/lib/domain/schema";
+import { certificationCheck } from "@/lib/governance/certifications";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -17,7 +19,7 @@ const correlationFor = (response_item_id: string) => `review-${response_item_id}
 function writeEvent(
   db: Db,
   item: ResponseItemRow,
-  event_type: string,
+  event_type: WorkflowEventType,
   actor_id: string,
   previous_state: string,
   new_state: string,
@@ -49,8 +51,8 @@ export function currentVersion(db: Db, requirement_id: string): ResponseItemRow 
 const load = (db: Db, response_item_id: string) => db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
 
 /**
- * An edit never overwrites a draft: it writes the next version and leaves the
- * status where it was. A reviewer who rewrites an answer has not approved it.
+ * An edit never overwrites a draft: it writes the next version. An approved
+ * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
 export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string }): StateResult {
   const previous = load(db, input.response_item_id);
@@ -100,7 +102,10 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   if (!item) return { ok: false, error: "No such answer." };
   if (item.status === "approved") return { ok: false, error: "This version is already approved." };
 
-  const blocked = item.governance_flags.filter((f) => f.verdict === "blocked");
+  // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
+  const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
+  const fresh = certificationCheck(item.response_text).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
+  const blocked = [...stored, ...fresh];
   const override = input.override_reason?.trim();
   if (blocked.length > 0 && !override) {
     return {

@@ -1,10 +1,10 @@
 import { PendingApprovalChip } from "@/components/rfp/chips";
 import { PageHeader, Panel } from "@/components/rfp/page-header";
 import { label } from "@/components/rfp/labels";
-import { getDefaultProvider, getTiers } from "@/lib/ai-gateway/settings";
+import { defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
 import { ceilingFor } from "@/lib/ai-gateway/spend";
 import { getDb } from "@/lib/domain/db";
-import { AI_PROVIDER } from "@/lib/domain/enums";
+import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import { costSummary, formatUsd } from "@/lib/shell/cost-summary";
 import { DemoDataForm, ModelForm } from "./settings-forms";
 
@@ -31,14 +31,17 @@ function Section({ id, title, lede, children }: { id: string; title: string; led
 
 export default async function SettingsPage() {
   const db = getDb();
-  const [tiers, defaultProvider, spend] = await Promise.all([getTiers(db), getDefaultProvider(db), costSummary(db)]);
+  const [tiers, spend] = await Promise.all([getTiers(db), costSummary(db)]);
+  const defaults = Object.fromEntries(
+    AI_PROVIDER.map((p) => [p, Object.fromEntries(MODEL_TIER.map((t) => [t, defaultModelFor(p, t) ?? ""]))]),
+  ) as Record<AiProvider, Record<ModelTier, string>>;
 
   return (
     <>
       <PageHeader title="Settings" lede="Which provider and model each tier uses, which keys are present, and how much has been spent." />
 
       <Section id="models" title="Providers and models" lede="The fast tier handles extraction and classification. The reasoning tier handles drafting, triage synthesis, and verification.">
-        <ModelForm tiers={tiers} defaultProvider={defaultProvider} />
+        <ModelForm tiers={tiers} defaults={defaults} />
       </Section>
 
       <Section id="keys" title="Keys" lede="Presence only. Keys live in .env and are never shown, logged, or sent anywhere.">

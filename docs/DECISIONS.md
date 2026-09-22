@@ -40,3 +40,17 @@ Requirement decomposition used its own 1,000,000-character budget, which on the 
 
 ## D-013 · 2026-09-22 · Reasoning tasks no longer decline for missing citations
 Every OpenAI run of AI-TASK-006/007/008 returned `cannot_complete_safely` because the shared prompt block said "every material statement must cite supplied source_reference_ids" and the models treated unapproved policy values and uncited application records (counts, states) as grounds to refuse; the demo db's three decision packages were stub text. The block now distinguishes application records (usable as given, labelled "from the application record") from source content, and reserves declining for empty input, invented facts or irreconcilable sources. The vault prompt specs P006–P008 are not edited; the deviation is recorded here.
+
+## D-014 · 2026-09-22 · Fixes from the Opus audit that change behaviour
+From `docs/reviews/2026-09-22-opus-audit.md` (A1–A21) and the day-2 leftovers (E5–E9, L2–L9). Behaviour a demo presenter will notice:
+- **D3 is broader.** Any HITRUST mention is blocked; any ISO 27001 mention is blocked unless the same sentence says aligned/alignment. `approveResponse` runs this check itself, so skipping "Run checks" no longer lets a certification claim through.
+- **Drafting needs a pursue decision** (or an active pre-decision authorization whose permitted tasks include `response_drafting`; the pending policy list doesn't). Unity and Denver can't draft until pursued.
+- **Extraction and "Draft all remaining" run detached.** The button returns at once; the page re-reads the job every 4 s. A `running` job older than 15 minutes reads as failed.
+- **Model calls time out at 120 s with one retry**; failed-validation tokens are counted.
+- **Sources the judge scores 2 or lower are dropped**; with none left the draft declines and the drafting tab offers an SME question for an undrafted requirement.
+- **TSI_CANADA RFPs also retrieve ARM content** (adjacency map in `draft.ts`). Ranking blends bm25 with 0.25 × ln(usage+1).
+- **Exports, the workbook fill and the checklist share `latestResponses`**: only a latest version that is approved ships.
+- **Submission authorization** is accepted from drafting through final_qa (nothing moves an RFP through the review states yet) and hashes only the latest DOCX and workbook fills.
+- **Re-import** keeps the version on unchanged text and demotes an approved item whose text changed (ledger row + event). The three KB items that read approved with no ledger row were demoted on the live db (A7, correlation `a7-one-time-2026-09-22`); `demo:reset` repeats the check.
+- **Uploads** accept 50 MB (server actions and the proxy body cap).
+- Kept on purpose: the reranker still reads 1,200 characters per candidate (twenty candidates per question at 6,000 would multiply judge input fivefold); the citation check, which decides green/amber/red, now reads the drafter's frozen slice.

@@ -3,6 +3,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { csvCell } from "./csv";
 import { exportDir, recordEvent, stamp } from "./paths";
 
 /**
@@ -87,7 +88,7 @@ export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
 export function zohoCsv(db: Db, rfp_id: string, actor_id = "export.zohoCsv"): string {
   const { note, rows } = zohoPreview(db, rfp_id);
   const header = ["field", "app_value", "zoho_module", "zoho_field", "direction", "conflict_policy", "confirmed", "zoho_value"];
-  const body = rows.map((r) => header.map((key) => csvCell(String(r[key as keyof ZohoPreviewRow]))).join(","));
+  const body = rows.map((r) => header.map((key) => csvCell(r[key as keyof ZohoPreviewRow])).join(","));
   const file = path.join(exportDir(rfp_id), `${stamp()}-zoho-preview.csv`);
   fs.writeFileSync(file, [`# ${note}`, header.join(","), ...body].join("\n") + "\n", "utf8");
 
@@ -101,5 +102,3 @@ export function zohoCsv(db: Db, rfp_id: string, actor_id = "export.zohoCsv"): st
   });
   return file;
 }
-
-const csvCell = (value: string) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);

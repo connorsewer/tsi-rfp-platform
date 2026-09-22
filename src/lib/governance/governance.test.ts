@@ -161,6 +161,21 @@ describe("certificationCheck", () => {
     expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("ISO 27001 aligned");
   });
 
+  it("blocks any HITRUST token and any ISO 27001 mention not described as aligned", () => {
+    const blocked = (text: string) => certificationCheck(text).filter((f) => f.verdict === "blocked");
+    for (const text of [
+      "TSI holds HITRUST CSF r2 certification.",
+      "TSI has HITRUST r2 validated status.",
+      "TSI is ISO 27001:2022 certified.",
+      "TSI is ISO 27001 compliant.",
+      "TSI is HITRUST certified.",
+    ]) {
+      expect(blocked(text), text).toHaveLength(1);
+    }
+    expect(blocked("TSI's controls are aligned with ISO 27001.")).toEqual([]);
+    expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
+  });
+
   it("is amber for a certification the registry row does not list", () => {
     const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", "FISMA, NIST CSF 2.0, HIPAA");
     const soc = flags.find((f) => /SOC/i.test(f.claim_text));

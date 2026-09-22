@@ -1,0 +1,48 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { jobs } from "@/lib/domain/schema";
+
+/**
+ * The `jobs` row is the only record of a long run. A run dies with the server
+ * process (restart, laptop sleep) and nothing closes its row, so a `running`
+ * row older than this reads as failed everywhere the code asks.
+ */
+export const JOB_STALE_MS = 15 * 60_000;
+
+export type JobRow = typeof jobs.$inferSelect;
+
+const STALE_MESSAGE = "Stopped without finishing. Nothing reported back for 15 minutes, so the server probably restarted. Run it again.";
+
+export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | undefined {
+  if (!job || (job.status !== "running" && job.status !== "queued")) return job;
+  if (now - Date.parse(job.started_at ?? job.created_at) < JOB_STALE_MS) return job;
+  return { ...job, status: "failed", error: job.error ?? STALE_MESSAGE, progress_message: job.progress_message ?? STALE_MESSAGE };
+}
+
+export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "running" || job?.status === "queued";
+
+export function startJob(db: Db, values: { kind: string; rfp_id: string; correlation_id: string; progress_message: string }): JobRow {
+  return db
+    .insert(jobs)
+    .values({ ...values, status: "running", progress: 0, started_at: new Date().toISOString() })
+    .returning()
+    .get();
+}
+
+/** Marks the job failed unless something already closed it. Safe to call from any `finally`. */
+export function failJobIfOpen(db: Db, job_id: string, error: unknown): void {
+  const job = db.select().from(jobs).where(eq(jobs.job_id, job_id)).get();
+  if (!job || !isJobLive(job)) return;
+  const message = error instanceof Error ? error.message : String(error ?? "Stopped without finishing.");
+  db.update(jobs)
+    .set({ status: "failed", progress_message: message, error: message, finished_at: new Date().toISOString() })
+    .where(eq(jobs.job_id, job_id))
+    .run();
+}
+
+/** Starts `work` without awaiting it. Whatever it throws lands on the job row, never on the request. */
+export function runDetached(db: Db, job_id: string, work: () => Promise<unknown>): void {
+  void work()
+    .catch((err) => failJobIfOpen(db, job_id, err))
+    .finally(() => failJobIfOpen(db, job_id, "Stopped without finishing."));
+}

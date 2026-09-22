@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
+import { SCORE_SCALE } from "@/lib/retrieve/rerank";
 
 /**
  * WO-draft item 1. The only door from a frozen retrieval snapshot into the
@@ -22,24 +23,31 @@ export interface FrozenSources {
   used: SnapshotSource[];
   /** Excluded because the content item changed or is gone. */
   stale: SnapshotSource[];
+  /** Excluded because the judge scored it at or below RELEVANCE_FLOOR. */
+  irrelevant: SnapshotSource[];
 }
+
+/** Judge scores at or below this ("touches the topic but does not answer it") are not drafted from. */
+export const RELEVANCE_FLOOR = 2;
+
+/** Exactly what the drafter reads of one source. The citation judge reads the same slice. */
+export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">) => `${s.title}\n${s.body}`.slice(0, MAX_CHARS_PER_SOURCE);
 
 export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenSources {
   const all = loadSnapshotSources(db, retrieval_snapshot_id);
   const stale = all.filter((s) => s.stale);
+  // A judge score sits on SCORE_SCALE; an unreranked snapshot carries null or a (negative) bm25 score.
+  const irrelevant = all.filter((s) => !s.stale && s.score !== null && s.score >= SCORE_SCALE.min && s.score <= RELEVANCE_FLOOR);
   const used = all
-    .filter((s) => !s.stale && s.body.trim().length > 0)
+    .filter((s) => !s.stale && s.body.trim().length > 0 && !irrelevant.includes(s))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, MAX_SOURCES);
 
   return {
-    sources: used.map((s) => ({
-      source_object_type: "content_item",
-      source_object_id: s.content_item_id,
-      text: `${s.title}\n${s.body}`.slice(0, MAX_CHARS_PER_SOURCE),
-    })),
+    sources: used.map((s) => ({ source_object_type: "content_item", source_object_id: s.content_item_id, text: frozenSlice(s) })),
     ids: used.map((s) => s.content_item_id),
     used,
     stale,
+    irrelevant,
   };
 }

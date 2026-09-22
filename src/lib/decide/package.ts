@@ -7,6 +7,7 @@ import {
   capacitySnapshot,
   decisionInputs,
   emit,
+  clientTextSegments,
   fieldsSummary,
   nextPackageVersion,
   packageCompletenessSummary,
@@ -123,6 +124,7 @@ export async function generateDecisionPackage(
     owner_input: null,
     capacity_snapshot: capacitySnapshot(inputs),
     decision_model_configuration: decisionModelConfiguration(),
+    client_text: clientTextSegments(inputs),
   };
 
   const run = await gateway.generate(triageDecisionPackageGeneratorTask, taskInput, {

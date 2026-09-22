@@ -4,7 +4,9 @@ import { getDb } from "@/lib/domain/db";
 import { SpendCeilingError, type AiGateway } from "@/lib/ai-gateway/contracts";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { ai_runs, jobs, requirements, response_items } from "@/lib/domain/schema";
-import { draftResponse } from "./draft";
+import { startJob, withExpiry } from "@/lib/extract/jobs";
+import { draftResponse, draftingRefusal } from "./draft";
+import { checkCitations } from "./citation-check";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -15,8 +17,12 @@ import { draftResponse } from "./draft";
 export interface DraftAllOptions {
   /** Hard cap on drafts this run. The UI and the self-check always set it. */
   limit?: number;
-  strategy?: string | null;
+  /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
+  job_id?: string;
 }
+
+/** Drafts one click starts. Small, because each draft is retrieval, a reasoning call and one judge call per claim. */
+export const DRAFTS_PER_CLICK = 3;
 
 export interface DraftAllResult {
   job_id: string;
@@ -49,68 +55,73 @@ export async function draftAll(
   correlation_id: string,
   opts: DraftAllOptions = {},
 ): Promise<DraftAllResult> {
-  const queue = requirementsNeedingDraft(db, rfp_id);
-  const batch = opts.limit ? queue.slice(0, opts.limit) : queue;
-  const job = db
-    .insert(jobs)
-    .values({
-      kind: "drafting",
-      rfp_id,
-      correlation_id,
-      payload: { queued: batch.length, outstanding: queue.length },
-      status: "running",
-      progress: 0,
-      progress_message: `${batch.length} to draft`,
-      started_at: new Date().toISOString(),
-    })
-    .returning()
-    .get();
-
+  const job_id = opts.job_id ?? startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
   const skipped: DraftAllResult["skipped"] = [];
   let drafted = 0;
   let cost_usd = 0;
   let stopped_reason: string | null = null;
+  let batchSize = 0;
 
-  for (const [i, requirement] of batch.entries()) {
-    try {
-      const result = await draftResponse(db, gateway, { rfp_id, requirement_id: requirement.requirement_id, correlation_id, strategy: opts.strategy });
-      cost_usd += result.cost_usd;
-      if (result.status === "ok") drafted += 1;
-      else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
-    } catch (err) {
-      if (!(err instanceof SpendCeilingError)) throw err;
-      stopped_reason = `${err.message} ${batch.length - i} of ${batch.length} were not drafted.`;
-      break;
-    }
+  try {
+    const refusal = draftingRefusal(db, rfp_id);
+    const queue = requirementsNeedingDraft(db, rfp_id);
+    const batch = refusal ? [] : opts.limit ? queue.slice(0, opts.limit) : queue;
+    batchSize = batch.length;
+    if (refusal) stopped_reason = refusal;
     db.update(jobs)
-      .set({ progress: (i + 1) / batch.length, progress_message: `${drafted} drafted, ${skipped.length} skipped` })
-      .where(eq(jobs.job_id, job.job_id))
+      .set({ payload: { queued: batch.length, outstanding: queue.length }, progress_message: `${batch.length} to draft` })
+      .where(eq(jobs.job_id, job_id))
+      .run();
+
+    for (const [i, requirement] of batch.entries()) {
+      try {
+        const result = await draftResponse(db, gateway, { rfp_id, requirement_id: requirement.requirement_id, correlation_id });
+        cost_usd += result.cost_usd;
+        if (result.status === "ok" && result.response_item) {
+          drafted += 1;
+          // Same as "Draft this answer": every claim is read back before anyone sees it (day review E9).
+          cost_usd += (await checkCitations(db, gateway, result.response_item.response_item_id, correlation_id)).cost_usd;
+        } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        stopped_reason = `${err instanceof SpendCeilingError ? message : `Stopped: ${message}`} ${batch.length - i} of ${batch.length} were not drafted.`;
+        break;
+      }
+      db.update(jobs)
+        .set({ progress: (i + 1) / batch.length, progress_message: `${drafted} drafted, ${skipped.length} skipped` })
+        .where(eq(jobs.job_id, job_id))
+        .run();
+    }
+  } catch (err) {
+    stopped_reason = err instanceof Error ? err.message : String(err);
+  } finally {
+    const remaining = requirementsNeedingDraft(db, rfp_id).length;
+    db.update(jobs)
+      .set({
+        status: stopped_reason ? "failed" : "succeeded",
+        progress: stopped_reason ? (drafted + skipped.length) / Math.max(batchSize, 1) : 1,
+        progress_message: stopped_reason ?? `${drafted} drafted, ${skipped.length} skipped, ${remaining} still without a draft`,
+        error: stopped_reason,
+        result: { drafted, skipped: skipped.length, remaining, cost_usd },
+        finished_at: new Date().toISOString(),
+      })
+      .where(eq(jobs.job_id, job_id))
       .run();
   }
 
-  const remaining = requirementsNeedingDraft(db, rfp_id).length;
-  db.update(jobs)
-    .set({
-      status: stopped_reason ? "failed" : "succeeded",
-      progress: stopped_reason ? (drafted + skipped.length) / Math.max(batch.length, 1) : 1,
-      progress_message: stopped_reason ?? `${drafted} drafted, ${skipped.length} skipped, ${remaining} still without a draft`,
-      error: stopped_reason,
-      result: { drafted, skipped: skipped.length, remaining, cost_usd },
-      finished_at: new Date().toISOString(),
-    })
-    .where(eq(jobs.job_id, job.job_id))
-    .run();
-
-  return { job_id: job.job_id, drafted, skipped, remaining, stopped_reason, cost_usd };
+  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd };
 }
 
+/** A stale `running` row reads as failed. */
 export function latestDraftingJob(db: Db, rfp_id: string) {
-  return db
-    .select()
-    .from(jobs)
-    .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting")))
-    .orderBy(desc(jobs.created_at))
-    .get();
+  return withExpiry(
+    db
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting")))
+      .orderBy(desc(jobs.created_at))
+      .get(),
+  );
 }
 
 /**

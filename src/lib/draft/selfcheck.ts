@@ -11,6 +11,7 @@
  *
  * Env: DATABASE_PATH overrides the sqlite file; RFP_ID overrides the RFP.
  */
+import { STOPWORDS } from "@/lib/retrieve/fts";
 import { and, eq, like } from "drizzle-orm";
 
 try {
@@ -77,7 +78,6 @@ function findOrSeedRequirement(db: Db, rfp_id: string, target: (typeof TARGETS)[
   return { requirement, seeded: true };
 }
 
-const STOPWORDS = new Set("the a an and or of to in for with on at by is are be as that this it its we our you your from not all any each per".split(" "));
 const keywords = (text: string) =>
   new Set(
     text
@@ -157,7 +157,7 @@ async function main() {
     }
 
     const profile = { ...item.confidence_profile!, source_support: check.source_support };
-    const routing = routingFor(profile, policy);
+    const routing = routingFor(profile, policy, { claims: item.claims.length });
     console.log(
       `\n  Confidence: ${[
         band("source support", profile.source_support),

@@ -11,6 +11,7 @@ import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { wrapUntrusted } from "./trust-boundary";
+import { callLimits } from "./gateway";
 import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
 
 /**
@@ -182,7 +183,7 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
 
   const model = resolveModel(provider, modelId);
   const t0 = performance.now();
-  const result = await generateObject({ model, schema: JudgeAnswersSchema, instructions: system, prompt: user, temperature: 0 });
+  const result = await generateObject({ model, schema: JudgeAnswersSchema, instructions: system, prompt: user, temperature: 0, ...callLimits() });
   const latencyMs = Math.round(performance.now() - t0);
 
   const answers = result.object.answers;

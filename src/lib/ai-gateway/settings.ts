@@ -24,7 +24,6 @@ export type PriceTable = Record<string, PriceEntry>;
 const KEYS = {
   tiers: "ai_gateway.tiers",
   prices: "ai_gateway.prices",
-  default_provider: "ai_gateway.default_provider",
   spend_window_start: "ai_gateway.spend_window_start",
 } as const;
 
@@ -99,14 +98,27 @@ export function priceFor(prices: PriceTable, modelId: string): PriceEntry | null
   return prices[modelId] ?? null;
 }
 
-export async function getDefaultProvider(db: Db = getDb()): Promise<AiProvider> {
-  const existing = await readSetting<AiProvider>(db, KEYS.default_provider);
-  if (existing) return existing;
-  return (process.env.AI_DEFAULT_PROVIDER as AiProvider | undefined) ?? "anthropic";
+/** The seeded model id for a provider and tier, or null where there is no seed (Azure deployments are named per account). */
+export function defaultModelFor(provider: AiProvider, tier: ModelTier): string | null {
+  if (provider === "anthropic") return DEFAULT_TIERS[tier].model_id;
+  if (provider === "openai") return DEFAULT_OPENAI_TIERS[tier].model_id;
+  return null;
 }
 
-export async function setDefaultProvider(provider: AiProvider, db: Db = getDb()): Promise<void> {
-  await writeSetting(db, KEYS.default_provider, provider);
+/** Model id families that obviously belong to someone else. Azure deployment names are free text, so Azure is never refused. */
+const FOREIGN_MODELS: Partial<Record<AiProvider, RegExp>> = {
+  anthropic: /^(gpt-|o\d|chatgpt|gemini)/i,
+  openai: /^(claude|gemini)/i,
+  google: /^(claude|gpt-|o\d|chatgpt)/i,
+};
+
+const PROVIDER_NAME: Record<AiProvider, string> = { anthropic: "Anthropic", openai: "OpenAI", azure: "Azure", google: "Google" };
+
+/** A sentence saying why this model id cannot run on this provider, or null when it may. */
+export function modelMismatch(provider: AiProvider, model_id: string, tier: ModelTier): string | null {
+  if (!FOREIGN_MODELS[provider]?.test(model_id.trim())) return null;
+  const suggested = defaultModelFor(provider, tier);
+  return `${model_id} does not run on ${PROVIDER_NAME[provider]}.${suggested ? ` The ${PROVIDER_NAME[provider]} default for this tier is ${suggested}.` : ""}`;
 }
 
 /** Spend window start (spend.ts). A `settings` row; default is the first `ai_runs` row's timestamp. */

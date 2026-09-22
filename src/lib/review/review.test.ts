@@ -221,6 +221,23 @@ describe("triage", () => {
 });
 
 describe("SME questions", () => {
+  it("runs the D3 check itself, so a blocked claim with no stored flag still needs an override", () => {
+    const { db, items } = seed([{ text: "TSI is HITRUST certified." }]);
+    const id = items[0].item.response_item_id;
+    const refused = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" });
+    expect(refused.ok === false && refused.error).toMatch(/1 blocked claim/);
+
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Compliance confirmed." }).ok).toBe(true);
+    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual(["HITRUST certified"]);
+  });
+
+  it("refuses a dispatch approval with nobody named", async () => {
+    const { db, items } = seed([{ text: "Draft." }]);
+    const drafted = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "information_security", open_question: "q", correlation_id: "test" });
+    if (!drafted.ok) throw new Error(drafted.error);
+    expect(approveDispatch(db, { sme_question_id: drafted.question.sme_question_id, approved_by: "  " }).ok).toBe(false);
+  });
+
   it("routes to the domain's primary owner, falls back to any owner, then says unassigned", async () => {
     const { db, items } = seed([{ text: "Draft." }]);
     addPerson(db, "Backup Person", "IT", "information_security", "contributor");

@@ -1,14 +1,15 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
+import { latestResponses } from "@/lib/domain/latest-version";
 import {
-  outcome_records, package_items, required_artifacts, requirements, response_items,
-  rfp_opportunities, submission_authorizations, submission_receipts,
+  outcome_records, package_items, required_artifacts, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
+  workflow_events,
 } from "@/lib/domain/schema";
-import { exportDir, recordEvent } from "./paths";
+import { recordEvent } from "./paths";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -32,12 +33,7 @@ export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .all();
-  // A requirement counts as approved only when its latest version is (day-2 E2).
-  const latestByReq = new Map<string, { version: number; status: string }>();
-  for (const r of db.select({ requirement_id: response_items.requirement_id, version: response_items.version, status: response_items.status }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
-    if ((latestByReq.get(r.requirement_id)?.version ?? 0) < r.version) latestByReq.set(r.requirement_id, r);
-  }
-  const approved = new Set([...latestByReq.entries()].filter(([, r]) => r.status === "approved").map(([id]) => id));
+  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
   const open = questions.filter((q) => !approved.has(q.requirement_id));
 
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
@@ -48,6 +44,7 @@ export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
   const pricing = byType("pricing_form");
   const signed = byType("submission_form");
 
+  const files = packageFiles(db, rfp_id);
   const auth = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
 
@@ -91,6 +88,16 @@ export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
       detail: signed.length > 0 ? signed.map((s) => s.original_filename ?? s.normalized_display_name).join(", ") : "No package item is marked as a submission form.",
     },
     {
+      key: "package_files",
+      label: "The package files are exported",
+      ok: files.length > 0,
+      blocking: false,
+      detail:
+        files.length > 0
+          ? `An authorization covers ${files.map((f) => path.basename(f)).join(", ")}.`
+          : "Nothing is exported yet, so an authorization would cover no files.",
+    },
+    {
       key: "authorization",
       label: "A person authorized the submission",
       ok: auth !== undefined,
@@ -117,14 +124,40 @@ export function latestOutcome(db: Db, rfp_id: string) {
   return db.select().from(outcome_records).where(eq(outcome_records.rfp_id, rfp_id)).orderBy(desc(outcome_records.confirmed_at)).get();
 }
 
-/** sha256 over the export files' own checksums: the package version this authorization covers. */
-export function packageChecksum(rfp_id: string): { checksum: string; files: string[] } {
-  const dir = exportDir(rfp_id);
-  const files = fs.readdirSync(dir).filter((name) => fs.statSync(path.join(dir, name)).isFile()).sort();
+/**
+ * The files an authorization covers (E8): the latest Word export and the latest fill of each
+ * questionnaire, as their export events recorded them. Earlier exports and the Zoho CSV are not
+ * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
+ */
+export function packageFiles(db: Db, rfp_id: string): string[] {
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"])))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const latest = new Map<string, unknown>();
+  for (const e of events) {
+    const key = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
+    if (!latest.has(key)) latest.set(key, e.metadata.path);
+  }
+  return [...latest.values()].filter((f): f is string => typeof f === "string" && fs.existsSync(f)).sort();
+}
+
+/** sha256 over the package files' own checksums: the package version this authorization covers. */
+export function packageChecksum(db: Db, rfp_id: string): { checksum: string; files: string[] } {
+  const files = packageFiles(db, rfp_id);
   const digest = crypto.createHash("sha256");
-  for (const name of files) digest.update(`${name}:${crypto.createHash("sha256").update(fs.readFileSync(path.join(dir, name))).digest("hex")}\n`);
+  for (const file of files) digest.update(`${file}:${crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")}\n`);
   return { checksum: digest.digest("hex"), files };
 }
+
+/**
+ * The state machine authorizes from final_qa. Nothing in the app moves an RFP through owner_review,
+ * domain_review or final_qa yet, so every state from drafting on is accepted, and submission_ready
+ * allows a re-authorization (E7).
+ */
+const AUTHORIZABLE_STATES: readonly E.RfpLifecycleState[] = ["drafting", "owner_review", "domain_review", "final_qa", "submission_ready"];
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -144,6 +177,12 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, error: "No such RFP." };
   if (!input.authorized_by.trim()) return { ok: false, error: "Name the person authorizing this submission." };
+  if (!AUTHORIZABLE_STATES.includes(rfp.lifecycle_state)) {
+    return {
+      ok: false,
+      error: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. A submission can be authorized once drafting has started and before it is submitted.`,
+    };
+  }
 
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const unmet = submissionChecklist(db, input.rfp_id).filter((i) => i.blocking && !i.ok);
@@ -154,7 +193,7 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
     };
   }
 
-  const { checksum, files } = packageChecksum(input.rfp_id);
+  const { checksum, files } = packageChecksum(db, input.rfp_id);
   const row = db
     .insert(submission_authorizations)
     .values({
@@ -168,7 +207,6 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
     .returning()
     .get();
 
-  // ponytail: the state moves from wherever it is. The review module owns getting it to final QA.
   db.update(rfp_opportunities).set({ lifecycle_state: "submission_ready", submission_state: "authorized" }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,

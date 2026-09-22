@@ -4,8 +4,11 @@ import path from "node:path";
 import { Document, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
-import { content_items } from "@/lib/domain/schema";
+import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { promoteContentItem } from "@/lib/domain/trust";
+import { demoteUnledgeredTrust } from "./trust";
 import { parseLibraryDocXml } from "./import/library-doc";
 import { mapHeader, toRecord, type ResponsiveRecord } from "./import/responsive";
 import { demoOverlayRows, parseFactsRegistry, readFactsRegistry } from "./import/facts-registry";
@@ -172,12 +175,12 @@ describe("trust status mapping", () => {
 
 // --------------------------------------------------------- importAll (e2e)
 
-async function fixtures(dir: string) {
+async function fixtures(dir: string, address = "500 Virginia Drive") {
   const responsive = path.join(dir, "responsive.xlsx");
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Answer Library");
   sheet.addRow(["ID", "Question", "Alternate Questions", "Answer_Response", "Created Date", "Last Used Date", "Tags", "Used Count (Cannot update)"]);
-  sheet.addRow(["aaa111", "What is your company address?", "", "500 Virginia Drive", "2023-08-22", "2026-07-13", "headquarters", 295]);
+  sheet.addRow(["aaa111", "What is your company address?", "", address, "2023-08-22", "2026-07-13", "headquarters", 295]);
   sheet.addRow(["bbb222", "Do you enforce multi-factor authentication?", "", "", "2023-08-22", "2026-05-01", "mfa;security", 8]);
   await workbook.xlsx.writeFile(responsive);
 
@@ -273,6 +276,61 @@ describe("importAll", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("importAll re-import (A8)", () => {
+  it("keeps the version and the trust when the text is unchanged, and demotes an approved item whose text changed", { timeout: 30_000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-reimport-"));
+    try {
+      const db = openDb(":memory:");
+      await importAll(db, await fixtures(dir));
+      const byRef = (ref: string) => db.select().from(content_items).all().find((r) => r.origin_ref === ref)!;
+      const before = { address: byRef("aaa111"), mfa: byRef("bbb222") };
+      for (const item of Object.values(before)) promoteContentItem(db, { content_item_id: item.content_item_id, to: "approved_trusted", actor_id: "nikki.parker" });
+
+      await importAll(db, await fixtures(dir, "600 Virginia Drive"));
+
+      // Unchanged (including the answer the library filled in): same version, still trusted, no new ledger row.
+      const mfa = byRef("bbb222");
+      expect(mfa.version).toBe(before.mfa.version);
+      expect(mfa.trust_status).toBe("approved_trusted");
+      expect(db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, mfa.content_item_id)).all()).toHaveLength(1);
+
+      // Changed: new version, back to review, with a ledger row and an event naming the importer.
+      const address = byRef("aaa111");
+      expect(address.content_text_or_reference).toBe("600 Virginia Drive");
+      expect(address.version).toBe(before.address.version + 1);
+      expect(address.trust_status).toBe("review_needed");
+      const ledger = db.select().from(verification_ledger).where(eq(verification_ledger.content_item_id, address.content_item_id)).all();
+      expect(ledger.map((l) => `${l.from_trust_status}>${l.to_trust_status}@${l.actor_id}`)).toEqual([
+        "imported_unreviewed>approved_trusted@nikki.parker",
+        "approved_trusted>review_needed@retrieve.import",
+      ]);
+      const events = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, address.content_item_id)).all();
+      expect(events.map((e) => `${e.event_type}:${e.new_state}:${e.actor_id}`)).toContain("content.trust_status_changed:review_needed:retrieve.import");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("demoteUnledgeredTrust (A7)", () => {
+  it("demotes approved items with no ledger row, once, and leaves ledgered ones alone", () => {
+    const db = openDb(":memory:");
+    const add = (title: string, trust_status: "approved_with_conditions" | "imported_unreviewed") =>
+      db.insert(content_items).values({ title, content_type: "fact", content_text_or_reference: title, content_hash: title, trust_status, origin: "kb_wiki" }).returning().get();
+    const orphan = add("Certifications", "approved_with_conditions");
+    const promoted = add("Promoted", "imported_unreviewed");
+    promoteContentItem(db, { content_item_id: promoted.content_item_id, to: "approved_trusted", actor_id: "nikki.parker" });
+
+    expect(demoteUnledgeredTrust(db)).toEqual([orphan.content_item_id]);
+    expect(demoteUnledgeredTrust(db)).toEqual([]);
+    const status = (id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!.trust_status;
+    expect(status(orphan.content_item_id)).toBe("review_needed");
+    expect(status(promoted.content_item_id)).toBe("approved_trusted");
+    const events = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, orphan.content_item_id)).all();
+    expect(events.map((e) => `${e.previous_state}>${e.new_state}@${e.actor_id}`)).toEqual(["approved_with_conditions>review_needed@retrieve.demoteUnledgeredTrust"]);
   });
 });
 

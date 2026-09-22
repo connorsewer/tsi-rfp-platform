@@ -1,11 +1,12 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
-import type { LineOfBusiness } from "@/lib/domain/enums";
+import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
 import {
   ai_runs,
+  pre_decision_work_authorizations,
   requirements,
   response_items,
   rfp_opportunities,
@@ -34,12 +35,11 @@ export interface DraftInput {
   rfp_id: string;
   requirement_id: string;
   correlation_id: string;
-  /** The approved opportunity strategy, when one exists. */
-  strategy?: string | null;
 }
 
 export interface DraftResult {
-  status: "ok" | "skipped";
+  /** `cannot_complete_safely`: nothing relevant in the library. The answer needs an SME, not a model. */
+  status: "ok" | "skipped" | "cannot_complete_safely";
   reason?: string;
   response_item: ResponseItemRow | null;
   retrieval_snapshot_id: string | null;
@@ -52,8 +52,44 @@ export interface DraftResult {
   output_tokens: number;
 }
 
-/** Sources are filtered to the RFP's line of business plus the cross-LOB library. */
-const lobFilter = (lob: string): LineOfBusiness[] => [lob as LineOfBusiness, "OTHER"];
+/** Lines of business whose library answers also serve this one. OTHER, the cross-LOB library, always does. */
+const ADJACENT_LOB: Partial<Record<LineOfBusiness, LineOfBusiness[]>> = {
+  TSI_CANADA: ["ARM"],
+};
+
+export const lobFilter = (lob: string): LineOfBusiness[] => [...new Set<LineOfBusiness>([lob as LineOfBusiness, ...(ADJACENT_LOB[lob as LineOfBusiness] ?? []), "OTHER"])];
+
+export const NO_RELEVANT_SOURCE = "No relevant approved-or-candidate source in the library for this question. It needs an SME.";
+
+const DRAFTABLE_FROM = RFP_LIFECYCLE_STATE.indexOf("pursue_approved");
+/** The task type a pre-decision authorization has to permit before anything is drafted. */
+export const PRE_DECISION_DRAFTING_TASK = "response_drafting";
+
+/**
+ * Drafting spends reasoning-tier money, so it waits for the pursue decision
+ * unless a person authorized drafting before it (vault BR-006). Null means go.
+ */
+export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): string | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return "No such RFP.";
+  const state = rfp.lifecycle_state.replace(/_/g, " ");
+  if (rfp.lifecycle_state.endsWith("_closed")) return `This RFP is ${state}. Nothing more is drafted for it.`;
+  if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;
+  const authorized = db
+    .select()
+    .from(pre_decision_work_authorizations)
+    .where(
+      and(
+        eq(pre_decision_work_authorizations.rfp_id, rfp_id),
+        eq(pre_decision_work_authorizations.status, "active"),
+        gt(pre_decision_work_authorizations.expiration_at, now.toISOString()),
+      ),
+    )
+    .all()
+    .some((a) => a.permitted_task_types.includes(PRE_DECISION_DRAFTING_TASK));
+  if (authorized) return null;
+  return `Drafting starts after the pursue decision. This RFP is ${state}. Before the decision it needs a pre-decision authorization that permits response drafting.`;
+}
 
 /** What the model is told about length and answer shape, in one line. */
 export function formatConstraints(r: typeof requirements.$inferSelect): string | null {
@@ -86,8 +122,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const empty = { response_item: null, retrieval_snapshot_id: null, ai_run_id: null, rejected_source_ids: [], stale_source_ids: [], cost_usd: 0, input_tokens: 0, output_tokens: 0 };
   const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   if (!requirement) return { status: "skipped", reason: "No such requirement.", ...empty };
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
-  if (!rfp) return { status: "skipped", reason: "No such RFP.", ...empty };
+  const refusal = draftingRefusal(db, input.rfp_id);
+  if (refusal) return { status: "skipped", reason: refusal, ...empty };
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
 
   // Phase 1.
   const { snapshot } = await retrieveForRequirement(db, gateway, {
@@ -101,8 +138,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {
     return {
-      status: "skipped",
-      reason: `The library returned nothing usable for this requirement${stale_source_ids.length ? `; ${stale_source_ids.length} retrieved items changed since the snapshot` : ""}.`,
+      status: "cannot_complete_safely",
+      reason: `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`,
       ...empty,
       retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
       stale_source_ids,
@@ -116,9 +153,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const run = await gateway.generate(
     contentRetrievalAndResponseDraftTask,
     {
+      requirement_id: requirement.requirement_id,
       requirement_text: requirement.requirement_text,
       parent_context: parent?.requirement_text ?? null,
-      approved_strategy: input.strategy ?? null,
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
     },
@@ -175,7 +212,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     .orderBy(desc(response_items.version))
     .get();
   const profile: ConfidenceProfile = result.confidence_profile;
-  const routing = routingFor(profile, policy);
+  const routing = routingFor(profile, policy, { claims: claims.length });
 
   const row = db
     .insert(response_items)

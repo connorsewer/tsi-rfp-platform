@@ -5,9 +5,17 @@ import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
 /**
  * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,
  * lexical first, filtered by LOB and tags. LOB / domain / trust filters run
- * first as a subquery on `content_items`, then bm25 ranks what is left, then
- * `usage_count` breaks ties (review O1: usage count is the gold signal).
+ * first as a subquery on `content_items`, then bm25 blended with a usage prior
+ * ranks what is left (review O1: usage count is the gold signal; A15: as a pure
+ * tie-break it never fired).
  */
+
+/**
+ * bm25 here runs roughly -5 to -20 and the top ten of a query sit within 1 to 3 points,
+ * so ln(usage + 1) at this weight lifts an answer used 295 times by about 1.4: enough to
+ * pass a marginally better match, not a clearly better one.
+ */
+export const USAGE_PRIOR_WEIGHT = 0.25;
 
 export type TrustStatus = (typeof TRUST_STATUS)[number];
 
@@ -91,7 +99,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     FROM content_fts f
     JOIN content_items c ON c.content_item_id = f.content_item_id
     WHERE content_fts MATCH ? ${filter}
-    ORDER BY bm25 ASC, COALESCE(c.usage_count, 0) DESC
+    ORDER BY bm25 - ${USAGE_PRIOR_WEIGHT} * ln(COALESCE(c.usage_count, 0) + 1) ASC, COALESCE(c.usage_count, 0) DESC
     LIMIT ?`;
 
   const rows = rawClient(db)

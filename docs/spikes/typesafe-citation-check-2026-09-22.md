@@ -1,6 +1,6 @@
 # Spike: TypeSafe Jev citation check on Saskatchewan answers
 
-Date: 2026-09-21 (Monday night). Run by the coordinator after three Opus subagent attempts died on server-side API errors (529, 500, 500). Plan reference: §5d "Spike first". Script: `src/lib/ai-gateway/spike/citation-check.ts` (`npx tsx`, key from `.env`, TypeSafe only).
+Date: 2026-09-21 (Monday night). Run by the coordinator after three Opus subagent attempts died on server-side API errors (529, 500, 500). Plan reference: §5d "Spike first". Script: `src/lib/ai-gateway/spike/citation-check.ts` (`npx tsx`, key from `.env`, TypeSafe only); deleted 2026-09-22 as dead code, recoverable with `git show 7f40ab4:src/lib/ai-gateway/spike/citation-check.ts`.
 
 ## Recommendation
 

@@ -19,7 +19,7 @@ const refresh = (rfp_id: string) => {
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
 
-/** Edits never overwrite: this writes version n+1 and leaves the status alone. */
+/** Edits never overwrite: this writes version n+1. An approved answer goes back to review. */
 export async function saveEdit(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
   const result = editResponse(getDb(), {
     response_item_id: field(formData, "response_item_id"),
@@ -58,12 +58,18 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
   if (!domain) return { ok: false, message: "Pick the domain that owns this question." };
   if (!open_question) return { ok: false, message: "Nothing to ask." };
 
-  const result = await draftSmeQuestion(getDb(), gateway, {
-    response_item_id: field(formData, "response_item_id"),
-    domain,
-    open_question,
-    correlation_id: `review-sme-${rfp_id}-${Date.now()}`,
-  });
+  let result: Awaited<ReturnType<typeof draftSmeQuestion>>;
+  try {
+    result = await draftSmeQuestion(getDb(), gateway, {
+      response_item_id: field(formData, "response_item_id") || undefined,
+      requirement_id: field(formData, "requirement_id") || undefined,
+      domain,
+      open_question,
+      correlation_id: `review-sme-${rfp_id}-${Date.now()}`,
+    });
+  } catch (err) {
+    return { ok: false, message: (err as Error).message };
+  }
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
   const { recipient } = result;

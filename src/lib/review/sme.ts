@@ -1,3 +1,4 @@
+import type { WorkflowEventType } from "@/lib/domain/enums";
 import { and, eq, isNull, lt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -53,7 +54,7 @@ const addDays = (days: number, from = new Date()) => new Date(from.getTime() + d
 function writeEvent(
   db: Db,
   question: SmeQuestionRow,
-  event_type: string,
+  event_type: WorkflowEventType,
   actor_type: "user" | "system",
   actor_id: string,
   previous_state: string,
@@ -84,29 +85,32 @@ function writeEvent(
 export async function draftSmeQuestion(
   db: Db,
   gateway: AiGateway,
-  input: { response_item_id: string; domain: string; open_question: string; correlation_id: string },
+  /** `requirement_id` alone asks about a question with no draft, e.g. when the library had nothing relevant. */
+  input: { response_item_id?: string; requirement_id?: string; domain: string; open_question: string; correlation_id: string },
 ): Promise<SmeResult> {
-  const item = db.select().from(response_items).where(eq(response_items.response_item_id, input.response_item_id)).get();
-  if (!item) return { ok: false, error: "No such answer." };
-  const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
-  if (!requirement) return { ok: false, error: "That answer has no requirement row." };
+  const item = input.response_item_id ? db.select().from(response_items).where(eq(response_items.response_item_id, input.response_item_id)).get() : undefined;
+  if (input.response_item_id && !item) return { ok: false, error: "No such answer." };
+  const requirement_id = item?.requirement_id ?? input.requirement_id;
+  const requirement = requirement_id ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id)).get() : undefined;
+  if (!requirement) return { ok: false, error: "That question has no requirement row." };
 
   const recipient = routeToOwner(db, input.domain);
   const run = await gateway.generate(
     smeQuestionDrafterTask,
     {
+      requirement_id: requirement.requirement_id,
       requirement_text: requirement.requirement_text,
       open_question: input.open_question,
+      draft_excerpt: item?.response_text.slice(0, 600) || null,
       domain: input.domain,
-      why_it_matters_context: [
+      recipient_context: [
         `Addressed to ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""}.`,
         recipient.responsibility ? `They answer for: ${recipient.responsibility}` : null,
-        `What the drafter wrote so far: ${item.response_text.slice(0, 600)}`,
       ]
         .filter(Boolean)
         .join("\n"),
     },
-    { rfp_id: item.rfp_id, correlation_id: input.correlation_id },
+    { rfp_id: requirement.rfp_id, correlation_id: input.correlation_id },
   );
   if (run.output.status !== "ok" || !run.output.result) {
     const failure = run.output.failure;
@@ -117,9 +121,9 @@ export async function draftSmeQuestion(
   const question = db
     .insert(sme_questions)
     .values({
-      rfp_id: item.rfp_id,
-      requirement_id: item.requirement_id,
-      response_item_id: item.response_item_id,
+      rfp_id: requirement.rfp_id,
+      requirement_id: requirement.requirement_id,
+      response_item_id: item?.response_item_id ?? null,
       domain: input.domain,
       sme_person_id: recipient.person_id,
       subject: draft.subject,
@@ -139,7 +143,7 @@ export async function draftSmeQuestion(
     recipient_name: recipient.name,
     recipient_department: recipient.department,
     suggested_due_days: draft.suggested_due_days,
-    response_item_id: item.response_item_id,
+    response_item_id: item?.response_item_id ?? null,
   });
   return { ok: true, question, recipient };
 }
@@ -150,6 +154,7 @@ export async function draftSmeQuestion(
  * we are waiting; the due date says how long.
  */
 export function approveDispatch(db: Db, input: { sme_question_id: string; approved_by: string }): SmeUpdate {
+  if (!input.approved_by?.trim()) return { ok: false, error: "Dispatch approval needs the person approving it." };
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${existing.status.replace(/_/g, " ")}, not waiting for approval.` };

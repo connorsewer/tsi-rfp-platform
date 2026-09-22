@@ -1,5 +1,6 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import {
   extracted_fields,
   requirement_gates,
@@ -82,12 +83,21 @@ export interface TransitionInput {
   patch?: Partial<typeof rfp_opportunities.$inferInsert>;
 }
 
-/** One lifecycle move: the row, then its `rfp.state_changed` event. */
+/**
+ * One lifecycle move: the row, then its `rfp.state_changed` event. The update
+ * only lands if the RFP is still in `from`, so a second tab that read the same
+ * state loses cleanly instead of writing a duplicate move (audit A19).
+ */
 export function transition(db: Db, input: TransitionInput): void {
-  db.update(rfp_opportunities)
+  const { changes } = db
+    .update(rfp_opportunities)
     .set({ ...input.patch, lifecycle_state: input.to, updated_at: new Date().toISOString() })
-    .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
+    .where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), eq(rfp_opportunities.lifecycle_state, input.from)))
     .run();
+  if (changes === 0) {
+    const now = loadRfp(db, input.rfp_id).lifecycle_state.replace(/_/g, " ");
+    throw new Error(`This RFP is ${now} now, not ${input.from.replace(/_/g, " ")}. Someone else moved it. Reload the page and check before trying again.`);
+  }
   emit(db, {
     rfp_id: input.rfp_id,
     correlation_id: input.correlation_id,
@@ -217,15 +227,32 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
 
 // ------------------------------------------------------- prompt input strings
 
-/** Untrusted source text never reaches these summaries as instructions — the gateway fences what does. */
+/**
+ * These summaries are the trusted half of the prompt: names, counts, states,
+ * ids. Anything that came out of the RFP document (field values, requirement
+ * text, the model's gate rationale) goes through `clientTextSegments`, which the
+ * task fences as untrusted (audit A9).
+ */
 export function fieldsSummary(inputs: DecisionInputs): string {
   if (inputs.fields.length === 0) return "No fields were extracted.";
   return inputs.fields
     .map(
       (f) =>
-        `- ${f.field_name}: ${f.value ?? "(not found)"} [${f.status}, confidence ${f.confidence.toFixed(2)}${f.confirmed_by ? `, confirmed by ${f.confirmed_by}` : ""}] source_reference_ids: ${f.source_reference_ids.length ? f.source_reference_ids.join(", ") : "none"}`,
+        `- ${f.field_name}: ${f.value === null ? "(not found)" : `value in untrusted segment extracted_field ${f.field_name}`} [${f.status}, confidence ${f.confidence.toFixed(2)}${f.confirmed_by ? `, confirmed by ${f.confirmed_by}` : ""}] source_reference_ids: ${f.source_reference_ids.length ? f.source_reference_ids.join(", ") : "none"}`,
     )
     .join("\n");
+}
+
+/** Client-document text behind the summaries, one fenced segment each. */
+export function clientTextSegments(inputs: DecisionInputs): UntrustedText[] {
+  return [
+    ...inputs.fields.filter((f) => f.value !== null).map((f) => ({ source_object_type: "extracted_field", source_object_id: f.field_name, text: f.value! })),
+    ...inputs.gates.map((g) => ({
+      source_object_type: "requirement_gate",
+      source_object_id: g.gate_id,
+      text: `Requirement: ${g.requirement_text.slice(0, 200)}\nAssessment: ${g.system_rationale.slice(0, 300)}`,
+    })),
+  ];
 }
 
 export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
@@ -241,7 +268,7 @@ export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
       : inputs.gates
           .map(
             (g) =>
-              `- [${g.gate_category}] ${g.system_classification}, disposition ${g.final_disposition}${g.decided_by ? ` by ${g.decided_by}` : " (nobody has decided it)"}: ${g.requirement_text.slice(0, 200)} source_reference_ids: ${g.source_reference_ids.length ? g.source_reference_ids.join(", ") : "none"}`,
+              `- gate ${g.gate_id} [${g.gate_category}] ${g.system_classification}, disposition ${g.final_disposition}${g.decided_by ? ` by ${g.decided_by}` : " (nobody has decided it)"}; text in untrusted segment requirement_gate ${g.gate_id}. source_reference_ids: ${g.source_reference_ids.length ? g.source_reference_ids.join(", ") : "none"}`,
           )
           .join("\n");
   return [
@@ -257,7 +284,7 @@ export function packageCompletenessSummary(inputs: DecisionInputs): string {
   const missing = inputs.fields.filter((f) => f.status === "missing" || f.status === "ambiguous").map((f) => f.field_name);
   return [
     `Package completeness state: ${inputs.rfp.package_completeness_state.replace(/_/g, " ")}.`,
-    `Deadline: ${inputs.rfp.submission_deadline ?? "not extracted"}${inputs.rfp.submission_timezone ? ` ${inputs.rfp.submission_timezone}` : ""}.`,
+    `Deadline: ${inputs.rfp.submission_deadline ?? "not extracted"}.`,
     inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining}.`,
     missing.length ? `Fields still missing or ambiguous: ${missing.join(", ")}.` : "No field is missing or ambiguous.",
   ].join(" ");

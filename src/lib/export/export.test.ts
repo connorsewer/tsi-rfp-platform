@@ -7,11 +7,13 @@ import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, package_items, required_artifacts, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { zohoCsv, zohoPreview } from "./zoho";
 import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
-import { exportDir } from "./paths";
+import { exportDir, lastEvent } from "./paths";
+import { csvCell } from "./csv";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-export-"));
@@ -199,6 +201,7 @@ describe("submission", () => {
       required_artifacts: false,
       pricing_form: true,
       signed_forms: false,
+      package_files: false,
       authorization: false,
       receipt: false,
     });
@@ -250,5 +253,73 @@ describe("submission", () => {
     expect(mismatch.ok === true && mismatch.value.final_outcome).toBe("unknown");
     // A mismatch never closes the RFP on its own: a person resolves it.
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
+  });
+});
+
+/** A new version of requirement Q<i>, as a re-draft or an edit after approval writes it. */
+function addVersion(db: Db, rfp_id: string, source_label: string, version: number, response_text: string, status: "approved" | "needs_domain_review") {
+  const requirement = db.select().from(requirements).where(eq(requirements.source_label, source_label)).all().find((r) => r.rfp_id === rfp_id)!;
+  db.insert(response_items).values({ rfp_id, requirement_id: requirement.requirement_id, version, response_text, status, confidence_profile: PROFILE }).run();
+}
+
+describe("latest version per requirement (A10, E2)", () => {
+  it("ships only the latest version, and nothing when the latest is not approved", async () => {
+    const original = await questionnaireFile("latest-version.xlsx");
+    const { db, rfp, addItem } = seed([
+      { text: "Approved v1, then edited.", slot: { sheet: "Privacy & Security", cell: "D2" } },
+      { text: "Approved v1, then approved again.", slot: { sheet: "Privacy & Security", cell: "D3" } },
+    ]);
+    addVersion(db, rfp.rfp_id, "Q0", 2, "Edited v2, not yet approved.", "needs_domain_review");
+    addVersion(db, rfp.rfp_id, "Q1", 2, "Approved v2.", "approved");
+
+    expect([...latestResponses(db, rfp.rfp_id).values()].map((r) => r.version)).toEqual([2, 2]);
+    expect([...latestResponses(db, rfp.rfp_id, { approvedOnly: true }).values()].map((r) => r.response_text)).toEqual(["Approved v2."]);
+
+    const xml = execFileSync("unzip", ["-p", await exportApprovedDocx(db, rfp.rfp_id), "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+    expect(xml).not.toContain("Approved v1, then edited.");
+    expect(xml).not.toContain("Edited v2");
+    expect(xml).not.toContain("Approved v1, then approved again.");
+    expect(xml.split("Approved v2.").length - 1).toBe(1);
+    expect(xml).toContain("Requirement 0"); // listed under Not yet approved
+
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "latest-version.xlsx", original).package_item_id);
+    expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D3=Approved v2."]);
+
+    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
+  });
+});
+
+describe("authorizeSubmission scope", () => {
+  it("refuses an RFP that has not reached drafting", () => {
+    const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true });
+    db.update(rfp_opportunities).set({ lifecycle_state: "package_acquisition" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const refused = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["x"] });
+    expect(refused.ok === false && refused.error).toContain("package acquisition");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
+  });
+
+  it("hashes only the latest Word export and the latest fill, not every file in the folder", async () => {
+    const original = await questionnaireFile("scope.xlsx");
+    const { db, rfp, addItem } = seed([{ text: "Approved.", slot: { sheet: "Privacy & Security", cell: "D2" } }], { pricing: true, signed: true });
+    const dir = exportDir(rfp.rfp_id);
+    fs.writeFileSync(path.join(dir, "20000101-0000-responses.docx"), "an older export");
+    zohoCsv(db, rfp.rfp_id);
+    const docx = await exportApprovedDocx(db, rfp.rfp_id);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
+
+    expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] }).ok).toBe(true);
+    const files = lastEvent(db, rfp.rfp_id, "submission.authorized")!.metadata.export_files;
+    expect(files).toEqual([path.relative(process.cwd(), docx), path.relative(process.cwd(), fill.path)].sort());
+  });
+});
+
+describe("csvCell", () => {
+  it("defuses formulas and quotes separators", () => {
+    expect(csvCell("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
+    expect(csvCell("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(csvCell("-1+2, then")).toBe(`"'-1+2, then"`);
+    expect(csvCell('say "hi"')).toBe('"say ""hi"""');
+    expect(csvCell(null)).toBe("");
+    expect(csvCell("plain")).toBe("plain");
   });
 });

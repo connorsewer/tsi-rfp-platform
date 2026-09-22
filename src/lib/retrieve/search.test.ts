@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, retrieval_snapshots } from "@/lib/domain/schema";
 import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
-import { reindexAll, toFtsQuery } from "./fts";
-import { searchContent } from "./search";
+import { STOPWORDS, reindexAll, toFtsQuery } from "./fts";
+import { USAGE_PRIOR_WEIGHT, searchContent } from "./search";
 import { rerankWithJudge } from "./rerank";
 import { createRetrievalSnapshot, loadSnapshotSources, snapshotId } from "./snapshot";
 import { contentHash } from "./import";
@@ -74,6 +74,12 @@ describe("toFtsQuery", () => {
     expect(toFtsQuery('multi-factor "access control" (RBAC)?')).toBe('"access control" OR "multi" OR "factor" OR "rbac"');
     expect(toFtsQuery("!!!")).toBe("");
   });
+
+  it("drops stopwords outside quoted phrases", () => {
+    expect(STOPWORDS.has("your")).toBe(true);
+    expect(toFtsQuery('Describe your approach to "the audit" for the client')).toBe('"the audit" OR "describe" OR "approach" OR "client"');
+    expect(toFtsQuery("the and of")).toBe("");
+  });
 });
 
 describe("searchContent", () => {
@@ -107,6 +113,40 @@ describe("searchContent", () => {
       const [a, b] = [hits[i - 1], hits[i]];
       if (a.score === b.score) expect(a.usage_count ?? 0).toBeGreaterThanOrEqual(b.usage_count ?? 0);
     }
+  });
+});
+
+describe("usage prior", () => {
+  function withEncryption(usage: { exact: number; wordy: number }) {
+    const db = seed();
+    const add = (title: string, usage_count: number) =>
+      db.insert(content_items).values({
+        title,
+        content_type: "atomic_answer",
+        content_text_or_reference: "Data is encrypted at rest with AES-256.",
+        content_hash: contentHash(title, "x"),
+        trust_status: "imported_unreviewed",
+        origin: "responsive_export",
+        origin_ref: title,
+        usage_count,
+      }).run();
+    add("Encryption at rest", usage.exact);
+    add("Encryption at rest for backups and archived client files", usage.wordy);
+    reindexAll(db);
+    return searchContent(db, { query: "encryption at rest", limit: 2 });
+  }
+
+  it("lets a heavily used answer beat a marginally better bm25 match", () => {
+    expect(USAGE_PRIOR_WEIGHT).toBeLessThan(1);
+    const hits = withEncryption({ exact: 0, wordy: 295 });
+    const exact = hits.find((h) => h.title === "Encryption at rest")!;
+    const wordy = hits.find((h) => h.title !== "Encryption at rest")!;
+    expect(exact.score!).toBeLessThan(wordy.score!); // the exact title is the better lexical match
+    expect(hits[0].title).toBe(wordy.title);
+  });
+
+  it("keeps bm25 order when usage is equal", () => {
+    expect(withEncryption({ exact: 5, wordy: 5 })[0].title).toBe("Encryption at rest");
   });
 });
 

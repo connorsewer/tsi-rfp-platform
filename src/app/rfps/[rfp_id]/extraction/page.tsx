@@ -6,10 +6,12 @@ import { label } from "@/components/rfp/labels";
 import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
 import { ConfirmForm } from "@/components/extract/confirm-form";
 import { RunExtraction } from "@/components/extract/run-extraction";
+import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { getDb } from "@/lib/domain/db";
 import { extracted_fields, source_references } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestExtractionJob } from "@/lib/extract/run";
+import { isJobLive } from "@/lib/extract/jobs";
 import { confirmExtractedField, startExtraction } from "./actions";
 
 export const metadata = { title: "Extraction · TSI RFX platform" };
@@ -44,7 +46,7 @@ export default async function ExtractionPage({ params }: PageProps<"/rfps/[rfp_i
   const refById = new Map(refs.map((r) => [r.source_reference_id, r] as const));
 
   const job = latestExtractionJob(db, rfp_id);
-  const running = job?.status === "running" || job?.status === "queued";
+  const running = isJobLive(job);
 
   return (
     <>
@@ -54,6 +56,7 @@ export default async function ExtractionPage({ params }: PageProps<"/rfps/[rfp_i
         actions={<RunExtraction rfpId={rfp_id} start={startExtraction} running={running} label={fields.length ? "Run extraction again" : "Run extraction"} />}
       />
 
+      <AutoRefresh active={running} />
       {job && (
         <p className="mb-4 text-sm text-muted-foreground" role="status">
           Last run: {label(job.status)} — {job.progress_message ?? "no detail"}

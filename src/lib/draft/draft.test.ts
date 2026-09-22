@@ -1,15 +1,16 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, jobs, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { content_items, jobs, pre_decision_work_authorizations, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
-import { frozenSourcesFor } from "./sources";
-import { draftResponse, enforceFrozenCitations } from "./draft";
+import { frozenSlice, frozenSourcesFor } from "./sources";
+import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftResponse, enforceFrozenCitations, lobFilter } from "./draft";
+import { withExpiry } from "@/lib/extract/jobs";
 import { checkCitations, verdictFor } from "./citation-check";
 import { bandFor, routingFor } from "./confidence";
 import { draftAll } from "./batch";
@@ -68,6 +69,10 @@ interface StubScript {
   judge?: Array<{ choice: string; probability: number }>;
   calibrated?: boolean;
   failAfter?: number;
+  /** Throw a plain Error (not the spend ceiling) after this many generate calls. */
+  crashAfter?: number;
+  /** Reranker score for every candidate. Without it the reranker gets no score and lexical order stands. */
+  rerankScore?: number;
 }
 
 function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
@@ -80,6 +85,7 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, _input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       generateCalls.push(opts);
       if (script.failAfter !== undefined && generateCalls.length > script.failAfter) throw new SpendCeilingError("openai", 10.5, 10);
+      if (script.crashAfter !== undefined && generateCalls.length > script.crashAfter) throw new Error("The OpenAI provider refused the call: 503");
       const claims = (script.claims ?? [{ claim_text: "TSI uses two-factor authentication for remote users.", source_ids: opts.source_reference_ids ?? [] }]).map((c) => ({
         ...c,
         support_class: "direct_source" as const,
@@ -115,6 +121,10 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
       };
     },
     async judge(state, questions): Promise<JudgeResult> {
+      if (questions.every((q) => q.kind === "score")) {
+        const answers = script.rerankScore === undefined ? [] : questions.map((q) => ({ kind: "score" as const, id: q.id, score: script.rerankScore! }));
+        return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-rerank" };
+      }
       judgeStates.push(state);
       const scripted = script.judge?.[judgeIndex % (script.judge.length || 1)] ?? { choice: "supports", probability: 0.95 };
       judgeIndex += 1;
@@ -308,5 +318,89 @@ describe("draftAll", () => {
     const job = db.select().from(jobs).where(eq(jobs.job_id, result.job_id)).get()!;
     expect(job.status).toBe("failed");
     expect(job.error).toContain("Spend ceiling");
+  });
+});
+
+describe("audit fixes", () => {
+  it("lets a TSI Canada RFP draw on ARM content, and OTHER everywhere", () => {
+    expect(lobFilter("TSI_CANADA")).toEqual(["TSI_CANADA", "ARM", "OTHER"]);
+    expect(lobFilter("HCRCM")).toEqual(["HCRCM", "OTHER"]);
+  });
+
+  it("drops sources the judge scored 2 or lower and returns cannot_complete_safely when none are left", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const gateway = stubGateway({ rerankScore: 2 });
+    const result = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(result.status).toBe("cannot_complete_safely");
+    expect(result.reason).toContain(NO_RELEVANT_SOURCE);
+    expect(gateway.generateCalls).toHaveLength(0);
+    expect(frozenSourcesFor(db, result.retrieval_snapshot_id!).irrelevant).toHaveLength(2);
+
+    const fresh = seed();
+    const kept = await draftResponse(fresh.db, stubGateway({ rerankScore: 3 }), { rfp_id: fresh.rfp_id, requirement_id: fresh.requirement_id, correlation_id: "c2" });
+    expect(kept.status).toBe("ok");
+  });
+
+  it("refuses to draft before the pursue decision unless an authorization permits drafting", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    db.update(rfp_opportunities).set({ lifecycle_state: "work_started_decision_pending" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const gateway = stubGateway();
+    const refused = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(refused.status).toBe("skipped");
+    expect(refused.reason).toMatch(/after the pursue decision/);
+    expect(gateway.generateCalls).toHaveLength(0);
+
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    db.insert(pre_decision_work_authorizations)
+      .values({ rfp_id, authorized_by: "nikki.parker", decision_due_at: future, expiration_at: future, effort_cap_hours: 8, permitted_task_types: [PRE_DECISION_DRAFTING_TASK], prohibited_task_types: [], escalation_owner_id: "nikki.parker", status: "active" })
+      .run();
+    expect((await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c2" })).status).toBe("ok");
+  });
+
+  it("gives the citation judge the frozen slice the drafter saw, and flags a source that changed since", async () => {
+    const { db, rfp_id, requirement_id, content_ids } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const frozen = frozenSourcesFor(db, drafted.retrieval_snapshot_id!);
+    const gateway = stubGateway();
+    await checkCitations(db, gateway, drafted.response_item!.response_item_id, "c1");
+    expect(gateway.judgeStates.map((st) => st.source_passage)).toEqual(expect.arrayContaining(frozen.used.map((u) => frozenSlice(u))));
+
+    db.update(content_items).set({ content_hash: "edited-after-the-draft" }).where(eq(content_items.content_item_id, content_ids[0])).run();
+    const after = stubGateway();
+    const result = await checkCitations(db, after, drafted.response_item!.response_item_id, "c2");
+    expect(result.flags.find((f) => f.source_id === content_ids[0])).toMatchObject({ verdict: "amber" });
+    expect(result.flags.find((f) => f.source_id === content_ids[0])!.detail).toMatch(/changed/);
+  });
+
+  it("says a draft with no claims has nothing to check, instead of scoring it 0", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway({ claims: [] }), { rfp_id, requirement_id, correlation_id: "c1" });
+    const result = await checkCitations(db, stubGateway(), drafted.response_item!.response_item_id, "c1");
+    expect(result.no_claims).toBe(true);
+    expect(result.calls).toBe(0);
+    const routing = routingFor(PROFILE, policy, { claims: 0 });
+    expect(routing.reasons[0].because).toMatch(/No claims to check/);
+    expect(db.select().from(response_items).get()!.confidence_profile!.source_support).toBe(PROFILE.source_support);
+  });
+
+  it("draftAll reads every claim back, and closes its job on a provider failure", async () => {
+    const { db, rfp_id } = seed();
+    const gateway = stubGateway({ crashAfter: 1 });
+    db.insert(requirements).values({ rfp_id, requirement_text: "Describe your encryption at rest.", normalized_requirement: "x", category: "security" }).run();
+    const result = await draftAll(db, gateway, rfp_id, "c1", { limit: 2 });
+    expect(result.drafted).toBe(1);
+    expect(gateway.judgeStates.length).toBeGreaterThan(0);
+    expect(db.select().from(response_items).get()!.governance_flags.some((f) => f.kind === "citation_check")).toBe(true);
+    const job = db.select().from(jobs).where(eq(jobs.job_id, result.job_id)).get()!;
+    expect(job.status).toBe("failed");
+    expect(job.error).toContain("503");
+  });
+
+  it("reads a running job older than 15 minutes as failed", () => {
+    const { db, rfp_id } = seed();
+    const old = new Date(Date.now() - 16 * 60_000).toISOString();
+    const job = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c", status: "running", started_at: old }).returning().get();
+    expect(withExpiry(job)!.status).toBe("failed");
+    expect(withExpiry({ ...job, started_at: new Date().toISOString() })!.status).toBe("running");
   });
 });

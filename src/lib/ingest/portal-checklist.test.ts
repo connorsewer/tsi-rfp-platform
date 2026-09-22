@@ -68,10 +68,10 @@ describe("attestPackage state rule", () => {
     expect(state).toBe("complete_attested");
   });
 
-  it("complete_attested is impossible without a non-empty attested_by (BR-008)", async () => {
+  it("refuses an attestation without a named person (BR-008)", async () => {
     const { db, rfp_id } = setup();
-    const { state } = await attestPackage(db, rfp_id, baseChecklist(), "", { correlation_id: "c3" });
-    expect(state).not.toBe("complete_attested");
+    await expect(attestPackage(db, rfp_id, baseChecklist(), "  ", { correlation_id: "c3" })).rejects.toThrow("Name the person");
+    expect(canStartExtraction(db, rfp_id)).toBe(false);
   });
 
   it("known_gaps non-empty -> incomplete_known", async () => {

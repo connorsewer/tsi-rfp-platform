@@ -10,18 +10,33 @@ import { getPrices, getTiers, priceFor } from "./settings";
 import { detectInjectionHints } from "./trust-boundary";
 import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
 
+const PROVIDER_NAME: Record<string, string> = { anthropic: "Anthropic", openai: "OpenAI", azure: "Azure", google: "Google" };
+
 /** Thrown by `generate` when the model output never validated, or the provider call failed. Logged first. */
 export class GenerateError extends Error {
   constructor(
     public ai_run_id: string,
     public status: "schema_invalid" | "error",
     cause: unknown,
+    provider = "the",
   ) {
-    super(status === "schema_invalid" ? "Model output failed schema validation after one retry" : "AI provider call failed");
+    const name = PROVIDER_NAME[provider] ?? provider;
+    const reason = String(cause ?? "no reason given").slice(0, 300);
+    super(
+      status === "schema_invalid"
+        ? `The ${name} model's answer did not fit the expected shape, even after one retry: ${reason}`
+        : `The ${name} provider refused the call: ${reason}`,
+    );
     this.name = "GenerateError";
     this.cause = cause;
   }
 }
+
+/** How long one provider call may take before it is abandoned. Also used by the judge fallback. */
+export const MODEL_CALL_TIMEOUT_MS = 120_000;
+/** One retry on a transient provider error, not the SDK's default two: a stalled tab costs more than a lost call. */
+export const MODEL_CALL_MAX_RETRIES = 1;
+export const callLimits = () => ({ abortSignal: AbortSignal.timeout(MODEL_CALL_TIMEOUT_MS), maxRetries: MODEL_CALL_MAX_RETRIES });
 
 function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
@@ -81,33 +96,47 @@ export async function generate<TInput, TOutput>(
   let status: "ok" | "cannot_complete_safely" | "schema_invalid" | "error" = "ok";
   let errorMessage: string | undefined;
 
+  // A failed schema attempt was still billed; its tokens count toward cost and the ceiling (audit A16).
+  const addUsage = (u: { inputTokens?: number; outputTokens?: number } | undefined) => {
+    usage = { input: usage.input + (u?.inputTokens ?? 0), output: usage.output + (u?.outputTokens ?? 0) };
+  };
+  const describe = (err: unknown) =>
+    err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
+      ? `no answer within ${MODEL_CALL_TIMEOUT_MS / 1000} seconds`
+      : err instanceof Error
+        ? err.message
+        : String(err);
+
   const t0 = performance.now();
   try {
-    const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: user, temperature: task.temperature });
+    const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: user, temperature: task.temperature, ...callLimits() });
     object = result.object;
-    usage = { input: result.usage.inputTokens ?? 0, output: result.usage.outputTokens ?? 0 };
+    addUsage(result.usage);
   } catch (err) {
     if (NoObjectGeneratedError.isInstance(err)) {
+      addUsage(err.usage);
       const validationMessage = err.cause instanceof Error ? err.cause.message : String(err.cause ?? err.message);
       try {
         const retryUser = `${user}\n\nYour previous response failed schema validation: ${validationMessage}\nReturn valid JSON only, matching the declared schema exactly.`;
-        const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: retryUser, temperature: task.temperature });
+        const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: retryUser, temperature: task.temperature, ...callLimits() });
         object = result.object;
-        usage = { input: result.usage.inputTokens ?? 0, output: result.usage.outputTokens ?? 0 };
+        addUsage(result.usage);
       } catch (err2) {
-        status = "schema_invalid";
-        errorMessage = err2 instanceof Error ? err2.message : String(err2);
+        if (NoObjectGeneratedError.isInstance(err2)) addUsage(err2.usage);
+        status = NoObjectGeneratedError.isInstance(err2) ? "schema_invalid" : "error";
+        errorMessage = describe(err2);
       }
     } else {
       status = "error";
-      errorMessage = err instanceof Error ? err.message : String(err);
+      errorMessage = describe(err);
     }
   }
   const latencyMs = Math.round(performance.now() - t0);
 
   if (status === "ok" && reportedCannotComplete(object)) status = "cannot_complete_safely";
 
-  const costUsd = status === "error" || status === "schema_invalid" ? null : actualCostUsd(usage.input, usage.output, price);
+  const billed = usage.input + usage.output > 0;
+  const costUsd = status === "error" && !billed ? null : actualCostUsd(usage.input, usage.output, price);
   const ai_run_id = randomUUID();
 
   await db.insert(ai_runs).values({
@@ -146,7 +175,7 @@ export async function generate<TInput, TOutput>(
   });
 
   if (status === "schema_invalid" || status === "error") {
-    throw new GenerateError(ai_run_id, status, errorMessage);
+    throw new GenerateError(ai_run_id, status, errorMessage, provider);
   }
 
   const provenance: ProvenanceEnvelope = {

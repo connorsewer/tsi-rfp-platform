@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { TriageDecisionPackageOutput } from "../task-schemas";
-import type { AiTask } from "../contracts";
+import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
@@ -14,6 +14,8 @@ export interface TriageDecisionPackageInput {
   owner_input: string | null;
   capacity_snapshot: string;
   decision_model_configuration: string;
+  /** Field values and requirement text from the RFP document. Fenced as untrusted; the summaries point at them by id. */
+  client_text: UntrustedText[];
 }
 
 export type TriageDecisionPackageOutputT = z.infer<typeof TriageDecisionPackageOutput>;
@@ -37,14 +39,17 @@ export const triageDecisionPackageGeneratorTask: AiTask<TriageDecisionPackageInp
         ],
         prohibited: ["Make the final pursue/no-pursue decision", "Equate high strategic value with feasibility", "Hide dissenting evidence"],
       }),
-      user: userPrompt({
-        package_completeness_summary: input.package_completeness_summary,
-        extracted_fields_summary: input.extracted_fields_summary,
-        requirements_and_gates_summary: input.requirements_and_gates_summary,
-        owner_input: input.owner_input,
-        capacity_snapshot: input.capacity_snapshot,
-        decision_model_configuration: input.decision_model_configuration,
-      }),
+      user: userPrompt(
+        {
+          package_completeness_summary: input.package_completeness_summary,
+          extracted_fields_summary: input.extracted_fields_summary,
+          requirements_and_gates_summary: input.requirements_and_gates_summary,
+          owner_input: input.owner_input,
+          capacity_snapshot: input.capacity_snapshot,
+          decision_model_configuration: input.decision_model_configuration,
+        },
+        input.client_text,
+      ),
     };
   },
 };

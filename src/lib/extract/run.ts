@@ -1,10 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
+import { failJobIfOpen, startJob, withExpiry } from "./jobs";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -27,6 +28,16 @@ const RUNNABLE_STATES = ["package_ready", "analysis_in_progress"];
 export interface RunExtractionOptions {
   /** Caps the untrusted context. The self-check uses it to keep an OpenAI pass small. */
   maxChars?: number;
+  /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
+  job_id?: string;
+}
+
+/** Why extraction cannot run for this RFP, or null when it can. The page asks before it starts a job. */
+export function extractionRefusal(db: Db, rfp_id: string): string | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return "No such RFP.";
+  if (!RUNNABLE_STATES.includes(rfp.lifecycle_state)) return `Extraction runs from package ready. This RFP is ${rfp.lifecycle_state.replace(/_/g, " ")}.`;
+  return null;
 }
 
 export async function runExtraction(
@@ -36,28 +47,21 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job = db
-    .insert(jobs)
-    .values({ kind: "extraction", rfp_id, correlation_id, status: "running", progress: 0, progress_message: "Reading the package", started_at: new Date().toISOString() })
-    .returning()
-    .get();
+  const job_id = opts.job_id ?? startJob(db, { kind: "extraction", rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  const job = { job_id };
 
   const finish = (patch: { status: "succeeded" | "failed"; progress: number; progress_message: string; result?: unknown; error?: string }) => {
     db.update(jobs).set({ ...patch, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
   };
 
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) {
-    finish({ status: "failed", progress: 0, progress_message: "No such RFP", error: "No such RFP" });
-    return { ok: false, job_id: job.job_id, reason: "No such RFP.", cost_usd: 0 };
-  }
-  if (!RUNNABLE_STATES.includes(rfp.lifecycle_state)) {
-    const reason = `Extraction runs from package ready. This RFP is ${rfp.lifecycle_state.replace(/_/g, " ")}.`;
-    finish({ status: "failed", progress: 0, progress_message: reason, error: reason });
-    return { ok: false, job_id: job.job_id, reason, cost_usd: 0 };
-  }
-
   try {
+    const refusal = extractionRefusal(db, rfp_id);
+    if (refusal) {
+      finish({ status: "failed", progress: 0, progress_message: refusal, error: refusal });
+      return { ok: false, job_id: job.job_id, reason: refusal, cost_usd: 0 };
+    }
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+
     const metadata = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
     if (metadata.status === "skipped") {
       finish({ status: "failed", progress: 0, progress_message: metadata.reason ?? "Skipped", error: metadata.reason });
@@ -111,16 +115,19 @@ export async function runExtraction(
     const message = (err as Error).message;
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
+  } finally {
+    failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
 }
 
-/** Latest extraction job for the RFP, for the page's progress line. */
+/** Latest extraction job for the RFP, for the page's progress line. A stale `running` row reads as failed. */
 export function latestExtractionJob(db: Db, rfp_id: string) {
-  return db
-    .select()
-    .from(jobs)
-    .where(eq(jobs.rfp_id, rfp_id))
-    .all()
-    .filter((j) => j.kind === "extraction")
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+  return withExpiry(
+    db
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction")))
+      .orderBy(desc(jobs.created_at))
+      .get(),
+  );
 }

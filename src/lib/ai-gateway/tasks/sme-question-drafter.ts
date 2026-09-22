@@ -9,10 +9,14 @@ import { systemPrompt, userPrompt } from "./shared";
  * nothing sends until Nikki approves dispatch.
  */
 export interface SmeQuestionDrafterInput {
+  requirement_id: string;
+  /** Solicitation text, the drafter's question and the draft so far are untrusted: fenced, never in the JSON half. */
   requirement_text: string;
   open_question: string;
+  draft_excerpt: string | null;
   domain: string;
-  why_it_matters_context: string | null;
+  /** Who the question goes to and what they answer for. App records. */
+  recipient_context: string | null;
 }
 
 export type SmeQuestionDraftOutputT = z.infer<typeof SmeQuestionDraftOutput>;
@@ -35,12 +39,11 @@ export const smeQuestionDrafterTask: AiTask<SmeQuestionDrafterInput, SmeQuestion
         ],
         prohibited: ["Send anything — this drafts a body only, for human approval before dispatch", "State or imply an answer the SME hasn't given yet"],
       }),
-      user: userPrompt({
-        requirement_text: input.requirement_text,
-        open_question: input.open_question,
-        domain: input.domain,
-        why_it_matters_context: input.why_it_matters_context,
-      }),
+      user: userPrompt({ requirement_id: input.requirement_id, domain: input.domain, recipient_context: input.recipient_context }, [
+        { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
+        { source_object_type: "open_question", source_object_id: input.requirement_id, text: input.open_question },
+        ...(input.draft_excerpt ? [{ source_object_type: "draft_excerpt", source_object_id: input.requirement_id, text: input.draft_excerpt }] : []),
+      ]),
     };
   },
 };

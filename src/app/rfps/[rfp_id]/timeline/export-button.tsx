@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { csvCell } from "@/lib/export/csv";
 
 export interface ExportRow {
   sequence: number;
@@ -36,19 +37,11 @@ const BASE_COLUMNS = [
 
 const RUN_COLUMNS = ["provider", "model_id", "tokens", "cost_usd"] as const satisfies readonly (keyof ExportRow)[];
 
-/** A leading = + - @ makes a spreadsheet treat the cell as a formula, so quote and prefix it. */
-function cell(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  const text = String(value);
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
-  return /["\n,]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
 /** Exports exactly the rows on screen, filters included — no second query, no surprise. */
 export function TimelineExport({ rows, rfpId, withAiRuns }: { rows: readonly ExportRow[]; rfpId: string; withAiRuns: boolean }) {
   function download() {
     const columns = withAiRuns ? [...BASE_COLUMNS, ...RUN_COLUMNS] : BASE_COLUMNS;
-    const csv = [columns.join(","), ...rows.map((row) => columns.map((column) => cell(row[column])).join(","))].join("\n");
+    const csv = [columns.join(","), ...rows.map((row) => columns.map((column) => csvCell(row[column])).join(","))].join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;

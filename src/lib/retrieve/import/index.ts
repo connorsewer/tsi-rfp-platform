@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, rawClient, tagText } from "../fts";
+import { APPROVED_TRUST, demoteToReview } from "../trust";
 import { parseLibraryDoc } from "./library-doc";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
@@ -179,6 +180,7 @@ function statements(db: Db) {
     findByOrigin: client.prepare(
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
+    current: client.prepare(`SELECT content_hash, trust_status FROM content_items WHERE content_item_id = ?`),
     insert: client.prepare(
       `INSERT INTO content_items (content_item_id, title, content_type, content_text_or_reference, content_hash,
          trust_status, line_of_business_tags, domain_tags, origin, origin_ref, usage_count, last_used_at,
@@ -188,20 +190,21 @@ function statements(db: Db) {
     update: client.prepare(
       `UPDATE content_items SET title = ?, content_type = ?, content_text_or_reference = ?, content_hash = ?,
          line_of_business_tags = ?, domain_tags = ?, origin = ?, usage_count = ?,
-         last_used_at = ?, last_reviewed_at = ?, next_review_due_at = ?, metadata = ?, version = version + 1
+         last_used_at = ?, last_reviewed_at = ?, next_review_due_at = ?, metadata = ?, version = version + ?
        WHERE content_item_id = ?`,
     ),
   };
 }
 type Statements = ReturnType<typeof statements>;
 
-function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | null): string {
+function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | null, correlation_id: string): string {
   const id = existingId ?? randomUUID();
+  const hash = contentHash(row.title, row.body);
   const args = [
     row.title,
     row.content_type,
     row.body,
-    contentHash(row.title, row.body),
+    hash,
     row.trust_status,
     JSON.stringify(row.line_of_business_tags),
     JSON.stringify(row.domain_tags),
@@ -213,8 +216,16 @@ function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | 
     JSON.stringify(row.metadata),
   ];
   // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion (H2).
-  if (existingId) st.update.run(...args.slice(0, 4), ...args.slice(5), id);
-  else st.insert.run(id, ...args.slice(0, 8), row.origin_ref, ...args.slice(8), new Date().toISOString());
+  // Unchanged text keeps its version; the tags, usage and review dates still refresh (A8).
+  if (existingId) {
+    const current = st.current.get(id) as { content_hash: string; trust_status: string };
+    const changed = current.content_hash !== hash;
+    st.update.run(...args.slice(0, 4), ...args.slice(5), changed ? 1 : 0, id);
+    // New text under an approved status would vouch for words nobody reviewed.
+    if (changed && (APPROVED_TRUST as readonly string[]).includes(current.trust_status)) {
+      demoteToReview(db, { content_item_id: id, actor_id: "retrieve.import", note: `The ${row.origin} text changed on re-import.`, correlation_id });
+    }
+  } else st.insert.run(id, ...args.slice(0, 8), row.origin_ref, ...args.slice(8), new Date().toISOString());
   indexContentItem(db, {
     content_item_id: id,
     title: row.title,
@@ -263,6 +274,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   const say = (m: string) => opts.onProgress?.(m);
   ensureFts(db);
   const st = statements(db);
+  const correlation_id = opts.correlation_id ?? randomUUID();
   const counts: ImportCounts = {
     responsive_rows: 0,
     responsive_empty_answers: 0,
@@ -284,14 +296,15 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   for await (const rec of readResponsive([...paths.responsive])) {
     counts.responsive_rows++;
     if (!rec.answer) counts.responsive_empty_answers++;
-    const existing = st.findAnswer.get(rec.id) as { content_item_id: string } | undefined;
+    const existing = st.findAnswer.get(rec.id) as { content_item_id: string; body: string } | undefined;
     writeRow(
       db,
       st,
       {
         title: rec.question,
         content_type: "atomic_answer",
-        body: rec.answer,
+        // An empty Responsive answer keeps the library answer that filled it last run.
+        body: rec.answer || (existing?.body ?? ""),
         trust_status: "imported_unreviewed",
         line_of_business_tags: lobTagsFor("", rec.tags),
         domain_tags: domainTagsFor("", rec.tags, rec.question),
@@ -309,6 +322,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         tag_text: `${rec.tags} ${rec.alternate_questions}`,
       },
       existing?.content_item_id ?? null,
+      correlation_id,
     );
     if (counts.responsive_rows % every === 0) say(`responsive: ${counts.responsive_rows} rows`);
   }
@@ -365,6 +379,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         tag_text: `${tags} ${collections} ${m["Alternate Questions"] ?? ""}`,
       },
       existing?.content_item_id ?? null,
+      correlation_id,
     );
     if (counts.library_entries % every === 0) say(`library doc: ${counts.library_entries} entries`);
   }
@@ -397,6 +412,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         tag_text: [...arr("keywords"), str("domain"), str("article_type")].join(" "),
       },
       existing?.content_item_id ?? null,
+      correlation_id,
     );
   }
 
@@ -453,7 +469,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   db.insert(workflow_events)
     .values({
-      correlation_id: opts.correlation_id ?? randomUUID(),
+      correlation_id,
       event_type: "content.import_completed",
       actor_type: "system",
       actor_id: "retrieve.importAll",

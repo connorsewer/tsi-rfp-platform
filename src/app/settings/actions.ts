@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
-import { getTiers, setDefaultProvider, setTiers, type Tiers } from "@/lib/ai-gateway/settings";
+import { getTiers, modelMismatch, setTiers, type Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
 
 export interface ActionResult {
@@ -20,13 +20,12 @@ export async function saveTiers(formData: FormData): Promise<ActionResult> {
     const model_id = String(formData.get(`${tier}_model_id`) ?? "").trim();
     if (!AI_PROVIDER.includes(provider as AiProvider)) return { ok: false, message: `Unknown provider for the ${tier} tier.` };
     if (!model_id) return { ok: false, message: `The ${tier} tier needs a model id.` };
+    const mismatch = modelMismatch(provider as AiProvider, model_id, tier as ModelTier);
+    if (mismatch) return { ok: false, message: `Not saved. The ${tier} tier: ${mismatch}` };
     next[tier as ModelTier] = { provider: provider as AiProvider, model_id };
   }
-  const defaultProvider = String(formData.get("default_provider") ?? "");
-  if (!AI_PROVIDER.includes(defaultProvider as AiProvider)) return { ok: false, message: "Unknown default provider." };
 
   await setTiers(next, db);
-  await setDefaultProvider(defaultProvider as AiProvider, db);
   revalidatePath("/settings");
   return { ok: true, message: "Providers and models saved." };
 }

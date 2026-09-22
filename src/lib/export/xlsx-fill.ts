@@ -1,8 +1,9 @@
 import path from "node:path";
 import ExcelJS from "exceljs";
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, requirements, response_items } from "@/lib/domain/schema";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { package_items, requirements } from "@/lib/domain/schema";
 import { cellText, columnLetter, sheetLayout } from "@/lib/ingest/text/xlsx";
 import { exportDir, recordEvent, stamp } from "./paths";
 
@@ -47,14 +48,15 @@ export async function fillQuestionnaire(
   if (!item) throw new Error(`fillQuestionnaire: no package item ${package_item_id}`);
   if (item.rfp_id !== rfp_id) throw new Error("fillQuestionnaire: that questionnaire belongs to another RFP.");
 
+  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
   const rows = db
-    .select({ requirement: requirements, answer: response_items })
-    .from(response_items)
-    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-    .where(and(eq(response_items.rfp_id, rfp_id), eq(response_items.status, "approved")))
+    .select()
+    .from(requirements)
+    .where(eq(requirements.rfp_id, rfp_id))
     .orderBy(asc(requirements.ordinal))
     .all()
-    .filter((r, _, all) => !all.some((o) => o.answer.requirement_id === r.answer.requirement_id && o.answer.version > r.answer.version)); // latest version only (day-2 E2)
+    .filter((requirement) => approved.has(requirement.requirement_id))
+    .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(item.storage_reference);

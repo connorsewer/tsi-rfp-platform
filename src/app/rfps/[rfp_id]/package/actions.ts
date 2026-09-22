@@ -28,14 +28,18 @@ export async function attest(rfp_id: string, formData: FormData): Promise<Packag
   const { input, attested_by, error } = parseChecklistForm(formData);
   if (error) return { ok: false, message: error };
 
-  const result = await attestPackage(getDb(), rfp_id, input, attested_by, { correlation_id: `attest-${rfp_id}-${Date.now()}` });
-  refresh(rfp_id);
-  return {
-    ok: true,
-    message: `Package completeness is now ${label(result.state).toLowerCase()}.${
-      result.lifecycle_advanced ? " The RFP moved to package ready. Extraction can start." : ""
-    }`,
-  };
+  try {
+    const result = await attestPackage(getDb(), rfp_id, input, attested_by, { correlation_id: `attest-${rfp_id}-${Date.now()}` });
+    refresh(rfp_id);
+    return {
+      ok: true,
+      message: `Package completeness is now ${label(result.state).toLowerCase()}.${
+        result.lifecycle_advanced ? " The RFP moved to package ready. Extraction can start." : ""
+      }`,
+    };
+  } catch (err) {
+    return { ok: false, message: `The attestation was not recorded: ${(err as Error).message}` };
+  }
 }
 
 /** AI-TASK-002 over the files already stored. A provider failure is a message, not a crash. */

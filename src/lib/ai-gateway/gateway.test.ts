@@ -4,7 +4,9 @@ import type { Db } from "@/lib/domain/db";
 import { openDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 import { SpendCeilingError } from "./contracts";
-import { generate } from "./gateway";
+import { NoObjectGeneratedError } from "ai";
+import { GenerateError, MODEL_CALL_MAX_RETRIES, generate } from "./gateway";
+import { modelMismatch } from "./settings";
 import { metadataExtractorTask } from "./tasks/metadata-extractor";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 
@@ -58,5 +60,46 @@ describe("gateway.generate", () => {
     expect(row?.prompt_hash).toBe(result.provenance.prompt_hash);
     expect(row?.schema_version).toBe(TASK_SCHEMA_VERSION);
     expect(row?.status).toBe("ok");
+  });
+
+  it("bounds every call with a timeout and one retry", async () => {
+    generateObjectMock.mockResolvedValue({ object: { status: "ok", result: { fields: [] }, failure: null }, usage: { inputTokens: 1, outputTokens: 1 } });
+    await generate(metadataExtractorTask, input, { rfp_id: null, correlation_id: "c3" }, db);
+    const call = generateObjectMock.mock.calls[0][0];
+    expect(call.abortSignal).toBeInstanceOf(AbortSignal);
+    expect(call.maxRetries).toBe(MODEL_CALL_MAX_RETRIES);
+  });
+
+  it("counts the tokens of both failed schema attempts, so cost is not null", async () => {
+    const failed = () =>
+      new NoObjectGeneratedError({
+        message: "bad shape",
+        cause: new Error("fields: expected array"),
+        text: "{}",
+        response: { id: "r", timestamp: new Date(), modelId: "m" },
+        usage: { inputTokens: 1000, outputTokens: 200 } as never,
+        finishReason: "stop",
+      });
+    generateObjectMock.mockRejectedValueOnce(failed()).mockRejectedValueOnce(failed());
+
+    const err = await generate(metadataExtractorTask, input, { rfp_id: null, correlation_id: "c4" }, db).catch((e) => e);
+    expect(err).toBeInstanceOf(GenerateError);
+    expect(err.message).toMatch(/did not fit the expected shape/);
+    const row = db.select().from(ai_runs).where(eq(ai_runs.correlation_id, "c4")).get()!;
+    expect(row.status).toBe("schema_invalid");
+    expect(row.input_tokens).toBe(2000);
+    expect(row.output_tokens).toBe(400);
+    expect(row.cost_usd).toBeGreaterThan(0);
+  });
+});
+
+describe("modelMismatch", () => {
+  it("refuses a model id that belongs to another provider, and allows the provider's own", () => {
+    expect(modelMismatch("anthropic", "gpt-6-astra", "reasoning")).toContain("claude-fable-5-1");
+    expect(modelMismatch("anthropic", "o4-mini", "fast")).not.toBeNull();
+    expect(modelMismatch("openai", "claude-haiku-4-5-20251001", "fast")).toContain("gpt-5-nano");
+    expect(modelMismatch("anthropic", "claude-fable-5-1", "reasoning")).toBeNull();
+    expect(modelMismatch("openai", "gpt-5-nano", "fast")).toBeNull();
+    expect(modelMismatch("azure", "gpt-5-nano", "fast")).toBeNull();
   });
 });
