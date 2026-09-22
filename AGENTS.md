@@ -82,3 +82,13 @@ Only in `.env` (git-ignored). Never in code, docs, prompts, logs, tests, fixture
 - Two subagents at most at a time. Long commands run in the background.
 - Demo data lives under `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs/`. Read it; never modify it.
 - Docs for current library APIs: use the Context7 docs connector, not memory. AI SDK is v7 and Zod is v4 here.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
