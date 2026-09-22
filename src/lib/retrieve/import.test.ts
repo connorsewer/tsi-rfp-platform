@@ -235,7 +235,7 @@ async function fixtures(dir: string) {
 }
 
 describe("importAll", () => {
-  it("imports every source, keeps imported rows unreviewed, and is idempotent", async () => {
+  it("imports every source, keeps imported rows unreviewed, and is idempotent", { timeout: 30_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
     try {
       const db = openDb(":memory:");

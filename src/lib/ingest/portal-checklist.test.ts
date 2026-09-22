@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { attestPackage, canStartExtraction, type PortalChecklistInput } from "./portal-checklist";
 
 function setup() {
@@ -26,6 +27,33 @@ function baseChecklist(overrides: Partial<PortalChecklistInput> = {}): PortalChe
     ...overrides,
   };
 }
+
+describe("attestPackage lifecycle transition", () => {
+  it("moves package_acquisition -> package_ready with an rfp.state_changed event when extraction may start", async () => {
+    const { db, rfp_id } = setup();
+    const result = await attestPackage(db, rfp_id, baseChecklist({ package_complete: false, known_gaps: ["addendum 2 not posted"] }), "nikki", { correlation_id: "t1" });
+    expect(result.lifecycle_advanced).toBe(true);
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(rfp.lifecycle_state).toBe("package_ready");
+    expect(rfp.next_action).toBe("Run extraction");
+    const moved = db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.state_changed")).all();
+    expect(moved).toHaveLength(1);
+    expect(moved[0].previous_state).toBe("package_acquisition");
+    expect(moved[0].new_state).toBe("package_ready");
+  });
+
+  it("does not advance on incomplete_unknown, and never moves an RFP that is already past acquisition", async () => {
+    const { db, rfp_id } = setup();
+    const first = await attestPackage(db, rfp_id, baseChecklist({ package_complete: false }), "nikki", { correlation_id: "t2" });
+    expect(first.lifecycle_advanced).toBe(false);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
+
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const second = await attestPackage(db, rfp_id, baseChecklist(), "nikki", { correlation_id: "t3" });
+    expect(second.lifecycle_advanced).toBe(false);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("drafting");
+  });
+});
 
 describe("attestPackage state rule", () => {
   it("any access_blockers -> blocked_access, even when everything else is checked", async () => {

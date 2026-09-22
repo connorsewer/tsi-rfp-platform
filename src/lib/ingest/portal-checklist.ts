@@ -57,7 +57,7 @@ export async function attestPackage(
   checklist: PortalChecklistInput,
   attested_by: string,
   opts: { correlation_id: string },
-): Promise<{ portal_checklist_id: string; state: PackageCompletenessState }> {
+): Promise<{ portal_checklist_id: string; state: PackageCompletenessState; lifecycle_advanced: boolean }> {
   const state = completenessState(checklist, attested_by);
   const now = new Date().toISOString();
 
@@ -87,13 +87,21 @@ export async function attestPackage(
     .get();
 
   const previous = db
-    .select({ package_completeness_state: rfp_opportunities.package_completeness_state })
+    .select({ package_completeness_state: rfp_opportunities.package_completeness_state, lifecycle_state: rfp_opportunities.lifecycle_state })
     .from(rfp_opportunities)
     .where(eq(rfp_opportunities.rfp_id, rfp_id))
     .get();
 
+  // The attestation is what makes a package "ready": the only writer of
+  // package_acquisition -> package_ready (state_machine guard, extract reads it).
+  const advance = previous?.lifecycle_state === "package_acquisition" && CAN_START_EXTRACTION_STATES.includes(state);
+
   db.update(rfp_opportunities)
-    .set({ package_completeness_state: state, updated_at: now })
+    .set({
+      package_completeness_state: state,
+      updated_at: now,
+      ...(advance ? { lifecycle_state: "package_ready" as const, next_action: "Run extraction" } : {}),
+    })
     .where(eq(rfp_opportunities.rfp_id, rfp_id))
     .run();
 
@@ -123,7 +131,23 @@ export async function attestPackage(
     })
     .run();
 
-  return { portal_checklist_id: row.portal_checklist_id, state };
+  if (advance) {
+    db.insert(workflow_events)
+      .values({
+        correlation_id: opts.correlation_id,
+        rfp_id,
+        event_type: "rfp.state_changed",
+        actor_type: "system",
+        actor_id: "ingest.attestPackage",
+        previous_state: "package_acquisition",
+        new_state: "package_ready",
+        reason: `Package attested as ${state.replace(/_/g, " ")} by ${attested_by || "unknown"}`,
+        metadata: { portal_checklist_id: row.portal_checklist_id },
+      })
+      .run();
+  }
+
+  return { portal_checklist_id: row.portal_checklist_id, state, lifecycle_advanced: advance };
 }
 
 export function canStartExtraction(db: Db, rfp_id: string): boolean {

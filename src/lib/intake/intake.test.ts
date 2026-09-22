@@ -115,6 +115,15 @@ describe("findDuplicateCandidates", () => {
     ]);
   });
 
+  it("never flags the original as a duplicate of its own later resend", () => {
+    const first = notice("RFP 26-26 Collections Services – notice", "SGI", "2026-09-01T10:00:00.000Z");
+    notice("RE: RFP 26-26 Collections Services — Notice", "SGI", "2026-09-02T10:00:00.000Z");
+    expect(findDuplicateCandidates(db, first.intake_event_id)).toEqual([]);
+    const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, first.intake_event_id)).get();
+    expect(row?.duplicate_of_intake_event_id).toBeNull();
+    expect(row?.classification).toBe("unclassified");
+  });
+
   it("finds nothing for an unrelated item and leaves its classification alone", () => {
     notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
     const other = notice("Free webinar on receivables", "Receivables Weekly", "2026-09-02T10:00:00.000Z");

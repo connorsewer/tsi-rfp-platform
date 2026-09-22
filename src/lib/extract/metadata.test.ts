@@ -122,6 +122,33 @@ describe("extractMetadata", () => {
   });
 });
 
+describe("extractMetadata re-run", () => {
+  it("replaces its own earlier rows and leaves a human-confirmed field alone", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const first = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: null, status: "ambiguous", confidence: 0.4, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
+      field({ field_name: "solicitation_number", normalized_value: "RFP-26-26", status: "found", confidence: 0.9 }),
+    ]);
+    await extractMetadata(db, first, rfp_id, "c1");
+    const deadline = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "submission_deadline")).get()!;
+    confirmField(db, { extracted_field_id: deadline.extracted_field_id, human_value: "2026-10-14T14:00:00-06:00", confirmed_by: "nikki.parker" });
+
+    const second = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: "2026-10-21T20:00:00Z", status: "found", confidence: 0.95 }),
+      field({ field_name: "solicitation_number", normalized_value: "RFP-26-26-A", status: "found", confidence: 0.9 }),
+    ]);
+    const result = await extractMetadata(db, second, rfp_id, "c2");
+
+    const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.field_name === "submission_deadline")!.status).toBe("human_confirmed");
+    expect(rows.find((r) => r.field_name === "solicitation_number")!.normalized_value).toBe("RFP-26-26-A");
+    expect(result.fields_written).toBe(1);
+    // The confirmed deadline is not overwritten by the second run's found value.
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
+  });
+});
+
 describe("confirmField", () => {
   it("applies the human value to the RFP row and records the confirmation", async () => {
     const { db, rfp_id, package_item_id } = setup();

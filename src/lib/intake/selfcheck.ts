@@ -5,6 +5,9 @@
  * RFP, then prints the command-center rows and the Saskatchewan handoff card.
  */
 process.loadEnvFile?.(".env"); // AGENTS.md: keys live only in .env; a standalone tsx script must load it itself.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
@@ -16,7 +19,16 @@ import { seedIntakeQueue } from "./seed";
 const ACTOR = "nikki.parker";
 
 async function main() {
-  const db = openDb();
+  // Work on a throwaway copy: this check converts an intake event into a second
+  // "Saskatchewan" RFP, which must never land in the demo database.
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "intake-selfcheck-"));
+  const source = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
+  const copy = path.join(scratch, "rfp.sqlite");
+  fs.copyFileSync(source, copy);
+  for (const suffix of ["-wal", "-shm"]) if (fs.existsSync(source + suffix)) fs.copyFileSync(source + suffix, copy + suffix);
+  process.env.INTAKE_STAGE_DIR = path.join(scratch, "intake");
+  console.log(`[selfcheck] working on a copy at ${copy}; the demo database is untouched`);
+  const db = openDb(copy);
 
   const seeded = seedIntakeQueue(db, { actor_id: "intake.selfcheck" });
   console.log(`[selfcheck] intake queue: ${seeded.length} demo events`);

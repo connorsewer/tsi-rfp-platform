@@ -9,7 +9,7 @@ import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
 import { ReviewForm } from "@/components/intake/review-form";
 import { getDb } from "@/lib/domain/db";
 import { intake_events, workflow_events } from "@/lib/domain/schema";
-import { classificationFailures, convertedRfpName, findDuplicateCandidates, intakeDetail } from "@/lib/intake/intake";
+import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail } from "@/lib/intake/intake";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import type { SourceLocator } from "@/lib/domain/source-reference";
@@ -33,7 +33,7 @@ export default async function IntakeDetailPage({ params }: PageProps<"/intake/[i
 
   const detail = intakeDetail(db, intake_event_id);
   const failure = classificationFailures(db).get(intake_event_id);
-  const duplicates = findDuplicateCandidates(db, intake_event_id);
+  const duplicates = duplicateCandidates(db, intake_event_id); // a page read never rewrites a classification
   const convertedName = convertedRfpName(db, row.converted_rfp_id);
   const events = db
     .select()

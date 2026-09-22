@@ -87,11 +87,6 @@ export interface AssignOwnerResult {
 /**
  * WO item 5. The command center's owner column says Unassigned until someone
  * answers this, so it is a form on the RFP header rather than a settings page.
- *
- * NOTE for the coordinator: the event type `rfp.owner_assigned` is not yet in
- * `WORKFLOW_EVENT_TYPES` (enums.ts is a shared contract, so this builder did not
- * add it). One line is needed there; the column is free text, so this works
- * meanwhile, and the timeline's event-family filter already groups it under `rfp`.
  */
 export async function assignOwner(formData: FormData): Promise<AssignOwnerResult> {
   const rfp_id = String(formData.get("rfp_id") ?? "");

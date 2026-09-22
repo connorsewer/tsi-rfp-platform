@@ -78,6 +78,20 @@ function req(overrides: Record<string, unknown>) {
 }
 
 describe("decomposeRequirements", () => {
+  it("adds nothing on a second run over the same text", async () => {
+    const { db, rfp_id } = setup();
+    addItem(db, rfp_id, { name: "Solicitation.pdf", document_type: "solicitation", chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }] });
+    const gateway = createExtractStubGateway({
+      outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ temp_id: "R-1" }), req({ temp_id: "R-2", requirement_text: "Name your tooling.", normalized_requirement: "name your tooling" })], required_artifacts: [] } } },
+    });
+    const first = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    const second = await decomposeRequirements(db, gateway, rfp_id, "c2");
+    expect(first.requirements_written).toBe(2);
+    expect(second.requirements_written).toBe(0);
+    expect(second.duplicates_dropped).toBe(2);
+    expect(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all()).toHaveLength(2);
+  });
+
   it("remaps temp ids, including parents, and keeps the model's ordering", async () => {
     const { db, rfp_id } = setup();
     const package_item_id = addItem(db, rfp_id, {

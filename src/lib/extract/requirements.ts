@@ -54,7 +54,15 @@ export async function decomposeRequirements(
     return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };
   }
 
-  const seen = new Map<string, string>(); // normalized text -> requirement_id
+  // normalized text -> requirement_id, seeded with what a previous run wrote so a re-run adds nothing twice.
+  const seen = new Map<string, string>(
+    db
+      .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement })
+      .from(requirements)
+      .where(eq(requirements.rfp_id, rfp_id))
+      .all()
+      .map((r) => [normalize(r.normalized_requirement || r.requirement_text), r.requirement_id] as const),
+  );
   const ai_run_ids: string[] = [];
   const by_kind: Record<string, number> = {};
   let requirements_written = 0;

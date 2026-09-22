@@ -61,6 +61,23 @@ describe("assessGates", () => {
   });
 });
 
+describe("assessGates re-run", () => {
+  it("skips requirements that already carry a gate, so a decided gate survives a second run", async () => {
+    const { db, rfp_id } = setup();
+    const requirement_id = addRequirement(db, rfp_id, { text: "Carry $5M liability cover.", category: "insurance" });
+    await assessGates(db, createExtractStubGateway(), rfp_id, "c1");
+    const gate = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, requirement_id)).get()!;
+    decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: "nikki.parker" });
+
+    const again = await assessGates(db, createExtractStubGateway(), rfp_id, "c2");
+
+    expect(again.status).toBe("skipped");
+    const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
+    expect(gates).toHaveLength(1);
+    expect(gates[0].final_disposition).toBe("pass");
+  });
+});
+
 describe("decideGate", () => {
   it("is the only writer of final_disposition and records the actor", async () => {
     const { db, rfp_id } = setup();

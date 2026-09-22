@@ -317,15 +317,35 @@ const THIRTY_DAYS_MS = 30 * 86_400_000;
  * `duplicate_candidate`; it never closes anything (BR-001).
  */
 export function findDuplicateCandidates(db: Db, intake_event_id: string): DuplicateCandidate[] {
+  const found = duplicateCandidates(db, intake_event_id);
+  if (found.length > 0) {
+    // Point at the earliest match: the original, not another copy.
+    const original = [...found].sort((a, b) => a.received_datetime.localeCompare(b.received_datetime))[0];
+    db.update(intake_events)
+      .set({ duplicate_of_intake_event_id: original.intake_event_id, classification: "duplicate_candidate", human_review_required: true, updated_at: new Date().toISOString() })
+      .where(eq(intake_events.intake_event_id, intake_event_id))
+      .run();
+  }
+  return found;
+}
+
+/** Read-only: what `findDuplicateCandidates` would flag. Pages render this; only writes call the other. */
+export function duplicateCandidates(db: Db, intake_event_id: string): DuplicateCandidate[] {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
-  if (!row) throw new Error(`findDuplicateCandidates: no intake event ${intake_event_id}`);
+  if (!row) throw new Error(`duplicateCandidates: no intake event ${intake_event_id}`);
 
   const mySubject = normalizeSubject(row.subject_line);
   const myIssuer = issuerKey(row);
   const myChecksums = new Set(intakeDetail(db, intake_event_id).files.map((f) => f.checksum));
   const received = new Date(row.received_datetime).getTime();
 
-  const others = db.select().from(intake_events).where(ne(intake_events.intake_event_id, intake_event_id)).all();
+  // Only something received earlier can be the original; the first notice is never a duplicate of its own resend.
+  const others = db
+    .select()
+    .from(intake_events)
+    .where(ne(intake_events.intake_event_id, intake_event_id))
+    .all()
+    .filter((o) => o.received_datetime < row.received_datetime);
   const found: DuplicateCandidate[] = [];
 
   for (const other of others) {
@@ -339,15 +359,6 @@ export function findDuplicateCandidates(db: Db, intake_event_id: string): Duplic
       if (Number.isFinite(gap) && gap <= THIRTY_DAYS_MS) reason = "same_issuer_within_30_days";
     }
     if (reason) found.push({ intake_event_id: other.intake_event_id, subject_line: other.subject_line, received_datetime: other.received_datetime, reason });
-  }
-
-  if (found.length > 0) {
-    // Point at the earliest match: the original, not another copy.
-    const original = [...found].sort((a, b) => a.received_datetime.localeCompare(b.received_datetime))[0];
-    db.update(intake_events)
-      .set({ duplicate_of_intake_event_id: original.intake_event_id, classification: "duplicate_candidate", human_review_required: true, updated_at: new Date().toISOString() })
-      .where(eq(intake_events.intake_event_id, intake_event_id))
-      .run();
   }
   return found;
 }

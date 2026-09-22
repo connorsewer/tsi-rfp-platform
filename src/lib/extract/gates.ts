@@ -39,8 +39,10 @@ export interface AssessGatesResult {
 
 export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<AssessGatesResult> {
   const rows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  // A requirement already assessed keeps its gate (and any disposition a person recorded).
+  const gated = new Set(db.select({ id: requirement_gates.requirement_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => g.id));
   const candidates = rows.filter(
-    (r) => (r.mandatory_level === "mandatory" || r.mandatory_level === "unknown") && GATE_CATEGORIES.includes(r.category.toLowerCase()),
+    (r) => !gated.has(r.requirement_id) && (r.mandatory_level === "mandatory" || r.mandatory_level === "unknown") && GATE_CATEGORIES.includes(r.category.toLowerCase()),
   );
   if (candidates.length === 0) {
     return { status: "skipped", reason: "No mandatory requirement in a gate category.", candidates: 0, gates_written: 0, by_classification: {}, cost_usd: null };

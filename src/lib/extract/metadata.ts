@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -84,7 +84,24 @@ export async function extractMetadata(
   let conflicting = 0;
   let fields_written = 0;
 
+  // Re-runs replace the model's own earlier rows and leave a person's confirmation alone.
+  const confirmed = new Set(
+    db
+      .select({ field_name: extracted_fields.field_name })
+      .from(extracted_fields)
+      .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.status, "human_confirmed")))
+      .all()
+      .map((r) => r.field_name),
+  );
+  const names = run.output.result.fields.map((f) => f.field_name).filter((n) => !confirmed.has(n));
+  if (names.length > 0) {
+    db.delete(extracted_fields)
+      .where(and(eq(extracted_fields.rfp_id, rfp_id), ne(extracted_fields.status, "human_confirmed"), inArray(extracted_fields.field_name, names)))
+      .run();
+  }
+
   for (const field of run.output.result.fields) {
+    if (confirmed.has(field.field_name)) continue;
     // Conflicting fields keep every citation: one source_reference per citation, all ids on the row.
     const source_reference_ids = writeSourceReferences(db, field.citations, CAPTURED_BY);
     db.insert(extracted_fields)
