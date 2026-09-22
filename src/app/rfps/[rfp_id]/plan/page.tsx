@@ -83,7 +83,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]">) 
           <StateChip state={rfp.lifecycle_state} />
           {tier ? (
             <span className="text-muted-foreground">
-              Running at <span className="font-semibold text-foreground">{label(tier)}</span> — {TIER_DELIVERABLES[tier].length} deliverables
+              Running at <span className="font-semibold text-foreground">{label(tier)}</span>: {TIER_DELIVERABLES[tier].length} deliverables
             </span>
           ) : (
             <span className="text-muted-foreground">No support tier assigned yet.</span>
@@ -210,7 +210,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]">) 
               <div>
                 <h2 className="text-base font-semibold">Timeline</h2>
                 <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-                  Anchored on the deadline. Nothing is scheduled past it — a date that came back later was pulled back and the
+                  Anchored on the deadline. Nothing is scheduled past it; a date that came back later was pulled back and the
                   pull-back was recorded.
                 </p>
               </div>
@@ -254,7 +254,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]">) 
             ) : (
               <p className="text-pretty text-sm text-muted-foreground">
                 {approved
-                  ? `Already approved — this RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.`
+                  ? `Already approved. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.`
                   : `The plan is approved once a tier is assigned. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.`}
               </p>
             )}

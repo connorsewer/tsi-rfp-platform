@@ -31,7 +31,7 @@ export default async function IntakePage() {
     <>
       <PageHeader
         title="Intake"
-        lede="What arrived, how the system read it, and what it suggests next. A person confirms every routing — nothing here creates an RFP on its own."
+        lede="What arrived, how the system read it, and what it suggests next. A person confirms every routing, nothing here creates an RFP on its own."
         actions={<NewIntakeDialog />}
       />
 
@@ -46,7 +46,7 @@ export default async function IntakePage() {
         {rows.length === 0 ? (
           <EmptyState
             title="Nothing in the queue"
-            body="No intake event has been recorded. Add what arrived — an email, a portal notice, a forwarded package — and the queue will classify it."
+            body="No intake event has been recorded. Add what arrived, an email, a portal notice, a forwarded package, and the queue will classify it."
             action={<NewIntakeDialog />}
           />
         ) : (

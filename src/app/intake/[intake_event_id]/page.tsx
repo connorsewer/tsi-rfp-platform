@@ -81,7 +81,7 @@ export default async function IntakeDetailPage({ params }: PageProps<"/intake/[i
               <p className="mt-2 max-w-2xl text-pretty text-[15px]">{row.recommendation_rationale}</p>
             ) : (
               <p className="mt-2 max-w-2xl text-pretty text-sm text-muted-foreground">
-                Not classified yet. Run the classifier below, or route it by hand — the classifier is a suggestion either way.
+                Not classified yet. Run the classifier below, or route it by hand, the classifier is a suggestion either way.
               </p>
             )}
 
@@ -204,7 +204,7 @@ export default async function IntakeDetailPage({ params }: PageProps<"/intake/[i
           <Panel className="p-5">
             <h2 className="text-base font-semibold">Duplicate candidates</h2>
             {duplicates.length === 0 ? (
-              <p className="mt-2 text-pretty text-sm text-muted-foreground">None. Matched on subject, issuer inside 30 days, and file checksum — no model involved.</p>
+              <p className="mt-2 text-pretty text-sm text-muted-foreground">None. Matched on subject, issuer inside 30 days, and file checksum, no model involved.</p>
             ) : (
               <ul className="mt-3 grid gap-3">
                 {duplicates.map((candidate) => (

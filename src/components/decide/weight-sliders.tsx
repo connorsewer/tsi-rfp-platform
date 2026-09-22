@@ -98,7 +98,7 @@ export function WeightSliders({
         {!unchanged && (
           <p className="text-pretty text-sm">
             The model recommended <span className="font-semibold">{label(systemRecommendation).toLowerCase()}</span>. Re-weighting
-            changes this view, not the record — the decision below is what gets written.
+            changes this view, not the record; the decision below is what gets written.
           </p>
         )}
         <p className="mt-1 text-xs text-muted-foreground">

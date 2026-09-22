@@ -82,7 +82,7 @@ export function PreDecisionForm({
           {pending ? "Authorizing…" : "Authorize work before the decision"}
         </Button>
         <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
-          {result ? result.message : "The RFP will read work started, decision pending — never as if the decision were made."}
+          {result ? result.message : "The RFP will read work started, decision pending, never as if the decision were made."}
         </p>
       </div>
     </form>

@@ -77,7 +77,7 @@ export default async function CommandCenterPage({ searchParams }: PageProps<"/wo
     <>
       <PageHeader
         title="Command center"
-        lede="Deadline risk first, then anything blocked. Every row carries where it stands, who owns it and what is next — open the handoff card to hand it over."
+        lede="Deadline risk first, then anything blocked. Every row carries where it stands, who owns it and what is next, open the handoff card to hand it over."
         actions={<AddRfpDialog />}
       />
 

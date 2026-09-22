@@ -60,7 +60,7 @@ export function DecisionForm({
             {PURSUIT_DECISION.map((d) => (
               <option key={d} value={d}>
                 {label(d)}
-                {d === systemRecommendation ? " — recommended" : ""}
+                {d === systemRecommendation ? " (recommended)" : ""}
               </option>
             ))}
           </select>
@@ -102,7 +102,7 @@ export function DecisionForm({
       {isOverride && (
         <div className="grid gap-1 rounded-lg border border-gov-amber/35 bg-gov-amber-tint p-4">
           <label htmlFor="override_reason" className="text-xs font-semibold text-gov-amber">
-            Override reason — required
+            Override reason (required)
           </label>
           <p className="mb-1 text-pretty text-sm">
             The package recommends <span className="font-semibold">{label(systemRecommendation).toLowerCase()}</span>. You are

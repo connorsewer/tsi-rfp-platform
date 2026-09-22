@@ -87,7 +87,7 @@ export function AttestForm({
           defaultChecked={defaults?.package_complete ?? false}
           className={`${CHECKBOX} mt-1`}
         />
-        <span className="text-pretty">Package complete — every file the response needs is here</span>
+        <span className="text-pretty">Package complete: every file the response needs is here</span>
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">

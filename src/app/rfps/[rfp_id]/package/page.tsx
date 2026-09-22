@@ -169,7 +169,7 @@ export default async function PackagePage({ params }: PageProps<"/rfps/[rfp_id]"
                       <td className={`${TD} tabular-nums`}>{item.page_count ?? "—"}</td>
                       <td className={`${TD} tabular-nums whitespace-nowrap`}>{fileSize(item.size_bytes)}</td>
                       <td className={TD}>
-                        {itemChunks.length > 0 ? `Yes — ${itemChunks.length} chunks` : "No"}
+                        {itemChunks.length > 0 ? `Yes, ${itemChunks.length} chunks` : "No"}
                       </td>
                       <td className={TD}>{label(item.source_type)}</td>
                       <td className={`${TD} font-mono text-xs`} title={item.checksum ?? undefined}>
@@ -221,7 +221,7 @@ export default async function PackagePage({ params }: PageProps<"/rfps/[rfp_id]"
         <div className="border-b border-border px-6 py-4">
           <h2 className="text-base font-semibold">Portal checklist attestation</h2>
           <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-            Nine checks, the gaps you know about, and the blockers you hit. Submitting writes a new record — the earlier ones are kept.
+            Nine checks, the gaps you know about, and the blockers you hit. Submitting writes a new record; the earlier ones are kept.
           </p>
         </div>
         <AttestForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} defaults={defaults} submit={attest} />

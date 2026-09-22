@@ -52,7 +52,7 @@ export function TierForm({
             {SUPPORT_TIER.map((t) => (
               <option key={t} value={t}>
                 {label(t)}
-                {t === recommendedTier ? " — recommended" : ""}
+                {t === recommendedTier ? " (recommended)" : ""}
               </option>
             ))}
           </select>
@@ -68,7 +68,7 @@ export function TierForm({
       {isOverride && (
         <div className="grid gap-1 rounded-lg border border-gov-amber/35 bg-gov-amber-tint p-4">
           <label htmlFor="override_reason" className="text-xs font-semibold text-gov-amber">
-            Override reason — required
+            Override reason (required)
           </label>
           <p className="mb-1 text-pretty text-sm">
             Recommended tier is <span className="font-semibold">{label(recommendedTier).toLowerCase()}</span>. You are assigning{" "}

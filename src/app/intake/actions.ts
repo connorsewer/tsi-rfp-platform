@@ -23,14 +23,14 @@ function refresh(intake_event_id?: string) {
   revalidatePath("/rfps");
 }
 
-/** Manual upload path. No mailbox, no portal poller — a person adds what arrived. */
+/** Manual upload path. No mailbox, no portal poller, a person adds what arrived. */
 export async function createIntake(formData: FormData): Promise<ActionResult> {
   const source_channel = String(formData.get("source_channel") ?? "");
   if (!INTAKE_SOURCE_CHANNEL.includes(source_channel as (typeof INTAKE_SOURCE_CHANNEL)[number])) {
     return { ok: false, error: "Pick how this arrived." };
   }
   const subject = String(formData.get("subject") ?? "").trim();
-  if (!subject) return { ok: false, error: "A subject is required — it is how duplicates are found." };
+  if (!subject) return { ok: false, error: "A subject is required, it is how duplicates are found." };
 
   const files: Array<{ original_filename: string; buffer: Buffer }> = [];
   for (const entry of formData.getAll("files")) {
