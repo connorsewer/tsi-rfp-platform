@@ -29,6 +29,17 @@ export const policy = {
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
     /** Default cap on pre-decision work. Nikki authorizes per RFP. */
     pre_decision_effort_cap_hours: pending(8, "Nikki Parker / CRO", "Vault BR-006: leadership decision required."),
+    /** Vault 09_Engineering/default_policy_config.yaml. */
+    pre_decision_permitted_task_types: pending(
+      ["package_capture", "metadata_extraction", "clarifying_questions"],
+      "Nikki Parker / CRO",
+      "What may happen before a bid decision.",
+    ),
+    pre_decision_prohibited_task_types: pending(
+      ["external_commitment", "final_submission", "unapproved_pricing_or_legal_exception"],
+      "Nikki Parker / CRO",
+      "Never before a bid decision.",
+    ),
     /** Weights for the decision package re-rank sliders. Sum is not required to be 1. */
     dimension_weights: pending(
       { eligibility: 1.0, attractiveness: 1.0, delivery_feasibility: 1.0 },
