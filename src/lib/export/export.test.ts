@@ -1,0 +1,254 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import ExcelJS from "exceljs";
+import { eq } from "drizzle-orm";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { content_items, package_items, required_artifacts, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { exportApprovedDocx } from "./docx";
+import { fillQuestionnaire } from "./xlsx-fill";
+import { zohoCsv, zohoPreview } from "./zoho";
+import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
+import { exportDir } from "./paths";
+
+const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-export-"));
+const madeDirs: string[] = [];
+
+afterAll(() => {
+  fs.rmSync(tmp, { recursive: true, force: true });
+  for (const dir of madeDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
+
+/** A two-sheet questionnaire with real styles, so the fill has something to preserve. */
+async function questionnaireFile(name: string): Promise<string> {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Privacy & Security");
+  sheet.addRow(["ID", "Mandatory Requirements", "Proponent Response (Yes/No)", "Proponent Substantiation"]);
+  sheet.addRow(["4.01", "Role based access control.", "", ""]);
+  sheet.addRow(["4.02", "Multi factor authentication.", "", ""]);
+  sheet.addRow(["4.03", "Encryption at rest.", "", ""]);
+  sheet.getRow(1).font = { bold: true, name: "Arial", size: 12 };
+  sheet.getCell("D2").font = { name: "Arial", size: 11, italic: true };
+  sheet.getCell("D2").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFECF4FE" } };
+  workbook.addWorksheet("Cover").addRow(["Do not touch this."]);
+  const file = path.join(tmp, name);
+  await workbook.xlsx.writeFile(file);
+  return file;
+}
+
+interface SeedAnswer {
+  text: string;
+  status?: "approved" | "needs_domain_review";
+  slot?: { sheet: string; cell: string } | null;
+  response_type?: "narrative" | "yes_no";
+}
+
+function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolean; artifacts?: Array<{ name: string; provided: boolean }> } = {}) {
+  const db: Db = openDb(":memory:");
+  const rfp = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "Export test RFP", issuer_name: "Province of Testing", lifecycle_state: "final_qa", support_tier: "white_glove", submission_deadline: "2099-01-01T00:00:00.000Z" })
+    .returning()
+    .get();
+  const source = db
+    .insert(content_items)
+    .values({ title: "Access control policy", content_type: "policy_or_control", content_text_or_reference: "RBAC everywhere.", content_hash: "h1", trust_status: "approved_trusted", origin: "library_doc" })
+    .returning()
+    .get();
+
+  answers.forEach((answer, i) => {
+    const requirement = db
+      .insert(requirements)
+      .values({
+        rfp_id: rfp.rfp_id,
+        ordinal: i,
+        requirement_text: `Requirement ${i}`,
+        normalized_requirement: `requirement ${i}`,
+        category: "security",
+        source_label: `Q${i}`,
+        response_type: answer.response_type ?? "narrative",
+        answer_slot: answer.slot ?? null,
+      })
+      .returning()
+      .get();
+    db.insert(response_items)
+      .values({
+        rfp_id: rfp.rfp_id,
+        requirement_id: requirement.requirement_id,
+        response_text: answer.text,
+        status: answer.status ?? "approved",
+        source_content_item_ids: [source.content_item_id],
+        confidence_profile: PROFILE,
+        governance_flags: [
+          { kind: "citation_check", verdict: "green", claim_text: "A claim.", detail: "green" },
+          { kind: "number_check", verdict: "amber", claim_text: "A number.", detail: "amber" },
+        ],
+      })
+      .run();
+  });
+
+  const addItem = (document_type: string, original_filename: string, storage_reference: string) =>
+    db
+      .insert(package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename, normalized_display_name: original_filename, document_type, captured_by: "test", storage_reference })
+      .returning()
+      .get();
+  if (extra.pricing) addItem("pricing_form", "Appendix B Pricing Form.docx", "unused");
+  if (extra.signed) addItem("submission_form", "Appendix D Submission Form.pdf", "unused");
+  for (const a of extra.artifacts ?? []) db.insert(required_artifacts).values({ rfp_id: rfp.rfp_id, name: a.name, provided: a.provided }).run();
+
+  madeDirs.push(exportDir(rfp.rfp_id));
+  return { db, rfp, addItem };
+}
+
+describe("exportApprovedDocx", () => {
+  it("writes only the approved answers and lists the rest under Not yet approved", async () => {
+    const { db, rfp } = seed([
+      { text: "Approved answer about access control." },
+      { text: "Still in review.", status: "needs_domain_review" },
+    ]);
+    const file = await exportApprovedDocx(db, rfp.rfp_id);
+    expect(fs.existsSync(file)).toBe(true);
+
+    const xml = execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+    expect(xml).toContain("Approved answer about access control.");
+    expect(xml).not.toContain("Still in review.");
+    expect(xml).toContain("Not yet approved");
+    // The unapproved requirement is named in the list, not answered.
+    expect(xml).toContain("Requirement 1");
+    expect(xml).toContain("Access control policy (approved trusted)");
+    expect(xml).toContain("Confidence: high; checks: 1 green, 1 amber, 0 red.");
+    // The long company name appears once, in the footer, not in the body.
+    expect(xml).not.toContain("Transworld Systems Inc.");
+    expect(execFileSync("unzip", ["-p", file, "word/footer1.xml"], { encoding: "utf8" })).toContain("Transworld Systems Inc.");
+  });
+});
+
+describe("fillQuestionnaire", () => {
+  it("writes the slotted cells, reads them back, and leaves every other cell alone", async () => {
+    const original = await questionnaireFile("RFP-26-26 Appendix E - Response Form Final.xlsx");
+    const { db, rfp, addItem } = seed([
+      { text: "Yes. TSI uses role based access control.", slot: { sheet: "Privacy & Security", cell: "D2" }, response_type: "yes_no" },
+      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3" } },
+      { text: "An approved answer with nowhere to go.", slot: null },
+      { text: "Not approved, so not written.", slot: { sheet: "Privacy & Security", cell: "D4" }, status: "needs_domain_review" },
+    ]);
+    const item = addItem("questionnaire", "RFP-26-26 Appendix E - Response Form Final.xlsx", original);
+
+    const result = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(path.basename(result.path)).toMatch(/^\d{8}-\d{4}-RFP-26-26 Appendix E - Response Form Final\.xlsx$/);
+    expect(result.written.map((w) => `${w.sheet}!${w.cell}`)).toEqual(["Privacy & Security!D2", "Privacy & Security!C2", "Privacy & Security!D3"]);
+    expect(result.written.map((w) => w.read_back)).toEqual(["Yes. TSI uses role based access control.", "Yes", "Multi factor authentication is enforced."]);
+    expect(result.unslotted.map((u) => u.source_label)).toEqual(["Q2"]);
+
+    const before = new ExcelJS.Workbook();
+    await before.xlsx.readFile(original);
+    const after = new ExcelJS.Workbook();
+    await after.xlsx.readFile(result.path);
+    const touched = new Set(result.written.map((w) => `${w.sheet}!${w.cell}`));
+    for (const sheet of before.worksheets) {
+      const mirror = after.getWorksheet(sheet.name)!;
+      sheet.eachRow({ includeEmpty: true }, (row, r) => {
+        row.eachCell({ includeEmpty: true }, (cell, c) => {
+          const address = `${sheet.name}!${cell.address}`;
+          if (touched.has(address)) return;
+          expect(`${address}=${mirror.getRow(r).getCell(c).value ?? ""}`).toBe(`${address}=${cell.value ?? ""}`);
+        });
+      });
+    }
+    // The client's style on the answer cell survives the write, and the text wraps.
+    const filled = after.getWorksheet("Privacy & Security")!.getCell("D2");
+    expect(filled.font).toEqual({ name: "Arial", size: 11, italic: true });
+    expect(filled.fill).toEqual({ type: "pattern", pattern: "solid", fgColor: { argb: "FFECF4FE" } });
+    expect(filled.alignment?.wrapText).toBe(true);
+    expect(typeof filled.value).toBe("string");
+  });
+});
+
+describe("zohoPreview", () => {
+  it("maps what the template maps, marks the rest unmapped, and touches no network", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const { db, rfp } = seed([{ text: "An answer." }]);
+    const preview = zohoPreview(db, rfp.rfp_id);
+
+    expect(preview.note).toBe("Preview only. Nothing is written to Zoho.");
+    expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
+    expect(preview.rows.every((r) => r.zoho_value.includes("unknown"))).toBe(true);
+    expect(preview.rows.find((r) => r.field === "Tier")).toMatchObject({ zoho_module: "RFPs", conflict_policy: "no_silent_overwrite", confirmed: false });
+    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "unmapped", zoho_field: "unmapped" });
+
+    const csv = zohoCsv(db, rfp.rfp_id);
+    expect(fs.readFileSync(csv, "utf8").split("\n")[0]).toBe("# Preview only. Nothing is written to Zoho.");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+});
+
+describe("submission", () => {
+  it("reports each checklist item with the blocking detail", () => {
+    const { db, rfp } = seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], {
+      pricing: true,
+      artifacts: [{ name: "Certificate of insurance", provided: false }],
+    });
+    const checklist = submissionChecklist(db, rfp.rfp_id);
+    expect(Object.fromEntries(checklist.map((i) => [i.key, i.ok]))).toEqual({
+      questions_approved: false,
+      required_artifacts: false,
+      pricing_form: true,
+      signed_forms: false,
+      authorization: false,
+      receipt: false,
+    });
+    expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
+    expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
+  });
+
+  it("refuses an authorization over unmet items until a condition explains it", async () => {
+    const { db, rfp } = seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], { pricing: true, signed: true });
+    const input = { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal" as const, package_version: "v1", conditions: [] as string[] };
+
+    const refused = authorizeSubmission(db, input);
+    expect(refused.ok).toBe(false);
+    expect(refused.ok === false && refused.error).toContain("every question is approved");
+
+    await exportApprovedDocx(db, rfp.rfp_id);
+    const accepted = authorizeSubmission(db, { ...input, conditions: ["Q1 is answered by the pricing appendix and does not need a narrative."] });
+    expect(accepted.ok).toBe(true);
+    expect(accepted.ok === true && accepted.value.package_checksum).toMatch(/^[0-9a-f]{64}$/);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("submission_ready");
+  });
+
+  it("needs an authorization before a receipt", () => {
+    const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true });
+    const early = recordReceipt(db, { rfp_id: rfp.rfp_id, submitted_by: "nikki.parker", submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [] });
+    expect(early.ok).toBe(false);
+
+    authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] });
+    const receipt = recordReceipt(db, {
+      rfp_id: rfp.rfp_id,
+      submitted_by: "nikki.parker",
+      submission_method: "portal",
+      confirmation_type: "portal_screen",
+      confirmation_identifier: "SGI-26-26-001",
+      evidence_references: ["screenshot.png"],
+    });
+    expect(receipt.ok).toBe(true);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("awaiting_outcome");
+  });
+
+  it("flags an outcome where the deal and the disposition disagree", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const aligned = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Closed Won", rfp_disposition: "won", confirmed_by: "nikki.parker" });
+    expect(aligned.ok === true && aligned.value.reconciliation_status).toBe("aligned");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
+
+    const mismatch = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Closed Lost", rfp_disposition: "Awarded to TSI", confirmed_by: "nikki.parker" });
+    expect(mismatch.ok === true && mismatch.value.reconciliation_status).toBe("mismatch");
+    expect(mismatch.ok === true && mismatch.value.final_outcome).toBe("unknown");
+    // A mismatch never closes the RFP on its own: a person resolves it.
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
+  });
+});

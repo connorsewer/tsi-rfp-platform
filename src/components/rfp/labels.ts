@@ -7,6 +7,7 @@ const OVERRIDES: Record<string, string> = {
   approved_trusted: "Approved",
   approved_with_conditions: "Approved with conditions",
   white_glove: "White glove",
+  usb: "USB",
   HCRCM: "Healthcare RCM",
   CXBPO: "CX/BPO",
   DEBTNEXT: "DebtNext",

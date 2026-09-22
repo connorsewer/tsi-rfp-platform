@@ -24,7 +24,8 @@ import { response_items, rfp_opportunities, sme_questions, type GovernanceFlag }
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { approveResponse, editResponse } from "./states";
 import { triageQueue } from "./triage";
-import { approveDispatch, draftSmeQuestion, markOverdue, openQuestionsFor, recordAnswer, routeToOwner } from "./sme";
+import { openQuestionsFor } from "@/lib/draft/draft";
+import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner } from "./sme";
 import { reviewerPacket, reviewersWithPackets } from "./packets";
 
 const rule = (title: string) => console.log(`\n${"=".repeat(78)}\n${title}`);

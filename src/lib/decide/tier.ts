@@ -127,8 +127,9 @@ export function latestTierRecommendation(db: Db, rfp_id: string): { recommendati
     .orderBy(desc(ai_runs.generated_at))
     .all();
   for (const run of runs) {
-    const output = run.output as { status?: string; result?: unknown } | null;
-    const parsed = parseRecommendation(output?.result);
+    // ai_runs.output = { result: <task output wrapper>, injection_hints }; the recommendation is one level down.
+    const output = run.output as { result?: { status?: string; result?: unknown } } | null;
+    const parsed = parseRecommendation(output?.result?.result);
     if (parsed) return { recommendation: parsed, ai_run_id: run.ai_run_id };
   }
   return null;

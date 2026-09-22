@@ -1,0 +1,105 @@
+import fs from "node:fs";
+import path from "node:path";
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { exportDir, recordEvent, stamp } from "./paths";
+
+/**
+ * WO-export item 3. What the tool *would* send to Zoho, and nothing more. There
+ * is no connection in the demo, no network call anywhere in this file, and no
+ * write path: BR-010 says nothing overwrites a Zoho field silently, so the only
+ * honest thing to show is the app's value beside an unknown one.
+ */
+export const ZOHO_PREVIEW_NOTE = "Preview only. Nothing is written to Zoho.";
+export const ZOHO_VALUE_UNKNOWN = "unknown (no connection in the demo)";
+
+/**
+ * Transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`.
+ * Every `zoho_api_field` in that template is still blank except the record id,
+ * because no field name has been confirmed with the Zoho admin yet.
+ * ponytail: seven rows inline beats reading a CSV out of the vault at runtime.
+ */
+const TEMPLATE = [
+  { app_field: "rfp_name", zoho_module: "RFPs", zoho_api_field: "", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
+  { app_field: "submission_deadline", zoho_module: "RFPs", zoho_api_field: "", direction: "bidirectional", conflict_policy: "latest_confirmed_source", confirmed: false },
+  { app_field: "decision_status", zoho_module: "RFPs", zoho_api_field: "", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
+  { app_field: "support_tier", zoho_module: "RFPs", zoho_api_field: "", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
+] as const;
+
+export interface ZohoPreviewRow {
+  field: string;
+  app_value: string;
+  zoho_module: string;
+  zoho_field: string;
+  direction: string;
+  conflict_policy: string;
+  confirmed: boolean;
+  zoho_value: string;
+}
+
+export interface ZohoPreview {
+  note: string;
+  rows: ZohoPreviewRow[];
+}
+
+/** Read-only. Eight fields, in the order a person reads a record. */
+export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) throw new Error(`zohoPreview: no RFP ${rfp_id}`);
+  const owner = rfp.opportunity_owner_id
+    ? db.select().from(people).where(eq(people.person_id, rfp.opportunity_owner_id)).get()
+    : undefined;
+
+  const fields: Array<{ field: string; app_field: string | null; app_value: string }> = [
+    { field: "Name", app_field: "rfp_name", app_value: rfp.rfp_name },
+    { field: "Issuer", app_field: null, app_value: rfp.issuer_name },
+    { field: "Deadline", app_field: "submission_deadline", app_value: rfp.submission_deadline ?? "not set" },
+    { field: "State", app_field: null, app_value: rfp.lifecycle_state },
+    { field: "Decision", app_field: "decision_status", app_value: rfp.decision_state },
+    { field: "Tier", app_field: "support_tier", app_value: rfp.support_tier ?? "not assigned" },
+    { field: "Owner", app_field: null, app_value: owner?.name ?? rfp.opportunity_owner_id ?? "unassigned" },
+    {
+      field: "Value",
+      app_field: null,
+      app_value: rfp.estimated_annual_value_usd === null ? "not estimated" : `${rfp.estimated_annual_value_usd} USD per year`,
+    },
+  ];
+
+  const rows = fields.map(({ field, app_field, app_value }) => {
+    const mapping = TEMPLATE.find((t) => t.app_field === app_field);
+    return {
+      field,
+      app_value,
+      zoho_module: mapping?.zoho_module ?? "unmapped",
+      zoho_field: mapping?.zoho_api_field || "unmapped",
+      direction: mapping?.direction ?? "unmapped",
+      conflict_policy: mapping?.conflict_policy ?? "unmapped",
+      confirmed: mapping?.confirmed ?? false,
+      zoho_value: `Zoho value: ${ZOHO_VALUE_UNKNOWN}`,
+    } satisfies ZohoPreviewRow;
+  });
+
+  return { note: ZOHO_PREVIEW_NOTE, rows };
+}
+
+/** The same table as a file. Writing it is the only side effect in this module. */
+export function zohoCsv(db: Db, rfp_id: string, actor_id = "export.zohoCsv"): string {
+  const { note, rows } = zohoPreview(db, rfp_id);
+  const header = ["field", "app_value", "zoho_module", "zoho_field", "direction", "conflict_policy", "confirmed", "zoho_value"];
+  const body = rows.map((r) => header.map((key) => csvCell(String(r[key as keyof ZohoPreviewRow]))).join(","));
+  const file = path.join(exportDir(rfp_id), `${stamp()}-zoho-preview.csv`);
+  fs.writeFileSync(file, [`# ${note}`, header.join(","), ...body].join("\n") + "\n", "utf8");
+
+  recordEvent(db, {
+    rfp_id,
+    event_type: "export.zoho_csv_created",
+    actor_id,
+    correlation_id: `export-${rfp_id}`,
+    related_object_type: "export_file",
+    metadata: { path: path.relative(process.cwd(), file), row_count: rows.length, mapped: rows.filter((r) => r.zoho_field !== "unmapped").length },
+  });
+  return file;
+}
+
+const csvCell = (value: string) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);

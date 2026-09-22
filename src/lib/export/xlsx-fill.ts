@@ -1,0 +1,150 @@
+import path from "node:path";
+import ExcelJS from "exceljs";
+import { and, asc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { package_items, requirements, response_items } from "@/lib/domain/schema";
+import { cellText, columnLetter, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { exportDir, recordEvent, stamp } from "./paths";
+
+/**
+ * WO-export item 2. Fill the client's own questionnaire in place: open the stored
+ * file, write each approved answer into the cell its requirement names, and save
+ * a new copy. Every other cell is left exactly as it was, and the original file
+ * is never opened for writing (BR-007).
+ */
+
+export interface FilledCell {
+  requirement_id: string;
+  source_label: string | null;
+  sheet: string;
+  cell: string;
+  characters: number;
+  /** What the saved file actually holds, read back after the save. */
+  read_back: string;
+}
+
+export interface UnslottedAnswer {
+  requirement_id: string;
+  source_label: string | null;
+  requirement_text: string;
+  reason: string;
+}
+
+export interface FillResult {
+  path: string;
+  original_filename: string;
+  written: FilledCell[];
+  unslotted: UnslottedAnswer[];
+}
+
+export async function fillQuestionnaire(
+  db: Db,
+  rfp_id: string,
+  package_item_id: string,
+  actor_id = "export.fillQuestionnaire",
+): Promise<FillResult> {
+  const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!item) throw new Error(`fillQuestionnaire: no package item ${package_item_id}`);
+  if (item.rfp_id !== rfp_id) throw new Error("fillQuestionnaire: that questionnaire belongs to another RFP.");
+
+  const rows = db
+    .select({ requirement: requirements, answer: response_items })
+    .from(response_items)
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .where(and(eq(response_items.rfp_id, rfp_id), eq(response_items.status, "approved")))
+    .orderBy(asc(requirements.ordinal))
+    .all();
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(item.storage_reference);
+
+  const written: FilledCell[] = [];
+  const unslotted: UnslottedAnswer[] = [];
+  // One layout read per sheet, only to find the sheet's short-answer column.
+  const yesNoColumn = new Map<string, number | null>();
+
+  for (const { requirement, answer } of rows) {
+    const slot = requirement.answer_slot;
+    const sheet = slot ? workbook.getWorksheet(slot.sheet) : undefined;
+    if (!slot || !sheet) {
+      unslotted.push({
+        requirement_id: requirement.requirement_id,
+        source_label: requirement.source_label,
+        requirement_text: requirement.requirement_text,
+        reason: slot ? `The workbook has no sheet named "${slot.sheet}".` : "This requirement has no answer slot, so it belongs in the Word document.",
+      });
+      continue;
+    }
+
+    writeValue(sheet.getCell(slot.cell), answer.response_text);
+    written.push({
+      requirement_id: requirement.requirement_id,
+      source_label: requirement.source_label,
+      sheet: slot.sheet,
+      cell: slot.cell,
+      characters: answer.response_text.length,
+      read_back: "",
+    });
+
+    if (requirement.response_type !== "yes_no") continue;
+    if (!yesNoColumn.has(slot.sheet)) yesNoColumn.set(slot.sheet, sheetLayout(sheet)?.yes_no_column ?? null);
+    const column = yesNoColumn.get(slot.sheet);
+    const short = shortAnswer(answer.response_text);
+    if (!column || !short) continue;
+    const row = sheet.getCell(slot.cell).row;
+    const shortCell = `${columnLetter(column)}${row}`;
+    writeValue(sheet.getCell(shortCell), short);
+    written.push({
+      requirement_id: requirement.requirement_id,
+      source_label: requirement.source_label,
+      sheet: slot.sheet,
+      cell: shortCell,
+      characters: short.length,
+      read_back: "",
+    });
+  }
+
+  // BR-007: the original filename survives into the export's name.
+  const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
+  const file = path.join(exportDir(rfp_id), `${stamp()}-${original_filename}`);
+  await workbook.xlsx.writeFile(file);
+
+  // Read back from the saved file, not from the workbook still in memory.
+  const saved = new ExcelJS.Workbook();
+  await saved.xlsx.readFile(file);
+  for (const w of written) w.read_back = cellText(saved.getWorksheet(w.sheet)!.getCell(w.cell));
+
+  recordEvent(db, {
+    rfp_id,
+    event_type: "export.xlsx_filled",
+    actor_id,
+    correlation_id: `export-${rfp_id}`,
+    related_object_type: "package_item",
+    related_object_id: package_item_id,
+    metadata: {
+      path: path.relative(process.cwd(), file),
+      original_filename,
+      cells_written: written.length,
+      cells: written.map((w) => `${w.sheet}!${w.cell}`),
+      unslotted: unslotted.map((u) => u.source_label ?? u.requirement_id),
+    },
+  });
+
+  return { path: file, original_filename, written, unslotted };
+}
+
+/**
+ * A value, never a formula, and the cell keeps the style the client gave it.
+ * `cell.style` is replaced wholesale because exceljs merges nothing on assignment.
+ */
+function writeValue(cell: ExcelJS.Cell, value: string): void {
+  const style = cell.style;
+  cell.value = value;
+  cell.style = { ...style, alignment: { ...(style.alignment ?? {}), wrapText: true } };
+}
+
+/** The short answer is taken from the text, never invented. No leading yes or no means no short answer. */
+function shortAnswer(response_text: string): string | null {
+  const match = /^\s*(yes|no)\b/i.exec(response_text);
+  return match ? match[1][0].toUpperCase() + match[1].slice(1).toLowerCase() : null;
+}
