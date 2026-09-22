@@ -28,7 +28,8 @@ function addRequirement(db: Db, rfp_id: string, opts: { text: string; category: 
 describe("assessGates", () => {
   it("only considers mandatory or unknown requirements in a gate category, and writes every gate unresolved", async () => {
     const { db, rfp_id } = setup();
-    const insurance = addRequirement(db, rfp_id, { text: "Carry $5M liability cover.", category: "insurance" });
+    const insurance = addRequirement(db, rfp_id, { text: "The proponent must carry $5M in liability cover.", category: "insurance" });
+    addRequirement(db, rfp_id, { text: "Proprietary and Confidential 13", category: "security" }); // a footer, never a gate
     addRequirement(db, rfp_id, { text: "Describe your reporting.", category: "reporting" }); // not a gate category
     addRequirement(db, rfp_id, { text: "Hold SOC 2 Type II.", category: "security", mandatory_level: "scored" }); // not mandatory
 
@@ -64,7 +65,7 @@ describe("assessGates", () => {
 describe("assessGates re-run", () => {
   it("skips requirements that already carry a gate, so a decided gate survives a second run", async () => {
     const { db, rfp_id } = setup();
-    const requirement_id = addRequirement(db, rfp_id, { text: "Carry $5M liability cover.", category: "insurance" });
+    const requirement_id = addRequirement(db, rfp_id, { text: "The proponent must carry $5M in liability cover.", category: "insurance" });
     await assessGates(db, createExtractStubGateway(), rfp_id, "c1");
     const gate = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, requirement_id)).get()!;
     decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: "nikki.parker" });
@@ -81,7 +82,7 @@ describe("assessGates re-run", () => {
 describe("decideGate", () => {
   it("is the only writer of final_disposition and records the actor", async () => {
     const { db, rfp_id } = setup();
-    const requirement_id = addRequirement(db, rfp_id, { text: "Carry $5M liability cover.", category: "insurance" });
+    const requirement_id = addRequirement(db, rfp_id, { text: "The proponent must carry $5M in liability cover.", category: "insurance" });
     await assessGates(db, createExtractStubGateway(), rfp_id, "c1");
     const gate = db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, requirement_id)).get()!;
 

@@ -39,7 +39,7 @@ async function realGateway(): Promise<AiGateway> {
 }
 
 async function main() {
-  const db = openDb("./data/rfp.sqlite");
+  const db = openDb(); // DATABASE_PATH points a rehearsal at a copy
   const rfp = db.select().from(rfp_opportunities).where(like(rfp_opportunities.rfp_name, "%Saskatchewan%")).get();
   if (!rfp) {
     console.error("[selfcheck] No Saskatchewan RFP in data/rfp.sqlite. Run `npx tsx src/lib/ingest/selfcheck.ts` first.");
@@ -62,8 +62,8 @@ async function main() {
   let maxChars: number | undefined;
   if (choice === "openai" || choice === "anthropic") {
     gateway = withProvider(await realGateway(), choice);
-    maxChars = SELFCHECK_MAX_CHARS;
-    console.log(`\n[selfcheck] live pass on ${choice}, context capped at ${SELFCHECK_MAX_CHARS.toLocaleString()} chars`);
+    maxChars = Number(process.env.EXTRACT_SELFCHECK_MAX_CHARS) || SELFCHECK_MAX_CHARS;
+    console.log(`\n[selfcheck] live pass on ${choice}, context capped at ${maxChars.toLocaleString()} chars`);
   } else {
     gateway = createExtractStubGateway({ cost_usd: 0 });
     console.log("\n[selfcheck] EXTRACT_SELFCHECK_PROVIDER not set — deterministic stub, nothing external is called");

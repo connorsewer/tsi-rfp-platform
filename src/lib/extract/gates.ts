@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { facts_registry, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
 import { writeSourceReferences } from "./context";
@@ -42,19 +42,22 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   // A requirement already assessed keeps its gate (and any disposition a person recorded).
   const gated = new Set(db.select({ id: requirement_gates.requirement_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => g.id));
   const candidates = rows.filter(
-    (r) => !gated.has(r.requirement_id) && (r.mandatory_level === "mandatory" || r.mandatory_level === "unknown") && GATE_CATEGORIES.includes(r.category.toLowerCase()),
+    (r) =>
+      !gated.has(r.requirement_id) &&
+      r.kind !== "boilerplate" &&
+      r.requirement_text.trim().length >= 40 && // a header or a title is never a gate
+      (r.mandatory_level === "mandatory" || r.mandatory_level === "unknown") &&
+      GATE_CATEGORIES.includes(r.category.toLowerCase()),
   );
   if (candidates.length === 0) {
     return { status: "skipped", reason: "No mandatory requirement in a gate category.", candidates: 0, gates_written: 0, by_classification: {}, cost_usd: null };
   }
 
-  // No TSI facts yet: the content library is the retrieve module's. The task
-  // then reports uncertainty rather than inventing a capability.
   const run = await gateway.generate(
     gateAssessorTask,
     {
       requirements: candidates.map((r) => ({ requirement_id: r.requirement_id, requirement_text: r.requirement_text, category: r.category })),
-      tsi_facts: [],
+      tsi_facts: registryFacts(db),
     },
     { rfp_id, correlation_id },
   );
@@ -96,6 +99,23 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   }
 
   return { status: "ok", candidates: candidates.length, gates_written, by_classification, ai_run_id: run.ai_run_id, cost_usd: run.usage.cost_usd };
+}
+
+/**
+ * The canonical-facts registry as the assessor's only TSI evidence (KB gate 2:
+ * reusable facts come from the registry alone). A demo-overlay row supersedes
+ * the registry row with the same label (D-009), and says so.
+ */
+export function registryFacts(db: Db): UntrustedText[] {
+  const rows = db.select().from(facts_registry).all();
+  const overlayLabels = new Set(rows.filter((r) => r.source === "demo_overlay").map((r) => r.label));
+  return rows
+    .filter((r) => r.source === "demo_overlay" || !overlayLabels.has(r.label))
+    .map((r) => ({
+      source_object_type: "facts_registry",
+      source_object_id: r.fact_id,
+      text: `${r.label}: ${r.value_text}${r.source === "demo_overlay" ? " (demo overlay, pending Budish sign-off; supersedes the registry row)" : ""}${r.note ? `. ${r.note}` : ""}`,
+    }));
 }
 
 export interface DecideGateInput {

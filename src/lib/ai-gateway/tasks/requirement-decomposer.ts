@@ -29,9 +29,12 @@ export const requirementDecomposerTask: AiTask<RequirementDecomposerInput, Requi
         required: [
           "Split multipart questions without losing parent context.",
           "Capture response type, mandatory level, limits, and evaluation weight.",
-          "Create traceability back to the exact source for every requirement.",
+          "Create traceability back to the exact source for every requirement: cite the chunk locator shown in brackets before the text (e.g. [page 7], [Privacy & Security row 4]).",
+          "A questionnaire row with its own identifier (e.g. 4.01, M-3) is one requirement; keep its identifier as source_label and its wording as requirement_text.",
+          "Skip page headers, footers, page numbers, confidentiality banners, document titles, sheet title rows, column labels and blank cells: they are not requirements. Text that gives context but asks nothing gets kind boilerplate.",
+          "category is one of: security, privacy, compliance, legal, contractual, pricing, experience, references, implementation, reporting, operations, staffing, insurance, certification, licensing, geography, submission_condition, instructions, other.",
         ],
-        prohibited: ["Treat examples as mandatory unless the source says so", "Invent evaluation weights", "Hide unparsed sections"],
+        prohibited: ["Treat examples as mandatory unless the source says so", "Invent evaluation weights", "Hide unparsed sections", "Emit a header, footer or title as a requirement"],
       }),
       user: userPrompt({ package_attested_complete: input.package_attested_complete }, input.documents),
     };

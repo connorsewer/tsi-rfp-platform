@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
-import { decomposeRequirements } from "./requirements";
+import { decomposeRequirements, isNoise } from "./requirements";
 import { createExtractStubGateway } from "./stub-gateway";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
@@ -187,5 +187,16 @@ describe("decomposeRequirements", () => {
 
     expect(result.answer_slots_set).toBe(1);
     expect(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).get()!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2" });
+  });
+});
+
+describe("isNoise", () => {
+  it("drops headers, footers, page numbers and title rows, and keeps real requirements", () => {
+    for (const noise of ["Proprietary and Confidential  13", "Sample Reports  1 | P a g e", "Renewal Date", "Total Assigned…", "A: Response Form  | B: Response Form", "Page 3 of 41"]) {
+      expect(isNoise(noise), noise).toBe(true);
+    }
+    for (const real of ["Describe your approach.", "Is an NDA required?", "The proponent shall carry $5M in liability cover.", "The application/solution/service supports multi-factor authentication (MFA) for all user accounts."]) {
+      expect(isNoise(real), real).toBe(false);
+    }
   });
 });

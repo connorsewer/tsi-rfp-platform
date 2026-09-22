@@ -28,6 +28,8 @@ export interface DecomposeResult {
   requirements_written: number;
   by_kind: Record<string, number>;
   duplicates_dropped: number;
+  /** Headers, footers, page numbers and title rows the model still emitted. */
+  noise_dropped: number;
   artifacts_written: number;
   answer_slots_set: number;
   windows: number;
@@ -42,7 +44,7 @@ export async function decomposeRequirements(
   correlation_id: string,
   opts: { maxChars?: number; pageWindow?: number; overlap?: number } = {},
 ): Promise<DecomposeResult> {
-  const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
+  const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, noise_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
   if (!canStartExtraction(db, rfp_id)) {
     return { status: "skipped", reason: "The package is not attested: extraction needs a portal checklist first.", ...empty };
   }
@@ -67,6 +69,7 @@ export async function decomposeRequirements(
   const by_kind: Record<string, number> = {};
   let requirements_written = 0;
   let duplicates_dropped = 0;
+  let noise_dropped = 0;
   let artifacts_written = 0;
   let answer_slots_set = 0;
   let windows = 0;
@@ -90,6 +93,10 @@ export async function decomposeRequirements(
       const minted = new Map<string, string>();
       const kept: Decomposed[] = [];
       for (const req of run.output.result.requirements) {
+        if (isNoise(req.requirement_text)) {
+          noise_dropped++;
+          continue;
+        }
         const key = normalize(req.normalized_requirement || req.requirement_text);
         const existing = seen.get(key);
         if (existing) {
@@ -152,7 +159,7 @@ export async function decomposeRequirements(
       event_type: "extraction.requirements_recorded",
       actor_type: "system",
       actor_id: "extract.decomposeRequirements",
-      metadata: { requirements_written, by_kind, duplicates_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids },
+      metadata: { requirements_written, by_kind, duplicates_dropped, noise_dropped, artifacts_written, answer_slots_set, windows, ai_run_ids },
     })
     .run();
 
@@ -161,12 +168,29 @@ export async function decomposeRequirements(
     requirements_written,
     by_kind,
     duplicates_dropped,
+    noise_dropped,
     artifacts_written,
     answer_slots_set,
     windows,
     ai_run_ids,
     cost_usd,
   };
+}
+
+const DIRECTIVE = /\b(shall|must|should|will|provide|describe|confirm|submit|include|identify|explain|list|attach|indicate|state|demonstrate|complete|specify|propos|require|ensure|maintain|support|name|define|outline|detail|summari[sz]e|give|answer|respond|offer|certify|acknowledge)/i;
+
+/**
+ * A page header, footer, page number, banner or sheet title that a fast model
+ * emitted as a "requirement". Short, asks nothing, directs nothing.
+ * ponytail: word-count heuristic; a classifier if real questions start getting dropped.
+ */
+export function isNoise(text: string): boolean {
+  const t = text.trim();
+  if (/P\s?a\s?g\s?e\b|^proprietary and confidential\b|\bpage \d+ of \d+\b/i.test(t)) return true;
+  const words = t.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
+  if (words.length >= 8) return false;
+  // A short line that is a sentence (ends in . or !) or asks or directs is kept.
+  return !/[.!?]$/.test(t) && !DIRECTIVE.test(t);
 }
 
 function nextOrdinal(db: Db, rfp_id: string): number {
