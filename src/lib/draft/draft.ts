@@ -1,0 +1,256 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
+import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
+import type { LineOfBusiness } from "@/lib/domain/enums";
+import {
+  ai_runs,
+  requirements,
+  response_items,
+  rfp_opportunities,
+  source_references,
+  workflow_events,
+} from "@/lib/domain/schema";
+import type { CitedClaim } from "@/lib/domain/source-reference";
+import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
+import { policy } from "@/config/policy";
+import { frozenSourcesFor } from "./sources";
+import { routingFor } from "./confidence";
+
+/**
+ * WO-draft item 2. Two phases, in order (plan §5b rule 2):
+ *   1. retrieve  -> a frozen `retrieval_snapshots` row.
+ *   2. AI-TASK-009 reads that set and nothing else. No tools, no second search.
+ *
+ * A claim that cites an id outside the frozen set is not trusted and not
+ * deleted: the id is dropped, the claim is marked `unsupported`, and its text is
+ * added to `unsupported_inferences` where a reviewer will see it.
+ */
+
+export type ResponseItemRow = typeof response_items.$inferSelect;
+
+export interface DraftInput {
+  rfp_id: string;
+  requirement_id: string;
+  correlation_id: string;
+  /** The approved opportunity strategy, when one exists. */
+  strategy?: string | null;
+}
+
+export interface DraftResult {
+  status: "ok" | "skipped";
+  reason?: string;
+  response_item: ResponseItemRow | null;
+  retrieval_snapshot_id: string | null;
+  ai_run_id: string | null;
+  /** Ids dropped because they were not in the frozen set. */
+  rejected_source_ids: string[];
+  stale_source_ids: string[];
+  cost_usd: number;
+  input_tokens: number;
+  output_tokens: number;
+}
+
+/** Sources are filtered to the RFP's line of business plus the cross-LOB library. */
+const lobFilter = (lob: string): LineOfBusiness[] => [lob as LineOfBusiness, "OTHER"];
+
+/** What the model is told about length and answer shape, in one line. */
+export function formatConstraints(r: typeof requirements.$inferSelect): string | null {
+  const parts = [`Response type: ${r.response_type.replace(/_/g, " ")}.`];
+  if (r.character_limit) parts.push(`Hard limit ${r.character_limit} characters.`);
+  if (r.page_limit) parts.push(`Hard limit ${r.page_limit} pages.`);
+  if (r.answer_slot) parts.push(`The answer is pasted into sheet ${r.answer_slot.sheet}, cell ${r.answer_slot.cell}.`);
+  return parts.join(" ");
+}
+
+/** Drops out-of-set ids and marks what it dropped. Pure, so the test can read it directly. */
+export function enforceFrozenCitations(
+  claims: CitedClaim[],
+  frozenIds: string[],
+): { claims: CitedClaim[]; rejected: string[]; unsupported: string[] } {
+  const allowed = new Set(frozenIds);
+  const rejected: string[] = [];
+  const unsupported: string[] = [];
+  const kept = claims.map((claim) => {
+    const outside = claim.source_ids.filter((id) => !allowed.has(id));
+    if (outside.length === 0) return claim;
+    rejected.push(...outside);
+    unsupported.push(claim.claim_text);
+    return { ...claim, source_ids: claim.source_ids.filter((id) => allowed.has(id)), support_class: "unsupported" as const };
+  });
+  return { claims: kept, rejected, unsupported };
+}
+
+export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInput): Promise<DraftResult> {
+  const empty = { response_item: null, retrieval_snapshot_id: null, ai_run_id: null, rejected_source_ids: [], stale_source_ids: [], cost_usd: 0, input_tokens: 0, output_tokens: 0 };
+  const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
+  if (!requirement) return { status: "skipped", reason: "No such requirement.", ...empty };
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { status: "skipped", reason: "No such RFP.", ...empty };
+
+  // Phase 1.
+  const { snapshot } = await retrieveForRequirement(db, gateway, {
+    rfp_id: input.rfp_id,
+    requirement_id: input.requirement_id,
+    requirement_text: requirement.requirement_text,
+    lob: lobFilter(rfp.line_of_business),
+    correlation_id: input.correlation_id,
+  });
+  const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
+  const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
+  if (frozen.sources.length === 0) {
+    return {
+      status: "skipped",
+      reason: `The library returned nothing usable for this requirement${stale_source_ids.length ? `; ${stale_source_ids.length} retrieved items changed since the snapshot` : ""}.`,
+      ...empty,
+      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
+      stale_source_ids,
+    };
+  }
+
+  // Phase 2: the frozen set and nothing else.
+  const parent = requirement.parent_requirement_id
+    ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
+    : undefined;
+  const run = await gateway.generate(
+    contentRetrievalAndResponseDraftTask,
+    {
+      requirement_text: requirement.requirement_text,
+      parent_context: parent?.requirement_text ?? null,
+      approved_strategy: input.strategy ?? null,
+      retrieved_sources: frozen.sources,
+      format_constraints: formatConstraints(requirement),
+    },
+    {
+      rfp_id: input.rfp_id,
+      correlation_id: input.correlation_id,
+      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
+      source_reference_ids: frozen.ids,
+    },
+  );
+  const usage = { cost_usd: run.usage.cost_usd ?? 0, input_tokens: run.usage.input_tokens, output_tokens: run.usage.output_tokens };
+  if (run.output.status !== "ok" || !run.output.result) {
+    const failure = run.output.failure;
+    return {
+      status: "skipped",
+      reason: failure ? `${failure.reason_code}: ${failure.summary}` : "The model returned no draft.",
+      ...empty,
+      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
+      ai_run_id: run.ai_run_id,
+      stale_source_ids,
+      ...usage,
+    };
+  }
+
+  const result = run.output.result;
+  const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
+  const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
+
+  // One source_references row per cited item; the whole library answer is the locator.
+  const captured_at = new Date().toISOString();
+  const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
+  const refIds = cited.map((content_item_id) => {
+    const source = byId.get(content_item_id);
+    return db
+      .insert(source_references)
+      .values({
+        source_object_type: "content_item",
+        source_object_id: content_item_id,
+        locator_type: "whole_document",
+        locator_value: source?.title ?? content_item_id,
+        evidence_text: null,
+        checksum: source?.content_hash ?? null,
+        captured_at,
+        captured_by: "draft.draftResponse",
+      })
+      .returning()
+      .get().source_reference_id;
+  });
+
+  const previous = db
+    .select()
+    .from(response_items)
+    .where(eq(response_items.requirement_id, input.requirement_id))
+    .orderBy(desc(response_items.version))
+    .get();
+  const profile: ConfidenceProfile = result.confidence_profile;
+  const routing = routingFor(profile, policy);
+
+  const row = db
+    .insert(response_items)
+    .values({
+      rfp_id: input.rfp_id,
+      requirement_id: input.requirement_id,
+      version: (previous?.version ?? 0) + 1,
+      response_text: result.response_text,
+      status: routing.status,
+      source_content_item_ids: cited,
+      source_reference_ids: refIds,
+      claims,
+      confidence_profile: profile,
+      unsupported_inferences: [...result.unsupported_inferences, ...unsupported],
+      required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
+      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
+      ai_run_id: run.ai_run_id,
+      change_history: previous ? [{ at: captured_at, actor_id: "draft.draftResponse", action: "redrafted", from_version: previous.version }] : [],
+    })
+    .returning()
+    .get();
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id: input.correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: "response_item.drafted",
+      actor_type: "system",
+      actor_id: "draft.draftResponse",
+      new_state: routing.status,
+      related_object_type: "response_item",
+      related_object_id: row.response_item_id,
+      metadata: {
+        requirement_id: input.requirement_id,
+        version: row.version,
+        cited_source_count: cited.length,
+        rejected_source_ids: rejected,
+        stale_source_ids,
+        required_reviews: routing.required_reviews,
+      },
+    })
+    .run();
+
+  db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
+
+  return { status: "ok", response_item: row, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
+}
+
+/**
+ * The drafter's open questions, read back out of the `ai_runs` row the gateway
+ * already wrote. No column and no second table for them (AGENTS.md rule 4);
+ * the review module turns them into AI-TASK-011 SME questions.
+ */
+export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {
+  if (!ai_run_id) return [];
+  const run = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
+  const output = run?.output as { result?: { open_questions?: string[] } } | null;
+  return output?.result?.open_questions ?? [];
+}
+
+/** Current draft for a requirement: highest version. */
+export function currentDraft(db: Db, requirement_id: string): ResponseItemRow | undefined {
+  return db
+    .select()
+    .from(response_items)
+    .where(eq(response_items.requirement_id, requirement_id))
+    .orderBy(desc(response_items.version))
+    .get();
+}
+
+export function draftVersions(db: Db, rfp_id: string, requirement_id: string): ResponseItemRow[] {
+  return db
+    .select()
+    .from(response_items)
+    .where(and(eq(response_items.rfp_id, rfp_id), eq(response_items.requirement_id, requirement_id)))
+    .orderBy(desc(response_items.version))
+    .all();
+}

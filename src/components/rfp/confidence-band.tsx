@@ -1,11 +1,7 @@
-export type Band = "low" | "medium" | "high";
+import { bandFor, type Band } from "@/lib/draft/confidence";
 
-/** Thresholds are fixed copy from the work order: low < 0.6, medium < 0.8, high. */
-export function bandFor(value: number): Band {
-  if (value < 0.6) return "low";
-  if (value < 0.8) return "medium";
-  return "high";
-}
+// One definition of the bands, in the draft module that routes on them.
+export { bandFor, type Band };
 
 const TONE: Record<Band, string> = {
   low: "border-gov-red/35 bg-gov-red-tint text-gov-red",

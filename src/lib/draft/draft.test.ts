@@ -1,0 +1,312 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { content_items, jobs, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
+import { contentHash } from "@/lib/retrieve/import";
+import { reindexAll } from "@/lib/retrieve/fts";
+import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
+import { searchContent } from "@/lib/retrieve/search";
+import { policy } from "@/config/policy";
+import { frozenSourcesFor } from "./sources";
+import { draftResponse, enforceFrozenCitations } from "./draft";
+import { checkCitations, verdictFor } from "./citation-check";
+import { bandFor, routingFor } from "./confidence";
+import { draftAll } from "./batch";
+
+const SOURCES = [
+  { title: "Do you enforce multi-factor authentication?", body: "TSI uses Entrust Identity Guard for two-factor authentication for remote users." },
+  { title: "Describe your role-based access control model", body: "Access is granted by role, on least privilege and need to know." },
+];
+
+const PROFILE = { source_support: 0.9, requirement_coverage: 0.95, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
+
+function seed() {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "Draft test", issuer_name: "Province of Testing", line_of_business: "TSI_CANADA", lifecycle_state: "drafting" })
+    .returning()
+    .get();
+  const ids = SOURCES.map(
+    (s) =>
+      db
+        .insert(content_items)
+        .values({
+          title: s.title,
+          content_type: "atomic_answer",
+          content_text_or_reference: s.body,
+          content_hash: contentHash(s.title, s.body),
+          line_of_business_tags: ["TSI_CANADA"],
+          domain_tags: ["information_security"],
+          origin: "responsive_export",
+          usage_count: 7,
+        })
+        .returning()
+        .get().content_item_id,
+  );
+  reindexAll(db);
+  const requirement = db
+    .insert(requirements)
+    .values({
+      rfp_id: rfp.rfp_id,
+      requirement_text: "Describe your multi-factor authentication and role-based access control.",
+      normalized_requirement: "describe your multi-factor authentication and role-based access control.",
+      category: "security",
+      character_limit: 2000,
+    })
+    .returning()
+    .get();
+  return { db, rfp_id: rfp.rfp_id, requirement_id: requirement.requirement_id, content_ids: ids };
+}
+
+interface StubScript {
+  /** Claims the model emits; `source_ids` are read literally so a test can cite a ghost. */
+  claims?: Array<{ claim_text: string; source_ids: string[] }>;
+  profile?: typeof PROFILE;
+  /** Choice + probability the judge returns, per call. Cycles when shorter. */
+  judge?: Array<{ choice: string; probability: number }>;
+  calibrated?: boolean;
+  failAfter?: number;
+}
+
+function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
+  const generateCalls: GenerateOptions[] = [];
+  const judgeStates: Array<Record<string, unknown>> = [];
+  let judgeIndex = 0;
+  return {
+    generateCalls,
+    judgeStates,
+    async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, _input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
+      generateCalls.push(opts);
+      if (script.failAfter !== undefined && generateCalls.length > script.failAfter) throw new SpendCeilingError("openai", 10.5, 10);
+      const claims = (script.claims ?? [{ claim_text: "TSI uses two-factor authentication for remote users.", source_ids: opts.source_reference_ids ?? [] }]).map((c) => ({
+        ...c,
+        support_class: "direct_source" as const,
+      }));
+      const output = {
+        status: "ok",
+        failure: null,
+        result: {
+          response_text: claims.map((c) => c.claim_text).join(" "),
+          claims,
+          confidence_profile: script.profile ?? PROFILE,
+          unsupported_inferences: [],
+          required_domain_reviews: ["information_security"],
+          open_questions: ["Which MFA methods does the client accept?"],
+        },
+      };
+      return {
+        ai_run_id: `stub-${task.id}-${generateCalls.length}`,
+        output: output as TOutput,
+        provenance: {
+          task_id: task.id,
+          task_version: task.version,
+          provider: "openai",
+          model_id: "stub",
+          prompt_hash: "stub",
+          schema_version: "1.0.0",
+          retrieval_snapshot_id: opts.retrieval_snapshot_id ?? null,
+          source_reference_ids: opts.source_reference_ids ?? [],
+          generated_at: new Date().toISOString(),
+          human_confirmed: false,
+        },
+        usage: { input_tokens: 100, output_tokens: 20, cost_usd: 0.01, latency_ms: 1 },
+      };
+    },
+    async judge(state, questions): Promise<JudgeResult> {
+      judgeStates.push(state);
+      const scripted = script.judge?.[judgeIndex % (script.judge.length || 1)] ?? { choice: "supports", probability: 0.95 };
+      judgeIndex += 1;
+      return {
+        adapter: script.calibrated === false ? "llm-fallback" : "typesafe",
+        calibrated: script.calibrated ?? true,
+        answers: questions.map((q) => ({ kind: "choice" as const, id: q.id, choice: scripted.choice, probabilities: { [scripted.choice]: scripted.probability } })),
+        usage: { input_tokens: 10, output_tokens: 2, cost_usd: 0.0001, latency_ms: 1 },
+        ai_run_id: `stub-judge-${judgeIndex}`,
+      };
+    },
+  };
+}
+
+describe("frozenSourcesFor", () => {
+  it("excludes a source whose text changed since the snapshot and reports it", () => {
+    const { db, rfp_id, requirement_id, content_ids } = seed();
+    const hits = searchContent(db, { query: "multi-factor authentication role-based access", limit: 10 });
+    const snapshot = createRetrievalSnapshot(db, { rfp_id, requirement_id, query: "q", hits });
+    expect(frozenSourcesFor(db, snapshot.retrieval_snapshot_id).sources).toHaveLength(2);
+
+    db.update(content_items).set({ content_hash: "changed-since-the-snapshot" }).where(eq(content_items.content_item_id, content_ids[0])).run();
+    const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
+    expect(frozen.ids).not.toContain(content_ids[0]);
+    expect(frozen.stale.map((s) => s.content_item_id)).toEqual([content_ids[0]]);
+    expect(frozen.sources[0].source_object_type).toBe("content_item");
+  });
+});
+
+describe("enforceFrozenCitations", () => {
+  it("drops an id outside the frozen set and marks the claim unsupported", () => {
+    const { claims, rejected, unsupported } = enforceFrozenCitations(
+      [
+        { claim_text: "In the set.", source_ids: ["a"], support_class: "direct_source" },
+        { claim_text: "Invented.", source_ids: ["a", "ghost"], support_class: "direct_source" },
+      ],
+      ["a"],
+    );
+    expect(claims[0].support_class).toBe("direct_source");
+    expect(claims[1]).toEqual({ claim_text: "Invented.", source_ids: ["a"], support_class: "unsupported" });
+    expect(rejected).toEqual(["ghost"]);
+    expect(unsupported).toEqual(["Invented."]);
+  });
+});
+
+describe("draftResponse", () => {
+  it("writes a cited draft, one source_references row per cited item, and the event", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const result = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(result.status).toBe("ok");
+    const row = result.response_item!;
+    expect(row.version).toBe(1);
+    expect(row.status).toBe("drafted");
+    expect(row.source_content_item_ids.length).toBe(2);
+    expect(row.retrieval_snapshot_id).toBe(result.retrieval_snapshot_id);
+
+    const refs = db.select().from(source_references).all();
+    expect(refs).toHaveLength(2);
+    expect(refs[0].locator_type).toBe("whole_document");
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()!.status).toBe("drafted");
+    const events = db.select().from(workflow_events).all().map((e) => e.event_type);
+    expect(events).toContain("retrieval.snapshot_created");
+    expect(events).toContain("response_item.drafted");
+  });
+
+  it("downgrades a claim that cites outside the frozen set and increments the version", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const second = await draftResponse(
+      db,
+      stubGateway({ claims: [{ claim_text: "TSI holds a HITRUST certification.", source_ids: ["not-in-the-frozen-set"] }] }),
+      { rfp_id, requirement_id, correlation_id: "c2" },
+    );
+    const row = second.response_item!;
+    expect(row.version).toBe(2);
+    expect(row.claims[0].support_class).toBe("unsupported");
+    expect(row.claims[0].source_ids).toEqual([]);
+    expect(row.source_content_item_ids).toEqual([]);
+    expect(row.unsupported_inferences).toContain("TSI holds a HITRUST certification.");
+    expect(second.rejected_source_ids).toEqual(["not-in-the-frozen-set"]);
+  });
+
+  it("routes a weak profile to review without ever approving it", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const result = await draftResponse(db, stubGateway({ profile: { ...PROFILE, promise_risk: 0.4 } }), { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(result.response_item!.status).toBe("needs_domain_review");
+    expect(result.response_item!.required_domain_reviews).toContain("ops_or_legal_review");
+  });
+});
+
+describe("bandFor and routingFor", () => {
+  it("bands on the fixed thresholds", () => {
+    expect([bandFor(0.59), bandFor(0.6), bandFor(0.8)]).toEqual(["low", "medium", "high"]);
+  });
+
+  it("names one review per threshold it misses", () => {
+    expect(routingFor(PROFILE, policy)).toMatchObject({ required_reviews: [], status: "drafted" });
+    const weak = routingFor({ source_support: 0.7, requirement_coverage: 0.5, freshness: 0.5, promise_risk: 0.5, overall: 0.5 }, policy);
+    expect(weak.required_reviews).toEqual(["domain_review", "content_owner_review", "ops_or_legal_review", "return_to_drafting"]);
+    expect(weak.status).toBe("needs_domain_review");
+    expect(weak.reasons[0].because).toContain("0.80");
+  });
+
+  it("keeps each dimension separate: one weak number routes on its own", () => {
+    expect(routingFor({ ...PROFILE, freshness: 0.6 }, policy).required_reviews).toEqual(["content_owner_review"]);
+  });
+});
+
+describe("checkCitations", () => {
+  const accept = policy.drafting.citation_check_accept.value;
+
+  it("maps the judge's choice and probability to a verdict", () => {
+    expect(verdictFor("supports", 0.95, accept)).toBe("green");
+    expect(verdictFor("contradicts", 0.95, accept)).toBe("red");
+    expect(verdictFor("says_nothing", 0.99, accept)).toBe("amber");
+    expect(verdictFor("supports", 0.5, accept)).toBe("amber");
+    expect(verdictFor("contradicts", 0.5, accept)).toBe("amber");
+  });
+
+  it("flags every claim-source pair, carries the calibrated flag and sets source support", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const gateway = stubGateway();
+    const result = await checkCitations(db, gateway, drafted.response_item!.response_item_id, "c1");
+    expect(result.flags).toHaveLength(2);
+    expect(result.flags.every((f) => f.kind === "citation_check" && f.verdict === "green" && f.calibrated === true)).toBe(true);
+    expect(result.flags[0].detail).toContain("supports");
+    expect(result.source_support).toBe(1);
+    expect(Object.keys(gateway.judgeStates[0])).toEqual(["claim", "source_passage"]);
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.confidence_profile!.source_support).toBe(1);
+  });
+
+  it("goes amber on low confidence and says the probability is estimated", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const result = await checkCitations(
+      db,
+      stubGateway({ judge: [{ choice: "supports", probability: 0.4 }], calibrated: false }),
+      drafted.response_item!.response_item_id,
+      "c1",
+    );
+    expect(result.flags.map((f) => f.verdict)).toEqual(["amber", "amber"]);
+    expect(result.flags[0].calibrated).toBe(false);
+    expect(result.flags[0].detail).toContain("estimated");
+    expect(result.source_support).toBe(0);
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.status).toBe("needs_domain_review");
+  });
+
+  it("caps the sources it checks per claim at three", async () => {
+    const { db, rfp_id, requirement_id, content_ids } = seed();
+    const drafted = await draftResponse(
+      db,
+      stubGateway({ claims: [{ claim_text: "One claim, four citations.", source_ids: [...content_ids, ...content_ids] }] }),
+      { rfp_id, requirement_id, correlation_id: "c1" },
+    );
+    const result = await checkCitations(db, stubGateway(), drafted.response_item!.response_item_id, "c1");
+    expect(result.calls).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("draftAll", () => {
+  function seedQueue(): { db: Db; rfp_id: string } {
+    const { db, rfp_id } = seed();
+    for (const text of ["Describe your encryption at rest.", "Describe your incident response.", "Describe your retention schedule."]) {
+      db.insert(requirements).values({ rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "security" }).run();
+    }
+    return { db, rfp_id };
+  }
+
+  it("drafts up to the limit, skips nothing it already drafted, and records progress", async () => {
+    const { db, rfp_id } = seedQueue();
+    const result = await draftAll(db, stubGateway(), rfp_id, "c1", { limit: 2 });
+    expect(result.drafted).toBe(2);
+    expect(result.remaining).toBe(2);
+    const job = db.select().from(jobs).where(eq(jobs.job_id, result.job_id)).get()!;
+    expect(job.status).toBe("succeeded");
+    expect(job.progress).toBe(1);
+    // A second run picks up where the first stopped.
+    expect((await draftAll(db, stubGateway(), rfp_id, "c2", { limit: 1 })).remaining).toBe(1);
+  });
+
+  it("stops cleanly on the spend ceiling and says how many are left", async () => {
+    const { db, rfp_id } = seedQueue();
+    const result = await draftAll(db, stubGateway({ failAfter: 1 }), rfp_id, "c1", { limit: 4 });
+    expect(result.drafted).toBe(1);
+    expect(result.stopped_reason).toContain("Spend ceiling");
+    expect(result.stopped_reason).toContain("3 of 4");
+    expect(result.remaining).toBe(3);
+    const job = db.select().from(jobs).where(eq(jobs.job_id, result.job_id)).get()!;
+    expect(job.status).toBe("failed");
+    expect(job.error).toContain("Spend ceiling");
+  });
+});
