@@ -151,7 +151,7 @@ function stubGates(input: GateAssessorInput) {
         gate_category: /^\[([a-z_]+)\]/i.exec(r.text)?.[1] ?? "security",
         system_classification: "unresolved" as const,
         system_rationale: "Stub gateway: no TSI facts supplied, so the gate stays unresolved for a person.",
-        confidence: 0.4,
+        confidence: 0.6,
         citations: [],
       })),
     },

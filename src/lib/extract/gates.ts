@@ -46,7 +46,7 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
       !gated.has(r.requirement_id) &&
       r.kind !== "boilerplate" &&
       r.requirement_text.trim().length >= 40 && // a header or a title is never a gate
-      (r.mandatory_level === "mandatory" || r.mandatory_level === "unknown") &&
+      r.mandatory_level === "mandatory" && // ponytail: "unknown" made every row a gate on the fast tier; a person can still add one
       GATE_CATEGORIES.includes(r.category.toLowerCase()),
   );
   if (candidates.length === 0) {
@@ -78,8 +78,11 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   const by_classification: Record<string, number> = {};
   let gates_written = 0;
 
+  const written = new Set<string>();
   for (const gate of run.output.result.gates) {
-    if (!known.has(gate.requirement_id)) continue; // a model-invented id is dropped, not written
+    if (!known.has(gate.requirement_id) || written.has(gate.requirement_id)) continue; // invented or repeated ids are dropped
+    written.add(gate.requirement_id);
+    if (gate.confidence < 0.5 && gate.system_classification === "unresolved") continue; // a shrug is not a gate
     db.insert(requirement_gates)
       .values({
         rfp_id,
