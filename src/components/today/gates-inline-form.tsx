@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { GateForm } from "@/components/extract/gate-form";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -110,112 +109,107 @@ export function GatesInlineForm({
         </section>
 
         {passes.length > 1 && (
-          <section aria-labelledby={`${ids}-many`} className="mt-6 flex max-w-2xl flex-col gap-3 border-t border-border pt-4">
-            <div>
-              <h3 id={`${ids}-many`} className={H3}>
-                Or record the {passes.length} likely passes together
-              </h3>
-              <p className="mt-0.5 text-xs text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
-            </div>
-            <div className="flex items-center gap-3 text-[13px]">
-              <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
-                Check all {passes.length}
-              </button>
-              {checked.size > 0 && (
-                <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setChecked(new Set())}>
-                  Clear
+          <details className="mt-6 max-w-2xl border-t border-border pt-4">
+            <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2 select-none hover:decoration-link">
+              Record the {passes.length} likely passes together
+            </summary>
+            <section aria-label={`Record the ${passes.length} likely passes together`} className="mt-3 flex flex-col gap-3">
+              <p className="text-xs text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
+              <div className="flex items-center gap-3 text-[13px]">
+                <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
+                  Check all {passes.length}
                 </button>
+                {checked.size > 0 && (
+                  <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setChecked(new Set())}>
+                    Clear
+                  </button>
+                )}
+              </div>
+              <ul className="flex max-h-72 flex-col overflow-y-auto rounded-sm border border-border">
+                {passes.map((g) => {
+                  const on = checked.has(g.gate.gate_id);
+                  return (
+                    <li key={g.gate.gate_id} className="border-b border-border last:border-b-0">
+                      <label className={cn("flex cursor-pointer items-start gap-2.5 px-3 py-2 text-[13px]", on ? "bg-selection" : "hover:bg-surface-hover")}>
+                        <input
+                          type="checkbox"
+                          className={cn(CHECKBOX, "mt-0.5")}
+                          checked={on}
+                          onChange={() =>
+                            setChecked((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(g.gate.gate_id)) next.delete(g.gate.gate_id);
+                              else next.add(g.gate.gate_id);
+                              return next;
+                            })
+                          }
+                        />
+                        <span className="w-12 shrink-0 font-medium tabular-nums">{g.label}</span>
+                        <span className="min-w-0 flex-1 text-pretty">
+                          {g.text}
+                          <span className="mt-0.5 block text-xs text-muted-foreground">{g.gate.rationale}</span>
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${ids}-notes`} className="text-[13px] font-medium">
+                  Rationale for the checked gates
+                </label>
+                <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="Standard capabilities TSI meets today; checked against the current SOC 2 and insurance certificates" />
+              </div>
+              {error && (
+                <p role="alert" className="text-[13px] text-gov-contradicts">
+                  {error}
+                </p>
               )}
-            </div>
-            <ul className="flex max-h-72 flex-col overflow-y-auto rounded-sm border border-border">
-              {passes.map((g) => {
-                const on = checked.has(g.gate.gate_id);
-                return (
-                  <li key={g.gate.gate_id} className="border-b border-border last:border-b-0">
-                    <label className={cn("flex cursor-pointer items-start gap-2.5 px-3 py-2 text-[13px]", on ? "bg-selection" : "hover:bg-surface-hover")}>
-                      <input
-                        type="checkbox"
-                        className={cn(CHECKBOX, "mt-0.5")}
-                        checked={on}
-                        onChange={() =>
-                          setChecked((prev) => {
-                            const next = new Set(prev);
-                            if (next.has(g.gate.gate_id)) next.delete(g.gate.gate_id);
-                            else next.add(g.gate.gate_id);
-                            return next;
-                          })
-                        }
-                      />
-                      <span className="w-12 shrink-0 font-medium tabular-nums">{g.label}</span>
-                      <span className="min-w-0 flex-1 text-pretty">
-                        {g.text}
-                        <span className="mt-0.5 block text-xs text-muted-foreground">{g.gate.rationale}</span>
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${ids}-notes`} className="text-[13px] font-medium">
-                Rationale for the checked gates
-              </label>
-              <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="Standard capabilities TSI meets today; checked against the current SOC 2 and insurance certificates" />
-            </div>
-            {error && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
-                {error}
-              </p>
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!!missing || pending}
-                aria-busy={pending}
-                onClick={() => {
-                  const fd = new FormData();
-                  for (const g of picked) fd.append("gate_id", g.gate.gate_id);
-                  fd.set("decided_by", actorId);
-                  fd.set("notes", notes.trim());
-                  setError(null);
-                  start(async () => {
-                    const r = await recordPasses(rfpId, fd);
-                    if (!r.ok) {
-                      setError(r.message);
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!!missing || pending}
+                  aria-busy={pending}
+                  onClick={() => {
+                    const fd = new FormData();
+                    for (const g of picked) fd.append("gate_id", g.gate.gate_id);
+                    fd.set("decided_by", actorId);
+                    fd.set("notes", notes.trim());
+                    setError(null);
+                    start(async () => {
+                      const r = await recordPasses(rfpId, fd);
+                      if (!r.ok) {
+                        setError(r.message);
+                        router.refresh();
+                        return;
+                      }
+                      toast(`${r.message.replace(/\.$/, "")} as ${actorName}`);
+                      const left = gates.length - picked.length;
+                      setChecked(new Set());
+                      setNotes("");
+                      if (left === 0) {
+                        router.replace(nextHref, { scroll: false });
+                        return;
+                      }
+                      if (checked.has(current.gate.gate_id)) setCurrentId(gates.find((g) => !checked.has(g.gate.gate_id))?.gate.gate_id ?? "");
                       router.refresh();
-                      return;
-                    }
-                    toast(`${r.message.replace(/\.$/, "")} as ${actorName}`);
-                    const left = gates.length - picked.length;
-                    setChecked(new Set());
-                    setNotes("");
-                    if (left === 0) {
-                      router.replace(nextHref, { scroll: false });
-                      return;
-                    }
-                    if (checked.has(current.gate.gate_id)) setCurrentId(gates.find((g) => !checked.has(g.gate.gate_id))?.gate.gate_id ?? "");
-                    router.refresh();
-                  });
-                }}
-              >
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-                Record {picked.length || ""} as pass
-              </Button>
-              <span className="text-xs text-muted-foreground">
-                Records as <b className="font-medium text-foreground">{actorName}</b>
-                {missing ? ` · ${missing}` : ""}
-              </span>
-            </div>
-          </section>
+                    });
+                  }}
+                >
+                  {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  Record {picked.length || ""} as pass
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  Records as <b className="font-medium text-foreground">{actorName}</b>
+                  {missing ? ` · ${missing}` : ""}
+                </span>
+              </div>
+            </section>
+          </details>
         )}
       </DetailScroll>
       <ActBar actor={actorName} note={<>Each gate records as <span className="text-foreground">{actorName}</span></>}>
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {[...new Set(gates.map((g) => g.gate.classification))].map((c) => (
-            <GovernanceChip key={c} {...encode("gate_classification", c)} label={`${gates.filter((g) => g.gate.classification === c).length} ${encode("gate_classification", c).label.toLowerCase()}`} suggested />
-          ))}
-        </span>
         {gates.length > 1 && (
           <Button type="button" variant="ghost" onClick={() => setCurrentId(gates[(index + 1) % gates.length].gate.gate_id)}>
             Skip this gate

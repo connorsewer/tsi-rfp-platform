@@ -163,7 +163,7 @@ export function AnswersInlineForm({
           </>
         ) : (
           <>
-            <Button type="button" variant="outline" onClick={() => setReturning(true)}>
+            <Button type="button" variant="ghost" onClick={() => setReturning(true)}>
               Send back
             </Button>
             {flagged ? (

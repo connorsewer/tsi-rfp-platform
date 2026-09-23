@@ -162,10 +162,7 @@ export function IntakeInlineForm({
 
         <section aria-labelledby={`${ids}-item`} className="mt-5 flex max-w-2xl flex-col gap-4 border-t border-border pt-4">
           <div className="flex flex-col gap-1">
-            <h3 id={`${ids}-item`} className="text-[15px] leading-6 font-semibold text-pretty">
-              {item.subject}
-            </h3>
-            <p className="text-[13px] text-muted-foreground">
+            <p id={`${ids}-item`} className="text-[13px] text-muted-foreground">
               {label(item.channel)}
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
