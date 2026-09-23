@@ -115,7 +115,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
       {answer ? (
         <section aria-labelledby="a-h" className="flex flex-col gap-3">
           <h2 id="a-h" className="text-[15px] font-semibold">
-            {answer.version ? `Proposed answer · version ${answer.version}` : "Library answer"}
+            {request.target_type === "response_item" ? `Proposed answer · version ${answer.version}` : `Library answer${answer.version ? ` · version ${answer.version}` : ""}`}
           </h2>
           <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 text-[15px] leading-6 text-pretty sm:p-5">
             {paragraphs.map((segments, i) => (
@@ -187,7 +187,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
               </ol>
             </details>
           ) : (
-            answer.version && <p className="text-[13px] text-muted-foreground">No source was recorded for this answer.</p>
+            request.target_type === "response_item" && <p className="text-[13px] text-muted-foreground">No source was recorded for this answer.</p>
           )}
         </section>
       ) : (
@@ -201,7 +201,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           <p className="mt-1">This link is spent. A new review needs a new link.</p>
         </Notice>
       ) : link.superseded ? (
-        <Notice title={`This link was for version ${request.version}. Version ${link.superseded.latest_version} changed the answer.`}>
+        <Notice title={`This link was for version ${request.version}. Version ${link.superseded.latest_version} changed the ${request.target_type === "response_item" ? "answer" : "entry"}.`}>
           Ask the person who sent it for a link to the new version.
         </Notice>
       ) : answer ? (
@@ -211,7 +211,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
             reviewerName={reviewer}
             answerText={answer.text}
             domains={packet.domains}
-            unsupportedFirst={packet.sources.length === 0 && !!answer.version}
+            unsupportedFirst={packet.sources.length === 0 && request.target_type === "response_item"}
             isLibraryItem={request.target_type === "content_item"}
             record={recordReviewAction.bind(null, token)}
           />

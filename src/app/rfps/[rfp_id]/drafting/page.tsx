@@ -47,6 +47,7 @@ import {
   draftQuestion,
   saveEdit,
   sendAnswerBack,
+  writeAnswer,
 } from "../review/actions";
 
 export const metadata = { title: "Write · TSI RFX" };
@@ -233,6 +234,8 @@ export default async function WriteAnswersPage({
                     run={draftOneAnswer}
                     domains={domains}
                     askExpert={draftQuestion.bind(null, rfp_id)}
+                    write={writeAnswer.bind(null, rfp_id)}
+                    characterLimit={r.character_limit}
                   />
                 ) : (
                   <>
@@ -263,7 +266,7 @@ export default async function WriteAnswersPage({
                             ? " (over the limit)"
                             : ""}
                           {item.edited_by
-                            ? ` · edited by ${actorName(item.edited_by)}`
+                            ? ` · ${item.version === 1 && !item.ai_run_id ? "written" : "edited"} by ${actorName(item.edited_by)}`
                             : ""}
                         </span>
                         {item.version !== detail.latestVersion && (
@@ -279,7 +282,7 @@ export default async function WriteAnswersPage({
                           current={item.version}
                         />
                       </div>
-                      {detail.sourceSet === null && (
+                      {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-xs text-tertiary">
                           Frozen set not recorded for this version, so citations
                           show as &ldquo;source&rdquo;.

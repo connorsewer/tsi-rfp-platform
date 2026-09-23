@@ -1,4 +1,6 @@
 import { LibraryView } from "@/components/library/library-view";
+import { NewEntry } from "@/components/library/new-entry";
+import { createEntry } from "./actions";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
@@ -28,6 +30,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       roster={roster}
       nowIso={now.toISOString()}
       initialSearch={q ? { q, hits: searchLibrary(db, q), limit: SEARCH_LIMIT } : null}
+      newEntry={<NewEntry key="new-entry" create={createEntry} />}
     />
   );
 }

@@ -36,7 +36,7 @@ const DEMO_RFP_NAMES = [
 
 /** Every table with an rfp_id column except rfp_opportunities itself and ai_runs (kept). */
 const RFP_TABLES = [
-  "answer_outcome_marks", "bid_decisions", "debriefs", "document_chunks", "extracted_fields", "jobs", "outcome_records", "package_items", "portal_checklists",
+  "answer_outcome_marks", "bid_decisions", "debriefs", "document_chunks", "document_imports", "extracted_fields", "jobs", "outcome_records", "package_items", "portal_checklists",
   "pre_decision_work_authorizations", "project_milestones", "required_artifacts", "requirement_gates", "requirements",
   "response_items", "retrieval_snapshots", "review_requests", "sme_questions", "submission_authorizations", "submission_receipts",
   "support_tier_assignments", "tasks", "triage_decision_packages", "workflow_events",
@@ -52,13 +52,15 @@ function wipe(db: Db, rfpIds: string[]): void {
   db.run(sql`pragma foreign_keys = off`);
   db.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id in (${list}))`);
   db.run(sql`delete from source_references where captured_by = 'draft.draftResponse' and source_reference_id in (select value from response_items, json_each(response_items.source_reference_ids) where response_items.rfp_id in (${list}))`);
+  // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
+  db.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id in (${list}))`);
   for (const table of RFP_TABLES) db.run(sql`delete from ${sql.identifier(table)} where rfp_id in (${list})`);
   // intake_events.converted_rfp_id points at these rows (the Saskatchewan notice is linked below).
   db.update(intake_events).set({ converted_rfp_id: null }).where(inArray(intake_events.converted_rfp_id, rfpIds)).run();
   db.delete(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).run();
   db.run(sql`pragma foreign_keys = on`);
   if (LIVE_DB)
-    for (const id of rfpIds) for (const dir of ["packages", "exports"]) fs.rmSync(path.join("data", dir, id), { recursive: true, force: true });
+    for (const id of rfpIds) for (const dir of ["packages", "exports", "uploads"]) fs.rmSync(path.join("data", dir, id), { recursive: true, force: true });
   else console.log("[reset] DATABASE_PATH is not the live db: package files on disk were left alone");
 }
 

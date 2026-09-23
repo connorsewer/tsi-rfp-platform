@@ -112,7 +112,7 @@ describe("review links (D-018)", () => {
     expect(eventsOf(db, "review_request.revoked")).toHaveLength(1);
   });
 
-  it("keeps a library edit on the request as a proposal and never changes trust", () => {
+  it("writes a library edit as the entry's next version and never changes trust", () => {
     const { db, dani } = seed();
     const item = db
       .insert(content_items)
@@ -124,7 +124,7 @@ describe("review links (D-018)", () => {
     if (!link.ok) return;
     expect(recordReview(db, { token: link.token, action: "edit_and_approve", reason: "Current wording", edited_text: "We enforce MFA.", now: days(1) }).ok).toBe(true);
     const after = db.select().from(content_items).get()!;
-    expect(after).toMatchObject({ trust_status: "imported_unreviewed", content_text_or_reference: "We use MFA." });
+    expect(after).toMatchObject({ trust_status: "imported_unreviewed", content_text_or_reference: "We enforce MFA.", version: 2 });
     expect(db.select().from(review_requests).get()!.edited_text).toBe("We enforce MFA.");
   });
 

@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
+import { editContentItem } from "@/lib/library/edit";
 import { assignContentOwner } from "@/lib/library/owner";
+import { createReviewRequest } from "@/lib/review/review-links";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
@@ -41,4 +43,34 @@ export async function assignOwner(content_item_id: string, input: { owner_id: st
   revalidatePath(`/content/${content_item_id}`);
   revalidatePath("/content");
   return { ok: true, message: result.owner_id ? "Owner saved." : "Owner cleared." };
+}
+
+/** Writes the entry's next version. New words on an approved entry send it back to review. */
+export async function saveContentEdit(
+  content_item_id: string,
+  input: { title: string; body: string; note?: string; base_version: number },
+): Promise<TrustDecisionActionResult> {
+  const result = editContentItem(getDb(), { content_item_id, title: input.title, body: input.body, note: input.note, base_version: input.base_version, actor_id: DEMO_ACTOR_ID });
+  if (!result.ok) return { ok: false, message: result.message };
+  revalidatePath(`/content/${content_item_id}`);
+  revalidatePath("/content");
+  return { ok: true, message: result.demoted ? `Saved as version ${result.version}. It's back in review, since the approval covered the old words.` : `Saved as version ${result.version}.` };
+}
+
+/** D-018 link for one entry at its current version. Nothing sends; trust doesn't change. */
+export async function createItemReviewLink(
+  content_item_id: string,
+  input: { reviewer_person_id: string; requested_action?: string; due_at?: string },
+): Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }> {
+  const result = createReviewRequest(getDb(), {
+    target_type: "content_item",
+    target_id: content_item_id,
+    reviewer_person_id: input.reviewer_person_id,
+    requested_by: DEMO_ACTOR_ID,
+    requested_action: input.requested_action,
+    due_at: input.due_at ? new Date(`${input.due_at}T23:59:00`).toISOString() : null,
+  });
+  if (!result.ok) return { ok: false, message: result.message };
+  revalidatePath(`/content/${content_item_id}`);
+  return { ok: true, message: "Link made. Nothing was sent.", path: result.path, expires_at: result.request.expires_at };
 }

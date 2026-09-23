@@ -3,12 +3,14 @@ import { DetailTabs } from "@/components/library/detail/detail-tabs";
 import { ContentPanel, EvidenceList, ReviewsPanel, SevenQuestions, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
-import { lobText, plural, topicLabel, typeLabel } from "@/components/library/labels";
+import { ContentEditor, SendEntryForReview, type VersionLine } from "@/components/library/detail/content-editor";
+import { lobText, originLabel, plural, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail } from "@/lib/library/detail";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { assignOwner, recordTrustDecision } from "./actions";
+import { contentVersions } from "@/lib/library/edit";
+import { assignOwner, createItemReviewLink, recordTrustDecision, saveContentEdit } from "./actions";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +41,21 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const outcomes = outcomeSignals(db).get(id);
   const { item, ledger, sources, usage, roster } = detail;
   const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
+  const HOW = { import: `Imported from ${originLabel(item.origin)}`, app: "Edited", review_link: "Edited through a review link", document_import: "Accepted from an uploaded document" } as const;
+  const versions = contentVersions(db, id);
+  const history: VersionLine[] = versions.length
+    ? versions.map((v) => ({
+        version: v.version,
+        who: v.via === "import" ? "the import" : actorName(v.actor_id, roster),
+        at: shortDate(v.created_at) ?? "",
+        how: v.via === "app" && v.version === 1 ? "Written" : HOW[v.via],
+        note: v.note,
+        title: v.title,
+        body: v.body,
+      }))
+    : [{ version: item.version, who: "the import", at: shortDate(item.created_at) ?? "", how: HOW.import, note: null, title: item.title, body: item.content_text_or_reference }];
+  // A shelf document's text is read from its file, so the file is what changes, not this text.
+  const editable = item.origin !== "document_library";
   const facts = [
     typeLabel(item.content_type),
     item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : "No topic",
@@ -62,6 +79,8 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
       <DetailTabs
         counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length }}
         actions={
+          <>
+          <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
           <TrustDecisionSheet
             contentItemId={item.content_item_id}
             title={item.title}
@@ -70,9 +89,22 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             historyCount={ledger.length}
             action={recordTrustDecision}
           />
+          </>
         }
         panels={{
-          content: <ContentPanel item={item} />,
+          content: (
+            <ContentEditor
+              title={item.title}
+              body={item.content_text_or_reference}
+              version={item.version}
+              approved={item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions"}
+              editable={editable}
+              history={history}
+              save={saveContentEdit.bind(null, item.content_item_id)}
+            >
+              <ContentPanel item={item} />
+            </ContentEditor>
+          ),
           evidence: <EvidenceList sources={sources} />,
           usage: <UsagePanel usage={usage} usageCount={item.usage_count} lastUsed={item.last_used_at} />,
           reviews: <ReviewsPanel ledger={ledger} roster={roster} />,

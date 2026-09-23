@@ -511,6 +511,8 @@ export function DraftThisAnswer({
   run,
   domains,
   askExpert,
+  write,
+  characterLimit,
 }: {
   rfpId: string;
   requirementId: string;
@@ -518,11 +520,15 @@ export function DraftThisAnswer({
   run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }>;
   domains: string[];
   askExpert: Act;
+  /** Saves the person's own words as version 1. */
+  write: Act;
+  characterLimit: number | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [askOpen, setAskOpen] = useState(false);
+  const [writing, setWriting] = useState(false);
   const draft = useCallback(() => {
     start(async () => {
       const r = await run(rfpId, requirementId);
@@ -532,23 +538,39 @@ export function DraftThisAnswer({
     });
   }, [run, rfpId, requirementId, router]);
 
-  usePaletteActs(pending ? [] : [{ id: "draft", label: "Draft this answer", shortcut: "D", run: draft }, { id: "ask", label: "Ask an expert", run: () => setAskOpen(true) }]);
+  usePaletteActs(
+    pending || writing
+      ? []
+      : [
+          { id: "draft", label: "Draft this answer", shortcut: "D", run: draft },
+          { id: "write", label: "Write it yourself", shortcut: "W", run: () => setWriting(true) },
+          { id: "ask", label: "Ask an expert", run: () => setAskOpen(true) },
+        ],
+  );
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key.toLowerCase() !== "d" || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || pending) return;
-      e.preventDefault();
-      draft();
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || pending || writing) return;
+      const key = e.key.toLowerCase();
+      if (key === "d") {
+        e.preventDefault();
+        draft();
+      } else if (key === "w") {
+        e.preventDefault();
+        setWriting(true);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [draft, pending]);
+  }, [draft, pending, writing]);
+
+  if (writing) return <WriteYourself requirementId={requirementId} characterLimit={characterLimit} write={write} onCancel={() => setWriting(false)} />;
 
   return (
     <div className="rounded-md border border-dashed border-border-strong px-6 py-8 text-center">
       <p className="text-[15px] font-semibold">No draft for this question yet</p>
       <p className="mx-auto mt-1 max-w-md text-[13px] text-pretty text-muted-foreground">
-        Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, ask an expert instead.
+        Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, write it yourself or ask an expert.
       </p>
       {pending ? (
         <p role="status" className="mt-4 inline-flex items-center gap-2 text-[13px] text-activity">
@@ -560,6 +582,11 @@ export function DraftThisAnswer({
           <Button onClick={draft}>
             Draft this answer
             <KbdHint onDark>D</KbdHint>
+          </Button>
+          <Button variant="outline" onClick={() => setWriting(true)}>
+            <Pencil aria-hidden />
+            Write it yourself
+            <KbdHint>W</KbdHint>
           </Button>
           <Button variant="outline" onClick={() => setAskOpen(true)}>
             Ask an expert
@@ -574,6 +601,64 @@ export function DraftThisAnswer({
       )}
       <AskExpertSheet open={askOpen} onOpenChange={setAskOpen} domains={domains} fields={{ requirement_id: requirementId }} action={askExpert} />
     </div>
+  );
+}
+
+/** The editor for a first version nobody drafted: same textarea as Edit answer, saved as version 1. */
+function WriteYourself({ requirementId, characterLimit, write, onCancel }: { requirementId: string; characterLimit: number | null; write: Act; onCancel: () => void }) {
+  const [text, setText] = useState("");
+  const act = useAct();
+  const id = useId();
+  const save = useCallback(() => {
+    if (!text.trim() || act.pending) return;
+    act.run(write, { requirement_id: requirementId, response_text: text });
+  }, [text, act, write, requirementId]);
+  const cancel = useCallback(() => {
+    if (text.trim() && !window.confirm("Discard what you wrote?")) return;
+    onCancel();
+  }, [text, onCancel]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        save();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        cancel();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [save, cancel]);
+
+  const over = characterLimit !== null && text.length > characterLimit;
+  return (
+    <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5 shadow-raised">
+      <label htmlFor={id} className="mb-2 block text-[13px] text-muted-foreground">
+        Your answer, saved as version 1 under your name
+      </label>
+      <Textarea id={id} autoFocus value={text} onChange={(e) => setText(e.target.value)} className="min-h-80 font-sans text-[15px] leading-6" />
+      <p className={cn("mt-1.5 text-xs tabular-nums", over ? "text-gov-contradicts" : "text-tertiary")}>
+        {text.length.toLocaleString()} characters
+        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Checks run on it like any draft; it cites no library source unless you add one later.
+      </p>
+      {act.error && (
+        <p role="alert" className="mt-2 text-[13px] text-gov-contradicts">
+          {act.error}
+        </p>
+      )}
+      <div className="mt-3 flex items-center justify-end gap-2">
+        <Button variant="ghost" onClick={cancel}>
+          Cancel
+        </Button>
+        <Button onClick={save} disabled={act.pending || !text.trim()} aria-busy={act.pending}>
+          {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Save as version 1
+          <KbdHint onDark>⌘↵</KbdHint>
+        </Button>
+      </div>
+    </section>
   );
 }
 
