@@ -142,3 +142,9 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Where it shows.** No new page. Submit › Checklist › Readiness gets a collapsed "Compliance matrix · 82 of 85 met" with the open rows first, a Confirm act on open instructions, and Download .xlsx, which builds the workbook from current data each time. The Readiness list gains one blocking item, "Every mandatory requirement is met".
 - **Blocks sign-off.** Final QA can't be signed off while a mandatory requirement row is open or over its limit. Documents don't block sign-off, because authorization already blocks on them.
 - **No schema change.** It adds one event type.
+
+## D-031 · 2026-09-23 · Jev reads each extracted RFP field back against its source (Jev opportunity 1)
+- **What.** After AI-TASK-003, every field reported as found is read by Jev against the passage it cites, with the citation check's own question. The passage is the stored document chunk at the cited locator, not the extractor's excerpt, so an invented quote can't vouch for itself. Up to two citations per field, four calls at a time.
+- **Effect.** Jev's "supports" probability replaces the extractor's self-reported confidence, so the 0.8 auto-copy of deadline, time zone, solicitation number and issuer now reads a calibrated number. A passage that contradicts the value at `policy.drafting.citation_check_accept` (0.8) turns the field ambiguous with a note saying so; ambiguous already sorts to the top of Package › Fields. No UI change, no schema change.
+- **Checked live before building.** Right deadline: supports 1.00. The questions deadline passed off as the submission deadline: contradicts 0.96. Right date with the wrong time zone: supports 0.75, under the line, so it waits for a person. A field the passage never mentions: says nothing 1.00.
+- **Fallback.** With no judge the extractor's numbers stand. About 19 fields per RFP, so about 20 to 40 Jev calls per extraction run.
