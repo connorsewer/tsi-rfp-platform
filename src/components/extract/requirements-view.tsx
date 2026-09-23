@@ -1,9 +1,9 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FacetMenu } from "@/components/tsi/facet-menu";
 import { typingIn } from "@/components/library/keys";
 import { CitationList, Dock } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -38,42 +38,6 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
     return <GovernanceChip {...e} by={gate.decided_by ?? undefined} />;
   }
   return <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />;
-}
-
-function FacetMenu({ name, value, options, onChange }: { name: string; value: string | null; options: readonly string[]; onChange: (v: string | null) => void }) {
-  const ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm pr-2 pl-1.5 outline-none select-none data-highlighted:bg-surface-hover";
-  return (
-    <Menu.Root>
-      <Menu.Trigger
-        className={cn(
-          "inline-flex h-7 items-center gap-1 rounded-sm border px-2 text-[13px] outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus data-popup-open:bg-surface-hover",
-          value ? "border-activity bg-selection font-medium" : "border-border-strong bg-surface",
-        )}
-      >
-        {name}
-        {value && <span className="text-muted-foreground">: {label(value)}</span>}
-        <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner sideOffset={4} align="start" className="z-50">
-          <Menu.Popup className="min-w-[180px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none">
-            <Menu.RadioGroup value={value ?? ""} onValueChange={(v) => onChange((v as string) || null)}>
-              {["", ...options].map((o) => (
-                <Menu.RadioItem key={o || "any"} value={o} className={ITEM}>
-                  <span className="grid size-4 place-items-center">
-                    <Menu.RadioItemIndicator>
-                      <Check aria-hidden className="size-3.5" />
-                    </Menu.RadioItemIndicator>
-                  </span>
-                  {o ? label(o) : "Any"}
-                </Menu.RadioItem>
-              ))}
-            </Menu.RadioGroup>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
 }
 
 /**

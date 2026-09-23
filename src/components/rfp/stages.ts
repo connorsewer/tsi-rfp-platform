@@ -46,6 +46,7 @@ export const STAGES: Stage[] = [
     sub: [
       { path: "drafting", label: "Answers" },
       { path: "review", label: "SME questions" },
+      { path: "drafting/library", label: "Library used" },
       { path: "drafting/registry", label: "Facts registry" },
     ],
   },
