@@ -154,11 +154,13 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   }, [view, selectedId, select, open]);
 
   // ---------------------------------------------------------------- columns
+  const hasSummaries = useMemo(() => rows.some((r) => r.summary), [rows]);
   const visible = useMemo(() => {
-    const v: Record<string, boolean> = { match: !!hitMap };
+    // Search results show why each matched; otherwise the tagging pass's summary line, once it has run.
+    const v: Record<string, boolean> = { match: !!hitMap, summary: !hitMap && hasSummaries };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
     return v;
-  }, [p.cols, hitMap]);
+  }, [p.cols, hitMap, hasSummaries]);
   const toggleColumn = (c: OptionalColumn, on: boolean) => void setP({ cols: on ? [...new Set([...p.cols, c])] : p.cols.filter((x) => x !== c) });
   const onVisibleChange = useCallback(
     (next: Record<string, boolean>) => void setP({ cols: OPTIONAL_COLUMNS.filter((c) => next[c]) }),

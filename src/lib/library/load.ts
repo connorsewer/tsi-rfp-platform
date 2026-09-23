@@ -25,6 +25,7 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
       type: content_items.content_type,
       length: sql<number>`length(${content_items.content_text_or_reference})`,
       storedShelf: sql<string | null>`json_extract(${content_items.metadata}, '$.shelf')`,
+      summary: sql<string | null>`substr(json_extract(${content_items.metadata}, '$.enrichment.summary'), 1, 200)`,
     })
     .from(content_items)
     .all()

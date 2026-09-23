@@ -295,9 +295,55 @@ function Fact({ k, children }: { k: string; children: React.ReactNode }) {
 const missing = (text: string) => <span className="text-tertiary">{text}</span>;
 
 /** Side column: owner and the governance metadata. Missing fields say what's missing. */
+interface EnrichmentMeta {
+  at: string;
+  summary: string | null;
+  issuer: string | null;
+  topic_suggestion: { value: string; probability: number } | null;
+  topics_added: string[];
+  lob_suggestion: { value: string; probability: number } | null;
+  out_of_date: boolean;
+  out_of_date_probability: number | null;
+  doc_type_suggestion: { value: string; probability: number } | null;
+}
+
+const pct = (p: number) => `${Math.round(p * 100)}%`;
+
+/** D-020 tagging pass: what the models proposed, labeled as suggestions. Only topics at 0.8+ were applied. */
+function EnrichmentFacts({ e }: { e: EnrichmentMeta }) {
+  return (
+    <section aria-labelledby="ai-h">
+      <h2 id="ai-h" className="mb-1.5 text-xs text-muted-foreground">
+        Suggested by the tagging pass, {shortDate(e.at)}
+      </h2>
+      <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+        {e.summary && <Fact k="Summary">{e.summary}</Fact>}
+        {e.topic_suggestion && e.topic_suggestion.value !== "none" && (
+          <Fact k="Topic">
+            {topicLabel(e.topic_suggestion.value)} ({pct(e.topic_suggestion.probability)}){e.topics_added.length ? ", added to the tags" : ""}
+          </Fact>
+        )}
+        {e.lob_suggestion && (
+          <Fact k="Line of business">
+            {lobText([e.lob_suggestion.value])} ({pct(e.lob_suggestion.probability)})
+          </Fact>
+        )}
+        {e.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
+        {e.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
+        {e.out_of_date_probability !== null && (
+          <Fact k="Out of date">
+            {e.out_of_date ? <span className="text-destructive">Likely ({pct(e.out_of_date_probability)}); check the dates and figures</span> : `Unlikely (${pct(e.out_of_date_probability)})`}
+          </Fact>
+        )}
+      </dl>
+    </section>
+  );
+}
+
 export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode }) {
   // A SharePoint document's fields are on its document card.
-  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "");
+  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => k !== "enrichment" && v !== null && v !== undefined && v !== "");
+  const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   return (
     <div className="flex flex-col gap-5 text-[13px]">
       <section aria-labelledby="owner-h">
@@ -336,6 +382,7 @@ export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<str
           </Fact>
         </dl>
       </section>
+      {enrichment && <EnrichmentFacts e={enrichment} />}
       {meta.length > 0 && (
         <section aria-labelledby="meta-h">
           <h2 id="meta-h" className="mb-1.5 text-xs text-muted-foreground">

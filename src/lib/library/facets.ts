@@ -30,6 +30,8 @@ export interface LibraryRow {
   length: number;
   /** lib/library/shelves.ts: answers, knowledge articles, or the shelf a SharePoint file landed on. */
   shelf: string;
+  /** One line from the tagging pass (D-020), when it has run. */
+  summary: string | null;
 }
 
 export const QUEUES = ["review", "expiring"] as const;

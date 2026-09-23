@@ -132,7 +132,7 @@ export function statements(db: Db) {
     findByOrigin: client.prepare(
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
-    current: client.prepare(`SELECT content_hash, trust_status FROM content_items WHERE content_item_id = ?`),
+    current: client.prepare(`SELECT content_hash, trust_status, metadata, domain_tags FROM content_items WHERE content_item_id = ?`),
     insert: client.prepare(
       `INSERT INTO content_items (content_item_id, title, content_type, content_text_or_reference, content_hash,
          trust_status, line_of_business_tags, domain_tags, origin, origin_ref, usage_count, last_used_at,
@@ -149,9 +149,13 @@ export function statements(db: Db) {
 }
 export type Statements = ReturnType<typeof statements>;
 
-export function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | null, correlation_id: string): string {
+export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: string | null, correlation_id: string): string {
   const id = existingId ?? randomUUID();
-  const hash = contentHash(row.title, row.body);
+  const hash = contentHash(input.title, input.body);
+  const current = existingId
+    ? (st.current.get(id) as { content_hash: string; trust_status: string; metadata: string; domain_tags: string })
+    : null;
+  const row = current ? keepEnrichment(input, current, hash) : input;
   const args = [
     row.title,
     row.content_type,
@@ -169,8 +173,7 @@ export function writeRow(db: Db, st: Statements, row: ContentRow, existingId: st
   ];
   // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion (H2).
   // Unchanged text keeps its version; the tags, usage and review dates still refresh (A8).
-  if (existingId) {
-    const current = st.current.get(id) as { content_hash: string; trust_status: string };
+  if (current) {
     const changed = current.content_hash !== hash;
     st.update.run(...args.slice(0, 4), ...args.slice(5), changed ? 1 : 0, id);
     // New text under an approved status would vouch for words nobody reviewed.
@@ -185,6 +188,22 @@ export function writeRow(db: Db, st: Statements, row: ContentRow, existingId: st
     tags: tagText(row.tag_text, row.line_of_business_tags, row.domain_tags),
   });
   return id;
+}
+
+/**
+ * The tagging pass (D-020, retrieve/enrich.ts) writes `metadata.enrichment` and adds topics.
+ * A re-import rebuilds metadata and tags from the source, so it carries both over while the
+ * text is the one the pass read; new text drops them, and the pass picks the item up again.
+ */
+function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tags: string }, hash: string): ContentRow {
+  const meta = JSON.parse(current.metadata || "{}") as { enrichment?: { content_hash?: string; topics_added?: string[] } };
+  const e = meta.enrichment;
+  if (!e || e.content_hash !== hash) return row;
+  return {
+    ...row,
+    domain_tags: [...new Set([...row.domain_tags, ...(e.topics_added ?? [])])],
+    metadata: { ...row.metadata, enrichment: e },
+  };
 }
 
 // ------------------------------------------------------------- importAll
