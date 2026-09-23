@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { attachArtifactFile, clearArtifactAction, markArtifactProvidedAction } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, markArtifactProvidedAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { CitationList } from "@/components/package/dock";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
 import type { ArtifactFileView, ArtifactView } from "@/lib/extract/requirements-view";
+import type { PersonnelFile, PersonnelState } from "@/lib/library/key-personnel";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -26,18 +27,20 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
 
-  const run = (act: typeof attachArtifactFile, fields: Record<string, string>) => {
+  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>) => {
     if (pending) return;
     const fd = new FormData();
     fd.set("required_artifact_id", a.id);
     fd.set("actor_id", actorId);
-    for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+    for (const [k, v] of Object.entries(fields)) for (const one of [v].flat()) fd.append(k, one);
     setError(null);
     start(async () => {
       const r = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
       toast(r.message);
+      setChoosing(false);
       router.refresh();
     });
   };
@@ -53,11 +56,53 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
     </Button>
   );
 
-  const outdated = a.attached && (a.attached.state === "expired" || a.attached.state === "replaced");
-  const usable = a.suggestion && a.suggestion.state !== "expired" ? a.suggestion : null;
+  // D-024: resumes and bios are chosen per person, so a single suggested file doesn't apply.
+  const team = a.personnel;
+  const teamAttached = team && a.provided ? team.attached : [];
+  const teamStale = teamAttached.filter((f) => f.state !== "current");
+  const outdated = (a.attached && (a.attached.state === "expired" || a.attached.state === "replaced")) || teamStale.length > 0;
+  const usable = !team && a.suggestion && a.suggestion.state !== "expired" ? a.suggestion : null;
+  const choose = (label: string) => (
+    <Button size="xs" variant="outline" disabled={pending} onClick={() => setChoosing(true)}>
+      {label}
+    </Button>
+  );
 
   let line: React.ReactNode = null;
-  if (a.attached && !outdated) {
+  if (team && choosing) {
+    line = <PersonnelPicker team={team} pending={pending} onAttach={(ids) => run(attachKeyPersonnelAction, { content_item_id: ids })} onCancel={() => setChoosing(false)} />;
+  } else if (teamStale.length) {
+    line = (
+      <>
+        <span className="text-gov-contradicts">
+          {teamStale.map((f) => staleNote(f, team!.kind)).join(" ")} Choose again before you submit.
+        </span>
+        {team!.proposals.length > 0 && choose("Choose")}
+      </>
+    );
+  } else if (teamAttached.length) {
+    line = (
+      <>
+        <span>
+          {plural(team!.kind, teamAttached.length)}: {teamAttached.map((f) => f.person).join(", ")}
+        </span>
+        {choose("Change")}
+        {remove}
+      </>
+    );
+  } else if (team && !a.provided && team.proposals.length) {
+    const covering = team.proposals.filter((p) => p.covers).length;
+    line = (
+      <>
+        <span>
+          {covering
+            ? `${covering} ${covering === 1 ? "person who covers" : "people who cover"} this RFP ${covering === 1 ? "has a" : "have"} current ${plural(team.kind, covering).toLowerCase()}`
+            : `${team.proposals.length} current ${plural(team.kind, team.proposals.length).toLowerCase()} on the People shelf`}
+        </span>
+        {choose("Choose")}
+      </>
+    );
+  } else if (a.attached && !outdated) {
     line = (
       <>
         <span className={a.attached.state === "expiring" ? "text-gov-unverified" : undefined}>
@@ -66,11 +111,11 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
         {remove}
       </>
     );
-  } else if (outdated) {
+  } else if (outdated && a.attached) {
     line = (
       <>
         <span className="text-gov-contradicts">
-          {a.attached!.title} {a.attached!.state === "replaced" ? "has a newer version" : `has ${validity(a.attached!)}`}.
+          {a.attached.title} {a.attached.state === "replaced" ? "has a newer version" : `has ${validity(a.attached)}`}.
           {usable ? ` Attach ${usable.title} instead.` : " Load the renewed file into the library."}
         </span>
         {usable && attach(usable)}
@@ -119,5 +164,50 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
       {error && <span className="text-xs text-gov-contradicts">{error}</span>}
       <CitationList refs={a.citations} />
     </li>
+  );
+}
+
+const plural = (kind: PersonnelState["kind"], n: number) => (kind === "resume" ? (n === 1 ? "Resume" : "Resumes") : n === 1 ? "Bio" : "Bios");
+
+function staleNote(f: PersonnelFile, kind: PersonnelState["kind"]): string {
+  return f.state === "left" ? `${f.person} has left TSI.` : `${f.person}'s ${kind} has a newer version.`;
+}
+
+/**
+ * The people whose files could go in, those covering this RFP's subject areas first and
+ * ticked. One checkbox per person; their newest file is the one attached.
+ */
+function PersonnelPicker({ team, pending, onAttach, onCancel }: { team: PersonnelState; pending: boolean; onAttach: (ids: string[]) => void; onCancel: () => void }) {
+  const kept = new Set(team.attached.filter((f) => f.state === "current").map((f) => f.person));
+  const [picked, setPicked] = useState<Set<string>>(
+    () => new Set(team.proposals.filter((p) => (kept.size ? kept.has(p.person) : p.covers)).map((p) => p.content_item_id)),
+  );
+  const toggle = (id: string) =>
+    setPicked((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  return (
+    <span className="flex w-full flex-col gap-1.5">
+      <span className="flex flex-col gap-1">
+        {team.proposals.map((p) => (
+          <label key={p.content_item_id} className="flex items-center gap-2 text-foreground">
+            <input type="checkbox" className="size-3.5 accent-primary" checked={picked.has(p.content_item_id)} onChange={() => toggle(p.content_item_id)} />
+            <span>{p.person}</span>
+            {p.covers && <span className="text-muted-foreground">covers {p.covers}</span>}
+          </label>
+        ))}
+      </span>
+      <span className="flex items-center gap-2">
+        <Button size="xs" variant="outline" disabled={pending || picked.size === 0} onClick={() => onAttach([...picked])}>
+          Attach {picked.size || ""} {plural(team.kind, picked.size || 2).toLowerCase()}
+        </Button>
+        <Button size="xs" variant="ghost" disabled={pending} onClick={onCancel}>
+          Cancel
+        </Button>
+      </span>
+    </span>
   );
 }
