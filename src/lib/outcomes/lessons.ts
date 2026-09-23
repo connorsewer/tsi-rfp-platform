@@ -4,6 +4,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, rfp_opportunities } from "@/lib/domain/schema";
 import { OUT_OF_CIRCULATION } from "@/lib/draft/library-used";
 import type { TrackRecord } from "./outcomes";
+import { LOSS_THEME_LABEL } from "./loss-themes";
 import { latestOutcomes } from "./signals";
 
 /**
@@ -22,20 +23,37 @@ export const LOSS_THEMES = [
 ] as const;
 export type LossTheme = (typeof LOSS_THEMES)[number][0] | "other";
 
-/** The text a loss is themed from: its reason and its debrief's "what to change". */
+/**
+ * The themes someone ticked on the outcome form, which it writes ahead of the note
+ * ("Price, Incumbent. Their rate was lower.", loss-themes.ts), and the note after them.
+ */
+export function pickedThemes(reason: string | null): { picked: LossTheme[]; note: string } {
+  const text = (reason ?? "").trim();
+  const cut = text.indexOf(". ");
+  const head = (cut < 0 ? text : text.slice(0, cut)).replace(/\.$/, "");
+  const byWord = new Map(Object.entries(LOSS_THEME_LABEL).map(([t, w]) => [w.toLowerCase(), t as LossTheme]));
+  const picked = head ? head.split(",").map((w) => byWord.get(w.trim().toLowerCase())) : [];
+  if (!picked.length || picked.some((t) => !t)) return { picked: [], note: text };
+  return { picked: picked as LossTheme[], note: cut < 0 ? "" : text.slice(cut + 2).trim() };
+}
+
+/** The free text a loss is themed from: its note (without the ticked themes) and its debrief's "what to change". */
 export function lossText(l: Pick<TrackRecord["lines"][number], "reason" | "what_to_change">): string {
-  return [l.reason, l.what_to_change].filter(Boolean).join(" ");
+  return [pickedThemes(l.reason).note, l.what_to_change].filter(Boolean).join(" ");
 }
 
 /**
  * "The 2 losses: price (2)". A loss can carry two themes; one with none counts as other.
  * D-040: Jev's read of a loss, when `jev` has one, replaces the keyword rules for that loss.
+ * D-043: themes ticked on the outcome form count as they are; only the free text is read, and
+ * what it finds is added to them.
  */
 export function lossThemes(record: TrackRecord, jev?: Map<string, LossTheme[]>): Array<{ theme: LossTheme; count: number }> {
   const counts = new Map<LossTheme, number>();
   for (const l of record.lines.filter((x) => x.final_outcome === "lost")) {
     const text = lossText(l);
-    const hits = jev?.get(text) ?? LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme);
+    const read = !text ? [] : (jev?.get(text) ?? LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme));
+    const hits = [...new Set([...pickedThemes(l.reason).picked, ...read.filter((t) => t !== "other")])];
     for (const t of hits.length ? hits : (["other"] as LossTheme[])) counts.set(t, (counts.get(t) ?? 0) + 1);
   }
   return [...counts].map(([theme, count]) => ({ theme, count })).sort((a, b) => b.count - a.count || a.theme.localeCompare(b.theme));

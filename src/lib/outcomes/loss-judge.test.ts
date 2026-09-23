@@ -3,7 +3,8 @@ import { openDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
 import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
-import { lossThemes } from "./lessons";
+import { lossText, lossThemes, pickedThemes } from "./lessons";
+import { reasonWithThemes } from "./loss-themes";
 import { LOSS_QUESTIONS, readLossThemes } from "./loss-judge";
 import type { TrackRecord } from "./outcomes";
 
@@ -87,5 +88,32 @@ describe("lossThemes with Jev's reads", () => {
   it("keeps the keyword themes when the judge is down", async () => {
     const reads = await readLossThemes(openDb(":memory:"), { judge: async () => Promise.reject(new Error("down")) }, [LATE], { rfp_id: null, correlation_id: "c", read_new: true });
     expect(reads.size).toBe(0);
+  });
+});
+
+describe("ticked loss reasons (D-043)", () => {
+  it("reads the ticked themes back and keeps the note apart", () => {
+    expect(pickedThemes(reasonWithThemes(["price", "incumbent"], "Their rate was lower."))).toEqual({ picked: ["price", "incumbent"], note: "Their rate was lower." });
+    expect(pickedThemes(reasonWithThemes(["compliance"], ""))).toEqual({ picked: ["compliance"], note: "" });
+    expect(pickedThemes("Lost on cost. Next time lead with savings.")).toEqual({ picked: [], note: "Lost on cost. Next time lead with savings." });
+    expect(pickedThemes(null)).toEqual({ picked: [], note: "" });
+  });
+
+  it("sends Jev only the free text", () => {
+    const [line] = record([reasonWithThemes(["price"], LATE)]).lines;
+    expect(lossText(line)).toBe(LATE);
+    expect(lossText({ reason: "Price", what_to_change: null })).toBe("");
+  });
+
+  it("counts ticked themes as they are and adds what the note shows", () => {
+    const r = record([reasonWithThemes(["price"], LATE), reasonWithThemes(["incumbent"], ""), reasonWithThemes(["other"], "")]);
+    expect(lossThemes(r, new Map([[LATE, ["compliance" as const]]]))).toEqual([
+      { theme: "compliance", count: 1 },
+      { theme: "incumbent", count: 1 },
+      { theme: "other", count: 1 },
+      { theme: "price", count: 1 },
+    ]);
+    // A note Jev reads as none of the themes adds nothing to a ticked theme.
+    expect(lossThemes(record([reasonWithThemes(["price"], "No feedback.")]), new Map([["No feedback.", ["other" as const]]]))).toEqual([{ theme: "price", count: 1 }]);
   });
 });
