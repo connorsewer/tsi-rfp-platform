@@ -344,6 +344,8 @@ export const CONFIRMATION_TYPE = [
 export const DELIVERY_STATUS = ["submitted", "accepted", "delivered", "failed", "unknown"] as const;
 export const RECONCILIATION_STATUS = ["aligned", "mismatch", "pending_confirmation"] as const;
 export const FINAL_OUTCOME = ["won", "lost", "withdrawn", "cancelled", "no_decision", "unknown"] as const;
+/** Post-mortem mark on one answer: carry it into the next RFP as is, or rework it first. */
+export const ANSWER_OUTCOME_MARK = ["reuse", "rework"] as const;
 
 // AI gateway
 export const AI_PROVIDER = ["anthropic", "openai", "azure", "google"] as const;
@@ -360,15 +362,17 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.text_extracted", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded",
+  "requirement_gate.disposition_recorded", "requirement.owner_assigned",
   "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived",
   "retrieval.snapshot_created", "response_item.drafted", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
+  "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.xlsx_filled", "export.zoho_csv_created",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
+  "outcome.debrief_recorded", "response_item.outcome_marked",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];

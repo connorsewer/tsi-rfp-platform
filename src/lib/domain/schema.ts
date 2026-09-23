@@ -685,6 +685,39 @@ export const outcome_records = sqliteTable("outcome_records", {
   client_feedback: text(),
 });
 
+/** Post-mortem notes, one row per debrief (a later debrief adds a row; the latest one is read). */
+export const debriefs = sqliteTable(
+  "debriefs",
+  {
+    debrief_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    outcome_record_id: text().references(() => outcome_records.outcome_record_id),
+    what_worked: text(),
+    what_to_change: text(),
+    /** Who won, when TSI didn't and the client said. */
+    awarded_to: text(),
+    recorded_by: text().notNull(),
+    recorded_at: now().notNull(),
+  },
+  (t) => [index("debriefs_rfp_idx").on(t.rfp_id)],
+);
+
+/** Post-mortem mark per answer. The latest row per (rfp, requirement) wins. */
+export const answer_outcome_marks = sqliteTable(
+  "answer_outcome_marks",
+  {
+    mark_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    requirement_id: text().notNull().references(() => requirements.requirement_id),
+    response_item_id: text().notNull().references(() => response_items.response_item_id),
+    mark: text({ enum: E.ANSWER_OUTCOME_MARK }).notNull(),
+    note: text(),
+    marked_by: text().notNull(),
+    marked_at: now().notNull(),
+  },
+  (t) => [index("answer_outcome_marks_rfp_idx").on(t.rfp_id, t.requirement_id)],
+);
+
 // ---------------------------------------------------------------- events
 
 /** Append-only (plan §5b rule 6; review M6). Never update or delete a row. */
