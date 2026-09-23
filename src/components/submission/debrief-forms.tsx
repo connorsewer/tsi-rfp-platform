@@ -65,7 +65,7 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit }: 
 }
 
 /** One answer's mark: reuse as is, or rework first (with what to rework). */
-export function MarkAnswerForm({ rfpId, requirementId, current, actorName = "Nikki Parker", submit }: { rfpId: string; requirementId: string; current: "reuse" | "rework" | null; actorName?: string; submit: Submit }) {
+export function MarkAnswerForm({ rfpId, requirementId, actorName = "Nikki Parker", submit }: { rfpId: string; requirementId: string; actorName?: string; submit: Submit }) {
   const ids = useId();
   const [mark, setMark] = useState<"" | "reuse" | "rework">("");
   const [note, setNote] = useState("");

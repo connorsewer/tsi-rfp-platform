@@ -150,7 +150,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
                     <summary className="cursor-pointer text-xs text-link underline decoration-link/40 underline-offset-2 select-none group-open/later:mb-2 hover:decoration-link">
                       {a.mark ? "Change the mark" : "Mark this answer"}
                     </summary>
-                    <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} current={a.mark?.mark ?? null} actorName={me} submit={submitAnswerMark} />
+                    <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} />
                   </details>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     Version {a.version} · {a.source_count} library {a.source_count === 1 ? "source" : "sources"}
