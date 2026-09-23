@@ -118,6 +118,14 @@ describe("openActs", () => {
     const feeQ = db.insert(S.requirements).values({ rfp_id: live.rfp_id, requirement_text: "Fees?", normalized_requirement: "fees", category: "pricing", kind: "question", ordinal: 99 }).returning().get();
     db.insert(S.response_items).values({ rfp_id: live.rfp_id, requirement_id: feeQ.requirement_id, response_text: "f", status: "drafted", source_content_item_ids: [fee.content_item_id], created_at: "2026-09-01T00:00:00.000Z" }).run();
     db.insert(S.content_item_versions).values({ content_item_id: fee.content_item_id, version: 2, title: "Fee schedule", body: "g", content_hash: "g", actor_id: NIKKI, via: "app", created_at: "2026-09-10T00:00:00.000Z" }).run();
+    // addendum_review needs a file added after the questions were read (D-032).
+    const sgiId = db.select().from(S.rfp_opportunities).all().find((r) => r.rfp_name.startsWith("Saskatchewan"))!.rfp_id;
+    const addendum = db
+      .insert(S.package_items)
+      .values({ rfp_id: sgiId, source_type: "email_attachment", original_filename: "Addendum 1.pdf", normalized_display_name: "Addendum 1.pdf", downloaded_or_captured_at: new Date(Date.now() + 60_000).toISOString(), captured_by: NIKKI, storage_reference: "a" })
+      .returning()
+      .get();
+    db.insert(S.document_chunks).values({ package_item_id: addendum.package_item_id, rfp_id: sgiId, ordinal: 0, locator_type: "page", locator_value: "1", text: "Question 4.02 is clarified.", char_count: 27 }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });

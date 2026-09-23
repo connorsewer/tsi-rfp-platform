@@ -1,0 +1,220 @@
+import { and, asc, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { document_chunks, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/export/paths";
+import { sendBack } from "@/lib/review/states";
+import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
+
+/**
+ * D-032. What an addendum changed. A file added after the requirements were read is checked
+ * against them without a model: every question number it mentions ("4.01", "Question 3.19")
+ * and any new due date it states. The RFP shows the result once, a person applies what holds
+ * (move the date, send the affected answers back for another look) and marks it checked.
+ */
+
+export interface AddendumMention {
+  requirement_id: string;
+  label: string;
+  excerpt: string;
+  /** The latest answer's status, or null when nothing is drafted yet. */
+  answer_status: string | null;
+  response_item_id: string | null;
+}
+
+export interface AddendumDate {
+  field: "submission_deadline" | "questions_deadline";
+  current: string | null;
+  /** YYYY-MM-DD the addendum states. */
+  proposed: string;
+  excerpt: string;
+}
+
+export interface AddendumImpact {
+  package_item_id: string;
+  name: string;
+  added_at: string;
+  mentions: AddendumMention[];
+  dates: AddendumDate[];
+  /** Answers already drafted for the questions it mentions: they need another look. */
+  drafted: number;
+}
+
+/** "3:00 p.m. CST", "Addendum No. 2": a full stop that doesn't end the sentence. */
+const ABBREV = /(?:^|[\s(])(?:(?:[a-z]\.)+[a-z]|no|nos|vs|etc|st|inc|ltd|approx)$/i;
+
+/** Where each sentence ends: a stop before white space (not an abbreviation's), or a line break. */
+function isStop(text: string, i: number): boolean {
+  if (text[i] === "\n") return true;
+  if (!".?!".includes(text[i]) || (i + 1 < text.length && !/\s/.test(text[i + 1]))) return false;
+  return text[i] !== "." || !ABBREV.test(text.slice(Math.max(0, i - 12), i));
+}
+
+/** The sentence the hit sits in; a long run-on falls back to a window around it. */
+const excerptAt = (text: string, at: number, len: number) => {
+  let start = at;
+  while (start > 0 && !isStop(text, start - 1)) start--;
+  let end = at + len;
+  while (end < text.length && !isStop(text, end)) end++;
+  end = Math.min(text.length, end + 1);
+  let cut = false;
+  if (end - start > 280) {
+    start = Math.max(start, text.lastIndexOf(" ", Math.max(0, at - 100)) + 1);
+    end = Math.min(end, at + len + 140);
+    cut = true;
+  }
+  const clip = text.slice(start, end).replace(/\s+/g, " ").trim();
+  return cut ? `…${clip}…` : clip;
+};
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A label mentioned as itself: "4.01" but not "14.01" or "4.012". Bare numbers need a word before them. */
+function labelPattern(label: string): RegExp | null {
+  const l = label.trim();
+  if (!l || l.startsWith("#")) return null;
+  // "4.01", "3.19.a", "A-3": specific enough alone. "12" needs "question 12" or "item 12".
+  if (/^\d+$/.test(l)) return new RegExp(`\\b(?:question|item|requirement|q)\\s*#?\\s*${escape(l)}(?![\\d.])`, "i");
+  return new RegExp(`(?<![\\w.])${escape(l)}(?![\\w]|\\.\\d)`, "i");
+}
+
+const MONTH_DATE = String.raw`(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}/\d{1,2}/\d{2,4}`;
+const DUE_RE = new RegExp(
+  String.raw`(?:closing\s+date|due\s+date|submission\s+deadline|deadline\s+for\s+(?:proposals|submissions|responses)|closes|proposals?\s+(?:are|must\s+be|shall\s+be)\s+(?:due|received|submitted))[^.]{0,80}?(${MONTH_DATE})`,
+  "gi",
+);
+const QUESTIONS_RE = new RegExp(String.raw`questions?[^.]{0,60}?(?:deadline|due|no\s+later\s+than|by)[^.]{0,40}?(${MONTH_DATE})`, "gi");
+
+/** Text of one file, in reading order. */
+function fileText(db: Db, package_item_id: string): string {
+  return db
+    .select({ text: document_chunks.text })
+    .from(document_chunks)
+    .where(eq(document_chunks.package_item_id, package_item_id))
+    .orderBy(asc(document_chunks.ordinal))
+    .all()
+    .map((c) => c.text)
+    .join("\n");
+}
+
+export function impactOf(db: Db, rfp_id: string, package_item_id: string): AddendumImpact | null {
+  const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!item || !rfp || item.rfp_id !== rfp_id) return null;
+  const text = fileText(db, package_item_id);
+  const reqs = db
+    .select()
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
+    .orderBy(asc(requirements.ordinal))
+    .all();
+  const latest = latestResponses(db, rfp_id);
+
+  const mentions: AddendumMention[] = [];
+  for (const r of reqs) {
+    const re = r.source_label ? labelPattern(r.source_label) : null;
+    const hit = re ? re.exec(text) : null;
+    if (!hit) continue;
+    const found = latest.get(r.requirement_id);
+    const a = found && found.status !== "not_started" ? found : undefined;
+    mentions.push({ requirement_id: r.requirement_id, label: r.source_label!, excerpt: excerptAt(text, hit.index, hit[0].length), answer_status: a?.status ?? null, response_item_id: a?.response_item_id ?? null });
+  }
+
+  const dates: AddendumDate[] = [];
+  const found = (re: RegExp, field: AddendumDate["field"], current: string | null) => {
+    for (const m of text.matchAll(re)) {
+      // "The questions deadline is..." is not the submission date.
+      if (field === "submission_deadline" && /questions?\b[^.]*$/i.test(text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0) + m[0].slice(0, m[0].length - m[1].length))) continue;
+      const day = parseLooseDate(m[1]);
+      if (!day || (current && current.slice(0, 10) === day)) continue;
+      if (dates.some((d) => d.field === field)) break;
+      dates.push({ field, current, proposed: day, excerpt: excerptAt(text, m.index ?? 0, m[0].length) });
+    }
+  };
+  found(QUESTIONS_RE, "questions_deadline", rfp.questions_deadline);
+  found(DUE_RE, "submission_deadline", rfp.submission_deadline);
+
+  return {
+    package_item_id,
+    name: item.original_filename ?? item.normalized_display_name,
+    added_at: item.downloaded_or_captured_at,
+    mentions,
+    dates,
+    drafted: mentions.filter((m) => m.response_item_id).length,
+  };
+}
+
+/** Files added after the requirements were read, not yet checked by a person, with what each changed. */
+export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
+  const first = db.select({ at: requirements.created_at }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.created_at)).get();
+  if (!first) return [];
+  const later = db
+    .select({ id: package_items.package_item_id, at: package_items.downloaded_or_captured_at })
+    .from(package_items)
+    .where(eq(package_items.rfp_id, rfp_id))
+    .all()
+    .filter((i) => i.at > first.at);
+  if (!later.length) return [];
+  const checked = new Set(
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.event_type, "package_item.addendum_checked"), inArray(workflow_events.related_object_id, later.map((i) => i.id))))
+      .all()
+      .map((e) => e.id),
+  );
+  return later
+    .filter((i) => !checked.has(i.id))
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .map((i) => impactOf(db, rfp_id, i.id))
+    .filter((x): x is AddendumImpact => x !== null);
+}
+
+/** Every open addendum mention of one question, for the line in Write. */
+export function addendumMentionsFor(db: Db, rfp_id: string, requirement_id: string): Array<{ name: string; excerpt: string }> {
+  return addendaToCheck(db, rfp_id).flatMap((a) => a.mentions.filter((m) => m.requirement_id === requirement_id).map((m) => ({ name: a.name, excerpt: m.excerpt })));
+}
+
+/**
+ * A person has read the addendum. What they chose to apply goes with it: the dates to move
+ * and the answers to send back for another look, each through its usual path and event.
+ */
+export function checkAddendum(
+  db: Db,
+  input: { rfp_id: string; package_item_id: string; actor_id: string; apply_dates: AddendumDate["field"][]; send_back: string[] },
+): { ok: boolean; message: string } {
+  if (!input.actor_id.trim()) return { ok: false, message: "Checking an addendum needs a named person." };
+  const impact = impactOf(db, input.rfp_id, input.package_item_id);
+  if (!impact) return { ok: false, message: "That file is gone. Reload and try again." };
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
+
+  const moved: Array<{ field: string; from: string | null; to: string }> = [];
+  for (const d of impact.dates.filter((x) => input.apply_dates.includes(x.field))) {
+    const current = rfp[d.field];
+    // Keep the time of day the RFP already had; a new date alone moves the day.
+    const to = current ? `${d.proposed}${current.slice(10)}` : `${d.proposed}T17:00:00.000Z`;
+    db.update(rfp_opportunities).set({ [d.field]: to, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+    moved.push({ field: d.field, from: current, to });
+  }
+
+  let sent = 0;
+  const reason = `${impact.name} mentions this question. Read it against the addendum before approving.`;
+  for (const m of impact.mentions.filter((x) => x.response_item_id && input.send_back.includes(x.requirement_id))) {
+    if (m.answer_status === "needs_source") continue;
+    if (sendBack(db, { response_item_id: m.response_item_id!, actor_id: input.actor_id, reason }).ok) sent += 1;
+  }
+
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "package_item.addendum_checked",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id: `addendum-${input.package_item_id}`,
+    new_state: "checked",
+    related_object_type: "package_item",
+    related_object_id: input.package_item_id,
+    metadata: { file: impact.name, mentioned: impact.mentions.map((m) => m.label), sent_back: sent, moved },
+  });
+  const parts = [moved.length ? `${moved.length === 1 ? "one date" : `${moved.length} dates`} moved` : "", sent ? `${sent} ${sent === 1 ? "answer" : "answers"} sent back for another look` : ""].filter(Boolean);
+  return { ok: true, message: `${impact.name} checked${parts.length ? `: ${parts.join(", ")}` : ""}.` };
+}
