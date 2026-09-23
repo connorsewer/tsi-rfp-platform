@@ -22,6 +22,7 @@ import {
   Gaps,
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
+import { people } from "@/lib/domain/schema";
 import {
   DRAFTS_PER_CLICK,
   estimatedDraftCostUsd,
@@ -34,6 +35,7 @@ import { actorName } from "@/lib/shell/people";
 import { answerDetail, answerRows } from "@/lib/write/answers";
 import { draftOneAnswer, draftRemainingAnswers } from "./actions";
 import { runGovernanceChecks } from "./governance-actions";
+import { createReviewLink } from "./review-link-actions";
 import {
   approveAnswer,
   draftQuestion,
@@ -92,6 +94,7 @@ export default async function WriteAnswersPage({
   const job = latestDraftingJob(db, rfp_id);
   const drafting = isJobLive(job);
   const domains = ownedDomains(db);
+  const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
 
   const remainingHint =
     remaining === 0
@@ -288,6 +291,8 @@ export default async function WriteAnswersPage({
                 sendBack={sendAnswerBack.bind(null, rfp_id)}
                 askExpert={draftQuestion.bind(null, rfp_id)}
                 runChecks={runGovernanceChecks}
+                people={roster}
+                createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
               />
             )}
           </div>

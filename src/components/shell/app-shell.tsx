@@ -84,6 +84,7 @@ export function AppShell({ rail, initialCollapsed, initialDensity, initialEviden
   useEffect(() => {
     let gPressed = 0;
     function onKey(e: KeyboardEvent) {
+      if (pathname.startsWith("/r/")) return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key === "\\") {
         e.preventDefault();
@@ -120,6 +121,15 @@ export function AppShell({ rail, initialCollapsed, initialDensity, initialEviden
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router]);
+
+  // A review link (/r/<token>) is a page for one outside reviewer: no rail, no top bar, no evidence panel.
+  if (pathname.startsWith("/r/")) {
+    return (
+      <main id="main" tabIndex={-1} className="h-dvh overflow-y-auto bg-background outline-none">
+        {children}
+      </main>
+    );
+  }
 
   const page = (
     <main id="main" tabIndex={-1} className="h-full min-w-0 overflow-y-auto px-6 pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">

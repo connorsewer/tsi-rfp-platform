@@ -8,7 +8,11 @@ import { ActionForm, CopyButton } from "@/components/review/review-forms";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getDb } from "@/lib/domain/db";
-import { people } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+import { people, requirements, response_items } from "@/lib/domain/schema";
+import { reviewRequestsFor } from "@/lib/review/review-links";
+import { ReviewLinksPanel } from "@/components/write/review-links-panel";
+import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { triageQueue } from "@/lib/review/triage";
 import { openQuestionsFor } from "@/lib/draft/draft";
 import { ownedDomains, smeQuestionsFor } from "@/lib/review/sme";
@@ -47,6 +51,17 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/r
   const openQuestions = item ? openQuestionsFor(db, item.ai_run_id) : [];
   const domains = ownedDomains(db);
   const suggestedDomain = domains.find((d) => (item?.required_domain_reviews ?? []).some((review) => reviewMentionsDomain(review, d)));
+
+  const answerLabels = new Map(
+    db
+      .select({ id: response_items.response_item_id, label: requirements.source_label })
+      .from(response_items)
+      .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+      .where(eq(response_items.rfp_id, rfp_id))
+      .all()
+      .map((r) => [r.id, r.label ?? "Answer"] as const),
+  );
+  const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: answerLabels.get(r.target_id) ?? "Library item" }));
 
   const packetsView = query.view === "packets";
   const reviewers = packetsView ? reviewersWithPackets(db, rfp_id) : [];
@@ -87,6 +102,8 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/r
           </nav>
         }
       />
+
+      <ReviewLinksPanel rows={linkRows} withdraw={withdrawReviewLink.bind(null, rfp_id)} />
 
       {packetsView ? (
         reviewers.length === 0 ? (

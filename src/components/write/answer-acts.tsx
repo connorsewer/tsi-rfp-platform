@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { cn } from "@/lib/utils";
+import { ReviewLinkForm } from "./review-link-form";
 
 type Mode = "idle" | "edit" | "sendback" | "approve";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
@@ -130,6 +131,9 @@ export interface ActionBarProps {
   sendBack: Act;
   askExpert: Act;
   runChecks: (rfp_id: string, response_item_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** D-018: reviewers who can get a review link, and the bound action that makes one. */
+  people?: Array<{ id: string; name: string; department: string | null }>;
+  createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
 }
 
 /**
@@ -357,6 +361,7 @@ export function ActionBar(props: ActionBarProps) {
         domains={props.domains}
         fields={{ response_item_id: responseItemId, requirement_id: props.requirementId }}
         action={props.askExpert}
+        reviewLink={props.createLink && props.people ? <ReviewLinkForm people={props.people} version={version} create={props.createLink} /> : undefined}
       />
     </div>
   );
@@ -398,12 +403,14 @@ export function AskExpertSheet({
   domains,
   fields,
   action,
+  reviewLink,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   domains: string[];
   fields: Record<string, string>;
   action: Act;
+  reviewLink?: React.ReactNode;
 }) {
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
@@ -416,7 +423,7 @@ export function AskExpertSheet({
   const did = useId();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[440px] max-w-full gap-0 p-0">
+      <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-[13px]">
@@ -469,6 +476,15 @@ export function AskExpertSheet({
             {(!question.trim() || !domain) && <span className="text-xs text-tertiary">Write the question and pick a domain.</span>}
           </div>
         </form>
+        {reviewLink && (
+          <section className="border-t border-border px-5 py-4">
+            <h3 className="text-[13px] font-semibold">Or send a review link</h3>
+            <p className="mt-0.5 mb-3 text-[13px] text-muted-foreground">
+              The expert opens this answer on any device without a login, and records their review under their own name.
+            </p>
+            {reviewLink}
+          </section>
+        )}
       </SheetContent>
     </Sheet>
   );
