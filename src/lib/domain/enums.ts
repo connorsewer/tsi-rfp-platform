@@ -354,7 +354,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "retrieval.snapshot_created", "response_item.drafted", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
   "export.docx_created", "export.xlsx_filled", "export.zoho_csv_created",
-  "content.import_completed", "content.trust_status_changed",
+  "content.import_completed", "content.trust_status_changed", "content.owner_assigned",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
 ] as const;

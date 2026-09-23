@@ -198,7 +198,7 @@ function Fact({ k, children }: { k: string; children: React.ReactNode }) {
 const missing = (text: string) => <span className="text-tertiary">{text}</span>;
 
 /** Side column: owner and the governance metadata. Missing fields say what's missing. */
-export function SideFacts({ item, roster }: { item: Item; roster: Map<string, string> }) {
+export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode }) {
   const meta = Object.entries(item.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "");
   return (
     <div className="flex flex-col gap-5 text-[13px]">
@@ -206,7 +206,7 @@ export function SideFacts({ item, roster }: { item: Item; roster: Map<string, st
         <h2 id="owner-h" className="mb-1.5 text-xs text-muted-foreground">
           Owner
         </h2>
-        <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>
+        {owner ?? <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>}
         {!item.owner_id && <p className="mt-0.5 text-xs text-tertiary">Owners by rule haven&apos;t run on the library yet.</p>}
       </section>
       <section aria-labelledby="gov-h">

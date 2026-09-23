@@ -672,6 +672,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "intake_event.reviewed": "Reviewed an intake item",
   "intake_event.converted": "Converted an intake item to an RFP",
   "content.trust_status_changed": "Changed a library item's trust status",
+  "content.owner_assigned": "Named a library item's owner",
   "submission.authorized": "Authorized the submission",
   "submission.receipt_recorded": "Recorded the submission receipt",
   "outcome.recorded": "Recorded the outcome",

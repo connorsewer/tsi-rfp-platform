@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { DetailTabs } from "@/components/library/detail/detail-tabs";
 import { ContentPanel, EvidenceList, ReviewsPanel, SevenQuestions, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
+import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
 import { lobText, plural, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail } from "@/lib/library/detail";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { recordTrustDecision } from "./actions";
+import { assignOwner, recordTrustDecision } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,13 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
           usage: <UsagePanel usage={usage} usageCount={item.usage_count} lastUsed={item.last_used_at} />,
           reviews: <ReviewsPanel ledger={ledger} roster={roster} />,
         }}
-        side={<SideFacts item={item} roster={roster} />}
+        side={
+          <SideFacts
+            item={item}
+            roster={roster}
+            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} />}
+          />
+        }
       />
     </div>
   );

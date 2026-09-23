@@ -33,6 +33,8 @@ export interface ContentDetail {
   usage: UsageRow[];
   /** person_id to name, for owner and approver ids that are uuids. */
   roster: Map<string, string>;
+  /** Everyone who can own an item, by name. */
+  people: Array<{ id: string; name: string; department: string | null }>;
   /** Conditions from `usage_conditions`, else from the latest "approve with conditions" note. */
   conditions: string | null;
 }
@@ -94,11 +96,12 @@ export function loadContentDetail(db: Db, content_item_id: string): ContentDetai
     };
   });
 
-  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
+  const everyone = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
+  const roster = new Map(everyone.map((p) => [p.id, p.name]));
   const lastConditional = ledger.find((l) => l.to_trust_status === "approved_with_conditions");
   const conditions = item.usage_conditions ?? (item.trust_status === "approved_with_conditions" ? conditionsFromNote(lastConditional?.note) : null);
 
-  return { item, ledger, sources, usage, roster, conditions };
+  return { item, ledger, sources, usage, roster, people: everyone, conditions };
 }
 
 /**
