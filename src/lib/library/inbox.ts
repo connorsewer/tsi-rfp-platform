@@ -1,0 +1,293 @@
+import { diffWords } from "diff";
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import type { DiffPart } from "@/lib/export/changes-view";
+import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
+import { domainTagsFor } from "@/lib/retrieve/domains";
+import { FOLD_LEXICAL, JUDGE_BAND_MIN, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
+import { searchContent } from "@/lib/retrieve/search";
+import { actorName } from "@/lib/shell/people";
+import { createContentItem, editContentItem } from "./edit";
+
+/**
+ * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an SME
+ * sent, is the newest thing TSI has said on that question, but until now it stayed on its RFP.
+ * The inbox offers each one to the library: close to an existing entry, it proposes that
+ * entry's next version; otherwise a new entry. A person decides every one. Accepting writes
+ * the ordinary `content.created` or `content.edited` event carrying the candidate id, and
+ * dismissing writes `content.candidate_dismissed`, so the inbox is derived from what exists
+ * and needs no table. Nothing here raises trust: a new entry starts unreviewed, and new words
+ * on an approved entry send it back to review, the same as any edit.
+ */
+
+export type CandidateSource = "approved_answer" | "sme_answer";
+
+export interface InboxMatch {
+  content_item_id: string;
+  title: string;
+  body: string;
+  version: number;
+  trust_status: string;
+  similarity: number;
+}
+
+export interface InboxCandidate {
+  /** `response_item:<id>` or `sme_question:<id>`. */
+  id: string;
+  source: CandidateSource;
+  rfp_id: string;
+  rfp_name: string;
+  requirement_id: string | null;
+  label: string | null;
+  question: string;
+  text: string;
+  /** Who approved or answered, and when. */
+  by: string | null;
+  at: string | null;
+  /** `revise` when an entry is close enough that this reads as its next version. */
+  kind: "create" | "revise";
+  match: InboxMatch | null;
+  /** The entry's words against the candidate's, for `revise`. */
+  parts: DiffPart[] | null;
+  /** The issuer's name appears in the text, so it may be written for this client only. */
+  names_client: string | null;
+  domains: string[];
+  lob: string;
+}
+
+export interface Inbox {
+  open: InboxCandidate[];
+  /** Approved answers already in the library word for word (at the fold line). Not shown. */
+  in_library: number;
+}
+
+const DECIDED_EVENTS = ["content.created", "content.edited", "content.candidate_dismissed"] as const;
+const GENERIC = new Set(["the", "of", "and", "for", "county", "city", "state", "department", "dept", "office", "agency", "authority", "district", "board", "commission", "services", "service", "health", "university", "college", "inc", "llc", "corp", "corporation", "company", "group", "public", "government", "division", "bureau"]);
+
+/** A distinctive word of the issuer's name that the text uses, e.g. "Maricopa" in "Maricopa County". */
+export function issuerNamedIn(issuer: string, text: string): string | null {
+  const lower = ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
+  const whole = issuer.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (whole && lower.includes(` ${whole} `)) return issuer;
+  const words = whole.split(" ").filter((w) => w.length >= 4 && !GENERIC.has(w));
+  return words.some((w) => lower.includes(` ${w} `)) ? issuer : null;
+}
+
+function decidedIds(db: Db): Set<string> {
+  const rows = db
+    .select({ c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
+    .from(workflow_events)
+    .where(and(inArray(workflow_events.event_type, [...DECIDED_EVENTS]), sql`json_extract(${workflow_events.metadata}, '$.candidate') IS NOT NULL`))
+    .all();
+  return new Set(rows.map((r) => r.c));
+}
+
+type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "domains"> & { cited: string[]; issuer: string };
+
+/** The latest version of each requirement's answer, when that version is approved or final. */
+function approvedAnswers(db: Db): Raw[] {
+  const rows = db
+    .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
+    .from(response_items)
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    .orderBy(desc(response_items.version), desc(response_items.created_at))
+    .all();
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const row of rows) if (!latest.has(row.r.requirement_id)) latest.set(row.r.requirement_id, row);
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  return [...latest.values()]
+    .filter(({ r }) => r.status === "approved" || r.status === "final")
+    .map(({ r, q, rfp }) => ({
+      id: `response_item:${r.response_item_id}`,
+      source: "approved_answer" as const,
+      rfp_id: rfp.rfp_id,
+      rfp_name: rfp.rfp_name,
+      requirement_id: q.requirement_id,
+      label: q.source_label ?? `#${q.ordinal + 1}`,
+      question: q.requirement_text,
+      // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
+      text: stripMarkers(r.response_text),
+      by: r.owner_approved_by ? actorName(r.owner_approved_by, roster) : null,
+      at: r.final_approved_at ?? r.owner_approved_at,
+      lob: rfp.line_of_business,
+      cited: [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])],
+      issuer: rfp.issuer_name,
+    }));
+}
+
+/**
+ * SME answers. One whose question has an approved answer is left out: the approved answer is
+ * what the SME's words became, and it is offered instead.
+ */
+function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
+  return db
+    .select({ s: sme_questions, q: requirements, rfp: rfp_opportunities, name: people.name })
+    .from(sme_questions)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, sme_questions.rfp_id))
+    .leftJoin(requirements, eq(requirements.requirement_id, sme_questions.requirement_id))
+    .leftJoin(people, eq(people.person_id, sme_questions.sme_person_id))
+    .where(and(eq(sme_questions.status, "answered"), isNotNull(sme_questions.answer_text)))
+    .all()
+    .filter(({ s }) => !(s.requirement_id && approvedRequirements.has(s.requirement_id)))
+    .map(({ s, q, rfp, name }) => ({
+      id: `sme_question:${s.sme_question_id}`,
+      source: "sme_answer" as const,
+      rfp_id: rfp.rfp_id,
+      rfp_name: rfp.rfp_name,
+      requirement_id: s.requirement_id,
+      label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
+      question: q?.requirement_text ?? s.subject,
+      text: s.answer_text ?? "",
+      by: name,
+      at: s.answered_at,
+      lob: rfp.line_of_business,
+      cited: [],
+      issuer: rfp.issuer_name,
+    }));
+}
+
+/** The closest usable entry: the answer's own sources first, then what the question finds. */
+function closest(db: Db, raw: Raw): InboxMatch | null {
+  const ids = new Set(raw.cited);
+  for (const hit of searchContent(db, { query: raw.question, usableOnly: true, limit: 5 })) ids.add(hit.content_item_id);
+  if (ids.size === 0) return null;
+  const rows = db.select().from(content_items).where(inArray(content_items.content_item_id, [...ids])).all();
+  // A folded duplicate stands for its canonical entry.
+  const canon = new Set(rows.map((r) => ((r.metadata as { refine?: RefineState }).refine?.duplicate_of) ?? r.content_item_id));
+  const entries = db.select().from(content_items).where(inArray(content_items.content_item_id, [...canon])).all();
+  const mine = shingles(raw.text);
+  let best: InboxMatch | null = null;
+  for (const e of entries) {
+    if (e.content_type === "attachment" || ["archived", "superseded", "rejected"].includes(e.trust_status)) continue;
+    const similarity = Math.round(jaccard(mine, shingles(e.content_text_or_reference)) * 100) / 100;
+    if (!best || similarity > best.similarity) best = { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity };
+  }
+  return best;
+}
+
+function diffParts(from: string, to: string): DiffPart[] {
+  return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
+}
+
+/** Everything waiting for a decision, newest first. */
+export function libraryInbox(db: Db): Inbox {
+  const decided = decidedIds(db);
+  const answers = approvedAnswers(db);
+  const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
+  const raws = [...answers, ...smeAnswers(db, approvedReqs)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  let in_library = 0;
+  const open: InboxCandidate[] = [];
+  for (const raw of raws) {
+    const match = closest(db, raw);
+    if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
+      in_library++;
+      continue;
+    }
+    const revise = match !== null && match.similarity >= JUDGE_BAND_MIN;
+    open.push({
+      id: raw.id,
+      source: raw.source,
+      rfp_id: raw.rfp_id,
+      rfp_name: raw.rfp_name,
+      requirement_id: raw.requirement_id,
+      label: raw.label,
+      question: raw.question,
+      text: raw.text,
+      by: raw.by,
+      at: raw.at,
+      lob: raw.lob,
+      kind: revise ? "revise" : "create",
+      match: revise ? match : null,
+      parts: revise ? diffParts(match.body, raw.text) : null,
+      names_client: issuerNamedIn(raw.issuer, raw.text),
+      domains: domainTagsFor("", `${raw.question} ${raw.text}`),
+    });
+  }
+  open.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "") || a.question.localeCompare(b.question));
+  return { open, in_library };
+}
+
+const counted = new WeakMap<Db, { sequence: number; n: number }>();
+
+/**
+ * The rail's Inbox count. Every write that can change the inbox (an approval, an SME answer,
+ * a library edit or import, a decision here) appends a workflow event, so the count is kept
+ * until the event log moves on instead of re-matching every answer on every page.
+ */
+export function inboxCount(db: Db): number {
+  const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
+  const hit = counted.get(db);
+  if (hit && hit.sequence === sequence) return hit.n;
+  const n = libraryInbox(db).open.length;
+  counted.set(db, { sequence, n });
+  return n;
+}
+
+export type InboxDecision = { as: "new" } | { as: "update" } | { as: "dismiss"; note?: string };
+
+/**
+ * A person's decision on one candidate. `text` and `title` are the words as they edited them
+ * before accepting (for instance with the client's name taken out); by default the candidate's.
+ */
+export function decideCandidate(
+  db: Db,
+  input: { candidate_id: string; decision: InboxDecision; actor_id: string; text?: string; title?: string },
+): { ok: true; message: string; content_item_id?: string } | { ok: false; message: string } {
+  const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
+  if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
+  const [type, source_id] = c.id.split(":");
+  const from = c.source === "approved_answer" ? `the approved answer to ${c.label} in ${c.rfp_name}` : `${c.by ?? "an SME"}'s answer for ${c.rfp_name}`;
+
+  if (input.decision.as === "dismiss") {
+    db.insert(workflow_events)
+      .values({
+        correlation_id: `library-inbox-${source_id}`,
+        rfp_id: c.rfp_id,
+        event_type: "content.candidate_dismissed",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        reason: input.decision.note?.trim() || null,
+        related_object_type: type,
+        related_object_id: source_id,
+        metadata: { candidate: c.id, kind: c.kind, match: c.match?.content_item_id ?? null },
+      })
+      .run();
+    return { ok: true, message: "Dismissed. The library is unchanged." };
+  }
+
+  const body = (input.text ?? c.text).trim();
+  if (input.decision.as === "update") {
+    if (!c.match) return { ok: false, message: "There is no close entry to update. Add it as a new entry." };
+    const r = editContentItem(db, {
+      content_item_id: c.match.content_item_id,
+      body,
+      actor_id: input.actor_id,
+      via: "app",
+      note: `From ${from}.`,
+      related_object_id: source_id,
+      candidate: c.id,
+    });
+    if (!r.ok) return r;
+    return {
+      ok: true,
+      message: `Saved as version ${r.version} of "${r.item.title}".${r.demoted ? " It goes back to review, since nobody has approved these words in the library yet." : ""}`,
+      content_item_id: r.item.content_item_id,
+    };
+  }
+
+  const r = createContentItem(db, {
+    title: input.title?.trim() || c.question,
+    body,
+    domain_tags: c.domains,
+    line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
+    actor_id: input.actor_id,
+    note: `From ${from}.`,
+    origin: c.source === "approved_answer" ? "rfp_answer" : "sme_answer",
+    origin_ref: source_id,
+    candidate: c.id,
+  });
+  if (!r.ok) return r;
+  return { ok: true, message: "Added to the library. It's unreviewed until its owner records trust.", content_item_id: r.item.content_item_id };
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { topicLabel } from "@/components/library/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
+import type { GapGroup } from "@/lib/insights/gaps";
 import type { LibraryInsights, MonthDue, TopicTrust, UsedAnswer } from "@/lib/insights/library";
 import { cn } from "@/lib/utils";
 import { Card, Key, Quiet, Tile, Tiles } from "./parts";
@@ -85,6 +86,12 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
       <Card title="Most used answers" note="How often each item has gone into a response, and how those bids turned out">
         {d.most_used.length === 0 ? <Quiet>No library item has been used in a response yet.</Quiet> : <UsedTable rows={d.most_used} />}
       </Card>
+
+      {d.gaps.length > 0 && (
+        <Card title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits in the Inbox.">
+          <GapList groups={d.gaps} />
+        </Card>
+      )}
     </div>
   );
 }
@@ -194,5 +201,37 @@ function UsedTable({ rows }: { rows: UsedAnswer[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function GapList({ groups }: { groups: GapGroup[] }) {
+  return (
+    <ul className="flex flex-col divide-y divide-border">
+      {groups.map((g) => (
+        <li key={g.domain ?? "none"} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:gap-4">
+          <div className="shrink-0 sm:w-44">
+            <p className="text-[13px] font-medium">{g.domain ? topicLabel(g.domain) : "No subject area"}</p>
+            <p className="text-xs text-muted-foreground">
+              {plural(g.count, "question")}
+              {g.domain && (g.covered_by ? ` · ${g.covered_by}` : " · nobody covers it")}
+            </p>
+          </div>
+          <ul className="flex min-w-0 flex-1 flex-col gap-1">
+            {g.questions.map((q) => (
+              <li key={q.requirement_id} className="min-w-0 text-[13px]">
+                <Link href={`/rfps/${q.rfp_id}/drafting?requirement=${q.requirement_id}`} className="line-clamp-2 text-pretty hover:underline" title={`${q.label}, ${q.rfp_name}`}>
+                  {q.text}
+                </Link>
+                <span className="text-xs text-muted-foreground">
+                  {q.label}, {q.rfp_name}
+                  {q.why === "sent_back" ? " · sent back for a source" : ""}
+                </span>
+              </li>
+            ))}
+            {g.count > g.questions.length && <li className="text-xs text-muted-foreground">and {g.count - g.questions.length} more</li>}
+          </ul>
+        </li>
+      ))}
+    </ul>
   );
 }

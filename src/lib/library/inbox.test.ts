@@ -1,0 +1,114 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { content_item_versions, content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
+import { contentHash } from "@/lib/retrieve/import";
+import { railCounts } from "@/lib/shell/counts";
+import { decideCandidate, issuerNamedIn, libraryInbox } from "./inbox";
+
+const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
+// Same answer, with a newer detail: reads as the entry's next version.
+const MFA_NEWER =
+  "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using phishing-resistant FIDO2 hardware keys since January 2026.";
+const DR = "TSI tests disaster recovery twice a year with a full failover to the secondary data center in Kansas City, and restores critical systems within four hours.";
+
+function seed(db: Db) {
+  const entry = db
+    .insert(content_items)
+    .values({ title: "Do you require multi-factor authentication?", content_type: "atomic_answer", content_text_or_reference: MFA, content_hash: contentHash("mfa", MFA), origin: "responsive_export", trust_status: "approved_trusted", domain_tags: ["information_security"] })
+    .returning()
+    .get();
+  ensureFts(db);
+  reindexAll(db);
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Maricopa County collections", issuer_name: "Maricopa County", line_of_business: "ARM" }).returning().get();
+  const q = (i: number, text: string) =>
+    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "security", source_label: `3.${i + 1}` }).returning().get();
+  const answer = (req: { requirement_id: string }, text: string, extra: Partial<typeof response_items.$inferInsert> = {}) =>
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: text, status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-20T15:00:00Z", source_content_item_ids: [entry.content_item_id], ...extra }).returning().get();
+
+  const qCopy = q(0, "Describe your multi-factor authentication.");
+  const qNewer = q(1, "Do you enforce multi-factor authentication for remote access?");
+  const qDr = q(2, "How often do you test disaster recovery?");
+  const qDraft = q(3, "Describe your onboarding.");
+  const qSme = q(4, "Where is your secondary data center?");
+  const copy = answer(qCopy, MFA);
+  const newer = answer(qNewer, MFA_NEWER);
+  const dr = answer(qDr, `${DR} [0b6f1c2e-6a57-4c1e-9d1b-7d3f5f0e2a11] Maricopa County data is included in every test.`, { source_content_item_ids: [] });
+  // An older approved version doesn't count once a newer draft replaces it.
+  answer(qDraft, "Old onboarding answer that was approved once.", { version: 1 });
+  answer(qDraft, "New onboarding draft.", { version: 2, status: "drafted" });
+  const sme = db.insert(people).values({ name: "Dana Whitfield" }).returning().get();
+  const smeQ = db
+    .insert(sme_questions)
+    .values({ rfp_id: rfp.rfp_id, requirement_id: qSme.requirement_id, domain: "information_security", sme_person_id: sme.person_id, subject: "Secondary site", body: "Where?", status: "answered", answer_text: "Our secondary data center is in Kansas City, Missouri, 180 miles from the primary site.", answered_at: "2026-09-21T10:00:00Z" })
+    .returning()
+    .get();
+  // An SME answer whose question already has an approved answer is not offered twice.
+  db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: qDr.requirement_id, domain: "information_security", subject: "DR", body: "How often?", status: "answered", answer_text: "Twice a year." }).run();
+  return { entry, rfp, copy, newer, dr, smeQ };
+}
+
+describe("issuerNamedIn", () => {
+  it("finds a distinctive word of the issuer's name, not the generic ones", () => {
+    expect(issuerNamedIn("Maricopa County", "Maricopa data is kept apart.")).toBe("Maricopa County");
+    expect(issuerNamedIn("Maricopa County", "Each county we serve gets a dedicated team.")).toBeNull();
+    expect(issuerNamedIn("SGI", "SGI accounts are reported monthly.")).toBe("SGI");
+  });
+});
+
+describe("libraryInbox", () => {
+  it("offers approved and SME answers: copies stay out, close ones revise their entry, the rest are new", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const inbox = libraryInbox(db);
+    expect(inbox.in_library).toBe(1);
+    const byId = new Map(inbox.open.map((c) => [c.id, c]));
+    expect(inbox.open).toHaveLength(3);
+
+    const newer = byId.get(`response_item:${s.newer.response_item_id}`)!;
+    expect(newer.kind).toBe("revise");
+    expect(newer.match?.content_item_id).toBe(s.entry.content_item_id);
+    expect(newer.parts?.some((p) => p.kind === "add" && p.text.includes("FIDO2"))).toBe(true);
+    expect(newer.by).toBe("Nikki Parker");
+
+    const dr = byId.get(`response_item:${s.dr.response_item_id}`)!;
+    expect(dr.kind).toBe("create");
+    expect(dr.names_client).toBe("Maricopa County");
+    expect(dr.text).toBe(`${DR} Maricopa County data is included in every test.`);
+
+    const sme = byId.get(`sme_question:${s.smeQ.sme_question_id}`)!;
+    expect(sme).toMatchObject({ source: "sme_answer", by: "Dana Whitfield", label: "3.5", kind: "create" });
+    expect(railCounts(db, "nikki.parker").inbox).toBe(3);
+  });
+
+  it("adds, updates and dismisses, each under the person, and never raises trust", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const ids = libraryInbox(db).open.map((c) => c.id);
+
+    // Update the close entry: its next version, back to review.
+    const up = decideCandidate(db, { candidate_id: `response_item:${s.newer.response_item_id}`, decision: { as: "update" }, actor_id: "nikki.parker" });
+    expect(up.ok).toBe(true);
+    const entry = db.select().from(content_items).where(eq(content_items.content_item_id, s.entry.content_item_id)).get()!;
+    expect(entry.content_text_or_reference).toBe(MFA_NEWER);
+    expect(entry.version).toBe(2);
+    expect(entry.trust_status).toBe("review_needed");
+    const v2 = db.select().from(content_item_versions).where(eq(content_item_versions.content_item_id, entry.content_item_id)).all().find((v) => v.version === 2)!;
+    expect(v2.related_object_id).toBe(s.newer.response_item_id);
+    expect(v2.note).toContain("3.2");
+
+    // Add as new, with the client's name edited out.
+    const added = decideCandidate(db, { candidate_id: `response_item:${s.dr.response_item_id}`, decision: { as: "new" }, actor_id: "nikki.parker", text: DR, title: "Disaster recovery testing" });
+    expect(added.ok).toBe(true);
+    const created = db.select().from(content_items).where(eq(content_items.content_item_id, added.ok ? added.content_item_id! : "")).get()!;
+    expect(created).toMatchObject({ title: "Disaster recovery testing", content_text_or_reference: DR, origin: "rfp_answer", origin_ref: s.dr.response_item_id, trust_status: "imported_unreviewed", line_of_business_tags: ["ARM"] });
+
+    // Dismiss.
+    expect(decideCandidate(db, { candidate_id: `sme_question:${s.smeQ.sme_question_id}`, decision: { as: "dismiss" }, actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.candidate_dismissed")).all()).toHaveLength(1);
+
+    expect(libraryInbox(db).open.filter((c) => ids.includes(c.id))).toEqual([]);
+    expect(decideCandidate(db, { candidate_id: ids[0], decision: { as: "dismiss" }, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+});

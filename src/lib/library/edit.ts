@@ -41,7 +41,7 @@ const reindex = (db: Db, item: ContentItemRow) => {
  */
 export function editContentItem(
   db: Db,
-  input: { content_item_id: string; title?: string; body: string; actor_id: string; via?: Exclude<Via, "import">; note?: string; related_object_id?: string; base_version?: number },
+  input: { content_item_id: string; title?: string; body: string; actor_id: string; via?: Exclude<Via, "import">; note?: string; related_object_id?: string; base_version?: number; candidate?: string },
 ): EditContentResult {
   const actor = input.actor_id.trim();
   if (!actor) return { ok: false, message: "A person has to make this change." };
@@ -120,7 +120,7 @@ export function editContentItem(
         reason: input.note?.trim() || null,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null },
+        metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null, ...(input.candidate ? { candidate: input.candidate } : {}) },
       })
       .run();
 
@@ -163,7 +163,20 @@ export type CreateContentResult = { ok: true; item: ContentItemRow } | { ok: fal
  */
 export function createContentItem(
   db: Db,
-  input: { title: string; body: string; content_type?: ContentType; domain_tags?: string[]; line_of_business_tags?: string[]; actor_id: string; note?: string },
+  input: {
+    title: string;
+    body: string;
+    content_type?: ContentType;
+    domain_tags?: string[];
+    line_of_business_tags?: string[];
+    actor_id: string;
+    note?: string;
+    /** Where the words came from when not typed here, e.g. an approved RFP answer (the inbox). */
+    origin?: string;
+    origin_ref?: string;
+    /** The inbox candidate this entry accepts, so the inbox knows it was decided. */
+    candidate?: string;
+  },
 ): CreateContentResult {
   const actor = input.actor_id.trim();
   if (!actor) return { ok: false, message: "A person has to write the entry." };
@@ -184,8 +197,8 @@ export function createContentItem(
         content_hash: hash,
         domain_tags: input.domain_tags ?? [],
         line_of_business_tags: input.line_of_business_tags ?? [],
-        origin: "manual",
-        origin_ref: null,
+        origin: input.origin ?? "manual",
+        origin_ref: input.origin_ref ?? null,
         owner_id: null,
         metadata: { edited_in_app: { version: 1, at, by: actor } },
         created_at: at,
@@ -204,7 +217,7 @@ export function createContentItem(
         actor_id: actor,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { version: 1, content_type: item.content_type, characters: body.length },
+        metadata: { version: 1, content_type: item.content_type, characters: body.length, ...(input.candidate ? { candidate: input.candidate } : {}) },
       })
       .run();
     return { ok: true, item } as const;

@@ -1,7 +1,7 @@
-import { and, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
-import { content_items } from "@/lib/domain/schema";
+import { answer_outcome_marks, content_items, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor } from "@/lib/people/directory";
 
 /**
@@ -10,6 +10,11 @@ import { coverFor } from "@/lib/people/directory";
  * own `next_review_due_at` when it has one, else its last review plus the cadence. A
  * recheck is an ordinary trust decision by a person, which restamps the date. Documents with
  * a valid-through date renew through D-021 instead, so they are left out here.
+ *
+ * D-028: two signals bring an answer round early, whatever its date. A rework mark on an
+ * answer that cited it (the latest mark on that answer, after the item's last review), and
+ * the tagging pass reading it as out of date (Jev, after its last review). Approving again
+ * restamps the review, which clears both.
  */
 
 /** Statuses a writer can cite: these are the ones whose freshness matters. */
@@ -47,6 +52,8 @@ export interface RecheckItem {
   owner_id: string | null;
   owner_name: string | null;
   cadence_months: number;
+  /** Why it came round early (D-028), else null for its cadence. */
+  why: string | null;
 }
 
 /**
@@ -64,6 +71,7 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
       domain_tags: content_items.domain_tags,
       next_review_due_at: content_items.next_review_due_at,
       last_reviewed_at: content_items.last_reviewed_at,
+      metadata: content_items.metadata,
     })
     .from(content_items)
     .where(and(inArray(content_items.trust_status, [...IN_USE]), ne(content_items.content_type, "attachment")))
@@ -73,9 +81,15 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
     if (!covers.has(domain)) covers.set(domain, coverFor(db, domain, { now }));
     return covers.get(domain)!;
   };
+  const flags = earlyRechecks(db);
   const out: RecheckItem[] = [];
   for (const r of rows) {
-    const due = recheckDue(r);
+    const reviewed = r.last_reviewed_at ?? "";
+    const enrichment = (r.metadata as { enrichment?: { out_of_date?: boolean; at?: string } }).enrichment;
+    const early =
+      flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ??
+      (enrichment?.out_of_date && enrichment.at && enrichment.at > reviewed ? { at: enrichment.at, why: "Jev reads it as out of date" } : undefined);
+    const due = early?.at ?? recheckDue(r);
     if (!due || due.slice(0, 10) > horizon) continue;
     const ask = r.owner_id ? null : r.domain_tags.map((d) => cover(d).ask).find(Boolean) ?? null;
     out.push({
@@ -86,9 +100,32 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
       owner_id: r.owner_id ?? ask?.person_id ?? null,
       owner_name: ask?.name ?? null,
       cadence_months: cadenceMonths(r.domain_tags),
+      why: early?.why ?? null,
     });
   }
-  return out.sort((a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title));
+  // Flagged answers first: something specific says they may be wrong.
+  return out.sort((a, b) => Number(!a.why) - Number(!b.why) || a.due.localeCompare(b.due) || a.title.localeCompare(b.title));
+}
+
+/** Library items cited by an answer whose latest outcome mark is rework, newest mark first. */
+function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: string }>> {
+  const marks = db
+    .select({ m: answer_outcome_marks, sources: response_items.source_content_item_ids, rfp_name: rfp_opportunities.rfp_name })
+    .from(answer_outcome_marks)
+    .innerJoin(response_items, eq(response_items.response_item_id, answer_outcome_marks.response_item_id))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, answer_outcome_marks.rfp_id))
+    .orderBy(desc(answer_outcome_marks.marked_at))
+    .all();
+  const seen = new Set<string>();
+  const out = new Map<string, Array<{ at: string; why: string }>>();
+  for (const { m, sources, rfp_name } of marks) {
+    if (seen.has(m.response_item_id)) continue;
+    seen.add(m.response_item_id);
+    if (m.mark !== "rework") continue;
+    const why = `Marked for rework on ${rfp_name}${m.note ? `: ${m.note.trim().replace(/\.$/, "")}` : ""}`;
+    for (const id of sources) out.set(id, [...(out.get(id) ?? []), { at: m.marked_at, why }]);
+  }
+  return out;
 }
 
 /** The date a recheck made at `at` sets: the cadence from then. */
