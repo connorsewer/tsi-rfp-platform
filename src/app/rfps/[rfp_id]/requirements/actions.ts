@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
+import { inArray } from "drizzle-orm";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
-import { decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
+import { requirement_gates } from "@/lib/domain/schema";
+import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
 
 export interface GateActionResult {
   ok: boolean;
@@ -25,4 +27,37 @@ export async function recordGateDisposition(rfp_id: string, formData: FormData):
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   if (!result.ok) return { ok: false, message: result.error ?? "Could not record that disposition." };
   return { ok: true, message: "Disposition recorded." };
+}
+
+/**
+ * Accept the system's pass suggestion for several gates at once, with one rationale the
+ * person wrote for all of them. Each gate is still decided through `decideGate`, so each
+ * gets its own disposition and its own event under the person's name. Only gates the
+ * system suggested as pass qualify: anything else needs its own reason.
+ */
+export async function recordSuggestedPasses(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const gate_ids = [...new Set(formData.getAll("gate_id").map(String).filter(Boolean))];
+  const decided_by = String(formData.get("decided_by") ?? "");
+  const notes = String(formData.get("notes") ?? "");
+  if (gate_ids.length === 0) return { ok: false, message: "Pick at least one gate." };
+  if (!notes.trim()) return { ok: false, message: "Say what settled them. The rationale stays on every gate with your name." };
+
+  const db = getDb();
+  const rows = db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all();
+  if (rows.length !== gate_ids.length || rows.some((g) => g.rfp_id !== rfp_id)) return { ok: false, message: "One of those gates is gone. Reload and try again." };
+  if (rows.some((g) => g.system_classification !== "pass_candidate")) return { ok: false, message: "Only gates suggested as pass can be recorded together. Decide the others one at a time." };
+  if (rows.some((g) => g.final_disposition !== "unresolved")) return { ok: false, message: "Someone already decided one of those gates. Reload and try again." };
+
+  let recorded = 0;
+  const correlation_id = `${GATE_BATCH_PREFIX}${rfp_id}-${Date.now()}`;
+  for (const gate_id of gate_ids) {
+    const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by, notes, correlation_id });
+    if (!result.ok) {
+      revalidatePath(`/rfps/${rfp_id}`, "layout");
+      return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a disposition failed."}` };
+    }
+    recorded += 1;
+  }
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };
 }

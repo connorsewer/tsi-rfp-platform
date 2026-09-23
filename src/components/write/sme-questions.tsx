@@ -38,7 +38,7 @@ async function copyQuestion(r: SmeRow) {
   }
 }
 
-function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRef }: { rfpId: string; row: SmeRow; actorName: string; approve: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef: React.RefObject<HTMLFormElement | null> }) {
+export function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRef }: { rfpId: string; row: SmeRow; actorName: string; approve: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef?: React.RefObject<HTMLFormElement | null> }) {
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, approve);
   const missing = row.person ? null : "Pick an owner for this domain first.";
@@ -64,7 +64,7 @@ function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRef }: { 
   );
 }
 
-function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }: { rfpId: string; row: SmeRow; actorName: string; record: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef: React.RefObject<HTMLTextAreaElement | null> }) {
+export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }: { rfpId: string; row: SmeRow; actorName: string; record: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef?: React.RefObject<HTMLTextAreaElement | null> }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const id = useId();
