@@ -52,7 +52,7 @@ export async function decideInboxCandidate(input: {
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
 }
 
-/** D-040: every current SME-map suggestion for one person becomes an owner assignment under the actor. */
+/** D-041: every current SME-map suggestion for one person becomes an owner assignment under the actor. */
 export async function acceptSuggestedOwners(person_id: string): Promise<{ ok: boolean; message: string }> {
   const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: DEMO_ACTOR_ID });
   if (!r.ok) return { ok: false, message: r.message };

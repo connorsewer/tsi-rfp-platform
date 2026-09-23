@@ -38,7 +38,7 @@ function seed(db: Db) {
   };
 }
 
-describe("owner suggestions (D-040)", () => {
+describe("owner suggestions (D-041)", () => {
   it("names the map's owner for the topic and line of business, with the backup", () => {
     const db = openDb(":memory:");
     const s = seed(db);

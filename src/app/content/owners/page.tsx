@@ -9,7 +9,7 @@ export const metadata = { title: "Suggested owners · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * D-040. Entries with no owner, grouped by the SME the subject-area map names for their topic
+ * D-041. Entries with no owner, grouped by the SME the subject-area map names for their topic
  * and line of business. A person assigns each group; an entry can also be assigned on its own page.
  */
 export default function SuggestedOwnersPage() {
