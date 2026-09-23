@@ -28,7 +28,8 @@ export const OUTCOME_PRIOR_WEIGHT = 0.5;
 /**
  * Standing (D-027): a person's approval lifts an item one bm25 point (half for approved with
  * conditions), and use in the last 18 months lifts it half a point, so between two close
- * matches the vetted, recently used answer wins. An answer the tagging pass read as written for
+ * matches the vetted, recently used answer wins. D-039: an answer on the "used 3x or more since
+ * 2025-07-01" list lifts another half point. An answer the tagging pass read as written for
  * one client drops half a point. Same scale as the usage prior: it reorders
  * near-ties, never a clearly better match.
  */
@@ -133,6 +134,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   const recentSince = new Date((opts.now ?? new Date()).getTime() - RECENT_USE_MONTHS * 30.44 * 86_400_000).toISOString().slice(0, 10);
   const standing = `(CASE c.trust_status WHEN 'approved_trusted' THEN 1.0 WHEN 'approved_with_conditions' THEN 0.5 ELSE 0 END
       + CASE WHEN substr(COALESCE(c.last_used_at, ''), 1, 10) >= ? THEN 0.5 ELSE 0 END
+      + CASE WHEN json_extract(c.metadata, '$.heavy_use') IS NOT NULL THEN 0.5 ELSE 0 END
       - CASE WHEN json_extract(c.metadata, '$.enrichment.client_specific') = 1 THEN 0.5 ELSE 0 END)`;
   const sql = `
     SELECT c.content_item_id, c.title, c.content_hash, c.trust_status, c.usage_count, c.origin,

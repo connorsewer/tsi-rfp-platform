@@ -193,12 +193,30 @@ function tableText(rows: string[][]): string {
   return rows.map((r) => r.join(" | ")).join("\n");
 }
 
+/**
+ * Question paragraph styles. The 2025 "used 3x" export styles each question `Question`; the
+ * 2026-09 full Responsive export (Neil's "Set 1/Set 2" files) uses the TSI template's
+ * `TSIQuestionwithoutNumber`. Either way a question is only a new entry when the metadata
+ * table with a "Question Id" row follows it; otherwise the paragraph belongs to the answer.
+ */
+const QUESTION_STYLES = new Set(["Question", "TSIQuestionwithoutNumber"]);
+const isMetadataTable = (child: BodyChild) => child.kind === "tbl" && child.rows.some((r) => r[0]?.trim() === "Question Id");
+
+/** Answer text for one paragraph: bullets keep a marker so lists still read as lists. */
+function paragraphText(child: Extract<BodyChild, { kind: "p" }>): string | null {
+  const text = child.text.trim();
+  if (!text) return child.image ? "[image]" : null;
+  if (/Bullet/i.test(child.style)) return `${/2$/.test(child.style) ? "  " : ""}• ${text}`;
+  return text;
+}
+
 /** Assembles records from the body-child stream. */
 export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): AsyncGenerator<LibraryDocRecord> {
   let rec: LibraryDocRecord | null = null;
-  let awaitingMetadata = false;
   let inAnswer = false;
   const parts: string[] = [];
+  // A question-styled paragraph waits for the next child to say whether it opens an entry.
+  let pending: Extract<BodyChild, { kind: "p" }> | null = null;
 
   const flush = (): LibraryDocRecord | null => {
     if (!rec) return null;
@@ -207,26 +225,33 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
   };
 
   for await (const child of children) {
-    if (child.kind === "p" && child.style === "Question") {
-      const prev = flush();
-      if (prev) yield prev;
-      parts.length = 0;
-      rec = { question_id: "", question: child.text.trim(), metadata: {}, answer: "" };
-      awaitingMetadata = true;
-      inAnswer = false;
-      continue;
-    }
-    if (!rec) continue; // cover block, including the orphan empty AnswerHeader
-    if (child.kind === "tbl") {
-      if (awaitingMetadata) {
+    if (pending) {
+      const q = pending;
+      pending = null;
+      if (isMetadataTable(child) && child.kind === "tbl") {
+        const prev = flush();
+        if (prev) yield prev;
+        parts.length = 0;
+        rec = { question_id: "", question: q.text.trim(), metadata: {}, answer: "" };
         for (const row of child.rows) {
           if (row.length >= 2 && row[0]) rec.metadata[row[0].trim()] = row[1] ?? "";
         }
         rec.question_id = rec.metadata["Question Id"] ?? "";
-        awaitingMetadata = false;
-      } else if (inAnswer) {
-        parts.push(tableText(child.rows));
+        inAnswer = false;
+        continue;
       }
+      if (rec && inAnswer) {
+        const t = paragraphText(q);
+        if (t) parts.push(t);
+      }
+    }
+    if (child.kind === "p" && QUESTION_STYLES.has(child.style)) {
+      pending = child;
+      continue;
+    }
+    if (!rec) continue; // cover block, including the orphan empty AnswerHeader
+    if (child.kind === "tbl") {
+      if (inAnswer) parts.push(tableText(child.rows));
       continue;
     }
     if (child.style === "AnswerHeader") {
@@ -234,8 +259,12 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
       continue;
     }
     if (!inAnswer) continue;
-    if (child.text.trim()) parts.push(child.text.trim());
-    else if (child.image) parts.push("[image]");
+    const t = paragraphText(child);
+    if (t) parts.push(t);
+  }
+  if (pending && rec && inAnswer) {
+    const t = paragraphText(pending);
+    if (t) parts.push(t);
   }
   const last = flush();
   if (last) yield last;
