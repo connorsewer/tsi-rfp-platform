@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { authorizeSubmission, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
+import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export interface SubmissionActionResult {
@@ -14,6 +15,7 @@ export interface SubmissionActionResult {
 function finish<T>(rfp_id: string, result: Result<T>, message: (value: T) => string): SubmissionActionResult {
   if (!result.ok) return { ok: false, message: result.error };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
+  revalidatePath("/today");
   return { ok: true, message: message(result.value) };
 }
 
@@ -24,6 +26,20 @@ const lines = (value: FormDataEntryValue | null) =>
     .map((line) => line.trim())
     .filter(Boolean);
 const oneOf = <T extends readonly string[]>(list: T, value: string): value is T[number] => (list as readonly string[]).includes(value);
+
+const fromQa = (r: FinalQaResult): Result<FinalQaResult & { ok: true }> => (r.ok ? { ok: true, value: r } : r);
+
+/** Final QA, start: allowed once every question is approved. Moves the RFP to final_qa. */
+export async function submitStartFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
+  return finish(rfp_id, fromQa(startFinalQa(getDb(), { rfp_id, started_by: DEMO_ACTOR_ID, note: text(formData, "note") })), () => "Final QA started. The RFP is in final QA.");
+}
+
+/** Final QA, sign-off with a note. The RFP stays at final_qa until the submission is authorized. */
+export async function submitSignOffFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
+  const note = text(formData, "note");
+  if (!note) return { ok: false, message: "Say what final QA checked." };
+  return finish(rfp_id, fromQa(signOffFinalQa(getDb(), { rfp_id, signed_off_by: DEMO_ACTOR_ID, note })), () => "Final QA signed off. Authorizing the submission is next.");
+}
 
 /** submit.md "Authorize the submission". Records who said go, for this exact package. Nothing is sent. */
 export async function submitAuthorization(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {

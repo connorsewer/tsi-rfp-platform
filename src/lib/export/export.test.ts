@@ -13,6 +13,7 @@ import { fillQuestionnaire } from "./xlsx-fill";
 import { zohoCsv, zohoPreview } from "./zoho";
 import { authorizeSubmission, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
+import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
@@ -39,6 +40,12 @@ async function questionnaireFile(name: string): Promise<string> {
   const file = path.join(tmp, name);
   await workbook.xlsx.writeFile(file);
   return file;
+}
+
+/** The seeded RFP sits at final_qa with every question approved, so a sign-off is all it needs. */
+function signOff(db: Db, rfp_id: string) {
+  const r = signOffFinalQa(db, { rfp_id, signed_off_by: "nikki.parker", note: "Read every answer against the questionnaire." });
+  if (!r.ok) throw new Error(r.error);
 }
 
 interface SeedAnswer {
@@ -198,6 +205,7 @@ describe("submission", () => {
     const checklist = submissionChecklist(db, rfp.rfp_id);
     expect(Object.fromEntries(checklist.map((i) => [i.key, i.ok]))).toEqual({
       questions_approved: false,
+      final_qa: false,
       required_artifacts: false,
       pricing_form: true,
       signed_forms: false,
@@ -229,6 +237,7 @@ describe("submission", () => {
     const early = recordReceipt(db, { rfp_id: rfp.rfp_id, submitted_by: "nikki.parker", submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [] });
     expect(early.ok).toBe(false);
 
+    signOff(db, rfp.rfp_id);
     authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] });
     const receipt = recordReceipt(db, {
       rfp_id: rfp.rfp_id,
@@ -334,6 +343,7 @@ describe("authorizeSubmission scope", () => {
     const docx = await exportApprovedDocx(db, rfp.rfp_id);
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
 
+    signOff(db, rfp.rfp_id);
     expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] }).ok).toBe(true);
     const files = lastEvent(db, rfp.rfp_id, "submission.authorized")!.metadata.export_files;
     expect(files).toEqual([path.relative(process.cwd(), docx), path.relative(process.cwd(), fill.path)].sort());

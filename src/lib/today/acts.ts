@@ -23,6 +23,7 @@ import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
+import { finalQaStatus } from "@/lib/export/final-qa";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 /**
@@ -34,8 +35,8 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "authorize_submission",
-  "record_receipt", "library_review", "waiting_sme",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -119,6 +120,8 @@ export interface DoneAct {
 const CLOSED = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
 /** Drafting is over once final QA starts. */
 const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
+/** Where a final QA act can come from: the states it starts from, and final QA itself. */
+const QA_STATES = new Set(["drafting", "owner_review", "domain_review", "final_qa"]);
 const DAY = 86_400_000;
 
 // ------------------------------------------------------------------ dates
@@ -496,8 +499,43 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       });
     }
 
-    // authorize_submission, record_receipt
-    if (rfp.lifecycle_state === "final_qa" || rfp.lifecycle_state === "submission_ready") {
+    // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
+    const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
+    if (qa?.state === "ready") {
+      drafts.push({
+        ...base,
+        id: `start_final_qa:${rfp.rfp_id}`,
+        kind: "start_final_qa",
+        title: "Start final QA",
+        objectLabel: `${short} · all ${plural(qa.questions, "question")} approved`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `Every one of the ${plural(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
+        href: `${root}/submission#s-final-qa`,
+        stage: "Submit › Checklist",
+        formKind: "link",
+        priority: "authorization",
+      });
+    }
+    if (qa?.state === "in_qa") {
+      drafts.push({
+        ...base,
+        id: `sign_off_final_qa:${rfp.rfp_id}`,
+        kind: "sign_off_final_qa",
+        title: "Sign off final QA",
+        objectLabel: `${short} · ${qa.started_by ? `started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
+        href: `${root}/submission#s-final-qa`,
+        stage: "Submit › Checklist",
+        formKind: "link",
+        priority: "authorization",
+      });
+    }
+
+    // authorize_submission, record_receipt. In final QA, authorizing waits for the sign-off.
+    if ((rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready") {
       const auth = db
         .select({ id: submission_authorizations.submission_authorization_id })
         .from(submission_authorizations)
@@ -710,6 +748,8 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.trust_status_changed": "Changed a library item's trust status",
   "content.owner_assigned": "Named a library item's owner",
   "requirement.owner_assigned": "Assigned a question owner",
+  "final_qa.started": "Started final QA",
+  "final_qa.signed_off": "Signed off final QA",
   "submission.authorized": "Authorized the submission",
   "submission.receipt_recorded": "Recorded the submission receipt",
   "outcome.recorded": "Recorded the outcome",

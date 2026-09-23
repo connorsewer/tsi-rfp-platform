@@ -75,6 +75,16 @@ function seed() {
   // Package and submission.
   rfp({ rfp_name: "Unattested", lifecycle_state: "package_acquisition", package_completeness_state: "not_started", opportunity_owner_id: null });
   rfp({ rfp_name: "Ready to submit", lifecycle_state: "submission_ready", submission_deadline: at(3) });
+  // Final QA: one RFP with every question approved, one in QA without a sign-off.
+  const approvedRfp = (name: string, lifecycle_state: "drafting" | "final_qa") => {
+    const r = rfp({ rfp_name: name, lifecycle_state, submission_deadline: at(10) });
+    const q = db.insert(S.requirements).values({ rfp_id: r.rfp_id, requirement_text: "q", normalized_requirement: "q", category: "security", source_label: "1.01" }).returning().get();
+    db.insert(S.response_items).values({ rfp_id: r.rfp_id, requirement_id: q.requirement_id, response_text: "t", status: "approved" }).run();
+    return r;
+  };
+  const qaReady = approvedRfp("QA ready", "drafting");
+  const inQa = approvedRfp("In QA", "final_qa");
+  db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: inQa.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: NIKKI, previous_state: "drafting", new_state: "final_qa", event_at: at(-1) }).run();
   rfp({ rfp_name: "Submitted", lifecycle_state: "submitted", submission_deadline: at(-3) });
   rfp({ rfp_name: "Closed", lifecycle_state: "lost_closed", opportunity_owner_id: null, package_completeness_state: "not_started" });
 
@@ -89,7 +99,7 @@ function seed() {
     { title: "b", content_type: "fact", content_text_or_reference: "b", content_hash: "b", origin: "kb_wiki", trust_status: "approved_trusted", usage_count: 5 },
   ]).run();
 
-  return { db, sgi, deciding };
+  return { db, sgi, deciding, qaReady, inQa };
 }
 
 describe("openActs", () => {
@@ -195,7 +205,7 @@ describe("openActs", () => {
   });
 });
 
-describe("question owners", () => {
+describe("owners and final QA", () => {
   it("lists the actor's assigned questions that have no draft", () => {
     const { db } = seed();
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "draft_assigned")!;
@@ -205,11 +215,29 @@ describe("question owners", () => {
     expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
   });
 
+  it("offers Start when every question is approved and Sign off while in QA", () => {
+    const { db, qaReady, inQa } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    expect(acts.filter((a) => a.kind === "start_final_qa").map((a) => a.rfpId)).toEqual([qaReady.rfp_id]);
+    const signOff = acts.find((a) => a.kind === "sign_off_final_qa")!;
+    expect(signOff).toMatchObject({ rfpId: inQa.rfp_id, title: "Sign off final QA", objectLabel: "In QA · started by you" });
+    expect(signOff.href).toMatch(/\/submission#s-final-qa$/);
+  });
+
   it("shows one Done today line per batch of owner changes", () => {
     const { db, sgi } = seed();
     const ev = (correlation_id: string) => ({ correlation_id, rfp_id: sgi.rfp_id, event_type: "requirement.owner_assigned" as const, actor_type: "user" as const, actor_id: NIKKI, event_at: at(0, 10) });
     db.insert(S.workflow_events).values([ev("owners-a"), ev("owners-a"), ev("owners-a"), ev("owners-b")]).run();
     expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question owner", "Assigned owners to 3 questions"]);
+  });
+
+  it("holds the authorize act in final QA until the sign-off", () => {
+    const { db, inQa } = seed();
+    const authorizeIn = () => openActs(db, NIKKI, NOW).some((a) => a.kind === "authorize_submission" && a.rfpId === inQa.rfp_id);
+    expect(authorizeIn()).toBe(false);
+    db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: inQa.rfp_id, event_type: "final_qa.signed_off", actor_type: "user", actor_id: NIKKI, reason: "Checked.", event_at: at(0, 1) }).run();
+    expect(authorizeIn()).toBe(true);
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "sign_off_final_qa")).toBe(false);
   });
 });
 

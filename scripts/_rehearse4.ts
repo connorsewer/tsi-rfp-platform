@@ -12,6 +12,7 @@ import { exportApprovedDocx } from "@/lib/export/docx";
 import { fillQuestionnaire } from "@/lib/export/xlsx-fill";
 import { zohoCsv } from "@/lib/export/zoho";
 import { submissionChecklist } from "@/lib/export/submission";
+import { finalQaStatus, signOffFinalQa, startFinalQa } from "@/lib/export/final-qa";
 const db = openDb();
 const rfp = db.select().from(rfp_opportunities).where(like(rfp_opportunities.rfp_name, "Saskatchewan%")).get()!;
 const id = rfp.rfp_id;
@@ -44,6 +45,15 @@ const c = (s: string) => `rehearsal-1-${s}-${Date.now()}`;
   const f = await fillQuestionnaire(db, id, xlsx.package_item_id);
   console.log("XLSX", f.path, "written", JSON.stringify(f.written.map((w) => [w.sheet, w.cell, (w as { read_back?: string }).read_back?.slice(0, 40)])), "unslotted", f.unslotted.length);
   console.log("CSV", await zohoCsv(db, id));
+  // Final QA before any authorization: start and sign off when every question is approved.
+  const qa = finalQaStatus(db, id);
+  if (qa.state === "ready") {
+    const started = startFinalQa(db, { rfp_id: id, started_by: "nikki.parker" });
+    const signed = started.ok ? signOffFinalQa(db, { rfp_id: id, signed_off_by: "nikki.parker", note: "Rehearsal: read every approved answer against the questionnaire." }) : started;
+    console.log("FINAL_QA", signed.ok ? signed.status.state : signed.error);
+  } else {
+    console.log("FINAL_QA", qa.state, qa.state === "not_ready" ? qa.reason : "");
+  }
   console.log("CHECKLIST", JSON.stringify(submissionChecklist(db, id)).slice(0, 300));
   console.log("DONE", Math.round((Date.now() - t0) / 1000), "s");
 })().catch((e) => { console.error("FAILED", e.message); process.exit(1); });
