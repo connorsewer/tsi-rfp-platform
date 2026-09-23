@@ -1,0 +1,33 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
+/**
+ * Password gate for a shared, hosted copy of the app (docs/DEPLOY.md). Off unless
+ * SITE_PASSWORD is set, so the laptop runs exactly as before. HTTP Basic auth: the
+ * browser asks once and remembers it, on desktop and phone alike. Any username works.
+ *
+ * Review links (/r/<token>, D-018) stay open: the token is the credential there, and
+ * the reviewer is not given the site password. Their server actions post to the same path.
+ */
+const OPEN_PREFIXES = ["/r/"];
+
+export type GateResult = "open" | "allowed" | "challenge";
+
+export function checkSiteGate(pathname: string, authorization: string | null, password = process.env.SITE_PASSWORD): GateResult {
+  if (!password) return "open";
+  if (OPEN_PREFIXES.some((p) => pathname.startsWith(p))) return "open";
+  const given = basicPassword(authorization);
+  return given !== null && sameSecret(given, password) ? "allowed" : "challenge";
+}
+
+function basicPassword(header: string | null): string | null {
+  if (!header?.startsWith("Basic ")) return null;
+  const decoded = Buffer.from(header.slice(6).trim(), "base64").toString("utf8");
+  const colon = decoded.indexOf(":");
+  return colon === -1 ? null : decoded.slice(colon + 1);
+}
+
+// Hash first so the comparison is constant-time whatever the lengths.
+function sameSecret(a: string, b: string): boolean {
+  const digest = (s: string) => createHash("sha256").update(s).digest();
+  return timingSafeEqual(digest(a), digest(b));
+}
