@@ -7,6 +7,7 @@ import { draftResponse, draftingRefusal } from "@/lib/draft/draft";
 import { checkCitations } from "@/lib/draft/citation-check";
 import { DRAFTS_PER_CLICK, draftAll, latestDraftingJob, requirementsNeedingDraft } from "@/lib/draft/batch";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
+import { startFromLastTime } from "@/lib/write/last-time";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -57,4 +58,11 @@ export async function draftRemainingAnswers(rfp_id: string): Promise<DraftAction
   } catch (err) {
     return { ok: false, message: (err as Error).message };
   }
+}
+
+/** D-025: matched questions start from what was sent to this client last time. No model call. */
+export async function startFromLastTimeAction(rfp_id: string, actor_id: string): Promise<DraftActionResult> {
+  const result = startFromLastTime(getDb(), { rfp_id, actor_id });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return result;
 }
