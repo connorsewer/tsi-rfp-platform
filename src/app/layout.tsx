@@ -1,42 +1,60 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
-import { Sidebar } from "@/components/shell/sidebar";
+import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { Suspense } from "react";
+import { AppShell } from "@/components/shell/app-shell";
+import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/shell/prefs";
 import { TopBar } from "@/components/shell/top-bar";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getDb } from "@/lib/domain/db";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { railCounts } from "@/lib/shell/counts";
+import { actorName, initials } from "@/lib/shell/people";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "TSI RFX platform",
+  title: "TSI RFX",
   description: "Intake to submission for TSI RFP responses.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const jar = await cookies();
+  const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
+  const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
+  const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
+  const counts = railCounts(getDb(), DEMO_ACTOR_ID);
+  const name = actorName(DEMO_ACTOR_ID);
+
   return (
-    <html lang="en" className={`${poppins.variable} h-full antialiased`}>
-      <body className="min-h-full">
+    <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="h-full overflow-hidden">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
         >
           Skip to content
         </a>
-        <TooltipProvider>
-          <div className="flex min-h-dvh">
-          <Sidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <TopBar />
-            <main id="main" className="min-w-0 flex-1 px-4 py-6 lg:px-6">
-              {children}
-            </main>
-          </div>
-          </div>
-        </TooltipProvider>
+        <NuqsAdapter>
+          <TooltipProvider>
+            <Suspense>
+              <AppShell
+                rail={{ counts, actorName: name, actorInitials: initials(name) }}
+                initialCollapsed={collapsed}
+                initialDensity={density}
+                initialEvidenceWidth={evidenceWidth}
+                topBar={<TopBar />}
+              >
+                {children}
+              </AppShell>
+            </Suspense>
+          </TooltipProvider>
+        </NuqsAdapter>
+        <Toaster />
       </body>
     </html>
   );

@@ -1,0 +1,70 @@
+import Link from "next/link";
+import type { FactorLine } from "@/lib/decide/decision-view";
+import { cn } from "@/lib/utils";
+
+/**
+ * One numbered section of the Decision column (decide.md Layout). Focusable, so J and
+ * K can land on it; `ev` is what E opens in the evidence panel.
+ */
+export function Section({ n, id, title, aside, ev, children }: { n: number; id: string; title: React.ReactNode; aside?: React.ReactNode; ev?: string; children: React.ReactNode }) {
+  return (
+    <section
+      id={id}
+      data-section
+      data-ev={ev}
+      tabIndex={-1}
+      aria-labelledby={`${id}-h`}
+      className="group/section grid scroll-mt-4 grid-cols-[1.75rem_minmax(0,1fr)] border-t border-border py-4 outline-none first:border-t-0 focus:shadow-[inset_2px_0_0_var(--activity)]"
+    >
+      <span aria-hidden className="pl-1.5 text-[13px] text-tertiary tabular-nums group-focus/section:text-activity">
+        {n}
+      </span>
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id={`${id}-h`} className="text-[13px] font-semibold">
+            {title}
+          </h2>
+          {aside}
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** "Factor: …", "Concern: …": the word leads, the text follows, the locators open the panel. */
+export function Lines({ lines, empty, max = 8 }: { lines: FactorLine[]; empty: string; max?: number }) {
+  if (lines.length === 0) return <p className="text-[13px] text-pretty text-muted-foreground">{empty}</p>;
+  return (
+    <ul className="flex flex-col gap-1.5 text-[13px]">
+      {lines.slice(0, max).map((l, i) => (
+        <li key={i} className="text-pretty">
+          <span className="font-medium text-muted-foreground">{l.kind}:</span> {l.text}
+          {l.cites.map((c) => (
+            <Link key={c.ev} href={`?ev=${encodeURIComponent(c.ev)}`} scroll={false} className="ml-1.5 text-xs text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+              {c.label}
+            </Link>
+          ))}
+        </li>
+      ))}
+      {lines.length > max && <li className="text-xs text-muted-foreground">{lines.length - max} more in the package run.</li>}
+    </ul>
+  );
+}
+
+export function Plain({ items, empty }: { items: string[]; empty: string }) {
+  if (items.length === 0) return <p className="text-[13px] text-muted-foreground">{empty}</p>;
+  return (
+    <ul className="flex list-disc flex-col gap-1 pl-4 text-[13px] marker:text-tertiary">
+      {items.map((t, i) => (
+        <li key={i} className="text-pretty">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Quiet({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <p className={cn("text-[13px] text-pretty text-muted-foreground", className)}>{children}</p>;
+}

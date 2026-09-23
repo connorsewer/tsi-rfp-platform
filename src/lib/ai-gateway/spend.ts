@@ -28,6 +28,13 @@ export function ceilingFor(provider: AiProvider): number {
   return policy.spend.ceilings_usd.value[provider] ?? 0;
 }
 
+/** Where `ceilingFor` got its number: an .env override or the policy default. */
+export function ceilingSource(provider: AiProvider): "env" | "policy" {
+  const envVar = ENV_CEILING_VAR[provider];
+  const envVal = envVar ? process.env[envVar] : undefined;
+  return envVal !== undefined && envVal !== "" ? "env" : "policy";
+}
+
 /** Rough estimate: input chars / 4, plus a flat rough max-output-token allowance. */
 export const ROUGH_MAX_OUTPUT_TOKENS = 2000;
 

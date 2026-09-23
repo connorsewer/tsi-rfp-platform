@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { factorLines, slaConsequence } from "./decision-view";
+
+const fmt = (iso: string) => iso.slice(5, 10);
+const now = new Date("2026-09-22T12:00:00.000Z");
+
+describe("slaConsequence", () => {
+  it("says what waiting until the due date leaves the plan", () => {
+    expect(slaConsequence({ due: "2026-09-24T12:00:00.000Z", deadline: "2026-10-22T12:00:00.000Z", decidedAt: null, now, fmt })).toBe("Deciding on 09-24 leaves the plan 28 of its 30 days.");
+  });
+
+  it("reads past due and decided cases without a guess", () => {
+    expect(slaConsequence({ due: "2026-09-21T12:00:00.000Z", deadline: "2026-10-22T12:00:00.000Z", decidedAt: null, now, fmt })).toMatch(/^The decision was due 09-21\. Each day/);
+    expect(slaConsequence({ due: "2026-09-24T12:00:00.000Z", deadline: null, decidedAt: "2026-09-23T12:00:00.000Z", now, fmt })).toBe("Decided 09-23, inside the SLA.");
+    expect(slaConsequence({ due: "2026-09-20T12:00:00.000Z", deadline: null, decidedAt: "2026-09-22T12:00:00.000Z", now, fmt })).toBe("Decided 09-22, 2 days after it was due.");
+    expect(slaConsequence({ due: null, deadline: null, decidedAt: null, now, fmt })).toBe("The package set no decision date.");
+  });
+});
+
+describe("factorLines", () => {
+  it("keeps the text, leads with the word and turns package citations into panel refs", () => {
+    const lines = factorLines("Risk", [
+      { text: " Short timeline ", citations: [{ source_object_type: "package_item", source_object_id: "pi1", locator_value: "page 7" }, { source_object_type: "content_item", source_object_id: "c1", locator_value: "x" }] },
+      { text: "" },
+    ]);
+    expect(lines).toEqual([{ kind: "Risk", text: "Short timeline", cites: [{ ev: "chunk:pi1:page 7", label: "page 7" }] }]);
+    expect(factorLines("Risk", undefined)).toEqual([]);
+  });
+});

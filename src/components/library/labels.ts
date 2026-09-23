@@ -1,0 +1,89 @@
+import { label } from "@/components/rfp/labels";
+import { encode } from "@/components/tsi/governance-map";
+import { NONE, type FacetKey } from "@/lib/library/facets";
+
+/** Words for library enum values (content-home.md prototype). Short topic names fit a 118 px column. */
+const TOPIC: Record<string, string> = {
+  service_and_solution: "Service and solution",
+  company_information: "Company info",
+  information_security: "Info security",
+  reporting_and_analytics: "Reporting",
+  attachments_and_certifications: "Certifications",
+  human_resources: "HR",
+};
+
+const ORIGIN: Record<string, string> = {
+  responsive_export: "Responsive export",
+  library_doc: "Library document",
+  kb_wiki: "Knowledge base",
+  facts_registry: "Facts registry",
+};
+
+export function topicLabel(value: string): string {
+  return value === NONE ? "No topic" : (TOPIC[value] ?? label(value));
+}
+
+export function lobLabel(value: string): string {
+  return value === NONE ? "No LOB" : label(value);
+}
+
+export function originLabel(value: string): string {
+  return ORIGIN[value] ?? label(value);
+}
+
+export function typeLabel(value: string): string {
+  return label(value);
+}
+
+export function trustLabel(value: string): string {
+  return encode("trust", value).label;
+}
+
+export const FACET_TITLES: Record<FacetKey, string> = {
+  trust: "Trust",
+  lob: "Line of business",
+  topic: "Topic",
+  type: "Type",
+  origin: "Origin",
+};
+
+export function facetLabel(key: FacetKey, value: string): string {
+  switch (key) {
+    case "trust":
+      return trustLabel(value);
+    case "lob":
+      return lobLabel(value);
+    case "topic":
+      return topicLabel(value);
+    case "type":
+      return typeLabel(value);
+    case "origin":
+      return originLabel(value);
+  }
+}
+
+/** "All LOBs" past three, per content-home.md. */
+export function lobText(lobs: string[]): string {
+  if (lobs.length === 0) return "No LOB";
+  if (lobs.length > 3) return "All LOBs";
+  return lobs.map(lobLabel).join(", ");
+}
+
+const SHORT_DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC" };
+const LONG_DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" };
+
+/** "Sep 21" this year, "Sep 21, 2025" otherwise. Null stays null so callers say what's missing. */
+export function shortDate(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-US", d.getUTCFullYear() === now.getUTCFullYear() ? SHORT_DATE : LONG_DATE);
+}
+
+export function fmt(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
+export function plural(n: number, one: string, many = `${one}s`): string {
+  return `${fmt(n)} ${n === 1 ? one : many}`;
+}

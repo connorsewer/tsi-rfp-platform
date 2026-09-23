@@ -12,10 +12,8 @@ export interface ReviewActionResult {
   message: string;
 }
 
-const refresh = (rfp_id: string) => {
-  revalidatePath(`/rfps/${rfp_id}/review`);
-  revalidatePath(`/rfps/${rfp_id}/drafting`);
-};
+// The stage bar counts SME questions and approved answers, so the whole RFP layout refreshes.
+const refresh = (rfp_id: string) => revalidatePath(`/rfps/${rfp_id}`, "layout");
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
 

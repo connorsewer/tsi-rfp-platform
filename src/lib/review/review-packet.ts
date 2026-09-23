@@ -1,0 +1,49 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { frozenSourcesFor } from "@/lib/draft/sources";
+import { ownedDomains } from "./sme";
+import type { ReviewRequestRow } from "./review-links";
+
+/**
+ * What one review link may show: its own target at its own version, the question it
+ * answers, and the frozen sources behind it. Nothing else in the library or the RFP.
+ */
+export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
+  const reviewer = db.select().from(people).where(eq(people.person_id, request.reviewer_person_id)).get() ?? null;
+  const rfp = request.rfp_id ? (db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, request.rfp_id)).get() ?? null) : null;
+  const domains = ownedDomains(db);
+
+  if (request.target_type === "content_item") {
+    const item = db.select().from(content_items).where(eq(content_items.content_item_id, request.target_id)).get();
+    return {
+      reviewer,
+      rfp: null,
+      domains,
+      requirement: null,
+      answer: item ? { title: item.title, text: item.content_text_or_reference, version: null, claims: [], flags: [] } : null,
+      sources: [] as Array<{ rank: number; content_item_id: string; title: string; trust_status: string; excerpt: string }>,
+      characterLimit: null as number | null,
+    };
+  }
+
+  const answer = db.select().from(response_items).where(eq(response_items.response_item_id, request.target_id)).get();
+  const requirement = answer ? (db.select().from(requirements).where(eq(requirements.requirement_id, answer.requirement_id)).get() ?? null) : null;
+  let frozen: ReturnType<typeof frozenSourcesFor> | null = null;
+  try {
+    frozen = answer?.retrieval_snapshot_id ? frozenSourcesFor(db, answer.retrieval_snapshot_id) : null;
+  } catch {
+    // Old drafts may point at a snapshot that was never recorded; the page says so.
+  }
+  return {
+    reviewer,
+    rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline },
+    domains,
+    requirement: requirement && { label: requirement.source_label, text: requirement.requirement_text },
+    answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags } : null,
+    sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: s.body.slice(0, 600) })),
+    characterLimit: requirement?.character_limit ?? null,
+  };
+}
+
+export type ReviewPacket = ReturnType<typeof reviewPacketFor>;

@@ -57,6 +57,8 @@ export interface RecordBidDecisionInput {
   /** Required when the decision differs from the package's recommendation. */
   override_reason?: string | null;
   evidence_reference_ids?: string[];
+  /** What the person says happens next. Falls back to the decision's default next step. */
+  next_action?: string | null;
   correlation_id?: string;
 }
 
@@ -91,6 +93,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   }
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
+  const next_action = input.next_action?.trim() || NEXT_ACTION[input.decision];
   const row = db
     .insert(bid_decisions)
     .values({
@@ -105,7 +108,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       override_flag,
       override_reason: override_flag ? override_reason : null,
       evidence_reference_ids: input.evidence_reference_ids ?? [],
-      next_action: NEXT_ACTION[input.decision],
+      next_action,
     })
     .returning()
     .get();
@@ -150,7 +153,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       metadata: { bid_decision_id: row.bid_decision_id, override_flag },
       patch: {
         decision_state,
-        next_action: NEXT_ACTION[input.decision],
+        next_action,
         next_action_due_at: null,
         blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `Conditions to settle: ${row.conditions.join("; ")}` : null,
       },
@@ -159,7 +162,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
     // needs_diligence and park_pending_information leave the RFP where it is;
     // only the decision state and the next action move.
     db.update(rfp_opportunities)
-      .set({ decision_state, next_action: NEXT_ACTION[input.decision], updated_at: new Date().toISOString() })
+      .set({ decision_state, next_action, updated_at: new Date().toISOString() })
       .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
       .run();
   }

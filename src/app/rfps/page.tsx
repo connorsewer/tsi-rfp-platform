@@ -1,43 +1,19 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
-import { RfpTable, type RfpRow } from "@/components/rfp/rfp-table";
+import { PortfolioView } from "@/components/rfp/portfolio/portfolio-view";
+import { HealthLine } from "@/components/rfp/portfolio/health-line";
 import { getDb } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { prioritize } from "@/lib/shell/prioritize";
+import { people } from "@/lib/domain/schema";
+import { libraryHealth } from "@/lib/library/load";
+import { portfolioRows } from "@/lib/rfp/portfolio";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
-export const metadata = { title: "RFPs · TSI RFX platform" };
+export const metadata = { title: "RFPs · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-export default async function RfpsPage() {
+/** docs/ui/pages/rfps-portfolio.md (WO-UI-22). Every RFP in priority order; leadership lands here. */
+export default function RfpsPage() {
   const db = getDb();
-  const [all, roster] = await Promise.all([
-    db.select().from(rfp_opportunities).all(),
-    db.select().from(people).all(),
-  ]);
-  const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
-  const rows: RfpRow[] = prioritize(all).map((r) => ({
-    ...r,
-    owner_name: r.opportunity_owner_id ? names.get(r.opportunity_owner_id) ?? r.opportunity_owner_id : null,
-    lead_name: r.rfp_lead_id ? names.get(r.rfp_lead_id) ?? r.rfp_lead_id : null,
-  }));
-
-  return (
-    <>
-      <PageHeader title="RFPs" lede="Every RFP record, open and closed, in the same order as the command center." />
-      <Panel className="overflow-x-auto" scrollLabel="RFPs table">
-        {rows.length === 0 ? (
-          <EmptyState
-            title="No RFPs yet"
-            body="No RFPs loaded. Load the demo data from Settings."
-            action={
-              <Button render={<Link href="/settings#demo-data" />}>Go to settings</Button>
-            }
-          />
-        ) : (
-          <RfpTable rows={rows} />
-        )}
-      </Panel>
-    </>
-  );
+  const now = new Date();
+  const rows = portfolioRows(db, now);
+  const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
+  return <PortfolioView rows={rows} roster={roster} actorId={DEMO_ACTOR_ID} nowIso={now.toISOString()} health={<HealthLine health={libraryHealth(db, now)} />} />;
 }

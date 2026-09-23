@@ -1,20 +1,12 @@
-import { PolicyTable } from "@/components/rfp/policy-table";
-import { PageHeader, Panel } from "@/components/rfp/page-header";
+import { PolicyView } from "@/components/policy/policy-view";
 import { policyEntries } from "@/config/policy";
+import { policyView } from "@/lib/policy/policy-view";
 
-export const metadata = { title: "Policy · TSI RFX platform" };
+export const metadata = { title: "Policy · TSI RFX" };
+// The table reads its filters from the URL.
+export const dynamic = "force-dynamic";
 
+/** docs/ui/pages/policy.md (WO-UI-29). Static: the values live in src/config/policy.ts. */
 export default function PolicyPage() {
-  const rows = policyEntries();
-  return (
-    <>
-      <PageHeader
-        title="Policy"
-        lede="Every value below is configuration, not an approved rule. Values change in src/config/policy.ts. Nothing here is approved; each row names who must approve it."
-      />
-      <Panel className="overflow-x-auto" scrollLabel="Policy values table">
-        <PolicyTable rows={rows} />
-      </Panel>
-    </>
-  );
+  return <PolicyView rows={policyView(policyEntries())} />;
 }

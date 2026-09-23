@@ -17,14 +17,22 @@ export interface OwnerFormProps {
   lead_id: string | null;
   /** From `people`. Empty until the SME list has been imported, so the form falls back to typing a name. */
   roster: Array<{ person_id: string; name: string }>;
+  /** Renders the trigger as a small link ("Assign", "Change") for one-line headers. */
+  compact?: boolean;
+  /** Controlled, with no trigger of its own (the portfolio's row menu and O key open it). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
  * WO item 5. Sits on the handoff header, because "who owns it" is one of the four
  * questions the header exists to answer.
  */
-export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster }: OwnerFormProps) {
-  const [open, setOpen] = useState(false);
+export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact, open: controlledOpen, onOpenChange }: OwnerFormProps) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : ownOpen;
+  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOwnOpen(next));
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const router = useRouter();
@@ -68,9 +76,11 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster }: Owner
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        {owner_id ? "Change owner" : "Assign owner"}
-      </DialogTrigger>
+      {controlled ? null : compact ? (
+        <DialogTrigger className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">{owner_id ? "Change" : "Assign"}</DialogTrigger>
+      ) : (
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign owner"}</DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Owner and lead</DialogTitle>
@@ -91,9 +101,10 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster }: Owner
           {error && (
             <p role="alert" className="text-sm font-semibold text-gov-red">{error}</p>
           )}
-          <DialogFooter>
+          <DialogFooter className="items-center">
+            <p className="mr-auto text-xs text-muted-foreground">Records as Nikki Parker</p>
             <Button type="submit" disabled={pending} aria-busy={pending}>
-              {pending ? "Saving…" : "Save"}
+              {pending ? "Saving…" : "Save owner and lead"}
             </Button>
           </DialogFooter>
         </form>

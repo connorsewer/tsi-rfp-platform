@@ -36,7 +36,7 @@ export async function confirmExtractedField(rfp_id: string, formData: FormData):
   if (!human_value.trim()) return { ok: false, message: "Enter the value you are confirming." };
 
   const result = confirmField(getDb(), { extracted_field_id, human_value, confirmed_by });
-  revalidatePath(`/rfps/${rfp_id}/extraction`);
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
   if (!result.ok) return { ok: false, message: result.error ?? "Could not confirm that field." };
   return {
     ok: true,

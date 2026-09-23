@@ -1,0 +1,133 @@
+import { asc, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { package_items, people, required_artifacts, requirement_gates, requirements, source_references } from "@/lib/domain/schema";
+import { actorName } from "@/lib/shell/people";
+
+/**
+ * WO-UI-23 Package › Requirements. One read for the table, the gate sheet and the artifacts,
+ * shaped for the client so the page can filter and open rows without another round trip.
+ */
+
+export interface CitationRef {
+  id: string;
+  package_item_id: string;
+  locator: string;
+  /** "Appendix E Response Form Final.xlsx · Sheet 1, row 14". */
+  label: string;
+  excerpt: string | null;
+}
+
+export interface GateView {
+  gate_id: string;
+  category: string;
+  classification: string;
+  rationale: string;
+  confidence: number;
+  disposition: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  notes: string | null;
+  citations: CitationRef[];
+}
+
+export interface RequirementView {
+  id: string;
+  label: string;
+  text: string;
+  kind: string;
+  mandatory: string;
+  response: string;
+  category: string;
+  character_limit: number | null;
+  slot: string | null;
+  parent_label: string | null;
+  citations: CitationRef[];
+  gate: GateView | null;
+}
+
+export interface ArtifactView {
+  id: string;
+  name: string;
+  provided: boolean;
+  citations: CitationRef[];
+}
+
+export interface RequirementsData {
+  rows: RequirementView[];
+  artifacts: ArtifactView[];
+  facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number };
+}
+
+export function requirementsView(db: Db, rfp_id: string): RequirementsData {
+  const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
+  const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
+  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
+
+  const refIds = [...new Set([...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids))];
+  const refs = refIds.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, refIds)).all() : [];
+  const itemIds = [...new Set(refs.filter((r) => r.source_object_type === "package_item").map((r) => r.source_object_id))];
+  const files = new Map(
+    itemIds.length
+      ? db.select({ id: package_items.package_item_id, name: package_items.original_filename }).from(package_items).where(inArray(package_items.package_item_id, itemIds)).all().map((f) => [f.id, f.name] as const)
+      : [],
+  );
+  const refById = new Map(refs.map((r) => [r.source_reference_id, r] as const));
+  const cite = (ids: string[]): CitationRef[] =>
+    ids
+      .map((id) => refById.get(id))
+      .filter((r) => r !== undefined)
+      .map((r) => ({
+        id: r.source_reference_id,
+        package_item_id: r.source_object_id,
+        locator: r.locator_value,
+        label: [files.get(r.source_object_id), r.locator_value].filter(Boolean).join(" · "),
+        excerpt: r.evidence_text,
+      }));
+
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
+  const labelById = new Map(reqs.map((r) => [r.requirement_id, r.source_label ?? `#${r.ordinal + 1}`] as const));
+
+  const rows: RequirementView[] = reqs.map((r) => {
+    const g = gateByReq.get(r.requirement_id);
+    return {
+      id: r.requirement_id,
+      label: r.source_label ?? `#${r.ordinal + 1}`,
+      text: r.requirement_text,
+      kind: r.kind,
+      mandatory: r.mandatory_level,
+      response: r.response_type,
+      category: r.category,
+      character_limit: r.character_limit,
+      slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
+      parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
+      citations: cite(r.source_reference_ids),
+      gate: g
+        ? {
+            gate_id: g.gate_id,
+            category: g.gate_category,
+            classification: g.system_classification,
+            rationale: g.system_rationale,
+            confidence: g.confidence,
+            disposition: g.final_disposition,
+            decided_by: g.decided_by ? actorName(g.decided_by, roster) : null,
+            decided_at: g.decided_at,
+            notes: g.decision_notes,
+            citations: cite(g.source_reference_ids),
+          }
+        : null,
+    };
+  });
+
+  return {
+    rows,
+    artifacts: artifacts.map((a) => ({ id: a.required_artifact_id, name: a.name, provided: a.provided, citations: cite(a.source_reference_ids) })),
+    facts: {
+      requirements: reqs.length,
+      questions: reqs.filter((r) => r.kind === "question").length,
+      slots: reqs.filter((r) => r.answer_slot).length,
+      gates: gates.length,
+      unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
+    },
+  };
+}

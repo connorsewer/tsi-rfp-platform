@@ -1,14 +1,17 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 
 /**
- * The human gate on one extracted field (WO-extract item 3). The actor is shown
- * and submitted, so the recorded event names a person.
+ * package.md Fields sheet, in the HumanActForm shape: the suggested value sits beside an
+ * empty input (never prefilled), "Use suggested value" fills it, and the act names the actor.
  */
 export function ConfirmForm({
   rfpId,
@@ -16,47 +19,107 @@ export function ConfirmForm({
   fieldName,
   suggested,
   actorId,
+  actorName = "Nikki Parker",
   confirm,
+  keys = false,
 }: {
   rfpId: string;
   fieldId: string;
   fieldName: string;
   suggested: string;
   actorId: string;
+  actorName?: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
+  /** Own ⌘↵ while this is the open sheet. */
+  keys?: boolean;
 }) {
-  const [result, setResult] = useState<ExtractActionResult | null>(null);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const inputId = `human_value_${fieldId}`;
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const submit = () => {
+    if (!value.trim() || pending) return;
+    const formData = new FormData();
+    formData.set("extracted_field_id", fieldId);
+    formData.set("confirmed_by", actorId);
+    formData.set("human_value", value.trim());
+    setError(null);
+    start(async () => {
+      const r = await confirm(rfpId, formData);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      setValue("");
+      router.refresh();
+    });
+  };
+
+  useEffect(() => {
+    if (!keys) return;
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        submit();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
     <form
       className="flex flex-col gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await confirm(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
       }}
     >
-      <input type="hidden" name="extracted_field_id" value={fieldId} />
-      <input type="hidden" name="confirmed_by" value={actorId} />
+      <label htmlFor={inputId} className="text-[13px] font-medium">
+        Confirmed value for {fieldName.toLowerCase()}
+      </label>
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={inputId} className="sr-only">
-          Confirmed value for {fieldName}
-        </label>
-        <Input id={inputId} name="human_value" defaultValue={suggested} className="h-8 w-56" autoComplete="off" />
-        <Button type="submit" variant="outline" size="sm" disabled={pending} aria-busy={pending}>
-          {pending ? "Saving…" : "Confirm"}
-        </Button>
+        <Input ref={inputRef} id={inputId} value={value} onChange={(e) => setValue(e.target.value)} className="h-8 max-w-sm min-w-0 flex-1" autoComplete="off" />
+        {suggested && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setValue(suggested);
+              inputRef.current?.focus();
+            }}
+          >
+            Use suggested value
+          </Button>
+        )}
       </div>
-      <p className="text-xs text-muted-foreground">
-        {result ? result.message : `Confirms as ${actorId}.`}
-      </p>
+      {suggested ? (
+        <p className="text-xs text-muted-foreground">
+          Suggested: <span className="font-mono text-foreground">{suggested}</span>
+        </p>
+      ) : (
+        <p className="text-xs text-muted-foreground">Nothing was read for this field. Type what the package says, or what you know.</p>
+      )}
+      {error && (
+        <p role="alert" className="text-[13px] text-gov-contradicts">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={!value.trim() || pending} aria-busy={pending}>
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Confirm value
+          {keys && <KbdHint onDark>⌘↵</KbdHint>}
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          Records as <b className="font-medium text-foreground">{actorName}</b>
+        </span>
+      </div>
     </form>
   );
 }

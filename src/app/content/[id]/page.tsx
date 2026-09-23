@@ -1,0 +1,75 @@
+import { notFound } from "next/navigation";
+import { DetailTabs } from "@/components/library/detail/detail-tabs";
+import { ContentPanel, EvidenceList, ReviewsPanel, SevenQuestions, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
+import { OwnerPicker } from "@/components/library/detail/owner-picker";
+import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
+import { lobText, plural, topicLabel, typeLabel } from "@/components/library/labels";
+import { getDb } from "@/lib/domain/db";
+import { loadContentDetail } from "@/lib/library/detail";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { actorName } from "@/lib/shell/people";
+import { assignOwner, recordTrustDecision } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
+  const { id } = await params;
+  const item = loadContentDetail(getDb(), id)?.item;
+  return { title: item ? `${item.title.slice(0, 60)} · Library · TSI RFX` : "Library · TSI RFX" };
+}
+
+/** WO-UI-11, docs/ui/pages/content-detail.md. */
+export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
+  const { id } = await params;
+  const detail = loadContentDetail(getDb(), id);
+  if (!detail) notFound();
+  const { item, ledger, sources, usage, roster } = detail;
+  const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
+  const facts = [
+    typeLabel(item.content_type),
+    item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : "No topic",
+    item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)}${item.line_of_business_tags.length <= 3 ? " LOB" : ""}` : "Any LOB",
+    item.usage_count ? `Used ${plural(item.usage_count, "time")}` : null,
+  ].filter(Boolean);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+          <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} />
+          <span>{facts.join(" · ")}</span>
+        </div>
+        <h1 className="line-clamp-2 max-w-[80ch] text-lg leading-6 font-semibold tracking-[-0.005em]" title={item.title}>
+          {item.title}
+        </h1>
+      </header>
+      <SevenQuestions detail={detail} />
+      <DetailTabs
+        counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length }}
+        actions={
+          <TrustDecisionSheet
+            contentItemId={item.content_item_id}
+            title={item.title}
+            trustStatus={item.trust_status}
+            actorName={actorName(DEMO_ACTOR_ID)}
+            historyCount={ledger.length}
+            action={recordTrustDecision}
+          />
+        }
+        panels={{
+          content: <ContentPanel item={item} />,
+          evidence: <EvidenceList sources={sources} />,
+          usage: <UsagePanel usage={usage} usageCount={item.usage_count} lastUsed={item.last_used_at} />,
+          reviews: <ReviewsPanel ledger={ledger} roster={roster} />,
+        }}
+        side={
+          <SideFacts
+            item={item}
+            roster={roster}
+            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} />}
+          />
+        }
+      />
+    </div>
+  );
+}

@@ -1,0 +1,308 @@
+import { asc, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { eventLabel, objectHome } from "@/lib/activity/events";
+import { proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { actorName } from "@/lib/shell/people";
+import {
+  ai_runs,
+  content_items,
+  document_chunks,
+  facts_registry,
+  package_items,
+  people,
+  requirements,
+  response_items,
+  retrieval_snapshots,
+  source_references,
+  workflow_events,
+} from "@/lib/domain/schema";
+
+/**
+ * WO-UI-05. Pure reads behind the global evidence panel (IA.md call 4).
+ * A reference is the `?ev=` value: `<kind>:<id>[:<context>]`.
+ *   item:<content_item_id>[:<response_item_id>]   library item, optionally in the frame of one answer
+ *   chunk:<package_item_id>:<locator>              package text at a page, cell or paragraph
+ *   ref:<source_reference_id>                       a stored source reference, resolved to its chunk
+ *   fact:<fact_id>                                  facts registry row
+ *   run:<ai_run_id>                                 AI run provenance
+ *   event:<sequence or event_id>                    workflow event
+ */
+
+export type EvidenceKind = "item" | "chunk" | "ref" | "fact" | "run" | "event";
+export const EVIDENCE_KINDS: readonly EvidenceKind[] = ["item", "chunk", "ref", "fact", "run", "event"];
+
+export interface EvidenceRef {
+  kind: EvidenceKind;
+  id: string;
+  context?: string;
+}
+
+export function parseEvidenceRef(value: string | null | undefined): EvidenceRef | null {
+  if (!value) return null;
+  const first = value.indexOf(":");
+  if (first <= 0) return null;
+  const kind = value.slice(0, first) as EvidenceKind;
+  if (!EVIDENCE_KINDS.includes(kind)) return null;
+  const rest = value.slice(first + 1);
+  const second = rest.indexOf(":");
+  const id = second === -1 ? rest : rest.slice(0, second);
+  const context = second === -1 ? undefined : rest.slice(second + 1);
+  if (!id) return null;
+  return context ? { kind, id, context } : { kind, id };
+}
+
+export function formatEvidenceRef(ref: EvidenceRef): string {
+  return ref.context ? `${ref.kind}:${ref.id}:${ref.context}` : `${ref.kind}:${ref.id}`;
+}
+
+export interface ItemEvidence {
+  kind: "item";
+  item: {
+    content_item_id: string;
+    title: string;
+    content_type: string;
+    trust_status: string;
+    line_of_business_tags: string[];
+    domain_tags: string[];
+    origin: string;
+    origin_ref: string | null;
+    usage_count: number | null;
+    last_used_at: string | null;
+    owner_id: string | null;
+    last_reviewed_at: string | null;
+    content_hash: string;
+    body: string;
+    length: number;
+  };
+  /** Present when the reference carried an answer: the frame the item was cited in. */
+  answer?: {
+    response_item_id: string;
+    requirement_label: string | null;
+    version: number;
+    /** 1-based claim numbers citing this item. */
+    cited_by_claims: number[];
+    /** Rank of this item in the frozen set, if it's in it. */
+    rank: number | null;
+    frozen_hash: string | null;
+    snapshot: Array<{ rank: number; content_item_id: string; title: string; trust_status: string; cited: boolean }> | null;
+    facts: FactEvidence["fact"][];
+    run: RunEvidence["run"] | null;
+  };
+}
+
+export interface ChunkEvidence {
+  kind: "chunk";
+  package_item_id: string;
+  file_name: string;
+  display_name: string;
+  locator: string;
+  locator_type: string | null;
+  /** The chunk at the locator, plus its neighbours for context. The match is flagged. */
+  chunks: Array<{ chunk_id: string; locator_value: string; text: string; match: boolean }>;
+  /** The evidence text the extractor recorded, when the reference carried one. */
+  evidence_text: string | null;
+}
+
+export interface FactEvidence {
+  kind: "fact";
+  fact: { fact_id: string; label: string; value_text: string; unit: string | null; source: string; governance: string; as_of: string | null; note: string | null };
+  /** Registry words: "Verified", "Pending approval: Budish". */
+  proof: string;
+  /** "D1 overlay, pending sign-off" or "registry". */
+  source_label: string;
+  supersedes: { fact_id: string; value_text: string } | null;
+  superseded_by: { fact_id: string; value_text: string } | null;
+}
+
+export interface RunEvidence {
+  kind: "run";
+  run: {
+    ai_run_id: string;
+    task_id: string;
+    task_version: string;
+    provider: string;
+    model_id: string;
+    tier: string | null;
+    prompt_hash: string;
+    schema_version: string;
+    input_tokens: number;
+    output_tokens: number;
+    cost_usd: number | null;
+    latency_ms: number;
+    status: string;
+    generated_at: string;
+    retrieval_snapshot_id: string | null;
+  };
+}
+
+export interface EventEvidence {
+  kind: "event";
+  event: {
+    sequence: number;
+    event_type: string;
+    actor_type: string;
+    actor_id: string;
+    event_at: string;
+    previous_state: string | null;
+    new_state: string | null;
+    reason: string | null;
+    related_object_type: string | null;
+    related_object_id: string | null;
+    metadata: Record<string, unknown>;
+  };
+  /** "Bid decision recorded". */
+  label: string;
+  /** A person's name, or the system actor's `module.function`. */
+  actor: string;
+  /** The stage the event's object lives on. */
+  home: { href: string; stage: string } | null;
+  /** The AI run the event records or names. */
+  run_id: string | null;
+}
+
+export interface MissingEvidence {
+  kind: "missing";
+  message: string;
+}
+
+export type Evidence = ItemEvidence | ChunkEvidence | FactEvidence | RunEvidence | EventEvidence | MissingEvidence;
+
+const BODY_LIMIT = 6_000;
+const missing = (message: string): MissingEvidence => ({ kind: "missing", message });
+
+export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
+  switch (ref.kind) {
+    case "item":
+      return loadItem(db, ref.id, ref.context);
+    case "chunk":
+      return loadChunk(db, ref.id, ref.context ?? "", null);
+    case "ref": {
+      const sr = db.select().from(source_references).where(eq(source_references.source_reference_id, ref.id)).get();
+      if (!sr) return missing("No source reference with this id.");
+      if (sr.source_object_type !== "package_item") {
+        return missing(`This source is a ${sr.source_object_type.replace(/_/g, " ")}; only package text opens here for now.`);
+      }
+      return loadChunk(db, sr.source_object_id, sr.locator_value, sr.evidence_text ?? null);
+    }
+    case "fact":
+      return loadFact(db, ref.id);
+    case "run":
+      return loadRun(db, ref.id);
+    case "event":
+      return loadEvent(db, ref.id);
+  }
+}
+
+function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
+  const f = db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
+  if (!f) return missing("No registry fact with this id.");
+  const v = registryOverlayView(db).find((r) => r.fact_id === fact_id)!;
+  return {
+    kind: "fact",
+    fact: { fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note },
+    proof: proofOf(v).label,
+    source_label: v.source,
+    supersedes: v.supersedes,
+    superseded_by: v.superseded_by,
+  };
+}
+
+function runSummary(r: typeof ai_runs.$inferSelect): RunEvidence["run"] {
+  return {
+    ai_run_id: r.ai_run_id, task_id: r.task_id, task_version: r.task_version, provider: r.provider, model_id: r.model_id, tier: r.tier,
+    prompt_hash: r.prompt_hash, schema_version: r.schema_version, input_tokens: r.input_tokens, output_tokens: r.output_tokens,
+    cost_usd: r.cost_usd, latency_ms: r.latency_ms, status: r.status, generated_at: r.generated_at, retrieval_snapshot_id: r.retrieval_snapshot_id,
+  };
+}
+
+function loadRun(db: Db, ai_run_id: string): RunEvidence | MissingEvidence {
+  const r = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
+  if (!r) return missing("No AI run with this id.");
+  return { kind: "run", run: runSummary(r) };
+}
+
+function loadEvent(db: Db, id: string): EventEvidence | MissingEvidence {
+  const e = /^\d+$/.test(id)
+    ? db.select().from(workflow_events).where(eq(workflow_events.sequence, Number(id))).get()
+    : db.select().from(workflow_events).where(eq(workflow_events.event_id, id)).get();
+  if (!e) return missing("No workflow event with this id.");
+  const meta = (e.metadata ?? {}) as Record<string, unknown>;
+  const person = e.actor_type === "user" ? db.select({ name: people.name }).from(people).where(eq(people.person_id, e.actor_id)).get()?.name : undefined;
+  return {
+    kind: "event",
+    event: {
+      sequence: e.sequence, event_type: e.event_type, actor_type: e.actor_type, actor_id: e.actor_id, event_at: e.event_at,
+      previous_state: e.previous_state, new_state: e.new_state, reason: e.reason, related_object_type: e.related_object_type,
+      related_object_id: e.related_object_id, metadata: e.metadata,
+    },
+    label: eventLabel(e.event_type),
+    actor: e.actor_type === "user" ? actorName(e.actor_id, person ? new Map([[e.actor_id, person]]) : undefined) : e.actor_id,
+    home: e.rfp_id ? objectHome(e.rfp_id, e.related_object_type, e.event_type) : null,
+    run_id: e.related_object_type === "ai_run" ? e.related_object_id : typeof meta.ai_run_id === "string" ? meta.ai_run_id : null,
+  };
+}
+
+function loadChunk(db: Db, package_item_id: string, locator: string, evidence_text: string | null): ChunkEvidence | MissingEvidence {
+  const pi = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!pi) return missing("No package file with this id.");
+  const all = db.select().from(document_chunks).where(eq(document_chunks.package_item_id, package_item_id)).orderBy(asc(document_chunks.ordinal)).all();
+  const at = all.findIndex((c) => c.locator_value === locator);
+  const window = at === -1 ? [] : all.slice(Math.max(0, at - 1), at + 2);
+  return {
+    kind: "chunk",
+    package_item_id,
+    file_name: pi.original_filename ?? pi.normalized_display_name,
+    display_name: pi.normalized_display_name,
+    locator,
+    locator_type: at === -1 ? null : all[at].locator_type,
+    chunks: window.map((c) => ({ chunk_id: c.chunk_id, locator_value: c.locator_value, text: c.text, match: c.locator_value === locator })),
+    evidence_text,
+  };
+}
+
+function loadItem(db: Db, content_item_id: string, response_item_id: string | undefined): ItemEvidence | MissingEvidence {
+  const c = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
+  if (!c) return missing("No library item with this id.");
+  const out: ItemEvidence = {
+    kind: "item",
+    item: {
+      content_item_id: c.content_item_id, title: c.title, content_type: c.content_type, trust_status: c.trust_status,
+      line_of_business_tags: c.line_of_business_tags, domain_tags: c.domain_tags, origin: c.origin, origin_ref: c.origin_ref,
+      usage_count: c.usage_count, last_used_at: c.last_used_at, owner_id: c.owner_id, last_reviewed_at: c.last_reviewed_at,
+      content_hash: c.content_hash, body: c.content_text_or_reference.slice(0, BODY_LIMIT), length: c.content_text_or_reference.length,
+    },
+  };
+  if (!response_item_id) return out;
+  const ri = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
+  if (!ri) return out;
+  const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, ri.requirement_id)).get();
+  const citedIds = new Set(ri.claims.flatMap((cl) => cl.source_ids));
+  const cited_by_claims = ri.claims.flatMap((cl, i) => (cl.source_ids.includes(content_item_id) ? [i + 1] : []));
+  const snap = ri.retrieval_snapshot_id
+    ? db.select().from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, ri.retrieval_snapshot_id)).get()
+    : undefined;
+  const entry = snap?.source_set.find((s) => s.content_item_id === content_item_id);
+  const factIds = [...new Set(ri.governance_flags.map((f) => f.fact_id).filter((x): x is string => !!x))];
+  const facts = factIds.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, factIds)).all() : [];
+  const run = ri.ai_run_id ? db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ri.ai_run_id)).get() : undefined;
+  out.answer = {
+    response_item_id: ri.response_item_id,
+    requirement_label: req?.source_label ?? null,
+    version: ri.version,
+    cited_by_claims,
+    rank: entry?.rank ?? null,
+    frozen_hash: entry?.content_hash ?? null,
+    snapshot: snap
+      ? [...snap.source_set].sort((a, b) => a.rank - b.rank).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, cited: citedIds.has(s.content_item_id) }))
+      : null,
+    facts: facts.map((f) => ({ fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note })),
+    run: run ? runSummary(run) : null,
+  };
+  return out;
+}
+
+/** Package-text references for a set of source_reference ids, for citation lists. */
+export function sourceRefsFor(db: Db, ids: string[]) {
+  if (ids.length === 0) return [];
+  return db.select().from(source_references).where(inArray(source_references.source_reference_id, ids)).all();
+}

@@ -1,91 +1,77 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
+import { Textarea } from "@/components/ui/textarea";
 import { SUPPORT_TIER } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 
-const FIELD = "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
-const LABEL = "text-xs font-semibold text-muted-foreground";
-
-/** Assigns the support tier. A tier other than the recommended one needs a reason. */
+/**
+ * decide.md "Assign tier", HumanActForm shape. Tier is a quantity of support, not a
+ * verdict: the suggestion is a dashed neutral mark, nothing is preselected, and a
+ * different tier asks why.
+ */
 export function TierForm({
   rfpId,
   actorId,
+  actorName = "Nikki Parker",
   recommendedTier,
   submit,
 }: {
   rfpId: string;
   actorId: string;
+  actorName?: string;
   recommendedTier: string;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
 }) {
-  const [tier, setTier] = useState<string>(recommendedTier);
-  const [result, setResult] = useState<DecideActionResult | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const isOverride = tier !== recommendedTier;
+  const [tier, setTier] = useState("");
+  const [override, setOverride] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const ids = useId();
+  const { pending, run } = useActSubmit(rfpId, submit, () => setOverride(""));
+  const differs = tier !== "" && tier !== recommendedTier;
+  const missing = !tier ? "Choose a tier." : differs && !override.trim() ? "Say why this differs from the suggestion." : null;
 
   return (
     <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await submit(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData(e.currentTarget);
+        fd.set("assigned_tier", tier);
+        fd.set("assigned_by", actorId);
+        run(fd, setError);
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <label htmlFor="assigned_tier" className={LABEL}>
-            Tier
-          </label>
-          <select id="assigned_tier" name="assigned_tier" value={tier} onChange={(e) => setTier(e.target.value)} className={FIELD}>
-            {SUPPORT_TIER.map((t) => (
-              <option key={t} value={t}>
-                {label(t)}
-                {t === recommendedTier ? " (recommended)" : ""}
-              </option>
-            ))}
-          </select>
+      <fieldset>
+        <legend className={LEGEND}>Tier</legend>
+        <div className="grid gap-1.5 sm:grid-cols-3">
+          {SUPPORT_TIER.map((t) => (
+            <label key={t} className={choiceClass(tier === t)}>
+              <input type="radio" name="tier_choice" value={t} checked={tier === t} onChange={() => setTier(t)} className={RADIO} />
+              <span className="truncate">{label(t)}</span>
+              {t === recommendedTier && (
+                <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] whitespace-nowrap text-muted-foreground">suggested</span>
+              )}
+            </label>
+          ))}
         </div>
-        <div className="grid gap-1">
-          <label htmlFor="assigned_by" className={LABEL}>
-            Assigned by
+      </fieldset>
+      {differs && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-override`} className={FIELD_LABEL}>
+            Why this differs from the suggestion
           </label>
-          <Input id="assigned_by" name="assigned_by" defaultValue={actorId} className="h-9" autoComplete="off" required />
-        </div>
-      </div>
-
-      {isOverride && (
-        <div className="grid gap-1 rounded-lg border border-gov-amber/35 bg-gov-amber-tint p-4">
-          <label htmlFor="override_reason" className="text-xs font-semibold text-gov-amber">
-            Override reason (required)
-          </label>
-          <p className="mb-1 text-pretty text-sm">
-            Recommended tier is <span className="font-semibold">{label(recommendedTier).toLowerCase()}</span>. You are assigning{" "}
-            <span className="font-semibold">{label(tier).toLowerCase()}</span>.
+          <p className={HELP}>
+            The suggested tier is {label(recommendedTier).toLowerCase()}. You&rsquo;re assigning {label(tier).toLowerCase()}. Both stay on the record.
           </p>
-          <Textarea id="override_reason" name="override_reason" rows={2} required placeholder="What about this pursuit the recommendation did not weigh." />
+          <Textarea id={`${ids}-override`} name="override_reason" value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What about this pursuit the suggestion didn't weigh" />
         </div>
       )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending} aria-busy={pending}>
-          {pending ? "Assigning…" : isOverride ? "Assign this tier as an override" : "Assign this tier"}
-        </Button>
-        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
-          {result ? result.message : "The tier decides what the plan has to cover."}
-        </p>
-      </div>
+      <ActFooter act="Assign tier" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }

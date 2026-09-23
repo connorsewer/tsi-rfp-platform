@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import { ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
+import { portfolioRows } from "./portfolio";
+import { inView, lifecycleFacts, matchesFilter, portfolioCsv } from "./portfolio-views";
+
+const NOW = new Date("2026-09-23T12:00:00Z");
+
+function seed() {
+  const db = openDb(":memory:");
+  const nikki = db.insert(people).values({ name: "Nikki Parker" }).returning().get();
+  const soon = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "Due soon", issuer_name: "City of Regina", submission_deadline: "2026-09-24T12:00:00.000Z", opportunity_owner_id: nikki.person_id })
+    .returning()
+    .get();
+  const sgi = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "Collections, \"Services\"", issuer_name: "Saskatchewan Government Insurance", solicitation_number: "26-26", support_tier: "white_glove", lifecycle_state: "drafting", submission_deadline: "2026-10-22T20:00:00.000Z" })
+    .returning()
+    .get();
+  db.insert(ai_runs)
+    .values([0.5, 0.21].map((cost_usd) => ({ rfp_id: sgi.rfp_id, correlation_id: "c", task_id: "t", task_version: "1", kind: "generate" as const, provider: "openai" as const, model_id: "m", prompt_hash: "h", schema_version: "1", cost_usd, status: "ok" as const })))
+    .run();
+  return { db, soon, sgi };
+}
+
+describe("RFPs portfolio", () => {
+  it("orders by priority and carries names, spend and the handoff card", () => {
+    const { db, soon, sgi } = seed();
+    const rows = portfolioRows(db, NOW);
+    expect(rows.map((r) => r.rfp_id)).toEqual([soon.rfp_id, sgi.rfp_id]);
+    expect(rows[0]).toMatchObject({ priority: 1, owner_name: "Nikki Parker", lead_name: null, spend_usd: 0 });
+    expect(rows[1]).toMatchObject({ short_name: "SGI RFP 26-26", schedule: "green" });
+    expect(rows[1].spend_usd).toBeCloseTo(0.71);
+    expect(rows[1].handoff.who).toMatch(/owner/i);
+  });
+
+  it("filters the six views and the text filter", () => {
+    const { db } = seed();
+    const rows = portfolioRows(db, NOW);
+    expect(rows.filter((r) => inView(r, "due72", NOW)).map((r) => r.rfp_name)).toEqual(["Due soon"]);
+    expect(rows.filter((r) => inView(r, "white-glove", NOW))).toHaveLength(1);
+    expect(rows.filter((r) => inView(r, "awaiting-sme", NOW))).toHaveLength(0);
+    expect(rows.filter((r) => matchesFilter(r, "26-26")).map((r) => r.short_name)).toEqual(["SGI RFP 26-26"]);
+    expect(rows.filter((r) => matchesFilter(r, "regina due"))).toHaveLength(1);
+  });
+
+  it("says the lifecycle mix and writes a CSV a spreadsheet can't execute", () => {
+    const { db } = seed();
+    const rows = portfolioRows(db, NOW);
+    expect(lifecycleFacts(rows)).toBe("2 RFPs · 1 package acquisition · 1 drafting");
+    const csv = portfolioCsv([{ ...rows[1], next_action: "=HYPERLINK(1)" }]).split("\r\n");
+    expect(csv[0].startsWith("Priority,Name,Issuer")).toBe(true);
+    expect(csv[1]).toContain('"Collections, ""Services"""');
+    expect(csv[1]).toContain("'=HYPERLINK(1)");
+    expect(csv[1].endsWith(",0.71")).toBe(true);
+  });
+});

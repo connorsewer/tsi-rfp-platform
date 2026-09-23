@@ -1,0 +1,79 @@
+import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, workflow_events } from "@/lib/domain/schema";
+import { EXPIRING_DAYS, type LibraryRow } from "./facets";
+
+/** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
+const TITLE_MAX = 240;
+
+/** Every library item as a lean row (no bodies). 3,520 rows is well under a megabyte. */
+export function loadLibraryRows(db: Db): LibraryRow[] {
+  return db
+    .select({
+      id: content_items.content_item_id,
+      title: sql<string>`substr(${content_items.title}, 1, ${TITLE_MAX})`,
+      trust: content_items.trust_status,
+      lob: content_items.line_of_business_tags,
+      topic: content_items.domain_tags,
+      used: content_items.usage_count,
+      lastUsed: content_items.last_used_at,
+      lastReviewed: content_items.last_reviewed_at,
+      nextReview: content_items.next_review_due_at,
+      owner: content_items.owner_id,
+      origin: content_items.origin,
+      type: content_items.content_type,
+      length: sql<number>`length(${content_items.content_text_or_reference})`,
+    })
+    .from(content_items)
+    .all()
+    .map((r) => ({ ...r, lob: r.lob ?? [], topic: r.topic ?? [] }));
+}
+
+export interface LibraryHealth {
+  total: number;
+  approved: number;
+  owned: number;
+  reviewed: number;
+  /** Median whole days since `last_reviewed_at` over reviewed items; null when nobody has reviewed one. */
+  medianDaysSinceReview: number | null;
+  stale: number;
+  /** Items with a `next_review_due_at`. Without any, stale and expiring can't be computed. */
+  withReviewDates: number;
+  reviewNeeded: number;
+  expiring: number;
+  lastImportAt: string | null;
+}
+
+export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
+  const one = (where?: SQL) => db.select({ n: count() }).from(content_items).where(where).get()?.n ?? 0;
+  const horizon = new Date(now.getTime() + EXPIRING_DAYS * 86_400_000).toISOString();
+  const reviewedAt = db
+    .select({ at: content_items.last_reviewed_at })
+    .from(content_items)
+    .where(isNotNull(content_items.last_reviewed_at))
+    .all()
+    .map((r) => Math.max(0, Math.floor((now.getTime() - new Date(r.at!).getTime()) / 86_400_000)))
+    .filter((n) => Number.isFinite(n))
+    .sort((a, b) => a - b);
+  const mid = reviewedAt.length >> 1;
+  const median = reviewedAt.length === 0 ? null : reviewedAt.length % 2 ? reviewedAt[mid] : Math.round((reviewedAt[mid - 1] + reviewedAt[mid]) / 2);
+  const lastImport = db
+    .select({ at: workflow_events.event_at })
+    .from(workflow_events)
+    .where(eq(workflow_events.event_type, "content.import_completed"))
+    .orderBy(desc(workflow_events.sequence))
+    .limit(1)
+    .get();
+  return {
+    total: one(),
+    approved: one(sql`${content_items.trust_status} IN ('approved_trusted', 'approved_with_conditions')`),
+    owned: one(isNotNull(content_items.owner_id)),
+    reviewed: reviewedAt.length,
+    medianDaysSinceReview: median,
+    stale: one(eq(content_items.trust_status, "stale")),
+    withReviewDates: one(isNotNull(content_items.next_review_due_at)),
+    reviewNeeded: one(eq(content_items.trust_status, "review_needed")),
+    expiring: one(and(isNotNull(content_items.next_review_due_at), sql`${content_items.next_review_due_at} <= ${horizon}`)),
+    lastImportAt: lastImport?.at ?? null,
+  };
+}

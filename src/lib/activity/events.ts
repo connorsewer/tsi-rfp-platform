@@ -1,0 +1,151 @@
+/**
+ * activity.md (WO-UI-27). Words for the audit trail. Pure and client-safe: the page and the
+ * evidence panel both read event types, families and actor kinds through here.
+ */
+
+const EVENT_LABEL: Record<string, string> = {
+  "rfp.created": "RFP created",
+  "rfp.state_changed": "RFP state changed",
+  "rfp.owner_assigned": "Owner assigned",
+  "intake_event.created": "Intake item received",
+  "intake_event.classified": "Intake item classified",
+  "intake_event.reviewed": "Intake item reviewed",
+  "intake_event.converted": "Intake item became an RFP",
+  "package_item.captured": "Package file added",
+  "package_item.superseded": "Package file superseded",
+  "package_item.text_extracted": "Package file read",
+  "package.inventory_recorded": "Package inventory recorded",
+  "package.completeness_changed": "Package completeness changed",
+  "portal_checklist.attested": "Portal checklist attested",
+  "extraction.run_started": "Extraction started",
+  "extraction.field_recorded": "Field extracted",
+  "extraction.field_confirmed": "Field confirmed",
+  "extraction.requirements_recorded": "Requirements extracted",
+  "requirement_gate.disposition_recorded": "Gate disposition recorded",
+  "decision_package.generated": "Decision package generated",
+  "bid_decision.recorded": "Bid decision recorded",
+  "predecision_work.authorized": "Pre-decision work authorized",
+  "support_tier.assigned": "Support tier assigned",
+  "support_tier.overridden": "Support tier assigned over the suggestion",
+  "project_plan.generated": "Project plan generated",
+  "milestone.status_changed": "Milestone status changed",
+  "kickoff.waived": "Plan approved, kickoff waived",
+  "retrieval.snapshot_created": "Library sources retrieved",
+  "response_item.drafted": "Answer drafted",
+  "response_item.governance_checked": "Answer checked",
+  "response_item.edited": "Answer edited",
+  "response_item.approved": "Answer approved",
+  "response_item.sent_back": "Answer sent back",
+  "sme_question.drafted": "SME question drafted",
+  "sme_question.dispatch_approved": "SME question approved to send",
+  "sme_question.answered": "SME answer recorded",
+  "sme_question.overdue": "SME question overdue",
+  "review_request.created": "Review link created",
+  "review_request.revoked": "Review link withdrawn",
+  "review_request.recorded": "Review recorded",
+  "export.docx_created": "Word document exported",
+  "export.xlsx_filled": "Questionnaire filled",
+  "export.zoho_csv_created": "Zoho CSV written",
+  "content.import_completed": "Library imported",
+  "content.trust_status_changed": "Library trust changed",
+  "content.owner_assigned": "Library owner assigned",
+  "submission.authorized": "Submission authorized",
+  "submission.receipt_recorded": "Submission receipt recorded",
+  "outcome.recorded": "Outcome recorded",
+  "ai_run.completed": "AI run completed",
+};
+
+const FAMILY_LABEL: Record<string, string> = {
+  rfp: "RFP",
+  intake_event: "Intake",
+  package_item: "Package item",
+  package: "Package",
+  portal_checklist: "Portal checklist",
+  extraction: "Extraction",
+  requirement_gate: "Requirement gate",
+  decision_package: "Decision package",
+  bid_decision: "Bid decision",
+  predecision_work: "Pre-decision work",
+  support_tier: "Support tier",
+  project_plan: "Project plan",
+  milestone: "Milestone",
+  kickoff: "Kickoff",
+  retrieval: "Retrieval",
+  response_item: "Answer",
+  sme_question: "SME question",
+  review_request: "Review link",
+  export: "Export",
+  content: "Library",
+  submission: "Submission",
+  outcome: "Outcome",
+  ai_run: "AI run",
+};
+
+const sentence = (s: string) => {
+  const w = s.replace(/[._]/g, " ").trim();
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+
+export const eventLabel = (type: string) => EVENT_LABEL[type] ?? sentence(type);
+export const familyOf = (type: string) => type.split(".")[0];
+export const familyLabel = (family: string) => FAMILY_LABEL[family] ?? sentence(family);
+
+/** The three kinds of actor as a person reads them. Integrations are the AI gateway and Zoho. */
+export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
+
+/** Where a related object is shown, by stage, so an audit row is one click from its evidence. */
+const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
+  package_item: { path: "package", stage: "Package" },
+  document_chunk: { path: "package", stage: "Package" },
+  portal_checklist: { path: "package", stage: "Package" },
+  rfp_opportunity: { path: "package", stage: "Package" },
+  extracted_field: { path: "extraction", stage: "Package" },
+  requirement: { path: "requirements", stage: "Package" },
+  requirement_gate: { path: "requirements", stage: "Package" },
+  decision_package: { path: "decision", stage: "Decide" },
+  bid_decision: { path: "decision", stage: "Decide" },
+  support_tier_assignment: { path: "decision", stage: "Decide" },
+  predecision_authorization: { path: "decision", stage: "Decide" },
+  project_milestone: { path: "plan", stage: "Decide" },
+  milestone: { path: "plan", stage: "Decide" },
+  task: { path: "plan", stage: "Decide" },
+  retrieval_snapshot: { path: "drafting", stage: "Write" },
+  response_item: { path: "drafting", stage: "Write" },
+  sme_question: { path: "review", stage: "Write" },
+  review_request: { path: "review?view=packets", stage: "Write" },
+  content_item: { path: "drafting/library", stage: "Write" },
+  submission_authorization: { path: "submission", stage: "Submit" },
+  submission_receipt: { path: "submission", stage: "Submit" },
+  outcome_record: { path: "submission", stage: "Submit" },
+};
+
+/** Events with no related object still have a home by family. */
+const FAMILY_HOME: Record<string, string> = {
+  portal_checklist: "portal_checklist",
+  package: "package_item",
+  package_item: "package_item",
+  extraction: "extracted_field",
+  requirement_gate: "requirement_gate",
+  decision_package: "decision_package",
+  bid_decision: "bid_decision",
+  predecision_work: "predecision_authorization",
+  support_tier: "support_tier_assignment",
+  project_plan: "task",
+  milestone: "milestone",
+  kickoff: "task",
+  retrieval: "retrieval_snapshot",
+  response_item: "response_item",
+  sme_question: "sme_question",
+  review_request: "review_request",
+  export: "submission_authorization",
+  submission: "submission_authorization",
+  outcome: "outcome_record",
+};
+
+export function objectHome(rfp_id: string, related_object_type: string | null, event_type: string): { href: string; stage: string } | null {
+  const key = related_object_type && OBJECT_HOME[related_object_type] ? related_object_type : FAMILY_HOME[familyOf(event_type)];
+  const home = key ? OBJECT_HOME[key] : undefined;
+  if (!home) return null;
+  const path = familyOf(event_type) === "export" ? "export" : home.path;
+  return { href: `/rfps/${rfp_id}/${path}`, stage: home.stage };
+}

@@ -1,0 +1,251 @@
+import { createHash, randomBytes } from "node:crypto";
+import { and, desc, eq } from "drizzle-orm";
+import { policy } from "@/config/policy";
+import type { Db } from "@/lib/domain/db";
+import { REVIEWER_ACTION } from "@/lib/domain/enums";
+import { content_items, people, response_items, review_requests, workflow_events } from "@/lib/domain/schema";
+import { editResponse } from "./states";
+
+/**
+ * D-018 review links. Until Entra, a link is the credential for one review: 32 random
+ * bytes, stored only as a sha256 hash, scoped to one target at one version, and spent
+ * once the review is recorded. Every act through it records the named reviewer with
+ * `metadata.via = "review_link"`. Nothing sends (rule 8): the person who makes the link
+ * pastes it into their own email.
+ */
+
+export type ReviewRequestRow = typeof review_requests.$inferSelect;
+export type ReviewerAction = (typeof REVIEWER_ACTION)[number];
+
+export const REVIEWER_ACTION_LABEL: Record<ReviewerAction, string> = {
+  approve_accurate: "Approve as accurate and deliverable",
+  approve_with_conditions: "Approve with conditions",
+  edit_and_approve: "Edit and approve",
+  return_for_clarification: "Return for clarification",
+  mark_unsupported: "Mark unsupported / not deliverable",
+  ask_other_domain: "Ask another domain reviewer",
+};
+
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+export const reviewPath = (token: string) => `/r/${token}`;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function event(
+  db: Db,
+  row: ReviewRequestRow,
+  event_type: "review_request.created" | "review_request.revoked" | "review_request.recorded",
+  actor_id: string,
+  previous_state: string | null,
+  reason: string | null,
+  metadata: Record<string, unknown>,
+) {
+  db.insert(workflow_events)
+    .values({
+      correlation_id: row.review_id,
+      rfp_id: row.rfp_id,
+      event_type,
+      actor_type: "user",
+      actor_id,
+      previous_state,
+      new_state: row.status,
+      reason,
+      related_object_type: row.target_type,
+      related_object_id: row.target_id,
+      // Never the token: the event log is readable by anyone who can see the RFP.
+      metadata: { review_id: row.review_id, version: row.version, retrieval_snapshot_id: row.retrieval_snapshot_id, ...metadata },
+    })
+    .run();
+}
+
+export type CreateResult = { ok: true; request: ReviewRequestRow; token: string; path: string } | { ok: false; message: string };
+
+/** Makes a link. The token is returned once and never stored. */
+export function createReviewRequest(
+  db: Db,
+  input: {
+    target_type: "response_item" | "content_item";
+    target_id: string;
+    reviewer_person_id: string;
+    requested_by: string;
+    requested_action?: string;
+    due_at?: string | null;
+    sme_question_id?: string | null;
+    now?: Date;
+  },
+): CreateResult {
+  if (!input.requested_by.trim()) return { ok: false, message: "A person has to make the link." };
+  const reviewer = db.select().from(people).where(eq(people.person_id, input.reviewer_person_id)).get();
+  if (!reviewer) return { ok: false, message: "Choose a reviewer from the roster." };
+
+  let frame: { rfp_id: string | null; version: number | null; retrieval_snapshot_id: string | null };
+  if (input.target_type === "response_item") {
+    const item = db.select().from(response_items).where(eq(response_items.response_item_id, input.target_id)).get();
+    if (!item) return { ok: false, message: "No such answer." };
+    frame = { rfp_id: item.rfp_id, version: item.version, retrieval_snapshot_id: item.retrieval_snapshot_id };
+  } else {
+    const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.target_id)).get();
+    if (!item) return { ok: false, message: "No such library item." };
+    frame = { rfp_id: null, version: null, retrieval_snapshot_id: null };
+  }
+
+  const now = input.now ?? new Date();
+  const token = randomBytes(32).toString("base64url");
+  const request = db
+    .insert(review_requests)
+    .values({
+      token_hash: hashToken(token),
+      target_type: input.target_type,
+      target_id: input.target_id,
+      ...frame,
+      sme_question_id: input.sme_question_id ?? null,
+      requested_action: input.requested_action?.trim() || null,
+      reviewer_person_id: reviewer.person_id,
+      requested_by: input.requested_by,
+      due_at: input.due_at ?? null,
+      expires_at: new Date(now.getTime() + policy.sme.review_link_expiry_days.value * DAY_MS).toISOString(),
+      created_at: now.toISOString(),
+    })
+    .returning()
+    .get();
+  event(db, request, "review_request.created", input.requested_by, null, null, { reviewer_person_id: reviewer.person_id, expires_at: request.expires_at });
+  return { ok: true, request, token, path: reviewPath(token) };
+}
+
+export type LinkState =
+  | { state: "unknown" }
+  | {
+      state: "open" | "completed" | "revoked" | "expired";
+      request: ReviewRequestRow;
+      /** The answer moved on since the link was made: a newer version exists. */
+      superseded: { latest_version: number; latest_response_item_id: string } | null;
+    };
+
+/** Reads a link without writing: expiry is computed, not stored, so opening a link changes nothing. */
+export function resolveReviewLink(db: Db, token: string, now = new Date()): LinkState {
+  if (!token || token.length < 20) return { state: "unknown" };
+  const request = db.select().from(review_requests).where(eq(review_requests.token_hash, hashToken(token))).get();
+  if (!request) return { state: "unknown" };
+  let superseded: { latest_version: number; latest_response_item_id: string } | null = null;
+  if (request.target_type === "response_item") {
+    const target = db.select().from(response_items).where(eq(response_items.response_item_id, request.target_id)).get();
+    if (target) {
+      const latest = db
+        .select()
+        .from(response_items)
+        .where(eq(response_items.requirement_id, target.requirement_id))
+        .orderBy(desc(response_items.version))
+        .get();
+      if (latest && latest.version > (request.version ?? target.version)) superseded = { latest_version: latest.version, latest_response_item_id: latest.response_item_id };
+    }
+  }
+  const expired = request.status === "open" && new Date(request.expires_at).getTime() <= now.getTime();
+  return { state: expired ? "expired" : request.status, request, superseded };
+}
+
+export type RecordResult = { ok: true; request: ReviewRequestRow; message: string } | { ok: false; message: string };
+
+/**
+ * Records the reviewer's disposition. The actor is always the named reviewer on the request,
+ * whoever holds the link. A reason is required for every action except a plain approve; an
+ * edit needs its text and a change rationale. An answer edit writes a new version (never an
+ * approval); a library edit stays on this row as a proposal and never promotes to trusted.
+ */
+export function recordReview(
+  db: Db,
+  input: { token: string; action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string; now?: Date },
+): RecordResult {
+  const now = input.now ?? new Date();
+  const link = resolveReviewLink(db, input.token, now);
+  if (link.state === "unknown") return { ok: false, message: "This review link doesn't match an open request. Ask the person who sent it." };
+  if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
+  if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
+  if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
+  if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
+
+  const action = input.action as ReviewerAction;
+  if (!REVIEWER_ACTION.includes(action)) return { ok: false, message: "Choose one of the six actions." };
+  const reason = input.reason?.trim() ?? "";
+  const conditions = input.conditions?.trim() ?? "";
+  const domain = input.requested_domain?.trim() ?? "";
+  const edited = input.edited_text ?? "";
+  if (action !== "approve_accurate" && !reason) return { ok: false, message: "Say why. The reason stays on the record with your name." };
+  if (action === "approve_with_conditions" && !conditions) return { ok: false, message: "Write the conditions this answer ships under." };
+  if (action === "ask_other_domain" && !domain) return { ok: false, message: "Choose the domain that should review this too." };
+
+  const request = link.request;
+  const reviewer = request.reviewer_person_id;
+  let resultId: string | null = null;
+  if (action === "edit_and_approve") {
+    if (!edited.trim()) return { ok: false, message: "An edit needs text." };
+    if (request.target_type === "response_item") {
+      const edit = editResponse(db, { response_item_id: request.target_id, response_text: edited, actor_id: reviewer });
+      if (!edit.ok) return { ok: false, message: edit.error };
+      resultId = edit.response_item.response_item_id;
+    }
+  }
+
+  const done = db
+    .update(review_requests)
+    .set({
+      status: "completed",
+      completed_at: now.toISOString(),
+      action,
+      reason: reason || null,
+      conditions: conditions || null,
+      edited_text: action === "edit_and_approve" ? edited : null,
+      requested_domain: domain || null,
+      result_response_item_id: resultId,
+    })
+    .where(and(eq(review_requests.review_id, request.review_id), eq(review_requests.status, "open")))
+    .returning()
+    .get();
+  if (!done) return { ok: false, message: "This review is already recorded." };
+  event(db, done, "review_request.recorded", reviewer, "open", reason || null, {
+    via: "review_link",
+    action,
+    conditions: conditions || null,
+    requested_domain: domain || null,
+    result_response_item_id: resultId,
+    edited: action === "edit_and_approve",
+  });
+  const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? "you";
+  const first = name.replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/)[0];
+  return {
+    ok: true,
+    request: done,
+    message: resultId ? `Thanks, ${first}. Your edit is saved as a new version and your review is recorded.` : `Thanks, ${first}. Your review is recorded${request.version ? ` for version ${request.version}` : ""}.`,
+  };
+}
+
+/** Withdraws an open link. The row stays; the token stops working. */
+export function revokeReviewRequest(db: Db, input: { review_id: string; actor_id: string; reason?: string; now?: Date }): RecordResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to withdraw the link." };
+  const now = input.now ?? new Date();
+  const row = db
+    .update(review_requests)
+    .set({ status: "revoked", revoked_by: input.actor_id, revoked_at: now.toISOString() })
+    .where(and(eq(review_requests.review_id, input.review_id), eq(review_requests.status, "open")))
+    .returning()
+    .get();
+  if (!row) return { ok: false, message: "Only an open link can be withdrawn." };
+  event(db, row, "review_request.revoked", input.actor_id, "open", input.reason?.trim() || null, {});
+  return { ok: true, request: row, message: "Link withdrawn. It no longer opens." };
+}
+
+/** Every link on an RFP, newest first, with the reviewer's name, for Write › SME questions. */
+export function reviewRequestsFor(db: Db, rfp_id: string, now = new Date()) {
+  return db
+    .select({ request: review_requests, reviewer: people.name, department: people.department })
+    .from(review_requests)
+    .innerJoin(people, eq(people.person_id, review_requests.reviewer_person_id))
+    .where(eq(review_requests.rfp_id, rfp_id))
+    .orderBy(desc(review_requests.created_at))
+    .all()
+    .map(({ request, reviewer, department }) => ({
+      ...request,
+      reviewer,
+      department,
+      shownStatus: request.status === "open" && new Date(request.expires_at).getTime() <= now.getTime() ? ("expired" as const) : request.status,
+    }));
+}

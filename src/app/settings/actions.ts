@@ -27,7 +27,7 @@ export async function saveTiers(formData: FormData): Promise<ActionResult> {
 
   await setTiers(next, db);
   revalidatePath("/settings");
-  return { ok: true, message: "Providers and models saved." };
+  return { ok: true, message: "Models saved." };
 }
 
 const DEMO_PACKAGES: DemoPackageName[] = ["saskatchewan", "unity", "denver"];

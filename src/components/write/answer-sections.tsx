@@ -1,0 +1,198 @@
+import { formatDateTime } from "@/components/rfp/dates";
+import { label } from "@/components/rfp/labels";
+import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { countVerdicts, encodeFlag } from "@/components/tsi/governance-map";
+import { Tag } from "@/components/tsi/state-pill";
+import { VerdictRollup } from "@/components/tsi/verdict-rollup";
+import type { GovernanceFlag } from "@/lib/domain/schema";
+import type { AnswerDetail } from "@/lib/write/answers";
+import { actorName, initials } from "@/lib/shell/people";
+import { CitationRef, EvButton } from "./answer-body";
+import { stripMarkers } from "./citations";
+
+const H = "text-[13px] font-semibold";
+
+/** "Approved version 2 over 1 blocked and 1 contradicted claim · Nikki Parker, Sep 21, 11:54 PM". */
+export function DecisionBanner({ approval, version, flags, nextVersion }: { approval: NonNullable<AnswerDetail["approval"]>; version: number; flags: GovernanceFlag[]; nextVersion: number }) {
+  const name = actorName(approval.actor_id);
+  // An edit clears stored flags; the approval event still names what it overrode.
+  const blocked = Math.max(flags.filter((f) => f.verdict === "blocked").length, approval.overridden_flags.length);
+  const red = flags.filter((f) => f.verdict === "red").length;
+  const over = [blocked && `${blocked} blocked`, red && `${red} contradicted`].filter(Boolean).join(" and ");
+  const overWords = over ? ` over ${over} ${blocked + red === 1 ? "claim" : "claims"}` : "";
+  return (
+    <section aria-label="Decision" className="flex gap-3 rounded-md border border-border-strong bg-surface p-4 shadow-raised">
+      <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 text-[10px] font-semibold text-gray-700">
+        {initials(name)}
+      </span>
+      <div className="min-w-0 flex-1 text-[13px]">
+        <p>
+          <b className="font-semibold">
+            Approved version {version}
+            {overWords}
+          </b>{" "}
+          <span className="text-muted-foreground">
+            · {name}, {formatDateTime(approval.at)}
+          </span>
+        </p>
+        {approval.override_reason && <p className="mt-1 text-muted-foreground">Reason: &ldquo;{approval.override_reason}&rdquo;</p>}
+        <p className="mt-1 text-muted-foreground">Editing writes version {nextVersion} and clears this approval.</p>
+      </div>
+      <VerdictRollup blocked={blocked} contradicts={red} className="self-start" />
+    </section>
+  );
+}
+
+const WORST: Record<string, number> = { blocked: 0, red: 1, amber: 2, green: 3 };
+
+/** Blocked and red first, each with its detail. Unreviewed sources collapse to one row. */
+export function Checks({ flags, riskScore, checking }: { flags: GovernanceFlag[]; riskScore: number | null; checking?: React.ReactNode }) {
+  const counts = countVerdicts(flags);
+  const trustAmber = flags.filter((f) => f.kind === "trust_status" && f.verdict !== "green");
+  const rows = flags.filter((f) => f.verdict !== "green" && !(f.kind === "trust_status" && f.verdict !== "blocked")).sort((a, b) => WORST[a.verdict] - WORST[b.verdict]);
+  return (
+    <section aria-labelledby="checks-h" className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 id="checks-h" className={H}>
+          Checks
+        </h2>
+        <VerdictRollup {...counts} />
+        {riskScore !== null && <span className="text-xs text-tertiary tabular-nums">Review triage {riskScore.toFixed(0)} of 5</span>}
+        {checking}
+      </div>
+      {flags.length === 0 ? (
+        <p className="text-[13px] text-muted-foreground">No checks have run on this version. Run checks reads every number, certification, promise and citation.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
+          {rows.map((f, i) => {
+            const enc = encodeFlag(f);
+            return (
+              <li key={i} className="flex flex-col gap-1 px-3 py-2.5 text-[13px]">
+                <span className="flex flex-wrap items-center gap-2">
+                  <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} />
+                  <span className="text-xs text-tertiary">{label(f.kind)}</span>
+                  {f.fact_id && (
+                    <EvButton ev={`fact:${f.fact_id}`} className="text-xs">
+                      Registry fact
+                    </EvButton>
+                  )}
+                </span>
+                <span className="text-pretty">&ldquo;{stripMarkers(f.claim_text)}&rdquo;</span>
+                <span className="text-pretty text-muted-foreground">{f.detail}</span>
+              </li>
+            );
+          })}
+          {trustAmber.length > 0 && (
+            <li className="flex flex-wrap items-center gap-2 px-3 py-2.5 text-[13px]">
+              <GovernanceChip family="unverified" label={`${trustAmber.length} unreviewed ${trustAmber.length === 1 ? "source" : "sources"}`} icon="circle-dashed" />
+              <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
+                Every cited library item is imported and not yet reviewed. The answer can ship; each source should get an owner review.
+              </span>
+            </li>
+          )}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Each claim, how it is supported, and the sources it cites as pills. */
+export function Claims({ detail }: { detail: AnswerDetail }) {
+  const item = detail.item!;
+  const rank = new Map((detail.sourceSet ?? []).map((s) => [s.content_item_id, s.rank] as const));
+  const citationFlags = item.flags.filter((f) => f.kind === "citation_check");
+  return (
+    <section aria-labelledby="claims-h" className="flex flex-col gap-2">
+      <h2 id="claims-h" className={H}>
+        Claims <span className="font-normal text-tertiary tabular-nums">{item.claims.length}</span>
+      </h2>
+      {item.claims.length === 0 ? (
+        <p className="text-[13px] text-muted-foreground">The drafter made no citable claim.</p>
+      ) : (
+        <ol className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
+          {item.claims.map((claim, i) => {
+            const flag = citationFlags.filter((f) => f.claim_text === claim.claim_text).sort((a, b) => WORST[a.verdict] - WORST[b.verdict])[0];
+            const enc = flag && encodeFlag(flag);
+            return (
+              <li key={i} className="flex gap-3 px-3 py-2.5 text-[13px]">
+                <span className="w-4 shrink-0 text-right text-xs text-tertiary tabular-nums">{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-pretty">{claim.claim_text}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <Tag>{label(claim.support_class)}</Tag>
+                    {enc && <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} title={flag.detail} />}
+                    {claim.source_ids.map((id) => (
+                      <CitationRef key={id} target={{ content_item_id: id, rank: rank.get(id) ?? null }} responseItemId={item.response_item_id} />
+                    ))}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+export function Confidence({ detail }: { detail: AnswerDetail }) {
+  const item = detail.item!;
+  const c = item.confidence;
+  if (!c) return null;
+  return (
+    <section aria-labelledby="conf-h" className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <h2 id="conf-h" className={H}>
+          Confidence
+        </h2>
+        <ConfidenceMeter value={c.overall} name="Overall confidence" />
+      </div>
+      <dl className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-3">
+        {(
+          [
+            ["Source support", item.claims.length === 0 ? null : c.source_support],
+            ["Requirement coverage", c.requirement_coverage],
+            ["Freshness", c.freshness],
+          ] as const
+        ).map(([name, value]) => (
+          <div key={name} className="flex flex-col gap-1">
+            <dt className="text-xs text-muted-foreground">{name}</dt>
+            <dd>{value === null ? <span className="text-xs text-muted-foreground">No claims to check</span> : <ConfidenceMeter value={value} name={name} />}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-[13px] text-muted-foreground">
+        {detail.routing && detail.routing.required_reviews.length > 0
+          ? `Needs ${detail.routing.required_reviews.map((r) => label(r).toLowerCase()).join(", ")}: ${detail.routing.reasons.map((r) => r.because).join(" ")}`
+          : "No threshold was missed. A person still reads it before it is approved."}
+      </p>
+    </section>
+  );
+}
+
+/** What the sources don't say: the drafter's own list, kept visible. */
+export function Gaps({ inferences, questions }: { inferences: string[]; questions: string[] }) {
+  if (inferences.length === 0 && questions.length === 0) return null;
+  return (
+    <section aria-labelledby="gaps-h" className="flex flex-col gap-2">
+      <h2 id="gaps-h" className={H}>
+        What the sources don&rsquo;t say
+      </h2>
+      <ul className="flex flex-col gap-1.5 text-[13px]">
+        {inferences.map((t, i) => (
+          <li key={`i${i}`} className="flex gap-2">
+            <GovernanceChip family="unverified" label="Unsupported" />
+            <span className="text-pretty">{t}</span>
+          </li>
+        ))}
+        {questions.map((t, i) => (
+          <li key={`q${i}`} className="flex gap-2">
+            <GovernanceChip family="neutral" label="Open question" icon="circle-minus" />
+            <span className="text-pretty">{t}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
