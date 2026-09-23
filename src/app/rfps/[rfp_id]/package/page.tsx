@@ -1,7 +1,8 @@
 import { and, asc, desc, eq } from "drizzle-orm";
-import { CircleDashed } from "lucide-react";
+import { CircleDashed, Info } from "lucide-react";
 import Link from "next/link";
 import { RunExtraction } from "@/components/extract/run-extraction";
+import { AddFilesDialog } from "@/components/package/add-files-dialog";
 import { AttestForm, type ChecklistDefaults } from "@/components/package/attest-form";
 import { Citation } from "@/components/rfp/citation";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -9,19 +10,27 @@ import { label } from "@/components/rfp/labels";
 import { StatePill } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
 import { document_chunks, package_items, people, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { packageChanges } from "@/lib/ingest/add-files";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
+import { formatBytes } from "@/lib/ingest/upload-limits";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { attest, inventory } from "./actions";
+import { addFiles, attest, inventory } from "./actions";
 
 export const metadata = { title: "Files · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 function fileSize(bytes: number | null): string {
-  if (bytes === null) return "";
-  return bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return bytes === null ? "" : formatBytes(bytes);
+}
+
+/** "a.pdf, b.xlsx (Addendum 2); c.pdf": names grouped under the note they were added with. */
+function fileList(files: { original_filename: string; note: string | null }[]): string {
+  const byNote = new Map<string | null, string[]>();
+  for (const f of files) byNote.set(f.note, [...(byNote.get(f.note) ?? []), f.original_filename]);
+  return [...byNote].map(([note, names]) => (note ? `${names.join(", ")} (${note})` : names.join(", "))).join("; ");
 }
 
 const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-xs font-normal whitespace-nowrap text-muted-foreground";
@@ -57,6 +66,8 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
     .orderBy(desc(workflow_events.sequence))
     .get();
   const suspectedMissing = (lastInventory?.metadata.suspected_missing as string[] | undefined) ?? [];
+  const changes = packageChanges(db, rfp_id);
+  const notInventoried = new Set(changes.since_inventory.map((f) => f.package_item_id));
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 
   const state = rfp?.state ?? "not_started";
@@ -132,17 +143,42 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
             <h2 id="files-h" className="text-[13px] font-semibold">
               Files <span className="font-normal text-tertiary tabular-nums">{items.length}</span>
             </h2>
-            <div className="ml-auto">
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <AddFilesDialog rfpId={rfp_id} actorId={DEMO_ACTOR_ID} submit={addFiles} />
               <RunExtraction rfpId={rfp_id} start={inventory} running={false} label={items.length ? "Run inventory again" : "Run inventory"} />
             </div>
           </div>
+          {(changes.since_inventory.length > 0 || (changes.since_attestation.length > 0 && checklist)) && (
+            <div role="status" className="flex items-start gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
+              <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+              <div className="grid gap-1 text-pretty">
+                {changes.since_inventory.length > 0 && (
+                  <p>
+                    <b className="font-medium">
+                      {changes.since_inventory.length === 1 ? "One file arrived" : `${changes.since_inventory.length} files arrived`}{" "}
+                      {changes.inventory_ran ? "after the last inventory" : "after the RFP was created"}
+                    </b>{" "}
+                    and {changes.since_inventory.length === 1 ? "isn't" : "aren't"} typed yet: {fileList(changes.since_inventory)}. Run inventory again.
+                  </p>
+                )}
+                {changes.since_attestation.length > 0 && checklist && (
+                  <p className={changes.since_inventory.length > 0 ? "text-muted-foreground" : undefined}>
+                    {actorName(checklist.attested_by, roster)} attested the package on {formatDateTime(checklist.attested_at)}, before{" "}
+                    {changes.since_attestation.length === 1 ? "one file" : `${changes.since_attestation.length} files`} arrived
+                    {changes.since_inventory.length > 0 ? "" : `: ${fileList(changes.since_attestation)}`}. Attest again once you&rsquo;ve checked{" "}
+                    {changes.since_attestation.length === 1 ? "it" : "them"}.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
           {items.length === 0 ? (
             <p className="rounded-md border border-border bg-surface px-4 py-8 text-[13px] text-muted-foreground">
               No files yet. Load the demo packages from{" "}
               <Link href="/settings#demo-data" className="text-link underline underline-offset-2">
                 Settings
               </Link>
-              , or convert an intake item that carries files.
+              , convert an intake item that carries files, or use Add files.
             </p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-border bg-surface">
@@ -179,13 +215,18 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
                   {items.map((item) => {
                     const chunks = chunkStats.get(item.package_item_id);
                     const name = item.original_filename ?? item.normalized_display_name;
+                    const superseded = changes.superseded_by.has(item.package_item_id);
                     return (
-                      <tr key={item.package_item_id} className="hover:bg-surface-hover">
+                      <tr key={item.package_item_id} className={cn("hover:bg-surface-hover", superseded && "text-muted-foreground")}>
                         <td className={cn(TD, "max-w-[320px] truncate font-medium")} title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                           {name}
                         </td>
-                        <td className={TD}>{label(item.document_type)}</td>
-                        <td className={TD}>{label(item.version_status)}</td>
+                        <td className={cn(TD, notInventoried.has(item.package_item_id) && "text-tertiary")}>
+                          {notInventoried.has(item.package_item_id) ? "Not inventoried yet" : label(item.document_type)}
+                        </td>
+                        <td className={TD} title={superseded ? "A later file with the same name replaces this one. Both are kept." : undefined}>
+                          {superseded ? "Superseded" : label(item.version_status)}
+                        </td>
                         <td className={cn(TD, !item.required_for_response && "text-muted-foreground")}>{item.required_for_response ? "Yes" : "No"}</td>
                         <td className={cn(TD, "text-right tabular-nums")}>{item.page_count ?? <span className="text-tertiary">None</span>}</td>
                         <td className={cn(TD, "text-right tabular-nums")}>{fileSize(item.size_bytes)}</td>

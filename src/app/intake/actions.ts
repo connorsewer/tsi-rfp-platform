@@ -6,6 +6,8 @@ import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type Li
 import { gateway } from "@/lib/ai-gateway/index";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, reviewIntake } from "@/lib/intake/intake";
+import { MAILBOX_CHANNELS, importEmails, type ImportSummary, type MailboxChannel } from "@/lib/intake/mailbox/import";
+import { configuredMailboxSource, pullMailbox } from "@/lib/intake/mailbox/sources";
 
 export interface ActionResult {
   ok: boolean;
@@ -124,4 +126,68 @@ export async function convert(formData: FormData): Promise<ActionResult> {
   } catch (error) {
     return { ok: false, error: (error as Error).message };
   }
+}
+
+// ------------------------------------------------------------ mailbox feed
+
+export interface MailboxActionResult {
+  ok: boolean;
+  error?: string;
+  imported: number;
+  duplicates: number;
+  failed: number;
+  lines: Array<{ name: string; status: "imported" | "duplicate" | "failed"; detail: string; intake_event_id?: string }>;
+  warnings?: string[];
+  /** Where Check mailbox read from, for the result line. */
+  source?: string;
+}
+
+const EMPTY = { imported: 0, duplicates: 0, failed: 0, lines: [] };
+
+function resultLines(summary: ImportSummary): MailboxActionResult["lines"] {
+  return summary.results.map((r) =>
+    r.status === "imported"
+      ? { name: r.name, status: r.status, detail: r.subject ?? "No subject", intake_event_id: r.intake_event_id }
+      : r.status === "duplicate"
+        ? { name: r.name, status: r.status, detail: r.subject ?? "No subject", intake_event_id: r.existing_intake_event_id }
+        : { name: r.name, status: r.status, detail: r.error },
+  );
+}
+
+/**
+ * Import emails: .eml files a person saved from Outlook. Each lands as an unclassified intake
+ * row; the classifier runs only when someone clicks Run classifier.
+ */
+export async function importEmailFiles(formData: FormData): Promise<MailboxActionResult> {
+  const channel = String(formData.get("source_channel") ?? "shared_mailbox");
+  if (!MAILBOX_CHANNELS.includes(channel as MailboxChannel)) return { ok: false, error: "Pick where these emails came from.", ...EMPTY };
+
+  const emails: Array<{ name: string; bytes: Buffer }> = [];
+  for (const entry of formData.getAll("emails")) {
+    if (typeof entry === "string" || entry.size === 0) continue;
+    emails.push({ name: entry.name, bytes: Buffer.from(await entry.arrayBuffer()) });
+  }
+  if (emails.length === 0) return { ok: false, error: "Pick at least one .eml file.", ...EMPTY };
+
+  const summary = await importEmails(getDb(), emails, { source_channel: channel as MailboxChannel, actor_id: DEMO_ACTOR_ID, actor_type: "user" });
+  refresh();
+  return { ok: true, imported: summary.imported, duplicates: summary.duplicates, failed: summary.failed, lines: resultLines(summary) };
+}
+
+/** Check mailbox: pull from the configured source (the folder today, Graph once Entra access exists). */
+export async function checkMailbox(): Promise<MailboxActionResult> {
+  const source = configuredMailboxSource();
+  const status = source.status();
+  const result = await pullMailbox(getDb(), source);
+  if (!result.ok) return { ok: false, error: result.error, source: status.detail, ...EMPTY };
+  if (result.results.length > 0) refresh();
+  return {
+    ok: true,
+    imported: result.imported,
+    duplicates: result.duplicates,
+    failed: result.failed,
+    lines: resultLines(result),
+    warnings: result.warnings,
+    source: status.detail,
+  };
 }

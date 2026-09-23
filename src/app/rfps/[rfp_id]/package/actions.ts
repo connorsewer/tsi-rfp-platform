@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { label } from "@/components/rfp/labels";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
+import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
 import { runInventory } from "@/lib/ingest/inventory";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export interface PackageActionResult {
   ok: boolean;
@@ -53,5 +55,55 @@ export async function inventory(rfp_id: string): Promise<PackageActionResult> {
     };
   } catch (err) {
     return { ok: false, message: `The inventory did not run: ${(err as Error).message}` };
+  }
+}
+
+export interface AddFilesActionResult {
+  ok: boolean;
+  message: string;
+  added?: Array<{
+    name: string;
+    /** When the earlier file of the same name arrived; null for a new name. */
+    replaces: string | null;
+    identical: boolean;
+    text: "read" | "not_readable" | "failed";
+  }>;
+  /** Who attested the package before these files arrived, and when. */
+  attested?: { by: string; at: string } | null;
+}
+
+/**
+ * An addendum or reissued form that arrives after the RFP exists. Stores the files, reads
+ * their text locally, and leaves the inventory for the person to run: no model call here.
+ */
+export async function addFiles(rfp_id: string, formData: FormData): Promise<AddFilesActionResult> {
+  const files: Array<{ original_filename: string; buffer: Buffer }> = [];
+  for (const entry of formData.getAll("files")) {
+    if (typeof entry === "string" || entry.size === 0) continue;
+    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()) });
+  }
+  try {
+    const result = await addFilesToRfp(getDb(), rfp_id, {
+      files,
+      note: String(formData.get("note") ?? ""),
+      added_by: DEMO_ACTOR_ID,
+    });
+    refresh(rfp_id);
+    const replaced = result.added.filter((a) => a.supersedes).length;
+    const n = result.added.length;
+    return {
+      ok: true,
+      message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}. Run inventory again so ${n === 1 ? "it's" : "they're"} typed.`,
+      added: result.added.map((a) => ({
+        name: a.original_filename,
+        replaces: a.supersedes?.captured_at ?? null,
+        identical: a.supersedes?.identical_bytes ?? false,
+        text: a.text.status,
+      })),
+      attested: result.attested_before ? { by: result.attested_before.attested_by, at: result.attested_before.attested_at } : null,
+    };
+  } catch (err) {
+    if (err instanceof AddFilesError) return { ok: false, message: err.message };
+    return { ok: false, message: `The files were not added: ${(err as Error).message}` };
   }
 }
