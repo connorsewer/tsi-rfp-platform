@@ -39,7 +39,7 @@ async function main() {
   list("Same file twice, kept once", r.duplicates.map((d) => `${d.file}  =  ${d.same_as}`));
   list("Imported before but not in the folder now (left as they are)", r.missing);
   for (const s of r.sme_lists) {
-    console.log(`\nSME list ${s.file}: ${s.people_added} people added, ${s.owners_added} owner assignments added.`);
+    console.log(`\nSME list ${s.file}: ${s.people_added} people added, ${s.owners_added} owner assignments added${s.owners_ended ? `, ${s.owners_ended} ended for people marked leaving` : ""}.`);
     list("SME list notes", s.warnings, 40);
   }
   list("Skipped system files", r.skipped, 5);

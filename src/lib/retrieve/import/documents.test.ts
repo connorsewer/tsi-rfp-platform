@@ -10,6 +10,8 @@ import { makeDocxFixture } from "@/lib/ingest/__fixtures__/make";
 import { shelfOf } from "@/lib/library/shelves";
 import { classifyDocument, parseLooseDate } from "./document-classify";
 import { DOCUMENT_ORIGIN, importDocuments } from "./documents";
+import { routeToOwner } from "@/lib/review/sme";
+import { importSmeRoster } from "./index";
 import { readSmeRoster } from "./sme-list";
 
 /** A one-page PDF whose page says `text`. Hand-built; pdfjs rebuilds the xref table itself. */
@@ -97,6 +99,59 @@ describe("readSmeRoster", () => {
     expect(r.assignments).toContainEqual(expect.objectContaining({ name: "Alex Kim", domain: "pricing", role: "primary" }));
     expect(r.warnings.join(" ")).toMatch(/Pricing" has no backup/);
     expect(r.warnings.join(" ")).toMatch(/Alex Kim has no phone/);
+  });
+});
+
+describe("the subject-area-first SME map", () => {
+  const HEADER = ["Function", "Subject area", "Covers", "Library domain", "Segment", "Department", "Team", "Person", "Title", "Role", "Phone", "Email", "Flag", "Note"];
+  async function mapFile() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sme-map-"));
+    const file = path.join(dir, "SME map by subject area.xlsx");
+    const book = new ExcelJS.Workbook();
+    book.addWorksheet("Read me").addRow(["Read each row as subject area > department > team > person."]);
+    const sheet = book.addWorksheet("Responsibility map");
+    sheet.addRow(HEADER);
+    for (const r of [
+      ["Security", "Information security", "Questionnaires", "information_security", "All", "Client Audits", "Client Audits", "Dana Smith", "Manager", "Owner", "555-0300", "dana@example.com", "", ""],
+      ["Security", "Information security", "Technical questions", "information_security", "All", "InfoSec", "InfoSec", "Gale Barr", "CISO", "Owner", "555-0301", "gale@example.com", "Leaving", ""],
+      ["Security", "Information security", "Sign-off", "information_security", "All", "IT", "IT Leadership", "Pat Peters", "CIO", "Backup", "555-0302", "pat@example.com", "", ""],
+      ["Security", "Information security", "Sign-off", "information_security", "All", "IT", "IT Leadership", "Matt Hill", "SVP IT", "Approver", "555-0303", "matt@example.com", "", ""],
+      ["Finance", "Pricing", "Cost proposals", "pricing", "All", "Finance", "Pricing Team", "(not on list)", "", "Owner", "", "", "Gap", ""],
+      ["Legal", "Contracts", "Insurance requests", "legal", "All", "Legal", "Legal", "Broker Person", "", "Routes to", "", "broker@example.com", "", ""],
+      ["Ops", "Operations", "Canadian collections", "", "TSI Canada", "Operations", "Canada Ops", "Lee Wong", "Director", "Owner", "None", "lee@example.com", "No phone", ""],
+      ["Internal", "Internal tools", "ChatGPT access", "(not RFP content)", "All", "Marketing", "Marketing", "Julie Burke", "Analyst", "Contributor", "555-0304", "julie@example.com", "", ""],
+    ]) sheet.addRow(r);
+    await book.xlsx.writeFile(file);
+    return file;
+  }
+
+  it("reads roles, segments and leavers, and lists the gaps", async () => {
+    const r = await readSmeRoster(await mapFile());
+    expect(r.layout).toBe("by_role");
+    expect(r.leaving).toEqual(["Gale Barr"]);
+    expect(r.contacts.map((c) => c.name)).not.toContain("Broker Person");
+    expect(r.contacts.find((c) => c.name === "Pat Peters")).toMatchObject({ department: "IT / IT Leadership", phone: "555-0302" });
+    expect(r.assignments).toContainEqual(expect.objectContaining({ name: "Pat Peters", domain: "information_security", role: "backup", subject: "Information security: Sign-off" }));
+    expect(r.assignments).toContainEqual(expect.objectContaining({ name: "Matt Hill", role: "approver" }));
+    expect(r.assignments).toContainEqual(expect.objectContaining({ name: "Lee Wong", role: "primary", line_of_business: "TSI_CANADA", domain: "service_and_solution" }));
+    expect(r.assignments.some((a) => a.name === "Julie Burke")).toBe(false);
+    const notes = r.warnings.join("\n");
+    expect(notes).toMatch(/"Cost proposals" has no named owner/);
+    expect(notes).toMatch(/Information security: Gale Barr is leaving\./);
+    expect(notes).toMatch(/Operations, TSI Canada has no backup/);
+    expect(notes).toMatch(/Lee Wong has no phone/);
+  });
+
+  it("ends a leaver's current ownership and routes around them", async () => {
+    const db = openDb(":memory:");
+    const gale = db.insert(people).values({ name: "Gale Barr", email: "gale@example.com" }).returning().get();
+    db.insert(domain_owners).values({ person_id: gale.person_id, domain: "information_security", role_type: "primary" }).run();
+    const r = await importSmeRoster(db, await mapFile(), new Date("2026-09-24T12:00:00Z"));
+    expect(r.owners_ended).toBe(1);
+    expect(db.select().from(domain_owners).where(eq(domain_owners.person_id, gale.person_id)).get()?.effective_to).toBe("2026-09-24T12:00:00.000Z");
+    expect(routeToOwner(db, "information_security").name).toBe("Dana Smith");
+    const again = await importSmeRoster(db, await mapFile());
+    expect(again).toMatchObject({ people_added: 0, owners_added: 0, owners_ended: 0 });
   });
 });
 

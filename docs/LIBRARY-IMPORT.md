@@ -10,7 +10,7 @@ How TSI's content gets onto the library's shelves: the written answers that are 
 | Insurance certificates and W-9s | Insurance and tax | Insurer or form, entity, valid-through date |
 | Key personnel resumes and bios (subfolders kept), org charts | People | Person's name, team (the subfolder), resume, bio or org chart |
 | RFP templates (2026) | Templates | Template name, year |
-| SME list (Process Documents) | People, and it fills the owner roster | Subject area, SME, backup, phone, email |
+| SME list (Process Documents) | People, and it fills the owner roster | Subject area, department, team, person, role (owner, backup, approver), phone, email |
 | Anything else | Other documents | The filename |
 | `Archive` (a folder at any depth) | Kept, marked archived, hidden unless filtered | |
 
@@ -24,7 +24,7 @@ Written answers (Responsive export, the library document) and KB articles stay o
 4. One person per resume or bio: `First Last - Resume.docx`, `First Last - Bio.docx`.
 5. No password-protected files. The import stores them but can't read them, and it lists them.
 6. Real PDFs or Word files rather than scans where possible. Scans are stored and flagged "no searchable text".
-7. SME list: one row per subject area, with the columns `Subject Area`, `SME`, `Title`, `Phone`, `Email`, `Backup`, `Backup Phone`, `Backup Email`. The v3 per-person layout (`Name`, `Title`, `Department`, `Phone`, `Email`, `RFP Responsibility`) still reads. The import lists every subject with no backup and every contact with no phone or email.
+7. SME list: the subject-area-first map, one row per person per subject, with the columns `Subject Area`, `Covers`, `Library Domain`, `Segment`, `Department`, `Team`, `Person`, `Title`, `Role`, `Phone`, `Email`, `Flag`. Role is Owner, Backup, Approver, Contributor or Routes to. A Flag of `Leaving` ends that person's current ownership, so questions stop routing to them, and keeps them on older records. Segment `TSI Canada`, `Healthcare…` or `BPO` scopes the row to that line of business; anything else covers all of them. Claude's draft of this map is `sme/sme-map-by-subject-area-draft.xlsx` in the project files, built from the v3 list. The import reads the first sheet with a `Person`, `SME` or `Name` column, so a read-me sheet can come first. Two older shapes still read: one row per subject area (`Subject Area`, `SME`, `Title`, `Phone`, `Email`, `Backup`, `Backup Phone`, `Backup Email`), and the v3 per-person list (`Name`, `Title`, `Department`, `Phone`, `Email`, `RFP Responsibility`). The import lists every subject area with no owner or no backup, everyone leaving, and every contact with no phone or email.
 
 Versions: when two files are the same document for the same entity (same name once dates are dropped), the newest one is current. The older one is marked superseded and links to the newer one. Moving it to Archive is still the cleaner fix.
 

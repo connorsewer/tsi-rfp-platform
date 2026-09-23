@@ -85,7 +85,7 @@ export interface DocumentImportReport {
   duplicates: Array<{ file: string; same_as: string }>;
   /** Files imported on an earlier run that aren't in the folder any more. Left as they are. */
   missing: string[];
-  sme_lists: Array<{ file: string; people_added: number; owners_added: number; warnings: string[] }>;
+  sme_lists: Array<{ file: string; people_added: number; owners_added: number; owners_ended: number; warnings: string[] }>;
   skipped: string[];
 }
 
@@ -294,8 +294,8 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
     if (facts.doc_type === "sme_list" && [".xlsx", ".csv"].includes(ext)) {
       say(`sme list: ${rel}`);
       try {
-        const r = await importSmeRoster(db, abs);
-        report.sme_lists.push({ file: rel, people_added: r.people_added, owners_added: r.owners_added, warnings: r.roster.warnings });
+        const r = await importSmeRoster(db, abs, now);
+        report.sme_lists.push({ file: rel, people_added: r.people_added, owners_added: r.owners_added, owners_ended: r.owners_ended, warnings: r.roster.warnings });
       } catch (err) {
         report.unreadable.push({ file: rel, reason: `The SME list couldn't be read (${(err as Error).message.slice(0, 120)}).` });
       }

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
@@ -427,20 +427,25 @@ export interface SmeImportResult {
   roster: SmeRoster;
   people_added: number;
   owners_added: number;
+  /** Current ownerships closed because the list marks the person as leaving. */
+  owners_ended: number;
 }
 
 /**
  * SME list -> `people` and `domain_owners`. By-person lists (v3) make the first person named
- * for a domain its primary and the rest contributors; by-subject lists say primary and backup
+ * for a domain its primary and the rest contributors; by-subject and by-role lists say the role
  * outright. A person is matched by name and email, and a rerun fills a phone or email the
- * earlier list lacked. Nobody is removed: someone who left TSI stays on older records.
+ * earlier list lacked. Nobody is removed: someone marked leaving keeps their `people` row and
+ * older records, and their current ownerships get an `effective_to`, so questions stop
+ * routing to them.
  */
-export async function importSmeRoster(db: Db, file: string): Promise<SmeImportResult> {
+export async function importSmeRoster(db: Db, file: string, now = new Date()): Promise<SmeImportResult> {
   const roster = await readSmeRoster(file);
   const everyone = db.select().from(people).all();
   const idByName = new Map<string, string>();
   let people_added = 0;
   let owners_added = 0;
+  let owners_ended = 0;
   for (const c of roster.contacts) {
     const existing =
       everyone.find((p) => p.name === c.name && (p.email === c.email || !c.email || !p.email)) ?? everyone.find((p) => p.name === c.name);
@@ -465,19 +470,35 @@ export async function importSmeRoster(db: Db, file: string): Promise<SmeImportRe
     idByName.set(c.name, row.person_id);
     people_added++;
   }
-  const owners = db.select().from(domain_owners).all();
+
+  const ended = now.toISOString();
+  for (const name of roster.leaving) {
+    for (const p of everyone.filter((q) => q.name === name)) {
+      owners_ended += db
+        .update(domain_owners)
+        .set({ effective_to: ended })
+        .where(and(eq(domain_owners.person_id, p.person_id), isNull(domain_owners.effective_to)))
+        .run().changes;
+    }
+  }
+
+  const owners = db.select().from(domain_owners).where(isNull(domain_owners.effective_to)).all();
   const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map((o) => o.domain));
   for (const a of roster.assignments) {
     const person_id = idByName.get(a.name);
     if (!person_id) continue;
-    const role_type = a.role === "backup" ? "backup" : roster.layout === "by_subject" || !primaryTaken.has(a.domain) ? "primary" : "contributor";
+    const role_type = roster.layout !== "by_person" || a.role !== "primary" ? a.role : primaryTaken.has(a.domain) ? "contributor" : "primary";
     if (role_type === "primary") primaryTaken.add(a.domain);
-    if (owners.some((o) => o.person_id === person_id && o.domain === a.domain && (o.subdomain ?? null) === (a.subject ?? null))) continue;
-    const row = db.insert(domain_owners).values({ person_id, domain: a.domain, subdomain: a.subject, role_type }).returning().get();
+    if (owners.some((o) => o.person_id === person_id && o.domain === a.domain && (o.subdomain ?? null) === (a.subject ?? null) && o.role_type === role_type)) continue;
+    const row = db
+      .insert(domain_owners)
+      .values({ person_id, domain: a.domain, subdomain: a.subject, line_of_business: a.line_of_business, role_type })
+      .returning()
+      .get();
     owners.push(row);
     owners_added++;
   }
-  return { roster, people_added, owners_added };
+  return { roster, people_added, owners_added, owners_ended };
 }
 
 /** KB `article_type` -> `CONTENT_TYPE`. */
