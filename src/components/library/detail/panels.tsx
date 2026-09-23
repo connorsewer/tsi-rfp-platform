@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download, ExternalLink } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
@@ -7,7 +8,7 @@ import { encode } from "@/components/tsi/governance-map";
 import type { ContentDetail, LedgerRow, SourceRow, UsageRow } from "@/lib/library/detail";
 import { mustAlsoReview } from "@/lib/library/detail";
 import { actorName } from "@/lib/shell/people";
-import { fmt, lobText, originLabel, plural, shortDate, topicLabel } from "../labels";
+import { fmt, lobText, originLabel, plural, shelfLabel, shortDate, topicLabel } from "../labels";
 
 type Item = ContentDetail["item"];
 
@@ -62,7 +63,7 @@ export function SevenQuestions({ detail }: { detail: ContentDetail }) {
     ["Approved by", APPROVED.has(item.trust_status) && item.approver_id ? `${reviewer}${item.last_reviewed_at ? `, ${shortDate(item.last_reviewed_at)}` : ""}` : "Nobody yet"],
     ["Proof", sources.length ? plural(sources.length, "source") : "0 sources"],
     ["Checked", item.last_reviewed_at ? `${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${reviewer}` : ""}` : "Never"],
-    ["Replaced by", item.trust_status === "superseded" ? "Replaced; the newer item isn't linked yet" : "Nothing"],
+    ["Replaced by", item.metadata?.superseded_by ? "A newer version of this document" : item.trust_status === "superseded" ? "Replaced; the newer item isn't linked yet" : "Nothing"],
     ["Must also review", review.length ? `${review.join(", ")} (by topic)` : "Nobody by rule"],
   ];
   return (
@@ -79,10 +80,106 @@ export function SevenQuestions({ detail }: { detail: ContentDetail }) {
   );
 }
 
+interface DocumentMeta {
+  shelf?: string;
+  doc_type_label?: string;
+  entity?: string;
+  valid_through?: string | null;
+  dated?: string | null;
+  year?: number | null;
+  person?: string | null;
+  superseded_by?: string | null;
+  looks_old?: boolean;
+  text_status?: string;
+  text_note?: string | null;
+  page_count?: number | null;
+  file?: { name: string; size_bytes: number; relative_path: string; mime: string };
+}
+
+const dayMonthYear = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+
+function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} bytes`;
+  if (bytes < 1_048_576) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1_048_576).toFixed(1)} MB`;
+}
+
+/** A SharePoint document on a library shelf: what it is, whose, good until when, and the file. */
+export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Date }) {
+  const m = (item.metadata ?? {}) as DocumentMeta;
+  if (!m.file) return null;
+  const expired = !!m.valid_through && m.valid_through < now.toISOString().slice(0, 10);
+  const href = `/content/${item.content_item_id}/file`;
+  const facts: Array<[string, React.ReactNode]> = [
+    ["Document", m.doc_type_label ?? "Document"],
+    ["For", m.entity ?? "TSI"],
+    ...(m.person ? ([["Person", m.person]] as Array<[string, React.ReactNode]>) : []),
+    [
+      "Valid through",
+      m.valid_through ? (
+        <span className={expired ? "font-medium text-destructive" : undefined}>
+          {dayMonthYear(m.valid_through)}
+          {expired ? " (expired)" : ""}
+        </span>
+      ) : m.year ? (
+        `Dated ${m.dated ? dayMonthYear(m.dated) : m.year}; no expiry in the filename`
+      ) : (
+        <span className="text-tertiary">No date in the filename</span>
+      ),
+    ],
+    ["Shelf", shelfLabel(m.shelf ?? "documents")],
+    ["SharePoint path", <span key="p" className="font-mono text-xs">{m.file.relative_path}</span>],
+    ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${plural(m.page_count, "page")}` : ""}`],
+  ];
+  return (
+    <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h2 id="doc-h" className="min-w-0 text-sm font-semibold break-words">
+          {m.file.name}
+        </h2>
+        <div className="flex gap-2">
+          <a href={href} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <ExternalLink aria-hidden className="size-3.5" />
+            Open file
+          </a>
+          <a href={`${href}?download`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+            <Download aria-hidden className="size-3.5" />
+            Download
+          </a>
+        </div>
+      </div>
+      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+        {facts.map(([k, v]) => (
+          <Fact key={k} k={k}>
+            {v}
+          </Fact>
+        ))}
+      </dl>
+      {(m.superseded_by || m.looks_old || m.text_note) && (
+        <ul className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-[13px] text-muted-foreground">
+          {m.superseded_by && (
+            <li>
+              A newer version is on file.{" "}
+              <Link href={`/content/${m.superseded_by}`} className="text-foreground underline underline-offset-2">
+                Open the current version
+              </Link>
+            </li>
+          )}
+          {m.looks_old && !m.superseded_by && <li>Dated two or more years ago. Nikki&apos;s cleanup rule archives 2024 and older.</li>}
+          {m.text_note && <li>{m.text_note}</li>}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function ContentPanel({ item }: { item: Item }) {
   const paragraphs = item.content_text_or_reference.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   return (
     <div className="reading">
+      <DocumentCard item={item} />
+      {item.origin === "document_library" && paragraphs.length > 0 && <h2 className="mb-2 text-xs text-muted-foreground">Text from the file</h2>}
       {paragraphs.map((p, i) => (
         <p key={i} className="mb-4 whitespace-pre-wrap last:mb-0">
           {p}
@@ -199,7 +296,8 @@ const missing = (text: string) => <span className="text-tertiary">{text}</span>;
 
 /** Side column: owner and the governance metadata. Missing fields say what's missing. */
 export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode }) {
-  const meta = Object.entries(item.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "");
+  // A SharePoint document's fields are on its document card.
+  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "");
   return (
     <div className="flex flex-col gap-5 text-[13px]">
       <section aria-labelledby="owner-h">

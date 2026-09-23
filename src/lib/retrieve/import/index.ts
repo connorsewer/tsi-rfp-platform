@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
+import { eq } from "drizzle-orm";
 import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
@@ -8,7 +9,7 @@ import { parseLibraryDoc } from "./library-doc";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
-import { readSmeList } from "./sme-list";
+import { readSmeRoster, type SmeRoster } from "./sme-list";
 import { domainTagsFor, splitCollections } from "../domains";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
@@ -102,7 +103,7 @@ export function contentHash(title: string, body: string): string {
   return createHash("sha256").update(`${title}\n${body}`, "utf8").digest("hex");
 }
 
-interface ContentRow {
+export interface ContentRow {
   title: string;
   content_type: string;
   body: string;
@@ -121,7 +122,7 @@ interface ContentRow {
 }
 
 /** Prepared statements, built once per import. */
-function statements(db: Db) {
+export function statements(db: Db) {
   const client = rawClient(db);
   return {
     findAnswer: client.prepare(
@@ -146,9 +147,9 @@ function statements(db: Db) {
     ),
   };
 }
-type Statements = ReturnType<typeof statements>;
+export type Statements = ReturnType<typeof statements>;
 
-function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | null, correlation_id: string): string {
+export function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | null, correlation_id: string): string {
   const id = existingId ?? randomUUID();
   const hash = contentHash(row.title, row.body);
   const args = [
@@ -377,35 +378,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // 5. SME list -> people and domain_owners.
   say("sme list");
-  const smes = await readSmeList(paths.smeList);
-  const primaryTaken = new Set<string>();
-  for (const sme of smes) {
-    const existing = db.select().from(people).all().find((p) => p.name === sme.name && p.email === sme.email);
-    const person_id =
-      existing?.person_id ??
-      db
-        .insert(people)
-        .values({
-          name: sme.name,
-          email: sme.email,
-          department: sme.department,
-          title: sme.title,
-          rfp_responsibility: sme.rfp_responsibility,
-        })
-        .returning()
-        .get().person_id;
-    for (const domain of sme.domains) {
-      const role_type = primaryTaken.has(domain) ? "contributor" : "primary";
-      primaryTaken.add(domain);
-      const already = db
-        .select()
-        .from(domain_owners)
-        .all()
-        .some((d) => d.person_id === person_id && d.domain === domain);
-      if (already) continue;
-      db.insert(domain_owners).values({ person_id, domain, role_type }).run();
-    }
-  }
+  await importSmeRoster(db, paths.smeList);
 
   // Tallies straight from the tables, so a rerun reports the real state.
   const client = rawClient(db);
@@ -429,6 +402,63 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     .run();
   say("import complete");
   return counts;
+}
+
+export interface SmeImportResult {
+  roster: SmeRoster;
+  people_added: number;
+  owners_added: number;
+}
+
+/**
+ * SME list -> `people` and `domain_owners`. By-person lists (v3) make the first person named
+ * for a domain its primary and the rest contributors; by-subject lists say primary and backup
+ * outright. A person is matched by name and email, and a rerun fills a phone or email the
+ * earlier list lacked. Nobody is removed: someone who left TSI stays on older records.
+ */
+export async function importSmeRoster(db: Db, file: string): Promise<SmeImportResult> {
+  const roster = await readSmeRoster(file);
+  const everyone = db.select().from(people).all();
+  const idByName = new Map<string, string>();
+  let people_added = 0;
+  let owners_added = 0;
+  for (const c of roster.contacts) {
+    const existing =
+      everyone.find((p) => p.name === c.name && (p.email === c.email || !c.email || !p.email)) ?? everyone.find((p) => p.name === c.name);
+    if (existing) {
+      const fill = {
+        email: existing.email ?? c.email,
+        phone: c.phone ?? existing.phone,
+        title: existing.title ?? c.title,
+        department: existing.department ?? c.department,
+        rfp_responsibility: existing.rfp_responsibility ?? c.rfp_responsibility,
+      };
+      db.update(people).set(fill).where(eq(people.person_id, existing.person_id)).run();
+      idByName.set(c.name, existing.person_id);
+      continue;
+    }
+    const row = db
+      .insert(people)
+      .values({ name: c.name, email: c.email, phone: c.phone, department: c.department, title: c.title, rfp_responsibility: c.rfp_responsibility })
+      .returning()
+      .get();
+    everyone.push(row);
+    idByName.set(c.name, row.person_id);
+    people_added++;
+  }
+  const owners = db.select().from(domain_owners).all();
+  const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map((o) => o.domain));
+  for (const a of roster.assignments) {
+    const person_id = idByName.get(a.name);
+    if (!person_id) continue;
+    const role_type = a.role === "backup" ? "backup" : roster.layout === "by_subject" || !primaryTaken.has(a.domain) ? "primary" : "contributor";
+    if (role_type === "primary") primaryTaken.add(a.domain);
+    if (owners.some((o) => o.person_id === person_id && o.domain === a.domain && (o.subdomain ?? null) === (a.subject ?? null))) continue;
+    const row = db.insert(domain_owners).values({ person_id, domain: a.domain, subdomain: a.subject, role_type }).returning().get();
+    owners.push(row);
+    owners_added++;
+  }
+  return { roster, people_added, owners_added };
 }
 
 /** KB `article_type` -> `CONTENT_TYPE`. */

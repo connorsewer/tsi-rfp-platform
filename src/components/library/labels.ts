@@ -1,6 +1,7 @@
 import { label } from "@/components/rfp/labels";
 import { encode } from "@/components/tsi/governance-map";
 import { NONE, type FacetKey } from "@/lib/library/facets";
+import { SHELF_LABELS, isShelf } from "@/lib/library/shelves";
 
 /** Words for library enum values (content-home.md prototype). Short topic names fit a 118 px column. */
 const TOPIC: Record<string, string> = {
@@ -17,7 +18,12 @@ const ORIGIN: Record<string, string> = {
   library_doc: "Library document",
   kb_wiki: "Knowledge base",
   facts_registry: "Facts registry",
+  document_library: "SharePoint documents",
 };
+
+export function shelfLabel(value: string): string {
+  return isShelf(value) ? SHELF_LABELS[value] : label(value);
+}
 
 export function topicLabel(value: string): string {
   return value === NONE ? "No topic" : (TOPIC[value] ?? label(value));
@@ -40,6 +46,7 @@ export function trustLabel(value: string): string {
 }
 
 export const FACET_TITLES: Record<FacetKey, string> = {
+  shelf: "Shelf",
   trust: "Trust",
   lob: "Line of business",
   topic: "Topic",
@@ -49,6 +56,8 @@ export const FACET_TITLES: Record<FacetKey, string> = {
 
 export function facetLabel(key: FacetKey, value: string): string {
   switch (key) {
+    case "shelf":
+      return shelfLabel(value);
     case "trust":
       return trustLabel(value);
     case "lob":

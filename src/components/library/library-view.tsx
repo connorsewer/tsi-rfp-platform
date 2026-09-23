@@ -21,6 +21,7 @@ import { typingIn } from "./keys";
 const list = parseAsArrayOf(parseAsString).withDefault([]);
 const PARAMS = {
   q: parseAsString.withDefault(""),
+  shelf: list,
   trust: list,
   lob: list,
   topic: list,
@@ -36,6 +37,7 @@ const ORIGIN_WORDS: Record<string, string> = {
   kb_wiki: "the KB",
   library_doc: "the library document",
   facts_registry: "the facts registry",
+  document_library: "SharePoint",
 };
 
 function joinAnd(words: string[]): string {
@@ -98,7 +100,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const searching = !!p.q && search?.q !== p.q;
 
   // ---------------------------------------------------------------- filter, count, sort
-  const filters: LibraryFilters = useMemo(() => ({ trust: p.trust, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue }), [p.trust, p.lob, p.topic, p.type, p.origin, p.queue]);
+  const filters: LibraryFilters = useMemo(() => ({ shelf: p.shelf, trust: p.trust, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue }), [p.shelf, p.trust, p.lob, p.topic, p.type, p.origin, p.queue]);
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
@@ -111,7 +113,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  const clearFilters = () => void setP({ trust: null, lob: null, topic: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ shelf: null, trust: null, lob: null, topic: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });

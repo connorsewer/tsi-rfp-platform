@@ -1,13 +1,15 @@
 import ExcelJS from "exceljs";
 import { cellText } from "@/lib/ingest/text/xlsx";
+import { domainTagsFor } from "../domains";
 
 /**
  * SME and contributor list (WO-retrieve item 5). Row 1 is a title, row 2 is the
  * header, rows 3-56 are the 54 people (recon §6). The `Title ` header carries a
  * trailing space in the source, so headers are matched trimmed.
  *
- * `RFP Responsibility` is free text, so domains are keyword-mapped. The table
- * below is the whole mapping — edit it here, it is meant to be read by a human.
+ * `RFP Responsibility` (or the `Subject Area` of the by-subject layout) is free text, so
+ * domains are keyword-mapped. The table below is the whole mapping — edit it here, it is
+ * meant to be read by a human. A row's `Backup` becomes a backup owner for the same domains.
  */
 
 export interface SmePerson {
@@ -46,44 +48,134 @@ export function domainsFor(text: string): string[] {
     .map(([domain]) => domain);
 }
 
-const FIELDS = ["Name", "Title", "Department", "Phone", "Email", "RFP Responsibility"] as const;
+/** One contact on the list: an SME, or a backup named on an SME's row. */
+export interface SmeContact {
+  name: string;
+  title: string | null;
+  department: string | null;
+  phone: string | null;
+  email: string | null;
+  rfp_responsibility: string | null;
+}
 
-export async function readSmeList(file: string): Promise<SmePerson[]> {
+export interface SmeAssignment {
+  /** Matches a contact by name (and email when the list gives one). */
+  name: string;
+  email: string | null;
+  domain: string;
+  role: "primary" | "backup";
+  /** The subject area as the list words it, e.g. "PCI and SOC reports". */
+  subject: string | null;
+}
+
+export interface SmeRoster {
+  layout: "by_person" | "by_subject";
+  contacts: SmeContact[];
+  assignments: SmeAssignment[];
+  /** Rows the reader couldn't use, and contacts missing a phone or email, in words. */
+  warnings: string[];
+}
+
+/**
+ * Header names, matched trimmed and case-blind. Two layouts are read:
+ * - by person (v3 today): Name, Title, Department, Phone, Email, RFP Responsibility,
+ *   optionally Backup, Backup Phone, Backup Email;
+ * - by subject (the layout Joana's cleanup moves to): Subject Area, SME, Title, Phone,
+ *   Email, Backup, Backup Phone, Backup Email. One row per subject area.
+ */
+const HEADERS = {
+  name: ["name", "sme", "sme name", "primary", "primary sme"],
+  subject: ["subject area", "subject", "topic", "area", "subject matter"],
+  title: ["title", "sme title"],
+  department: ["department", "dept"],
+  phone: ["phone", "sme phone", "phone number"],
+  email: ["email", "sme email", "e-mail"],
+  responsibility: ["rfp responsibility", "responsibility", "responsibilities"],
+  backup: ["backup", "backup name", "backup sme"],
+  backup_title: ["backup title"],
+  backup_phone: ["backup phone", "backup phone number"],
+  backup_email: ["backup email", "backup e-mail"],
+} as const;
+type Field = keyof typeof HEADERS;
+
+const clean = (v: string) => (v === "" || v.toLowerCase() === "null" || v.toLowerCase() === "n/a" ? null : v);
+
+export async function readSmeRoster(file: string): Promise<SmeRoster> {
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(file);
+  if (file.toLowerCase().endsWith(".csv")) await workbook.csv.readFile(file);
+  else await workbook.xlsx.readFile(file);
   const sheet = workbook.worksheets[0];
-  const people: SmePerson[] = [];
-  let header: Map<string, number> | null = null;
+  const contacts = new Map<string, SmeContact>();
+  const assignments: SmeAssignment[] = [];
+  const warnings: string[] = [];
+  let header: Map<Field, number> | null = null;
+  let layout: SmeRoster["layout"] = "by_person";
+
+  const addContact = (c: SmeContact) => {
+    const key = c.name.toLowerCase();
+    const had = contacts.get(key);
+    if (!had) contacts.set(key, c);
+    else for (const k of ["title", "department", "phone", "email", "rfp_responsibility"] as const) had[k] ??= c[k];
+  };
+
   sheet.eachRow((row, rowNumber) => {
     const text = (i: number) => cellText(row.getCell(i)).trim();
     if (!header) {
-      const found = new Map<string, number>();
+      const found = new Map<Field, number>();
       for (let i = 1; i <= row.cellCount; i++) {
-        const name = FIELDS.find((f) => f.toLowerCase() === text(i).toLowerCase());
-        if (name) found.set(name, i);
+        const h = text(i).toLowerCase();
+        const field = (Object.keys(HEADERS) as Field[]).find((f) => (HEADERS[f] as readonly string[]).includes(h));
+        if (field && !found.has(field)) found.set(field, i);
       }
-      if (found.has("Name")) header = found;
+      if (found.has("name")) {
+        header = found;
+        layout = found.has("subject") ? "by_subject" : "by_person";
+      }
       return;
     }
-    void rowNumber;
-    const at = (field: (typeof FIELDS)[number]) => {
-      const i = header!.get(field);
-      const v = i === undefined ? "" : text(i);
-      return v === "" || v === "null" ? null : v;
+    const at = (f: Field) => {
+      const i = header!.get(f);
+      return i === undefined ? null : clean(text(i));
     };
-    const name = at("Name");
-    if (!name) return;
-    const responsibility = at("RFP Responsibility");
-    const department = at("Department");
-    people.push({
-      name,
-      title: at("Title"),
-      department,
-      phone: at("Phone"),
-      email: at("Email"),
-      rfp_responsibility: responsibility,
-      domains: domainsFor([responsibility, department].filter(Boolean).join(" ")),
-    });
+    const name = at("name");
+    const subject = layout === "by_subject" ? at("subject") : null;
+    if (!name) {
+      if (subject) warnings.push(`Row ${rowNumber}: "${subject}" has no SME.`);
+      return;
+    }
+    const responsibility = at("responsibility");
+    const department = at("department");
+    const primary: SmeContact = { name, title: at("title"), department, phone: at("phone"), email: at("email"), rfp_responsibility: responsibility ?? subject };
+    addContact(primary);
+    const topicText = [subject, responsibility, layout === "by_person" ? department : null].filter(Boolean).join(" ");
+    // The SME table first; a subject area it doesn't know falls back to the library's own keyword table.
+    const smeDomains = domainsFor(topicText);
+    const domains = smeDomains.length ? smeDomains : domainTagsFor("", topicText);
+    if (!domains.length) warnings.push(`Row ${rowNumber}: couldn't place "${subject ?? responsibility ?? name}" under a library topic.`);
+    for (const domain of domains) assignments.push({ name, email: primary.email, domain, role: "primary", subject });
+
+    const backupName = at("backup");
+    if (backupName) {
+      const backup: SmeContact = { name: backupName, title: at("backup_title"), department: null, phone: at("backup_phone"), email: at("backup_email"), rfp_responsibility: subject ? `Backup for ${subject}` : null };
+      addContact(backup);
+      for (const domain of domains) assignments.push({ name: backupName, email: backup.email, domain, role: "backup", subject });
+    } else if (layout === "by_subject") warnings.push(`Row ${rowNumber}: "${subject ?? name}" has no backup.`);
   });
-  return people;
+
+  for (const c of contacts.values()) {
+    const gaps = [c.phone ? null : "phone", c.email ? null : "email"].filter(Boolean);
+    if (gaps.length) warnings.push(`${c.name} has no ${gaps.join(" or ")}.`);
+  }
+  return { layout, contacts: [...contacts.values()], assignments, warnings };
+}
+
+/** The v3 per-person view of the roster, as the first import read it. */
+export async function readSmeList(file: string): Promise<SmePerson[]> {
+  const roster = await readSmeRoster(file);
+  return roster.contacts
+    .filter((c) => roster.assignments.some((a) => a.name === c.name && a.role === "primary") || !roster.assignments.some((a) => a.name === c.name))
+    .map((c) => ({
+      ...c,
+      domains: [...new Set(roster.assignments.filter((a) => a.name === c.name && a.role === "primary").map((a) => a.domain))],
+    }));
 }

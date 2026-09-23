@@ -13,6 +13,16 @@ if [ -f data/hosted-data.tar.gz ]; then
   tar xzf data/hosted-data.tar.gz -C data
   mv data/hosted-data.tar.gz "data/hosted-data.restored-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
 fi
+# A files-only library update (docs/LIBRARY-IMPORT.md): new SharePoint files go onto the shelves
+# of the hosted db without replacing anything, so edits made on the site stay.
+if [ -f data/library-update.tar.gz ]; then
+  echo "Importing data/library-update.tar.gz into the library."
+  rm -rf data/library-inbox && mkdir -p data/library-inbox
+  tar xzf data/library-update.tar.gz -C data/library-inbox
+  npx tsx scripts/import-library-docs.ts data/library-inbox || echo "Library update failed; the site starts with the library it had." >&2
+  rm -rf data/library-inbox
+  mv data/library-update.tar.gz "data/library-update.imported-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+fi
 # Opt-in: fill an empty hosted db with the UI fixture (3 demo RFPs, 60 library items).
 if [ "$SEED_FIXTURE_ON_EMPTY" = "1" ] && [ ! -f "$DATABASE_PATH" ]; then
   echo "Empty database at $DATABASE_PATH: seeding the UI fixture."
