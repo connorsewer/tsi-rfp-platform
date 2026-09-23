@@ -11,6 +11,7 @@ import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
 import { GatesInlineForm } from "@/components/today/gates-inline-form";
 import { IntakeInlineForm } from "@/components/today/intake-inline-form";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
+import { StageActDetail } from "@/components/today/stage-acts";
 import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
@@ -139,7 +140,11 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
   if (act.formKind === "classify_intake") {
     return <IntakeInlineForm items={intakeQueue(db)} actorName={actor} nextHref={nextHref} head={head} review={review} convert={convert} />;
   }
-  if (act.formKind === "readonly") {
+  if (act.formKind === "stage_form") {
+    const form = StageActDetail({ db, act, actor, nextHref, head });
+    if (form) return form;
+  }
+  if (act.formKind === "readonly" || (act.formKind === "stage_form" && act.waitingOn)) {
     return (
       <>
         <DetailScroll>{head}</DetailScroll>

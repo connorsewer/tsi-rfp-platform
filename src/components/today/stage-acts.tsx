@@ -1,0 +1,241 @@
+import { eq } from "drizzle-orm";
+import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
+import { DecisionForm } from "@/components/decide/decision-form";
+import { TierForm } from "@/components/decide/tier-form";
+import { formatDateTime } from "@/components/rfp/dates";
+import { label } from "@/components/rfp/labels";
+import { AuthorizationForm, ReceiptForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
+import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { AfterAct } from "@/components/tsi/human-act";
+import { ApproveDispatch, RecordAnswer } from "@/components/write/sme-questions";
+import { submitBidDecision, submitTierAssignment } from "@/app/rfps/[rfp_id]/decision/actions";
+import { submitPlanApproval } from "@/app/rfps/[rfp_id]/plan/actions";
+import { approveQuestionDispatch, recordQuestionAnswer } from "@/app/rfps/[rfp_id]/review/actions";
+import { submitAuthorization, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "@/app/rfps/[rfp_id]/submission/actions";
+import { decisionView, factorLines } from "@/lib/decide/decision-view";
+import { planFor } from "@/lib/decide/plan";
+import type { Db } from "@/lib/domain/db";
+import * as E from "@/lib/domain/enums";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { finalQaStatus } from "@/lib/export/final-qa";
+import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { smeView } from "@/lib/review/sme-view";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import type { Act, ActKind } from "@/lib/today/acts";
+import { CopyText } from "./copy-text";
+import { DetailScroll } from "./act-parts";
+
+/**
+ * The acts whose form already exists on a stage page and finishes the act in one submit.
+ * Today renders that same form, with the same action, under the act's evidence; AfterAct
+ * moves the queue to the next act once it records. Nothing here writes on its own.
+ */
+export const STAGE_FORM_KINDS: ReadonlySet<ActKind> = new Set([
+  "record_decision",
+  "assign_tier",
+  "approve_plan",
+  "approve_dispatch",
+  "waiting_sme",
+  "start_final_qa",
+  "sign_off_final_qa",
+  "authorize_submission",
+  "record_receipt",
+]);
+
+const H3 = "text-[13px] font-semibold";
+const lower = (v: string | null | undefined) => label(v).toLowerCase();
+
+function Lines({ title, lines }: { title: string; lines: Array<{ kind: string; text: string }> }) {
+  if (lines.length === 0) return null;
+  const shown = lines.slice(0, 4);
+  return (
+    <div className="flex flex-col gap-1">
+      <h4 className="text-xs font-medium text-muted-foreground">{title}</h4>
+      <ul className="flex list-disc flex-col gap-0.5 pl-4 text-[13px] marker:text-tertiary">
+        {shown.map((l, i) => (
+          <li key={i} className="text-pretty">
+            {l.text}
+          </li>
+        ))}
+      </ul>
+      {lines.length > shown.length && <p className="text-xs text-muted-foreground">and {lines.length - shown.length} more in the package</p>}
+    </div>
+  );
+}
+
+function Context({ children }: { children: React.ReactNode }) {
+  return <div className="mt-[18px] flex max-w-2xl flex-col gap-3">{children}</div>;
+}
+
+function body(db: Db, act: Act, actor: string): React.ReactNode {
+  const rfpId = act.rfpId!;
+  const objectId = act.id.slice(act.id.indexOf(":") + 1);
+
+  switch (act.kind) {
+    case "record_decision": {
+      const v = decisionView(db, rfpId);
+      const pkg = v?.pkg;
+      if (!v || !pkg) return null;
+      const s = (x: unknown) => (x ?? {}) as Record<string, unknown>;
+      const gate = s(pkg.gate_summary);
+      const attr = s(pkg.attractiveness_summary);
+      const risk = s(pkg.risk_summary);
+      return (
+        <Context>
+          <p className="flex flex-wrap items-center gap-2 text-[13px]">
+            System recommendation: <GovernanceChip family="neutral" icon="circle-dashed" label={label(pkg.recommended_decision)} suggested />
+            <ConfidenceMeter value={pkg.recommendation_confidence} />
+            <span className="text-muted-foreground">Suggested tier: {lower(pkg.recommended_support_tier)}</span>
+          </p>
+          {pkg.executive_summary && <p className="text-[15px] leading-6 text-pretty">{pkg.executive_summary}</p>}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Lines title="Blockers and conditions" lines={[...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)]} />
+            <Lines title="For it" lines={factorLines("Factor", attr.positive_factors)} />
+            <Lines title="Against it" lines={[...factorLines("Concern", attr.concerns), ...factorLines("Risk", risk.risks)]} />
+          </div>
+          <section aria-label="Record the pursue decision" className="border-t border-border pt-4">
+            <DecisionForm
+              rfpId={rfpId}
+              actorId={DEMO_ACTOR_ID}
+              actorName={actor}
+              systemRecommendation={pkg.recommended_decision}
+              decisionPackageId={pkg.decision_package_id}
+              executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
+              submit={submitBidDecision}
+            />
+          </section>
+        </Context>
+      );
+    }
+
+    case "assign_tier": {
+      const v = decisionView(db, rfpId);
+      const suggested = v?.tierRec?.recommendation.recommended_tier ?? v?.pkg?.recommended_support_tier;
+      if (!v || !suggested) return null;
+      return (
+        <Context>
+          <TierForm rfpId={rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} recommendedTier={suggested} submit={submitTierAssignment} />
+        </Context>
+      );
+    }
+
+    case "approve_plan": {
+      const { milestones } = planFor(db, rfpId);
+      return (
+        <Context>
+          <h3 className={H3}>Milestones</h3>
+          <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-[13px]">
+            {milestones.map((m) => (
+              <li key={m.milestone_id} className="flex items-baseline gap-3 px-3 py-1.5">
+                <span className="min-w-0 flex-1 text-pretty">{m.title}</span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="border-t border-border pt-4">
+            <ApprovePlanForm rfpId={rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} submit={submitPlanApproval} />
+          </div>
+        </Context>
+      );
+    }
+
+    case "approve_dispatch":
+    case "waiting_sme": {
+      const row = smeView(db, rfpId).find((r) => r.id === objectId);
+      if (!row) return null;
+      return (
+        <Context>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-baseline gap-2">
+              <h3 className={H3}>{row.subject}</h3>
+              <CopyText text={`${row.subject}\n\n${row.body}`} className="ml-auto" />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody on file for this domain"}
+              {row.requirement_label ? ` · about ${row.requirement_label}` : ""}
+              {row.due_at ? ` · due ${formatDateTime(row.due_at)}` : ""}
+            </p>
+            <p className="rounded-sm border border-border bg-surface px-3 py-2 text-[13px] whitespace-pre-line text-pretty">{row.body}</p>
+          </div>
+          <div className="border-t border-border pt-4">
+            {act.kind === "approve_dispatch" ? (
+              <ApproveDispatch rfpId={rfpId} row={row} actorName={actor} approve={approveQuestionDispatch} />
+            ) : (
+              <RecordAnswer rfpId={rfpId} row={row} actorName={actor} record={recordQuestionAnswer} />
+            )}
+          </div>
+        </Context>
+      );
+    }
+
+    case "start_final_qa": {
+      const qa = finalQaStatus(db, rfpId);
+      if (qa.state !== "ready") return null;
+      return (
+        <Context>
+          <StartFinalQaForm rfpId={rfpId} actorName={actor} questions={qa.questions} submit={submitStartFinalQa} />
+        </Context>
+      );
+    }
+
+    case "sign_off_final_qa":
+      return (
+        <Context>
+          <SignOffFinalQaForm rfpId={rfpId} actorName={actor} submit={submitSignOffFinalQa} />
+        </Context>
+      );
+
+    case "authorize_submission": {
+      const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
+      const unmet = submissionChecklist(db, rfpId).filter((i) => i.blocking && !i.ok);
+      const { checksum, files } = packageChecksum(db, rfpId);
+      return (
+        <Context>
+          <AuthorizationForm
+            rfpId={rfpId}
+            actorName={actor}
+            methods={E.SUBMISSION_METHOD}
+            suggestedMethod={rfp?.submission_method[0]}
+            unmet={unmet}
+            checksum={checksum}
+            files={files.map((f) => f.split("/").pop()!)}
+            submit={submitAuthorization}
+          />
+        </Context>
+      );
+    }
+
+    case "record_receipt":
+      return (
+        <Context>
+          <ReceiptForm
+            rfpId={rfpId}
+            actorName={actor}
+            methods={E.SUBMISSION_METHOD}
+            confirmationTypes={E.CONFIRMATION_TYPE}
+            authorizedMethod={latestAuthorization(db, rfpId)?.submission_method}
+            submit={submitReceipt}
+          />
+        </Context>
+      );
+
+    default:
+      return null;
+  }
+}
+
+/** The act's own stage form under its evidence, or null when the rows behind it are gone. */
+export function StageActDetail({ db, act, actor, nextHref, head }: { db: Db; act: Act; actor: string; nextHref: string; head: React.ReactNode }) {
+  if (!act.rfpId || !STAGE_FORM_KINDS.has(act.kind)) return null;
+  const content = body(db, act, actor);
+  if (!content) return null;
+  return (
+    <AfterAct href={nextHref}>
+      <DetailScroll>
+        {head}
+        <div data-act-form>{content}</div>
+      </DetailScroll>
+    </AfterAct>
+  );
+}

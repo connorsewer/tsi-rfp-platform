@@ -74,8 +74,11 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
   informational: "informational",
 };
 
-/** Which form the Today detail pane renders; `link` opens the act in its stage. */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "link" | "readonly";
+/**
+ * Which form the Today detail pane renders. `stage_form` is the act's own form from its
+ * stage page, rendered in place; `link` opens the act in its stage.
+ */
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -336,7 +339,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (rfp.work_started_before_decision ? " Work has already started ahead of it." : ""),
         href: `${root}/decision`,
         stage: "Decide › Decision",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "overdue_decision",
       });
     }
@@ -353,7 +356,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} The tier decides what the plan has to cover.`,
         href: `${root}/decision`,
         stage: "Decide › Decision",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "overdue_decision",
       });
     }
@@ -373,7 +376,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `The plan has ${plural(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
         href: `${root}/plan`,
         stage: "Decide › Plan",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "milestone_delay",
       });
     }
@@ -513,7 +516,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `Every one of the ${plural(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
         href: `${root}/submission#s-final-qa`,
         stage: "Submit › Checklist",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "authorization",
       });
     }
@@ -529,7 +532,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
         href: `${root}/submission#s-final-qa`,
         stage: "Submit › Checklist",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "authorization",
       });
     }
@@ -553,7 +556,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. Submitting needs a named person's authorization. Nothing is sent from this app.`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
-          formKind: "link",
+          formKind: "stage_form",
           priority: "authorization",
         });
       }
@@ -572,7 +575,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
-          formKind: "link",
+          formKind: "stage_form",
           priority: "authorization",
         });
       }
@@ -596,7 +599,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Write › SME questions",
-          formKind: "link",
+          formKind: "stage_form",
           priority: "authorization",
         });
       } else if (q.status === "awaiting_response" || q.status === "overdue") {
@@ -615,7 +618,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
             (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Write › SME questions",
-          formKind: "readonly",
+          formKind: "stage_form",
           priority: "informational",
           group: "waiting",
           waitingOn: { name: who, status: q.status === "overdue" ? "Overdue" : "Awaiting response" },
