@@ -17,6 +17,7 @@ import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
 import { LastTimeLine } from "@/components/write/last-time-line";
+import { ContractLine } from "@/components/write/contract-line";
 import { VersionSelect } from "@/components/write/version-select";
 import {
   Checks,
@@ -41,6 +42,7 @@ import { answerDetail, answerRows } from "@/lib/write/answers";
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
 import { sourceChanges } from "@/lib/library/source-changes";
+import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
@@ -130,6 +132,7 @@ export default async function WriteAnswersPage({
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
   const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
+  const term = contractTermFor(db, rfp_id, r.requirement_id);
   const meta = [
     r.label,
     label(r.response_type),
@@ -259,6 +262,7 @@ export default async function WriteAnswersPage({
                       mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
                     </p>
                   ))}
+                  {term && <ContractLine term={term} />}
                 </header>
 
                 {!item ? (
