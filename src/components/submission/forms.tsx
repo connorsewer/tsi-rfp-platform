@@ -5,6 +5,8 @@ import { label } from "@/components/rfp/labels";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { LossTheme } from "@/lib/outcomes/lessons";
+import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -209,6 +211,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
   const [deal, setDeal] = useState("");
   const [disposition, setDisposition] = useState("");
   const [reason, setReason] = useState("");
+  const [themes, setThemes] = useState<LossTheme[]>([]);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit);
@@ -226,7 +229,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
         fd.set("final_outcome", outcome);
         fd.set("deal_status", deal);
         fd.set("rfp_disposition", disposition);
-        fd.set("outcome_reason", reason);
+        fd.set("outcome_reason", outcome === "lost" ? reasonWithThemes(themes, reason) : reason);
         fd.set("client_feedback", feedback);
         run(fd, setError);
       }}
@@ -246,7 +249,25 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
           <Input id={`${ids}-disp`} value={disposition} onChange={(e) => setDisposition(e.target.value)} className="h-8" autoComplete="off" placeholder="Awarded to TSI" />
         </div>
       </div>
-      <Text id={`${ids}-reason`} name="outcome_reason" title={<>Why <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
+      {outcome === "lost" && (
+        <fieldset>
+          <legend className={LEGEND}>
+            Main reasons <Optional />
+          </legend>
+          <div className="grid gap-1.5 sm:grid-cols-3">
+            {LOSS_THEME_ORDER.map((t) => {
+              const on = themes.includes(t);
+              return (
+                <label key={t} className={choiceClass(on)}>
+                  <input type="checkbox" checked={on} onChange={() => setThemes((all) => (on ? all.filter((x) => x !== t) : [...all, t]))} className={RADIO} />
+                  <span className="truncate">{LOSS_THEME_LABEL[t]}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+      <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
       <p className={HELP}>If the deal and the disposition disagree, this is filed as a mismatch for a person to resolve. Nothing closes the RFP on its own.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />

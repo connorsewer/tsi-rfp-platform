@@ -21,9 +21,10 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
   const deadline = String(formData.get("submission_deadline") ?? "").trim();
   const timezone = String(formData.get("submission_timezone") ?? "").trim();
 
-  if (!rfp_name) return { ok: false, error: "Name is required." };
+  if (!rfp_name) return { ok: false, error: "RFP name is required." };
   if (!issuer_name) return { ok: false, error: "Issuer is required." };
   if (!LINE_OF_BUSINESS.includes(lob as LineOfBusiness)) return { ok: false, error: "Pick a line of business." };
+  if (deadline && !timezone) return { ok: false, error: "Pick the time zone the deadline is in." };
 
   const db = getDb();
   const rfp_id = crypto.randomUUID();

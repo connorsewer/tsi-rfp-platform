@@ -105,8 +105,8 @@ export function CommandPalette() {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs" />
         <DialogPrimitive.Popup className="fixed top-[12dvh] left-1/2 z-50 w-[min(640px,calc(100%-2rem))] -translate-x-1/2 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-overlay ring-1 ring-border outline-none">
-          <DialogPrimitive.Title className="sr-only">Search RFPs, answers, acts</DialogPrimitive.Title>
-          <Command shouldFilter={false} loop value={highlighted} onValueChange={setSelected} label="Search RFPs, answers, acts" className="flex max-h-[min(560px,76dvh)] flex-col">
+          <DialogPrimitive.Title className="sr-only">Search RFPs, answers and actions</DialogPrimitive.Title>
+          <Command shouldFilter={false} loop value={highlighted} onValueChange={setSelected} label="Search RFPs, answers and actions" className="flex max-h-[min(560px,76dvh)] flex-col">
             <div className="flex items-center gap-2 border-b border-border px-3">
               <Search aria-hidden className="size-4 shrink-0 text-tertiary" />
               <Command.Input

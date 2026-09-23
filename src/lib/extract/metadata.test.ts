@@ -187,6 +187,22 @@ describe("confirmField", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
     expect(db.select().from(workflow_events).all().some((e) => e.event_type === "extraction.field_confirmed")).toBe(true);
   });
+
+  it("refuses a deadline that doesn't read as a date and time, and leaves the field open", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: null, status: "ambiguous", confidence: 0.4, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
+    ]);
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+    const before = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline;
+
+    const result = confirmField(db, { extracted_field_id: row.extracted_field_id, human_value: "Oct 14 at 2", confirmed_by: "nikki.parker" });
+
+    expect(result.ok).toBe(false);
+    expect(db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, row.extracted_field_id)).get()!.status).toBe("ambiguous");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe(before);
+  });
 });
 
 describe("field check (D-031)", () => {

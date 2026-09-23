@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { label } from "@/components/rfp/labels";
 import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
 import { createIntake } from "@/app/intake/actions";
+import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
 
 const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
@@ -19,6 +20,8 @@ export function NewIntakeDialog() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [bytes, setBytes] = useState(0);
+  const tooBig = bytes > UPLOAD_LIMIT_BYTES;
   const router = useRouter();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -39,7 +42,13 @@ export function NewIntakeDialog() {
   const describedBy = error ? "new-intake-error" : undefined;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setBytes(0);
+      }}
+    >
       <DialogTrigger id="new-intake" render={<Button />}>
         New intake <KbdHint onDark>N</KbdHint>
       </DialogTrigger>
@@ -96,8 +105,10 @@ export function NewIntakeDialog() {
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="files">Files <span className="font-normal text-muted-foreground">(optional)</span></Label>
-            <Input id="files" name="files" type="file" multiple className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold" />
-            <p className="text-xs text-muted-foreground">Held with the intake event. They move into the package when you convert it to an RFP.</p>
+            <Input id="files" name="files" type="file" multiple aria-invalid={tooBig || undefined} aria-describedby="files-help" onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))} className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold" />
+            <p id="files-help" className={tooBig ? "text-xs text-gov-contradicts" : "text-xs text-muted-foreground"}>
+              {tooBig ? `${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one intake.` : `Up to ${UPLOAD_LIMIT_MB} MB together. They move into the package when you convert it to an RFP.`}
+            </p>
           </div>
           {error && (
             <p id="new-intake-error" role="alert" className="text-[13px] text-gov-contradicts">
@@ -105,7 +116,7 @@ export function NewIntakeDialog() {
             </p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
+            <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
               {pending ? "Recording" : "Record intake"}
             </Button>
           </DialogFooter>
