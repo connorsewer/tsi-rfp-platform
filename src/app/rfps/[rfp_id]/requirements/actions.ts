@@ -5,7 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { inArray } from "drizzle-orm";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { requirement_gates } from "@/lib/domain/schema";
-import { decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
+import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
 
 export interface GateActionResult {
   ok: boolean;
@@ -49,8 +49,9 @@ export async function recordSuggestedPasses(rfp_id: string, formData: FormData):
   if (rows.some((g) => g.final_disposition !== "unresolved")) return { ok: false, message: "Someone already decided one of those gates. Reload and try again." };
 
   let recorded = 0;
+  const correlation_id = `${GATE_BATCH_PREFIX}${rfp_id}-${Date.now()}`;
   for (const gate_id of gate_ids) {
-    const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by, notes });
+    const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by, notes, correlation_id });
     if (!result.ok) {
       revalidatePath(`/rfps/${rfp_id}`, "layout");
       return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a disposition failed."}` };

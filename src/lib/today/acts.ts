@@ -24,6 +24,7 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
+import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 /**
@@ -78,7 +79,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "link" | "readonly";
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -400,7 +401,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${inReview.length - flagged} with no flags, ${flagged} flagged. Nothing is approved until someone approves it by name.`,
         href: `${root}/drafting?filter=review`,
         stage: "Write › Answers",
-        formKind: "link",
+        formKind: "review_answers",
         counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
         priority: "milestone_delay",
       });
@@ -770,11 +771,14 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     .orderBy(desc(workflow_events.sequence))
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
-  // One owner assignment over many questions is one act: one line per batch (correlation id).
+  // One owner assignment over many questions is one act, and so are gate passes recorded
+  // together: one line per batch (correlation id).
+  const batched = (ev: (typeof events)[number]) =>
+    ev.event_type === "requirement.owner_assigned" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
   const batchSize = new Map<string, number>();
-  for (const ev of events) if (ev.event_type === "requirement.owner_assigned") batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
+  for (const ev of events) if (batched(ev)) batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
   const seenBatch = new Set<string>();
-  const acts = events.filter((ev) => ev.event_type !== "requirement.owner_assigned" || (!seenBatch.has(ev.correlation_id) && seenBatch.add(ev.correlation_id)));
+  const acts = events.filter((ev) => !batched(ev) || (!seenBatch.has(ev.correlation_id) && seenBatch.add(ev.correlation_id)));
   return acts.map((ev) => {
     const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
     let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
@@ -783,6 +787,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned owners to ${batch} questions`;
+    if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
     return {
       id: ev.event_id,
       title,

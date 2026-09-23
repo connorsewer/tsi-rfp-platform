@@ -121,11 +121,16 @@ export function registryFacts(db: Db): UntrustedText[] {
     }));
 }
 
+/** Correlation ids of gate dispositions recorded together start with this; Done today shows them as one act. */
+export const GATE_BATCH_PREFIX = "gates-";
+
 export interface DecideGateInput {
   gate_id: string;
   final_disposition: GateFinalDisposition;
   decided_by: string;
   notes?: string;
+  /** Ties several dispositions recorded in one act together (Today's "record the likely passes"). Defaults to the RFP id. */
+  correlation_id?: string;
 }
 
 export interface DecideGateResult {
@@ -151,7 +156,7 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
 
   db.insert(workflow_events)
     .values({
-      correlation_id: gate.rfp_id,
+      correlation_id: input.correlation_id ?? gate.rfp_id,
       rfp_id: gate.rfp_id,
       event_type: "requirement_gate.disposition_recorded",
       actor_type: "user",

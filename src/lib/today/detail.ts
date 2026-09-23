@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, extracted_fields, intake_events, people, portal_checklists } from "@/lib/domain/schema";
+import { content_items, extracted_fields, intake_events, people, portal_checklists, requirements, response_items } from "@/lib/domain/schema";
+import { encodeFlag, type GovEncoding } from "@/components/tsi/governance-map";
 import { lobText, originLabel, topicLabel, typeLabel } from "@/components/library/labels";
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
@@ -187,4 +188,50 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
       ],
     })),
   };
+}
+
+export interface AnswerInReview {
+  id: string;
+  requirementId: string;
+  label: string;
+  ordinal: number;
+  question: string;
+  answer: string;
+  version: number;
+  status: string;
+  /** Every flag that isn't green, as the chip shows it, with the claim it is about. */
+  flags: Array<GovEncoding & { claim: string; detail: string }>;
+}
+
+const IN_REVIEW = new Set(["drafted", "needs_domain_review", "owner_review"]);
+
+/** The review_answers act's answers: the latest version per question, in review, clean ones first, then package order. */
+export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
+  const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).orderBy(asc(response_items.version)).all();
+  const latest = new Map(versions.map((v) => [v.requirement_id, v] as const));
+  const reqs = new Map(
+    db
+      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
+      .from(requirements)
+      .where(eq(requirements.rfp_id, rfpId))
+      .all()
+      .map((r) => [r.id, r] as const),
+  );
+  return [...latest.values()]
+    .filter((v) => IN_REVIEW.has(v.status))
+    .map((v) => {
+      const req = reqs.get(v.requirement_id);
+      return {
+        id: v.response_item_id,
+        requirementId: v.requirement_id,
+        label: req?.label ?? (req ? `#${req.ordinal + 1}` : "An answer"),
+        ordinal: req?.ordinal ?? 0,
+        question: req?.text ?? "",
+        answer: v.response_text,
+        version: v.version,
+        status: v.status,
+        flags: v.governance_flags.filter((f) => f.verdict !== "green").map((f) => ({ ...encodeFlag(f), claim: f.claim_text, detail: f.detail })),
+      };
+    })
+    .sort((a, b) => Number(a.flags.length > 0) - Number(b.flags.length > 0) || a.ordinal - b.ordinal);
 }

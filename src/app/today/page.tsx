@@ -6,19 +6,21 @@ import { nextStagePath, STAGES } from "@/components/rfp/stages";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
+import { AnswersInlineForm } from "@/components/today/answers-inline-form";
 import { AttestInlineForm } from "@/components/today/attest-inline-form";
 import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
 import { GatesInlineForm } from "@/components/today/gates-inline-form";
 import { IntakeInlineForm } from "@/components/today/intake-inline-form";
 import { LibraryReviewForm } from "@/components/today/library-review-form";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
-import { StageActDetail } from "@/components/today/stage-acts";
+import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
 import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { convert, review } from "@/app/intake/actions";
+import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner } from "@/app/work/actions";
 import { getDb } from "@/lib/domain/db";
@@ -26,7 +28,7 @@ import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { doneToday, nextDueDate, openActs, type Act, type DoneAct } from "@/lib/today/acts";
-import { attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
+import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 
 export const metadata = { title: "Today · TSI RFX platform" };
 export const dynamic = "force-dynamic";
@@ -139,6 +141,23 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
       />
     );
   }
+  if (act.formKind === "review_answers" && act.rfpId) {
+    const answers = answersInReview(db, act.rfpId);
+    if (answers.length > 0) {
+      return (
+        <AnswersInlineForm
+          rfpId={act.rfpId}
+          answers={answers}
+          actorName={actor}
+          writeHref={`/rfps/${act.rfpId}/drafting`}
+          nextHref={nextHref}
+          head={head}
+          approve={approveAnswer}
+          sendBack={sendAnswerBack}
+        />
+      );
+    }
+  }
   if (act.formKind === "library_review") {
     const { items, total } = libraryReviewQueue(db, act.id, DEMO_ACTOR_ID);
     if (items.length > 0) return <LibraryReviewForm items={items} total={total} actorName={actor} nextHref={nextHref} head={head} action={recordTrustDecision} />;
@@ -169,6 +188,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
     <>
       <DetailScroll>
         {head}
+        <LinkPreview db={db} act={act} actorId={DEMO_ACTOR_ID} />
         <p className="mt-4 text-[13px] text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
       </DetailScroll>
       <ActBar

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
 import { DecisionForm } from "@/components/decide/decision-form";
 import { TierForm } from "@/components/decide/tier-form";
@@ -17,7 +17,8 @@ import { decisionView, factorLines } from "@/lib/decide/decision-view";
 import { planFor } from "@/lib/decide/plan";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { smeView } from "@/lib/review/sme-view";
@@ -238,4 +239,70 @@ export function StageActDetail({ db, act, actor, nextHref, head }: { db: Db; act
       </DetailScroll>
     </AfterAct>
   );
+}
+
+/**
+ * What a `link` act is about, read-only, so the person knows what they're opening: the
+ * answer and its flags for a recheck, the questions for a drafting assignment. Both acts
+ * need their full page (the editor beside the evidence), so nothing records here.
+ */
+export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: string }) {
+  const objectId = act.id.slice(act.id.indexOf(":") + 1);
+  if (act.kind === "recheck_override") {
+    const item = db.select().from(response_items).where(eq(response_items.response_item_id, objectId)).get();
+    if (!item) return null;
+    const req = db.select({ text: requirements.requirement_text, label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
+    const flags = item.governance_flags.filter((f) => f.verdict !== "green");
+    return (
+      <Context>
+        {req?.text && <p className="text-[13px] text-pretty text-muted-foreground">{req.text}</p>}
+        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{item.response_text}</div>
+        {flags.length > 0 && (
+          <ul className="flex flex-col gap-1.5 text-[13px]">
+            {flags.map((f, i) => {
+              const e = encodeFlag(f);
+              return (
+                <li key={i} className="flex flex-wrap items-baseline gap-2">
+                  <GovernanceChip family={e.family} label={e.label} icon={e.icon} />
+                  <span className="min-w-0 flex-1 text-pretty">{f.detail || f.claim_text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Context>
+    );
+  }
+  if (act.kind === "draft_assigned" && act.rfpId) {
+    const mine = db
+      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, act.rfpId), eq(requirements.kind, "question"), eq(requirements.proposed_domain_owner_id, actorId)))
+      .orderBy(asc(requirements.ordinal))
+      .all();
+    const drafted = new Set(
+      db
+        .select({ req: response_items.requirement_id, status: response_items.status })
+        .from(response_items)
+        .where(eq(response_items.rfp_id, act.rfpId))
+        .all()
+        .filter((r) => r.status !== "not_started")
+        .map((r) => r.req),
+    );
+    const open = mine.filter((q) => !drafted.has(q.id));
+    if (open.length === 0) return null;
+    return (
+      <Context>
+        <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-[13px]">
+          {open.map((q) => (
+            <li key={q.id} className="flex gap-3 px-3 py-2">
+              <span className="w-12 shrink-0 font-medium tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>
+              <span className="min-w-0 flex-1 text-pretty">{q.text}</span>
+            </li>
+          ))}
+        </ol>
+      </Context>
+    );
+  }
+  return null;
 }
