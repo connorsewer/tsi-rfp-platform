@@ -16,7 +16,7 @@ How TSI's content gets onto the library's shelves: the written answers that are 
 
 Written answers (Responsive export, the library document) and KB articles stay on the Answers and Knowledge articles shelves. `src/lib/retrieve/import/index.ts` imports them from Connor's Mac.
 
-## Neil's full Responsive export (D-038)
+## Neil's full Responsive export (D-039)
 
 Neil's Word export (the `9.23.26` folder: Set 1, Set 2 and Older Reference content) replaces the June `.xlsx` files as the answer spine. Unzip it to `knowledge/kb/data/raw/responsive_export_2026-09-23/`, where the import looks by default. The "used 3x or more since 7/1/25" document stays where the import already reads it.
 

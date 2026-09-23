@@ -50,7 +50,7 @@ export const DEFAULT_PATHS = {
   kbWiki: `${KNOWLEDGE_ROOT}/kb/wiki/current`,
   factsRegistry: `${KNOWLEDGE_ROOT}/kb/wiki/current/00-corpus-governance/00-1-canonical-facts-registry.md`,
   smeList: `${DEMO_DATA_ROOT}/TSI RFP SME and Contributor List v3.xlsx`,
-  /** D-038: Neil's full Responsive export as Word files (a folder or files). Replaces the .xlsx files when present. */
+  /** D-039: Neil's full Responsive export as Word files (a folder or files). Replaces the .xlsx files when present. */
   responsiveDocs: [`${KNOWLEDGE_ROOT}/kb/data/raw/responsive_export_2026-09-23`] as readonly string[],
 } as const;
 
@@ -240,9 +240,9 @@ export interface ImportCounts {
   domain_owners: number;
   by_origin: Record<string, number>;
   by_trust_status: Record<string, number>;
-  /** D-038: the Word export, when it was the spine. */
+  /** D-039: the Word export, when it was the spine. */
   responsive_docs?: { files: number; entries: number; repeated: number; empty_answers: number; never_used: number; older_reference: number };
-  /** D-038: answers whose Responsive ID the export no longer has: archived if unreviewed, else flagged. */
+  /** D-039: answers whose Responsive ID the export no longer has: archived if unreviewed, else flagged. */
   not_in_export?: { archived: number; flagged: number };
   /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
@@ -251,7 +251,7 @@ export interface ImportCounts {
 export interface ImportOptions {
   libraryDoc?: string;
   responsive?: readonly string[];
-  /** D-038: the Responsive Word export (folders or .docx files). When any is found, the .xlsx files are skipped. */
+  /** D-039: the Responsive Word export (folders or .docx files). When any is found, the .xlsx files are skipped. */
   responsiveDocs?: readonly string[];
   kbWiki?: string;
   factsRegistry?: string;
@@ -287,7 +287,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     by_trust_status: {},
   };
 
-  // 1. Responsive: the spine, one row per ID. The Word export when it is there (D-038), else the June .xlsx files.
+  // 1. Responsive: the spine, one row per ID. The Word export when it is there (D-039), else the June .xlsx files.
   const docFiles = responsiveDocFiles(paths.responsiveDocs ?? []);
   const exportIds = new Set<string>();
   if (docFiles.length) {
@@ -441,7 +441,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
           project_name: m["Project Name"] ?? null,
           section_name: m["Section Name"] ?? null,
           alternate_questions: m["Alternate Questions"] || previousMeta.alternate_questions || "",
-          // D-038: this doc lists every answer used three or more times since 2025-07-01. Ranking reads it.
+          // D-039: this doc lists every answer used three or more times since 2025-07-01. Ranking reads it.
           heavy_use: { since: "2025-07-01", min_uses: 3 },
         },
         tag_text: `${tags} ${collections} ${m["Alternate Questions"] ?? ""}`,

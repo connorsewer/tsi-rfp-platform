@@ -28,7 +28,7 @@ export const OUTCOME_PRIOR_WEIGHT = 0.5;
 /**
  * Standing (D-027): a person's approval lifts an item one bm25 point (half for approved with
  * conditions), and use in the last 18 months lifts it half a point, so between two close
- * matches the vetted, recently used answer wins. D-038: an answer on the "used 3x or more since
+ * matches the vetted, recently used answer wins. D-039: an answer on the "used 3x or more since
  * 2025-07-01" list lifts another half point. An answer the tagging pass read as written for
  * one client drops half a point. Same scale as the usage prior: it reorders
  * near-ties, never a clearly better match.

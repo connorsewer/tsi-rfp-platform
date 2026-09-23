@@ -200,7 +200,7 @@ describe("drafting's view of the library (D-027)", () => {
     expect(hits[1].content_item_id).toBe(plain.content_item_id);
   });
 
-  it("ranks an answer the team used three or more times since July 2025 above an equal match (D-038)", () => {
+  it("ranks an answer the team used three or more times since July 2025 above an equal match (D-039)", () => {
     const db = openDb(":memory:");
     const add = (title: string, metadata: Record<string, unknown>) =>
       db

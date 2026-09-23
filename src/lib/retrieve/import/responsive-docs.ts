@@ -5,7 +5,7 @@ import { rawClient } from "../fts";
 import { parseLibraryDoc, type LibraryDocRecord } from "./library-doc";
 
 /**
- * D-038. The full Responsive library as Word exports (Neil Reforsado, 2026-09-23: "Set 1" is
+ * D-039. The full Responsive library as Word exports (Neil Reforsado, 2026-09-23: "Set 1" is
  * every entry used at least once, "Set 2" every entry never used, plus "Older Reference
  * content"). Same layout as the "used 3x" library doc: a question, a metadata table with a
  * "Question Id" row, then the answer. When this export is present it is the spine of the

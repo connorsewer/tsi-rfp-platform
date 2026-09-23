@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/prep-responsive-export.ts <export folder or .docx files> [--library-doc <used-3x.docx>] [--db <sqlite>] [--out <folder>]`
  *
- * D-038. A dry run of Neil's full Responsive export (the "Set 1 / Set 2" Word files) through the
+ * D-039. A dry run of Neil's full Responsive export (the "Set 1 / Set 2" Word files) through the
  * answer import and the model-free refine step, into a scratch database by default. It makes no
  * model calls. It prints what the library would hold, and writes to `--out`:
  *   - summary.json: counts per file, what is dropped from drafting and why, duplicates, ranking signals

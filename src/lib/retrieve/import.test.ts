@@ -75,7 +75,7 @@ describe("library-doc parser", () => {
   });
 });
 
-describe("library-doc parser, full Responsive export (D-038)", () => {
+describe("library-doc parser, full Responsive export (D-039)", () => {
   it("reads the TSI question style, keeps bullets, and treats a question-styled line inside an answer as answer text", async () => {
     const q = (id: string, question: string) => p("TSIQuestionwithoutNumber", question) + metaTable([["Question Id", id], ["Used Count", "0"], ["Status", "ACTIVE"]]) + p("AnswerHeader", "Response");
     const xml =
@@ -331,7 +331,7 @@ async function exportDoc(file: string, entries: Array<{ id: string; question: st
   fs.writeFileSync(file, await Packer.toBuffer(doc));
 }
 
-describe("importAll with the full Responsive Word export (D-038)", () => {
+describe("importAll with the full Responsive Word export (D-039)", () => {
   it("uses the export as the spine, keeps older references out of drafting, archives what the export dropped, and marks heavy use", { timeout: 30_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-export-"));
     try {
