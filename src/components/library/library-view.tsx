@@ -154,7 +154,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   }, [view, selectedId, select, open]);
 
   // ---------------------------------------------------------------- columns
-  const hasSummaries = useMemo(() => rows.some((r) => r.summary), [rows]);
+  const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
     // Search results show why each matched; otherwise the tagging pass's summary line, once it has run.
     const v: Record<string, boolean> = { match: !!hitMap, summary: !hitMap && hasSummaries };
@@ -208,7 +208,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 ref={searchRef}
                 type="search"
                 aria-label="Search the library"
-                placeholder={`Search ${fmt(total)} answers`}
+                placeholder={`Search ${fmt(total)} answers and documents`}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
