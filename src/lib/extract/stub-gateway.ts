@@ -14,6 +14,8 @@ export interface StubScript {
   /** Output per task, either fixed or derived from the input. */
   outputs?: Partial<Record<AiTaskId, unknown | ((input: unknown) => unknown)>>;
   cost_usd?: number;
+  /** The field check's judge (D-031). Without it the judge throws and the extractor's numbers stand. */
+  judge?: AiGateway["judge"];
 }
 
 export interface StubGateway extends AiGateway {
@@ -47,8 +49,9 @@ export function createExtractStubGateway(script: StubScript = {}): StubGateway {
         usage: { input_tokens: 0, output_tokens: 0, cost_usd: script.cost_usd ?? 0, latency_ms: 0 },
       };
     },
-    async judge(): Promise<JudgeResult> {
-      throw new Error("extract stub gateway: judge() is not used by the extract module");
+    async judge(state, questions, opts): Promise<JudgeResult> {
+      if (script.judge) return script.judge(state, questions, opts);
+      throw new Error("extract stub gateway: no judge scripted");
     },
   };
 }
