@@ -7,6 +7,7 @@ import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { requirement_gates } from "@/lib/domain/schema";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
+import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 
 export interface GateActionResult {
   ok: boolean;
@@ -90,6 +91,18 @@ export async function clearArtifactAction(rfp_id: string, formData: FormData): P
   const result = clearArtifact(getDb(), {
     rfp_id,
     required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
+    actor_id: String(formData.get("actor_id") ?? ""),
+  });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return result;
+}
+
+/** D-024: the people whose resumes or bios go in, one current file each. */
+export async function attachKeyPersonnelAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = attachKeyPersonnel(getDb(), {
+    rfp_id,
+    required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
+    content_item_ids: formData.getAll("content_item_id").map(String).filter(Boolean),
     actor_id: String(formData.get("actor_id") ?? ""),
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");

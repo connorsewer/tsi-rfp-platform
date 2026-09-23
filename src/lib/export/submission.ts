@@ -9,6 +9,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
+import { personnelStates } from "@/lib/library/key-personnel";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { recordEvent } from "./paths";
 
@@ -36,6 +37,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const missingArtifacts = artifacts.filter((a) => !a.provided);
   // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
   const outdatedArtifacts = artifacts.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
+  // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
+  const staleTeam = [...personnelStates(db, rfp_id).values()].flatMap((p) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
 
   const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const byType = (document_type: string) => items.filter((i) => i.document_type === document_type);
@@ -76,7 +79,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     {
       key: "required_artifacts",
       label: "Required artifacts are provided",
-      ok: missingArtifacts.length === 0 && outdatedArtifacts.length === 0,
+      ok: missingArtifacts.length === 0 && outdatedArtifacts.length === 0 && staleTeam.length === 0,
       blocking: true,
       detail:
         artifacts.length === 0
@@ -85,6 +88,9 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
               outdatedArtifacts.length
                 ? `Attached file out of date: ${outdatedArtifacts.map((a) => `${a.attached!.title} (${a.attached!.state === "expired" ? `expired ${a.attached!.valid_through}` : "replaced by a newer version"})`).join(", ")}.`
+                : "",
+              staleTeam.length
+                ? `Choose the team again: ${staleTeam.map(({ f, kind }) => (f.state === "left" ? `${f.person} has left` : `${f.person}'s ${kind} was replaced`)).join(", ")}.`
                 : "",
             ]
               .filter(Boolean)

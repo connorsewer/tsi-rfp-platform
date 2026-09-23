@@ -2,6 +2,7 @@ import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, people, required_artifacts, requirement_gates, requirements, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
+import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 
 /**
@@ -66,6 +67,8 @@ export interface ArtifactView {
   suggestion: ArtifactFileView | null;
   /** "TSI Canada W-9" when the library holds that kind of file; null for forms. */
   wanted: string | null;
+  /** D-024: resumes or bios, chosen per person rather than as one file. */
+  personnel: PersonnelState | null;
   citations: CitationRef[];
 }
 
@@ -80,6 +83,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   const libraryStates = new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l]));
+  const personnel = personnelStates(db, rfp_id);
 
   const refIds = [...new Set([...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids))];
   const refs = refIds.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, refIds)).all() : [];
@@ -149,6 +153,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         attached: lib?.attached ? fileView(lib.attached) : null,
         suggestion: lib?.suggestion ? fileView(lib.suggestion) : null,
         wanted: lib?.wanted ?? null,
+        personnel: personnel.get(a.required_artifact_id) ?? null,
         citations: cite(a.source_reference_ids),
       };
     }),

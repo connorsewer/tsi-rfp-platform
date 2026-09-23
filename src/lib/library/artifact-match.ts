@@ -33,6 +33,8 @@ export interface LibraryDoc {
   valid_through: string | null;
   trust_status: string;
   owner_id: string | null;
+  /** Resumes and bios: the person the file is about, read from its name. */
+  person: string | null;
   /** valid-through, else the date, else the year: how versions are ordered. */
   version: string;
 }
@@ -106,6 +108,7 @@ function toDoc(r: { content_item_id: string; title: string; trust_status: string
     valid_through,
     trust_status: r.trust_status,
     owner_id: r.owner_id,
+    person: (m.person as string | null) ?? null,
     version: versionDate({ valid_through, dated: (m.dated as string | null) ?? null, year: (m.year as number | null) ?? null }),
   };
 }

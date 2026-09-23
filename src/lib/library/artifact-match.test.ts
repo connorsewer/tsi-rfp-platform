@@ -37,7 +37,7 @@ function seed(lob: "OTHER" | "TSI_CANADA" = "OTHER") {
   return { db, rfp, coiReq, formReq };
 }
 
-const base: LibraryDoc = { content_item_id: "x", title: "x", doc_type: "insurance_certificate", doc_type_label: "Insurance certificate", entity: "TSI", valid_through: null, trust_status: "imported_unreviewed", owner_id: null, version: "" };
+const base: LibraryDoc = { content_item_id: "x", title: "x", doc_type: "insurance_certificate", doc_type_label: "Insurance certificate", entity: "TSI", valid_through: null, trust_status: "imported_unreviewed", owner_id: null, person: null, version: "" };
 
 describe("docState", () => {
   it("reads expired, expiring within 30 days, current, and replaced", () => {

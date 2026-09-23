@@ -188,6 +188,17 @@ export function leaversWithWork(db: Db): LeaverWork[] {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * People the list marked leaving: every ownership they held has ended and none is current.
+ * Keyed by lower-cased name, so files that name them (resumes, bios) can be matched.
+ */
+export function peopleWhoLeft(db: Db): Map<string, string> {
+  const all = db.select().from(domain_owners).all();
+  const current = new Set(all.filter((r) => !r.effective_to).map((r) => r.person_id));
+  const ids = [...new Set(all.filter((r) => r.effective_to && !current.has(r.person_id)).map((r) => r.person_id))];
+  return new Map([...peopleById(db, ids).values()].map((p) => [p.name.toLowerCase(), p.person_id] as const));
+}
+
 // ------------------------------------------------------------------ acts
 
 export type DirectoryActResult = { ok: true; message: string } | { ok: false; message: string };
