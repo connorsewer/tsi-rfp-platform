@@ -338,6 +338,9 @@ export function SmeQuestions({
                           Recorded by {actorName(open.answer.by, names)}
                           {open.answer.at ? `, ${formatDateTime(open.answer.at)}` : ""}
                         </p>
+                        {open.answer.note && (
+                          <p className={cn("text-[13px] text-pretty", open.answer.note.tone === "contradicts" ? "text-gov-contradicts" : "text-gov-unverified")}>{open.answer.note.text}</p>
+                        )}
                       </>
                     ) : (
                       <RecordAnswer key={open.id} rfpId={rfpId} row={open} actorName={actor} record={record} focusRef={answerRef} />
