@@ -8,6 +8,7 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
+import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { SEARCH_LIMIT, searchLibrary } from "@/lib/library/search";
 
 export const metadata = { title: "Library · TSI RFX" };
@@ -29,7 +30,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   return (
     <LibraryView
       rows={rows}
-      health={libraryHealth(db, now)}
+      health={{ ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested }}
       origins={origins}
       roster={roster}
       nowIso={now.toISOString()}

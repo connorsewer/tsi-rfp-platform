@@ -15,10 +15,13 @@ export function OwnerPicker({
   ownerName,
   people,
   assign,
+  suggestion,
 }: {
   ownerName: string | null;
   people: Array<{ id: string; name: string; department: string | null }>;
   assign: (input: { owner_id: string | null; reason?: string }) => Promise<Result>;
+  /** D-040: the SME the subject-area map names for this entry's topic, when it has no owner. */
+  suggestion?: { person_id: string; name: string; backup: string | null; subject: string } | null;
 }) {
   const [open, setOpen] = useState(false);
   const [owner, setOwner] = useState("");
@@ -29,9 +32,9 @@ export function OwnerPicker({
   const sid = useId();
   const rid = useId();
 
-  const submit = (ownerId: string | null) =>
+  const submit = (ownerId: string | null, why = reason) =>
     start(async () => {
-      const r = await assign({ owner_id: ownerId, reason });
+      const r = await assign({ owner_id: ownerId, reason: why });
       if (!r.ok) return setError(r.message);
       toast(r.message);
       setOpen(false);
@@ -43,12 +46,35 @@ export function OwnerPicker({
 
   if (!open) {
     return (
-      <p className="flex flex-wrap items-baseline gap-x-2">
-        <span>{ownerName ?? "No owner yet"}</span>
-        <button type="button" onClick={() => setOpen(true)} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
-          {ownerName ? "Change" : "Assign"}
-        </button>
-      </p>
+      <div className="flex flex-col gap-1">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span>{ownerName ?? "No owner yet"}</span>
+          <button type="button" onClick={() => setOpen(true)} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+            {ownerName ? "Change" : suggestion ? "Someone else" : "Assign"}
+          </button>
+        </p>
+        {!ownerName && suggestion && (
+          <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+            <span>
+              Suggested: {suggestion.name}
+              {suggestion.backup ? `, backup ${suggestion.backup}` : ""} ({suggestion.subject})
+            </span>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => submit(suggestion.person_id, `Suggested from the SME map: ${suggestion.subject}`)}
+              className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
+            >
+              Make owner
+            </button>
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="text-xs text-gov-contradicts">
+            {error}
+          </p>
+        )}
+      </div>
     );
   }
 

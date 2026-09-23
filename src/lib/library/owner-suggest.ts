@@ -1,0 +1,132 @@
+import { and, isNull, notInArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items } from "@/lib/domain/schema";
+import { coverFor, type SubjectCover } from "@/lib/people/directory";
+import { assignContentOwner } from "./owner";
+
+/**
+ * D-040. Who should own a library answer that has none: the SME the subject-area map names for
+ * its topic and line of business (the same `coverFor` that routes SME questions), with that
+ * person's backup. Responsive only records who wrote an answer (the proposal team), so the
+ * suggestion comes from the map, not the export. A person confirms every suggestion, one entry
+ * at a time or all of one person's at once; nothing is assigned on its own.
+ */
+
+/** Items drafting no longer uses don't need an owner. */
+const RETIRED = ["archived", "rejected", "superseded"] as const;
+
+export interface OwnerSuggestion {
+  person_id: string;
+  name: string;
+  department: string | null;
+  backup: string | null;
+  /** The map's subject area ("Information security: policies"), else the topic. */
+  subject: string;
+  domain: string;
+}
+
+type Item = { id: string; title: string; domains: string[]; lobs: string[] };
+
+/** First topic whose owner (or backup, when that's all the map has) is on file. */
+function suggestFor(item: Pick<Item, "domains" | "lobs">, cover: (domain: string, lob: string | null) => SubjectCover): OwnerSuggestion | null {
+  const lob = item.lobs.find((l) => l !== "OTHER") ?? null;
+  for (const domain of item.domains) {
+    const c = cover(domain, lob);
+    const person = c.owner ?? c.backup;
+    if (!person) continue;
+    return {
+      person_id: person.person_id,
+      name: person.name,
+      department: person.department,
+      backup: c.owner && c.backup ? c.backup.name : null,
+      subject: c.subject ?? domain,
+      domain,
+    };
+  }
+  return null;
+}
+
+function cachedCover(db: Db, now: Date) {
+  const cache = new Map<string, SubjectCover>();
+  return (domain: string, lob: string | null) => {
+    const key = `${domain}|${lob ?? ""}`;
+    let c = cache.get(key);
+    if (!c) cache.set(key, (c = coverFor(db, domain, { lob, now })));
+    return c;
+  };
+}
+
+function unowned(db: Db): Item[] {
+  return db
+    .select({ id: content_items.content_item_id, title: content_items.title, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags })
+    .from(content_items)
+    .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED])))
+    .all()
+    .map((r) => ({ ...r, domains: r.domains ?? [], lobs: r.lobs ?? [] }));
+}
+
+/** The suggestion for one entry, or null when it has an owner or the map has nobody for its topics. */
+export function suggestOwner(db: Db, item: { owner_id: string | null; trust_status: string; domain_tags: string[] | null; line_of_business_tags: string[] | null }, now = new Date()): OwnerSuggestion | null {
+  if (item.owner_id || (RETIRED as readonly string[]).includes(item.trust_status)) return null;
+  return suggestFor({ domains: item.domain_tags ?? [], lobs: item.line_of_business_tags ?? [] }, cachedCover(db, now));
+}
+
+export interface SuggestedOwnerGroup {
+  person_id: string;
+  name: string;
+  department: string | null;
+  backups: string[];
+  subjects: string[];
+  count: number;
+  examples: string[];
+}
+
+export interface OwnerSuggestions {
+  groups: SuggestedOwnerGroup[];
+  suggested: number;
+  /** Unowned entries with no topic yet (the tagging pass adds topics). */
+  no_topic: number;
+  /** Topics with an entry but nobody on the map, e.g. { pricing: 67 }. */
+  uncovered: Record<string, number>;
+}
+
+/** Every unowned entry's suggestion, grouped by the person, most entries first. */
+export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
+  const cover = cachedCover(db, now);
+  const byPerson = new Map<string, SuggestedOwnerGroup>();
+  const out: OwnerSuggestions = { groups: [], suggested: 0, no_topic: 0, uncovered: {} };
+  for (const item of unowned(db)) {
+    if (!item.domains.length) {
+      out.no_topic++;
+      continue;
+    }
+    const s = suggestFor(item, cover);
+    if (!s) {
+      for (const d of item.domains) out.uncovered[d] = (out.uncovered[d] ?? 0) + 1;
+      continue;
+    }
+    out.suggested++;
+    const g = byPerson.get(s.person_id) ?? { person_id: s.person_id, name: s.name, department: s.department, backups: [], subjects: [], count: 0, examples: [] };
+    g.count++;
+    if (s.backup && !g.backups.includes(s.backup)) g.backups.push(s.backup);
+    if (!g.subjects.includes(s.subject)) g.subjects.push(s.subject);
+    if (g.examples.length < 3) g.examples.push(item.title);
+    byPerson.set(s.person_id, g);
+  }
+  out.groups = [...byPerson.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  return out;
+}
+
+/** A person accepts every current suggestion for one SME. Each assignment goes on the record under them. */
+export function acceptOwnerSuggestions(db: Db, input: { person_id: string; actor_id: string; now?: Date }): { ok: true; assigned: number } | { ok: false; message: string } {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const cover = cachedCover(db, input.now ?? new Date());
+  let assigned = 0;
+  for (const item of unowned(db)) {
+    const s = suggestFor(item, cover);
+    if (s?.person_id !== input.person_id) continue;
+    const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the SME map: ${s.subject}` });
+    if (r.ok) assigned++;
+  }
+  return assigned ? { ok: true, assigned } : { ok: false, message: "Nothing left to assign to them." };
+}

@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { decideChange, importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
 import { decideCandidate } from "@/lib/library/inbox";
+import { acceptOwnerSuggestions } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
@@ -49,4 +50,13 @@ export async function decideInboxCandidate(input: {
   const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: DEMO_ACTOR_ID, text: input.text, title: input.title });
   revalidatePath("/content", "layout");
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
+}
+
+/** D-040: every current SME-map suggestion for one person becomes an owner assignment under the actor. */
+export async function acceptSuggestedOwners(person_id: string): Promise<{ ok: boolean; message: string }> {
+  const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: DEMO_ACTOR_ID });
+  if (!r.ok) return { ok: false, message: r.message };
+  revalidatePath("/content");
+  revalidatePath("/content/owners");
+  return { ok: true, message: `${r.assigned} ${r.assigned === 1 ? "entry" : "entries"} assigned.` };
 }

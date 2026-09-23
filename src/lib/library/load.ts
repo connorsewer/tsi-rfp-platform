@@ -50,6 +50,8 @@ export interface LibraryHealth {
   reviewNeeded: number;
   expiring: number;
   lastImportAt: string | null;
+  /** D-040: unowned entries the SME map suggests an owner for. Set by the page (owner-suggest.ts). */
+  suggestedOwners?: number;
 }
 
 export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
