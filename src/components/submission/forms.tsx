@@ -5,6 +5,8 @@ import { label } from "@/components/rfp/labels";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import type { LossTheme } from "@/lib/outcomes/lessons";
+import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -39,6 +41,9 @@ function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }:
     </div>
   );
 }
+
+/** Zoho RFP module "Disposition (Won / Lost)" values (Connor's export, 2026-09-23), minus the stray "In Guatemala". */
+const ZOHO_DISPOSITIONS = ["Won", "Lost", "Cancelled", "Pass", "Awaiting Response from Client/Prospect"] as const;
 
 const Optional = () => <span className="font-normal text-muted-foreground">(optional)</span>;
 
@@ -138,7 +143,7 @@ export function AuthorizationForm({
         onChange={setConditions}
         placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
       />
-      <Text id={`${ids}-rationale`} name="rationale" title="Rationale" value={rationale} onChange={setRationale} placeholder="Why this package is ready to go" />
+      <Text id={`${ids}-rationale`} name="rationale" title="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
       <p className={HELP}>Nothing is sent. This records who said go, for this exact package.</p>
       <ActFooter act="Authorize submission" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
@@ -168,7 +173,7 @@ export function ReceiptForm({
   const [evidence, setEvidence] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit);
-  const missing = !method ? "Choose how it was submitted." : !type ? "Choose the kind of confirmation." : null;
+  const missing = !method ? "Choose how it was submitted." : !type ? "Choose the proof it arrived." : null;
 
   return (
     <form
@@ -186,12 +191,13 @@ export function ReceiptForm({
         run(fd, setError);
       }}
     >
-      <Choices legend="Submitted by" name="receipt_method" options={methods} value={method} onChange={setMethod} suggested={authorizedMethod} />
-      <Choices legend="Confirmation" name="confirmation" options={confirmationTypes} value={type} onChange={setType} />
+      <Choices legend="How it was submitted" name="receipt_method" options={methods} value={method} onChange={setMethod} suggested={authorizedMethod} />
+      <Choices legend="Proof it arrived" name="confirmation" options={confirmationTypes} value={type} onChange={setType} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-identifier`} className={FIELD_LABEL}>
           Confirmation number <Optional />
         </label>
+        <p className={HELP}>Without one, the submission is recorded as sent but not yet confirmed.</p>
         <Input id={`${ids}-identifier`} value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="h-8 max-w-72 font-mono" autoComplete="off" placeholder="SGI-RFP-26-26-0041" />
       </div>
       <Text id={`${ids}-evidence`} name="evidence_references" title={<>Evidence <Optional /></>} help="One per line: a file name, a screenshot, or an email subject." value={evidence} onChange={setEvidence} placeholder="portal-confirmation.png" />
@@ -206,8 +212,8 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
   const ids = useId();
   const [outcome, setOutcome] = useState("");
   const [deal, setDeal] = useState("");
-  const [disposition, setDisposition] = useState("");
   const [reason, setReason] = useState("");
+  const [themes, setThemes] = useState<LossTheme[]>([]);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit);
@@ -224,30 +230,46 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
         const fd = new FormData();
         fd.set("final_outcome", outcome);
         fd.set("deal_status", deal);
-        fd.set("rfp_disposition", disposition);
-        fd.set("outcome_reason", reason);
+        fd.set("outcome_reason", outcome === "lost" ? reasonWithThemes(themes, reason) : reason);
         fd.set("client_feedback", feedback);
         run(fd, setError);
       }}
     >
-      <Choices legend="Final outcome" name="final_outcome" options={outcomes} value={outcome} onChange={setOutcome} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
-            Zoho deal status <Optional />
-          </label>
-          <Input id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8" autoComplete="off" placeholder="Closed Won" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-disp`} className={FIELD_LABEL}>
-            RFP disposition <Optional />
-          </label>
-          <Input id={`${ids}-disp`} value={disposition} onChange={(e) => setDisposition(e.target.value)} className="h-8" autoComplete="off" placeholder="Awarded to TSI" />
-        </div>
+      <Choices legend="Final outcome" name="final_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
+          Zoho disposition <Optional />
+        </label>
+        <select id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
+          <option value="">Not set in Zoho yet</option>
+          {ZOHO_DISPOSITIONS.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
       </div>
-      <Text id={`${ids}-reason`} name="outcome_reason" title={<>Why <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
-      <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} />
-      <p className={HELP}>If the deal and the disposition disagree, this is filed as a mismatch for a person to resolve. Nothing closes the RFP on its own.</p>
+      {outcome === "lost" && (
+        <fieldset>
+          <legend className={LEGEND}>
+            Main reasons <Optional />
+          </legend>
+          <div className="grid gap-1.5 sm:grid-cols-3">
+            {LOSS_THEME_ORDER.map((t) => {
+              const on = themes.includes(t);
+              return (
+                <label key={t} className={choiceClass(on)}>
+                  <input type="checkbox" checked={on} onChange={() => setThemes((all) => (on ? all.filter((x) => x !== t) : [...all, t]))} className={RADIO} />
+                  <span className="truncate">{LOSS_THEME_LABEL[t]}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+      <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
+      <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
+      <p className={HELP}>The RFP closes when Zoho&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -294,7 +316,7 @@ export function ResolveMismatchForm({
         Zoho says <b className="font-medium">{dealStatus ?? "nothing"}</b>. This record says <b className="font-medium">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
-      <Text id={`${ids}-rationale`} name="rationale" title="Rationale" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />
+      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />
       <ActFooter act="Resolve outcome mismatch" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -353,7 +375,7 @@ export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }
       }}
     >
       <Text id={`${ids}-note`} name="note" title="What you checked" value={note} onChange={setNote} placeholder="Every answer read against the questionnaire; numbers match the registry; forms signed." rows={3} />
-      <p className={HELP}>The RFP stays in final QA. Authorizing the submission is the next act.</p>
+      <p className={HELP}>The RFP stays in final QA. Authorizing the submission comes next.</p>
       <ActFooter act="Sign off final QA" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );

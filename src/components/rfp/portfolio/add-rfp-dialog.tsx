@@ -8,24 +8,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { label } from "@/components/rfp/labels";
-import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
+import { TIMEZONES } from "@/components/rfp/timezones";
+import { ENTITY } from "@/lib/domain/enums";
+import { RFP_LINES } from "@/lib/rfp/entity";
 import { createRfp } from "@/app/work/actions";
 
 /** Common submission zones (IANA names, so the deadline converts). Canada first: TSI Canada bids there most. */
-const TIMEZONES = [
-  ["America/Regina", "Saskatchewan (CST, no DST)"],
-  ["America/Winnipeg", "Central (Winnipeg)"],
-  ["America/Toronto", "Eastern (Toronto)"],
-  ["America/Edmonton", "Mountain (Edmonton)"],
-  ["America/Vancouver", "Pacific (Vancouver)"],
-  ["America/Halifax", "Atlantic (Halifax)"],
-  ["America/New_York", "Eastern (New York)"],
-  ["America/Chicago", "Central (Chicago)"],
-  ["America/Denver", "Mountain (Denver)"],
-  ["America/Phoenix", "Arizona (no DST)"],
-  ["America/Los_Angeles", "Pacific (Los Angeles)"],
-  ["UTC", "UTC"],
-] as const;
 
 const SELECT =
   "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
@@ -35,6 +23,7 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const setOpen = onOpenChange;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [deadline, setDeadline] = useState("");
   const router = useRouter();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -64,39 +53,43 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         </DialogHeader>
         <form onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-1.5">
-            <Label htmlFor="rfp_name">Name</Label>
+            <Label htmlFor="rfp_name">RFP name</Label>
             <Input id="rfp_name" name="rfp_name" required aria-required="true" aria-invalid={error ? true : undefined} aria-describedby={error ? "add-rfp-error" : undefined} autoComplete="off" />
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="issuer_name">Issuer</Label>
             <Input id="issuer_name" name="issuer_name" required aria-required="true" aria-invalid={error ? true : undefined} aria-describedby={error ? "add-rfp-error" : undefined} autoComplete="off" />
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="line_of_business">Line of business</Label>
-            <select
-              id="line_of_business"
-              name="line_of_business"
-              defaultValue=""
-              required
-              className={SELECT}
-            >
-              <option value="" disabled>
-                Choose a line of business
-              </option>
-              {LINE_OF_BUSINESS.map((lob) => (
-                <option key={lob} value={lob}>{label(lob)}</option>
-              ))}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="line_of_business">Line of business</Label>
+              <select id="line_of_business" name="line_of_business" defaultValue="" required className={SELECT}>
+                <option value="" disabled>
+                  Choose a line of business
+                </option>
+                {RFP_LINES.map((lob) => (
+                  <option key={lob} value={lob}>{label(lob)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="entity">Entity</Label>
+              <select id="entity" name="entity" defaultValue="TSI" className={SELECT}>
+                {ENTITY.map((e) => (
+                  <option key={e} value={e}>{label(e)}</option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="submission_deadline">Submission deadline</Label>
-              <Input id="submission_deadline" name="submission_deadline" type="datetime-local" />
+              <Input id="submission_deadline" name="submission_deadline" type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="submission_timezone">Timezone</Label>
-              <select id="submission_timezone" name="submission_timezone" defaultValue="" className={SELECT}>
-                <option value="">Not known yet</option>
+              <Label htmlFor="submission_timezone">Time zone</Label>
+              <select id="submission_timezone" name="submission_timezone" defaultValue="" required={!!deadline} className={SELECT}>
+                <option value="" disabled={!!deadline}>{deadline ? "Choose the deadline's time zone" : "Not known yet"}</option>
                 {TIMEZONES.map(([zone, text]) => (
                   <option key={zone} value={zone}>
                     {text}

@@ -5,7 +5,7 @@ import { coverFor, type SubjectCover } from "@/lib/people/directory";
 import { assignContentOwner } from "./owner";
 
 /**
- * D-041. Who should own a library answer that has none: the SME the subject-area map names for
+ * D-042. Who should own a library answer that has none: the SME the subject-area map names for
  * its topic and line of business (the same `coverFor` that routes SME questions), with that
  * person's backup. Responsive only records who wrote an answer (the proposal team), so the
  * suggestion comes from the map, not the export. A person confirms every suggestion, one entry

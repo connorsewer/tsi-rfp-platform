@@ -10,12 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 const ACTIONS = [
-  ["approve_accurate", "Approve as accurate and deliverable"],
+  ["approve_accurate", "Approve as written"],
   ["approve_with_conditions", "Approve with conditions"],
   ["edit_and_approve", "Edit and approve"],
-  ["return_for_clarification", "Return for clarification"],
-  ["mark_unsupported", "Mark unsupported / not deliverable"],
-  ["ask_other_domain", "Ask another domain reviewer"],
+  ["return_for_clarification", "Send back with a question"],
+  ["mark_unsupported", "We can't support or deliver this"],
+  ["ask_other_domain", "Another subject area should review it"],
 ] as const;
 type Action = (typeof ACTIONS)[number][0];
 
@@ -135,13 +135,13 @@ export function ReviewLinkForm({
           <label htmlFor={ids.cond} className="text-[13px] font-medium">
             Conditions
           </label>
-          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20" />
+          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20" placeholder="Canada only. Not for healthcare RFPs." />
         </div>
       )}
       {action === "ask_other_domain" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.domain} className="text-[13px] font-medium">
-            Which domain should also review it
+            Which subject area should also review it
           </label>
           <select
             id={ids.domain}
@@ -150,7 +150,7 @@ export function ReviewLinkForm({
             className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-[14px] focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h)"
           >
             <option value="" disabled>
-              Choose a domain
+              Choose a subject area
             </option>
             {domains.map((d) => (
               <option key={d} value={d}>

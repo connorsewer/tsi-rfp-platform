@@ -130,7 +130,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
               usedHere ? "border-activity bg-surface-selected font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
             )}
           >
-            Used here <span className="tabular-nums">{usedCount}</span>
+            Used in this RFP <span className="tabular-nums">{usedCount}</span>
             <KbdHint>U</KbdHint>
           </button>
         </div>

@@ -49,7 +49,7 @@ function Row({ g, accept }: { g: SuggestedOwnerGroup; accept: Accept }) {
   );
 }
 
-/** D-041: one row per SME, each accepting all of that person's suggested entries at once. */
+/** D-042: one row per SME, each accepting all of that person's suggested entries at once. */
 export function OwnerSuggestionList({ groups, accept }: { groups: SuggestedOwnerGroup[]; accept: Accept }) {
   return (
     <ul className="rounded-md border border-border bg-surface px-4">

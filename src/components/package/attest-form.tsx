@@ -67,7 +67,7 @@ export function AttestForm({
         </div>
         <div className="grid gap-1">
           <label htmlFor="portal_url" className={LABEL}>
-            Portal URL
+            Portal link
           </label>
           <Input id="portal_url" name="portal_url" type="url" defaultValue={defaults?.portal_url ?? ""} className="h-9" autoComplete="off" />
         </div>
@@ -93,7 +93,10 @@ export function AttestForm({
           defaultChecked={defaults?.package_complete ?? false}
           className={`${CHECKBOX} mt-1`}
         />
-        <span className="text-pretty">Package complete: every file the response needs is here</span>
+        <span className="text-pretty">
+          Package complete: every file the response needs is here
+          <span className="block text-xs font-normal text-muted-foreground">Counts only when all nine checks are ticked and nothing blocks access.</span>
+        </span>
       </label>
 
       <div className="grid gap-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleDashed, CircleX, FileOutput, History, Search } from "lucide-react";
+import { CircleDashed, FileOutput, History, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
@@ -267,10 +267,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   <span className="text-xs text-muted-foreground">no review dates set</span>
                 </span>
               )}
-              <span className="inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-[13px]">
-                <CircleX aria-hidden className="size-3.5 text-muted-foreground" />
-                Conflicting <span className="text-xs text-muted-foreground">not checked yet</span>
-              </span>
             </div>
           </>
         )}

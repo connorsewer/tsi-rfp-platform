@@ -5,6 +5,7 @@ import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
+import { entityForLine } from "@/lib/rfp/entity";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { intakeClassifierTask, type IntakeClassifierInput } from "@/lib/ai-gateway/tasks/intake-classifier";
 import { policy } from "@/config/policy";
@@ -458,6 +459,8 @@ export interface ConvertToRfpInput {
   rfp_name: string;
   issuer_name: string;
   line_of_business: (typeof E.LINE_OF_BUSINESS)[number];
+  /** D-041. Zoho's Entity; derived from the line when not given. */
+  entity?: (typeof E.ENTITY)[number];
   solicitation_number?: string | null;
   correlation_id?: string;
 }
@@ -492,6 +495,7 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
       rfp_name: input.rfp_name,
       issuer_name: input.issuer_name,
       line_of_business: input.line_of_business,
+      entity: input.entity ?? entityForLine(input.line_of_business),
       solicitation_number: input.solicitation_number ?? null,
       next_action: "Acquire the package",
     })

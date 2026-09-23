@@ -57,7 +57,13 @@ const ADJACENT_LOB: Partial<Record<LineOfBusiness, LineOfBusiness[]>> = {
   TSI_CANADA: ["ARM"],
 };
 
-export const lobFilter = (lob: string): LineOfBusiness[] => [...new Set<LineOfBusiness>([lob as LineOfBusiness, ...(ADJACENT_LOB[lob as LineOfBusiness] ?? []), "OTHER"])];
+/** D-041: an entity that is also a library tag (TSI Canada, DebtNext, VetVantage) brings its own answers in. */
+const ENTITY_TAG: Record<string, LineOfBusiness> = { TSI_CANADA: "TSI_CANADA", DEBTNEXT: "DEBTNEXT", VETVANTAGE: "VETVANTAGE" };
+
+export const lobFilter = (lob: string, entity?: string | null): LineOfBusiness[] => {
+  const tag = entity ? ENTITY_TAG[entity] : undefined;
+  return [...new Set<LineOfBusiness>([lob as LineOfBusiness, ...(tag ? [tag] : []), ...(ADJACENT_LOB[lob as LineOfBusiness] ?? []), "OTHER"])];
+};
 
 export const NO_RELEVANT_SOURCE = "No relevant approved-or-candidate source in the library for this question. It needs an SME.";
 
@@ -131,7 +137,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     rfp_id: input.rfp_id,
     requirement_id: input.requirement_id,
     requirement_text: requirement.requirement_text,
-    lob: lobFilter(rfp.line_of_business),
+    lob: lobFilter(rfp.line_of_business, rfp.entity),
     correlation_id: input.correlation_id,
   });
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);

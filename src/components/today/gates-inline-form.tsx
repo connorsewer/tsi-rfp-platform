@@ -158,7 +158,7 @@ export function GatesInlineForm({
                 <label htmlFor={`${ids}-notes`} className="text-[13px] font-medium">
                   Rationale for the checked gates
                 </label>
-                <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="Standard capabilities TSI meets today; checked against the current SOC 2 and insurance certificates" />
+                <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="What you checked them against" />
               </div>
               {error && (
                 <p role="alert" className="text-[13px] text-gov-contradicts">

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { CitationList, Dock, rowKeys } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
-import { label } from "@/components/rfp/labels";
+import { fieldLabel } from "@/lib/today/fields";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
@@ -113,7 +113,7 @@ export function FieldsView({
                 const value = shown(f);
                 return (
                   <tr key={f.id} data-row={f.id} aria-current={f.id === p.field || undefined} onClick={() => openRow(f.id)} className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}>
-                    <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-6 whitespace-nowrap", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{label(f.name)}</td>
+                    <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-6 whitespace-nowrap", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{fieldLabel(f.name)}</td>
                     <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? "Not found"}
                     </td>
@@ -133,7 +133,7 @@ export function FieldsView({
       </div>
 
       {open && (
-        <Dock label={`${label(open.name)} detail`} title={label(open.name)} onClose={() => openRow(null)}>
+        <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} onClose={() => openRow(null)}>
           <div className="grid gap-5 px-6 py-4 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -179,7 +179,7 @@ export function FieldsView({
                   </Button>
                 </div>
               ) : (
-                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} fieldName={label(open.name)} suggested={shown(open) ?? ""} actorId={actorId} confirm={confirm} keys />
+                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={shown(open) ?? ""} actorId={actorId} confirm={confirm} keys />
               )}
             </div>
           </div>

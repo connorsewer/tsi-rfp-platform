@@ -50,7 +50,7 @@ export interface LibraryHealth {
   reviewNeeded: number;
   expiring: number;
   lastImportAt: string | null;
-  /** D-041: unowned entries the SME map suggests an owner for. Set by the page (owner-suggest.ts). */
+  /** D-042: unowned entries the SME map suggests an owner for. Set by the page (owner-suggest.ts). */
   suggestedOwners?: number;
 }
 

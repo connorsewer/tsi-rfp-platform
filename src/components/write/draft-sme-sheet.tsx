@@ -62,7 +62,7 @@ export function DraftSmeSheet({
             }}
           >
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-              Requirement
+              Question
               <select value={requirement} onChange={(e) => setRequirement(e.target.value)} className={SELECT}>
                 <option value="" disabled>
                   Choose one
@@ -75,7 +75,7 @@ export function DraftSmeSheet({
               </select>
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-              Domain
+              Subject area
               <select value={domain} onChange={(e) => setDomain(e.target.value)} className={SELECT}>
                 <option value="" disabled>
                   Choose one

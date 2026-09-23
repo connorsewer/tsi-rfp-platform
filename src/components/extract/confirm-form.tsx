@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FieldValueInput, fieldKind, pickable } from "./field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 
 /**
@@ -16,6 +16,7 @@ import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions
 export function ConfirmForm({
   rfpId,
   fieldId,
+  name,
   fieldName,
   suggested,
   actorId,
@@ -25,6 +26,8 @@ export function ConfirmForm({
 }: {
   rfpId: string;
   fieldId: string;
+  /** The extracted field name, which picks the control. */
+  name: string;
   fieldName: string;
   suggested: string;
   actorId: string;
@@ -39,6 +42,8 @@ export function ConfirmForm({
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const usable = pickable(name, suggested);
+  const kind = fieldKind(name);
 
   const submit = () => {
     if (!value.trim() || pending) return;
@@ -80,17 +85,17 @@ export function ConfirmForm({
       }}
     >
       <label htmlFor={inputId} className="text-[13px] font-medium">
-        Confirmed value for {fieldName.toLowerCase()}
+        Confirmed value <span className="sr-only">for {fieldName}</span>
       </label>
       <div className="flex flex-wrap items-center gap-2">
-        <Input ref={inputRef} id={inputId} value={value} onChange={(e) => setValue(e.target.value)} className="h-8 max-w-sm min-w-0 flex-1" autoComplete="off" />
-        {suggested && (
+        <FieldValueInput name={name} inputRef={inputRef} id={inputId} value={value} onChange={setValue} className="h-8 max-w-sm min-w-0 flex-1" />
+        {usable && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => {
-              setValue(suggested);
+              setValue(usable);
               inputRef.current?.focus();
             }}
           >
@@ -101,9 +106,10 @@ export function ConfirmForm({
       {suggested ? (
         <p className="text-xs text-muted-foreground">
           Suggested: <span className="font-mono text-foreground">{suggested}</span>
+          {!usable && kind !== "text" && " · pick it above"}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">Nothing was read for this field. Type what the package says, or what you know.</p>
+        <p className="text-xs text-muted-foreground">Nothing was read for this field. Enter what the package says, or what you know.</p>
       )}
       {error && (
         <p role="alert" className="text-[13px] text-gov-contradicts">

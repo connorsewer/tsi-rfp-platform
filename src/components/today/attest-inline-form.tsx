@@ -71,7 +71,7 @@ export function AttestInlineForm({
             </div>
             <div className="grid gap-1.5 sm:col-span-2">
               <label htmlFor="today_portal_url" className={LABEL}>
-                Portal URL
+                Portal link
               </label>
               <Input id="today_portal_url" name="portal_url" type="url" defaultValue={defaults?.portal_url ?? ""} autoComplete="off" />
             </div>
@@ -89,9 +89,12 @@ export function AttestInlineForm({
             </div>
           </fieldset>
 
-          <label className="flex items-center gap-2 text-[13px] font-medium">
-            <input type="checkbox" name="package_complete" defaultChecked={defaults?.package_complete ?? false} className={CHECKBOX} />
-            Package complete: every file the response needs is here
+          <label className="flex items-start gap-2 text-[13px] font-medium">
+            <input type="checkbox" name="package_complete" defaultChecked={defaults?.package_complete ?? false} className={`${CHECKBOX} mt-1`} />
+            <span className="text-pretty">
+              Package complete: every file the response needs is here
+              <span className="block text-xs font-normal text-muted-foreground">Counts only when all nine checks are ticked and nothing blocks access.</span>
+            </span>
           </label>
 
           <div className="grid gap-4 sm:grid-cols-2">

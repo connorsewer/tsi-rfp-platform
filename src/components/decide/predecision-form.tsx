@@ -55,7 +55,7 @@ export function PreDecisionForm({
       <p className={HELP}>The RFP will read work started, decision pending. It never reads as decided.</p>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-cap`} className={FIELD_LABEL}>
-          Effort cap, hours
+          Hours allowed before the decision
         </label>
         <div className="flex flex-wrap items-center gap-3">
           <input

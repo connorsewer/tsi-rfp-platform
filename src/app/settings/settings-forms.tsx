@@ -253,22 +253,6 @@ export function DisplayForm() {
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend className={LEGEND}>Theme</legend>
-        <div className="grid max-w-md gap-1.5 sm:grid-cols-3">
-          <label className={choiceClass(true)}>
-            <input type="radio" name="theme" value="light" checked readOnly className={RADIO} />
-            Light
-          </label>
-          {["Dark", "System"].map((t) => (
-            <label key={t} className="flex h-8 cursor-not-allowed items-center gap-2 rounded-sm border border-border px-2 text-[13px] text-muted-foreground">
-              <input type="radio" name="theme" value={t.toLowerCase()} disabled className={RADIO} />
-              {t}
-            </label>
-          ))}
-        </div>
-        <p className={`${HELP} mt-1.5`}>Dark and System arrive with the dark theme review of every page.</p>
-      </fieldset>
     </div>
   );
 }

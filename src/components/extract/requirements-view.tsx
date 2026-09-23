@@ -139,7 +139,7 @@ export function RequirementsView({
                   p.filter === v ? "bg-surface text-foreground shadow-raised" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {label(v)}
+                {v === "artifacts" ? "Forms and attachments" : label(v)}
                 <span className="font-normal text-tertiary tabular-nums">{counts[v]}</span>
                 {v === "gates" && <KbdHint className="ml-0.5">G</KbdHint>}
               </button>
@@ -148,7 +148,7 @@ export function RequirementsView({
           {p.filter !== "artifacts" && (
             <>
               <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />
-              <FacetMenu name="Mandatory" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+              <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
               <label className="ml-auto flex h-7 w-full max-w-[280px] items-center gap-2 rounded-sm border border-border bg-surface px-2 focus-within:outline-2 focus-within:outline-focus">
                 <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
                 <span className="sr-only">Find a requirement</span>
@@ -183,7 +183,7 @@ export function RequirementsView({
                     ["Label", "w-[76px] pl-6"],
                     ["Requirement", "w-auto"],
                     ["Kind", "w-[92px] @max-[44rem]:hidden"],
-                    ["Mandatory", "w-[104px]"],
+                    ["How required", "w-[104px]"],
                     ["Response", "w-[112px] @max-[52rem]:hidden"],
                     ["Gate", "w-[236px] pr-6"],
                   ].map(([h, c]) => (

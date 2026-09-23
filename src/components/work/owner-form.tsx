@@ -65,7 +65,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
       <div className="grid gap-1.5">
         <Label htmlFor={id}>{text}</Label>
         <select id={id} name={id} className={SELECT} defaultValue={current ?? ""}>
-          <option value="">Leave unassigned</option>
+          <option value="">{current ? "Keep as is" : "Leave unassigned"}</option>
           {roster.map((person) => (
             <option key={person.person_id} value={person.person_id}>{person.name}</option>
           ))}
