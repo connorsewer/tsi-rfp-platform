@@ -1,6 +1,6 @@
 # Hosting a shared copy
 
-Status: proposed 2026-09-23, host choice pending Connor. The laptop setup is unchanged by anything here.
+Status: Railway chosen by Connor on 2026-09-23 (D-019). The laptop setup is unchanged by anything here.
 
 ## Why not Vercel yet, and why no new database
 
