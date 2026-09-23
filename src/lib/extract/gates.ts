@@ -4,7 +4,9 @@ import { facts_registry, requirement_gates, requirements, workflow_events } from
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
+import { policy } from "@/config/policy";
 import { writeSourceReferences } from "./context";
+import { applyGateRead, judgeGates } from "./gate-judge";
 
 export type GateFinalDisposition = (typeof GATE_FINAL_DISPOSITION)[number];
 
@@ -74,15 +76,27 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
     };
   }
 
-  const known = new Set(candidates.map((r) => r.requirement_id));
+  const known = new Map(candidates.map((r) => [r.requirement_id, r] as const));
   const by_classification: Record<string, number> = {};
   let gates_written = 0;
 
-  const written = new Set<string>();
-  for (const gate of run.output.result.gates) {
-    if (!known.has(gate.requirement_id) || written.has(gate.requirement_id)) continue; // invented or repeated ids are dropped
-    written.add(gate.requirement_id);
-    if (gate.confidence < 0.5 && gate.system_classification === "unresolved") continue; // a shrug is not a gate
+  const seen = new Set<string>();
+  const toWrite = run.output.result.gates.filter((gate) => {
+    if (!known.has(gate.requirement_id) || seen.has(gate.requirement_id)) return false; // invented or repeated ids are dropped
+    seen.add(gate.requirement_id);
+    return !(gate.confidence < 0.5 && gate.system_classification === "unresolved"); // a shrug is not a gate
+  });
+  // D-038: Jev's second opinion on each gate, against the same registered facts.
+  const reads = await judgeGates(
+    gateway,
+    toWrite.map((g) => ({ requirement_id: g.requirement_id, text: known.get(g.requirement_id)!.requirement_text })),
+    registryFacts(db).map((f) => f.text),
+    { rfp_id, correlation_id },
+  );
+  const accept = policy.decision.gate_judge_accept.value;
+
+  for (const assessed of toWrite) {
+    const gate = { ...assessed, ...applyGateRead(assessed, reads.get(assessed.requirement_id), accept) };
     db.insert(requirement_gates)
       .values({
         rfp_id,
