@@ -29,6 +29,7 @@ export const GROUP_LABEL: Record<string, string> = {
 };
 
 const SETTING: Record<string, string> = {
+  "decision.loss_theme_accept": "Loss theme line",
   "decision.gate_judge_accept": "Gate second opinion line",
   "intake.triage_accept": "Intake read accept line",
   "decision.decision_sla_hours": "Decision SLA",
@@ -56,6 +57,7 @@ const SETTING: Record<string, string> = {
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
 const USED_ON: Record<string, string[]> = {
+  "decision.loss_theme_accept": ["Decide"],
   "decision.gate_judge_accept": ["Package", "Today"],
   "intake.triage_accept": ["Intake"],
   "decision.decision_sla_hours": ["Decide", "Today"],

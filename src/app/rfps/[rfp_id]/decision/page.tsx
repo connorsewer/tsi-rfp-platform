@@ -20,7 +20,9 @@ import { getDb } from "@/lib/domain/db";
 import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
-import { lossThemes, winningMaterial } from "@/lib/outcomes/lessons";
+import { lossText, lossThemes, winningMaterial } from "@/lib/outcomes/lessons";
+import { readLossThemes } from "@/lib/outcomes/loss-judge";
+import { gateway } from "@/lib/ai-gateway/index";
 import { trackRecord } from "@/lib/outcomes/outcomes";
 import { contractTerms } from "@/lib/write/contract-positions";
 import { ContractTermsList } from "@/components/decide/contract-terms";
@@ -75,7 +77,10 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const record = trackRecord(db, rfp_id);
   // Themes read every similar loss, not only the lines listed.
   const all = trackRecord(db, rfp_id, Infinity);
-  const lessons = { lost: all.lines.filter((l) => l.final_outcome === "lost").length, themes: lossThemes(all), material: winningMaterial(db, rfp_id) };
+  const losses = all.lines.filter((l) => l.final_outcome === "lost");
+  // D-039: Jev's themes, read once per loss and reused. New reads only when TypeSafe answers them.
+  const jev = await readLossThemes(db, gateway, losses.map(lossText), { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: Boolean(process.env.TYPESAFE_API_KEY) });
+  const lessons = { lost: losses.length, themes: lossThemes(all, jev), material: winningMaterial(db, rfp_id) };
   const terms = contractTerms(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;

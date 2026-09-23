@@ -29,6 +29,11 @@ function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
+/** The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-039). */
+export function judgePromptHash(state: Record<string, unknown>, questions: JudgeQuestion[]): string {
+  return sha256(JSON.stringify({ state, questions }));
+}
+
 // ------------------------------------------------------------ typesafe adapter
 
 interface TypesafeNoulAnswer {
@@ -116,7 +121,7 @@ async function judgeTypesafe(state: Record<string, unknown>, questions: JudgeQue
     model_id: res.model || "jev",
     tier: null,
     judge_adapter: "typesafe",
-    prompt_hash: sha256(JSON.stringify({ state, questions })),
+    prompt_hash: judgePromptHash(state, questions),
     schema_version: TASK_SCHEMA_VERSION,
     retrieval_snapshot_id: null,
     source_reference_ids: [],
