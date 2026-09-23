@@ -25,6 +25,7 @@ import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { documentsToRenew } from "@/lib/library/artifact-match";
+import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -38,7 +39,7 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "renew_documents", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "renew_documents", "directory_gaps", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -80,7 +81,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "link" | "readonly";
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -658,6 +659,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   const renewAct = renewDocuments(db, actorId, now);
   if (renewAct) drafts.push(renewAct);
 
+  // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
+  const gapsAct = actorId === DEMO_ACTOR_ID ? directoryGapsAct(db) : null;
+  if (gapsAct) drafts.push(gapsAct);
+
   return drafts
     .map((d): Act => ({ ...d, group: d.group ?? groupFor(d.dueAt, now), ...dueTextFor(d.dueAt, d.dueLabel, now) }))
     .sort(compareActs);
@@ -767,6 +772,43 @@ function renewDocuments(db: Db, actorId: string, now: Date): Draft | null {
   };
 }
 
+/**
+ * D-022. Subject areas with no owner (an owner who left counts), owned areas with no backup,
+ * and people who left with questions still in their name: one act, never one per area. A
+ * leaver's open work is what can slip a deadline, so it ranks above the naming.
+ */
+function directoryGapsAct(db: Db): Draft | null {
+  const gaps = directoryGaps(db);
+  const leavers = leaversWithWork(db);
+  if (!gaps.length && !leavers.length) return null;
+  const owners = gaps.filter((g) => g.need === "owner").length;
+  const backups = gaps.length - owners;
+  const total = gaps.length + leavers.length;
+  const parts = [
+    owners && `${owners} without an owner`,
+    backups && `${backups} without a backup`,
+    leavers.length && `${plural(leavers.length, "person", "people")} left`,
+  ].filter(Boolean);
+  const leaverLine = leavers.length
+    ? ` ${leavers.map((l) => l.name).join(" and ")} left with ${plural(leavers.reduce((n, l) => n + l.questions.length, 0), "open question")} still in their name.`
+    : "";
+  return {
+    id: "directory_gaps:sme",
+    kind: "directory_gaps",
+    title: `Fill ${plural(total, "gap")} in the SME directory`,
+    objectLabel: `SME directory · ${parts.join(", ")}`,
+    rfpId: null,
+    rfpName: null,
+    dueAt: null,
+    dueLabel: null,
+    evidenceSummary: `Questions route to a subject area's owner, and to the backup while the owner is away. An area with nobody on file stays unassigned.${leaverLine}`,
+    href: "",
+    stage: "SME directory",
+    formKind: "directory_gaps",
+    priority: leavers.length ? "milestone_delay" : owners ? "content" : "informational",
+  };
+}
+
 // ------------------------------------------------------------------ done today
 
 const DONE_TITLES: Partial<Record<string, string>> = {
@@ -788,6 +830,8 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.trust_status_changed": "Changed a library item's trust status",
   "content.owner_assigned": "Named a library item's owner",
   "requirement.owner_assigned": "Assigned a question owner",
+  "person.away_set": "Marked someone away or back",
+  "domain_owner.named": "Named an owner or backup in the SME directory",
   "final_qa.started": "Started final QA",
   "final_qa.signed_off": "Signed off final QA",
   "submission.authorized": "Authorized the submission",
@@ -823,10 +867,12 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned owners to ${batch} questions`;
     if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
+    if (ev.event_type === "person.away_set") title = `Marked ${ev.metadata.name ?? "someone"} ${ev.new_state ? "away" : "back"}`;
+    if (ev.event_type === "domain_owner.named") title = `Named ${ev.metadata.name ?? "someone"} ${ev.metadata.role === "primary" ? "owner" : "backup"} for ${ev.metadata.subject ?? label(String(ev.metadata.domain ?? ""))}`;
     return {
       id: ev.event_id,
       title,
-      objectLabel: rfp ? rfpShortName(rfp) : ev.intake_event_id ? "Intake" : ev.event_type.startsWith("content.") ? "Library" : "",
+      objectLabel: rfp ? rfpShortName(rfp) : ev.intake_event_id ? "Intake" : ev.event_type.startsWith("content.") ? "Library" : ev.event_type === "person.away_set" || ev.event_type === "domain_owner.named" ? "SME directory" : "",
       rfpId: ev.rfp_id,
       at: ev.event_at,
       href: rfp ? `/rfps/${rfp.rfp_id}/timeline` : null,

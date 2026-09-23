@@ -106,6 +106,9 @@ describe("openActs", () => {
   it("derives every kind from current rows", () => {
     const { db } = seed();
     // renew_documents needs a library file close to its valid-through date (D-021).
+    // directory_gaps needs a subject area with no backup (D-022).
+    const neil = db.insert(S.people).values({ name: "Neil Carter" }).returning().get();
+    db.insert(S.domain_owners).values({ person_id: neil.person_id, domain: "information_security", role_type: "primary" }).run();
     db.insert(S.content_items).values({ title: "PCI AOC - TSI - exp 2026-10-10", content_type: "attachment", content_text_or_reference: "c", content_hash: "c", origin: "document_library", metadata: { doc_type: "pci_aoc", entity: "TSI", valid_through: "2026-10-10" } }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);

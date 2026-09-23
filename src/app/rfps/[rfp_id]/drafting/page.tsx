@@ -15,6 +15,7 @@ import { flagPhrase, stripMarkers } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
+import { ExpertLine } from "@/components/write/expert-line";
 import { VersionSelect } from "@/components/write/version-select";
 import {
   Checks,
@@ -35,6 +36,8 @@ import { ownedDomains } from "@/lib/review/sme";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { answerDetail, answerRows } from "@/lib/write/answers";
+import { questionCover } from "@/lib/write/owners";
+import { setPersonAway } from "@/app/today/directory-actions";
 import { draftOneAnswer, draftRemainingAnswers } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
@@ -113,6 +116,9 @@ export default async function WriteAnswersPage({
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * Math.min(remaining, DRAFTS_PER_CLICK))} for the next ${Math.min(remaining, DRAFTS_PER_CLICK)}` : ""}`;
 
   const r = detail.requirement;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
   const meta = [
     r.label,
     label(r.response_type),
@@ -214,6 +220,7 @@ export default async function WriteAnswersPage({
                       assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                     />
                   </div>
+                  {cover && <ExpertLine key={`expert-${r.requirement_id}`} cover={cover} today={today} setAway={setPersonAway} />}
                 </header>
 
                 {!item ? (
