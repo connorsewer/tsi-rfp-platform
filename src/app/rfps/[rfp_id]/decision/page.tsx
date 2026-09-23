@@ -190,7 +190,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           )}
         </Section>
 
-        <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval approver={sla.approver} />}>
+        <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
           <p className="text-[13px]">
             {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
             {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
@@ -400,7 +400,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               ))}
             </div>
             <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              Service packages are the vault&rsquo;s proposed set. <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} />
+              Service packages are the vault&rsquo;s proposed set. <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />
             </p>
           </details>
         </section>

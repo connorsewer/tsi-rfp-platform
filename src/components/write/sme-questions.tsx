@@ -56,7 +56,7 @@ function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRef }: { 
       }}
     >
       <p className={HELP}>
-        Approving starts the 3-day clock (<PendingApproval approver="Nikki Parker" className="align-baseline" />
+        Approving starts the 3-day clock (<PendingApproval approver="Nikki Parker" href="/policy#sme.default_question_due_days" className="align-baseline" />
         ). It doesn&rsquo;t send anything.
       </p>
       <ActFooter act="Approve dispatch" actorName={actor} pending={pending} missing={missing} error={error} />

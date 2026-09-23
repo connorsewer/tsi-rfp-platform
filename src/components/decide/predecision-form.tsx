@@ -68,7 +68,7 @@ export function PreDecisionForm({
             onChange={(e) => setHours(e.target.value)}
             className="h-8 w-24 rounded-sm border border-input bg-surface px-2 text-[13px] tabular-nums outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
           />
-          <PendingApproval approver={capApprover} />
+          <PendingApproval approver={capApprover} href="/policy#decision.pre_decision_effort_cap_hours" />
         </div>
       </div>
       <dl className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-[max-content_minmax(0,1fr)]">

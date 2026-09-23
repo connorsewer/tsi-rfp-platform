@@ -1,0 +1,68 @@
+import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
+import { ceilingFor, ceilingSource } from "@/lib/ai-gateway/spend";
+import type { Db } from "@/lib/domain/db";
+import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
+import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
+
+export interface SpendRow {
+  provider: AiProvider;
+  ceiling_usd: number;
+  ceiling_source: "env" | "policy";
+  /** What the gateway counts against the ceiling: this window, TypeSafe judge runs excluded. */
+  spent_usd: number;
+  reached: boolean;
+}
+
+export interface RfpSpendRow {
+  rfp_id: string;
+  rfp_name: string;
+  total_usd: number;
+  runs: number;
+}
+
+export interface SettingsView {
+  spend: SpendRow[];
+  total_usd: number;
+  window_start: string | null;
+  by_rfp: RfpSpendRow[];
+}
+
+/**
+ * settings.md (WO-UI-29) Spend. Reads the same numbers `ensureSpendAllowed` checks, without its
+ * side effect of pinning the window start, so the page never writes on render.
+ */
+export async function settingsView(db: Db): Promise<SettingsView> {
+  const window_start = (await getSpendWindowStart(db)) ?? null;
+  const since = window_start ? gte(ai_runs.generated_at, window_start) : undefined;
+  const counted = db
+    .select({ provider: ai_runs.provider, total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
+    .from(ai_runs)
+    .where(and(since, sql`coalesce(${ai_runs.judge_adapter}, '') != 'typesafe'`))
+    .groupBy(ai_runs.provider)
+    .all();
+  const spentBy = Object.fromEntries(counted.map((r) => [r.provider, r.total]));
+
+  const spend = AI_PROVIDER.map((provider) => {
+    const ceiling_usd = ceilingFor(provider);
+    const spent_usd = spentBy[provider] ?? 0;
+    return { provider, ceiling_usd, ceiling_source: ceilingSource(provider), spent_usd, reached: spent_usd >= ceiling_usd && (ceiling_usd > 0 || spent_usd > 0) };
+  });
+
+  const total = db.select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` }).from(ai_runs).get();
+
+  const by_rfp = db
+    .select({
+      rfp_id: rfp_opportunities.rfp_id,
+      rfp_name: rfp_opportunities.rfp_name,
+      total_usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)`,
+      runs: sql<number>`count(${ai_runs.ai_run_id})`,
+    })
+    .from(ai_runs)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, ai_runs.rfp_id))
+    .groupBy(rfp_opportunities.rfp_id)
+    .orderBy(desc(sql`sum(${ai_runs.cost_usd})`))
+    .all();
+
+  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp };
+}

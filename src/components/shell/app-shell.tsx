@@ -91,6 +91,13 @@ function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, t
     });
   }, []);
 
+  // Settings › Display sets density too; keep the rail's toggle label in step.
+  useEffect(() => {
+    const follow = (e: Event) => setDensity((e as CustomEvent<Density>).detail === "compact" ? "compact" : "comfortable");
+    window.addEventListener("tsi:density", follow);
+    return () => window.removeEventListener("tsi:density", follow);
+  }, []);
+
   const closePanel = useCallback(() => void setEv(null), [setEv]);
 
   useEffect(() => {
