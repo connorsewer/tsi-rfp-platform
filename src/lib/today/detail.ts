@@ -8,6 +8,8 @@ import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
 import { suggestedOutcome } from "@/lib/intake/outcomes";
 import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
+import { storedBinding } from "@/lib/review/binding";
+import { policy } from "@/config/policy";
 import { REVIEWED } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -220,11 +222,16 @@ export interface AnswerInReview {
   status: string;
   /** Every flag that isn't green, as the chip shows it, with the claim it is about. */
   flags: Array<GovEncoding & { claim: string; detail: string }>;
+  /** D-044: Jev reads the draft as committing TSI to a price, a deadline, a service level or a legal term. */
+  binding: boolean;
 }
 
 const IN_REVIEW = new Set(["drafted", "needs_domain_review", "owner_review"]);
 
-/** The review_answers act's answers: the latest version per question, in review, clean ones first, then package order. */
+/**
+ * The review_answers act's answers: the latest version per question, in review, clean ones
+ * first; within each, the ones that commit TSI first (D-044); then package order.
+ */
 export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).orderBy(asc(response_items.version)).all();
   const latest = new Map(versions.map((v) => [v.requirement_id, v] as const));
@@ -236,8 +243,17 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
       .all()
       .map((r) => [r.id, r] as const),
   );
-  return [...latest.values()]
-    .filter((v) => IN_REVIEW.has(v.status))
+  const inReview = [...latest.values()].filter((v) => IN_REVIEW.has(v.status));
+  const accept = policy.drafting.binding_accept.value;
+  const binding = storedBinding(
+    db,
+    inReview.map((v) => ({
+      key: v.response_item_id,
+      requirement: reqs.get(v.requirement_id)?.text ?? "",
+      answers: versions.filter((x) => x.requirement_id === v.requirement_id).map((x) => x.response_text).reverse(),
+    })),
+  );
+  return inReview
     .map((v) => {
       const req = reqs.get(v.requirement_id);
       return {
@@ -250,7 +266,8 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
         version: v.version,
         status: v.status,
         flags: v.governance_flags.filter((f) => f.verdict !== "green").map((f) => ({ ...encodeFlag(f), claim: f.claim_text, detail: f.detail })),
+        binding: (binding.get(v.response_item_id) ?? 0) >= accept,
       };
     })
-    .sort((a, b) => Number(a.flags.length > 0) - Number(b.flags.length > 0) || a.ordinal - b.ordinal);
+    .sort((a, b) => Number(a.flags.length > 0) - Number(b.flags.length > 0) || Number(b.binding) - Number(a.binding) || a.ordinal - b.ordinal);
 }
