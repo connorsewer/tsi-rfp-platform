@@ -6,7 +6,7 @@ import { ai_runs, content_items, workflow_events } from "@/lib/domain/schema";
 import type { AiRunResult, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "@/lib/ai-gateway/tasks";
 import { shelfOf } from "@/lib/library/shelves";
-import { CONTENT_DOMAIN_KEYWORDS } from "./domains";
+import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "./domains";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "./fts";
 import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
 
@@ -86,7 +86,6 @@ export interface EnrichReport {
 }
 
 const TOPICS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
-const TOPIC_WORDS = (t: string) => `${t.replace(/_/g, " ")}: ${CONTENT_DOMAIN_KEYWORDS[t].slice(0, 6).join(", ")}`;
 const LOB_WORDS: Record<string, string> = {
   ARM: "accounts receivable management, third-party and first-party collections",
   HCRCM: "healthcare revenue cycle management",
@@ -105,7 +104,7 @@ export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false): Judge
       id: "topic",
       question: "Which subject area does this library item mainly answer questions about?",
       options: [...TOPICS, "none"],
-      descriptions: { ...Object.fromEntries(TOPICS.map((t) => [t, TOPIC_WORDS(t)])), none: "none of these" },
+      descriptions: { ...Object.fromEntries(TOPICS.map((t) => [t, domainDescription(t)])), none: "none of these" },
     },
     {
       kind: "choice",

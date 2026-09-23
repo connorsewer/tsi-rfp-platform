@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { answerRows } from "./answers";
+import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { assignQuestionOwners, defaultOwnerFor, fillDefaultOwners, ownerEvents, questionDomains, questionsInScope } from "./owners";
+import { judgeSubjects } from "./subject-judge";
 
 const NIKKI = "nikki.parker";
 
@@ -156,5 +158,43 @@ describe("fillDefaultOwners", () => {
     const { db, rfp } = seed();
     expect(fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: "" }).ok).toBe(false);
     expect(fillDefaultOwners(db, { rfp_id: "nope", actor_id: NIKKI }).ok).toBe(false);
+  });
+});
+
+describe("judgeSubjects (D-026)", () => {
+  /** Answers each question in turn from `picks`; records the states it was shown. */
+  function stubJudge(picks: Array<[string, number]>): Pick<AiGateway, "judge"> & { states: Array<Record<string, unknown>> } {
+    const states: Array<Record<string, unknown>> = [];
+    return {
+      states,
+      async judge(state, questions): Promise<JudgeResult> {
+        states.push(state);
+        const answers = questions.map((q, i) => ({ kind: "choice" as const, id: q.id, choice: picks[i][0], probabilities: { [picks[i][0]]: picks[i][1] } }));
+        return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 1, output_tokens: 1, cost_usd: null, latency_ms: 1 }, ai_run_id: "stub" };
+      },
+    };
+  }
+
+  it("asks only about the questions the keyword table can't place, and the fill routes the confident ones", async () => {
+    const { db, rfp, exp, offices, lee } = seed();
+    const gateway = stubJudge([["legal", 0.9], ["information_security", 0.5]]);
+    const judged = await judgeSubjects(db, gateway, rfp.rfp_id, "c1");
+    expect(gateway.states).toHaveLength(1);
+    expect((gateway.states[0].questions as Array<{ text: string }>).map((q) => q.text)).toEqual([exp.requirement_text, offices.requirement_text]);
+    expect(judged.get(exp.requirement_id)).toEqual({ domain: "legal", probability: 0.9, calibrated: true });
+
+    const r = fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, judged });
+    expect(r).toMatchObject({ ok: true, assigned: 4, judged: 1, no_owner: 1 });
+    expect(ownerOf(db, exp.requirement_id)).toBe(lee.person_id);
+    expect(ownerOf(db, offices.requirement_id)).toBeNull(); // 0.5 is under the accept line
+    const event = r.ok ? ownerEvents(db, r.correlation_id).find((e) => e.related_object_id === exp.requirement_id) : null;
+    expect(event?.metadata).toMatchObject({ rule: "judged_subject", domain: "legal", probability: 0.9, calibrated: true });
+  });
+
+  it("leaves the keyword fill alone when the judge is unavailable", async () => {
+    const { db, rfp } = seed();
+    const judged = await judgeSubjects(db, { judge: async () => { throw new Error("401"); } }, rfp.rfp_id, "c1");
+    expect(judged.size).toBe(0);
+    expect(fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, judged })).toMatchObject({ ok: true, assigned: 3, judged: 0 });
   });
 });
