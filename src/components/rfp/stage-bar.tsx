@@ -11,6 +11,8 @@ export interface SubCounts {
   sme: number;
   registry: number;
   requirements: number;
+  /** Fields extraction couldn't find; the Fields segment reads "11 missing" (package.md). */
+  fieldsMissing: number;
 }
 
 const SUB_COUNT: Record<string, keyof SubCounts> = {
@@ -18,6 +20,7 @@ const SUB_COUNT: Record<string, keyof SubCounts> = {
   review: "sme",
   "drafting/registry": "registry",
   requirements: "requirements",
+  extraction: "fieldsMissing",
 };
 
 /** WO-UI-04. Package · Decide · Write · Submit · Activity, and the stage's sub-views as a segmented control on the right. */
@@ -64,7 +67,12 @@ export function StageBar({ rfpId, facts, counts }: { rfpId: string; facts: Stage
                 )}
               >
                 {v.label}
-                {key && <span className="font-normal text-tertiary tabular-nums">{counts[key]}</span>}
+                {key && (key !== "fieldsMissing" || counts[key] > 0) && (
+                  <span className="font-normal text-tertiary tabular-nums">
+                    {counts[key]}
+                    {key === "fieldsMissing" && " missing"}
+                  </span>
+                )}
               </Link>
             );
           })}

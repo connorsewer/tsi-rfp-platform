@@ -28,6 +28,7 @@ export function RunExtraction({
     <div className="flex flex-wrap items-center gap-3">
       <Button
         type="button"
+        variant="outline"
         disabled={pending || running}
         aria-busy={pending}
         onClick={() =>
@@ -38,10 +39,10 @@ export function RunExtraction({
           })
         }
       >
-        {pending ? "Reading the package…" : running ? "Running…" : label}
+        {pending ? "Starting…" : running ? "Running" : label}
       </Button>
-      {result && (
-        <p role="status" className={`text-sm ${result.ok ? "text-muted-foreground" : "text-gov-red"}`}>
+      {result && !result.ok && (
+        <p role="alert" className="text-[13px] text-gov-contradicts">
           {result.message}
         </p>
       )}

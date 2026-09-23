@@ -49,6 +49,7 @@ export function rfpFrame(db: Db, rfpId: string) {
     sme: db.select({ n: sql<number>`count(*)` }).from(sme_questions).where(eq(sme_questions.rfp_id, rfpId)).get()?.n ?? 0,
     registry: db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0,
     requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(eq(requirements.rfp_id, rfpId)).get()?.n ?? 0,
+    fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),
   };
   return {
     rfp,

@@ -1,22 +1,36 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { label } from "@/components/rfp/labels";
+import { useEffect, useId, useState, useTransition } from "react";
+import { toast } from "sonner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
+import { cn } from "@/lib/utils";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 
-const SELECT =
-  "h-9 rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+/** The dispositions a suggestion points at. A different pick asks why it differs. */
+const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
+  pass_candidate: ["pass"],
+  conditional_candidate: ["exception_approved", "equivalent_control_accepted"],
+  unresolved: ["unresolved"],
+  likely_fail_candidate: ["fail"],
+};
+
+export function differsFromSuggestion(suggested: string | null | undefined, disposition: string): boolean {
+  if (!suggested || !disposition) return false;
+  return !(SUGGESTED_DISPOSITION[suggested] ?? []).includes(disposition);
+}
 
 /**
- * Records a gate disposition. Nothing else in the app writes one. The select
- * starts empty (WO-UI-12): the current disposition and the system's
- * classification show beside it as chips, and neither is preselected.
+ * package.md gate sheet, in the HumanActForm shape (components.md): the suggestion is a
+ * dashed chip and never preselected, six radios with 1 to 6, a required rationale that
+ * becomes an override reason when the pick differs from the suggestion, "Records as",
+ * and one act-named button. Nothing else in the app writes a disposition.
  */
 export function GateForm({
   rfpId,
@@ -24,7 +38,9 @@ export function GateForm({
   current,
   suggested,
   actorId,
+  actorName = "Nikki Parker",
   record,
+  keys = false,
 }: {
   rfpId: string;
   gateId: string;
@@ -32,59 +48,117 @@ export function GateForm({
   /** The gate's `system_classification`, when the caller has it. */
   suggested?: string | null;
   actorId: string;
+  actorName?: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  /** Own 1 to 6 and ⌘↵ while this form is the open sheet. */
+  keys?: boolean;
 }) {
   const [disposition, setDisposition] = useState("");
-  const [result, setResult] = useState<GateActionResult | null>(null);
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const notesId = useId();
+  const differs = differsFromSuggestion(suggested, disposition);
+
+  const missing = !disposition ? "Choose a disposition." : !notes.trim() ? (differs ? "Say why this differs from the suggestion." : "Say what settled it.") : null;
+
+  const submit = () => {
+    if (missing || pending) return;
+    const formData = new FormData();
+    formData.set("gate_id", gateId);
+    formData.set("decided_by", actorId);
+    formData.set("final_disposition", disposition);
+    formData.set("notes", notes.trim());
+    setError(null);
+    start(async () => {
+      const r = await record(rfpId, formData);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      setDisposition("");
+      setNotes("");
+      router.refresh();
+    });
+  };
+
+  useEffect(() => {
+    if (!keys) return;
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        submit();
+        return;
+      }
+      const t = e.target as HTMLElement | null;
+      if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[1-6]$/.test(e.key)) {
+        e.preventDefault();
+        setDisposition(GATE_FINAL_DISPOSITION[Number(e.key) - 1]);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
     <form
-      className="flex flex-wrap items-end gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!disposition) return;
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await record(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
       }}
     >
-      <input type="hidden" name="gate_id" value={gateId} />
-      <input type="hidden" name="decided_by" value={actorId} />
-      <div className="grid gap-1">
-        <label htmlFor={`disposition_${gateId}`} className="text-xs font-semibold text-muted-foreground">
-          Disposition
-        </label>
-        <select id={`disposition_${gateId}`} name="final_disposition" value={disposition} onChange={(e) => setDisposition(e.target.value)} className={SELECT} required>
-          <option value="" disabled>
-            Choose a disposition
-          </option>
-          {GATE_FINAL_DISPOSITION.map((d) => (
-            <option key={d} value={d}>
-              {label(d)}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="grid gap-1">
-        <label htmlFor={`notes_${gateId}`} className="text-xs font-semibold text-muted-foreground">
-          Rationale
-        </label>
-        <Input id={`notes_${gateId}`} name="notes" className="h-9 w-64" placeholder="What settled it" autoComplete="off" />
-      </div>
-      <Button type="submit" variant="outline" disabled={pending || !disposition} aria-busy={pending}>
-        {pending ? "Recording…" : "Record"}
-      </Button>
-      <div className="flex flex-wrap items-center gap-2 pb-2">
-        {current !== "unresolved" && <GovernanceChip {...encode("gate_disposition", current)} label={`Now: ${encode("gate_disposition", current).label}`} />}
+      <div className="flex flex-wrap items-center gap-2 text-[13px]">
         {suggested && <GovernanceChip {...encode("gate_classification", suggested)} suggested />}
-        <p className="text-xs text-muted-foreground">
-          {result ? result.message : disposition ? `Records as ${actorId}.` : "Choose a disposition to record it."}
+        {current !== "unresolved" && <GovernanceChip {...encode("gate_disposition", current)} label={`Now: ${encode("gate_disposition", current).label}`} />}
+        <span className="text-muted-foreground">The system suggests. A person decides, with a reason.</span>
+      </div>
+      <fieldset>
+        <legend className="mb-1.5 text-[13px] font-medium">Disposition</legend>
+        <div className="grid grid-cols-2 gap-1.5 @min-[560px]:grid-cols-3">
+          {GATE_FINAL_DISPOSITION.map((d, i) => {
+            const e = encode("gate_disposition", d);
+            return (
+              <label
+                key={d}
+                className={cn(
+                  "flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-[13px]",
+                  disposition === d ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
+                )}
+              >
+                <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className="size-3.5 accent-[var(--activity)]" />
+                <span className="flex-1 truncate">{e.label}</span>
+                {keys && <kbd className="kbd">{i + 1}</kbd>}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={notesId} className="text-[13px] font-medium">
+          {differs ? "Why this differs from the suggestion" : "Rationale"}
+        </label>
+        <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
+      </div>
+      {error && (
+        <p role="alert" className="text-[13px] text-gov-contradicts">
+          {error}
         </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" disabled={!!missing || pending} aria-busy={pending}>
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Record gate disposition
+          {keys && <KbdHint onDark>⌘↵</KbdHint>}
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          Records as <b className="font-medium text-foreground">{actorName}</b>
+          {missing ? ` · ${missing}` : ""}
+        </span>
       </div>
     </form>
   );
