@@ -5,6 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { content_items, people, response_items, review_requests, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
+import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { editResponse } from "./states";
 
 /**
@@ -222,6 +223,8 @@ export function recordReview(
     result_content_version: libraryVersion,
     edited: action === "edit_and_approve",
   });
+  // D-029: approving a recheck-packet entry is the recheck; its next date moves on.
+  afterRecheckReview(db, done, now);
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? "you";
   const first = name.replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/)[0];
   return {

@@ -21,6 +21,7 @@ import { requirements, response_items, rfp_opportunities } from "@/lib/domain/sc
 import { encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { sourceChanges } from "@/lib/library/source-changes";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { smeView } from "@/lib/review/sme-view";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -259,6 +260,25 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
               <span className="min-w-0 truncate">{d.title}</span>
               <span className={d.state === "expired" ? "shrink-0 text-gov-contradicts tabular-nums" : "shrink-0 text-muted-foreground tabular-nums"}>
                 {d.state === "expired" ? "Expired" : "Expires"} {new Date(`${d.valid_through}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Context>
+    );
+  }
+  if (act.kind === "source_changed") {
+    const changes = sourceChanges(db).filter((c) => objectId === "library" || c.owner_id === actorId);
+    return (
+      <Context>
+        <ul className="flex flex-col text-[13px]">
+          {changes.map((c) => (
+            <li key={c.response_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
+              <a href={`/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}`} className="min-w-0 truncate text-link underline-offset-2 hover:underline">
+                {c.label} · {c.rfp_name}
+              </a>
+              <span className="min-w-0 shrink truncate text-muted-foreground">
+                {c.title}, version {c.version}
               </span>
             </li>
           ))}

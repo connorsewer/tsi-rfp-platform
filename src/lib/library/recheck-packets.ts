@@ -1,0 +1,142 @@
+import { and, eq, inArray } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
+import type { Db } from "@/lib/domain/db";
+import { content_items, people, review_requests, workflow_events } from "@/lib/domain/schema";
+import { createReviewRequest, hashToken, resolveReviewLink, reviewPath, type LinkState, type ReviewRequestRow } from "@/lib/review/review-links";
+import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadence";
+
+/**
+ * D-029. Recheck packets. Instead of the library holder rechecking every answer that comes
+ * due (D-023), each owner gets one review link covering all of theirs. The packet is plain
+ * review links (D-018), one per entry at its current version, whose tokens derive from one
+ * packet token: `<packet>.1`, `<packet>.2`... The packet link lists them; each opens the usual
+ * review page. An owner who approves an entry as still accurate has done the recheck, so its
+ * next date moves on by the cadence. An edit is a new version and goes back to review (#13).
+ * Nothing sends (rule 8): the holder copies the link into their own email.
+ */
+
+/** Marks a review link as a recheck, so recording it can restamp the date. */
+export const RECHECK_ASK = "Recheck:";
+/** A packet never holds more than this many entries; the rest wait for next week's. */
+export const PACKET_MAX = 25;
+
+export const packetChildToken = (packet: string, i: number) => `${packet}.${i}`;
+
+/** "<packet>.3" -> { packet, index: 3 }; anything else -> null. Base64url tokens never contain a dot. */
+export function parseChildToken(token: string): { packet: string; index: number } | null {
+  const m = /^([A-Za-z0-9_-]{20,})\.(\d{1,3})$/.exec(token);
+  return m ? { packet: m[1], index: Number(m[2]) } : null;
+}
+
+export interface OwnerPacket {
+  owner_id: string;
+  owner_name: string;
+  items: RecheckItem[];
+  /** Entries already out for recheck on an open link. */
+  out: number;
+}
+
+/** Entries due for a recheck, grouped by the person who should recheck them, minus those already out. */
+export function packetsToSend(db: Db, now: Date = new Date()): OwnerPacket[] {
+  const due = rechecksDue(db, now).filter((i) => i.owner_id);
+  if (!due.length) return [];
+  const open = new Set(
+    db
+      .select({ target_id: review_requests.target_id, action: review_requests.requested_action, expires_at: review_requests.expires_at })
+      .from(review_requests)
+      .where(and(eq(review_requests.target_type, "content_item"), eq(review_requests.status, "open"), inArray(review_requests.target_id, due.map((d) => d.content_item_id))))
+      .all()
+      .filter((r) => r.action?.startsWith(RECHECK_ASK) && r.expires_at > now.toISOString())
+      .map((r) => r.target_id),
+  );
+  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const byOwner = new Map<string, OwnerPacket>();
+  for (const item of due) {
+    const id = item.owner_id!;
+    if (!names.has(id)) continue;
+    const p = byOwner.get(id) ?? { owner_id: id, owner_name: names.get(id)!, items: [], out: 0 };
+    if (open.has(item.content_item_id)) p.out += 1;
+    else p.items.push(item);
+    byOwner.set(id, p);
+  }
+  return [...byOwner.values()].filter((p) => p.items.length > 0).sort((a, b) => b.items.length - a.items.length || a.owner_name.localeCompare(b.owner_name));
+}
+
+export type PacketResult = { ok: true; token: string; path: string; count: number } | { ok: false; message: string };
+
+/** One link for one owner covering every entry of theirs that is due. The token is returned once. */
+export function createRecheckPacket(db: Db, input: { owner_id: string; requested_by: string; now?: Date }): PacketResult {
+  const now = input.now ?? new Date();
+  const packet = packetsToSend(db, now).find((p) => p.owner_id === input.owner_id);
+  if (!packet) return { ok: false, message: "Nothing of theirs is due for a recheck, or it's already out on a link." };
+  const items = packet.items.slice(0, PACKET_MAX);
+  const token = randomBytes(32).toString("base64url");
+  const due_at = new Date(now.getTime() + 7 * 86_400_000).toISOString();
+  const made = db.transaction(() => {
+    items.forEach((item, i) => {
+      const r = createReviewRequest(db, {
+        target_type: "content_item",
+        target_id: item.content_item_id,
+        reviewer_person_id: input.owner_id,
+        requested_by: input.requested_by,
+        requested_action: `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it still holds; edit it if something changed. It is ${i + 1} of ${items.length} in your recheck packet.`,
+        due_at,
+        now,
+      });
+      if (!r.ok) throw new Error(r.message);
+      // Re-key the link to the packet's derived token, so one packet link reaches every entry.
+      db.update(review_requests).set({ token_hash: hashToken(packetChildToken(token, i + 1)) }).where(eq(review_requests.review_id, r.request.review_id)).run();
+    });
+    return items.length;
+  });
+  return { ok: true, token, path: reviewPath(token), count: made };
+}
+
+export interface PacketEntry {
+  index: number;
+  token: string;
+  title: string;
+  link: LinkState;
+}
+
+/** The entries behind a packet link, in order, each with its own link state. Empty when it isn't one. */
+export function packetEntries(db: Db, packet: string, now: Date = new Date()): PacketEntry[] {
+  const out: PacketEntry[] = [];
+  for (let i = 1; i <= PACKET_MAX; i++) {
+    const token = packetChildToken(packet, i);
+    const link = resolveReviewLink(db, token, now);
+    if (link.state === "unknown") break;
+    const title = db.select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, link.request.target_id)).get()?.title ?? "Library entry";
+    out.push({ index: i, token, title, link });
+  }
+  return out;
+}
+
+/**
+ * Called when a review is recorded. An owner approving an entry through a recheck link has
+ * rechecked it: the next date moves on by the cadence, with an event saying so. Trust is
+ * untouched; an edit wrote a new version, which goes back to review instead.
+ */
+export function afterRecheckReview(db: Db, request: ReviewRequestRow, now: Date = new Date()): void {
+  if (request.target_type !== "content_item" || !request.requested_action?.startsWith(RECHECK_ASK)) return;
+  if (request.action !== "approve_accurate" && request.action !== "approve_with_conditions") return;
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, request.target_id)).get();
+  if (!item || !["approved_trusted", "approved_with_conditions", "reference_only"].includes(item.trust_status)) return;
+  const next = nextRecheckAfter(now.toISOString(), item.domain_tags);
+  db.update(content_items).set({ next_review_due_at: next }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id: request.review_id,
+      rfp_id: null,
+      event_type: "content.rechecked",
+      actor_type: "user",
+      actor_id: request.reviewer_person_id,
+      previous_state: item.next_review_due_at,
+      new_state: next,
+      reason: "Rechecked through a review link",
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { review_id: request.review_id, via: "review_link", action: request.action },
+    })
+    .run();
+}

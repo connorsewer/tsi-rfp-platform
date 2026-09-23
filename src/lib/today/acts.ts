@@ -27,6 +27,7 @@ import { finalQaStatus } from "@/lib/export/final-qa";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
+import { sourceChanges } from "@/lib/library/source-changes";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
@@ -41,7 +42,7 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "renew_documents", "directory_gaps", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "renew_documents", "directory_gaps", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -661,6 +662,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   const recheck = recheckLibrary(db, actorId, now);
   if (recheck) drafts.push(recheck);
 
+  // source_changed (D-029): open answers whose cited library text changed, in one act.
+  const changed = sourceChangedAct(db, actorId, now);
+  if (changed) drafts.push(changed);
+
   // renew_documents (D-021): one act for every file that expires soon or has, never one per file.
   const renewAct = renewDocuments(db, actorId, now);
   if (renewAct) drafts.push(renewAct);
@@ -780,6 +785,34 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
 }
 
 /**
+ * D-029. Open answers whose cited library text was changed by a person after they were
+ * written or approved. The library holder sees every one; anyone else, the questions they own.
+ * Redrafting, or approving again after reading, closes each one.
+ */
+function sourceChangedAct(db: Db, actorId: string, now: Date): Draft | null {
+  const all = sourceChanges(db);
+  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((c) => c.owner_id === actorId);
+  if (items.length === 0) return null;
+  const first = items[0];
+  const rfps = new Set(items.map((c) => c.rfp_id)).size;
+  return {
+    id: actorId === DEMO_ACTOR_ID ? "source_changed:library" : `source_changed:${actorId}`,
+    kind: "source_changed",
+    title: `Look again at ${plural(items.length, "answer")} whose library text changed`,
+    objectLabel: rfps === 1 ? `${first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${plural(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
+    rfpId: rfps === 1 ? first.rfp_id : null,
+    rfpName: rfps === 1 ? first.rfp_name : null,
+    dueAt: thisFriday(now).toISOString(),
+    dueLabel: null,
+    evidenceSummary: `Someone changed library text these answers cite after they were written. Read each one against the new version. Approving it after the change, or redrafting it, closes it.`,
+    href: `/rfps/${first.rfp_id}/drafting?requirement=${first.requirement_id}`,
+    stage: "Write",
+    formKind: "link",
+    priority: "content",
+  };
+}
+
+/**
  * D-021. Current library files (not archived, not replaced) whose valid-through date is past
  * or within the Expiring window. The library holder gets all of them in one act; an owner
  * gets only theirs. Loading the renewed file supersedes the old one, which closes the act.
@@ -866,6 +899,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "intake_event.converted": "Converted an intake item to an RFP",
   "content.trust_status_changed": "Changed a library item's trust status",
   "content.owner_assigned": "Named a library item's owner",
+  "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question owner",
   "person.away_set": "Marked someone away or back",
   "domain_owner.named": "Named an owner or backup in the SME directory",
