@@ -238,10 +238,12 @@ db.insert(S.sme_questions)
 const ev = (event_type: string, extra: Partial<typeof S.workflow_events.$inferInsert> = {}) =>
   db.insert(S.workflow_events).values({ correlation_id: "fixture", rfp_id: SGI, event_type: event_type as never, actor_type: "user", actor_id: NIKKI, ...extra }).run();
 ev("portal_checklist.attested", { event_at: "2026-09-22T04:46:30.000Z" });
+ev("ai_run.completed", { actor_type: "system", actor_id: "ai-gateway", related_object_type: "ai_run", related_object_id: pkgRun, event_at: "2026-09-22T04:46:58.000Z", metadata: { task_id: "AI-TASK-006", status: "ok" } });
 ev("decision_package.generated", { actor_type: "system", actor_id: "decide.generateDecisionPackage", event_at: "2026-09-22T04:47:00.000Z" });
 ev("extraction.requirements_recorded", { actor_type: "system", actor_id: "extract.run", event_at: "2026-09-22T04:47:30.000Z", metadata: { read: "Appendix E (questionnaire) and pages 1 to 77 of Additional Documents.pdf, the first 180,000 characters" } });
-ev("bid_decision.recorded", { event_at: "2026-09-22T04:48:00.000Z" });
+ev("bid_decision.recorded", { event_at: "2026-09-22T04:48:00.000Z", reason: "Canadian public-sector collections inside our footprint; the two conditional gates are covered by the Regina office.", metadata: { decision: "pursue", recommended_decision: "needs_diligence", lane: "standard_owner_decision" } });
 ev("support_tier.overridden", { event_at: "2026-09-22T04:48:30.000Z" });
+ev("ai_run.completed", { actor_type: "system", actor_id: "ai-gateway", related_object_type: "ai_run", related_object_id: draftRun, event_at: "2026-09-22T04:49:58.000Z", metadata: { task_id: "AI-TASK-009", status: "ok" } });
 ev("response_item.drafted", { actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "response_item", related_object_id: v1, event_at: "2026-09-22T04:50:00.000Z" });
 ev("response_item.edited", { related_object_type: "response_item", related_object_id: v2, event_at: "2026-09-22T04:53:00.000Z" });
 ev("response_item.approved", {

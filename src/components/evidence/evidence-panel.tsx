@@ -152,23 +152,48 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           <RunFacts run={data.run} />
         </div>
       );
-    case "event":
+    case "event": {
+      const meta = Object.entries(data.event.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0));
       return (
         <div className="flex flex-col gap-3 p-4">
-          <Tag>Workflow event</Tag>
-          <p className="font-mono text-xs">{data.event.event_type}</p>
+          <Tag>Event {data.event.sequence}</Tag>
+          <p className="text-sm font-semibold" title={data.event.event_type}>
+            {data.label}
+          </p>
           <Facts
             rows={[
-              ["Actor", `${data.event.actor_id} (${data.event.actor_type})`],
-              ["When", new Date(data.event.event_at).toLocaleString("en-US")],
-              ["From", data.event.previous_state ?? "None"],
-              ["To", data.event.new_state ?? "None"],
-              ["Reason", data.event.reason ?? "None given"],
-              ["Sequence", <span key="s" className="font-mono text-xs">{data.event.sequence}</span>],
+              ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-xs">{data.actor}</span>],
+              ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" })],
+              ...(data.event.previous_state || data.event.new_state ? ([["State", `${data.event.previous_state ? label(data.event.previous_state) : "None"} → ${label(data.event.new_state)}`]] as Array<[string, React.ReactNode]>) : []),
+              ["Type", <span key="t" className="font-mono text-xs">{data.event.event_type}</span>],
             ]}
           />
+          {data.event.reason && <p className="text-[13px] text-pretty whitespace-pre-wrap">{data.event.reason}</p>}
+          {meta.length > 0 && (
+            <dl className="flex flex-col gap-1 border-t border-border pt-3 text-xs">
+              {meta.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2">
+                  <dt className="text-muted-foreground">{label(k)}</dt>
+                  <dd className="font-mono break-words">{typeof v === "string" && /^[a-z]+(_[a-z]+)*$/.test(v) ? label(v) : typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : JSON.stringify(v)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="flex flex-wrap gap-3 text-[13px]">
+            {data.home && (
+              <Link href={data.home.href} className="text-link underline underline-offset-2">
+                Open in {data.home.stage}
+              </Link>
+            )}
+            {data.run_id && (
+              <Link href={`?ev=run:${data.run_id}`} scroll={false} className="text-link underline underline-offset-2">
+                Open the AI run
+              </Link>
+            )}
+          </div>
         </div>
       );
+    }
   }
 }
 

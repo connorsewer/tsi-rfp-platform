@@ -1,12 +1,15 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { eventLabel, objectHome } from "@/lib/activity/events";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { actorName } from "@/lib/shell/people";
 import {
   ai_runs,
   content_items,
   document_chunks,
   facts_registry,
   package_items,
+  people,
   requirements,
   response_items,
   retrieval_snapshots,
@@ -147,6 +150,14 @@ export interface EventEvidence {
     related_object_id: string | null;
     metadata: Record<string, unknown>;
   };
+  /** "Bid decision recorded". */
+  label: string;
+  /** A person's name, or the system actor's `module.function`. */
+  actor: string;
+  /** The stage the event's object lives on. */
+  home: { href: string; stage: string } | null;
+  /** The AI run the event records or names. */
+  run_id: string | null;
 }
 
 export interface MissingEvidence {
@@ -215,6 +226,8 @@ function loadEvent(db: Db, id: string): EventEvidence | MissingEvidence {
     ? db.select().from(workflow_events).where(eq(workflow_events.sequence, Number(id))).get()
     : db.select().from(workflow_events).where(eq(workflow_events.event_id, id)).get();
   if (!e) return missing("No workflow event with this id.");
+  const meta = (e.metadata ?? {}) as Record<string, unknown>;
+  const person = e.actor_type === "user" ? db.select({ name: people.name }).from(people).where(eq(people.person_id, e.actor_id)).get()?.name : undefined;
   return {
     kind: "event",
     event: {
@@ -222,6 +235,10 @@ function loadEvent(db: Db, id: string): EventEvidence | MissingEvidence {
       previous_state: e.previous_state, new_state: e.new_state, reason: e.reason, related_object_type: e.related_object_type,
       related_object_id: e.related_object_id, metadata: e.metadata,
     },
+    label: eventLabel(e.event_type),
+    actor: e.actor_type === "user" ? actorName(e.actor_id, person ? new Map([[e.actor_id, person]]) : undefined) : e.actor_id,
+    home: e.rfp_id ? objectHome(e.rfp_id, e.related_object_type, e.event_type) : null,
+    run_id: e.related_object_type === "ai_run" ? e.related_object_id : typeof meta.ai_run_id === "string" ? meta.ai_run_id : null,
   };
 }
 
