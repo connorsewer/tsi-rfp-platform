@@ -1,0 +1,110 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, required_artifacts } from "@/lib/domain/schema";
+import { recordEvent } from "@/lib/export/paths";
+import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
+import { docState, libraryDocuments } from "./artifact-match";
+
+/**
+ * D-021. The three things a person does with a required artifact: attach the library's
+ * file, mark it provided some other way (a signed form, a notarized page), or take that
+ * back. Each is one event under the person's name. The app still attaches nothing to a
+ * submission itself; this is the record of what the person says goes in.
+ */
+
+export interface ArtifactActResult {
+  ok: boolean;
+  message: string;
+}
+
+function artifactFor(db: Db, rfp_id: string, required_artifact_id: string) {
+  const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, required_artifact_id)).get();
+  return a && a.rfp_id === rfp_id ? a : null;
+}
+
+export function attachLibraryDocument(
+  db: Db,
+  input: { rfp_id: string; required_artifact_id: string; content_item_id: string; actor_id: string },
+  now: Date = new Date(),
+): ArtifactActResult {
+  const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
+  if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
+  if (!input.actor_id) return { ok: false, message: "Attaching a file needs a named person." };
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file isn't in the library any more." };
+  const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
+  const state = docState(doc, now.toISOString().slice(0, 10));
+  if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
+  if (state === "expired") return { ok: false, message: `${doc.title} expired on ${doc.valid_through}. Load the renewed file into the library first.` };
+
+  const at = now.toISOString();
+  db.update(required_artifacts)
+    .set({ provided: true, content_item_id: doc.content_item_id, provided_by: input.actor_id, provided_at: at })
+    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
+    .run();
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "required_artifact.provided",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id: randomUUID(),
+    previous_state: a.provided ? "provided" : "not_provided",
+    new_state: "provided",
+    related_object_type: "required_artifact",
+    related_object_id: a.required_artifact_id,
+    metadata: { artifact: a.name, via: "library", content_item_id: doc.content_item_id, file: doc.title, valid_through: doc.valid_through, content_version: item.version },
+  });
+  return { ok: true, message: `${doc.title} attached.` };
+}
+
+export function markArtifactProvided(
+  db: Db,
+  input: { rfp_id: string; required_artifact_id: string; actor_id: string; note?: string },
+  now: Date = new Date(),
+): ArtifactActResult {
+  const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
+  if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
+  if (!input.actor_id) return { ok: false, message: "Marking it provided needs a named person." };
+  db.update(required_artifacts)
+    .set({ provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() })
+    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
+    .run();
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "required_artifact.provided",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id: randomUUID(),
+    previous_state: a.provided ? "provided" : "not_provided",
+    new_state: "provided",
+    reason: input.note?.trim() || null,
+    related_object_type: "required_artifact",
+    related_object_id: a.required_artifact_id,
+    metadata: { artifact: a.name, via: "outside_library" },
+  });
+  return { ok: true, message: `${a.name} marked provided.` };
+}
+
+export function clearArtifact(db: Db, input: { rfp_id: string; required_artifact_id: string; actor_id: string }): ArtifactActResult {
+  const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
+  if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
+  if (!a.provided) return { ok: true, message: "It wasn't marked provided." };
+  db.update(required_artifacts)
+    .set({ provided: false, content_item_id: null, provided_by: null, provided_at: null })
+    .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))
+    .run();
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "required_artifact.cleared",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id: randomUUID(),
+    previous_state: "provided",
+    new_state: "not_provided",
+    related_object_type: "required_artifact",
+    related_object_id: a.required_artifact_id,
+    metadata: { artifact: a.name, content_item_id: a.content_item_id },
+  });
+  return { ok: true, message: `${a.name} is no longer marked provided.` };
+}

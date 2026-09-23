@@ -362,7 +362,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.text_extracted", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement.owner_assigned",
+  "requirement_gate.disposition_recorded", "requirement.owner_assigned", "required_artifact.provided", "required_artifact.cleared",
   "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived",
   "retrieval.snapshot_created", "response_item.drafted", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
