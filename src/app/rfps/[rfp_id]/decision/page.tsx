@@ -22,6 +22,8 @@ import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
 import { lossThemes, winningMaterial } from "@/lib/outcomes/lessons";
 import { trackRecord } from "@/lib/outcomes/outcomes";
+import { contractTerms } from "@/lib/write/contract-positions";
+import { ContractTermsList } from "@/components/decide/contract-terms";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
@@ -74,6 +76,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // Themes read every similar loss, not only the lines listed.
   const all = trackRecord(db, rfp_id, Infinity);
   const lessons = { lost: all.lines.filter((l) => l.final_outcome === "lost").length, themes: lossThemes(all), material: winningMaterial(db, rfp_id) };
+  const terms = contractTerms(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
@@ -262,6 +265,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
         <Section n={6} id="s-risk" title="Risk" ev={firstCite(riskLines)} aside={risk.level && <Tag>{label(risk.level)}</Tag>}>
           <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
+          <ContractTermsList rfpId={rfp_id} terms={terms} />
         </Section>
 
         <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
