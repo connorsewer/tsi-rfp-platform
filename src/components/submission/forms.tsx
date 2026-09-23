@@ -42,6 +42,9 @@ function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }:
   );
 }
 
+/** Zoho RFP module "Disposition (Won / Lost)" values (Connor's export, 2026-09-23), minus the stray "In Guatemala". */
+const ZOHO_DISPOSITIONS = ["Won", "Lost", "Cancelled", "Pass", "Awaiting Response from Client/Prospect"] as const;
+
 const Optional = () => <span className="font-normal text-muted-foreground">(optional)</span>;
 
 /**
@@ -238,9 +241,16 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
-            Zoho deal status <Optional />
+            Zoho disposition <Optional />
           </label>
-          <Input id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8" autoComplete="off" placeholder="Closed Won" />
+          <select id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
+            <option value="">Not set in Zoho yet</option>
+            {ZOHO_DISPOSITIONS.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-disp`} className={FIELD_LABEL}>
@@ -269,7 +279,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       )}
       <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
-      <p className={HELP}>If the deal and the disposition disagree, this is filed as a mismatch for a person to resolve. Nothing closes the RFP on its own.</p>
+      <p className={HELP}>If Zoho and this record disagree, this is filed as a mismatch for a person to resolve. Nothing closes the RFP on its own.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );

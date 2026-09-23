@@ -187,7 +187,8 @@ describe("zohoPreview", () => {
     expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
     expect(preview.rows.every((r) => r.zoho_value.includes("unknown"))).toBe(true);
     expect(preview.rows.find((r) => r.field === "Tier")).toMatchObject({ zoho_module: "RFPs", conflict_policy: "no_silent_overwrite", confirmed: false });
-    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "unmapped", zoho_field: "unmapped" });
+    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "RFPs", zoho_field: "Client_Prospect_Name" });
+    expect(preview.rows.find((r) => r.field === "Value")).toMatchObject({ zoho_module: "unmapped", zoho_field: "unmapped" });
 
     const csv = zohoCsv(db, rfp.rfp_id);
     expect(fs.readFileSync(csv, "utf8").split("\n")[0]).toBe("# Preview only. Nothing is written to Zoho.");
