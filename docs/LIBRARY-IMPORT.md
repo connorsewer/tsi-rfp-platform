@@ -16,6 +16,22 @@ How TSI's content gets onto the library's shelves: the written answers that are 
 
 Written answers (Responsive export, the library document) and KB articles stay on the Answers and Knowledge articles shelves. `src/lib/retrieve/import/index.ts` imports them from Connor's Mac.
 
+## Neil's full Responsive export (D-039)
+
+Neil's Word export (the `9.23.26` folder: Set 1, Set 2 and Older Reference content) replaces the June `.xlsx` files as the answer spine. Unzip it to `knowledge/kb/data/raw/responsive_export_2026-09-23/`, where the import looks by default. The "used 3x or more since 7/1/25" document stays where the import already reads it.
+
+```sh
+# See what the export would do, on a copy of the database (no model calls):
+cp data/rfp.sqlite /tmp/rfp-check.sqlite
+npx tsx scripts/prep-responsive-export.ts "<knowledge>/kb/data/raw/responsive_export_2026-09-23" --library-doc "<the used-3x .docx>" --db /tmp/rfp-check.sqlite --out /tmp/responsive-prep
+# summary.json: what drafting keeps and drops, and how many older answers the export no longer has.
+# folds.csv: duplicates the words alone fold. review.csv: one row per answer.
+# Then the real import (same command without the copy), then steps 3 and 4 below.
+npx tsx scripts/prep-responsive-export.ts "<knowledge>/kb/data/raw/responsive_export_2026-09-23" --library-doc "<the used-3x .docx>" --db data/rfp.sqlite
+```
+
+Without `--db` it builds a fresh scratch database under `--out`, which is how the cloud dry run was made. Older reference entries import as stale and are not drafted from. Unreviewed answers the export no longer has are archived with a note; reviewed ones only get the note. Answers on the 3x list rank a little higher. The merge fields (`[ClientName]`), images (read as `[image]`) and in-answer tables (read as rows joined by ` | `) come through as text.
+
 ## Conventions for the cleanup
 
 1. One folder per topic, named as in Nikki's email, with an `Archive` folder beside them. Keep the resume subfolders.
