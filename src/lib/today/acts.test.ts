@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -52,6 +53,8 @@ function seed() {
     related_object_type: "response_item", related_object_id: approved.response_item_id,
     metadata: { overridden_flags: ["HITRUST certified"], override_reason: "Compliance confirmed the line comes out." },
   }).run();
+  // 4.03: Nikki owns it and nothing is drafted.
+  db.update(S.requirements).set({ proposed_domain_owner_id: NIKKI }).where(eq(S.requirements.requirement_id, reqs[2].requirement_id)).run();
   // 4.02: drafted, waiting for review.
   db.insert(S.response_items).values({ rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, response_text: "t", status: "drafted" }).run();
   db.insert(S.sme_questions).values([
@@ -90,7 +93,7 @@ function seed() {
 }
 
 describe("openActs", () => {
-  it("derives every one of the fifteen kinds from current rows", () => {
+  it("derives every kind from current rows", () => {
     const { db } = seed();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
@@ -189,6 +192,24 @@ describe("openActs", () => {
     expect(acts.some((a) => a.kind === "assign_owner")).toBe(false);
     expect(confirmFieldsDetail(db, sgi.rfp_id).open.map((f) => f.name)).toEqual(["questions_deadline", "page_limit"]);
     expect(confirmFieldsDetail(db, sgi.rfp_id).confirmedBy.get(NIKKI)).toBe(1);
+  });
+});
+
+describe("question owners", () => {
+  it("lists the actor's assigned questions that have no draft", () => {
+    const { db } = seed();
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "draft_assigned")!;
+    expect(act.title).toBe("Draft 1 question assigned to you");
+    expect(act.objectLabel).toBe("SGI RFP 26-26 · 4.03");
+    expect(act.href).toMatch(/\/drafting\?filter=mine$/);
+    expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "draft_assigned")).toBe(false);
+  });
+
+  it("shows one Done today line per batch of owner changes", () => {
+    const { db, sgi } = seed();
+    const ev = (correlation_id: string) => ({ correlation_id, rfp_id: sgi.rfp_id, event_type: "requirement.owner_assigned" as const, actor_type: "user" as const, actor_id: NIKKI, event_at: at(0, 10) });
+    db.insert(S.workflow_events).values([ev("owners-a"), ev("owners-a"), ev("owners-a"), ev("owners-b")]).run();
+    expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question owner", "Assigned owners to 3 questions"]);
   });
 });
 

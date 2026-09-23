@@ -1,0 +1,160 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { answerRows } from "./answers";
+import { assignQuestionOwners, defaultOwnerFor, fillDefaultOwners, ownerEvents, questionDomains, questionsInScope } from "./owners";
+
+const NIKKI = "nikki.parker";
+
+function seed() {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Owners RFP", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
+  const q = (label: string, category: string, text: string, kind: "question" | "instruction" = "question", ordinal = 0) =>
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, source_label: label, category, kind, requirement_text: text, normalized_requirement: text }).returning().get();
+  const reqs = [
+    q("1.01", "experience", "How many years have you served public insurers?", "question", 0),
+    q("1.02", "legal", "Describe any pending litigation.", "question", 1),
+    q("4.01", "security", "Describe role based access control.", "question", 2),
+    q("4.02", "privacy", "How do you protect personal information from a breach?", "question", 3),
+    q("4.03", "geography", "Where are your offices?", "question", 4),
+    q("9.01", "instructions", "Submit by portal.", "instruction", 5),
+  ];
+  const dani = db.insert(S.people).values({ name: "Danielle (Dani) Smathers", department: "Compliance" }).returning().get();
+  const neil = db.insert(S.people).values({ name: "Neil Carter", department: "IT" }).returning().get();
+  const lee = db.insert(S.people).values({ name: "Lee Counsel", department: "Legal" }).returning().get();
+  db.insert(S.domain_owners).values([
+    { person_id: neil.person_id, domain: "information_security", role_type: "primary" },
+    { person_id: dani.person_id, domain: "information_security", role_type: "contributor" },
+    { person_id: lee.person_id, domain: "legal", role_type: "contributor" },
+  ]).run();
+  const [exp, legal, rbac, privacy, offices, instruction] = reqs;
+  return { db, rfp, exp, legal, rbac, privacy, offices, instruction, dani, neil, lee };
+}
+
+const ownerOf = (db: ReturnType<typeof openDb>, id: string) =>
+  db.select().from(S.requirements).where(eq(S.requirements.requirement_id, id)).get()!.proposed_domain_owner_id;
+
+describe("assignQuestionOwners", () => {
+  it("assigns one question and records actor, both owners and the reason", () => {
+    const { db, rfp, rbac, neil } = seed();
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [rbac.requirement_id] }, owner_id: neil.person_id, actor_id: NIKKI, reason: "Owns access control" });
+    expect(r).toMatchObject({ ok: true, changed: 1, unchanged: 0 });
+    expect(ownerOf(db, rbac.requirement_id)).toBe(neil.person_id);
+    const [ev] = ownerEvents(db, r.ok ? r.correlation_id : "");
+    expect(ev).toMatchObject({
+      event_type: "requirement.owner_assigned",
+      actor_type: "user",
+      actor_id: NIKKI,
+      previous_state: null,
+      new_state: neil.person_id,
+      reason: "Owns access control",
+      related_object_id: rbac.requirement_id,
+      rfp_id: rfp.rfp_id,
+    });
+    expect(ev.metadata).toMatchObject({ previous_owner_id: null, owner_id: neil.person_id, rule: "manual", batch_size: 1 });
+  });
+
+  it("reassigns and clears, keeping the previous owner on each event", () => {
+    const { db, rfp, rbac, neil, dani } = seed();
+    const one = { kind: "questions" as const, requirement_ids: [rbac.requirement_id] };
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: NIKKI });
+    const moved = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: dani.person_id, actor_id: NIKKI });
+    expect(moved.ok && ownerEvents(db, moved.correlation_id)[0].metadata).toMatchObject({ previous_owner_id: neil.person_id, owner_id: dani.person_id });
+    const cleared = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: null, actor_id: NIKKI });
+    expect(cleared.ok).toBe(true);
+    expect(ownerOf(db, rbac.requirement_id)).toBeNull();
+    expect(cleared.ok && ownerEvents(db, cleared.correlation_id)[0]).toMatchObject({ previous_state: dani.person_id, new_state: null });
+  });
+
+  it("gives a whole section one owner under one correlation id, skipping those already theirs", () => {
+    const { db, rfp, rbac, privacy, offices, dani } = seed();
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [privacy.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "section", section: "Section 4" }, owner_id: dani.person_id, actor_id: NIKKI });
+    expect(r).toMatchObject({ ok: true, changed: 2, unchanged: 1 });
+    const events = r.ok ? ownerEvents(db, r.correlation_id) : [];
+    expect(events.map((e) => e.related_object_id).sort()).toEqual([rbac.requirement_id, offices.requirement_id].sort());
+    expect(events.every((e) => e.metadata.batch_size === 2)).toBe(true);
+  });
+
+  it("assigns every unassigned question and leaves instructions and owned questions alone", () => {
+    const { db, rfp, exp, instruction, neil, lee } = seed();
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [exp.requirement_id] }, owner_id: lee.person_id, actor_id: NIKKI });
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "unassigned" }, owner_id: neil.person_id, actor_id: NIKKI });
+    expect(r).toMatchObject({ ok: true, changed: 4 });
+    expect(ownerOf(db, exp.requirement_id)).toBe(lee.person_id);
+    expect(ownerOf(db, instruction.requirement_id)).toBeNull();
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "unassigned" }, owner_id: neil.person_id, actor_id: NIKKI })).toEqual({ ok: false, error: "Every question already has an owner." });
+  });
+
+  it("lets the actor take questions themself, and the Mine filter finds them", () => {
+    const { db, rfp, legal } = seed();
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [legal.requirement_id] }, owner_id: NIKKI, actor_id: NIKKI }).ok).toBe(true);
+    const rows = answerRows(db, rfp.rfp_id, NIKKI);
+    expect(rows.filter((r) => r.mine).map((r) => r.label)).toEqual(["1.02"]);
+    expect(rows.find((r) => r.label === "1.02")).toMatchObject({ owner_id: NIKKI, owner_name: "Nikki Parker" });
+  });
+
+  it("refuses without an actor, an unknown person, a question from elsewhere, or no change", () => {
+    const { db, rfp, rbac, instruction, neil } = seed();
+    const one = { kind: "questions" as const, requirement_ids: [rbac.requirement_id] };
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: " " }).ok).toBe(false);
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: "somebody.else", actor_id: NIKKI })).toEqual({ ok: false, error: "That person isn't in the roster." });
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [instruction.requirement_id] }, owner_id: neil.person_id, actor_id: NIKKI }).ok).toBe(false);
+    expect(assignQuestionOwners(db, { rfp_id: "other-rfp", scope: one, owner_id: neil.person_id, actor_id: NIKKI }).ok).toBe(false);
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: null, actor_id: NIKKI }).ok).toBe(false);
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: NIKKI });
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: one, owner_id: neil.person_id, actor_id: NIKKI }).ok).toBe(false);
+    expect(db.select().from(S.workflow_events).all()).toHaveLength(1);
+  });
+
+  it("scopes a section the way the Answers list groups it", () => {
+    const { db, rfp } = seed();
+    expect(questionsInScope(db, rfp.rfp_id, { kind: "section", section: "Section 1" }).map((q) => q.source_label)).toEqual(["1.01", "1.02"]);
+  });
+});
+
+describe("fillDefaultOwners", () => {
+  it("maps a category to its domain first and falls back to the question's words", () => {
+    expect(questionDomains({ category: "security", requirement_text: "x" })).toEqual(["information_security"]);
+    expect(questionDomains({ category: "customer_service", requirement_text: "x" })).toEqual(["service_and_solution"]);
+    expect(questionDomains({ category: "privacy", requirement_text: "Report any breach." })).toContain("information_security");
+    expect(questionDomains({ category: "geography", requirement_text: "Where are you?" })).toEqual([]);
+  });
+
+  it("routes to the domain's primary owner, else any owner on file", () => {
+    const { db, neil, lee } = seed();
+    expect(defaultOwnerFor(db, { category: "security", requirement_text: "" })).toMatchObject({ domain: "information_security", recipient: { person_id: neil.person_id, routing: "primary" } });
+    expect(defaultOwnerFor(db, { category: "legal", requirement_text: "" })).toMatchObject({ domain: "legal", recipient: { person_id: lee.person_id, routing: "fallback" } });
+    expect(defaultOwnerFor(db, { category: "experience", requirement_text: "How many years?" })).toBeNull();
+  });
+
+  it("assigns every unassigned question to its domain's owner and counts the rest", () => {
+    const { db, rfp, exp, legal, rbac, privacy, offices, neil, lee, dani } = seed();
+    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [rbac.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+
+    const r = fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI });
+    expect(r).toMatchObject({ ok: true, assigned: 2, no_owner: 2, already_assigned: 1, by_domain: { legal: 1, information_security: 1 } });
+    expect(ownerOf(db, legal.requirement_id)).toBe(lee.person_id);
+    expect(ownerOf(db, privacy.requirement_id)).toBe(neil.person_id);
+    expect(ownerOf(db, rbac.requirement_id)).toBe(dani.person_id); // a person's choice is never overwritten
+    expect(ownerOf(db, exp.requirement_id)).toBeNull();
+    expect(ownerOf(db, offices.requirement_id)).toBeNull();
+
+    const events = r.ok ? ownerEvents(db, r.correlation_id) : [];
+    expect(events).toHaveLength(2);
+    expect(events.every((e) => e.actor_id === NIKKI && e.actor_type === "user" && e.metadata.rule === "domain_default")).toBe(true);
+    expect(events.find((e) => e.related_object_id === legal.requirement_id)).toMatchObject({ reason: "Default owner for the legal domain.", metadata: { domain: "legal", routing: "fallback" } });
+
+    // A second fill changes nothing and writes nothing.
+    const again = fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI });
+    expect(again).toMatchObject({ ok: true, assigned: 0, no_owner: 2, already_assigned: 3 });
+    expect(db.select().from(S.workflow_events).all()).toHaveLength(3);
+  });
+
+  it("needs a person and an RFP with questions", () => {
+    const { db, rfp } = seed();
+    expect(fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: "" }).ok).toBe(false);
+    expect(fillDefaultOwners(db, { rfp_id: "nope", actor_id: NIKKI }).ok).toBe(false);
+  });
+});

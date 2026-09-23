@@ -34,8 +34,8 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "authorize_submission", "record_receipt",
-  "library_review", "waiting_sme",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "authorize_submission",
+  "record_receipt", "library_review", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -117,6 +117,8 @@ export interface DoneAct {
 }
 
 const CLOSED = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+/** Drafting is over once final QA starts. */
+const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
 const DAY = 86_400_000;
 
 // ------------------------------------------------------------------ dates
@@ -398,6 +400,40 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       });
     }
 
+    // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
+    if (!PAST_DRAFTING.has(rfp.lifecycle_state)) {
+      const mine = db
+        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
+        .from(requirements)
+        .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"), eq(requirements.proposed_domain_owner_id, actorId)))
+        .orderBy(asc(requirements.ordinal))
+        .all()
+        .filter((q) => {
+          const v = latestAnswer.get(q.id);
+          return !v || v.status === "not_started";
+        });
+      if (mine.length > 0) {
+        const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
+        const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
+        const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
+        drafts.push({
+          ...base,
+          id: `draft_assigned:${rfp.rfp_id}`,
+          kind: "draft_assigned",
+          title: `Draft ${plural(mine.length, "question")} assigned to you`,
+          objectLabel: `${short} · ${shown}`,
+          dueAt: draftMilestone?.planned_at ?? null,
+          dueLabel: null,
+          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Write › Answers shows them under Mine.`,
+          href: `${root}/drafting?filter=mine`,
+          stage: "Write › Answers",
+          formKind: "link",
+          priority: "milestone_delay",
+          running: jobFor(rfp.rfp_id, "drafting"),
+        });
+      }
+    }
+
     const approvals = db
       .select()
       .from(workflow_events)
@@ -673,6 +709,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "intake_event.converted": "Converted an intake item to an RFP",
   "content.trust_status_changed": "Changed a library item's trust status",
   "content.owner_assigned": "Named a library item's owner",
+  "requirement.owner_assigned": "Assigned a question owner",
   "submission.authorized": "Authorized the submission",
   "submission.receipt_recorded": "Recorded the submission receipt",
   "outcome.recorded": "Recorded the outcome",
@@ -689,12 +726,19 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     .orderBy(desc(workflow_events.sequence))
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
-  return events.map((ev) => {
+  // One owner assignment over many questions is one act: one line per batch (correlation id).
+  const batchSize = new Map<string, number>();
+  for (const ev of events) if (ev.event_type === "requirement.owner_assigned") batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
+  const seenBatch = new Set<string>();
+  const acts = events.filter((ev) => ev.event_type !== "requirement.owner_assigned" || (!seenBatch.has(ev.correlation_id) && seenBatch.add(ev.correlation_id)));
+  return acts.map((ev) => {
     const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
     let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
     if (ev.event_type === "extraction.field_confirmed") {
       title = `Confirmed ${lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")))}`;
     }
+    const batch = batchSize.get(ev.correlation_id) ?? 0;
+    if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned owners to ${batch} questions`;
     return {
       id: ev.event_id,
       title,
