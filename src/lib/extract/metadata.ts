@@ -3,9 +3,12 @@ import type { Db } from "@/lib/domain/db";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { metadataExtractorTask } from "@/lib/ai-gateway/tasks/metadata-extractor";
-import { METADATA_FIELD_NAMES } from "@/lib/ai-gateway/task-schemas";
+import type { z } from "zod";
+import { METADATA_FIELD_NAMES, type ExtractedFieldSchema } from "@/lib/ai-gateway/task-schemas";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
+import { policy } from "@/config/policy";
 import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
+import { checkFields, type FieldRead } from "./field-check";
 
 /**
  * WO-extract item 2. AI-TASK-003 over the package, one `extracted_fields` row
@@ -100,8 +103,14 @@ export async function extractMetadata(
       .run();
   }
 
-  for (const field of run.output.result.fields) {
-    if (confirmed.has(field.field_name)) continue;
+  // D-031: Jev reads each found value back against the passage it cites; its read replaces the extractor's own confidence.
+  const toCheck = run.output.result.fields.filter((f) => !confirmed.has(f.field_name) && f.status === "found" && (f.extracted_value ?? f.normalized_value));
+  const reads = await checkFields(db, gateway, rfp_id, toCheck, correlation_id);
+  const accept = policy.drafting.citation_check_accept.value;
+
+  for (const raw of run.output.result.fields) {
+    if (confirmed.has(raw.field_name)) continue;
+    const field = applyFieldRead(raw, reads.get(raw.field_name), accept);
     // Conflicting fields keep every citation: one source_reference per citation, all ids on the row.
     const source_reference_ids = writeSourceReferences(db, field.citations, CAPTURED_BY);
     db.insert(extracted_fields)
@@ -139,6 +148,22 @@ export async function extractMetadata(
     .run();
 
   return { status: "ok", ai_run_id: run.ai_run_id, fields_written, conflicting, copied_to_rfp, context, cost_usd: run.usage.cost_usd };
+}
+
+type ExtractedField = z.infer<typeof ExtractedFieldSchema>;
+
+/**
+ * D-031. Jev's "supports" probability becomes the field's confidence, so the 0.8 auto-copy line
+ * reads a calibrated number. A cited passage that contradicts the value at the accept line
+ * turns the field ambiguous, which sorts it to the top of Package › Fields for a person.
+ */
+export function applyFieldRead(field: ExtractedField, read: FieldRead | undefined, accept: number): ExtractedField {
+  if (!read) return field;
+  if (read.contradicts >= accept) {
+    const note = `The cited passage contradicts this value (${read.contradicts.toFixed(2)}${read.calibrated ? "" : ", estimated"}).`;
+    return { ...field, status: "ambiguous", confidence: read.supports, notes: field.notes ? `${field.notes} ${note}` : note };
+  }
+  return { ...field, confidence: read.supports };
 }
 
 /**

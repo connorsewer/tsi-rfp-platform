@@ -5,6 +5,8 @@ import { document_chunks, extracted_fields, package_items, portal_checklists, rf
 import { extractMetadata } from "./metadata";
 import { confirmField } from "./confirm";
 import { createExtractStubGateway } from "./stub-gateway";
+import type { JudgeResult } from "@/lib/ai-gateway/contracts";
+import { fieldClaim } from "./field-check";
 
 function setup(opts: { issuer_name?: string } = {}) {
   const db = openDb(":memory:");
@@ -50,8 +52,24 @@ function field(overrides: Record<string, unknown>) {
   };
 }
 
-function scripted(db: Db, fields: unknown[]) {
-  return createExtractStubGateway({ outputs: { "AI-TASK-003": { status: "ok", failure: null, result: { fields } } }, cost_usd: 0.0123 });
+function scripted(db: Db, fields: unknown[], judge?: (state: Record<string, unknown>) => Record<string, number>) {
+  return createExtractStubGateway({
+    outputs: { "AI-TASK-003": { status: "ok", failure: null, result: { fields } } },
+    cost_usd: 0.0123,
+    judge: judge
+      ? async (state, questions): Promise<JudgeResult> => {
+          const probabilities = judge(state);
+          const pick = Object.entries(probabilities).sort((a, b) => b[1] - a[1])[0][0];
+          return {
+            adapter: "typesafe",
+            calibrated: true,
+            answers: questions.map((q) => ({ kind: "choice" as const, id: q.id, choice: pick, probabilities })),
+            usage: { input_tokens: 1, output_tokens: 1, cost_usd: null, latency_ms: 1 },
+            ai_run_id: "stub-judge",
+          };
+        }
+      : undefined,
+  });
 }
 
 describe("extractMetadata", () => {
@@ -168,5 +186,56 @@ describe("confirmField", () => {
     expect(confirmed.confirmed_at).not.toBeNull();
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
     expect(db.select().from(workflow_events).all().some((e) => e.event_type === "extraction.field_confirmed")).toBe(true);
+  });
+});
+
+describe("field check (D-031)", () => {
+  it("states the value and its normalized form as one claim", () => {
+    expect(fieldClaim({ field_name: "submission_deadline", extracted_value: "14 October 2026", normalized_value: "2026-10-14" })).toBe(
+      'The submission deadline is "14 October 2026", normalized as 2026-10-14.',
+    );
+    expect(fieldClaim({ field_name: "submission_method", extracted_value: "Portal", normalized_value: "Portal" })).toBe('The submission method is "Portal".');
+  });
+
+  it("reads the stored chunk, not the excerpt, and uses Jev's supports probability as the confidence", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const states: Array<Record<string, unknown>> = [];
+    const gateway = scripted(
+      db,
+      [field({ extracted_value: "2026-10-14T14:00:00-06:00", normalized_value: "2026-10-14T14:00:00-06:00", confidence: 0.6, citations: [cite(package_item_id, "page 3", "an excerpt the model wrote")] })],
+      (state) => {
+        states.push(state);
+        return { supports: 0.97, contradicts: 0.02, says_nothing: 0.01 };
+      },
+    );
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    expect(states[0].source_passage).toBe("Closing date 14 October 2026.");
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+    expect(row.confidence).toBe(0.97);
+    expect(row.status).toBe("found");
+    // Jev's read cleared the 0.8 line, so the deadline reaches the RFP row.
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
+  });
+
+  it("turns a contradicted value ambiguous, says why, and keeps it off the RFP row", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(
+      db,
+      [field({ extracted_value: "2026-09-30T14:00:00-06:00", normalized_value: "2026-09-30T14:00:00-06:00", confidence: 0.95, citations: [cite(package_item_id, "page 3", "Closing date")] })],
+      () => ({ supports: 0.03, contradicts: 0.96, says_nothing: 0.01 }),
+    );
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+    expect(row.status).toBe("ambiguous");
+    expect(row.confidence).toBe(0.03);
+    expect(row.notes).toContain("contradicts this value (0.96)");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBeNull();
+  });
+
+  it("keeps the extractor's confidence when the judge is unavailable", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [field({ extracted_value: "Portal", normalized_value: "Portal", field_name: "submission_method", confidence: 0.7, citations: [cite(package_item_id, "page 3", "x")] })]);
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    expect(db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!.confidence).toBe(0.7);
   });
 });
