@@ -5,6 +5,7 @@ import { people, requirements, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
+import { policy } from "@/config/policy";
 import { sectionOf } from "./answers";
 
 /**
@@ -33,6 +34,8 @@ export interface FillDefaultsResult {
   already_assigned: number;
   /** Assigned count per domain. */
   by_domain: Record<string, number>;
+  /** Of `assigned`, how many were placed by Jev's subject read rather than the keyword table. */
+  judged: number;
   correlation_id: string;
 }
 
@@ -137,8 +140,29 @@ export function questionDomains(q: Pick<Question, "category" | "requirement_text
   return byCategory.length > 0 ? byCategory : domainTagsFor("", q.requirement_text);
 }
 
+/** A subject area Jev read for a question the keyword table can't place (D-026). */
+export interface JudgedSubject {
+  domain: string;
+  probability: number;
+  calibrated: boolean;
+}
+
+interface DefaultRoute {
+  domain: string;
+  recipient: SmeRecipient;
+  /** Set when Jev's read placed the question, not the keyword table. */
+  judged?: JudgedSubject;
+}
+
+/** Jev's read routes only at or above the accept line, and only to a domain with someone on file. */
+function judgedOwnerFor(db: Db, judged: JudgedSubject | undefined, lob: string | null): DefaultRoute | null {
+  if (!judged || judged.probability < policy.sme.subject_judge_accept.value) return null;
+  const recipient = routeToOwner(db, judged.domain, { lob });
+  return recipient.person_id ? { domain: judged.domain, recipient, judged } : null;
+}
+
 /** The first of the question's domains with an owner on file, routed the way SME questions are. */
-export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">, opts: { lob?: string | null; now?: Date } = {}): { domain: string; recipient: SmeRecipient } | null {
+export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">, opts: { lob?: string | null; now?: Date } = {}): DefaultRoute | null {
   for (const domain of questionDomains(q)) {
     const recipient = routeToOwner(db, domain, opts);
     if (recipient.person_id) return { domain, recipient };
@@ -164,7 +188,10 @@ export function questionCover(db: Db, q: Pick<Question, "rfp_id" | "category" | 
  * already have an owner are never changed, and questions whose domain has nobody stay
  * unassigned and are counted. One correlation id covers the whole fill.
  */
-export function fillDefaultOwners(db: Db, input: { rfp_id: string; actor_id: string }): FillDefaultsResult | { ok: false; error: string } {
+export function fillDefaultOwners(
+  db: Db,
+  input: { rfp_id: string; actor_id: string; judged?: Map<string, JudgedSubject> },
+): FillDefaultsResult | { ok: false; error: string } {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
   const all = questionsOf(db, input.rfp_id);
@@ -172,7 +199,7 @@ export function fillDefaultOwners(db: Db, input: { rfp_id: string; actor_id: str
 
   const open = all.filter((q) => !q.proposed_domain_owner_id);
   const lob = rfpLob(db, input.rfp_id);
-  const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q, { lob }) }));
+  const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q, { lob }) ?? judgedOwnerFor(db, input.judged?.get(q.requirement_id), lob) }));
   const routed = plan.filter((p): p is { q: Question; route: NonNullable<typeof p.route> } => p.route !== null);
 
   const correlation_id = correlationId();
@@ -185,11 +212,18 @@ export function fillDefaultOwners(db: Db, input: { rfp_id: string; actor_id: str
         reason: `Default owner for the ${route.domain.replace(/_/g, " ")} domain.`,
         correlation_id,
         batch_size: routed.length,
-        metadata: { rule: "domain_default", domain: route.domain, routing: route.recipient.routing, category: q.category },
+        metadata: {
+          rule: route.judged ? "judged_subject" : "domain_default",
+          domain: route.domain,
+          routing: route.recipient.routing,
+          category: q.category,
+          ...(route.judged ? { probability: route.judged.probability, calibrated: route.judged.calibrated } : {}),
+        },
       });
     }
   });
-  return { ok: true, assigned: routed.length, no_owner: open.length - routed.length, already_assigned: all.length - open.length, by_domain, correlation_id };
+  const judged = routed.filter((p) => p.route.judged).length;
+  return { ok: true, assigned: routed.length, no_owner: open.length - routed.length, already_assigned: all.length - open.length, by_domain, judged, correlation_id };
 }
 
 /** The owner-assignment events of one batch, for tests and the timeline. */

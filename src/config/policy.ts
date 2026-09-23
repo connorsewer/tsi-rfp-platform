@@ -59,7 +59,8 @@ export const policy = {
     source_support_min: pending(0.8, "Nikki Parker", "Below this: domain review required."),
     freshness_min: pending(0.75, "Nikki Parker", "Below this: content-owner review required."),
     promise_risk_min: pending(0.85, "Nikki Parker / Legal", "Below this: ops or legal review required."),
-    requirement_coverage_min: pending(0.9, "Nikki Parker", "Below this: return to drafting."),
+    /** Jev's calibrated read since D-026; complete answers read 0.86 to 0.96, a missed item about 0.1. */
+    requirement_coverage_min: pending(0.8, "Nikki Parker", "Below this: return to drafting. Lowered from the vault's 0.9 when Jev took over the read (D-026)."),
     /** TypeSafe cookbook accept line; checked against Saskatchewan answers before the demo. */
     citation_check_accept: pending(0.8, "Connor Laughlin", "Plan §5d. Tuned on the spike."),
   },
@@ -74,6 +75,8 @@ export const policy = {
     ),
   },
   sme: {
+    /** D-026. "Fill from domain owners": Jev's subject-area read routes a question the keyword table can't place at or above this. */
+    subject_judge_accept: pending(0.6, "Nikki Parker", "Checked on sample questions: clear ones read 0.8 to 1.0, an ambiguous one 0.44 (left unassigned)."),
     default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
     /** D-018. A review link stops working this many days after it is made. */
     review_link_expiry_days: pending(14, "Connor Laughlin", "Connor confirmed 14 days with D-018 on 2026-09-23. Shown as pending until this page records approvals."),

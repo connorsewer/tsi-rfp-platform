@@ -73,6 +73,8 @@ interface StubScript {
   crashAfter?: number;
   /** Reranker score for every candidate. Without it the reranker gets no score and lexical order stands. */
   rerankScore?: number;
+  /** The judge's coverage read. Without it the judge answers nothing and the drafter's number stands. */
+  coverage?: number;
 }
 
 function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
@@ -124,6 +126,10 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
       if (questions.every((q) => q.kind === "score")) {
         const answers = script.rerankScore === undefined ? [] : questions.map((q) => ({ kind: "score" as const, id: q.id, score: script.rerankScore! }));
         return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-rerank" };
+      }
+      if (questions.every((q) => q.kind === "noul")) {
+        const answers = script.coverage === undefined ? [] : questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: script.coverage! }));
+        return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 5, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-coverage" };
       }
       judgeStates.push(state);
       const scripted = script.judge?.[judgeIndex % (script.judge.length || 1)] ?? { choice: "supports", probability: 0.95 };
@@ -284,6 +290,39 @@ describe("checkCitations", () => {
     );
     const result = await checkCitations(db, stubGateway(), drafted.response_item!.response_item_id, "c1");
     expect(result.calls).toBeLessThanOrEqual(3);
+  });
+
+  it("takes requirement coverage from the judge and routes on it", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const result = await checkCitations(db, stubGateway({ coverage: 0.1 }), drafted.response_item!.response_item_id, "c1");
+    expect(result.requirement_coverage).toBe(0.1);
+    expect(result.calls).toBe(3);
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
+    expect(row.status).toBe("needs_domain_review");
+    expect(row.required_domain_reviews).toContain("return_to_drafting");
+    expect(row.required_domain_reviews).toContain("information_security");
+  });
+
+  it("clears a return-to-drafting the drafter's own grade caused once the judge reads full coverage", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway({ profile: { ...PROFILE, requirement_coverage: 0.5 } }), { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(drafted.response_item!.required_domain_reviews).toContain("return_to_drafting");
+    const result = await checkCitations(db, stubGateway({ coverage: 0.97 }), drafted.response_item!.response_item_id, "c1");
+    expect(result.requirement_coverage).toBe(0.97);
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.required_domain_reviews).not.toContain("return_to_drafting");
+    expect(row.required_domain_reviews).toContain("information_security");
+  });
+
+  it("keeps the drafter's coverage when the judge gives no read", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const result = await checkCitations(db, stubGateway(), drafted.response_item!.response_item_id, "c1");
+    expect(result.requirement_coverage).toBeNull();
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.confidence_profile!.requirement_coverage).toBe(PROFILE.requirement_coverage);
   });
 });
 
