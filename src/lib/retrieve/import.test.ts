@@ -75,6 +75,28 @@ describe("library-doc parser", () => {
   });
 });
 
+describe("library-doc parser, full Responsive export (D-038)", () => {
+  it("reads the TSI question style, keeps bullets, and treats a question-styled line inside an answer as answer text", async () => {
+    const q = (id: string, question: string) => p("TSIQuestionwithoutNumber", question) + metaTable([["Question Id", id], ["Used Count", "0"], ["Status", "ACTIVE"]]) + p("AnswerHeader", "Response");
+    const xml =
+      `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>` +
+      q("ddd444", "Describe your onboarding.") +
+      p(null, "Onboarding has three steps:") +
+      p("ListBullet", "Kickoff") +
+      p("ListBullet2", "Data mapping") +
+      p("TSIQuestionwithoutNumber", "What happens after go-live?") + // a sub-heading, no metadata table follows
+      p(null, "Weekly reviews for 90 days.") +
+      q("eee555", "Do you use subcontractors?") +
+      p(null, "No.") +
+      `</w:body></w:document>`;
+    const records = [];
+    for await (const r of parseLibraryDocXml(xml)) records.push(r);
+    expect(records.map((r) => r.question_id)).toEqual(["ddd444", "eee555"]);
+    expect(records[0].answer).toBe("Onboarding has three steps:\n• Kickoff\n  • Data mapping\nWhat happens after go-live?\nWeekly reviews for 90 days.");
+    expect(records[1].answer).toBe("No.");
+  });
+});
+
 // -------------------------------------------------------------- responsive
 
 describe("responsive reader", () => {
@@ -276,6 +298,93 @@ describe("importAll", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+/** A Responsive Word export file (Neil's "Set 1/Set 2" layout): TSI question style, metadata table, answer. */
+async function exportDoc(file: string, entries: Array<{ id: string; question: string; answer: string; used?: string; status?: string }>) {
+  const doc = new Document({
+    styles: { paragraphStyles: [{ id: "TSIQuestionwithoutNumber", name: "TSIQuestionwithoutNumber" }, { id: "AnswerHeader", name: "AnswerHeader" }] },
+    sections: [
+      {
+        children: entries.flatMap((e) => [
+          new Paragraph({ text: e.question, style: "TSIQuestionwithoutNumber" }),
+          new Table({
+            rows: ([
+              ["Question Id", e.id],
+              ["Collections", "Information Security"],
+              ["Tags", "security"],
+              ["Used Count", e.used ?? "0"],
+              ["Status", e.status ?? "ACTIVE"],
+              ["Created Date", "2026-02-10T14:00:00Z"],
+              ["Last Used Date", e.used && e.used !== "0" ? "2026-08-01" : ""],
+            ] as Array<[string, string]>).map(
+              ([k, v]) => new TableRow({ children: [new TableCell({ children: [new Paragraph(k)] }), new TableCell({ children: [new Paragraph(v)] })] }),
+            ),
+          }),
+          new Paragraph({ text: "Response", style: "AnswerHeader" }),
+          new Paragraph(e.answer),
+        ]),
+      },
+    ],
+  });
+  fs.writeFileSync(file, await Packer.toBuffer(doc));
+}
+
+describe("importAll with the full Responsive Word export (D-038)", () => {
+  it("uses the export as the spine, keeps older references out of drafting, archives what the export dropped, and marks heavy use", { timeout: 30_000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-export-"));
+    try {
+      const src = await fixtures(dir);
+      // The 3x doc also lists an answer the export no longer has.
+      const library3x = path.join(dir, "used-3x.docx");
+      await exportDoc(library3x, [
+        { id: "bbb222", question: "Do you enforce multi-factor authentication?", answer: "Older wording of the MFA answer.", used: "9" },
+        { id: "zzz999", question: "Describe your fax policy.", answer: "TSI accepts faxes at headquarters.", used: "4" },
+      ]);
+      const exportDir = path.join(dir, "export");
+      fs.mkdirSync(exportDir);
+      await exportDoc(path.join(exportDir, "Set 1 - 1 of 1.docx"), [
+        { id: "bbb222", question: "Do you enforce multi-factor authentication?", answer: "Yes. TSI requires phishing-resistant MFA for every workforce login.", used: "31" },
+        { id: "aaa111", question: "Healthcare - What is your company address?", answer: "500 Virginia Drive, Fort Washington, PA", used: "295" },
+      ]);
+      await exportDoc(path.join(exportDir, "Set 2 - 1 of 1.docx"), [{ id: "fff666", question: "Do you run tabletop exercises?", answer: "Yes, twice a year with the incident response team.", used: "0" }]);
+      await exportDoc(path.join(exportDir, "Set 2 - Older Reference content.docx"), [{ id: "ref777", question: "Client reference - Acme Health", answer: "Acme Health, contact on request.", used: "0" }]);
+
+      const db = openDb(":memory:");
+      const counts = await importAll(db, { ...src, libraryDoc: library3x, responsiveDocs: [exportDir, path.join(dir, "missing-folder")], kbWiki: path.join(dir, "no-wiki"), skipMissing: true });
+
+      // The export is the spine; the .xlsx files were skipped.
+      expect(counts.responsive_docs).toMatchObject({ files: 3, entries: 4, repeated: 0, never_used: 2, older_reference: 1 });
+      expect(counts.kb_articles).toBe(0); // missing, skipped rather than failing
+      const byRef = new Map(db.select().from(content_items).all().map((r) => [r.origin_ref, r]));
+      const mfa = byRef.get("bbb222")!;
+      expect(mfa.content_text_or_reference).toContain("phishing-resistant"); // the export's newer text
+      expect(mfa.usage_count).toBe(31);
+      expect(mfa.metadata.heavy_use).toEqual({ since: "2025-07-01", min_uses: 3 });
+      expect(mfa.metadata.export_file).toBe("Set 1 - 1 of 1.docx");
+      expect(byRef.get("fff666")!.metadata.heavy_use).toBeUndefined();
+      // The title prefix counts toward the line of business.
+      expect(byRef.get("aaa111")!.line_of_business_tags).toContain("HCRCM");
+      expect(byRef.get("aaa111")!.content_text_or_reference).toBe("500 Virginia Drive, Fort Washington, PA");
+      expect(byRef.get("ref777")!.trust_status).toBe("stale");
+      // Only in the 3x doc: deleted or replaced in Responsive.
+      expect(byRef.get("zzz999")!.trust_status).toBe("archived");
+      expect(byRef.get("zzz999")!.metadata.not_in_export).toBeTruthy();
+      expect(counts.not_in_export).toEqual({ archived: 1, flagged: 0 });
+
+      // A reviewed answer the export drops is flagged, never archived. Rerun is stable.
+      db.update(content_items).set({ trust_status: "review_needed" }).where(eq(content_items.origin_ref, "zzz999")).run();
+      const again = await importAll(db, { ...src, libraryDoc: library3x, responsiveDocs: [exportDir], kbWiki: path.join(dir, "no-wiki"), skipMissing: true });
+      expect(again.by_origin).toEqual(counts.by_origin);
+      expect(db.select().from(content_items).where(eq(content_items.origin_ref, "zzz999")).get()!.trust_status).toBe("review_needed");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("fails on a missing source unless told to skip it", async () => {
+    await expect(importAll(openDb(":memory:"), { responsive: ["/nope/responsive.xlsx"], responsiveDocs: [] })).rejects.toThrow(/not found/);
   });
 });
 
