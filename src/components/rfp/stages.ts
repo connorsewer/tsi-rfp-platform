@@ -57,6 +57,7 @@ export const STAGES: Stage[] = [
     sub: [
       { path: "export", label: "Export" },
       { path: "submission", label: "Checklist" },
+      { path: "submission/debrief", label: "Debrief" },
     ],
   },
   { key: "activity", label: "Activity", segments: ["timeline"], sub: [] },

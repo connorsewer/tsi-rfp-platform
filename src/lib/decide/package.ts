@@ -18,6 +18,7 @@ import {
   type DecisionPackageRow,
 } from "./context";
 import { DIMENSIONS, type DimensionName } from "./rank";
+import { trackRecord, trackRecordSummary } from "@/lib/outcomes/outcomes";
 
 /**
  * WO-decide item 1. AI-TASK-006 writes the decision package; one `judge` call
@@ -123,6 +124,7 @@ export async function generateDecisionPackage(
     requirements_and_gates_summary: requirementsAndGatesSummary(inputs),
     owner_input: null,
     capacity_snapshot: capacitySnapshot(inputs),
+    track_record: trackRecordSummary(trackRecord(db, rfp_id), inputs.rfp.line_of_business),
     decision_model_configuration: decisionModelConfiguration(),
     client_text: clientTextSegments(inputs),
   };

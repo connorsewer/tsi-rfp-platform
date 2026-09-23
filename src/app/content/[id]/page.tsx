@@ -9,6 +9,7 @@ import { loadContentDetail } from "@/lib/library/detail";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { assignOwner, recordTrustDecision } from "./actions";
+import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +19,24 @@ export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
   return { title: item ? `${item.title.slice(0, 60)} · Library · TSI RFX` : "Library · TSI RFX" };
 }
 
+/** Post-mortem results for answers that cited this item, e.g. "Cited in 2 wins · 1 rework mark". */
+function outcomeFact(s: OutcomeSignal): string | null {
+  const parts = [
+    s.won ? `Cited in ${s.won} ${s.won === 1 ? "win" : "wins"}` : null,
+    s.lost ? `${s.lost} ${s.lost === 1 ? "loss" : "losses"}` : null,
+    s.reuse ? `${s.reuse} reuse ${s.reuse === 1 ? "mark" : "marks"}` : null,
+    s.rework ? `${s.rework} rework ${s.rework === 1 ? "mark" : "marks"}` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
+
 /** WO-UI-11, docs/ui/pages/content-detail.md. */
 export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
   const { id } = await params;
-  const detail = loadContentDetail(getDb(), id);
+  const db = getDb();
+  const detail = loadContentDetail(db, id);
   if (!detail) notFound();
+  const outcomes = outcomeSignals(db).get(id);
   const { item, ledger, sources, usage, roster } = detail;
   const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
   const facts = [
@@ -30,6 +44,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
     item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : "No topic",
     item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)}${item.line_of_business_tags.length <= 3 ? " LOB" : ""}` : "Any LOB",
     item.usage_count ? `Used ${plural(item.usage_count, "time")}` : null,
+    outcomes ? outcomeFact(outcomes) : null,
   ].filter(Boolean);
 
   return (

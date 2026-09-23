@@ -1,5 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
+import { outcomePrior, outcomeSignals } from "@/lib/outcomes/outcomes";
 import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
 
 /**
@@ -16,6 +17,13 @@ import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
  * pass a marginally better match, not a clearly better one.
  */
 export const USAGE_PRIOR_WEIGHT = 0.25;
+
+/**
+ * Post-mortem nudge (outcomes/outcomePrior, clamped to plus or minus 3): each win or "reuse"
+ * mark on an answer that cited the item lifts it half a bm25 point, each "rework" mark
+ * lowers it as much. Enough to reorder near-ties, never to bury a clearly better match.
+ */
+export const OUTCOME_PRIOR_WEIGHT = 0.5;
 
 export type TrustStatus = (typeof TRUST_STATUS)[number];
 
@@ -102,9 +110,20 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     ORDER BY bm25 - ${USAGE_PRIOR_WEIGHT} * ln(COALESCE(c.usage_count, 0) + 1) ASC, COALESCE(c.usage_count, 0) DESC
     LIMIT ?`;
 
-  const rows = rawClient(db)
+  const limit = opts.limit ?? 20;
+  const signals = outcomeSignals(db);
+  // With outcomes on record, over-fetch and re-blend so a nudged item from just past the cut can surface.
+  let rows = rawClient(db)
     .prepare(sql)
-    .all(match, ...params, opts.limit ?? 20) as Row[];
+    .all(match, ...params, signals.size ? limit * 3 : limit) as Row[];
+  if (signals.size) {
+    const blend = (r: Row) => r.bm25 - USAGE_PRIOR_WEIGHT * Math.log((r.usage_count ?? 0) + 1) - OUTCOME_PRIOR_WEIGHT * outcomePrior(signals.get(r.content_item_id));
+    rows = rows
+      .map((r, i) => ({ r, i, key: blend(r) }))
+      .sort((a, b) => a.key - b.key || (b.r.usage_count ?? 0) - (a.r.usage_count ?? 0) || a.i - b.i)
+      .slice(0, limit)
+      .map((x) => x.r);
+  }
 
   return rows.map((r, i) => ({
     content_item_id: r.content_item_id,
