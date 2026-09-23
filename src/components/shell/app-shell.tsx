@@ -132,7 +132,8 @@ function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, t
       } else if (/^[1-5]$/.test(e.key)) {
         const m = /^\/rfps\/([^/]+)/.exec(pathname);
         // Pages with their own number keys (Write: 1 to 9 opens citations) mark themselves.
-        if (m && !document.querySelector("[data-owns-number-keys]")) router.push(`/rfps/${m[1]}/${STAGE_SEGMENTS[Number(e.key) - 1]}`);
+        // A form that took the digit (the pursue form's 1 to 5) prevented it first.
+        if (m && !e.defaultPrevented && !document.querySelector("[data-owns-number-keys]")) router.push(`/rfps/${m[1]}/${STAGE_SEGMENTS[Number(e.key) - 1]}`);
       }
     }
     window.addEventListener("keydown", onKey);

@@ -12,6 +12,7 @@
  * at version 2 approved over flags, one SME question awaiting response, the 20
  * frozen sources plus the top 60 library items, 4 intake items, one facts row.
  */
+import { eq } from "drizzle-orm";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -146,11 +147,39 @@ const pkgRun = crypto.randomUUID();
 db.insert(S.ai_runs)
   .values({ ai_run_id: pkgRun, rfp_id: SGI, correlation_id: "fixture", task_id: "AI-TASK-006", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", tier: "reasoning", prompt_hash: "fixture", schema_version: "1", input_tokens: 21000, output_tokens: 3000, cost_usd: 0.31, latency_ms: 42000, status: "ok" } as never)
   .run();
+// Summaries in the task-006 shape, so the Decision column has rows to read. Fixture text, not the demo run's.
+const cite = (locator: string) => [{ source_object_type: "package_item", source_object_id: pkgItem, locator_type: "cell", locator_value: locator, evidence_text: null }];
 const decisionPkg = db
   .insert(S.triage_decision_packages)
-  .values({ rfp_id: SGI, package_completeness_summary: "Attested.", executive_summary: "Strong fit for Canadian collections.", gate_summary: {}, attractiveness_summary: {}, delivery_feasibility_summary: {}, risk_summary: {}, recommended_decision: "needs_diligence", recommended_support_tier: "standard", recommendation_confidence: 0.64, ai_run_id: pkgRun })
+  .values({
+    rfp_id: SGI, package_completeness_summary: "Attested.", executive_summary: "Strong fit for Canadian collections. Two mandatory gates read as conditional and the questions deadline wasn't found, so the package suggests diligence before a pursue.",
+    gate_summary: { classification: "conditional_candidate", blockers: [], conditions: [{ text: "Canadian data residency for collections records", citations: cite("Questions!B2") }, { text: "Provincial collection agency licence in Saskatchewan", citations: cite("Questions!B3") }] },
+    attractiveness_summary: { level: "unknown", positive_factors: [{ text: "Existing Canadian collections footprint", citations: [] }], concerns: [{ text: "Contract value isn't stated in the package", citations: [] }] },
+    delivery_feasibility_summary: { level: "feasible_with_conditions", factors: [{ text: "30 days to the deadline with 84 requirements", citations: [] }], days_remaining: 30 },
+    risk_summary: { level: "high", risks: [{ text: "Questions deadline not extracted; clarifications may already be closed", citations: [] }] },
+    missing_information: ["Clarifying question deadline", "Estimated contract value"],
+    material_assumptions: ["The Saskatchewan licence can be in place by contract start"],
+    dimension_scores: { eligibility: 3.1, attractiveness: 2.81, delivery_feasibility: 2.38 },
+    required_decision_owner_id: NIKKI, decision_due_at: "2026-09-24T04:47:00.000Z", generated_at: "2026-09-22T04:47:00.000Z",
+    recommended_decision: "needs_diligence", recommended_support_tier: "standard", recommendation_confidence: 0.64, ai_run_id: pkgRun,
+  })
   .returning()
   .get();
+// Denver Health waits on a pursue decision, so the pursue form has somewhere to render.
+const DENVER = (D.rfps as Array<Json>).find((r) => String(r.rfp_name).startsWith("Denver"))?.rfp_id as string;
+db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending", decision_state: "owner_review_needed" } as never).where(eq(S.rfp_opportunities.rfp_id, DENVER)).run();
+db.insert(S.triage_decision_packages)
+  .values({
+    rfp_id: DENVER, package_completeness_summary: "Not attested.", executive_summary: "AR outsourcing for a public health system. The package suggests a pursue with conditions on insurance limits.",
+    gate_summary: { classification: "conditional_candidate", blockers: [], conditions: [{ text: "Professional liability of 5 million per claim", citations: [] }] },
+    attractiveness_summary: { level: "high", positive_factors: [{ text: "Healthcare AR is a core line", citations: [] }], concerns: [] },
+    delivery_feasibility_summary: { level: "feasible", factors: [], days_remaining: null },
+    risk_summary: { level: "moderate", risks: [{ text: "Submission deadline not extracted", citations: [] }] },
+    dimension_scores: { eligibility: 3.4, attractiveness: 4.1, delivery_feasibility: 3.6 },
+    required_decision_owner_id: NIKKI, decision_due_at: "2026-09-25T18:00:00.000Z",
+    recommended_decision: "conditional_pursue", recommended_support_tier: "standard", recommendation_confidence: 0.82,
+  })
+  .run();
 db.insert(S.bid_decisions)
   .values({ rfp_id: SGI, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "Existing Canadian collections footprint.", system_recommendation: "needs_diligence", decision_package_id: decisionPkg.decision_package_id, override_flag: true, override_reason: "Existing Canadian collections footprint.", next_action: "Assign a tier" })
   .run();
@@ -164,6 +193,15 @@ db.insert(S.project_milestones)
     { rfp_id: SGI, milestone_type: "drafting", title: "First drafts complete", planned_at: "2026-10-09T21:00:00.000Z" },
     { rfp_id: SGI, milestone_type: "submission", title: "Submission", planned_at: "2026-10-22T20:00:00.000Z", source_deadline: true },
   ])
+  .run();
+db.insert(S.tasks)
+  .values([
+    ["gate_review", "Settle the two conditional gates", "rfp_lead", "2026-09-23", "2026-09-25", 2, 4],
+    ["sme_input", "InfoSec answers for section 4", "sme_infosec", "2026-09-24", "2026-10-02", 6, 10],
+    ["drafting", "Draft the questionnaire answers", "proposal_writer", "2026-09-24", "2026-10-09", 24, 40],
+    ["pricing", "Pricing schedule", "sme_pricing", "2026-10-01", "2026-10-12", 8, 16],
+    ["final_qa", "Final read and forms", "rfp_lead", "2026-10-15", "2026-10-20", 6, 10],
+  ].map(([task_type, title, owner_role, start, due, lo, hi]) => ({ rfp_id: SGI, task_type: task_type as string, title: title as string, owner_role: owner_role as string, start_at: `${start}T15:00:00.000Z`, due_at: `${due}T21:00:00.000Z`, effort_hours_low: lo as number, effort_hours_high: hi as number })) as never)
   .run();
 
 // ------------------------------------------------------------------ answer 4.01, versions 1 and 2
@@ -198,6 +236,7 @@ db.insert(S.sme_questions)
 const ev = (event_type: string, extra: Partial<typeof S.workflow_events.$inferInsert> = {}) =>
   db.insert(S.workflow_events).values({ correlation_id: "fixture", rfp_id: SGI, event_type: event_type as never, actor_type: "user", actor_id: NIKKI, ...extra }).run();
 ev("portal_checklist.attested", { event_at: "2026-09-22T04:46:30.000Z" });
+ev("decision_package.generated", { actor_type: "system", actor_id: "decide.generateDecisionPackage", event_at: "2026-09-22T04:47:00.000Z" });
 ev("extraction.requirements_recorded", { actor_type: "system", actor_id: "extract.run", event_at: "2026-09-22T04:47:30.000Z", metadata: { read: "Appendix E (questionnaire) and pages 1 to 77 of Additional Documents.pdf, the first 180,000 characters" } });
 ev("bid_decision.recorded", { event_at: "2026-09-22T04:48:00.000Z" });
 ev("support_tier.overridden", { event_at: "2026-09-22T04:48:30.000Z" });

@@ -9,7 +9,8 @@ import { intakeClassifierTask } from "./tasks/intake-classifier";
  * that calls a real provider — and the only OpenAI call in the whole module. Offline
  * `npm test` never runs it; run once with `RUN_LIVE=1 npx vitest run src/lib/ai-gateway/gateway.live.test.ts`.
  */
-process.loadEnvFile(".env");
+// Only the live run needs keys; a fresh clone has no .env and the offline suite must still load this file.
+if (process.env.RUN_LIVE) process.loadEnvFile(".env");
 
 const input = {
   message: { source_object_type: "email" as const, source_object_id: "live-test", text: "Subject: RFP for janitorial services. We are not a fit for accounts receivable work." },

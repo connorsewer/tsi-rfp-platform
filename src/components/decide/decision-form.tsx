@@ -1,142 +1,229 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
-import { DECISION_SOURCE, PURSUIT_DECISION } from "@/lib/domain/enums";
+import { Textarea } from "@/components/ui/textarea";
+import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useDecideSubmit } from "./act-footer";
 
-const FIELD = "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
-const LABEL = "text-xs font-semibold text-muted-foreground";
-const RADIO = "size-4 shrink-0 accent-primary outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+/**
+ * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
+ * stays in the enum for older rows but isn't offered: the vault names three lanes.
+ */
+export const LANES = [
+  { value: "standard_owner_decision", label: "Standard", help: "The decision owner decides." },
+  { value: "owner_pre_decided", label: "Owner pre-decided", help: "The owner already decided; you record it." },
+  { value: "executive_override", label: "Executive override", help: "An executive decides over the lane." },
+] as const;
 
-/** The system's suggestion beside a human choice: dashed and neutral, never a governance hue (WO-UI-12). */
-function SuggestedMark({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex h-5 items-center gap-1 rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-xs whitespace-nowrap text-muted-foreground">
-      {children}
-    </span>
-  );
+export interface PersonOption {
+  id: string;
+  name: string;
+  title?: string | null;
 }
 
 /**
- * The pursue decision. The only path to a `bid_decisions` row. Nothing is
- * preselected (DESIGN.md "Don't preselect the human choice"): the system's
- * recommendation sits beside its option as a dashed "Suggested" mark, and the
- * override reason appears once the choice differs from it.
+ * decide.md "Record the pursue decision", in the HumanActForm shape. Nothing is
+ * preselected (DESIGN.md "Don't preselect the human choice"): the recommendation is a
+ * dashed "suggested" mark beside its option, and the override reason appears, required,
+ * once the pick differs from it. The only path to a `bid_decisions` row.
  */
 export function DecisionForm({
   rfpId,
   actorId,
+  actorName = "Nikki Parker",
   systemRecommendation,
   decisionPackageId,
+  executives = [],
+  evidence = [],
   submit,
 }: {
   rfpId: string;
   actorId: string;
+  actorName?: string;
   systemRecommendation: string;
   decisionPackageId: string;
+  /** Who can make an executive override. */
+  executives?: PersonOption[];
+  /** Sections 3 to 8, offered as "Evidence considered". */
+  evidence?: Array<{ value: string; label: string }>;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
 }) {
-  const [decision, setDecision] = useState<string>("");
-  const [source, setSource] = useState<string>("");
-  const [result, setResult] = useState<DecideActionResult | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const isOverride = decision !== "" && decision !== systemRecommendation;
-  const missing = !decision ? "Choose a decision to record it." : !source ? "Say where the decision came from to record it." : null;
+  const [lane, setLane] = useState("");
+  const [decision, setDecision] = useState("");
+  const [executive, setExecutive] = useState("");
+  const [rationale, setRationale] = useState("");
+  const [nextAction, setNextAction] = useState("");
+  const [override, setOverride] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const ids = useId();
+  const { pending, run } = useDecideSubmit(rfpId, submit, () => {
+    setDecision("");
+    setRationale("");
+    setNextAction("");
+    setOverride("");
+  });
+
+  const exec = lane === "executive_override";
+  const differs = decision !== "" && decision !== systemRecommendation;
+  const missing = !lane
+    ? "Choose the lane."
+    : !decision
+      ? "Choose a decision."
+      : exec && !executive
+        ? "Name the executive."
+        : !rationale.trim()
+          ? "Say why."
+          : !nextAction.trim()
+            ? "Say what happens next."
+            : differs && !override.trim()
+              ? "Say why this differs from the suggestion."
+              : null;
 
   return (
     <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (missing) return;
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await submit(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      id="pursue-form"
+      className="flex flex-col gap-4"
+      onKeyDown={(e) => {
+        if (submitOnModEnter(e) || typingInField(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+        const n = /^Digit([1-5])$/.exec(e.code)?.[1];
+        if (!n) return;
+        if (e.shiftKey) {
+          const l = LANES[Number(n) - 1];
+          if (l) {
+            e.preventDefault();
+            setLane(l.value);
+          }
+          return;
+        }
+        e.preventDefault();
+        setDecision(PURSUIT_DECISION[Number(n) - 1]);
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData(e.currentTarget);
+        fd.set("decision_source", lane);
+        fd.set("decision", decision);
+        fd.set("decision_owner_id", exec ? executive : actorId);
+        run(fd, setError);
       }}
     >
       <input type="hidden" name="decision_package_id" value={decisionPackageId} />
 
-      <fieldset className="grid gap-2">
-        <legend className={`${LABEL} mb-1`}>Decision</legend>
-        <div className="grid gap-1.5 sm:grid-cols-2">
-          {PURSUIT_DECISION.map((d) => (
-            <label key={d} className="flex items-center gap-2 text-[15px]">
-              <input type="radio" name="decision" value={d} checked={decision === d} onChange={() => setDecision(d)} className={RADIO} required />
-              {label(d)}
-              {d === systemRecommendation && <SuggestedMark>Suggested by the package</SuggestedMark>}
+      <fieldset>
+        <legend className={LEGEND}>Lane</legend>
+        <div className="grid gap-1.5 sm:grid-cols-3">
+          {LANES.map((l, i) => (
+            <label key={l.value} className={choiceClass(lane === l.value)} title={l.help}>
+              <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
+              <span className="flex-1 truncate">{l.label}</span>
+              <kbd className="kbd">⇧{i + 1}</kbd>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <label htmlFor="decision_source" className={LABEL}>
-            Where it came from
+      {exec && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-exec`} className={FIELD_LABEL}>
+            Executive who decided
           </label>
-          <select id="decision_source" name="decision_source" value={source} onChange={(e) => setSource(e.target.value)} className={FIELD} required>
+          <select
+            id={`${ids}-exec`}
+            value={executive}
+            onChange={(e) => setExecutive(e.target.value)}
+            className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+          >
             <option value="" disabled>
-              Choose one
+              Choose a person
             </option>
-            {DECISION_SOURCE.map((s) => (
-              <option key={s} value={s}>
-                {label(s)}
+            {executives.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title ? `${p.name}, ${p.title}` : p.name}
               </option>
             ))}
           </select>
         </div>
-        <div className="grid gap-1">
-          <label htmlFor="decision_owner_id" className={LABEL}>
-            Decided by
-          </label>
-          <Input id="decision_owner_id" name="decision_owner_id" defaultValue={actorId} className="h-9" autoComplete="off" required />
+      )}
+
+      <fieldset>
+        <legend className={LEGEND}>Decision</legend>
+        <div className="grid gap-1.5 sm:grid-cols-2">
+          {PURSUIT_DECISION.map((d, i) => (
+            <label key={d} className={choiceClass(decision === d)}>
+              <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => setDecision(d)} className={RADIO} />
+              <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                <span className="truncate">{label(d)}</span>
+                {d === systemRecommendation && (
+                  <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] whitespace-nowrap text-muted-foreground">suggested</span>
+                )}
+              </span>
+              <kbd className="kbd">{i + 1}</kbd>
+            </label>
+          ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="grid gap-1">
-        <label htmlFor="rationale" className={LABEL}>
-          Rationale
-        </label>
-        <Textarea id="rationale" name="rationale" rows={3} required placeholder="Why this call, in the words you would use in the debrief." />
-      </div>
-
-      <div className="grid gap-1">
-        <label htmlFor="conditions" className={LABEL}>
-          Conditions, one per line
-        </label>
-        <Textarea id="conditions" name="conditions" rows={2} placeholder="What has to be true for this to hold. Leave empty if nothing." />
-      </div>
-
-      {isOverride && (
-        <div className="grid gap-1 rounded-md border border-border-strong bg-surface-subtle p-4">
-          <label htmlFor="override_reason" className="text-xs font-semibold text-foreground">
-            Override reason (required)
+      {differs && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-override`} className={FIELD_LABEL}>
+            Why this differs from the suggestion
           </label>
-          <p className="mb-1 text-pretty text-sm">
-            The package suggests <span className="font-semibold">{label(systemRecommendation).toLowerCase()}</span>. You are recording{" "}
-            <span className="font-semibold">{label(decision).toLowerCase()}</span>. Both are kept on the record.
+          <p className={HELP}>
+            The package suggests {label(systemRecommendation).toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
           </p>
-          <Textarea id="override_reason" name="override_reason" rows={2} required placeholder="What the package missed, or what outweighs it." />
+          <Textarea id={`${ids}-override`} name="override_reason" value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What the package missed, or what outweighs it" />
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending || !!missing} aria-busy={pending} aria-describedby="decision_status">
-          {pending ? "Recording…" : isOverride ? "Record this override" : "Record pursue decision"}
-        </Button>
-        <p id="decision_status" role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
-          {result ? result.message : (missing ?? "Nothing is sent. The decision, the actor and the rationale are written to the record.")}
-        </p>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-rationale`} className={FIELD_LABEL}>
+          Rationale
+        </label>
+        <Textarea id={`${ids}-rationale`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-16" placeholder="Why this call, in the words you'd use in the debrief" />
       </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-next`} className={FIELD_LABEL}>
+          Next action
+        </label>
+        <input
+          id={`${ids}-next`}
+          name="next_action"
+          value={nextAction}
+          onChange={(e) => setNextAction(e.target.value)}
+          autoComplete="off"
+          placeholder="Assign the support tier"
+          className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-conditions`} className={FIELD_LABEL}>
+          Conditions accepted <span className="font-normal text-muted-foreground">(optional, one per line)</span>
+        </label>
+        <Textarea id={`${ids}-conditions`} name="conditions" className="min-h-12" placeholder="What has to be true for this to hold" />
+      </div>
+
+      {evidence.length > 0 && (
+        <fieldset>
+          <legend className={LEGEND}>
+            Evidence considered <span className="font-normal text-muted-foreground">(optional)</span>
+          </legend>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {evidence.map((e) => (
+              <label key={e.value} className="flex items-center gap-1.5 text-[13px]">
+                <input type="checkbox" name="evidence_reference_ids" value={e.value} className="size-3.5 accent-[var(--activity)]" />
+                {e.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      <ActFooter act={exec ? "Record executive override" : "Record pursue decision"} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }

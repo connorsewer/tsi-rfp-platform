@@ -22,6 +22,8 @@ export interface AuthorizePreDecisionWorkInput {
   permitted_task_types?: string[];
   prohibited_task_types?: string[];
   escalation_owner_id?: string;
+  /** Why the work starts before the decision. Carried on the event. */
+  rationale?: string;
   correlation_id?: string;
 }
 
@@ -69,7 +71,7 @@ export function authorizePreDecisionWork(db: Db, input: AuthorizePreDecisionWork
     event_type: "predecision_work.authorized",
     actor_id: authorized_by,
     actor_type: "user",
-    reason: `Up to ${effort_cap_hours} hours before the decision, due ${decision_due_at}.`,
+    reason: input.rationale?.trim() || `Up to ${effort_cap_hours} hours before the decision, due ${decision_due_at}.`,
     related_object_type: "pre_decision_work_authorization",
     related_object_id: row.authorization_id,
     metadata: {
@@ -78,6 +80,7 @@ export function authorizePreDecisionWork(db: Db, input: AuthorizePreDecisionWork
       permitted_task_types: row.permitted_task_types,
       prohibited_task_types: row.prohibited_task_types,
       escalation_owner_id,
+      rationale: input.rationale?.trim() || null,
       effort_cap_policy_status: policy.decision.pre_decision_effort_cap_hours.status,
     },
   });

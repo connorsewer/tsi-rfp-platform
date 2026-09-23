@@ -1,6 +1,7 @@
 /** Sentence case from an enum value, with the few acronyms spelled the way people say them. */
 const OVERRIDES: Record<string, string> = {
   final_qa: "Final QA",
+  sme_input: "SME input",
   no_pursue_closed: "No pursue, closed",
   work_started_decision_pending: "Work started, decision pending",
   imported_unreviewed: "Not approved",
