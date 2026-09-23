@@ -47,6 +47,8 @@ const SETTING: Record<string, string> = {
   "governance.number_check_mode": "Number check mode",
   "governance.blocked_certification_claims": "Blocked certification claims",
   "sme.default_question_due_days": "SME question due",
+  "sme.reply_answers_min": "SME reply completeness line",
+  "sme.reply_contradicts_accept": "SME reply contradiction line",
   "sme.review_link_expiry_days": "Review link expiry",
   "spend.ceilings_usd": "Spend ceilings",
 };
@@ -71,6 +73,8 @@ const USED_ON: Record<string, string[]> = {
   "governance.number_check_mode": ["Answers", "Facts registry"],
   "governance.blocked_certification_claims": ["Answers"],
   "sme.default_question_due_days": ["SME questions"],
+  "sme.reply_answers_min": ["SME questions"],
+  "sme.reply_contradicts_accept": ["SME questions"],
   "sme.review_link_expiry_days": ["Library used"],
   "spend.ceilings_usd": ["Settings"],
 };

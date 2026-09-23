@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
+import { smeReplyNote, type SmeReplyNote, type SmeReplyRead } from "./sme-check";
 
 /**
  * write-sme.md (WO-UI-25). One row per SME question on the RFP with what the list
@@ -37,7 +38,7 @@ export interface SmeRow {
   /** The domain's routing today: primary owner, their backup, another owner, or nobody on file. */
   routing: "primary" | "backup" | "fallback" | "unassigned";
   dispatch: { by: string; at: string } | null;
-  answer: { text: string; at: string | null; by: string | null } | null;
+  answer: { text: string; at: string | null; by: string | null; note: SmeReplyNote | null } | null;
 }
 
 /** Overdue is a state the sweep sets, or an open question past its due time. */
@@ -79,14 +80,14 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   );
   const roster = new Map(db.select().from(people).all().map((p) => [p.person_id, p] as const));
   // Who recorded each answer lives on the event, not the row.
-  const answeredBy = new Map(
-    db
-      .select({ id: workflow_events.related_object_id, actor: workflow_events.actor_id })
-      .from(workflow_events)
-      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.answered")))
-      .all()
-      .map((e) => [e.id, e.actor] as const),
-  );
+  const answeredEvents = db
+    .select({ id: workflow_events.related_object_id, actor: workflow_events.actor_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.answered")))
+    .all();
+  const answeredBy = new Map(answeredEvents.map((e) => [e.id, e.actor] as const));
+  // D-037: Jev's read of the reply rides on the same event.
+  const replyNotes = new Map(answeredEvents.map((e) => [e.id, smeReplyNote(((e.metadata ?? {}) as { reply_read?: SmeReplyRead }).reply_read ?? null)] as const));
   const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
@@ -123,7 +124,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         alternate: alternateFor(q.domain, q.sme_person_id),
         routing: p ? route(q.domain).routing : "unassigned",
         dispatch: q.dispatch_approved_by && q.dispatch_approved_at ? { by: q.dispatch_approved_by, at: q.dispatch_approved_at } : null,
-        answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null } : null,
+        answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
       };
     })
     .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));

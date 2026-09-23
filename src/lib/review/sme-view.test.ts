@@ -16,7 +16,7 @@ describe("SME question filters", () => {
   });
 
   it("never calls an answered question overdue, and doesn't count it as open", () => {
-    const done = row({ status: "answered", due_at: "2026-09-25T00:00:00.000Z", answer: { text: "yes", at: null, by: null } });
+    const done = row({ status: "answered", due_at: "2026-09-25T00:00:00.000Z", answer: { text: "yes", at: null, by: null, note: null } });
     expect(isOverdue(done, now)).toBe(false);
     expect(inFilter(done, "answered", now)).toBe(true);
     expect(isOpen(done)).toBe(false);

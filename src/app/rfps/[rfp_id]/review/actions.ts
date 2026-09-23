@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
+import { readSmeReply } from "@/lib/review/sme-check";
+import { sme_questions } from "@/lib/domain/schema";
 
 export interface ReviewActionResult {
   ok: boolean;
@@ -94,11 +97,13 @@ export async function approveQuestionDispatch(rfp_id: string, formData: FormData
 }
 
 export async function recordQuestionAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
-  const result = recordAnswer(getDb(), {
-    sme_question_id: field(formData, "sme_question_id"),
-    answer_text: String(formData.get("answer_text") ?? ""),
-    actor_id: DEMO_ACTOR_ID,
-  });
+  const db = getDb();
+  const sme_question_id = field(formData, "sme_question_id");
+  const answer_text = String(formData.get("answer_text") ?? "");
+  // D-037: Jev reads the reply against the question and the linked draft before it is recorded.
+  const question = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
+  const reply_read = question && answer_text.trim() ? await readSmeReply(db, gateway, question, answer_text, `sme-reply-${sme_question_id}-${Date.now()}`) : null;
+  const result = recordAnswer(db, { sme_question_id, answer_text, actor_id: DEMO_ACTOR_ID, reply_read });
   refresh(rfp_id);
   return result.ok ? { ok: true, message: "Answer recorded." } : { ok: false, message: result.error };
 }

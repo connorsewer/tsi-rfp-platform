@@ -81,6 +81,10 @@ export const policy = {
     ),
   },
   sme: {
+    /** D-037. Below this, Jev reads a recorded SME reply as not answering everything asked. Complete replies read 0.79 to 0.93, partial ones at most 0.23. */
+    reply_answers_min: pending(0.5, "Nikki Parker", "The SME panel shows one line suggesting a follow-up. Nothing is blocked."),
+    /** D-037. At or above this, Jev reads the reply as contradicting the linked draft. Contradicting replies read 0.91 to 0.97, agreeing ones at most 0.21. */
+    reply_contradicts_accept: pending(0.8, "Nikki Parker", "The SME panel shows one line asking for the answer to be revised. Nothing is blocked."),
     /** D-026. "Fill from domain owners": Jev's subject-area read routes a question the keyword table can't place at or above this. */
     subject_judge_accept: pending(0.6, "Nikki Parker", "Checked on sample questions: clear ones read 0.8 to 1.0, an ambiguous one 0.44 (left unassigned)."),
     default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
