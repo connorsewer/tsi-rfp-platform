@@ -106,6 +106,8 @@ describe("openActs", () => {
   it("derives every kind from current rows", () => {
     const { db } = seed();
     // renew_documents needs a library file close to its valid-through date (D-021).
+    // recheck_library needs an approved answer past its recheck date (D-023).
+    db.insert(S.content_items).values({ title: "Rates", content_type: "fact", content_text_or_reference: "r", content_hash: "r", origin: "kb_wiki", trust_status: "approved_trusted", domain_tags: ["pricing"], last_reviewed_at: "2026-01-02T00:00:00.000Z" }).run();
     // directory_gaps needs a subject area with no backup (D-022).
     const neil = db.insert(S.people).values({ name: "Neil Carter" }).returning().get();
     db.insert(S.domain_owners).values({ person_id: neil.person_id, domain: "information_security", role_type: "primary" }).run();

@@ -26,6 +26,8 @@ import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-m
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
+import { rechecksDue } from "@/lib/library/review-cadence";
+import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -39,7 +41,7 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "renew_documents", "directory_gaps", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "renew_documents", "directory_gaps", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -655,6 +657,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   const libraryAct = libraryReview(db, actorId, now);
   if (libraryAct) drafts.push(libraryAct);
 
+  // recheck_library (D-023): approved answers due for their periodic recheck, in one act.
+  const recheck = recheckLibrary(db, actorId, now);
+  if (recheck) drafts.push(recheck);
+
   // renew_documents (D-021): one act for every file that expires soon or has, never one per file.
   const renewAct = renewDocuments(db, actorId, now);
   if (renewAct) drafts.push(renewAct);
@@ -737,6 +743,36 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
     evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
     href: "/content?queue=review",
     stage: "Library › Review",
+    formKind: "library_review",
+    priority: "content",
+  };
+}
+
+/**
+ * D-023. Approved answers whose recheck is due within the window or past, on their subject
+ * area's cadence. The library holder gets every one; anyone else gets the ones they own or
+ * cover. It resolves in place with the library review form: approving again restamps the date.
+ */
+function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
+  const all = rechecksDue(db, now);
+  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((i) => i.owner_id === actorId);
+  if (items.length === 0) return null;
+  const overdue = items.filter((i) => i.overdue).length;
+  const soon = items.length - overdue;
+  const parts = [overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
+  return {
+    id: actorId === DEMO_ACTOR_ID ? "recheck_library:library" : `recheck_library:${actorId}`,
+    kind: "recheck_library",
+    title: `Recheck ${plural(items.length, "library answer")}`,
+    objectLabel: `Library · ${parts.join(", ")}`,
+    rfpId: null,
+    rfpName: null,
+    // A weekly batch, like the top-100 review: a recheck never outranks an RFP deadline.
+    dueAt: thisFriday(now).toISOString(),
+    dueLabel: null,
+    evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out. Approve again if it still holds, which sets the next date; return it to review if something changed.`,
+    href: "/content?queue=expiring",
+    stage: "Library › Expiring",
     formKind: "library_review",
     priority: "content",
   };

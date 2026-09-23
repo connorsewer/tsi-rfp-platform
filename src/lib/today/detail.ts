@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, extracted_fields, intake_events, people, portal_checklists, requirements, response_items } from "@/lib/domain/schema";
 import { encodeFlag, type GovEncoding } from "@/components/tsi/governance-map";
@@ -7,6 +7,7 @@ import { requirementsView, type RequirementView } from "@/lib/extract/requiremen
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
 import { suggestedOutcome } from "@/lib/intake/outcomes";
 import { actorName } from "@/lib/shell/people";
+import { rechecksDue } from "@/lib/library/review-cadence";
 import { REVIEWED } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -156,7 +157,21 @@ const LIBRARY_BATCH = 5;
  */
 export function libraryReviewQueue(db: Db, actId: string, actorId: string): { items: LibraryReviewItem[]; total: number } {
   const top100 = actId === "library_review:top100";
-  const rows = top100
+  // D-023: the recheck act walks the due answers in due order.
+  const recheck = actId.startsWith("recheck_library:")
+    ? rechecksDue(db).filter((i) => actId === "recheck_library:library" || i.owner_id === actorId)
+    : null;
+  const dueById = new Map((recheck ?? []).map((i) => [i.content_item_id, i.due] as const));
+  const rows = recheck
+    ? recheck.length
+      ? db
+          .select()
+          .from(content_items)
+          .where(inArray(content_items.content_item_id, recheck.map((i) => i.content_item_id)))
+          .all()
+          .sort((a, b) => dueById.get(a.content_item_id)!.localeCompare(dueById.get(b.content_item_id)!))
+      : []
+    : top100
     ? db
         .select()
         .from(content_items)
@@ -179,6 +194,7 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
       body: r.content_text_or_reference,
       trust: r.trust_status,
       facts: [
+        ...(dueById.has(r.content_item_id) ? [["Recheck due", new Date(dueById.get(r.content_item_id)!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })] as [string, string]] : []),
         ["Used", r.usage_count ? `${r.usage_count} ${r.usage_count === 1 ? "time" : "times"}` : "Not yet"],
         ["Type", typeLabel(r.content_type)],
         ["Topic", r.domain_tags.length ? r.domain_tags.map(topicLabel).join(", ") : "Not tagged"],

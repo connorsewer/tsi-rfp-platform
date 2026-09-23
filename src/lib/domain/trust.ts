@@ -2,8 +2,11 @@ import { eq } from "drizzle-orm";
 import type { Db } from "./db";
 import type { TRUST_STATUS } from "./enums";
 import { content_items, verification_ledger, workflow_events } from "./schema";
+import { nextRecheckAfter } from "@/lib/library/review-cadence";
 
 type TrustStatus = (typeof TRUST_STATUS)[number];
+
+const IN_USE = new Set<TrustStatus>(["approved_trusted", "approved_with_conditions", "reference_only"]);
 
 /**
  * The only writer of `content_items.trust_status` after import (BR-013; always-human list:
@@ -23,8 +26,12 @@ export function promoteContentItem(
       .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: input.to, actor_id: input.actor_id, note: input.note ?? null })
       .returning()
       .get();
+    // D-023: an answer a writer can cite comes round again on its subject area's cadence.
+    // Documents keep the valid-through date from their filename (D-021).
+    const next_review_due_at =
+      item.content_type === "attachment" ? item.next_review_due_at : IN_USE.has(input.to) ? nextRecheckAfter(ledger.at, item.domain_tags) : null;
     tx.update(content_items)
-      .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id })
+      .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
     tx.insert(workflow_events)

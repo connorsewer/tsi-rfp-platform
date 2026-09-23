@@ -42,6 +42,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   authorize_submission: Stamp,
   record_receipt: Receipt,
   library_review: LibraryBig,
+  recheck_library: LibraryBig,
   renew_documents: CalendarClock,
   directory_gaps: UsersRound,
   waiting_sme: UserRound,
