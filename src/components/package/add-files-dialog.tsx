@@ -1,0 +1,160 @@
+"use client";
+
+import { FilePlus2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { formatDateTime } from "@/components/rfp/dates";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { actorName } from "@/lib/shell/people";
+import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
+
+const TEXT_LINE: Record<string, string> = {
+  read: "Text read",
+  not_readable: "Stored. This format has no text to read",
+  failed: "Stored. The text couldn't be read",
+};
+
+/**
+ * Package › Files: add an addendum or a reissued form to an RFP that already exists. A file
+ * with the same name as one already here replaces it (the earlier copy is kept). Nothing is
+ * inventoried here; the result says to run the inventory, and the person starts it.
+ */
+export function AddFilesDialog({
+  rfpId,
+  actorId,
+  submit,
+}: {
+  rfpId: string;
+  actorId: string;
+  submit: (rfp_id: string, formData: FormData) => Promise<AddFilesActionResult>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
+  const [result, setResult] = useState<AddFilesActionResult | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const tooBig = picked.bytes > UPLOAD_LIMIT_BYTES;
+  const done = result?.ok === true;
+
+  function onOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setResult(null);
+      setPicked({ count: 0, bytes: 0 });
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger render={<Button variant="outline" />}>
+        <FilePlus2 aria-hidden />
+        Add files
+      </DialogTrigger>
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
+          {!done && (
+            <DialogDescription>
+              For an addendum, answers to vendor questions or a reissued form. A file with the same name as one already here replaces it, and the earlier copy is kept.
+            </DialogDescription>
+          )}
+        </DialogHeader>
+
+        {done && result ? (
+          <div className="grid gap-4 text-[13px]" role="status">
+            <ul className="grid gap-2">
+              {result.added?.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">
+                  <span className="font-medium break-all">{f.name}</span>
+                  <span className="text-muted-foreground">
+                    {f.replaces
+                      ? f.identical
+                        ? `Same bytes as the copy added ${formatDateTime(f.replaces)}. Kept as a resend.`
+                        : `Replaces the copy added ${formatDateTime(f.replaces)}.`
+                      : "New to this package."}{" "}
+                    {TEXT_LINE[f.text]}.
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {result.attested && (
+              <p className="rounded-sm bg-surface-subtle px-3 py-2 text-pretty">
+                {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at)}, before these arrived, so they aren&rsquo;t part of that attestation and they aren&rsquo;t inventoried yet. Attest
+                again once you&rsquo;ve checked them.
+              </p>
+            )}
+            <p className="text-pretty">
+              Next, run the inventory again from the Files header so the new {result.added?.length === 1 ? "file is" : "files are"} typed. Nothing ran on its own.
+            </p>
+            <DialogFooter>
+              <Button type="button" onClick={() => onOpenChange(false)}>
+                Done
+              </Button>
+            </DialogFooter>
+          </div>
+        ) : (
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (tooBig) return;
+              const formData = new FormData(event.currentTarget);
+              start(async () => {
+                const next = await submit(rfpId, formData);
+                setResult(next);
+                if (next.ok) router.refresh();
+              });
+            }}
+          >
+            <div className="grid gap-1.5">
+              <Label htmlFor="add-files">Files</Label>
+              <Input
+                id="add-files"
+                name="files"
+                type="file"
+                multiple
+                required
+                aria-describedby="add-files-help"
+                aria-invalid={tooBig || undefined}
+                onChange={(e) => {
+                  const list = Array.from(e.currentTarget.files ?? []);
+                  setPicked({ count: list.length, bytes: list.reduce((n, f) => n + f.size, 0) });
+                }}
+                className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold"
+              />
+              <p id="add-files-help" className={tooBig ? "text-xs text-gov-contradicts" : "text-xs text-muted-foreground"}>
+                {tooBig
+                  ? `${formatBytes(picked.bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`
+                  : picked.count > 0
+                    ? `${picked.count} ${picked.count === 1 ? "file" : "files"}, ${formatBytes(picked.bytes)}. Any type, up to ${UPLOAD_LIMIT_MB} MB together.`
+                    : `Any type, up to ${UPLOAD_LIMIT_MB} MB together. PDF, Word and Excel text is read so the inventory can see it.`}
+              </p>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="add-files-note">Note</Label>
+              <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
+              <p id="add-files-note-help" className="text-xs text-muted-foreground">
+                Optional. Kept on the record with each file.
+              </p>
+            </div>
+            {result && !result.ok && (
+              <p role="alert" className="text-[13px] text-gov-contradicts">
+                {result.message}
+              </p>
+            )}
+            <DialogFooter className="items-center">
+              <span className="mr-auto text-xs text-muted-foreground">Records as {actorName(actorId)}</span>
+              <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
+                {pending ? "Adding" : "Add to package"}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
