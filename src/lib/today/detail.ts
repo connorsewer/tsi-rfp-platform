@@ -1,9 +1,12 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, intake_events, portal_checklists } from "@/lib/domain/schema";
+import { content_items, extracted_fields, intake_events, people, portal_checklists } from "@/lib/domain/schema";
+import { lobText, originLabel, topicLabel, typeLabel } from "@/components/library/labels";
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
 import { suggestedOutcome } from "@/lib/intake/outcomes";
+import { actorName } from "@/lib/shell/people";
+import { REVIEWED } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
@@ -133,4 +136,55 @@ export function gatesToDecide(db: Db, rfpId: string): Array<RequirementView & { 
     .map((r, i) => ({ r, i }))
     .sort((a, b) => (GATE_ORDER[a.r.gate.classification] ?? 1) - (GATE_ORDER[b.r.gate.classification] ?? 1) || a.i - b.i)
     .map(({ r }) => r);
+}
+
+export interface LibraryReviewItem {
+  id: string;
+  title: string;
+  body: string;
+  trust: string;
+  facts: Array<[string, string]>;
+}
+
+/** How many items the library review form carries at once; recording one refreshes the next batch. */
+const LIBRARY_BATCH = 5;
+
+/**
+ * The library_review act's next items, in the act's own order: the top-100 target is the most-used
+ * items not yet reviewed; an owner's act is the review_needed items they own.
+ */
+export function libraryReviewQueue(db: Db, actId: string, actorId: string): { items: LibraryReviewItem[]; total: number } {
+  const top100 = actId === "library_review:top100";
+  const rows = top100
+    ? db
+        .select()
+        .from(content_items)
+        .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
+        .limit(100)
+        .all()
+        .filter((r) => !REVIEWED.includes(r.trust_status))
+    : db
+        .select()
+        .from(content_items)
+        .where(and(eq(content_items.trust_status, "review_needed"), eq(content_items.owner_id, actorId)))
+        .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
+        .all();
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  return {
+    total: rows.length,
+    items: rows.slice(0, LIBRARY_BATCH).map((r) => ({
+      id: r.content_item_id,
+      title: r.title,
+      body: r.content_text_or_reference,
+      trust: r.trust_status,
+      facts: [
+        ["Used", r.usage_count ? `${r.usage_count} ${r.usage_count === 1 ? "time" : "times"}` : "Not yet"],
+        ["Type", typeLabel(r.content_type)],
+        ["Topic", r.domain_tags.length ? r.domain_tags.map(topicLabel).join(", ") : "Not tagged"],
+        ["Line of business", lobText(r.line_of_business_tags)],
+        ["Owner", r.owner_id ? actorName(r.owner_id, roster) : "Nobody yet"],
+        ["Source", `${originLabel(r.origin)}${r.origin_ref ? ` · ${r.origin_ref}` : ""}`],
+      ],
+    })),
+  };
 }

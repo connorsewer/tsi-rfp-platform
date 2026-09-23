@@ -78,7 +78,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "link" | "readonly";
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -682,7 +682,8 @@ function flagPhrase(f: { kind: string; claim_text: string; detail: string }): st
   return text.length > 40 ? `${text.slice(0, 38).trimEnd()}…` : text;
 }
 
-const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
+/** Trust states that count as reviewed for the library review target. */
+export const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
 
 function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
@@ -706,7 +707,7 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
         evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
         href: "/content?queue=review",
         stage: "Library › Review",
-        formKind: "link",
+        formKind: "library_review",
         priority: "content",
       };
     }
@@ -725,7 +726,7 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
     evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
     href: "/content?queue=review",
     stage: "Library › Review",
-    formKind: "link",
+    formKind: "library_review",
     priority: "content",
   };
 }
