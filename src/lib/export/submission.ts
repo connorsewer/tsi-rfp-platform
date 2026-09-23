@@ -318,8 +318,10 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
 
 export interface OutcomeInput {
   rfp_id: string;
+  /** Zoho's Disposition (Won / Lost) value. */
   deal_status: string | null;
-  rfp_disposition: string | null;
+  /** Older records only. Since D-041 the final outcome is the app's side of the check. */
+  rfp_disposition?: string | null;
   final_outcome?: (typeof E.FINAL_OUTCOME)[number];
   outcome_reason?: string;
   confirmed_by: string;
@@ -333,7 +335,7 @@ const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.R
   cancelled: "cancelled_closed",
 };
 
-/** Zoho's deal stage and our disposition read as the same five words once you strip the wording around them. */
+/** Zoho's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
   if (!value) return null;
   const v = value.toLowerCase();
@@ -341,13 +343,15 @@ function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number
   if (/\blost\b|\bloss\b|not award|unsuccessful/.test(v)) return "lost";
   if (/withdraw/.test(v)) return "withdrawn";
   if (/cancel/.test(v)) return "cancelled";
-  if (/no decision|no award|pending/.test(v)) return "no_decision";
+  if (/no decision|no award|pending|awaiting/.test(v)) return "no_decision";
   return null;
 }
 
 /**
- * BR-010 and AGENTS.md rule 12: when Zoho's deal and our disposition disagree,
- * the record says `mismatch` and stops. Resolving it is a form a person submits.
+ * BR-010 and AGENTS.md rule 12: when Zoho's disposition and the final outcome disagree,
+ * the record says `mismatch` and stops. Resolving it is a form a person submits. D-041:
+ * the final outcome is the app's side (an older free-text disposition still counts when
+ * given); with Zoho's side blank the record waits on Zoho and the RFP stays open.
  */
 export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcome_records.$inferSelect> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
@@ -355,9 +359,13 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
   if (!input.confirmed_by.trim()) return { ok: false, error: "Name the person confirming this outcome." };
 
   const deal = normalizeOutcome(input.deal_status);
-  const disposition = normalizeOutcome(input.rfp_disposition);
+  const ours = input.rfp_disposition
+    ? normalizeOutcome(input.rfp_disposition)
+    : input.final_outcome && input.final_outcome !== "unknown"
+      ? input.final_outcome
+      : null;
   const reconciliation_status: (typeof E.RECONCILIATION_STATUS)[number] =
-    deal && disposition ? (deal === disposition ? "aligned" : "mismatch") : "pending_confirmation";
+    deal && ours ? (deal === ours ? "aligned" : "mismatch") : "pending_confirmation";
   const final_outcome = input.final_outcome ?? (reconciliation_status === "aligned" ? deal! : "unknown");
 
   const row = db
@@ -365,7 +373,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .values({
       rfp_id: input.rfp_id,
       deal_status: input.deal_status,
-      rfp_disposition: input.rfp_disposition,
+      rfp_disposition: input.rfp_disposition ?? null,
       reconciliation_status,
       final_outcome,
       outcome_reason: input.outcome_reason ?? null,
@@ -389,7 +397,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     reason: input.outcome_reason ?? null,
     related_object_type: "outcome_record",
     related_object_id: row.outcome_record_id,
-    metadata: { deal_status: input.deal_status, rfp_disposition: input.rfp_disposition, reconciliation_status, final_outcome },
+    metadata: { deal_status: input.deal_status, rfp_disposition: input.rfp_disposition ?? null, reconciliation_status, final_outcome },
   });
   return { ok: true, value: row };
 }

@@ -35,12 +35,16 @@ const LOB: Record<LineOfBusiness, string> = {
   TSI_CANADA: "TSI Canada",
   OTHER: "none of these, or TSI as a company",
 };
+/** D-041: Zoho's RFP Type picklist, so the read can fill Zoho's field. */
 const RFX: Record<Rfx, string> = {
   rfp: "request for proposal",
   rfi: "request for information",
-  rfq: "request for quotation or bid",
-  questionnaire: "a vendor or security questionnaire",
-  renewal: "renewal or extension of an existing contract",
+  rfq: "request for quotation",
+  ifb: "invitation for bid",
+  itb: "invitation to bid",
+  itn: "invitation to negotiate",
+  sources_sought: "sources sought notice or market research",
+  other: "another kind of request, such as a vendor or security questionnaire",
   unknown: "cannot tell",
 };
 const URGENCY: Record<Urgency, string> = {

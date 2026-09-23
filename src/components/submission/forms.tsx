@@ -212,7 +212,6 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
   const ids = useId();
   const [outcome, setOutcome] = useState("");
   const [deal, setDeal] = useState("");
-  const [disposition, setDisposition] = useState("");
   const [reason, setReason] = useState("");
   const [themes, setThemes] = useState<LossTheme[]>([]);
   const [feedback, setFeedback] = useState("");
@@ -231,33 +230,24 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
         const fd = new FormData();
         fd.set("final_outcome", outcome);
         fd.set("deal_status", deal);
-        fd.set("rfp_disposition", disposition);
         fd.set("outcome_reason", outcome === "lost" ? reasonWithThemes(themes, reason) : reason);
         fd.set("client_feedback", feedback);
         run(fd, setError);
       }}
     >
       <Choices legend="Final outcome" name="final_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
-            Zoho disposition <Optional />
-          </label>
-          <select id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
-            <option value="">Not set in Zoho yet</option>
-            {ZOHO_DISPOSITIONS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-disp`} className={FIELD_LABEL}>
-            RFP disposition <Optional />
-          </label>
-          <Input id={`${ids}-disp`} value={disposition} onChange={(e) => setDisposition(e.target.value)} className="h-8" autoComplete="off" placeholder="Awarded to TSI" />
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
+          Zoho disposition <Optional />
+        </label>
+        <select id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
+          <option value="">Not set in Zoho yet</option>
+          {ZOHO_DISPOSITIONS.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
       </div>
       {outcome === "lost" && (
         <fieldset>
@@ -279,7 +269,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       )}
       <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
-      <p className={HELP}>If Zoho and this record disagree, this is filed as a mismatch for a person to resolve. Nothing closes the RFP on its own.</p>
+      <p className={HELP}>The RFP closes when Zoho&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );

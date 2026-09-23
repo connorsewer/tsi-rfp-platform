@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { label } from "@/components/rfp/labels";
 import { TIMEZONES } from "@/components/rfp/timezones";
-import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
+import { ENTITY } from "@/lib/domain/enums";
+import { RFP_LINES } from "@/lib/rfp/entity";
 import { createRfp } from "@/app/work/actions";
 
 /** Common submission zones (IANA names, so the deadline converts). Canada first: TSI Canada bids there most. */
@@ -59,22 +60,26 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             <Label htmlFor="issuer_name">Issuer</Label>
             <Input id="issuer_name" name="issuer_name" required aria-required="true" aria-invalid={error ? true : undefined} aria-describedby={error ? "add-rfp-error" : undefined} autoComplete="off" />
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="line_of_business">Line of business</Label>
-            <select
-              id="line_of_business"
-              name="line_of_business"
-              defaultValue=""
-              required
-              className={SELECT}
-            >
-              <option value="" disabled>
-                Choose a line of business
-              </option>
-              {LINE_OF_BUSINESS.map((lob) => (
-                <option key={lob} value={lob}>{label(lob)}</option>
-              ))}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="line_of_business">Line of business</Label>
+              <select id="line_of_business" name="line_of_business" defaultValue="" required className={SELECT}>
+                <option value="" disabled>
+                  Choose a line of business
+                </option>
+                {RFP_LINES.map((lob) => (
+                  <option key={lob} value={lob}>{label(lob)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="entity">Entity</Label>
+              <select id="entity" name="entity" defaultValue="TSI" className={SELECT}>
+                {ENTITY.map((e) => (
+                  <option key={e} value={e}>{label(e)}</option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">

@@ -91,7 +91,6 @@ export async function submitOutcome(rfp_id: string, formData: FormData): Promise
     recordOutcome(getDb(), {
       rfp_id,
       deal_status: text(formData, "deal_status") || null,
-      rfp_disposition: text(formData, "rfp_disposition") || null,
       final_outcome,
       outcome_reason: text(formData, "outcome_reason"),
       confirmed_by: DEMO_ACTOR_ID,
@@ -100,7 +99,9 @@ export async function submitOutcome(rfp_id: string, formData: FormData): Promise
     (row) =>
       row.reconciliation_status === "mismatch"
         ? "Recorded as a mismatch: Zoho and this record disagree. Resolve it below."
-        : `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}.`,
+        : row.reconciliation_status === "pending_confirmation"
+          ? `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. The RFP closes once Zoho's disposition is recorded and matches.`
+          : `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}.`,
   );
 }
 

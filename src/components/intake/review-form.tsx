@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
+import { ENTITY } from "@/lib/domain/enums";
+import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { CLOSING_OUTCOMES, INTAKE_OUTCOMES } from "@/lib/intake/outcomes";
 import { classify, convert, review } from "@/app/intake/actions";
 
@@ -162,7 +163,9 @@ export function ConvertSheet({
   const [name, setName] = useState(suggested.rfp_name);
   const [issuer, setIssuer] = useState(suggested.issuer_name);
   const [solicitation, setSolicitation] = useState("");
-  const [lob, setLob] = useState(suggested.line_of_business ?? "");
+  const split = splitSuggestedLine(suggested.line_of_business);
+  const [lob, setLob] = useState(split.lob);
+  const [entity, setEntity] = useState<string>(split.entity);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -207,6 +210,7 @@ export function ConvertSheet({
               fd.set("issuer_name", issuer.trim());
               fd.set("solicitation_number", solicitation.trim());
               fd.set("line_of_business", lob);
+              fd.set("entity", entity);
               fd.set("reason", reason.trim());
               setError(null);
               start(async () => {
@@ -241,9 +245,19 @@ export function ConvertSheet({
                 <option value="" disabled>
                   Choose one
                 </option>
-                {LINE_OF_BUSINESS.map((l) => (
+                {RFP_LINES.map((l) => (
                   <option key={l} value={l}>
                     {label(l)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className={`${FIELD_LABEL} flex items-center gap-2`}>Entity {tag(suggested.line_of_business === "TSI_CANADA" && entity === "TSI_CANADA")}</span>
+              <select value={entity} onChange={(e) => setEntity(e.target.value)} className={SELECT}>
+                {ENTITY.map((x) => (
+                  <option key={x} value={x}>
+                    {label(x)}
                   </option>
                 ))}
               </select>

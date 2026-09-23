@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, reviewIntake } from "@/lib/intake/intake";
 import { MAILBOX_CHANNELS, importEmails, type ImportSummary, type MailboxChannel } from "@/lib/intake/mailbox/import";
 import { configuredMailboxSource, pullMailbox } from "@/lib/intake/mailbox/sources";
@@ -102,6 +103,7 @@ export async function convert(formData: FormData): Promise<ActionResult> {
   const rfp_name = String(formData.get("rfp_name") ?? "").trim();
   const issuer_name = String(formData.get("issuer_name") ?? "").trim();
   const lob = String(formData.get("line_of_business") ?? "");
+  const entity = String(formData.get("entity") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
   const converted_by = DEMO_ACTOR_ID;
 
@@ -119,6 +121,7 @@ export async function convert(formData: FormData): Promise<ActionResult> {
       rfp_name,
       issuer_name,
       line_of_business: lob as LineOfBusiness,
+      entity: isEntity(entity) ? entity : entityForLine(lob),
       solicitation_number: String(formData.get("solicitation_number") ?? "").trim() || null,
     });
     refresh(intake_event_id);

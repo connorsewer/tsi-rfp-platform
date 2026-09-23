@@ -19,6 +19,13 @@ export const LINE_OF_BUSINESS = [
 ] as const;
 export type LineOfBusiness = (typeof LINE_OF_BUSINESS)[number];
 
+/**
+ * D-041. The legal entity that bids, Zoho's "Entity" (Subsidiary) picklist. Kept apart
+ * from the line of business, as Zoho keeps it: a TSI Canada bid is still ARM work.
+ */
+export const ENTITY = ["TSI", "TSI_CANADA", "DEBTNEXT", "UAS", "VETVANTAGE"] as const;
+export type Entity = (typeof ENTITY)[number];
+
 // SourceReference
 export const SOURCE_OBJECT_TYPE = [
   "package_item",
