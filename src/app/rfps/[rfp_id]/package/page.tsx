@@ -4,7 +4,7 @@ import { asc, desc, eq, and } from "drizzle-orm";
 import { GovernanceChip, type Verdict } from "@/components/rfp/chips";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { AttestForm, type ChecklistDefaults } from "@/components/package/attest-form";
 import { LocatorFocus } from "@/components/package/locator-focus";
@@ -93,9 +93,9 @@ export default async function PackagePage({ params }: PageProps<"/rfps/[rfp_id]"
   return (
     <>
       <LocatorFocus />
-      <PageHeader
+      <TabBar
         title="Package"
-        lede="Every file as it arrived, under the name it arrived with. The portal checklist is what says the package is complete, and extraction stays locked until a person signs it."
+        help={"The portal checklist says the package is complete, and extraction stays locked until a person signs it."}
         actions={
           /* Same button as extraction; the action differs, the shape does not. */
           <RunExtraction rfpId={rfp_id} start={inventory} running={false} label={items.length ? "Run inventory again" : "Run inventory"} />

@@ -10,8 +10,8 @@ import { TimelineExport, type ExportRow } from "./export-button";
 
 export const dynamic = "force-dynamic";
 
-const TH = "px-3 py-2 text-left text-xs font-semibold uppercase text-muted-foreground whitespace-nowrap";
-const TD = "px-3 py-3 align-top text-[15px]";
+const TH = "px-3 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
+const TD = "px-3 py-2.5 align-top text-[13px]";
 
 /** Where a related object is actually shown, so an audit row is one click from its evidence. */
 const TAB_FOR_OBJECT: Record<string, string> = {
@@ -172,7 +172,7 @@ export default async function TimelinePage({ params, searchParams }: PageProps<"
             }
           />
         ) : (
-          <table className={`w-full ${showAiRuns ? "min-w-[1280px]" : "min-w-[1000px]"} border-collapse`}>
+          <table className={`w-full ${showAiRuns ? "min-w-[1180px]" : "min-w-[880px]"} border-collapse`}>
             <caption className="sr-only">Workflow events for this RFP, in sequence order</caption>
             <thead>
               <tr className="border-b border-border">
@@ -203,7 +203,7 @@ export default async function TimelinePage({ params, searchParams }: PageProps<"
                       {e.actor_id}
                       <span className="mt-0.5 block text-xs text-muted-foreground">{label(e.actor_type)}</span>
                     </td>
-                    <td className={`${TD} font-semibold`}>{e.event_type}</td>
+                    <td className={`${TD} font-mono text-xs break-all`}>{e.event_type}</td>
                     <td className={TD}>
                       {e.previous_state || e.new_state ? (
                         <span className="text-sm">
@@ -214,7 +214,7 @@ export default async function TimelinePage({ params, searchParams }: PageProps<"
                         <span className="text-muted-foreground">—</span>
                       )}
                     </td>
-                    <td className={`${TD} max-w-xs text-pretty text-sm text-muted-foreground`}>{e.reason ?? "—"}</td>
+                    <td className={`${TD} max-w-xs text-muted-foreground`}><span className="line-clamp-3 text-pretty" title={e.reason ?? undefined}>{e.reason ?? "—"}</span></td>
                     <td className={`${TD} text-sm`}>
                       {e.related_object_type ? (
                         tab ? (

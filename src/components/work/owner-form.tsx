@@ -17,13 +17,15 @@ export interface OwnerFormProps {
   lead_id: string | null;
   /** From `people`. Empty until the SME list has been imported, so the form falls back to typing a name. */
   roster: Array<{ person_id: string; name: string }>;
+  /** Renders the trigger as a small link ("Assign", "Change") for one-line headers. */
+  compact?: boolean;
 }
 
 /**
  * WO item 5. Sits on the handoff header, because "who owns it" is one of the four
  * questions the header exists to answer.
  */
-export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster }: OwnerFormProps) {
+export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact }: OwnerFormProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -68,9 +70,11 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster }: Owner
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button variant="outline" size="sm" />}>
-        {owner_id ? "Change owner" : "Assign owner"}
-      </DialogTrigger>
+      {compact ? (
+        <DialogTrigger className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">{owner_id ? "Change" : "Assign"}</DialogTrigger>
+      ) : (
+        <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign owner"}</DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Owner and lead</DialogTitle>

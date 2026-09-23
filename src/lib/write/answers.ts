@@ -1,0 +1,134 @@
+import { and, asc, desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { draftVersions, openQuestionsFor } from "@/lib/draft/draft";
+import { frozenSourcesFor } from "@/lib/draft/sources";
+import { routingFor } from "@/lib/draft/confidence";
+import { policy } from "@/config/policy";
+
+/**
+ * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
+ * and the selected answer with everything the column and the acts need.
+ */
+
+export type AnswerFilter = "all" | "mine" | "todraft" | "review" | "approved";
+export const ANSWER_FILTERS: readonly AnswerFilter[] = ["all", "mine", "todraft", "review", "approved"];
+
+export interface AnswerRow {
+  requirement_id: string;
+  label: string;
+  text: string;
+  section: string;
+  /** Latest version's status, or null when nothing is drafted. */
+  status: string | null;
+  version: number | null;
+  flags: Array<{ kind: string; verdict: string }>;
+  mine: boolean;
+}
+
+const APPROVED = new Set(["approved", "final"]);
+
+export function filterOf(row: Pick<AnswerRow, "status" | "mine">): Exclude<AnswerFilter, "all" | "mine"> {
+  if (!row.status || row.status === "not_started") return "todraft";
+  return APPROVED.has(row.status) ? "approved" : "review";
+}
+
+/** "4.01" → "Section 4". A label with no dot, or none, groups under "Other". */
+export function sectionOf(label: string | null): string {
+  const m = label ? /^\s*([A-Za-z]?\d+)[.\-]/.exec(label) : null;
+  return m ? `Section ${m[1]}` : "Other";
+}
+
+export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] {
+  const questions = db
+    .select()
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfpId), eq(requirements.kind, "question")))
+    .orderBy(asc(requirements.ordinal))
+    .all();
+  const latest = new Map<string, typeof response_items.$inferSelect>();
+  for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
+    if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
+  }
+  return questions.map((q) => {
+    const d = latest.get(q.requirement_id);
+    return {
+      requirement_id: q.requirement_id,
+      label: q.source_label ?? `#${q.ordinal + 1}`,
+      text: q.requirement_text,
+      section: sectionOf(q.source_label),
+      status: d?.status ?? null,
+      version: d?.version ?? null,
+      flags: (d?.governance_flags ?? []).map((f) => ({ kind: f.kind, verdict: f.verdict })),
+      mine: q.proposed_domain_owner_id === actorId || d?.edited_by === actorId || d?.owner_approved_by === actorId,
+    };
+  });
+}
+
+export interface Approval {
+  actor_id: string;
+  at: string;
+  override_reason: string | null;
+  overridden_flags: string[];
+}
+
+/** The approval as recorded: the event carries the reason and what it overrode. */
+function approvalFor(db: Db, item: typeof response_items.$inferSelect): Approval | null {
+  if (!item.owner_approved_by || !item.owner_approved_at) return null;
+  const event = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "response_item.approved"), eq(workflow_events.related_object_id, item.response_item_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const meta = (event?.metadata ?? {}) as { override_reason?: string | null; overridden_flags?: string[] };
+  return {
+    actor_id: event?.actor_id ?? item.owner_approved_by,
+    at: event?.event_at ?? item.owner_approved_at,
+    override_reason: meta.override_reason ?? null,
+    overridden_flags: meta.overridden_flags ?? [],
+  };
+}
+
+export function answerDetail(db: Db, rfpId: string, requirementId: string, version?: string) {
+  const q = db.select().from(requirements).where(eq(requirements.requirement_id, requirementId)).get();
+  if (!q || q.rfp_id !== rfpId) return null;
+  const versions = draftVersions(db, rfpId, requirementId);
+  const item = versions.find((v) => String(v.version) === version) ?? versions[0] ?? null;
+  const frozen = item?.retrieval_snapshot_id ? frozenSourcesFor(db, item.retrieval_snapshot_id) : null;
+  return {
+    requirement: {
+      requirement_id: q.requirement_id,
+      label: q.source_label ?? `#${q.ordinal + 1}`,
+      text: q.requirement_text,
+      response_type: q.response_type,
+      category: q.category,
+      mandatory_level: q.mandatory_level,
+      answer_slot: q.answer_slot ?? null,
+      character_limit: q.character_limit,
+    },
+    versions: versions.map((v) => ({ version: v.version, created_at: v.created_at, status: v.status })),
+    latestVersion: versions[0]?.version ?? null,
+    item: item && {
+      response_item_id: item.response_item_id,
+      version: item.version,
+      status: item.status,
+      response_text: item.response_text,
+      claims: item.claims,
+      flags: item.governance_flags as GovernanceFlag[],
+      confidence: item.confidence_profile ?? null,
+      unsupported_inferences: item.unsupported_inferences,
+      edited_by: item.edited_by,
+      created_at: item.created_at,
+      ai_run_id: item.ai_run_id,
+      risk_score: item.risk_score,
+    },
+    approval: item ? approvalFor(db, item) : null,
+    /** Null when the version has no recorded snapshot (old drafts). */
+    sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank, title: s.title, trust_status: s.trust_status })) : null,
+    routing: item?.confidence_profile ? routingFor(item.confidence_profile, policy, { claims: item.claims.length }) : null,
+    openQuestions: item ? openQuestionsFor(db, item.ai_run_id) : [],
+  };
+}
+
+export type AnswerDetail = NonNullable<ReturnType<typeof answerDetail>>;

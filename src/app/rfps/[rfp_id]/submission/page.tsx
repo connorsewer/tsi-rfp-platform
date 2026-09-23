@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { GovernanceChip, StateChip } from "@/components/rfp/chips";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { PageHeader, Panel } from "@/components/rfp/page-header";
+import { TabBar, Panel } from "@/components/rfp/page-header";
 import { AuthorizationForm, OutcomeForm, ReceiptForm } from "@/components/submission/forms";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
@@ -31,9 +31,9 @@ export default async function SubmissionPage({ params }: PageProps<"/rfps/[rfp_i
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Submission"
-        lede="This app never submits; a person does. What is here is the record of that person's decision: what was still open, who authorized it, what came back, and how it ended."
+        help={"This app never submits; a person does. This is the record of that person's decision."}
       />
 
       <div className="grid gap-5">

@@ -1,0 +1,719 @@
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import {
+  bid_decisions,
+  extracted_fields,
+  intake_events,
+  jobs,
+  people,
+  project_milestones,
+  requirement_gates,
+  requirements,
+  response_items,
+  rfp_opportunities,
+  sme_questions,
+  submission_authorizations,
+  submission_receipts,
+  support_tier_assignments,
+  triage_decision_packages,
+  workflow_events,
+} from "@/lib/domain/schema";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { actorName } from "@/lib/shell/people";
+import { rfpShortName } from "@/components/rfp/short-name";
+import { label } from "@/components/rfp/labels";
+import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
+import { CRITICAL_FIELDS, fieldLabel } from "./fields";
+
+/**
+ * WO-UI-06. Every act waiting for a person, derived from current rows on each
+ * request (docs/ui/pages/today.md "Where acts come from"). No new table, no
+ * writes: this module only reads.
+ * Contract used by the rail count (src/lib/shell/counts.ts) and the Today page.
+ */
+
+export const ACT_KINDS = [
+  "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
+  "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "authorize_submission", "record_receipt",
+  "library_review", "waiting_sme",
+] as const;
+export type ActKind = (typeof ACT_KINDS)[number];
+
+export type ActGroup = "due_today" | "this_week" | "later" | "anytime" | "waiting";
+
+export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [
+  { key: "due_today", label: "Due today" },
+  { key: "this_week", label: "This week" },
+  { key: "later", label: "Later" },
+  { key: "anytime", label: "Anytime" },
+  { key: "waiting", label: "Waiting on others" },
+];
+
+/** The vault's priority order, used after the due date inside a group. Printed on the Today page. */
+export const PRIORITIES = [
+  "deadline_risk",
+  "overdue_decision",
+  "package_blocker",
+  "critical_gate",
+  "authorization",
+  "milestone_delay",
+  "content",
+  "informational",
+] as const;
+export type Priority = (typeof PRIORITIES)[number];
+
+export const PRIORITY_LABEL: Record<Priority, string> = {
+  deadline_risk: "deadline risk",
+  overdue_decision: "overdue decision with active work",
+  package_blocker: "package blocker",
+  critical_gate: "critical gate",
+  authorization: "authorization or receipt",
+  milestone_delay: "milestone delay",
+  content: "content",
+  informational: "informational",
+};
+
+/** Which form the Today detail pane renders; `link` opens the act in its stage. */
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "link" | "readonly";
+
+export interface Act {
+  /** Stable across requests: kind plus the object id. */
+  id: string;
+  kind: ActKind;
+  title: string;
+  objectLabel: string;
+  rfpId: string | null;
+  rfpName: string | null;
+  dueAt: string | null;
+  /** Shown instead of a date when the due is a condition ("Before export"). */
+  dueLabel: string | null;
+  group: ActGroup;
+  evidenceSummary: string;
+  href: string;
+  formKind: ActFormKind;
+  /** Verdict counts for the queue row, when the act has them. `suggested` marks system suggestions. */
+  counts?: { blocked?: number; contradicts?: number; unverified?: number; supports?: number; suggested?: boolean };
+  /** Where the act lives, for "Open <stage>" ("Package › Fields"). */
+  stage: string;
+  priority: Priority;
+  /** The due column as printed: "Today", "Overdue", "Fri, Sep 25", "Before export", "No deadline". */
+  dueText: string;
+  /** Bold in the queue: due today or overdue. */
+  dueNow: boolean;
+  /** Waiting items: who the act waits on, and their status in words. */
+  waitingOn?: { name: string; status: string };
+  /** Set when a running job owns the data behind this act ("Extraction running, 40%"). */
+  running?: string | null;
+}
+
+export interface DoneAct {
+  id: string;
+  title: string;
+  objectLabel: string;
+  rfpId: string | null;
+  at: string;
+  href: string | null;
+  reason: string | null;
+}
+
+const CLOSED = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+const DAY = 86_400_000;
+
+// ------------------------------------------------------------------ dates
+
+function startOfDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function weekdayDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+function groupFor(dueAt: string | null, now: Date): ActGroup {
+  if (!dueAt) return "anytime";
+  const t = new Date(dueAt).getTime();
+  if (Number.isNaN(t)) return "anytime";
+  const today = startOfDay(now).getTime();
+  if (t < today + DAY) return "due_today";
+  if (t < today + 8 * DAY) return "this_week";
+  return "later";
+}
+
+function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean } {
+  if (dueLabel) return { dueText: dueLabel, dueNow: false };
+  if (!dueAt) return { dueText: "No deadline", dueNow: false };
+  const t = new Date(dueAt).getTime();
+  const today = startOfDay(now).getTime();
+  if (t < today) return { dueText: "Overdue", dueNow: true };
+  if (t < today + DAY) return { dueText: "Today", dueNow: true };
+  return { dueText: weekdayDate(dueAt), dueNow: false };
+}
+
+/** The Friday on or after today, end of day: the library review target until settings carry one. */
+function thisFriday(now: Date): Date {
+  const d = startOfDay(now);
+  d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7));
+  d.setHours(23, 59, 0, 0);
+  return d;
+}
+
+function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "Danielle (Dani) Smathers" reads as "Dani Smathers". */
+function spokenName(name: string): string {
+  const m = /^(\S+)\s+\(([^)]+)\)\s+(.+)$/.exec(name.trim());
+  return m ? `${m[2]} ${m[3]}` : name;
+}
+
+/** "Confirmation needed: MFA coverage" reads as "MFA coverage" after the person's name. */
+function subjectTail(subject: string): string {
+  const i = subject.indexOf(": ");
+  return i > 0 && i < 40 ? subject.slice(i + 2) : subject;
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+// ------------------------------------------------------------------ order
+
+const KIND_ORDER = new Map(ACT_KINDS.map((k, i) => [k, i] as const));
+const GROUP_ORDER = new Map(ACT_GROUPS.map((g, i) => [g.key, i] as const));
+const PRIORITY_ORDER = new Map(PRIORITIES.map((p, i) => [p, i] as const));
+
+/** The printed rule: group, then due ascending (no date last), then priority, then kind, then title. */
+export function compareActs(a: Act, b: Act): number {
+  const g = (GROUP_ORDER.get(a.group) ?? 0) - (GROUP_ORDER.get(b.group) ?? 0);
+  if (g) return g;
+  const ta = a.dueAt ? new Date(a.dueAt).getTime() : Number.POSITIVE_INFINITY;
+  const tb = b.dueAt ? new Date(b.dueAt).getTime() : Number.POSITIVE_INFINITY;
+  if (ta !== tb) return ta < tb ? -1 : 1;
+  const p = (PRIORITY_ORDER.get(a.priority) ?? 0) - (PRIORITY_ORDER.get(b.priority) ?? 0);
+  if (p) return p;
+  const k = (KIND_ORDER.get(a.kind) ?? 0) - (KIND_ORDER.get(b.kind) ?? 0);
+  if (k) return k;
+  return a.title.localeCompare(b.title);
+}
+
+// ------------------------------------------------------------------ acts
+
+type Draft = Omit<Act, "group" | "dueText" | "dueNow"> & { group?: ActGroup };
+
+export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[] {
+  const drafts: Draft[] = [];
+  const today = startOfDay(now).getTime();
+
+  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED.has(r.lifecycle_state));
+  const rfpIds = rfps.map((r) => r.rfp_id);
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+
+  const milestones = rfpIds.length
+    ? db.select().from(project_milestones).where(inArray(project_milestones.rfp_id, rfpIds)).orderBy(asc(project_milestones.planned_at)).all()
+    : [];
+  const openMilestones = milestones.filter((m) => m.status !== "complete");
+  /** The first open milestone from today on. */
+  const nextMilestone = (rfpId: string) => openMilestones.find((m) => m.rfp_id === rfpId && new Date(m.planned_at).getTime() >= today) ?? null;
+
+  const liveJobs = rfpIds.length
+    ? db.select().from(jobs).where(and(inArray(jobs.rfp_id, rfpIds), inArray(jobs.status, ["queued", "running"]))).all()
+    : [];
+  const jobFor = (rfpId: string, kind: string) => {
+    const j = liveJobs.find((x) => x.rfp_id === rfpId && x.kind === kind);
+    if (!j) return null;
+    return `${j.progress_message ?? `${label(kind)} running`}${j.progress ? `, ${Math.round(j.progress * 100)}%` : ""}`;
+  };
+
+  for (const rfp of rfps) {
+    const short = rfpShortName(rfp);
+    const base = { rfpId: rfp.rfp_id, rfpName: rfp.rfp_name };
+    const root = `/rfps/${rfp.rfp_id}`;
+    const next = nextMilestone(rfp.rfp_id);
+
+    // assign_owner: past package acquisition (the package act comes first), nobody accountable.
+    if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
+      const when = next ? (new Date(next.planned_at).getTime() < today + DAY ? "today" : shortDate(next.planned_at)) : null;
+      drafts.push({
+        ...base,
+        id: `assign_owner:${rfp.rfp_id}`,
+        kind: "assign_owner",
+        title: "Assign an owner and lead",
+        objectLabel: next ? `${short} · ${lowerFirst(next.title)} milestone is due ${when}` : `${short} · no owner yet`,
+        dueAt: next?.planned_at ?? null,
+        dueLabel: null,
+        evidenceSummary: next
+          ? `Nobody owns ${short} yet. The ${lowerFirst(next.title)} milestone is planned for ${shortDate(next.planned_at)} and needs a person accountable for the pursuit and a lead who runs the response.`
+          : `Nobody owns ${short} yet. Name the person accountable for the pursuit and the lead who runs the response.`,
+        href: root,
+        stage: "RFP",
+        formKind: "assign_owner",
+        priority: "deadline_risk",
+      });
+    }
+
+    // confirm_fields: the latest row per field that extraction couldn't settle.
+    const fields = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp.rfp_id)).orderBy(asc(extracted_fields.created_at)).all();
+    const latest = new Map(fields.map((f) => [f.field_name, f] as const));
+    const open = [...latest.values()].filter((f) => f.status === "missing" || f.status === "ambiguous" || f.status === "conflicting");
+    if (open.length > 0) {
+      const missing = open.filter((f) => f.status === "missing").length;
+      const ambiguous = open.filter((f) => f.status === "ambiguous").length;
+      const conflicting = open.filter((f) => f.status === "conflicting").length;
+      const critical = open.filter((f) => CRITICAL_FIELDS.has(f.field_name));
+      const read = readSummary(db, rfp.rfp_id);
+      const parts = [missing && `${missing} missing`, ambiguous && `${ambiguous} ambiguous`, conflicting && `${conflicting} conflicting`].filter(Boolean);
+      drafts.push({
+        ...base,
+        id: `confirm_fields:${rfp.rfp_id}`,
+        kind: "confirm_fields",
+        title: missing === open.length ? `Confirm ${plural(open.length, "missing field")}` : `Confirm ${plural(open.length, "field")}`,
+        objectLabel: missing === open.length ? `${short} · not stated in the package text` : `${short} · ${parts.join(", ")}`,
+        dueAt: next?.planned_at ?? null,
+        dueLabel: null,
+        evidenceSummary:
+          `${read} ${missing === open.length ? `These ${plural(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
+          (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
+          " Leave a field empty to keep it open.",
+        href: `${root}/extraction`,
+        stage: "Package › Fields",
+        formKind: "confirm_fields",
+        counts: { unverified: missing + ambiguous, contradicts: conflicting },
+        priority: critical.length ? "deadline_risk" : "milestone_delay",
+        running: jobFor(rfp.rfp_id, "extraction"),
+      });
+    }
+
+    // decide_gates
+    const gates = db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, rfp.rfp_id), eq(requirement_gates.final_disposition, "unresolved"))).all();
+    if (gates.length > 0) {
+      const byClass = new Map<string, number>();
+      for (const g of gates) byClass.set(g.system_classification, (byClass.get(g.system_classification) ?? 0) + 1);
+      const suggestion = [...byClass.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([c, n]) => `${n} ${lowerFirst(encode("gate_classification", c).label)}`)
+        .join(", ");
+      const gateMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /gate/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
+      drafts.push({
+        ...base,
+        id: `decide_gates:${rfp.rfp_id}`,
+        kind: "decide_gates",
+        title: `Decide ${plural(gates.length, "candidate gate")}`,
+        objectLabel: `${short} · suggested ${suggestion}`,
+        dueAt: gateMilestone?.planned_at ?? null,
+        dueLabel: null,
+        evidenceSummary: `${plural(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
+        href: `${root}/requirements`,
+        stage: "Package › Requirements",
+        formKind: "link",
+        counts: { unverified: gates.length, suggested: true },
+        priority: "critical_gate",
+        running: jobFor(rfp.rfp_id, "extraction"),
+      });
+    }
+
+    // record_decision, assign_tier
+    const pkg = db.select().from(triage_decision_packages).where(eq(triage_decision_packages.rfp_id, rfp.rfp_id)).orderBy(desc(triage_decision_packages.version)).get();
+    const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp.rfp_id)).orderBy(desc(bid_decisions.decided_at)).get();
+    if (pkg && !decision) {
+      drafts.push({
+        ...base,
+        id: `record_decision:${rfp.rfp_id}`,
+        kind: "record_decision",
+        title: "Record the pursue decision",
+        objectLabel: `${short} · ${rfp.work_started_before_decision ? "work started before the decision" : "decision package ready"}`,
+        dueAt: pkg.decision_due_at,
+        dueLabel: null,
+        evidenceSummary:
+          `The decision package is ready. The system suggests ${label(pkg.recommended_decision).toLowerCase()} (confidence ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
+          (rfp.work_started_before_decision ? " Work has already started ahead of it." : ""),
+        href: `${root}/decision`,
+        stage: "Decide › Decision",
+        formKind: "link",
+        priority: "overdue_decision",
+      });
+    }
+    const tier = db.select({ id: support_tier_assignments.support_tier_assignment_id }).from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp.rfp_id)).get();
+    if (decision && (decision.decision === "pursue" || decision.decision === "conditional_pursue") && !tier) {
+      drafts.push({
+        ...base,
+        id: `assign_tier:${rfp.rfp_id}`,
+        kind: "assign_tier",
+        title: "Assign a support tier",
+        objectLabel: `${short} · ${label(decision.decision).toLowerCase()} recorded`,
+        dueAt: null,
+        dueLabel: null,
+        evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} The tier decides what the plan has to cover.`,
+        href: `${root}/decision`,
+        stage: "Decide › Decision",
+        formKind: "link",
+        priority: "overdue_decision",
+      });
+    }
+
+    // approve_plan
+    const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
+    if (rfp.lifecycle_state === "tier_assigned" && rfpMilestones.length > 0) {
+      const first = rfpMilestones[0];
+      drafts.push({
+        ...base,
+        id: `approve_plan:${rfp.rfp_id}`,
+        kind: "approve_plan",
+        title: "Approve the plan",
+        objectLabel: `${short} · ${plural(rfpMilestones.length, "milestone")}`,
+        dueAt: first.planned_at,
+        dueLabel: null,
+        evidenceSummary: `The plan has ${plural(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
+        href: `${root}/plan`,
+        stage: "Decide › Plan",
+        formKind: "link",
+        priority: "milestone_delay",
+      });
+    }
+
+    // review_answers and recheck_override read the latest version per requirement.
+    const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfp.rfp_id)).orderBy(asc(response_items.version)).all();
+    const latestAnswer = new Map(versions.map((v) => [v.requirement_id, v] as const));
+    const inReview = [...latestAnswer.values()].filter((v) => v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
+    if (inReview.length > 0) {
+      const flagged = inReview.filter((v) => v.governance_flags.some((f) => f.verdict !== "green")).length;
+      const totals = countVerdicts(inReview.flatMap((v) => v.governance_flags));
+      const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
+      drafts.push({
+        ...base,
+        id: `review_answers:${rfp.rfp_id}`,
+        kind: "review_answers",
+        title: `Review ${plural(inReview.length, "answer")}`,
+        objectLabel: `${short} · ${inReview.length - flagged} with no flags, ${flagged} flagged`,
+        dueAt: draftMilestone?.planned_at ?? null,
+        dueLabel: null,
+        evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${inReview.length - flagged} with no flags, ${flagged} flagged. Nothing is approved until someone approves it by name.`,
+        href: `${root}/drafting?filter=review`,
+        stage: "Write › Answers",
+        formKind: "link",
+        counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
+        priority: "milestone_delay",
+      });
+    }
+
+    const approvals = db
+      .select()
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp.rfp_id), eq(workflow_events.event_type, "response_item.approved")))
+      .orderBy(desc(workflow_events.sequence))
+      .all();
+    const seenReq = new Set<string>();
+    for (const ev of approvals) {
+      const overridden = (ev.metadata.overridden_flags as unknown[] | undefined) ?? [];
+      const item = versions.find((v) => v.response_item_id === ev.related_object_id);
+      if (!item || seenReq.has(item.requirement_id)) continue;
+      seenReq.add(item.requirement_id);
+      if (overridden.length === 0) continue;
+      const current = latestAnswer.get(item.requirement_id);
+      if (!current || current.response_item_id !== item.response_item_id || (item.status !== "approved" && item.status !== "final")) continue;
+      // The event is the record of the override; the flags list says what's still on the answer now.
+      const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
+      const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
+      const ref = req?.source_label ?? "an answer";
+      const counts = hard.length ? countVerdicts(hard) : null;
+      const what = hard.length ? hard.map((f) => flagPhrase(f)).join(", ") : overridden.map(String).join(", ");
+      const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : plural(overridden.length, "flag");
+      const reason = (ev.metadata.override_reason as string | undefined) ?? ev.reason;
+      drafts.push({
+        ...base,
+        id: `recheck_override:${item.response_item_id}`,
+        kind: "recheck_override",
+        title: `Recheck ${ref}, approved over flags`,
+        objectLabel: `${short} · ${what}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: "Before export",
+        evidenceSummary:
+          `${actorName(item.owner_approved_by ?? ev.actor_id, roster)} approved ${ref} over ${over}: ${what}.` +
+          (reason ? ` Reason given: "${reason}"` : "") +
+          (hard.length ? "" : " The checks haven't run on this version yet.") +
+          " Recheck the answer before it goes into an export.",
+        href: `${root}/drafting?q=${item.requirement_id}`,
+        stage: "Write › Answers",
+        formKind: "link",
+        ...(counts ? { counts: { blocked: counts.blocked, contradicts: counts.contradicts } } : {}),
+        priority: "package_blocker",
+      });
+    }
+
+    // attest_package
+    if (rfp.package_completeness_state !== "complete_attested") {
+      drafts.push({
+        ...base,
+        id: `attest_package:${rfp.rfp_id}`,
+        kind: "attest_package",
+        title: "Attest the package",
+        objectLabel: `${short} · portal checklist`,
+        dueAt: null,
+        dueLabel: null,
+        evidenceSummary: `Package completeness is ${label(rfp.package_completeness_state).toLowerCase()}. Extraction stays locked until a person works through the portal checklist and attests the package by name.`,
+        href: `${root}/package`,
+        stage: "Package › Files",
+        formKind: "attest_package",
+        priority: "package_blocker",
+      });
+    }
+
+    // authorize_submission, record_receipt
+    if (rfp.lifecycle_state === "final_qa" || rfp.lifecycle_state === "submission_ready") {
+      const auth = db
+        .select({ id: submission_authorizations.submission_authorization_id })
+        .from(submission_authorizations)
+        .where(and(eq(submission_authorizations.rfp_id, rfp.rfp_id), eq(submission_authorizations.status, "authorized")))
+        .get();
+      if (!auth) {
+        drafts.push({
+          ...base,
+          id: `authorize_submission:${rfp.rfp_id}`,
+          kind: "authorize_submission",
+          title: "Authorize submission",
+          objectLabel: `${short} · ${label(rfp.lifecycle_state).toLowerCase()}`,
+          dueAt: rfp.submission_deadline,
+          dueLabel: null,
+          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. Submitting needs a named person's authorization. Nothing is sent from this app.`,
+          href: `${root}/submission`,
+          stage: "Submit › Checklist",
+          formKind: "link",
+          priority: "authorization",
+        });
+      }
+    }
+    if (rfp.lifecycle_state === "submitted" || rfp.submission_state === "submitted_unconfirmed") {
+      const receipt = db.select({ id: submission_receipts.submission_receipt_id }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).get();
+      if (!receipt) {
+        drafts.push({
+          ...base,
+          id: `record_receipt:${rfp.rfp_id}`,
+          kind: "record_receipt",
+          title: "Record the submission receipt",
+          objectLabel: `${short} · submitted, no receipt yet`,
+          dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY).toISOString() : null,
+          dueLabel: null,
+          evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
+          href: `${root}/submission`,
+          stage: "Submit › Checklist",
+          formKind: "link",
+          priority: "authorization",
+        });
+      }
+    }
+
+    // approve_dispatch, waiting_sme
+    const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
+    for (const q of questions) {
+      const who = q.sme_person_id ? spokenName(roster.get(q.sme_person_id) ?? "the SME") : "the SME";
+      const req = q.requirement_id ? db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
+      const reqPart = req?.source_label ? ` · ${req.source_label}` : "";
+      if (q.status === "pending_dispatch_approval") {
+        drafts.push({
+          ...base,
+          id: `approve_dispatch:${q.sme_question_id}`,
+          kind: "approve_dispatch",
+          title: `Approve SME question to ${who}`,
+          objectLabel: `${short}${reqPart} · ${q.subject}`,
+          dueAt: q.due_at,
+          dueLabel: null,
+          evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
+          href: `${root}/review`,
+          stage: "Write › SME questions",
+          formKind: "link",
+          priority: "authorization",
+        });
+      } else if (q.status === "awaiting_response" || q.status === "overdue") {
+        const byYou = q.dispatch_approved_by === actorId;
+        const approver = byYou ? "you" : actorName(q.dispatch_approved_by, roster);
+        drafts.push({
+          ...base,
+          id: `waiting_sme:${q.sme_question_id}`,
+          kind: "waiting_sme",
+          title: `${who}: ${subjectTail(q.subject)}`,
+          objectLabel: `${short}${reqPart} · ${approver} approved dispatch, nothing was sent`,
+          dueAt: q.due_at,
+          dueLabel: null,
+          evidenceSummary:
+            `${byYou ? "You" : approver} approved dispatch${q.dispatch_approved_at ? ` on ${shortDate(q.dispatch_approved_at)}` : ""}. Nothing was sent from this app: the question waits on ${who}` +
+            (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
+          href: `${root}/review`,
+          stage: "Write › SME questions",
+          formKind: "readonly",
+          priority: "informational",
+          group: "waiting",
+          waitingOn: { name: who, status: q.status === "overdue" ? "Overdue" : "Awaiting response" },
+        });
+      }
+    }
+  }
+
+  // classify_intake: one act for the whole intake queue.
+  const received = db.select().from(intake_events).where(eq(intake_events.state, "received")).orderBy(asc(intake_events.received_datetime)).all();
+  if (received.length > 0) {
+    const oldest = received[0];
+    drafts.push({
+      id: "classify_intake:queue",
+      kind: "classify_intake",
+      title: `Classify ${plural(received.length, "intake item")}`,
+      objectLabel: `Intake · oldest arrived ${shortDate(oldest.received_datetime)}`,
+      rfpId: null,
+      rfpName: null,
+      dueAt: new Date(new Date(oldest.received_datetime).getTime() + 2 * DAY).toISOString(),
+      dueLabel: null,
+      evidenceSummary: `${plural(received.length, "item")} arrived and ${received.length === 1 ? "hasn't" : "haven't"} been classified. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to say what it is and what happens next.`,
+      href: "/intake",
+      stage: "Intake",
+      formKind: "link",
+      priority: "milestone_delay",
+    });
+  }
+
+  // library_review: the custodian gets the top-100 target; anyone else, the items they own.
+  const libraryAct = libraryReview(db, actorId, now);
+  if (libraryAct) drafts.push(libraryAct);
+
+  return drafts
+    .map((d): Act => ({ ...d, group: d.group ?? groupFor(d.dueAt, now), ...dueTextFor(d.dueAt, d.dueLabel, now) }))
+    .sort(compareActs);
+}
+
+/** What extraction read, from the last `extraction.requirements_recorded` event (D-012 trim). */
+function readSummary(db: Db, rfpId: string): string {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfpId), eq(workflow_events.event_type, "extraction.requirements_recorded")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const read = ev?.metadata.read as string | undefined;
+  if (read) return `Extraction read ${read}.`;
+  const trimmed = (ev?.metadata.trimmed as string[] | undefined) ?? [];
+  if (trimmed.length) return `Extraction read the package up to its 180,000-character budget and trimmed ${trimmed.join(", ")}.`;
+  return "Extraction read the package text.";
+}
+
+/** "HITRUST certified" for a D3 block; the quoted number for a number check ("4,900 employees"). */
+function flagPhrase(f: { kind: string; claim_text: string; detail: string }): string {
+  if (f.kind === "number_check") {
+    const quoted = /"([^"]+)"/.exec(f.detail);
+    if (quoted) return quoted[1];
+  }
+  const text = f.claim_text.replace(/^[^\]]*\]\s*/, "");
+  return text.length > 40 ? `${text.slice(0, 38).trimEnd()}…` : text;
+}
+
+const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
+
+function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
+  const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
+  const waiting = n(sql`select count(*) as n from content_items where trust_status = 'review_needed'`);
+  const reviewed = sql.join(REVIEWED.map((s) => sql`${s}`), sql`, `);
+  const target = thisFriday(now).toISOString();
+  // No custodian role exists yet; in the demo the RFP lead holds the library.
+  if (actorId === DEMO_ACTOR_ID) {
+    const top = n(sql`select count(*) as n from (select content_item_id from content_items order by coalesce(usage_count, 0) desc limit 100)`);
+    const done = n(sql`select count(*) as n from (select trust_status from content_items order by coalesce(usage_count, 0) desc limit 100) where trust_status in (${reviewed})`);
+    if (top > 0 && done < top) {
+      return {
+        id: "library_review:top100",
+        kind: "library_review",
+        title: done === 0 ? "Start the top-100 review" : "Continue the top-100 review",
+        objectLabel: `Library · ${done} of ${top} reviewed · ${waiting} waiting`,
+        rfpId: null,
+        rfpName: null,
+        dueAt: target,
+        dueLabel: null,
+        evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
+        href: "/content?queue=review",
+        stage: "Library › Review",
+        formKind: "link",
+        priority: "content",
+      };
+    }
+  }
+  const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id = ${actorId}`);
+  if (mine === 0) return null;
+  return {
+    id: `library_review:${actorId}`,
+    kind: "library_review",
+    title: `Review ${plural(mine, "library item")}`,
+    objectLabel: `Library · you own ${mine === 1 ? "it" : "them"}`,
+    rfpId: null,
+    rfpName: null,
+    dueAt: target,
+    dueLabel: null,
+    evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
+    href: "/content?queue=review",
+    stage: "Library › Review",
+    formKind: "link",
+    priority: "content",
+  };
+}
+
+// ------------------------------------------------------------------ done today
+
+const DONE_TITLES: Partial<Record<string, string>> = {
+  "rfp.created": "Created an RFP",
+  "rfp.owner_assigned": "Assigned an owner and lead",
+  "portal_checklist.attested": "Attested the package",
+  "requirement_gate.disposition_recorded": "Decided a gate",
+  "bid_decision.recorded": "Recorded the pursue decision",
+  "predecision_work.authorized": "Authorized work before the decision",
+  "support_tier.assigned": "Assigned a support tier",
+  "support_tier.overridden": "Assigned a support tier over the suggestion",
+  "kickoff.waived": "Waived the kickoff",
+  "response_item.edited": "Edited an answer",
+  "response_item.approved": "Approved an answer",
+  "response_item.sent_back": "Sent an answer back",
+  "sme_question.dispatch_approved": "Approved an SME question for dispatch",
+  "intake_event.reviewed": "Reviewed an intake item",
+  "intake_event.converted": "Converted an intake item to an RFP",
+  "content.trust_status_changed": "Changed a library item's trust status",
+  "submission.authorized": "Authorized the submission",
+  "submission.receipt_recorded": "Recorded the submission receipt",
+  "outcome.recorded": "Recorded the outcome",
+};
+
+/** Acts the actor recorded since midnight, newest first, from the append-only event log. */
+export function doneToday(db: Db, actorId: string, now: Date = new Date()): DoneAct[] {
+  const since = startOfDay(now).toISOString();
+  const until = new Date(startOfDay(now).getTime() + DAY).toISOString();
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.actor_id, actorId), eq(workflow_events.actor_type, "user"), sql`${workflow_events.event_at} >= ${since}`, sql`${workflow_events.event_at} < ${until}`))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
+  return events.map((ev) => {
+    const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
+    let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
+    if (ev.event_type === "extraction.field_confirmed") {
+      title = `Confirmed ${lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")))}`;
+    }
+    return {
+      id: ev.event_id,
+      title,
+      objectLabel: rfp ? rfpShortName(rfp) : ev.intake_event_id ? "Intake" : ev.event_type.startsWith("content.") ? "Library" : "",
+      rfpId: ev.rfp_id,
+      at: ev.event_at,
+      href: rfp ? `/rfps/${rfp.rfp_id}/timeline` : null,
+      reason: ev.reason,
+    };
+  });
+}
+
+/** The next dated act across RFPs, for the empty state. */
+export function nextDueDate(db: Db, now: Date = new Date()): string | null {
+  const t = now.toISOString();
+  const row = db.get<{ at: string | null }>(sql`
+    select min(at) as at from (
+      select planned_at as at from project_milestones where status != 'complete' and planned_at >= ${t}
+      union all
+      select submission_deadline as at from rfp_opportunities where submission_deadline >= ${t}
+    )`);
+  return row?.at ?? null;
+}

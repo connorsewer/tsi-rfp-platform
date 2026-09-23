@@ -3,7 +3,7 @@ import { ActionButton } from "@/components/decide/action-button";
 import { FillForm } from "@/components/export/fill-form";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { getDb } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
 import { lastEvent } from "@/lib/export/paths";
@@ -33,9 +33,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]">
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Export"
-        lede="The Word response, the client's own questionnaire filled in place, and the Zoho preview. Every export is a new file; the originals are never edited. Nothing leaves this laptop."
+        help={"Every export is a new file; the originals are never edited. Nothing leaves this laptop."}
       />
 
       <div className="grid gap-5">

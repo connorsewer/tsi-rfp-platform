@@ -1,0 +1,65 @@
+import { and, desc, eq, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import {
+  bid_decisions,
+  extracted_fields,
+  facts_registry,
+  people,
+  requirements,
+  rfp_opportunities,
+  sme_questions,
+  support_tier_assignments,
+} from "@/lib/domain/schema";
+import type { StageFacts } from "@/components/rfp/stages";
+
+/**
+ * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
+ * decision with its suggestion, and the progress each stage label carries.
+ */
+export function rfpFrame(db: Db, rfpId: string) {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
+  if (!rfp) return null;
+  const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).all();
+  const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfpId)).orderBy(desc(bid_decisions.decided_at)).get() ?? null;
+  const tier = db.select().from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfpId)).orderBy(desc(support_tier_assignments.assigned_at)).get() ?? null;
+  const deadlineField = db
+    .select()
+    .from(extracted_fields)
+    .where(and(eq(extracted_fields.rfp_id, rfpId), eq(extracted_fields.field_name, "submission_deadline")))
+    .get();
+  const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
+  const questions = n(sql`select count(*) as n from requirements where rfp_id = ${rfpId} and kind = 'question'`);
+  // Latest version per requirement, approved or final.
+  const approved = n(sql`
+    select count(*) as n from requirements r
+    where r.rfp_id = ${rfpId} and r.kind = 'question'
+      and (select status from response_items x where x.requirement_id = r.requirement_id order by version desc limit 1) in ('approved', 'final')`);
+  const extracted =
+    n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId}`) + n(sql`select count(*) as n from requirements where rfp_id = ${rfpId}`) > 0;
+  const facts: StageFacts = {
+    attested: rfp.package_completeness_state === "complete_attested",
+    extracted,
+    hasDecision: !!decision,
+    hasTier: !!tier || !!rfp.support_tier,
+    questions,
+    approved,
+  };
+  const counts = {
+    answers: questions,
+    sme: db.select({ n: sql<number>`count(*)` }).from(sme_questions).where(eq(sme_questions.rfp_id, rfpId)).get()?.n ?? 0,
+    registry: db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0,
+    requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(eq(requirements.rfp_id, rfpId)).get()?.n ?? 0,
+  };
+  return {
+    rfp,
+    roster,
+    decision,
+    tier,
+    /** The deadline as a person confirmed or extraction read it, with its offset when the source had one. */
+    deadlineSource: deadlineField ? (deadlineField.human_value ?? deadlineField.normalized_value ?? deadlineField.extracted_value) : null,
+    facts,
+    counts,
+  };
+}
+
+export type RfpFrame = NonNullable<ReturnType<typeof rfpFrame>>;

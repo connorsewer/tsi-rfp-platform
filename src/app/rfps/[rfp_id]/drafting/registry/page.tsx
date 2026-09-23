@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PendingApprovalChip } from "@/components/rfp/chips";
-import { PageHeader, Panel } from "@/components/rfp/page-header";
+import { TabBar, Panel } from "@/components/rfp/page-header";
 import { getDb } from "@/lib/domain/db";
 import { registryOverlayView } from "@/lib/governance/registry";
 
@@ -17,15 +17,15 @@ export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rf
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Facts registry"
-        lede={`The only place a reusable number comes from. ${rows.length} facts${pending.length ? `, ${pending.length} of them waiting on a person` : ""}. A number that is not here comes back amber: not wrong, not verified.`}
+        help={`The only place a reusable number comes from. ${rows.length} facts${pending.length ? `, ${pending.length} waiting on a person` : ""}. A number that isn't here comes back amber: not wrong, not verified.`}
         actions={
           <Link
             href={`/rfps/${rfp_id}/drafting`}
             className="rounded-sm text-sm font-semibold underline underline-offset-4 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
           >
-            Back to drafting
+            Back to answers
           </Link>
         }
       />

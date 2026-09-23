@@ -1,43 +1,63 @@
-import { Briefcase, FileStack, Inbox, Library, Scale, Settings } from "lucide-react";
+import { BookOpen, CircleDashed, FileInput, Inbox, Layers, ListChecks, Scale, Settings, type LucideIcon } from "./icons";
 
-/** Navigation trimmed to the demo (screen catalog via WO-app-shell item 3). */
-export const NAV_GROUPS = [
+export type RailCountKey = "today" | "rfps" | "intake" | "review" | "inbox";
+
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  count?: RailCountKey;
+  /** Count shows in bold when it's the viewer's own work. */
+  mine?: boolean;
+  /** Paths that also mark this item active. */
+  match?: (pathname: string, search: string) => boolean;
+}
+
+/** IA.md Rail. */
+export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
   {
-    label: "Work",
+    label: null,
     items: [
-      { href: "/work", label: "Command center", icon: Briefcase },
-      { href: "/intake", label: "Intake", icon: Inbox },
-      { href: "/rfps", label: "RFPs", icon: FileStack },
+      { href: "/today", label: "Today", icon: ListChecks, count: "today", mine: true },
+      { href: "/rfps", label: "RFPs", icon: Layers, count: "rfps" },
+      { href: "/intake", label: "Intake", icon: Inbox, count: "intake" },
     ],
   },
   {
-    label: "Content",
-    items: [{ href: "/content", label: "Library", icon: Library }],
+    label: "Library",
+    items: [
+      { href: "/content", label: "Library", icon: BookOpen, match: (p, s) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !s.includes("queue=review") },
+      { href: "/content?queue=review", label: "Review", icon: CircleDashed, count: "review", match: (p, s) => p === "/content" && s.includes("queue=review") },
+      { href: "/content/inbox", label: "Inbox", icon: FileInput, count: "inbox" },
+    ],
   },
   {
-    label: "Administration",
+    label: "Admin",
     items: [
       { href: "/settings", label: "Settings", icon: Settings },
       { href: "/policy", label: "Policy", icon: Scale },
     ],
   },
-] as const;
+];
 
 export const SEGMENT_LABELS: Record<string, string> = {
-  work: "Command center",
+  today: "Today",
+  work: "Today",
   intake: "Intake",
   rfps: "RFPs",
   content: "Library",
+  inbox: "Inbox",
   settings: "Settings",
   policy: "Policy",
   package: "Package",
-  extraction: "Extraction",
+  extraction: "Fields",
   requirements: "Requirements",
-  decision: "Decision",
+  decision: "Decide",
   plan: "Plan",
-  drafting: "Drafting",
-  review: "Review",
-  export: "Export",
-  submission: "Submission",
-  timeline: "Timeline",
+  drafting: "Write",
+  registry: "Facts registry",
+  review: "SME questions",
+  export: "Submit",
+  submission: "Checklist",
+  timeline: "Activity",
 };

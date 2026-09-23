@@ -1,0 +1,114 @@
+/**
+ * WO-UI-07. Pure text work for an answer body: citation markers to ranks, and
+ * flagged phrases to marks. Raw content item ids never render (audit Blocking 3).
+ */
+
+/** The model writes `[<content_item_id>; <content_item_id>]` after a sentence. */
+const MARKER = /\[([0-9a-f]{8}-[0-9a-f-]{27}(?:\s*[;,]\s*[0-9a-f]{8}-[0-9a-f-]{27})*)\]/g;
+
+export interface CitationTarget {
+  content_item_id: string;
+  /** Rank in the frozen set, or null when the id is outside it (or the snapshot wasn't recorded). */
+  rank: number | null;
+}
+
+export type BodySegment = { kind: "text"; text: string } | { kind: "cite"; targets: CitationTarget[] };
+
+/**
+ * Splits a body into text and citation segments. Each marker becomes the ranks
+ * of its ids in the frozen set; an id the set doesn't hold keeps rank null so the
+ * pill can say "source" instead of a number.
+ */
+export function mapCitationMarkers(text: string, sourceSet: ReadonlyArray<{ content_item_id: string; rank: number }> | null | undefined): BodySegment[] {
+  const rankById = new Map((sourceSet ?? []).map((s) => [s.content_item_id, s.rank] as const));
+  const out: BodySegment[] = [];
+  let last = 0;
+  for (const match of text.matchAll(MARKER)) {
+    const index = match.index ?? 0;
+    if (index > last) out.push({ kind: "text", text: text.slice(last, index) });
+    const targets = match[1]
+      .split(/[;,]/)
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .map((content_item_id) => ({ content_item_id, rank: rankById.get(content_item_id) ?? null }));
+    out.push({ kind: "cite", targets });
+    last = index + match[0].length;
+  }
+  if (last < text.length) out.push({ kind: "text", text: text.slice(last) });
+  return out;
+}
+
+/** Every content item a body cites, in first-cited order. Used to open the panel on the first source. */
+export function citedIds(text: string): string[] {
+  const seen: string[] = [];
+  for (const match of text.matchAll(MARKER)) {
+    for (const id of match[1].split(/[;,]/).map((s) => s.trim())) if (id && !seen.includes(id)) seen.push(id);
+  }
+  return seen;
+}
+
+/** The citation pills in reading order, numbered 1 to N for the 1 to 9 keys. */
+export function citationOrder(segments: BodySegment[]): CitationTarget[] {
+  const out: CitationTarget[] = [];
+  for (const s of segments) if (s.kind === "cite") for (const t of s.targets) if (!out.some((o) => o.content_item_id === t.content_item_id)) out.push(t);
+  return out.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+}
+
+export type MarkTone = "contradicts" | "blocked";
+export type TextPiece = { text: string; mark?: MarkTone; detail?: string };
+
+/**
+ * Marks each flagged phrase where it appears verbatim, case-insensitive. A flag
+ * whose claim is a paraphrase has no honest span, so it stays in Checks only.
+ * Overlaps resolve to the earlier phrase; blocked wins a tie.
+ */
+export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }>): TextPiece[] {
+  const lower = text.toLowerCase();
+  const hits: Array<{ start: number; end: number; tone: MarkTone; detail?: string }> = [];
+  for (const p of phrases) {
+    const needle = p.phrase.trim().toLowerCase();
+    if (needle.length < 3) continue;
+    let from = 0;
+    for (;;) {
+      const at = lower.indexOf(needle, from);
+      if (at < 0) break;
+      hits.push({ start: at, end: at + needle.length, tone: p.tone, detail: p.detail });
+      from = at + needle.length;
+    }
+  }
+  hits.sort((a, b) => a.start - b.start || (a.tone === "blocked" ? -1 : 1));
+  const out: TextPiece[] = [];
+  let cursor = 0;
+  for (const h of hits) {
+    if (h.start < cursor) continue;
+    if (h.start > cursor) out.push({ text: text.slice(cursor, h.start) });
+    out.push({ text: text.slice(h.start, h.end), mark: h.tone, detail: h.detail });
+    cursor = h.end;
+  }
+  if (cursor < text.length || out.length === 0) out.push({ text: text.slice(cursor) });
+  return out;
+}
+
+/**
+ * A flag's claim text can carry a citation marker, or the tail of one where the
+ * checker split a sentence mid-marker. Neither may render (audit Blocking 3).
+ */
+export function stripMarkers(text: string): string {
+  return text
+    .replace(MARKER, "")
+    .replace(/(?:^|\s)\[?[0-9a-f]*(?:-[0-9a-f]+){2,}\]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/**
+ * The phrase to mark for a flag: a number check quotes the exact number it read
+ * at the start of its detail ("4,900 employees" is not…); otherwise the claim.
+ */
+export function flagPhrase(flag: { kind: string; claim_text: string; detail: string }): string {
+  if (flag.kind === "number_check") {
+    const quoted = /^\s*["“]([^"”]{2,80})["”]/.exec(flag.detail);
+    if (quoted) return quoted[1];
+  }
+  return stripMarkers(flag.claim_text);
+}

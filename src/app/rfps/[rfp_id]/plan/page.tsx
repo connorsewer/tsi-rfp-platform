@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { GovernanceChip, PendingApprovalChip, StateChip } from "@/components/rfp/chips";
 import { label } from "@/components/rfp/labels";
 import { formatDeadline, dueInLabel } from "@/components/rfp/dates";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { ActionButton } from "@/components/decide/action-button";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
 import { roleLabel } from "@/components/decide/roles";
@@ -43,9 +43,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]">) 
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Plan"
-        lede="Back-planned from the submission deadline, in the order the kick-off document asks for it. Effort is a range, because an estimate that hides its uncertainty is not an estimate."
+        help={"Back-planned from the submission deadline. Effort is a range, because an estimate that hides its uncertainty is not an estimate."}
         actions={
           <ActionButton
             rfpId={rfp_id}

@@ -1,0 +1,232 @@
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { railCounts } from "@/lib/shell/counts";
+import { ACT_KINDS, compareActs, doneToday, openActs, type Act } from "./acts";
+import { confirmFieldsDetail } from "./detail";
+
+const NIKKI = "nikki.parker";
+// Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
+const NOW = new Date("2026-09-23T12:00:00.000Z");
+const at = (days: number, hour = 12) => new Date(Date.UTC(2026, 8, 23 + days, hour)).toISOString();
+
+function seed() {
+  const db = openDb(":memory:");
+  const rfp = (values: Partial<typeof S.rfp_opportunities.$inferInsert>) =>
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Test RFP", issuer_name: "Issuer", opportunity_owner_id: "someone", package_completeness_state: "complete_attested", ...values }).returning().get();
+
+  const dani = db.insert(S.people).values({ name: "Danielle (Dani) Smathers" }).returning().get();
+
+  // One RFP in drafting carries most kinds.
+  const sgi = rfp({ rfp_name: "Saskatchewan Government Insurance RFP 26-26", issuer_name: "Saskatchewan Government Insurance", solicitation_number: "26-26", lifecycle_state: "drafting", opportunity_owner_id: null, submission_deadline: at(29) });
+  db.insert(S.project_milestones).values([
+    { rfp_id: sgi.rfp_id, milestone_type: "kickoff", title: "Kickoff", planned_at: at(0, 15) },
+    { rfp_id: sgi.rfp_id, milestone_type: "gates", title: "Gate decisions", planned_at: at(2, 21) },
+    { rfp_id: sgi.rfp_id, milestone_type: "drafting", title: "First drafts complete", planned_at: at(16) },
+  ]).run();
+  db.insert(S.extracted_fields).values([
+    { rfp_id: sgi.rfp_id, field_name: "questions_deadline", confidence: 0, status: "missing" },
+    { rfp_id: sgi.rfp_id, field_name: "page_limit", confidence: 0, status: "missing" },
+    { rfp_id: sgi.rfp_id, field_name: "issuer_name", confidence: 0.9, status: "found", extracted_value: "SGI" },
+    { rfp_id: sgi.rfp_id, field_name: "submission_deadline", confidence: 0.9, status: "human_confirmed", confirmed_by: NIKKI },
+  ]).run();
+  const reqs = ["4.01", "4.02", "4.03"].map((l, i) =>
+    db.insert(S.requirements).values({ rfp_id: sgi.rfp_id, ordinal: i, requirement_text: l, normalized_requirement: l, category: "security", source_label: l, mandatory_level: "mandatory" }).returning().get(),
+  );
+  db.insert(S.requirement_gates).values([
+    { rfp_id: sgi.rfp_id, requirement_id: reqs[0].requirement_id, gate_category: "security", system_classification: "pass_candidate", system_rationale: "r", confidence: 0.7 },
+    { rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, gate_category: "security", system_classification: "conditional_candidate", system_rationale: "r", confidence: 0.7 },
+    { rfp_id: sgi.rfp_id, requirement_id: reqs[2].requirement_id, gate_category: "security", system_classification: "pass_candidate", system_rationale: "r", confidence: 0.7, final_disposition: "pass" },
+  ]).run();
+  // 4.01: approved over a blocked and a red flag.
+  const approved = db.insert(S.response_items).values({
+    rfp_id: sgi.rfp_id, requirement_id: reqs[0].requirement_id, version: 2, response_text: "t", status: "approved", owner_approved_by: NIKKI,
+    governance_flags: [
+      { kind: "number_check", verdict: "red", claim_text: "TSI has 4,900 employees", detail: '"4,900 employees" is not what the registry says' },
+      { kind: "d3_certification", verdict: "blocked", claim_text: "HITRUST certified", detail: "may not be asserted" },
+      { kind: "trust_status", verdict: "amber", claim_text: "x", detail: "y" },
+    ],
+  }).returning().get();
+  db.insert(S.workflow_events).values({
+    correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "response_item.approved", actor_type: "user", actor_id: NIKKI, event_at: at(-1),
+    related_object_type: "response_item", related_object_id: approved.response_item_id,
+    metadata: { overridden_flags: ["HITRUST certified"], override_reason: "Compliance confirmed the line comes out." },
+  }).run();
+  // 4.02: drafted, waiting for review.
+  db.insert(S.response_items).values({ rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, response_text: "t", status: "drafted" }).run();
+  db.insert(S.sme_questions).values([
+    { rfp_id: sgi.rfp_id, requirement_id: reqs[0].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Confirmation needed: MFA coverage", body: "b", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(1) },
+    { rfp_id: sgi.rfp_id, requirement_id: reqs[1].requirement_id, domain: "infosec", sme_person_id: dani.person_id, subject: "Service accounts", body: "b", status: "pending_dispatch_approval", due_at: at(3) },
+  ]).run();
+
+  // Decide stage, one RFP per step.
+  const deciding = rfp({ rfp_name: "Deciding", lifecycle_state: "decision_pending", work_started_before_decision: true });
+  db.insert(S.triage_decision_packages).values({ rfp_id: deciding.rfp_id, package_completeness_summary: "s", executive_summary: "s", gate_summary: {}, attractiveness_summary: {}, delivery_feasibility_summary: {}, risk_summary: {}, recommended_decision: "needs_diligence", recommended_support_tier: "standard", recommendation_confidence: 0.64, decision_due_at: at(-2) }).run();
+  const tiering = rfp({ rfp_name: "Tiering", lifecycle_state: "pursue_approved" });
+  db.insert(S.bid_decisions).values({ rfp_id: tiering.rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "r", system_recommendation: "pursue", next_action: "n" }).run();
+  const planning = rfp({ rfp_name: "Planning", lifecycle_state: "tier_assigned" });
+  db.insert(S.bid_decisions).values({ rfp_id: planning.rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: NIKKI, rationale: "r", system_recommendation: "pursue", next_action: "n" }).run();
+  db.insert(S.support_tier_assignments).values({ rfp_id: planning.rfp_id, recommended_tier: "standard", assigned_tier: "standard", assigned_by: NIKKI }).run();
+  db.insert(S.project_milestones).values({ rfp_id: planning.rfp_id, milestone_type: "kickoff", title: "Kickoff", planned_at: at(5) }).run();
+
+  // Package and submission.
+  rfp({ rfp_name: "Unattested", lifecycle_state: "package_acquisition", package_completeness_state: "not_started", opportunity_owner_id: null });
+  rfp({ rfp_name: "Ready to submit", lifecycle_state: "submission_ready", submission_deadline: at(3) });
+  rfp({ rfp_name: "Submitted", lifecycle_state: "submitted", submission_deadline: at(-3) });
+  rfp({ rfp_name: "Closed", lifecycle_state: "lost_closed", opportunity_owner_id: null, package_completeness_state: "not_started" });
+
+  // Intake and library.
+  db.insert(S.intake_events).values([
+    { source_channel: "shared_mailbox", received_datetime: at(-3), sender_name: "Bonfire" },
+    { source_channel: "shared_mailbox", received_datetime: at(0) },
+    { source_channel: "shared_mailbox", state: "classified" },
+  ]).run();
+  db.insert(S.content_items).values([
+    { title: "a", content_type: "fact", content_text_or_reference: "a", content_hash: "a", origin: "kb_wiki", trust_status: "review_needed", usage_count: 9, owner_id: "writer.one" },
+    { title: "b", content_type: "fact", content_text_or_reference: "b", content_hash: "b", origin: "kb_wiki", trust_status: "approved_trusted", usage_count: 5 },
+  ]).run();
+
+  return { db, sgi, deciding };
+}
+
+describe("openActs", () => {
+  it("derives every one of the fifteen kinds from current rows", () => {
+    const { db } = seed();
+    const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
+    for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
+  });
+
+  it("writes titles and object lines in plain words", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    const by = (id: string) => acts.find((a) => a.id.startsWith(id))!;
+    expect(by("confirm_fields").title).toBe("Confirm 2 missing fields");
+    expect(by("confirm_fields").objectLabel).toBe("SGI RFP 26-26 · not stated in the package text");
+    expect(by("confirm_fields").counts).toMatchObject({ unverified: 2 });
+    expect(by("assign_owner").objectLabel).toBe("SGI RFP 26-26 · kickoff milestone is due today");
+    expect(by("decide_gates").title).toBe("Decide 2 candidate gates");
+    expect(by("decide_gates").counts).toMatchObject({ unverified: 2, suggested: true });
+    expect(by("recheck_override").title).toBe("Recheck 4.01, approved over flags");
+    expect(by("recheck_override").objectLabel).toBe("SGI RFP 26-26 · 4,900 employees, HITRUST certified");
+    expect(by("recheck_override").counts).toMatchObject({ blocked: 1, contradicts: 1 });
+    expect(by("recheck_override").dueText).toBe("Before export");
+    expect(by("waiting_sme").title).toBe("Dani Smathers: MFA coverage");
+    expect(by("waiting_sme").objectLabel).toContain("you approved dispatch, nothing was sent");
+    expect(by("approve_dispatch").title).toBe("Approve SME question to Dani Smathers");
+    expect(by("classify_intake").title).toBe("Classify 2 intake items");
+    expect(by("library_review").title).toBe("Continue the top-100 review");
+    expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
+    expect(by("review_answers").href).toMatch(/\/drafting\?filter=review$/);
+    expect(by("recheck_override").href).toMatch(/\/drafting\?q=/);
+  });
+
+  it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    expect(acts.filter((a) => a.kind === "attest_package")).toHaveLength(1);
+    expect(acts.filter((a) => a.kind === "assign_owner")).toHaveLength(1);
+    expect(acts.some((a) => a.rfpName === "Closed")).toBe(false);
+  });
+
+  it("groups by due date: overdue and today, the next seven days, later, no date, waiting", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    const group = (kind: string) => acts.find((a) => a.kind === kind)!.group;
+    expect(group("assign_owner")).toBe("due_today");
+    expect(group("record_decision")).toBe("due_today"); // two days overdue
+    expect(group("decide_gates")).toBe("this_week");
+    expect(group("review_answers")).toBe("later");
+    expect(group("attest_package")).toBe("anytime");
+    expect(group("waiting_sme")).toBe("waiting");
+    expect(acts.find((a) => a.kind === "record_decision")!.dueText).toBe("Overdue");
+    expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
+  });
+
+  it("orders groups, then due ascending, then the priority rule", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    const order = ["due_today", "this_week", "later", "anytime", "waiting"];
+    const groups = acts.map((a) => order.indexOf(a.group));
+    expect(groups).toEqual([...groups].sort((a, b) => a - b));
+    for (let i = 1; i < acts.length; i++) {
+      if (acts[i].group !== acts[i - 1].group) continue;
+      const prev = acts[i - 1].dueAt ? Date.parse(acts[i - 1].dueAt!) : Infinity;
+      const cur = acts[i].dueAt ? Date.parse(acts[i].dueAt!) : Infinity;
+      expect(prev).toBeLessThanOrEqual(cur);
+    }
+    // Same due time (the kickoff): the owner act (deadline risk) comes before confirming fields.
+    const ids = acts.map((a) => a.kind);
+    expect(ids.indexOf("assign_owner")).toBeLessThan(ids.indexOf("confirm_fields"));
+  });
+
+  it("breaks a due-date tie by the printed priority, not by kind", () => {
+    const base = { objectLabel: "", rfpId: null, rfpName: null, dueLabel: null, evidenceSummary: "", href: "", formKind: "link", stage: "", dueText: "", dueNow: false, group: "this_week", dueAt: at(2) } as const;
+    const content: Act = { ...base, id: "a", kind: "library_review", title: "a", priority: "content" };
+    const gate: Act = { ...base, id: "b", kind: "decide_gates", title: "b", priority: "critical_gate" };
+    const deadline: Act = { ...base, id: "c", kind: "record_receipt", title: "c", priority: "deadline_risk" };
+    expect([content, gate, deadline].sort(compareActs).map((a) => a.id)).toEqual(["c", "b", "a"]);
+    const earlier: Act = { ...content, id: "d", dueAt: at(1) };
+    expect([gate, earlier].sort(compareActs).map((a) => a.id)).toEqual(["d", "b"]);
+  });
+
+  it("gives a non-custodian only the library items they own", () => {
+    const { db } = seed();
+    const acts = openActs(db, "writer.one", NOW).filter((a) => a.kind === "library_review");
+    expect(acts.map((a) => a.title)).toEqual(["Review 1 library item"]);
+    expect(openActs(db, "writer.two", NOW).some((a) => a.kind === "library_review")).toBe(false);
+  });
+
+  it("feeds the rail count with everything but the waiting items", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    expect(railCounts(db, NIKKI, NOW).today).toBe(acts.filter((a) => a.group !== "waiting").length);
+  });
+
+  it("drops an act once the row behind it changes", () => {
+    const { db, sgi } = seed();
+    db.update(S.rfp_opportunities).set({ opportunity_owner_id: NIKKI }).run();
+    const acts = openActs(db, NIKKI, NOW);
+    expect(acts.some((a) => a.kind === "assign_owner")).toBe(false);
+    expect(confirmFieldsDetail(db, sgi.rfp_id).open.map((f) => f.name)).toEqual(["questions_deadline", "page_limit"]);
+    expect(confirmFieldsDetail(db, sgi.rfp_id).confirmedBy.get(NIKKI)).toBe(1);
+  });
+});
+
+describe("recheck_override", () => {
+  it("still asks for a recheck when a later version was approved over flags before its checks ran", () => {
+    const { db, sgi } = seed();
+    const req = db.select().from(S.requirements).all().find((r) => r.source_label === "4.01")!;
+    const v3 = db.insert(S.response_items).values({ rfp_id: sgi.rfp_id, requirement_id: req.requirement_id, version: 3, response_text: "t", status: "approved", governance_flags: [] }).returning().get();
+    db.insert(S.workflow_events).values({
+      correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "response_item.approved", actor_type: "user", actor_id: NIKKI, event_at: at(0, 1),
+      related_object_type: "response_item", related_object_id: v3.response_item_id, metadata: { overridden_flags: ["HITRUST certified"] },
+    }).run();
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "recheck_override")!;
+    expect(act.id).toBe(`recheck_override:${v3.response_item_id}`);
+    expect(act.objectLabel).toBe("SGI RFP 26-26 · HITRUST certified");
+    expect(act.counts).toBeUndefined();
+  });
+
+  it("drops once the latest approval overrode nothing", () => {
+    const { db, sgi } = seed();
+    const req = db.select().from(S.requirements).all().find((r) => r.source_label === "4.01")!;
+    const v3 = db.insert(S.response_items).values({ rfp_id: sgi.rfp_id, requirement_id: req.requirement_id, version: 3, response_text: "t", status: "approved" }).returning().get();
+    db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "response_item.approved", actor_type: "user", actor_id: NIKKI, related_object_type: "response_item", related_object_id: v3.response_item_id }).run();
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "recheck_override")).toBe(false);
+  });
+});
+
+describe("doneToday", () => {
+  it("lists what the actor recorded since midnight, not the system and not yesterday", () => {
+    const { db, sgi } = seed();
+    db.insert(S.workflow_events).values([
+      { correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "extraction.field_confirmed", actor_type: "user", actor_id: NIKKI, event_at: at(0, 10), metadata: { field_name: "page_limit" } },
+      { correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "rfp.owner_assigned", actor_type: "user", actor_id: NIKKI, event_at: at(0, 11) },
+      { correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse", event_at: at(0, 11) },
+      { correlation_id: "c", rfp_id: sgi.rfp_id, event_type: "rfp.owner_assigned", actor_type: "user", actor_id: "someone.else", event_at: at(0, 11) },
+    ]).run();
+    const done = doneToday(db, NIKKI, NOW);
+    expect(done.map((d) => d.title)).toEqual(["Assigned an owner and lead", "Confirmed page limit"]);
+    expect(done[0].objectLabel).toBe("SGI RFP 26-26");
+  });
+});

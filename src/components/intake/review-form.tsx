@@ -23,11 +23,13 @@ export interface ReviewFormProps {
   /** Prefills the convert form, so the system's reading stays visible next to the person's choice. */
   suggested: { rfp_name: string; issuer_name: string; line_of_business: string | null };
   already_reviewed: string | null;
+  /** The classifier's recommended outcome, shown beside the choice and never preselected (WO-UI-12). */
+  recommended_outcome?: string | null;
 }
 
-export function ReviewForm({ intake_event_id, actor_id, suggested, already_reviewed }: ReviewFormProps) {
+export function ReviewForm({ intake_event_id, actor_id, suggested, already_reviewed, recommended_outcome }: ReviewFormProps) {
   const router = useRouter();
-  const [outcome, setOutcome] = useState<string>(OUTCOMES[0]);
+  const [outcome, setOutcome] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState<null | "classify" | "review">(null);
@@ -45,6 +47,7 @@ export function ReviewForm({ intake_event_id, actor_id, suggested, already_revie
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!outcome) return;
     const formData = new FormData(event.currentTarget);
     setError(null);
     setNotice(null);
@@ -81,11 +84,19 @@ export function ReviewForm({ intake_event_id, actor_id, suggested, already_revie
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="review_outcome">Outcome</Label>
-            <select id="review_outcome" name="review_outcome" className={SELECT} value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+            <select id="review_outcome" name="review_outcome" className={SELECT} value={outcome} onChange={(e) => setOutcome(e.target.value)} required>
+              <option value="" disabled>
+                Choose an outcome
+              </option>
               {OUTCOMES.map((o) => (
                 <option key={o} value={o}>{label(o)}</option>
               ))}
             </select>
+            {recommended_outcome && OUTCOMES.includes(recommended_outcome as (typeof OUTCOMES)[number]) && (
+              <span className="inline-flex h-5 w-fit items-center gap-1 rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-xs whitespace-nowrap text-muted-foreground">
+                Suggested: {label(recommended_outcome).toLowerCase()}
+              </span>
+            )}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="reviewed_by">Reviewed by</Label>
@@ -116,9 +127,10 @@ export function ReviewForm({ intake_event_id, actor_id, suggested, already_revie
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={pending !== null} aria-busy={pending === "review"}>
+          <Button type="submit" disabled={pending !== null || !outcome} aria-busy={pending === "review"}>
             {pending === "review" ? "Recording…" : "Record outcome"}
           </Button>
+          {!outcome && <span className="text-sm text-muted-foreground">Choose an outcome to record it.</span>}
           {already_reviewed && <span className="text-sm text-muted-foreground">Currently recorded as {label(already_reviewed).toLowerCase()}.</span>}
         </div>
       </form>

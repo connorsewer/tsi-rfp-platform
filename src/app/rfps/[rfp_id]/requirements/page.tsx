@@ -3,7 +3,7 @@ import { Citation } from "@/components/rfp/citation";
 import { ConfidenceBand } from "@/components/rfp/confidence-band";
 import { GovernanceChip, type Verdict } from "@/components/rfp/chips";
 import { label } from "@/components/rfp/labels";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { FilterChips } from "@/components/extract/filter-chips";
 import { GateForm } from "@/components/extract/gate-form";
 import { getDb } from "@/lib/domain/db";
@@ -61,9 +61,9 @@ export default async function RequirementsPage({ params, searchParams }: PagePro
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Requirements"
-        lede={`Every requirement the package asks for, atomic and cited. ${allRows.length} in total${gates.length ? `, ${gates.length} of them read as a gate` : ""}.`}
+        help={`${allRows.length} requirements${gates.length ? `, ${gates.length} of them read as a gate` : ""}. Each is atomic and cited.`}
       />
 
       {allRows.length === 0 ? (
@@ -191,7 +191,7 @@ export default async function RequirementsPage({ params, searchParams }: PagePro
                     </p>
                   )}
                   <div className="mt-3">
-                    <GateForm rfpId={rfp_id} gateId={gate.gate_id} current={gate.final_disposition} actorId={DEMO_ACTOR_ID} record={recordGateDisposition} />
+                    <GateForm rfpId={rfp_id} gateId={gate.gate_id} current={gate.final_disposition} suggested={gate.system_classification} actorId={DEMO_ACTOR_ID} record={recordGateDisposition} />
                   </div>
                 </li>
               );

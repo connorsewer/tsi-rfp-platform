@@ -3,7 +3,7 @@ import { ConfidenceBand } from "@/components/rfp/confidence-band";
 import { Citation } from "@/components/rfp/citation";
 import { GovernanceChip, type Verdict } from "@/components/rfp/chips";
 import { label } from "@/components/rfp/labels";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { ConfirmForm } from "@/components/extract/confirm-form";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
@@ -50,9 +50,9 @@ export default async function ExtractionPage({ params }: PageProps<"/rfps/[rfp_i
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Extraction"
-        lede="What the package says about itself, with the page it was read from. Only a found field above the confidence bar reaches the RFP on its own; everything else waits for a person."
+        help={"Only a found field above the confidence bar reaches the RFP on its own. Everything else waits for a person."}
         actions={<RunExtraction rfpId={rfp_id} start={startExtraction} running={running} label={fields.length ? "Run extraction again" : "Run extraction"} />}
       />
 

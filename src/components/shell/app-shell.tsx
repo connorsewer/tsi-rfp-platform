@@ -1,0 +1,195 @@
+"use client";
+
+import { Menu } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Group, Panel, Separator } from "react-resizable-panels";
+import { EvidencePanel } from "@/components/evidence/evidence-panel";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { Rail, type RailProps } from "./rail";
+import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
+import { ShortcutsDialog } from "./shortcuts-dialog";
+
+/** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
+const STAGE_SEGMENTS = ["package", "decision", "drafting", "export", "timeline"];
+
+function typingIn(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || !!el.closest("[role=dialog]");
+}
+
+function useMediaQuery(query: string, initial: boolean) {
+  const [matches, setMatches] = useState(initial);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setMatches(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, [query]);
+  return matches;
+}
+
+export interface AppShellProps {
+  rail: Omit<RailProps, "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
+  initialCollapsed: boolean;
+  initialDensity: Density;
+  initialEvidenceWidth: number;
+  topBar: React.ReactNode;
+  children: React.ReactNode;
+}
+
+/**
+ * docs/ui/pages/shell.md. Rail, top bar, page slot and the global evidence panel.
+ * The panel exists only while `?ev=` is set, so Back closes it and a link to
+ * evidence can be pasted into a message. Owns `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 5, ?.
+ */
+export function AppShell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: AppShellProps) {
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const [density, setDensity] = useState<Density>(initialDensity);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [ev, setEv] = useQueryState("ev");
+  const lastEv = useRef<string | null>(ev);
+  const [width, setWidth] = useState(initialEvidenceWidth);
+  const wide = useMediaQuery("(min-width: 1024px)", true);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (ev) lastEv.current = ev;
+  }, [ev]);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((c) => {
+      setPref(PREF_COOKIES.rail, c ? "expanded" : "collapsed");
+      return !c;
+    });
+  }, []);
+
+  const toggleDensity = useCallback(() => {
+    setDensity((d) => {
+      const next = d === "compact" ? "comfortable" : "compact";
+      setPref(PREF_COOKIES.density, next);
+      document.documentElement.dataset.density = next;
+      return next;
+    });
+  }, []);
+
+  const closePanel = useCallback(() => void setEv(null), [setEv]);
+
+  useEffect(() => {
+    let gPressed = 0;
+    function onKey(e: KeyboardEvent) {
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key === "\\") {
+        e.preventDefault();
+        void setEv(ev ? null : lastEv.current);
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        toggleDensity();
+        return;
+      }
+      if (e.key === "Escape" && ev && document.activeElement?.closest("aside[aria-label=Evidence]")) {
+        closePanel();
+        return;
+      }
+      if (mod || e.altKey || typingIn(e.target)) return;
+      if (e.key === "[") {
+        e.preventDefault();
+        toggleCollapsed();
+      } else if (e.key === "?") {
+        setShortcutsOpen(true);
+      } else if (e.key.toLowerCase() === "g") {
+        gPressed = Date.now();
+      } else if (gPressed && Date.now() - gPressed < 1200) {
+        const to = { t: "/today", r: "/rfps", l: "/content", i: "/intake" }[e.key.toLowerCase()];
+        gPressed = 0;
+        if (to) router.push(to);
+      } else if (/^[1-5]$/.test(e.key)) {
+        const m = /^\/rfps\/([^/]+)/.exec(pathname);
+        // Pages with their own number keys (Write: 1 to 9 opens citations) mark themselves.
+        if (m && !document.querySelector("[data-owns-number-keys]")) router.push(`/rfps/${m[1]}/${STAGE_SEGMENTS[Number(e.key) - 1]}`);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router]);
+
+  const page = (
+    <main id="main" tabIndex={-1} className="h-full min-w-0 overflow-y-auto px-6 pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">
+      {children}
+    </main>
+  );
+
+  const panel = <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} />;
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <div className="hidden shrink-0 lg:block">
+        <Rail {...rail} collapsed={collapsed} density={density} onToggleCollapsed={toggleCollapsed} onToggleDensity={toggleDensity} />
+      </div>
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent side="left" showCloseButton={false} className="w-[224px] max-w-[224px] p-0">
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <Rail {...rail} collapsed={false} density={density} onToggleDensity={toggleDensity} onNavigate={() => setMobileOpen(false)} inSheet />
+        </SheetContent>
+      </Sheet>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-11 shrink-0 items-center border-b border-border bg-surface">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation"
+            className="ml-3 inline-grid size-8 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover lg:hidden"
+          >
+            <Menu aria-hidden className="size-4" />
+          </button>
+          {topBar}
+        </div>
+        <div className="min-h-0 flex-1">
+          {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. */}
+          <Group orientation="horizontal" className="h-full">
+            <Panel id="page" minSize="480px">
+              {page}
+            </Panel>
+            {ev && wide && (
+              <>
+                <Separator className="relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-2 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity" />
+                <Panel
+                  id="evidence"
+                  defaultSize={`${width}px`}
+                  minSize={`${EVIDENCE_WIDTH.min}px`}
+                  maxSize={`${EVIDENCE_WIDTH.max}px`}
+                  onResize={(size) => {
+                    const px = clampEvidenceWidth(size.inPixels);
+                    if (px !== width) {
+                      setWidth(px);
+                      setPref(PREF_COOKIES.evidenceWidth, String(px));
+                    }
+                  }}
+                >
+                  {panel}
+                </Panel>
+              </>
+            )}
+          </Group>
+        </div>
+      </div>
+      {!wide && (
+        <Sheet open={!!ev} onOpenChange={(open) => !open && closePanel()}>
+          <SheetContent side="bottom" showCloseButton={false} className={cn("h-[70dvh] p-0")}>
+            <SheetTitle className="sr-only">Evidence</SheetTitle>
+            {panel}
+          </SheetContent>
+        </Sheet>
+      )}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+    </div>
+  );
+}

@@ -3,7 +3,7 @@ import { ConfidenceBand } from "@/components/rfp/confidence-band";
 import { GovernanceChip, type Verdict } from "@/components/rfp/chips";
 import { formatDeadline, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { ActionForm, CopyButton } from "@/components/review/review-forms";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -62,9 +62,9 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/r
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Review"
-        lede="Worst answer first. Edit in place and the old version stays; approve and the requirement is marked reviewed. A question to an expert is drafted here and sent by a person, never by this app."
+        help={"Edits keep the old version. A question to an expert is drafted here and sent by a person, never by this app."}
         actions={
           <nav aria-label="Review views" className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
             {[

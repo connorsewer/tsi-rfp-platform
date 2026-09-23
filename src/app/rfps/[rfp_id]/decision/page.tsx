@@ -4,7 +4,7 @@ import { ConfidenceBand } from "@/components/rfp/confidence-band";
 import { GovernanceChip, PendingApprovalChip, StateChip, type Verdict } from "@/components/rfp/chips";
 import { label } from "@/components/rfp/labels";
 import { formatDateTime, dueInLabel } from "@/components/rfp/dates";
-import { EmptyState, PageHeader, Panel } from "@/components/rfp/page-header";
+import { EmptyState, TabBar, Panel } from "@/components/rfp/page-header";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecisionForm } from "@/components/decide/decision-form";
 import { PreDecisionForm } from "@/components/decide/predecision-form";
@@ -62,9 +62,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
   return (
     <>
-      <PageHeader
+      <TabBar
         title="Decision"
-        lede="Four dimensions, read separately: eligibility, attractiveness, delivery feasibility and risk. The recommendation is the system's. The decision is a person's, with their name and their reasoning on it."
+        help={"The recommendation is the system's. The decision is a person's, with their name and their reasoning on it."}
         actions={
           <ActionButton
             rfpId={rfp_id}
