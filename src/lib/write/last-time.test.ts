@@ -1,0 +1,106 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { answerRows } from "./answers";
+import { clientKey, lastBid, lastBidPhrase, lastTime, questionSimilarity, reusedFrom, startFromLastTime } from "./last-time";
+
+const NOW = new Date("2026-09-23T15:00:00Z");
+const NIKKI = "nikki.parker";
+
+function rfp(db: Db, values: Partial<typeof S.rfp_opportunities.$inferInsert>) {
+  return db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "City of Springfield", lifecycle_state: "drafting", ...values }).returning().get();
+}
+
+function question(db: Db, rfp_id: string, text: string, ordinal: number) {
+  return db.insert(S.requirements).values({ rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", ordinal }).returning().get();
+}
+
+function answer(db: Db, q: { rfp_id: string; requirement_id: string }, text: string, status: "approved" | "drafted" = "approved") {
+  return db.insert(S.response_items).values({ rfp_id: q.rfp_id, requirement_id: q.requirement_id, response_text: text, status, source_content_item_ids: ["lib-1"] }).returning().get();
+}
+
+function seed() {
+  const db = openDb(":memory:");
+  const old = rfp(db, { rfp_name: "Springfield collections 2023", issuer_name: "The City of Springfield", lifecycle_state: "lost_closed", submission_deadline: "2023-05-01T17:00:00Z" });
+  const now = rfp(db, { rfp_name: "Springfield collections 2026", submission_deadline: "2026-10-15T17:00:00Z" });
+  rfp(db, { rfp_name: "Other client", issuer_name: "County of Shelbyville", lifecycle_state: "won_closed", submission_deadline: "2024-01-01T00:00:00Z" });
+  db.insert(S.outcome_records).values({ rfp_id: old.rfp_id, final_outcome: "lost", outcome_reason: "price", confirmed_at: "2023-07-01T00:00:00Z" }).run();
+
+  const oldExp = question(db, old.rfp_id, "Describe your experience collecting municipal debt.", 0);
+  const oldRates = question(db, old.rfp_id, "Provide your contingency fee rates.", 1);
+  const oldStaff = question(db, old.rfp_id, "How many collectors will work this account?", 2);
+  answer(db, oldExp, "TSI has collected for 40 cities since 1990.");
+  const sentRates = answer(db, oldRates, "18% contingency.");
+  answer(db, oldStaff, "Six collectors.", "drafted");
+  db.insert(S.answer_outcome_marks).values({ rfp_id: old.rfp_id, requirement_id: oldRates.requirement_id, response_item_id: sentRates.response_item_id, mark: "rework", marked_by: NIKKI }).run();
+
+  const exp = question(db, now.rfp_id, "Describe your experience in collecting municipal debt.", 0);
+  const rates = question(db, now.rfp_id, "Provide your contingency fee rates.", 1);
+  const staff = question(db, now.rfp_id, "How many collectors will work this account?", 2);
+  const fresh = question(db, now.rfp_id, "Describe your data security program.", 3);
+  return { db, old, now, exp, rates, staff, fresh };
+}
+
+describe("finding the last bid", () => {
+  it("treats small differences in the issuer's name as one client", () => {
+    expect(clientKey("The City of Springfield, Inc.")).toBe(clientKey("City of Springfield"));
+    expect(clientKey("City of Springfield")).not.toBe(clientKey("County of Springfield"));
+  });
+
+  it("reads the last submission to the client and how it ended", () => {
+    const { db, now } = seed();
+    const b = lastBid(db, now.rfp_id)!;
+    expect(b).toMatchObject({ rfp_name: "Springfield collections 2023", year: "2023", outcome: "lost", reason: "price" });
+    expect(lastBidPhrase(b)).toBe("2023, lost");
+  });
+
+  it("ignores clients TSI hasn't submitted to, and bids that never went out", () => {
+    const { db } = seed();
+    const lone = rfp(db, { issuer_name: "Brand New Client", submission_deadline: "2026-10-01T00:00:00Z" });
+    expect(lastBid(db, lone.rfp_id)).toBeNull();
+    const again = rfp(db, { issuer_name: "Brand New Client", lifecycle_state: "no_pursue_closed", submission_deadline: "2025-01-01T00:00:00Z" });
+    expect(again).toBeTruthy();
+    expect(lastBid(db, lone.rfp_id)).toBeNull();
+  });
+});
+
+describe("start from last time", () => {
+  it("matches reworded questions, and leaves new ones, rework marks and unapproved answers out", () => {
+    const { db, now, exp, rates, staff } = seed();
+    expect(questionSimilarity("Describe your experience in collecting municipal debt.", "Describe your experience collecting municipal debt.")).toBeGreaterThanOrEqual(0.8);
+    const lt = lastTime(db, now.rfp_id)!;
+    expect(lt.matches.map((m) => [m.requirement_id, !!m.sent, m.rework])).toEqual([
+      [exp.requirement_id, true, false],
+      [rates.requirement_id, true, true],
+      [staff.requirement_id, false, false],
+    ]);
+    expect(lt).toMatchObject({ new_questions: 1, ready: 1 });
+  });
+
+  it("starts matched questions from what was sent, as drafts that still need review", () => {
+    const { db, now, exp, rates } = seed();
+    const r = startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW);
+    expect(r).toEqual({ ok: true, message: "1 answer starts from the 2023 submission. 1 new question is left to draft." });
+
+    const [item] = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, now.rfp_id)).all();
+    expect(item).toMatchObject({ requirement_id: exp.requirement_id, version: 1, status: "drafted", response_text: "TSI has collected for 40 cities since 1990.", source_content_item_ids: ["lib-1"], governance_flags: [], edited_by: NIKKI });
+    expect(reusedFrom(db, item.response_item_id)).toMatchObject({ year: "2023", rfp_name: "Springfield collections 2023" });
+
+    const rows = answerRows(db, now.rfp_id, NIKKI);
+    expect(rows.find((x) => x.requirement_id === exp.requirement_id)?.status).toBe("drafted");
+    expect(rows.find((x) => x.requirement_id === rates.requirement_id)?.status).toBeNull();
+
+    // A second click has nothing left to do.
+    expect(startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW).ok).toBe(false);
+    expect(lastTime(db, now.rfp_id)!.ready).toBe(0);
+  });
+
+  it("waits for the pursue decision like any drafting", () => {
+    const { db, now } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).where(eq(S.rfp_opportunities.rfp_id, now.rfp_id)).run();
+    const r = startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW);
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain("pursue decision");
+  });
+});

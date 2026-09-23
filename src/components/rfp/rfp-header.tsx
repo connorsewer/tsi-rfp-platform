@@ -2,6 +2,7 @@ import { OwnerForm } from "@/components/work/owner-form";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
+import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
 import { daysUntil, formatDeadlineTime } from "./dates";
 import { label } from "./labels";
 
@@ -27,7 +28,7 @@ function countdown(iso: string | null): string | null {
  * Owner "Unassigned" is plain text plus Assign, never amber. The decision keeps the
  * system's suggestion beside the person's choice.
  */
-export function RfpHeader({ frame, costUsd, actorId }: { frame: RfpFrame; costUsd: number; actorId: string }) {
+export function RfpHeader({ frame, costUsd, actorId, lastBid }: { frame: RfpFrame; costUsd: number; actorId: string; lastBid?: LastBid | null }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
@@ -74,6 +75,18 @@ export function RfpHeader({ frame, costUsd, actorId }: { frame: RfpFrame; costUs
             <span className="text-muted-foreground">Not yet recorded</span>
           )}
         </Fact>
+        {lastBid && (
+          <Fact term="Last time">
+            <a
+              href={`/rfps/${lastBid.rfp_id}`}
+              className="font-medium text-foreground underline-offset-2 hover:underline"
+              title={[lastBid.rfp_name, lastBid.reason && `Reason: ${lastBid.reason}`, lastBid.awarded_to && `Awarded to ${lastBid.awarded_to}`].filter(Boolean).join(" · ")}
+            >
+              {lastBidPhrase(lastBid)}
+            </a>
+            {lastBid.reason && <span className="max-w-48 truncate text-muted-foreground">{lastBid.reason}</span>}
+          </Fact>
+        )}
         <Fact term="Model spend">
           <span className="font-medium text-foreground tabular-nums">${costUsd.toFixed(2)}</span>
         </Fact>

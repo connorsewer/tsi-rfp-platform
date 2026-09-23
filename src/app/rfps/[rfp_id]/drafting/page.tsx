@@ -16,6 +16,7 @@ import { AnswerList } from "@/components/write/answer-list";
 import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
+import { LastTimeLine } from "@/components/write/last-time-line";
 import { VersionSelect } from "@/components/write/version-select";
 import {
   Checks,
@@ -36,9 +37,10 @@ import { ownedDomains } from "@/lib/review/sme";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { answerDetail, answerRows } from "@/lib/write/answers";
+import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { draftOneAnswer, draftRemainingAnswers } from "./actions";
+import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { createReviewLink } from "./review-link-actions";
@@ -116,6 +118,9 @@ export default async function WriteAnswersPage({
         ? `${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * Math.min(remaining, DRAFTS_PER_CLICK))} for the next ${Math.min(remaining, DRAFTS_PER_CLICK)}` : ""}`;
 
+  const last = lastTime(db, rfp_id);
+  const reused = item ? reusedFrom(db, item.response_item_id) : null;
+
   const r = detail.requirement;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
@@ -131,6 +136,7 @@ export default async function WriteAnswersPage({
     r.character_limit
       ? `${r.character_limit.toLocaleString()} character limit`
       : null,
+    reused ? `From the ${reused.year} submission` : null,
   ].filter(Boolean) as string[];
 
   const overrides: OverriddenFlag[] = (item?.flags ?? [])
@@ -158,6 +164,15 @@ export default async function WriteAnswersPage({
           basePath={basePath}
           header={
             <>
+              {last && last.ready > 0 && (
+                <LastTimeLine
+                  rfpId={rfp_id}
+                  actorId={DEMO_ACTOR_ID}
+                  year={last.bid.year}
+                  ready={last.ready}
+                  run={startFromLastTimeAction}
+                />
+              )}
               <DraftRemaining
                 key="draft-remaining"
                 rfpId={rfp_id}

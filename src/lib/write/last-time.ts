@@ -1,0 +1,267 @@
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { RfpLifecycleState } from "@/lib/domain/enums";
+import {
+  answer_outcome_marks,
+  debriefs,
+  outcome_records,
+  requirements,
+  response_items,
+  rfp_opportunities,
+  submission_receipts,
+  workflow_events,
+} from "@/lib/domain/schema";
+import { draftingRefusal } from "@/lib/draft/draft";
+import { recordEvent } from "@/lib/export/paths";
+
+/**
+ * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
+ * to the same client before, the RFP header says when and how it went, and the questions that
+ * match the last submission can start from what was sent. A reused answer is an ordinary
+ * draft: it still goes through checks and an owner's approval. What's left to draft is new.
+ */
+
+/** States that mean the RFP went out the door. */
+const SENT: RfpLifecycleState[] = ["submitted", "awaiting_outcome", "won_closed", "lost_closed"];
+const APPROVED = new Set(["approved", "final"]);
+export const REUSED_ACTION = "reused_from_last_bid";
+
+const ORG_NOISE = new Set(["the", "of", "and", "for", "inc", "llc", "ltd", "corp", "corporation", "company", "co", "dept", "department"]);
+
+/** "The City of Springfield, Inc." and "City of Springfield" are one client. */
+export function clientKey(issuer: string): string {
+  return issuer
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w && !ORG_NOISE.has(w))
+    .join(" ");
+}
+
+export interface LastBid {
+  rfp_id: string;
+  rfp_name: string;
+  year: string;
+  outcome: "won" | "lost" | "withdrawn" | "cancelled" | "no_decision" | "unknown" | null;
+  reason: string | null;
+  awarded_to: string | null;
+}
+
+/** The most recent other RFP from the same client that TSI submitted, or null. */
+export function lastBid(db: Db, rfp_id: string): LastBid | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  const key = clientKey(rfp.issuer_name);
+  if (!key) return null;
+  const receipts = new Map(
+    db.select({ rfp_id: submission_receipts.rfp_id, at: submission_receipts.submitted_at }).from(submission_receipts).all().map((r) => [r.rfp_id, r.at] as const),
+  );
+  const prior = db
+    .select()
+    .from(rfp_opportunities)
+    .where(ne(rfp_opportunities.rfp_id, rfp_id))
+    .all()
+    .filter((o) => clientKey(o.issuer_name) === key || (rfp.account_id && o.account_id === rfp.account_id))
+    .filter((o) => SENT.includes(o.lifecycle_state) || receipts.has(o.rfp_id))
+    .map((o) => ({ o, at: receipts.get(o.rfp_id) ?? o.submission_deadline ?? o.created_at }))
+    // Only bids that went out before this one is due: "last time", not a later rebid.
+    .filter(({ at }) => at < (rfp.submission_deadline ?? "9999"))
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!prior) return null;
+  const outcome = db
+    .select()
+    .from(outcome_records)
+    .where(eq(outcome_records.rfp_id, prior.o.rfp_id))
+    .orderBy(desc(outcome_records.confirmed_at))
+    .get();
+  const debrief = db.select().from(debriefs).where(eq(debriefs.rfp_id, prior.o.rfp_id)).orderBy(desc(debriefs.recorded_at)).get();
+  const fromState = prior.o.lifecycle_state === "won_closed" ? "won" : prior.o.lifecycle_state === "lost_closed" ? "lost" : null;
+  return {
+    rfp_id: prior.o.rfp_id,
+    rfp_name: prior.o.rfp_name,
+    year: prior.at.slice(0, 4),
+    outcome: outcome?.final_outcome ?? fromState,
+    reason: outcome?.outcome_reason?.trim() || null,
+    awarded_to: debrief?.awarded_to?.trim() || null,
+  };
+}
+
+/** "2023, lost on price" style: the year, then how it ended when that's known. */
+export function lastBidPhrase(b: LastBid): string {
+  const how = b.outcome && b.outcome !== "unknown" ? `, ${b.outcome.replace(/_/g, " ")}` : "";
+  return `${b.year}${how}`;
+}
+
+// ------------------------------------------------------------------ matching questions
+
+const STOP = new Set(["a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "your", "you", "please", "provide", "describe", "any", "all", "is", "are", "be", "with", "this", "that", "if", "how", "what", "do", "does"]);
+const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w)));
+
+/** Word overlap of two questions, 0 to 1. The same question reworded a little scores high. */
+export function questionSimilarity(a: string, b: string): number {
+  const wa = words(a);
+  const wb = words(b);
+  if (!wa.size || !wb.size) return 0;
+  let shared = 0;
+  for (const w of wa) if (wb.has(w)) shared += 1;
+  return shared / (wa.size + wb.size - shared);
+}
+
+/** How close a question must be to count as the same one asked last time. */
+export const SAME_QUESTION = 0.8;
+
+export interface LastTimeMatch {
+  requirement_id: string;
+  prior_requirement_id: string;
+  /** What was sent: the prior answer's approved version. Null when it was never approved. */
+  sent: { response_item_id: string; response_text: string } | null;
+  /** The post-mortem said to rework this answer before reusing it. */
+  rework: boolean;
+  /** This RFP already has a draft for the question. */
+  drafted: boolean;
+}
+
+export interface LastTime {
+  bid: LastBid;
+  matches: LastTimeMatch[];
+  /** Questions with no match in the last submission. */
+  new_questions: number;
+  /** Matched questions that can start from what was sent now. */
+  ready: number;
+}
+
+/** The last bid to this client, and which of this RFP's questions it already answered. */
+export function lastTime(db: Db, rfp_id: string): LastTime | null {
+  const bid = lastBid(db, rfp_id);
+  if (!bid) return null;
+  const questions = (id: string) =>
+    db.select().from(requirements).where(and(eq(requirements.rfp_id, id), eq(requirements.kind, "question"))).orderBy(asc(requirements.ordinal)).all();
+  const mine = questions(rfp_id);
+  const theirs = questions(bid.rfp_id).map((q) => ({ q, text: q.normalized_requirement || q.requirement_text }));
+  const priorIds = theirs.map((t) => t.q.requirement_id);
+
+  const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
+  if (priorIds.length) {
+    for (const r of db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all()) {
+      if (!APPROVED.has(r.status)) continue;
+      const had = sentBy.get(r.requirement_id);
+      if (!had || had.version < r.version) sentBy.set(r.requirement_id, { response_item_id: r.response_item_id, response_text: r.response_text, version: r.version });
+    }
+  }
+  const marks = new Map<string, string>();
+  for (const m of db.select().from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, bid.rfp_id)).orderBy(asc(answer_outcome_marks.marked_at)).all()) marks.set(m.requirement_id, m.mark);
+  const drafted = new Set(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
+
+  const matches: LastTimeMatch[] = [];
+  for (const q of mine) {
+    const text = q.normalized_requirement || q.requirement_text;
+    let best: { id: string; score: number } | null = null;
+    for (const t of theirs) {
+      const score = t.text === text ? 1 : questionSimilarity(text, t.text);
+      if (score >= SAME_QUESTION && (!best || score > best.score)) best = { id: t.q.requirement_id, score };
+    }
+    if (!best) continue;
+    const sent = sentBy.get(best.id);
+    matches.push({
+      requirement_id: q.requirement_id,
+      prior_requirement_id: best.id,
+      sent: sent ? { response_item_id: sent.response_item_id, response_text: sent.response_text } : null,
+      rework: marks.get(best.id) === "rework",
+      drafted: drafted.has(q.requirement_id),
+    });
+  }
+  return {
+    bid,
+    matches,
+    new_questions: mine.length - matches.length,
+    ready: matches.filter((m) => m.sent && !m.rework && !m.drafted).length,
+  };
+}
+
+/**
+ * A person starts the matched questions from what was sent last time. Each becomes version 1
+ * of a draft with the old answer, its claims and sources, and no checks run yet, so it goes
+ * through governance checks and approval like any other draft. Questions the post-mortem
+ * marked for rework, and questions that already have a draft, are left alone.
+ */
+export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: string }, now: Date = new Date()): { ok: boolean; message: string } {
+  if (!input.actor_id) return { ok: false, message: "Starting from last time needs a named person." };
+  const refusal = draftingRefusal(db, input.rfp_id, now);
+  if (refusal) return { ok: false, message: refusal };
+  const lt = lastTime(db, input.rfp_id);
+  if (!lt) return { ok: false, message: "TSI hasn't submitted to this client before." };
+  const todo = lt.matches.filter((m) => m.sent && !m.rework && !m.drafted);
+  if (!todo.length) return { ok: false, message: "Every question that matches the last submission already has a draft." };
+
+  const at = now.toISOString();
+  const correlation_id = `last-time-${input.rfp_id}-${now.getTime()}`;
+  const priors = new Map(
+    db
+      .select()
+      .from(response_items)
+      .where(inArray(response_items.response_item_id, todo.map((m) => m.sent!.response_item_id)))
+      .all()
+      .map((r) => [r.response_item_id, r] as const),
+  );
+  for (const m of todo) {
+    const prior = priors.get(m.sent!.response_item_id)!;
+    const row = db
+      .insert(response_items)
+      .values({
+        rfp_id: input.rfp_id,
+        requirement_id: m.requirement_id,
+        version: 1,
+        response_text: prior.response_text,
+        status: "drafted",
+        source_content_item_ids: prior.source_content_item_ids,
+        source_reference_ids: prior.source_reference_ids,
+        claims: prior.claims,
+        unsupported_inferences: [],
+        required_domain_reviews: prior.required_domain_reviews,
+        edited_by: input.actor_id,
+        edited_at: at,
+        change_history: [{ at, actor_id: input.actor_id, action: REUSED_ACTION }],
+      })
+      .returning()
+      .get();
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "response_item.drafted",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      new_state: "drafted",
+      related_object_type: "response_item",
+      related_object_id: row.response_item_id,
+      metadata: {
+        requirement_id: m.requirement_id,
+        version: 1,
+        via: "last_time",
+        from_rfp_id: lt.bid.rfp_id,
+        from_rfp_name: lt.bid.rfp_name,
+        from_year: lt.bid.year,
+        from_response_item_id: prior.response_item_id,
+      },
+    });
+    db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, m.requirement_id)).run();
+  }
+  const rest = lt.new_questions;
+  return {
+    ok: true,
+    message: `${todo.length} ${todo.length === 1 ? "answer starts" : "answers start"} from the ${lt.bid.year} submission. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.`,
+  };
+}
+
+/** Where a reused draft came from, for the answer's header: "From the 2023 submission". */
+export function reusedFrom(db: Db, response_item_id: string): { rfp_id: string; rfp_name: string; year: string } | null {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_id, response_item_id), eq(workflow_events.event_type, "response_item.drafted")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const m = ev?.metadata as { via?: string; from_rfp_id?: string; from_rfp_name?: string; from_year?: string } | undefined;
+  if (!m || m.via !== "last_time" || !m.from_rfp_id) return null;
+  return { rfp_id: m.from_rfp_id, rfp_name: m.from_rfp_name ?? "", year: m.from_year ?? "" };
+}
