@@ -1,0 +1,154 @@
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import type { IntakeClassificationOutputT } from "@/lib/ai-gateway/tasks/intake-classifier";
+import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
+
+/**
+ * D-035. Jev reads the labels of an inbound notice (does TSI do this work, which line of
+ * business, is the buyer in Canada, what kind of request, how urgent) in one call beside
+ * AI-TASK-001. AI-TASK-001 still writes the reason and the citations a person reads; Jev's
+ * calibrated numbers decide the labels it is sure of, and a disagreement about fit goes to an
+ * owner instead of closing or advancing on one read.
+ *
+ * Checked live on 13 notices before building: every clear fit and non-fit read 0.86 to 1.00
+ * the right way, a vendor questionnaire read 0.52 fit (under the line, so the written read
+ * stands), and only the Canadian notice read Canada above 0.39 (0.98). The line-of-business
+ * question reads the service, not the buyer's country, so Canada is its own question.
+ */
+
+type ModelLabels = NonNullable<IntakeClassificationOutputT["result"]>;
+type Rfx = ModelLabels["rfx_type"];
+type Urgency = ModelLabels["urgency"];
+
+const FIT: Record<string, string> = {
+  potential_fit:
+    "Asks for work TSI does or might do: collections, receivables recovery, healthcare revenue cycle or patient billing, call center or BPO, loan servicing, receivables software",
+  obvious_non_fit: "Plainly asks for work TSI does not do (construction, janitorial, IT hardware, catering, legal services), or is not a request for work at all",
+  unclear: "Says too little to tell what is being bought",
+};
+const LOB: Record<LineOfBusiness, string> = {
+  ARM: "accounts receivable management, third-party and first-party collections",
+  HCRCM: "healthcare revenue cycle management",
+  CXBPO: "call center, customer experience and business process outsourcing",
+  DEBTNEXT: "DebtNext software platform",
+  LOAN_SERVICING: "loan servicing (UAS)",
+  VETVANTAGE: "VetVantage, veterans and government programs",
+  TSI_CANADA: "TSI Canada",
+  OTHER: "none of these, or TSI as a company",
+};
+const RFX: Record<Rfx, string> = {
+  rfp: "request for proposal",
+  rfi: "request for information",
+  rfq: "request for quotation or bid",
+  questionnaire: "a vendor or security questionnaire",
+  renewal: "renewal or extension of an existing contract",
+  unknown: "cannot tell",
+};
+const URGENCY: Record<Urgency, string> = {
+  urgent: "due within 7 days",
+  high: "due in 8 to 14 days",
+  normal: "due in more than 14 days",
+  low: "no deadline, or for information only",
+  unknown: "no date given",
+};
+
+function questions(today: string): JudgeQuestion[] {
+  return [
+    { kind: "choice", id: "fit", question: "Is this inbound notice a potential fit for TSI?", options: Object.keys(FIT), descriptions: FIT },
+    { kind: "choice", id: "lob", question: "Which TSI line of business would respond to it?", options: Object.keys(LOB), descriptions: LOB },
+    { kind: "noul", id: "canada", question: "Is the buyer in Canada?" },
+    { kind: "choice", id: "rfx", question: "What kind of request is it?", options: Object.keys(RFX), descriptions: RFX },
+    { kind: "choice", id: "urgency", question: `How urgent is the response, given today is ${today}?`, options: Object.keys(URGENCY), descriptions: URGENCY },
+  ];
+}
+
+interface LabelRead<T extends string> {
+  label: T;
+  probability: number;
+}
+
+export interface TriageRead {
+  fit: LabelRead<string> | null;
+  line_of_business: LabelRead<LineOfBusiness> | null;
+  canada: number | null;
+  rfx_type: LabelRead<Rfx> | null;
+  urgency: LabelRead<Urgency> | null;
+  calibrated: boolean;
+}
+
+export async function triageRead(
+  gateway: Pick<AiGateway, "judge">,
+  notice: string,
+  opts: { correlation_id: string; today?: Date },
+): Promise<TriageRead | null> {
+  const today = (opts.today ?? new Date()).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  try {
+    const result = await gateway.judge({ notice }, questions(today), { rfp_id: null, correlation_id: opts.correlation_id });
+    const choiceOf = <T extends string>(id: string, allowed: readonly string[]): LabelRead<T> | null => {
+      const a = result.answers.find((x) => x.id === id);
+      if (!a || a.kind !== "choice" || !allowed.includes(a.choice)) return null;
+      return { label: a.choice as T, probability: a.probabilities[a.choice] ?? 0 };
+    };
+    const canada = result.answers.find((x) => x.id === "canada");
+    return {
+      fit: choiceOf("fit", Object.keys(FIT)),
+      line_of_business: choiceOf<LineOfBusiness>("lob", LINE_OF_BUSINESS),
+      canada: canada && canada.kind === "noul" ? canada.probability : null,
+      rfx_type: choiceOf<Rfx>("rfx", Object.keys(RFX)),
+      urgency: choiceOf<Urgency>("urgency", Object.keys(URGENCY)),
+      calibrated: result.calibrated,
+    };
+  } catch {
+    // Judge unavailable. The written read's labels stand.
+    return null;
+  }
+}
+
+export interface TriagedLabels {
+  classification: ModelLabels["classification"];
+  recommended_action: ModelLabels["recommended_action"];
+  recommended_line_of_business: ModelLabels["recommended_line_of_business"];
+  rfx_type: Rfx;
+  urgency: Urgency;
+  recommendation_confidence: number;
+  /** One sentence added to the written reason when Jev and it disagree about fit. Null otherwise. */
+  note: string | null;
+}
+
+const FITTING = new Set<string>(["potential_fit", "needs_registration", "needs_package_download"]);
+
+/** The labels to store: Jev's where it clears `accept`, the written read's elsewhere. Pure. */
+export function applyTriage(model: ModelLabels, read: TriageRead | null, accept: number): TriagedLabels {
+  const base: TriagedLabels = {
+    classification: model.classification,
+    recommended_action: model.recommended_action,
+    recommended_line_of_business: model.recommended_line_of_business,
+    rfx_type: model.rfx_type,
+    urgency: model.urgency,
+    recommendation_confidence: model.recommendation_confidence,
+    note: null,
+  };
+  if (!read) return base;
+  const sure = <T extends string>(p: LabelRead<T> | null): p is LabelRead<T> => p !== null && p.probability >= accept;
+  const est = read.calibrated ? "" : ", estimated";
+
+  const out = { ...base };
+  if (read.canada !== null && read.canada >= accept) out.recommended_line_of_business = "TSI_CANADA";
+  else if (sure(read.line_of_business)) out.recommended_line_of_business = read.line_of_business.label;
+  if (sure(read.rfx_type)) out.rfx_type = read.rfx_type.label;
+  if (sure(read.urgency)) out.urgency = read.urgency.label;
+  if (read.fit) out.recommendation_confidence = read.fit.probability;
+
+  const jevNonFit = sure(read.fit) && read.fit.label === "obvious_non_fit";
+  if (model.classification === "obvious_non_fit" && !jevNonFit) {
+    // Prefer a false-positive review over closing something relevant (P001): a close needs both reads.
+    const p = read.fit ? `${read.fit.label.replace(/_/g, " ")} ${read.fit.probability.toFixed(2)}` : "no read";
+    Object.assign(out, { classification: "needs_owner_review", recommended_action: "route", note: `Jev does not read this as a clear non-fit (${p}${est}), so an owner looks before it closes.` });
+  } else if (FITTING.has(model.classification) && jevNonFit) {
+    Object.assign(out, {
+      classification: "needs_owner_review",
+      recommended_action: "route",
+      note: `Jev reads this as work TSI does not do (${read.fit!.probability.toFixed(2)}${est}), so an owner confirms before it goes further.`,
+    });
+  }
+  return out;
+}

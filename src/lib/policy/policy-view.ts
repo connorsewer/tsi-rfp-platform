@@ -19,6 +19,7 @@ export interface PolicyViewRow {
 }
 
 export const GROUP_LABEL: Record<string, string> = {
+  intake: "Intake",
   decision: "Decision",
   tiers: "Tiers",
   drafting: "Drafting",
@@ -28,6 +29,7 @@ export const GROUP_LABEL: Record<string, string> = {
 };
 
 const SETTING: Record<string, string> = {
+  "intake.triage_accept": "Intake read accept line",
   "decision.decision_sla_hours": "Decision SLA",
   "decision.pre_decision_effort_cap_hours": "Pre-decision effort cap",
   "decision.pre_decision_permitted_task_types": "Permitted before a decision",
@@ -51,6 +53,7 @@ const SETTING: Record<string, string> = {
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
 const USED_ON: Record<string, string[]> = {
+  "intake.triage_accept": ["Intake"],
   "decision.decision_sla_hours": ["Decide", "Today"],
   "decision.pre_decision_effort_cap_hours": ["Decide"],
   "decision.pre_decision_permitted_task_types": ["Decide"],
