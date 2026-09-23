@@ -21,6 +21,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-009", // content_retrieval_and_response_draft
   "AI-TASK-010", // content_change_proposer (post-demo)
   "AI-TASK-011", // sme_question_drafter (demo addition, see DECISIONS.md)
+  "AI-TASK-012", // library_item_summarizer (D-020: one line per library item, dates read from certificates)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

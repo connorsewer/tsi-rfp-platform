@@ -298,6 +298,20 @@ export const SmeQuestionDraftSchema = z.object({
 });
 export const SmeQuestionDraftOutput = taskOutput(SmeQuestionDraftSchema);
 
+// ------------------------------------------ AI-TASK-012 library_item_summarizer (D-020)
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const LibraryItemSummarySchema = z.object({
+  /** One sentence a person scanning the library reads instead of the question or filename. */
+  summary: z.string().max(200),
+  /** Documents only: who issued it (auditor, insurer, agency), when the text says. */
+  issuer: z.string().nullable(),
+  /** Documents only: the last day it is valid, when the text states one. */
+  valid_through: isoDate.nullable(),
+  /** Documents only: the issue or effective date, when the text states one. */
+  effective_date: isoDate.nullable(),
+});
+export const LibraryItemSummaryOutput = taskOutput(LibraryItemSummarySchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -309,4 +323,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-008": ProjectPlanOutput,
   "AI-TASK-009": ResponseDraftOutput,
   "AI-TASK-011": SmeQuestionDraftOutput,
+  "AI-TASK-012": LibraryItemSummaryOutput,
 } as const;
