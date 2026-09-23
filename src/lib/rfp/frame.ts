@@ -7,7 +7,6 @@ import {
   people,
   requirements,
   rfp_opportunities,
-  sme_questions,
   support_tier_assignments,
 } from "@/lib/domain/schema";
 import type { StageFacts } from "@/components/rfp/stages";
@@ -46,7 +45,8 @@ export function rfpFrame(db: Db, rfpId: string) {
   };
   const counts = {
     answers: questions,
-    sme: db.select({ n: sql<number>`count(*)` }).from(sme_questions).where(eq(sme_questions.rfp_id, rfpId)).get()?.n ?? 0,
+    // write-sme.md: the sub-nav counts open questions, not every question ever asked.
+    sme: n(sql`select count(*) as n from sme_questions where rfp_id = ${rfpId} and status not in ('answered', 'withdrawn', 'draft')`),
     registry: db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0,
     requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(eq(requirements.rfp_id, rfpId)).get()?.n ?? 0,
     fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),

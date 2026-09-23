@@ -1,0 +1,115 @@
+import { and, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { routeToOwner } from "./sme";
+
+/**
+ * write-sme.md (WO-UI-25). One row per SME question on the RFP with what the list
+ * and the detail show: who it's routed to, the answer it hangs off, the dispatch
+ * record and the answer record. Read-only.
+ */
+
+export const SME_FILTERS = [
+  { key: "all", label: "All", empty: "No SME questions on this RFP." },
+  { key: "approval", label: "Needs approval", empty: "Nothing is waiting for dispatch approval." },
+  { key: "waiting", label: "Waiting", empty: "Nothing is waiting on an SME." },
+  { key: "overdue", label: "Overdue", empty: "Nothing is overdue." },
+  { key: "answered", label: "Answered", empty: "No answers recorded yet." },
+] as const;
+export type SmeFilter = (typeof SME_FILTERS)[number]["key"];
+
+export interface SmeRow {
+  id: string;
+  subject: string;
+  body: string;
+  status: string;
+  domain: string;
+  due_at: string | null;
+  created_at: string;
+  requirement_id: string | null;
+  requirement_label: string | null;
+  response_item_id: string | null;
+  response_version: number | null;
+  person: { id: string; name: string; department: string | null; title: string | null } | null;
+  /** The domain's routing today: primary owner, a fallback owner, or nobody on file. */
+  routing: "primary" | "fallback" | "unassigned";
+  dispatch: { by: string; at: string } | null;
+  answer: { text: string; at: string | null; by: string | null } | null;
+}
+
+/** Overdue is a state the sweep sets, or an open question past its due time. */
+export function isOverdue(r: Pick<SmeRow, "status" | "due_at" | "answer">, now: Date): boolean {
+  if (r.answer || r.status === "answered" || r.status === "withdrawn") return false;
+  return r.status === "overdue" || (r.status === "awaiting_response" && !!r.due_at && Date.parse(r.due_at) < now.getTime());
+}
+
+export function inFilter(r: SmeRow, f: SmeFilter, now: Date): boolean {
+  switch (f) {
+    case "approval":
+      return r.status === "pending_dispatch_approval";
+    case "waiting":
+      return (r.status === "approved_for_dispatch" || r.status === "awaiting_response") && !isOverdue(r, now);
+    case "overdue":
+      return isOverdue(r, now);
+    case "answered":
+      return r.status === "answered";
+    default:
+      return r.status !== "withdrawn";
+  }
+}
+
+/** Open questions: the sub-nav count. */
+export const isOpen = (r: Pick<SmeRow, "status">) => !["answered", "withdrawn", "draft"].includes(r.status);
+
+const ORDER: Record<string, number> = { pending_dispatch_approval: 0, overdue: 1, awaiting_response: 2, approved_for_dispatch: 2, draft: 3, answered: 4, withdrawn: 5 };
+
+export function smeView(db: Db, rfp_id: string): SmeRow[] {
+  const rows = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all();
+  if (rows.length === 0) return [];
+  const reqIds = [...new Set(rows.map((r) => r.requirement_id).filter((x): x is string => !!x))];
+  const respIds = [...new Set(rows.map((r) => r.response_item_id).filter((x): x is string => !!x))];
+  const reqs = new Map(
+    reqIds.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, reqIds)).all().map((r) => [r.id, r.label ?? `Requirement ${r.ordinal + 1}`] as const) : [],
+  );
+  const versions = new Map(
+    respIds.length ? db.select({ id: response_items.response_item_id, version: response_items.version }).from(response_items).where(inArray(response_items.response_item_id, respIds)).all().map((r) => [r.id, r.version] as const) : [],
+  );
+  const roster = new Map(db.select().from(people).all().map((p) => [p.person_id, p] as const));
+  // Who recorded each answer lives on the event, not the row.
+  const answeredBy = new Map(
+    db
+      .select({ id: workflow_events.related_object_id, actor: workflow_events.actor_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.answered")))
+      .all()
+      .map((e) => [e.id, e.actor] as const),
+  );
+  const routes = new Map<string, ReturnType<typeof routeToOwner>>();
+  const route = (domain: string) => {
+    if (!routes.has(domain)) routes.set(domain, routeToOwner(db, domain));
+    return routes.get(domain)!;
+  };
+
+  return rows
+    .map((q): SmeRow => {
+      const p = q.sme_person_id ? roster.get(q.sme_person_id) : undefined;
+      return {
+        id: q.sme_question_id,
+        subject: q.subject,
+        body: q.body,
+        status: q.status,
+        domain: q.domain,
+        due_at: q.due_at,
+        created_at: q.created_at,
+        requirement_id: q.requirement_id,
+        requirement_label: q.requirement_id ? (reqs.get(q.requirement_id) ?? null) : null,
+        response_item_id: q.response_item_id,
+        response_version: q.response_item_id ? (versions.get(q.response_item_id) ?? null) : null,
+        person: p ? { id: p.person_id, name: p.name, department: p.department, title: p.title } : null,
+        routing: p ? route(q.domain).routing : "unassigned",
+        dispatch: q.dispatch_approved_by && q.dispatch_approved_at ? { by: q.dispatch_approved_by, at: q.dispatch_approved_at } : null,
+        answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null } : null,
+      };
+    })
+    .sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));
+}

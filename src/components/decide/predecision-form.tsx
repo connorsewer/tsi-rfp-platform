@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Textarea } from "@/components/ui/textarea";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
-import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useDecideSubmit } from "./act-footer";
+import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 
 const words = (list: readonly string[]) => list.map((t) => t.replace(/_/g, " ")).join(", ");
 
@@ -36,7 +36,7 @@ export function PreDecisionForm({
   const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useDecideSubmit(rfpId, submit, () => setRationale(""));
+  const { pending, run } = useActSubmit(rfpId, submit, () => setRationale(""));
   const cap = Number(hours);
   const missing = !(cap > 0) ? "Enter a cap above zero hours." : !rationale.trim() ? "Say why the work starts now." : null;
 

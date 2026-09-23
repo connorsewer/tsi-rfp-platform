@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
-import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useDecideSubmit } from "./act-footer";
+import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 
 /**
  * decide.md "Approve the plan and start drafting". Not on rule 12, same shape. Approval
@@ -23,7 +23,7 @@ export function ApprovePlanForm({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useDecideSubmit(rfpId, submit);
+  const { pending, run } = useActSubmit(rfpId, submit);
   const missing = reason.trim() ? null : "Say why the kick-off is waived.";
 
   return (

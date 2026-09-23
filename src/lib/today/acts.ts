@@ -520,7 +520,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           dueAt: q.due_at,
           dueLabel: null,
           evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
-          href: `${root}/review`,
+          href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Write › SME questions",
           formKind: "link",
           priority: "authorization",
@@ -539,7 +539,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary:
             `${byYou ? "You" : approver} approved dispatch${q.dispatch_approved_at ? ` on ${shortDate(q.dispatch_approved_at)}` : ""}. Nothing was sent from this app: the question waits on ${who}` +
             (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
-          href: `${root}/review`,
+          href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Write › SME questions",
           formKind: "readonly",
           priority: "informational",

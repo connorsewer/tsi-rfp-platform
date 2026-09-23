@@ -5,7 +5,7 @@ import { label } from "@/components/rfp/labels";
 import { Textarea } from "@/components/ui/textarea";
 import { SUPPORT_TIER } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
-import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useDecideSubmit } from "./act-footer";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 
 /**
  * decide.md "Assign tier", HumanActForm shape. Tier is a quantity of support, not a
@@ -29,7 +29,7 @@ export function TierForm({
   const [override, setOverride] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useDecideSubmit(rfpId, submit, () => setOverride(""));
+  const { pending, run } = useActSubmit(rfpId, submit, () => setOverride(""));
   const differs = tier !== "" && tier !== recommendedTier;
   const missing = !tier ? "Choose a tier." : differs && !override.trim() ? "Say why this differs from the suggestion." : null;
 

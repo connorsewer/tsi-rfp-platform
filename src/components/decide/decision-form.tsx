@@ -5,7 +5,7 @@ import { label } from "@/components/rfp/labels";
 import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
-import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useDecideSubmit } from "./act-footer";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit } from "@/components/tsi/human-act";
 
 /**
  * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
@@ -58,7 +58,7 @@ export function DecisionForm({
   const [override, setOverride] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useDecideSubmit(rfpId, submit, () => {
+  const { pending, run } = useActSubmit(rfpId, submit, () => {
     setDecision("");
     setRationale("");
     setNextAction("");

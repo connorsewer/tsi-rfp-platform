@@ -6,7 +6,12 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
-import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+
+/** Every act server action returns this shape. */
+export interface ActResult {
+  ok: boolean;
+  message: string;
+}
 
 export const LEGEND = "mb-1.5 text-[13px] font-medium";
 export const FIELD_LABEL = "text-[13px] font-medium";
@@ -18,8 +23,8 @@ export function choiceClass(on: boolean): string {
   return `flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-[13px] ${on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover"}`;
 }
 
-/** Runs a Decide write: a toast on success, the guard's message inline on failure. */
-export function useDecideSubmit(rfpId: string, submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>, onDone?: () => void) {
+/** Runs an act's server action: a toast on success, the guard's message inline on failure. */
+export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: FormData) => Promise<ActResult>, onDone?: () => void) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const run = (formData: FormData, setError: (m: string | null) => void) => {

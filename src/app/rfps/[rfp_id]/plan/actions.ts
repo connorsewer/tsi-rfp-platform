@@ -30,7 +30,7 @@ export async function submitPlanApproval(rfp_id: string, formData: FormData): Pr
   const reason = String(formData.get("kickoff_waiver_reason") ?? "").trim();
   if (!reason) return { ok: false, message: "Say why the live kick-off is waived." };
   try {
-    const result = approvePlan(getDb(), {
+    approvePlan(getDb(), {
       rfp_id,
       approved_by: String(formData.get("approved_by") ?? ""),
       kickoff_waiver_reason: reason,
