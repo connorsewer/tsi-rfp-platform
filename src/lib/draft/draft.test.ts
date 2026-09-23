@@ -12,7 +12,7 @@ import { frozenSlice, frozenSourcesFor } from "./sources";
 import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftResponse, enforceFrozenCitations, lobFilter } from "./draft";
 import { withExpiry } from "@/lib/extract/jobs";
 import { checkCitations, verdictFor } from "./citation-check";
-import { bandFor, routingFor } from "./confidence";
+import { REVIEWS, bandFor, routingFor } from "./confidence";
 import { draftAll } from "./batch";
 
 const SOURCES = [
@@ -75,6 +75,8 @@ interface StubScript {
   rerankScore?: number;
   /** The judge's coverage read. Without it the judge answers nothing and the drafter's number stands. */
   coverage?: number;
+  /** The judge's likely-stale read for every cited source. Without it the drafter's freshness stands. */
+  stale?: number;
 }
 
 function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
@@ -130,6 +132,13 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
       if (questions.every((q) => q.kind === "noul")) {
         const answers = script.coverage === undefined ? [] : questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: script.coverage! }));
         return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 5, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-coverage" };
+      }
+      if (questions.every((q) => q.id === "stale")) {
+        const answers =
+          script.stale === undefined
+            ? []
+            : questions.map((q) => ({ kind: "choice" as const, id: q.id, choice: script.stale! >= 0.5 ? "likely_stale" : "current", probabilities: { likely_stale: script.stale!, current: 1 - script.stale! } }));
+        return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 5, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-stale" };
       }
       judgeStates.push(state);
       const scripted = script.judge?.[judgeIndex % (script.judge.length || 1)] ?? { choice: "supports", probability: 0.95 };
@@ -288,8 +297,9 @@ describe("checkCitations", () => {
       stubGateway({ claims: [{ claim_text: "One claim, four citations.", source_ids: [...content_ids, ...content_ids] }] }),
       { rfp_id, requirement_id, correlation_id: "c1" },
     );
-    const result = await checkCitations(db, stubGateway(), drafted.response_item!.response_item_id, "c1");
-    expect(result.calls).toBeLessThanOrEqual(3);
+    const gateway = stubGateway();
+    await checkCitations(db, gateway, drafted.response_item!.response_item_id, "c1");
+    expect(gateway.judgeStates.length).toBeLessThanOrEqual(3);
   });
 
   it("takes requirement coverage from the judge and routes on it", async () => {
@@ -297,7 +307,8 @@ describe("checkCitations", () => {
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ coverage: 0.1 }), drafted.response_item!.response_item_id, "c1");
     expect(result.requirement_coverage).toBe(0.1);
-    expect(result.calls).toBe(3);
+    // Two claim-source pairs, one coverage read, one stale read per cited source.
+    expect(result.calls).toBe(5);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
     expect(row.status).toBe("needs_domain_review");
@@ -323,6 +334,31 @@ describe("checkCitations", () => {
     expect(result.requirement_coverage).toBeNull();
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(PROFILE.requirement_coverage);
+  });
+
+  it("names a source Jev reads as out of date and sends the draft to its content owner", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const result = await checkCitations(db, stubGateway({ stale: 0.99 }), drafted.response_item!.response_item_id, "c1");
+    const staleFlags = result.flags.filter((f) => f.detail.includes("out of date"));
+    expect(staleFlags).toHaveLength(2);
+    expect(staleFlags.every((f) => f.verdict === "amber" && f.probability === 0.99)).toBe(true);
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.confidence_profile!.freshness).toBeCloseTo(0.01);
+    expect(row.status).toBe("needs_domain_review");
+    expect(row.required_domain_reviews).toContain(REVIEWS.content_owner);
+    // The claims themselves are still supported.
+    expect(result.source_support).toBe(1);
+  });
+
+  it("leaves freshness alone on a stale read below the line", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const result = await checkCitations(db, stubGateway({ stale: policy.drafting.stale_read_accept.value - 0.1 }), drafted.response_item!.response_item_id, "c1");
+    expect(result.flags.some((f) => f.detail.includes("out of date"))).toBe(false);
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
+    expect(row.confidence_profile!.freshness).toBe(PROFILE.freshness);
+    expect(row.required_domain_reviews).not.toContain(REVIEWS.content_owner);
   });
 });
 
