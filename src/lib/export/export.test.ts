@@ -6,12 +6,12 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, package_items, required_artifacts, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, package_items, required_artifacts, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { zohoCsv, zohoPreview } from "./zoho";
-import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
+import { authorizeSubmission, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
 import { csvCell } from "./csv";
 
@@ -253,6 +253,33 @@ describe("submission", () => {
     expect(mismatch.ok === true && mismatch.value.final_outcome).toBe("unknown");
     // A mismatch never closes the RFP on its own: a person resolves it.
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
+  });
+
+  it("resolves a mismatch only with a person's outcome and reason, keeping both sources", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const none = resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "lost", reason: "x", resolved_by: "nikki.parker" });
+    expect(none.ok).toBe(false);
+
+    const m = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Closed Lost", rfp_disposition: "Awarded to TSI", confirmed_by: "nikki.parker" });
+    if (!m.ok) throw new Error(m.error);
+    expect(mismatchResolution(db, m.value.outcome_record_id)).toBeUndefined();
+    expect(resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "lost", reason: " ", resolved_by: "nikki.parker" }).ok).toBe(false);
+    expect(resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "unknown", reason: "why", resolved_by: "nikki.parker" }).ok).toBe(false);
+
+    const r = resolveOutcomeMismatch(db, { rfp_id: rfp.rfp_id, final_outcome: "lost", reason: "The award letter went to another vendor; the disposition was entered early.", resolved_by: "nikki.parker" });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.value).toMatchObject({ reconciliation_status: "mismatch", final_outcome: "lost", deal_status: "Closed Lost", rfp_disposition: "Awarded to TSI" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("lost_closed");
+    expect(mismatchResolution(db, m.value.outcome_record_id)?.reason).toMatch(/award letter/);
+  });
+
+  it("keeps the authorization's rationale on its event", () => {
+    const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true });
+    const a = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["c"], rationale: "Owner approved the final package on the call." });
+    expect(a.ok).toBe(true);
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "submission.authorized")).all().at(-1)!;
+    expect(ev.reason).toBe("Owner approved the final package on the call.");
+    expect((ev.metadata as Record<string, unknown>).rationale).toBe("Owner approved the final package on the call.");
   });
 });
 

@@ -1,257 +1,301 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { useId, useState } from "react";
+import { label } from "@/components/rfp/labels";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { label } from "@/components/rfp/labels";
-import type { SubmissionActionResult } from "@/app/rfps/[rfp_id]/submission/actions";
 
-const FIELD = "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
-const LABEL = "text-xs font-semibold text-muted-foreground";
+type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
-type Submit = (rfp_id: string, formData: FormData) => Promise<SubmissionActionResult>;
+const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] whitespace-nowrap text-muted-foreground";
 
-/** One submit path for all three records: run the action, keep its line, refresh on success. */
-function ActionForm({
+/** A radio row per option, nothing checked until a person picks (DESIGN.md "Don't preselect the human choice"). */
+function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }: { legend: string; name: string; options: readonly string[]; value: string; onChange: (v: string) => void; suggested?: string | null; cols?: 2 | 3 }) {
+  return (
+    <fieldset>
+      <legend className={LEGEND}>{legend}</legend>
+      <div className={cols === 3 ? "grid gap-1.5 sm:grid-cols-3" : "grid gap-1.5 sm:grid-cols-2"}>
+        {options.map((o) => (
+          <label key={o} className={choiceClass(value === o)}>
+            <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={RADIO} />
+            <span className="truncate">{label(o)}</span>
+            {o === suggested && <span className={SUGGESTED}>suggested</span>}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }: { id: string; name: string; title: React.ReactNode; help?: string; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className={FIELD_LABEL}>
+        {title}
+      </label>
+      {help && <p className={HELP}>{help}</p>}
+      <Textarea id={id} name={name} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-14" placeholder={placeholder} />
+    </div>
+  );
+}
+
+const Optional = () => <span className="font-normal text-muted-foreground">(optional)</span>;
+
+/**
+ * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
+ * items and the package checksum sit on top; nothing is preselected; a rationale is
+ * required, and conditions are too while any blocking item is unmet.
+ */
+export function AuthorizationForm({
   rfpId,
+  actorName = "Nikki Parker",
+  methods,
+  suggestedMethod,
+  unmet,
+  checksum,
+  files,
   submit,
-  action,
-  busy,
-  hint,
-  missing = null,
-  children,
 }: {
   rfpId: string;
+  actorName?: string;
+  methods: readonly string[];
+  /** What the package says about the method: a dashed mark, never a preselection. */
+  suggestedMethod?: string | null;
+  unmet: Array<{ label: string; detail: string }>;
+  checksum: string;
+  files: string[];
   submit: Submit;
-  action: string;
-  busy: string;
-  hint: string;
-  /** Why the submit is disabled: a human choice hasn't been made yet (WO-UI-12). */
-  missing?: string | null;
-  children: React.ReactNode;
 }) {
-  const [result, setResult] = useState<SubmissionActionResult | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
+  const ids = useId();
+  const [method, setMethod] = useState("");
+  const [version, setVersion] = useState("v1");
+  const [conditions, setConditions] = useState("");
+  const [rationale, setRationale] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit, () => {
+    setConditions("");
+    setRationale("");
+  });
+  const missing = !method
+    ? "Choose how it's being submitted."
+    : unmet.length > 0 && !conditions.trim()
+      ? `Write a condition for the ${unmet.length === 1 ? "unmet item" : `${unmet.length} unmet items`}.`
+      : !rationale.trim()
+        ? "Say why it's ready."
+        : null;
 
   return (
     <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (missing) return;
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await submit(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      id="authorize-form"
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        fd.set("submission_method", method);
+        fd.set("package_version", version.trim() || "v1");
+        fd.set("conditions", conditions);
+        fd.set("rationale", rationale.trim());
+        run(fd, setError);
       }}
     >
-      {children}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending || !!missing} aria-busy={pending}>
-          {pending ? busy : action}
-        </Button>
-        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
-          {result ? result.message : (missing ?? hint)}
+      <div className="flex flex-col gap-1.5 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
+        {unmet.length > 0 ? (
+          <>
+            <p className="font-medium">
+              {unmet.length} blocking {unmet.length === 1 ? "item is" : "items are"} not met
+            </p>
+            <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+              {unmet.map((u) => (
+                <li key={u.label} className="text-pretty">
+                  {u.label}. <span className="text-muted-foreground">{u.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="font-medium">Every blocking item is met.</p>
+        )}
+        <p className="text-muted-foreground">
+          Package checksum <span className="font-mono text-xs text-foreground">{checksum.slice(0, 16)}</span> over {files.length === 0 ? "no exported files yet" : files.join(", ")}.
         </p>
       </div>
+      <Choices legend="Submission method" name="method" options={methods} value={method} onChange={setMethod} suggested={suggestedMethod} />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-version`} className={FIELD_LABEL}>
+          Package version
+        </label>
+        <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="h-8 w-32" autoComplete="off" />
+      </div>
+      <Text
+        id={`${ids}-conditions`}
+        name="conditions"
+        title={unmet.length > 0 ? "Conditions" : <>Conditions <Optional /></>}
+        help={unmet.length > 0 ? "One per line. A condition is the only way past an unmet item, and it stays on the record." : "One per line. They stay on the record."}
+        value={conditions}
+        onChange={setConditions}
+        placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
+      />
+      <Text id={`${ids}-rationale`} name="rationale" title="Rationale" value={rationale} onChange={setRationale} placeholder="Why this package is ready to go" />
+      <p className={HELP}>Nothing is sent. This records who said go, for this exact package.</p>
+      <ActFooter act="Authorize submission" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }
 
-/** The system's reading beside a human choice: dashed and neutral, never a governance hue. */
-function SuggestedMark({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex h-5 w-fit items-center gap-1 rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-xs whitespace-nowrap text-muted-foreground">
-      {children}
-    </span>
-  );
-}
-
-/** Label plus the one line that explains the field, above the control it names. */
-function Field({ name, children, hint }: { name: string; children: React.ReactNode; hint?: string }) {
-  return (
-    <>
-      <label htmlFor={name} className={LABEL}>
-        {children}
-      </label>
-      {hint && (
-        <p id={`${name}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-    </>
-  );
-}
-
-function Choice({ name, options, defaultValue }: { name: string; options: readonly string[]; defaultValue?: string }) {
-  return (
-    <select id={name} name={name} defaultValue={defaultValue ?? options[0]} className={FIELD}>
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {label(option)}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-/**
- * An always-human choice (AGENTS.md rule 12): starts empty, never preselected
- * (DESIGN.md "Don't preselect the human choice").
- */
-function HumanChoice({ name, options, value, onChange, placeholder }: { name: string; options: readonly string[]; value: string; onChange: (v: string) => void; placeholder: string }) {
-  return (
-    <select id={name} name={name} value={value} onChange={(e) => onChange(e.target.value)} className={FIELD} required>
-      <option value="" disabled>
-        {placeholder}
-      </option>
-      {options.map((option) => (
-        <option key={option} value={option}>
-          {label(option)}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-export function AuthorizationForm({
-  rfpId,
-  actorId,
-  methods,
-  submit,
-  defaultMethod,
-}: {
-  rfpId: string;
-  actorId: string;
-  methods: readonly string[];
-  /** What the package says about the method. Shown as a suggestion beside the choice, never preselected. */
-  defaultMethod?: string;
-  submit: Submit;
-}) {
-  const [method, setMethod] = useState("");
-  return (
-    <ActionForm
-      rfpId={rfpId}
-      submit={submit}
-      action="Authorize the submission"
-      busy="Recording…"
-      hint="Nothing is sent. This records who said go."
-      missing={method ? null : "Choose a submission method to authorize."}
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <Field name="authorized_by">Authorized by</Field>
-          <Input id="authorized_by" name="authorized_by" defaultValue={actorId} className="h-9" autoComplete="off" required />
-        </div>
-        <div className="grid gap-1">
-          <Field name="submission_method">Submission method</Field>
-          <HumanChoice name="submission_method" options={methods} value={method} onChange={setMethod} placeholder="Choose a method" />
-          {defaultMethod && methods.includes(defaultMethod) && <SuggestedMark>Suggested: {label(defaultMethod).toLowerCase()}, from the package</SuggestedMark>}
-        </div>
-        <div className="grid gap-1">
-          <Field name="package_version">Package version</Field>
-          <Input id="package_version" name="package_version" defaultValue="v1" className="h-9" autoComplete="off" />
-        </div>
-        <div className="grid gap-1 sm:col-span-2">
-          <Field name="conditions" hint="One per line. A condition is the only way past an unmet checklist item, and it is kept on the record.">
-            Conditions
-          </Field>
-          <Textarea id="conditions" name="conditions" aria-describedby="conditions-hint" rows={3} placeholder="Pricing appendix covers Q4.01; legal signed off by email on 20 October." />
-        </div>
-      </div>
-    </ActionForm>
-  );
-}
-
+/** submit.md "Record the receipt": proof it landed, from wherever the person submitted. */
 export function ReceiptForm({
   rfpId,
-  actorId,
+  actorName = "Nikki Parker",
   methods,
   confirmationTypes,
+  authorizedMethod,
   submit,
 }: {
   rfpId: string;
-  actorId: string;
+  actorName?: string;
   methods: readonly string[];
   confirmationTypes: readonly string[];
+  authorizedMethod?: string | null;
   submit: Submit;
 }) {
+  const ids = useId();
+  const [method, setMethod] = useState("");
+  const [type, setType] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [evidence, setEvidence] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit);
+  const missing = !method ? "Choose how it was submitted." : !type ? "Choose the kind of confirmation." : null;
+
   return (
-    <ActionForm rfpId={rfpId} submit={submit} action="Record the receipt" busy="Recording…" hint="Capture the evidence from wherever the person actually submitted.">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <Field name="submitted_by">Submitted by</Field>
-          <Input id="submitted_by" name="submitted_by" defaultValue={actorId} className="h-9" autoComplete="off" required />
-        </div>
-        <div className="grid gap-1">
-          <Field name="submission_method">Submission method</Field>
-          <Choice name="submission_method" options={methods} />
-        </div>
-        <div className="grid gap-1">
-          <Field name="confirmation_type">Confirmation type</Field>
-          <Choice name="confirmation_type" options={confirmationTypes} />
-        </div>
-        <div className="grid gap-1">
-          <Field name="confirmation_identifier">Confirmation identifier</Field>
-          <Input id="confirmation_identifier" name="confirmation_identifier" className="h-9" autoComplete="off" placeholder="SGI-RFP-26-26-0041" />
-        </div>
-        <div className="grid gap-1 sm:col-span-2">
-          <Field name="evidence_references" hint="One per line. A file path, a screenshot name, or an email subject.">
-            Evidence
-          </Field>
-          <Textarea id="evidence_references" name="evidence_references" aria-describedby="evidence_references-hint" rows={2} placeholder="portal-confirmation.png" />
-        </div>
+    <form
+      id="receipt-form"
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        fd.set("submission_method", method);
+        fd.set("confirmation_type", type);
+        fd.set("confirmation_identifier", identifier);
+        fd.set("evidence_references", evidence);
+        run(fd, setError);
+      }}
+    >
+      <Choices legend="Submitted by" name="receipt_method" options={methods} value={method} onChange={setMethod} suggested={authorizedMethod} />
+      <Choices legend="Confirmation" name="confirmation" options={confirmationTypes} value={type} onChange={setType} />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-identifier`} className={FIELD_LABEL}>
+          Confirmation number <Optional />
+        </label>
+        <Input id={`${ids}-identifier`} value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="h-8 max-w-72 font-mono" autoComplete="off" placeholder="SGI-RFP-26-26-0041" />
       </div>
-    </ActionForm>
+      <Text id={`${ids}-evidence`} name="evidence_references" title={<>Evidence <Optional /></>} help="One per line: a file name, a screenshot, or an email subject." value={evidence} onChange={setEvidence} placeholder="portal-confirmation.png" />
+      <p className={HELP}>Capture the proof from wherever the person actually submitted.</p>
+      <ActFooter act="Record receipt" actorName={actorName} pending={pending} missing={missing} error={error} />
+    </form>
   );
 }
 
-export function OutcomeForm({ rfpId, actorId, outcomes, submit }: { rfpId: string; actorId: string; outcomes: readonly string[]; submit: Submit }) {
+/** submit.md "Record the outcome". Final outcome has no default; two disagreeing sources file a mismatch. */
+export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submit }: { rfpId: string; actorName?: string; outcomes: readonly string[]; submit: Submit }) {
+  const ids = useId();
   const [outcome, setOutcome] = useState("");
+  const [deal, setDeal] = useState("");
+  const [disposition, setDisposition] = useState("");
+  const [reason, setReason] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit);
+  const missing = !outcome ? "Choose the final outcome." : null;
+
   return (
-    <ActionForm
-      rfpId={rfpId}
-      submit={submit}
-      action="Record the outcome"
-      busy="Recording…"
-      hint="If the deal stage and the disposition disagree, this is filed as a mismatch for a person to resolve."
-      missing={outcome ? null : "Choose the final outcome to record it."}
+    <form
+      id="outcome-form"
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        fd.set("final_outcome", outcome);
+        fd.set("deal_status", deal);
+        fd.set("rfp_disposition", disposition);
+        fd.set("outcome_reason", reason);
+        fd.set("client_feedback", feedback);
+        run(fd, setError);
+      }}
     >
+      <Choices legend="Final outcome" name="final_outcome" options={outcomes} value={outcome} onChange={setOutcome} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <Field name="confirmed_by">Confirmed by</Field>
-          <Input id="confirmed_by" name="confirmed_by" defaultValue={actorId} className="h-9" autoComplete="off" required />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
+            Zoho deal status <Optional />
+          </label>
+          <Input id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8" autoComplete="off" placeholder="Closed Won" />
         </div>
-        <div className="grid gap-1">
-          <Field name="final_outcome">Final outcome</Field>
-          <HumanChoice name="final_outcome" options={outcomes} value={outcome} onChange={setOutcome} placeholder="Choose an outcome" />
-        </div>
-        <div className="grid gap-1">
-          <Field name="deal_status" hint="What the Zoho deal says, in its own words.">
-            Deal status
-          </Field>
-          <Input id="deal_status" name="deal_status" aria-describedby="deal_status-hint" className="h-9" autoComplete="off" placeholder="Closed Won" />
-        </div>
-        <div className="grid gap-1">
-          <Field name="rfp_disposition" hint="What this RFP record says.">
-            RFP disposition
-          </Field>
-          <Input id="rfp_disposition" name="rfp_disposition" aria-describedby="rfp_disposition-hint" className="h-9" autoComplete="off" placeholder="won" />
-        </div>
-        <div className="grid gap-1 sm:col-span-2">
-          <Field name="outcome_reason">Why</Field>
-          <Textarea id="outcome_reason" name="outcome_reason" rows={2} placeholder="Awarded on price and Canadian footprint." />
-        </div>
-        <div className="grid gap-1 sm:col-span-2">
-          <Field name="client_feedback">Client feedback</Field>
-          <Textarea id="client_feedback" name="client_feedback" rows={2} />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-disp`} className={FIELD_LABEL}>
+            RFP disposition <Optional />
+          </label>
+          <Input id={`${ids}-disp`} value={disposition} onChange={(e) => setDisposition(e.target.value)} className="h-8" autoComplete="off" placeholder="Awarded to TSI" />
         </div>
       </div>
-    </ActionForm>
+      <Text id={`${ids}-reason`} name="outcome_reason" title={<>Why <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
+      <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} />
+      <p className={HELP}>If the deal and the disposition disagree, this is filed as a mismatch for a person to resolve. Nothing closes the RFP on its own.</p>
+      <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
+    </form>
+  );
+}
+
+/** Rule 12 "outcome mismatch resolution": the two disagreeing values on top, an outcome pick, and why. */
+export function ResolveMismatchForm({
+  rfpId,
+  actorName = "Nikki Parker",
+  dealStatus,
+  disposition,
+  outcomes,
+  submit,
+}: {
+  rfpId: string;
+  actorName?: string;
+  dealStatus: string | null;
+  disposition: string | null;
+  outcomes: readonly string[];
+  submit: Submit;
+}) {
+  const ids = useId();
+  const [outcome, setOutcome] = useState("");
+  const [rationale, setRationale] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit);
+  const missing = !outcome ? "Choose the final outcome." : !rationale.trim() ? "Say why." : null;
+
+  return (
+    <form
+      id="resolve-form"
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        fd.set("final_outcome", outcome);
+        fd.set("rationale", rationale.trim());
+        run(fd, setError);
+      }}
+    >
+      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px] text-pretty">
+        Zoho says <b className="font-medium">{dealStatus ?? "nothing"}</b>. This record says <b className="font-medium">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
+      </p>
+      <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
+      <Text id={`${ids}-rationale`} name="rationale" title="Rationale" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />
+      <ActFooter act="Resolve outcome mismatch" actorName={actorName} pending={pending} missing={missing} error={error} />
+    </form>
   );
 }

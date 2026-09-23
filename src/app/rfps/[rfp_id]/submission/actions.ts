@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
-import { authorizeSubmission, recordOutcome, recordReceipt, type Result } from "@/lib/export/submission";
+import { authorizeSubmission, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export interface SubmissionActionResult {
   ok: boolean;
@@ -12,70 +13,87 @@ export interface SubmissionActionResult {
 
 function finish<T>(rfp_id: string, result: Result<T>, message: (value: T) => string): SubmissionActionResult {
   if (!result.ok) return { ok: false, message: result.error };
-  revalidatePath(`/rfps/${rfp_id}/submission`);
-  revalidatePath(`/rfps/${rfp_id}`);
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: true, message: message(result.value) };
 }
 
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const lines = (value: FormDataEntryValue | null) =>
   String(value ?? "")
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+const oneOf = <T extends readonly string[]>(list: T, value: string): value is T[number] => (list as readonly string[]).includes(value);
 
+/** submit.md "Authorize the submission". Records who said go, for this exact package. Nothing is sent. */
 export async function submitAuthorization(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const submission_method = String(formData.get("submission_method") ?? "") as (typeof E.SUBMISSION_METHOD)[number];
-  if (!E.SUBMISSION_METHOD.includes(submission_method)) return { ok: false, message: "Pick how this is being submitted." };
+  const submission_method = text(formData, "submission_method");
+  if (!oneOf(E.SUBMISSION_METHOD, submission_method)) return { ok: false, message: "Pick how this is being submitted." };
+  const rationale = text(formData, "rationale");
+  if (!rationale) return { ok: false, message: "Say why this package is ready to go." };
 
   return finish(
     rfp_id,
     authorizeSubmission(getDb(), {
       rfp_id,
-      authorized_by: String(formData.get("authorized_by") ?? ""),
+      authorized_by: DEMO_ACTOR_ID,
       submission_method,
       conditions: lines(formData.get("conditions")),
-      package_version: String(formData.get("package_version") ?? "").trim() || "v1",
+      package_version: text(formData, "package_version") || "v1",
+      rationale,
     }),
-    (row) => `Authorized by ${row.authorized_by}. Package checksum ${row.package_checksum.slice(0, 12)}…. The app still does not submit.`,
+    (row) => `Submission authorized for package ${row.package_version}, checksum ${row.package_checksum.slice(0, 12)}. Nothing was sent.`,
   );
 }
 
 export async function submitReceipt(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const submission_method = String(formData.get("submission_method") ?? "") as (typeof E.SUBMISSION_METHOD)[number];
-  const confirmation_type = String(formData.get("confirmation_type") ?? "") as (typeof E.CONFIRMATION_TYPE)[number];
-  if (!E.SUBMISSION_METHOD.includes(submission_method)) return { ok: false, message: "Pick how it was submitted." };
-  if (!E.CONFIRMATION_TYPE.includes(confirmation_type)) return { ok: false, message: "Pick what kind of confirmation you have." };
+  const submission_method = text(formData, "submission_method");
+  const confirmation_type = text(formData, "confirmation_type");
+  if (!oneOf(E.SUBMISSION_METHOD, submission_method)) return { ok: false, message: "Pick how it was submitted." };
+  if (!oneOf(E.CONFIRMATION_TYPE, confirmation_type)) return { ok: false, message: "Pick what kind of confirmation you have." };
 
   return finish(
     rfp_id,
     recordReceipt(getDb(), {
       rfp_id,
-      submitted_by: String(formData.get("submitted_by") ?? ""),
+      submitted_by: DEMO_ACTOR_ID,
       submission_method,
       confirmation_type,
-      confirmation_identifier: String(formData.get("confirmation_identifier") ?? ""),
+      confirmation_identifier: text(formData, "confirmation_identifier"),
       evidence_references: lines(formData.get("evidence_references")),
     }),
-    (row) => `Receipt recorded by ${row.submitted_by}. Delivery reads ${row.delivery_status.replace(/_/g, " ")}.`,
+    (row) => (row.confirmation_identifier ? `Receipt recorded: ${row.confirmation_identifier}.` : "Receipt recorded. Delivery reads unknown until there's a confirmation number."),
   );
 }
 
 export async function submitOutcome(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  const final_outcome = String(formData.get("final_outcome") ?? "");
+  const final_outcome = text(formData, "final_outcome");
+  if (!oneOf(E.FINAL_OUTCOME, final_outcome)) return { ok: false, message: "Pick the final outcome." };
   return finish(
     rfp_id,
     recordOutcome(getDb(), {
       rfp_id,
-      deal_status: String(formData.get("deal_status") ?? "").trim() || null,
-      rfp_disposition: String(formData.get("rfp_disposition") ?? "").trim() || null,
-      final_outcome: E.FINAL_OUTCOME.includes(final_outcome as (typeof E.FINAL_OUTCOME)[number]) ? (final_outcome as (typeof E.FINAL_OUTCOME)[number]) : undefined,
-      outcome_reason: String(formData.get("outcome_reason") ?? ""),
-      confirmed_by: String(formData.get("confirmed_by") ?? ""),
-      client_feedback: String(formData.get("client_feedback") ?? ""),
+      deal_status: text(formData, "deal_status") || null,
+      rfp_disposition: text(formData, "rfp_disposition") || null,
+      final_outcome,
+      outcome_reason: text(formData, "outcome_reason"),
+      confirmed_by: DEMO_ACTOR_ID,
+      client_feedback: text(formData, "client_feedback"),
     }),
     (row) =>
       row.reconciliation_status === "mismatch"
-        ? "The deal and the disposition disagree, so this is recorded as a mismatch. A person resolves it."
-        : `Outcome recorded as ${row.reconciliation_status}${row.final_outcome ? `, ${row.final_outcome.replace(/_/g, " ")}` : ""}.`,
+        ? "Recorded as a mismatch: the deal and the disposition disagree. Resolve it below."
+        : `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}.`,
+  );
+}
+
+/** Rule 12 "outcome mismatch resolution": a person picks the final outcome over two disagreeing sources. */
+export async function submitMismatchResolution(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
+  const final_outcome = text(formData, "final_outcome");
+  if (!oneOf(E.FINAL_OUTCOME, final_outcome)) return { ok: false, message: "Pick the final outcome." };
+  return finish(
+    rfp_id,
+    resolveOutcomeMismatch(getDb(), { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: DEMO_ACTOR_ID }),
+    (row) => `Mismatch resolved: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. Both sources stay on the record.`,
   );
 }

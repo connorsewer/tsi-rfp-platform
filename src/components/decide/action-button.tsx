@@ -17,6 +17,7 @@ export function ActionButton({
   label,
   busyLabel,
   what = "file",
+  failure,
   variant = "outline",
   hint,
 }: {
@@ -26,6 +27,8 @@ export function ActionButton({
   busyLabel: string;
   /** "package", "plan": the error reads "The <what> didn't generate: …". */
   what?: string;
+  /** Replaces the whole error lead, e.g. "The export didn't run". */
+  failure?: string;
   variant?: "default" | "outline";
   /** A quiet line beside the button while nothing is running. */
   hint?: string;
@@ -44,7 +47,7 @@ export function ActionButton({
       )}
       {error && !pending && (
         <span role="alert" className="text-[13px] text-pretty text-gov-contradicts">
-          The {what} didn&rsquo;t generate: {error}
+          {failure ?? <>The {what} didn&rsquo;t generate</>}: {error}
         </span>
       )}
       {hint && !pending && !error && <span className="text-[13px] text-muted-foreground">{hint}</span>}
