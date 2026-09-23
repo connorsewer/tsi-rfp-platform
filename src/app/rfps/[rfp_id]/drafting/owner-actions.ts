@@ -5,7 +5,9 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
+import { gateway } from "@/lib/ai-gateway/index";
 import { assignQuestionOwners, fillDefaultOwners, type OwnerScope } from "@/lib/write/owners";
+import { judgeSubjects } from "@/lib/write/subject-judge";
 
 export interface OwnerActionResult {
   ok: boolean;
@@ -52,7 +54,10 @@ export async function assignOwnerGroup(rfp_id: string, formData: FormData): Prom
 
 /** "Fill from domain owners". Never overwrites an owner a person chose. */
 export async function fillOwnersFromDomains(rfp_id: string): Promise<OwnerActionResult> {
-  const result = fillDefaultOwners(getDb(), { rfp_id, actor_id: DEMO_ACTOR_ID });
+  const db = getDb();
+  // Jev reads the subject of any question the keyword table can't place; the fill uses it above the accept line.
+  const judged = await judgeSubjects(db, gateway, rfp_id, `owners-judge-${rfp_id}-${Date.now()}`);
+  const result = fillDefaultOwners(db, { rfp_id, actor_id: DEMO_ACTOR_ID, judged });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   if (result.assigned === 0 && result.no_owner === 0) return { ok: true, message: "Every question already has an owner." };
