@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { authorizeSubmission, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
 import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
+import { confirmInstruction } from "@/lib/export/compliance-matrix";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export interface SubmissionActionResult {
@@ -112,4 +113,14 @@ export async function submitMismatchResolution(rfp_id: string, formData: FormDat
     resolveOutcomeMismatch(getDb(), { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: DEMO_ACTOR_ID }),
     (row) => `Mismatch resolved: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. Both sources stay on the record.`,
   );
+}
+
+/** D-030: a person says where the response meets a mandatory instruction. */
+export async function confirmInstructionAction(rfp_id: string, requirement_id: string, how: string): Promise<SubmissionActionResult> {
+  const r = confirmInstruction(getDb(), { rfp_id, requirement_id, how, actor_id: DEMO_ACTOR_ID });
+  if (r.ok) {
+    revalidatePath(`/rfps/${rfp_id}`, "layout");
+    revalidatePath("/today");
+  }
+  return r;
 }

@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { complianceMatrix } from "./compliance-matrix";
 import { recordEvent } from "./paths";
 
 /**
@@ -119,6 +120,12 @@ export function signOffFinalQa(db: Db, input: { rfp_id: string; signed_off_by: s
   const { questions, unapproved } = questionApproval(db, input.rfp_id);
   if (unapproved > 0) {
     return { ok: false, error: `${unapproved} of ${plural(questions, "question")} lost ${unapproved === 1 ? "its" : "their"} approval during final QA. Approve ${unapproved === 1 ? "it" : "them"} again, then sign off.` };
+  }
+  // D-030: every mandatory requirement has to show where the response meets it.
+  const { blocking } = complianceMatrix(db, input.rfp_id);
+  if (blocking.length > 0) {
+    const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
+    return { ok: false, error: `The compliance matrix has ${plural(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.` };
   }
 
   recordEvent(db, {

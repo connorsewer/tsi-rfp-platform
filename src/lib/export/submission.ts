@@ -10,6 +10,7 @@ import {
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { personnelStates } from "@/lib/library/key-personnel";
+import { complianceMatrix } from "./compliance-matrix";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { recordEvent } from "./paths";
 
@@ -40,6 +41,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
   const staleTeam = [...personnelStates(db, rfp_id).values()].flatMap((p) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
 
+  const matrix = complianceMatrix(db, rfp_id, now);
   const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const byType = (document_type: string) => items.filter((i) => i.document_type === document_type);
   const pricing = byType("pricing_form");
@@ -95,6 +97,16 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             ]
               .filter(Boolean)
               .join(" ") || `All ${artifacts.length} artifacts are provided.`,
+    },
+    {
+      key: "compliance_matrix",
+      label: "Every mandatory requirement is met",
+      ok: matrix.blocking.length === 0,
+      blocking: true,
+      detail:
+        matrix.blocking.length === 0
+          ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
+          : `${matrix.blocking.length} open in the compliance matrix: ${matrix.blocking.slice(0, 5).map((r) => r.ref).join(", ")}${matrix.blocking.length > 5 ? ", ..." : ""}.`,
     },
     {
       key: "pricing_form",
