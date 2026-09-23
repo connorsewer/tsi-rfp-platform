@@ -7,6 +7,8 @@ import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/
 import * as E from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { intakeClassifierTask, type IntakeClassifierInput } from "@/lib/ai-gateway/tasks/intake-classifier";
+import { policy } from "@/config/policy";
+import { applyTriage, triageRead } from "./triage-judge";
 import { addPackageItems, type AddPackageItemFile } from "@/lib/ingest/store";
 
 /**
@@ -187,6 +189,8 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
     known_intake_candidates: others,
   };
 
+  // D-035: Jev reads the labels beside the written read. It never throws; null means no read.
+  const triage = triageRead(gateway, body, { correlation_id });
   let run;
   try {
     run = await gateway.generate(intakeClassifierTask, input, { rfp_id: null, correlation_id });
@@ -234,15 +238,18 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
   }
 
   const r = output.result;
+  const read = await triage;
+  const labels = applyTriage(r, read, policy.intake.triage_accept.value);
+  const rationale = labels.note ? `${r.recommendation_rationale} ${labels.note}` : r.recommendation_rationale;
   const updated = db
     .update(intake_events)
     .set({
       state: "classified",
-      classification: r.classification,
-      recommended_action: r.recommended_action,
-      recommended_line_of_business: r.recommended_line_of_business,
-      recommendation_confidence: r.recommendation_confidence,
-      recommendation_rationale: r.recommendation_rationale,
+      classification: labels.classification,
+      recommended_action: labels.recommended_action,
+      recommended_line_of_business: labels.recommended_line_of_business,
+      recommendation_confidence: labels.recommendation_confidence,
+      recommendation_rationale: rationale,
       human_review_required: true,
       ai_run_id: run.ai_run_id,
       updated_at: new Date().toISOString(),
@@ -260,14 +267,17 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
       new_state: "classified",
       actor_type: "system",
       actor_id: "intake.classifyIntake",
-      reason: r.recommendation_rationale,
+      reason: rationale,
       related_object_type: "ai_run",
       related_object_id: run.ai_run_id,
       metadata: {
-        classification: r.classification,
-        recommended_action: r.recommended_action,
-        rfx_type: r.rfx_type,
-        urgency: r.urgency,
+        classification: labels.classification,
+        recommended_action: labels.recommended_action,
+        rfx_type: labels.rfx_type,
+        urgency: labels.urgency,
+        // What each read said, so a disagreement can be looked at later.
+        written_read: { classification: r.classification, recommended_line_of_business: r.recommended_line_of_business, recommendation_confidence: r.recommendation_confidence },
+        jev_read: read,
         citations: r.citations,
         duplicate_candidate_note: r.duplicate_candidate_note,
       },

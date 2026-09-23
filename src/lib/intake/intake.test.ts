@@ -22,7 +22,7 @@ import { seedIntakeQueue } from "./seed";
  * A stub stands in for the gateway: the Anthropic key has no credit, so a live
  * `generate` would fail. The failing provider is itself a case under test.
  */
-function stubGateway(behaviour: "ok" | "decline" | "throw"): AiGateway {
+function stubGateway(behaviour: "ok" | "decline" | "throw", jev?: JudgeResult["answers"]): AiGateway {
   return {
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>): Promise<AiRunResult<TOutput>> {
       if (behaviour === "throw") throw new Error("401 insufficient credit balance");
@@ -64,7 +64,8 @@ function stubGateway(behaviour: "ok" | "decline" | "throw"): AiGateway {
       } as AiRunResult<TOutput>;
     },
     async judge(): Promise<JudgeResult> {
-      throw new Error("not used");
+      if (!jev) throw new Error("not used");
+      return { adapter: "typesafe", calibrated: true, answers: jev, usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: "stub-jev" };
     },
   };
 }
@@ -231,6 +232,37 @@ describe("classifyIntake", () => {
     expect(result.status).toBe("cannot_complete_safely");
     expect(result.row.classification).toBe("needs_owner_review");
     expect(result.row.recommended_action).toBe("urgent_review");
+  });
+
+  it("takes the labels Jev is sure of and keeps the written reason (D-035)", async () => {
+    const row = notice("Collections RFP", "City of Winnipeg", "2026-09-01T10:00:00.000Z");
+    const jev: JudgeResult["answers"] = [
+      { kind: "choice", id: "fit", choice: "potential_fit", probabilities: { potential_fit: 0.97 } },
+      { kind: "choice", id: "lob", choice: "ARM", probabilities: { ARM: 0.95 } },
+      { kind: "noul", id: "canada", probability: 0.98 },
+      { kind: "choice", id: "rfx", choice: "rfp", probabilities: { rfp: 1 } },
+      { kind: "choice", id: "urgency", choice: "high", probabilities: { high: 0.99 } },
+    ];
+    const result = await classifyIntake(db, stubGateway("ok", jev), row.intake_event_id, "corr-4");
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.row.classification).toBe("potential_fit");
+    expect(result.row.recommended_line_of_business).toBe("TSI_CANADA");
+    expect(result.row.recommendation_confidence).toBeCloseTo(0.97);
+    expect(result.row.recommendation_rationale).toBe("A public collections solicitation with a named buyer.");
+    const event = db.select().from(workflow_events).where(eq(workflow_events.event_type, "intake_event.classified")).get()!;
+    expect(event.metadata).toMatchObject({ urgency: "high", written_read: { recommended_line_of_business: "ARM" } });
+  });
+
+  it("sends a notice to an owner when Jev reads it as work TSI does not do", async () => {
+    const row = notice("Roof replacement bid", "County", "2026-09-01T10:00:00.000Z");
+    const jev: JudgeResult["answers"] = [{ kind: "choice", id: "fit", choice: "obvious_non_fit", probabilities: { obvious_non_fit: 0.99 } }];
+    const result = await classifyIntake(db, stubGateway("ok", jev), row.intake_event_id, "corr-5");
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(result.row.classification).toBe("needs_owner_review");
+    expect(result.row.recommended_action).toBe("route");
+    expect(result.row.recommendation_rationale).toMatch(/Jev reads this as work TSI does not do \(0\.99\)/);
+    // Labels Jev gave no read for stay with the written read.
+    expect(result.row.recommended_line_of_business).toBe("ARM");
   });
 });
 

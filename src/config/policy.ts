@@ -24,6 +24,10 @@ const pending = <T>(value: T, approver: string, note: string): PolicyValue<T> =>
 });
 
 export const policy = {
+  intake: {
+    /** D-035. Jev's read of an inbound notice (fit, line of business, Canada, RFx type, urgency) counts at or above this. */
+    triage_accept: pending(0.8, "Nikki Parker", "Checked on 13 sample notices: clear reads 0.86 to 1.00; a vendor questionnaire read 0.52 fit and was left to the written read."),
+  },
   decision: {
     /** Hours from decision-package publication to a recorded bid decision. */
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
