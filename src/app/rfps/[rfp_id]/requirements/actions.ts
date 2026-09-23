@@ -6,6 +6,7 @@ import { inArray } from "drizzle-orm";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { requirement_gates } from "@/lib/domain/schema";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
+import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 
 export interface GateActionResult {
   ok: boolean;
@@ -60,4 +61,37 @@ export async function recordSuggestedPasses(rfp_id: string, formData: FormData):
   }
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };
+}
+
+/** D-021: attach the library's current file for a required artifact. Refuses expired or replaced files. */
+export async function attachArtifactFile(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = attachLibraryDocument(getDb(), {
+    rfp_id,
+    required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
+    content_item_id: String(formData.get("content_item_id") ?? ""),
+    actor_id: String(formData.get("actor_id") ?? ""),
+  });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return result;
+}
+
+/** D-021: provided some other way (a signed form, a notarized page). The person's word is the record. */
+export async function markArtifactProvidedAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = markArtifactProvided(getDb(), {
+    rfp_id,
+    required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
+    actor_id: String(formData.get("actor_id") ?? ""),
+  });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return result;
+}
+
+export async function clearArtifactAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = clearArtifact(getDb(), {
+    rfp_id,
+    required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
+    actor_id: String(formData.get("actor_id") ?? ""),
+  });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return result;
 }

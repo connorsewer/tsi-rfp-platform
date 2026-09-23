@@ -5,6 +5,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-drafter";
 import { domain_owners, people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { coverFor, rfpLob } from "@/lib/people/directory";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -20,8 +21,11 @@ export interface SmeRecipient {
   name: string;
   department: string | null;
   responsibility: string | null;
-  /** How the row was found: the domain's primary owner, any owner, or nobody. */
-  routing: "primary" | "fallback" | "unassigned";
+  /**
+   * How the row was found: the domain's primary owner, the backup (the owner is away, or the
+   * area has only a backup on file), any other owner, or nobody (D-022).
+   */
+  routing: "primary" | "backup" | "fallback" | "unassigned";
 }
 
 export type SmeResult = { ok: true; question: SmeQuestionRow; recipient: SmeRecipient } | { ok: false; error: string };
@@ -29,24 +33,27 @@ export type SmeUpdate = { ok: true; question: SmeQuestionRow } | { ok: false; er
 
 const UNASSIGNED: SmeRecipient = { person_id: null, name: "Unassigned", department: null, responsibility: null, routing: "unassigned" };
 
-/** Primary owner for the domain, else any current owner, else nobody. */
-export function routeToOwner(db: Db, domain: string): SmeRecipient {
-  const owners = db
-    .select()
-    .from(domain_owners)
-    .where(and(eq(domain_owners.domain, domain), isNull(domain_owners.effective_to)))
-    .all();
-  const owner = owners.find((o) => o.role_type === "primary") ?? owners[0];
-  if (!owner) return UNASSIGNED;
-  const person = db.select().from(people).where(eq(people.person_id, owner.person_id)).get();
+/**
+ * The domain's primary owner, or their backup while they're away (D-022); else any current
+ * owner; else nobody. `lob` prefers owners named for the RFP's line of business.
+ */
+export function routeToOwner(db: Db, domain: string, opts: { lob?: string | null; now?: Date } = {}): SmeRecipient {
+  const cover = coverFor(db, domain, opts);
+  let person_id = cover.ask?.person_id ?? null;
+  let routing: SmeRecipient["routing"] = cover.why === "owner" ? "primary" : "backup";
+  if (!person_id) {
+    const other = db
+      .select()
+      .from(domain_owners)
+      .where(and(eq(domain_owners.domain, domain), isNull(domain_owners.effective_to)))
+      .all()[0];
+    if (!other) return UNASSIGNED;
+    person_id = other.person_id;
+    routing = "fallback";
+  }
+  const person = db.select().from(people).where(eq(people.person_id, person_id)).get();
   if (!person) return UNASSIGNED;
-  return {
-    person_id: person.person_id,
-    name: person.name,
-    department: person.department,
-    responsibility: person.rfp_responsibility,
-    routing: owner.role_type === "primary" ? "primary" : "fallback",
-  };
+  return { person_id: person.person_id, name: person.name, department: person.department, responsibility: person.rfp_responsibility, routing };
 }
 
 const addDays = (days: number, from = new Date()) => new Date(from.getTime() + days * 86_400_000).toISOString();
@@ -94,7 +101,7 @@ export async function draftSmeQuestion(
   const requirement = requirement_id ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id)).get() : undefined;
   if (!requirement) return { ok: false, error: "That question has no requirement row." };
 
-  const recipient = routeToOwner(db, input.domain);
+  const recipient = routeToOwner(db, input.domain, { lob: rfpLob(db, requirement.rfp_id) });
   const run = await gateway.generate(
     smeQuestionDrafterTask,
     {

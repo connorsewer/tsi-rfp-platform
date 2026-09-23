@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  CalendarClock,
   ClipboardCheck,
   ClipboardList,
   FileText,
@@ -15,6 +16,7 @@ import {
   Scale,
   Stamp,
   UserRound,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import { initials } from "@/lib/shell/people";
@@ -40,6 +42,8 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   authorize_submission: Stamp,
   record_receipt: Receipt,
   library_review: LibraryBig,
+  renew_documents: CalendarClock,
+  directory_gaps: UsersRound,
   waiting_sme: UserRound,
 };
 

@@ -83,7 +83,7 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
   const { recipient } = result;
-  const routing = recipient.routing === "primary" ? "primary owner" : recipient.routing === "fallback" ? "no primary owner, routed to a backup" : "no owner on file";
+  const routing = recipient.routing === "primary" ? "primary owner" : recipient.routing === "backup" ? "routed to the backup" : recipient.routing === "fallback" ? "no primary owner, routed to another owner" : "no owner on file";
   return { ok: true, message: `Drafted for ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""} (${routing}). Waiting for your dispatch approval.` };
 }
 

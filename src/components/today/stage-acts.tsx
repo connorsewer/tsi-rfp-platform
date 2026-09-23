@@ -21,6 +21,7 @@ import { requirements, response_items, rfp_opportunities } from "@/lib/domain/sc
 import { encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
+import { documentsToRenew } from "@/lib/library/artifact-match";
 import { smeView } from "@/lib/review/sme-view";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import type { Act, ActKind } from "@/lib/today/acts";
@@ -248,6 +249,23 @@ export function StageActDetail({ db, act, actor, nextHref, head }: { db: Db; act
  */
 export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: string }) {
   const objectId = act.id.slice(act.id.indexOf(":") + 1);
+  if (act.kind === "renew_documents") {
+    const docs = documentsToRenew(db).filter((d) => objectId === "library" || d.owner_id === actorId);
+    return (
+      <Context>
+        <ul className="flex flex-col text-[13px]">
+          {docs.map((d) => (
+            <li key={d.content_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
+              <span className="min-w-0 truncate">{d.title}</span>
+              <span className={d.state === "expired" ? "shrink-0 text-gov-contradicts tabular-nums" : "shrink-0 text-muted-foreground tabular-nums"}>
+                {d.state === "expired" ? "Expired" : "Expires"} {new Date(`${d.valid_through}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Context>
+    );
+  }
   if (act.kind === "recheck_override") {
     const item = db.select().from(response_items).where(eq(response_items.response_item_id, objectId)).get();
     if (!item) return null;

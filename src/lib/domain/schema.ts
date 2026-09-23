@@ -26,6 +26,8 @@ export const people = sqliteTable("people", {
   title: text(),
   /** Free text from the SME list: what they answer for. */
   rfp_responsibility: text(),
+  /** D-022. Last day away (inclusive), ISO date. Questions route to the backup until then. */
+  away_until: text(),
   created_at: now().notNull(),
 });
 
@@ -316,6 +318,11 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   name: text().notNull(),
   source_reference_ids: json<string[]>().notNull().default([]),
   provided: integer({ mode: "boolean" }).notNull().default(false),
+  /** The library document attached for it (D-021), when it came from the library. */
+  content_item_id: text(),
+  /** Who marked it provided, and when. Null while it isn't. */
+  provided_by: text(),
+  provided_at: text(),
   ai_run_id: text(),
 });
 
