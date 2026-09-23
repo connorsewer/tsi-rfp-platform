@@ -48,6 +48,11 @@ export function citedOrder(text: string): string[] {
   return out;
 }
 
+/** Clean copy: the markers taken out, e.g. before an approved answer goes into the library (D-028). */
+export function stripMarkers(text: string): string {
+  return text.replace(MARKER, "").replace(/[ \t]+\n/g, "\n").trim();
+}
+
 /** Working copy: `[<uuid>; <uuid>]` becomes `[S1; S2]`, readable in Word. */
 export function shortenMarkers(text: string): string {
   const order = citedOrder(text);

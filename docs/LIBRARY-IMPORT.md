@@ -34,10 +34,15 @@ Versions: when two files are the same document for the same entity (same name on
 # 1. SharePoint site -> Documents -> 0100 - N Drive Copy -> Sync. It appears in Finder under the TSI OneDrive.
 # 2. File the documents (no model calls; safe to rerun):
 npx tsx scripts/import-library-docs.ts "$HOME/Library/CloudStorage/OneDrive-<TSI>/<site> - 0100 - N Drive Copy"
-# 3. Optional tagging pass (D-020). Check the estimate first, then run it:
+# 3. Refine (D-027): fold duplicates and flag answers that disagree. Jev decides the close calls.
+npx tsx scripts/refine-library.ts --dry-run   # words only: what folds, and how many pairs wait for Jev
+npx tsx scripts/refine-library.ts
+# 4. Optional tagging pass (D-020). Check the estimate first, then run it:
 npx tsx scripts/enrich-library.ts --dry-run
 npx tsx scripts/enrich-library.ts
 ```
+
+The refine pass keeps one copy of each answer for drafting. Copies and near-copies fold into the approved or most-used one, which picks up their question wordings so every way the question was asked still finds it. Answers to the same question that give different facts (a headcount, a date) are marked on both library pages so someone can keep the current one and reject the other. Answers that are empty or only say "See attached" are skipped by drafting. Nothing is deleted and no status changes. It asks Jev at most 2,000 questions per run and remembers every answer, so a rerun only asks about text that changed.
 
 The import prints what went on each shelf, followed by lists to follow up with Joana: expired files, anything dated 2024 or earlier that isn't in Archive, superseded versions, scans, unreadable files, duplicates, and the SME list's gaps. Files are copied to `data/library/`, so the SharePoint folder can change afterwards without breaking anything.
 

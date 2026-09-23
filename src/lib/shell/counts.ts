@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { inboxCount } from "@/lib/library/inbox";
 import { openActs } from "@/lib/today/acts";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
@@ -21,7 +22,7 @@ export function railCounts(db: Db, actorId: string, now: Date = new Date()): Rai
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${closed})`),
     intake: one(sql`select count(*) as n from intake_events where state = 'received'`),
     review: one(sql`select count(*) as n from content_items where trust_status = 'review_needed'`),
-    // Change proposals don't exist until the review center lands (WO-UI-31).
-    inbox: 0,
+    // D-028: approved and SME answers waiting to be offered to the library.
+    inbox: inboxCount(db),
   };
 }

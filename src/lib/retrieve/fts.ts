@@ -68,18 +68,46 @@ export function reindexAll(db: Db): number {
   const rows = client
     .prepare(
       `SELECT content_item_id, title, content_text_or_reference AS body,
-              line_of_business_tags, domain_tags FROM content_items`,
+              line_of_business_tags, domain_tags, metadata FROM content_items`,
     )
-    .all() as Array<{ content_item_id: string; title: string; body: string; line_of_business_tags: string; domain_tags: string }>;
+    .all() as Array<{ content_item_id: string; title: string; body: string; line_of_business_tags: string; domain_tags: string; metadata: string }>;
   return indexContentItems(
     db,
     rows.map((r) => ({
       content_item_id: r.content_item_id,
       title: r.title,
       body: r.body,
-      tags: tagText(r.line_of_business_tags, r.domain_tags),
+      tags: tagText(metadataTagText(r.metadata), r.line_of_business_tags, r.domain_tags),
     })),
   );
+}
+
+/**
+ * Tag words an item's metadata carries, for the FTS `tags` column. `source` covers what the
+ * importer read (Responsive tags and alternate questions, library collections, KB keywords);
+ * `derived` covers what later passes add (the tagging pass's summary, the phrasings of
+ * duplicates folded into this item). A re-index that forgets these loses recall silently.
+ */
+export function metadataTagText(metadata: unknown, parts: { source?: boolean; derived?: boolean } = { source: true, derived: true }): string {
+  const m = (typeof metadata === "string" ? safeJson(metadata) : metadata) as Record<string, unknown> | null;
+  if (!m || typeof m !== "object") return "";
+  const str = (v: unknown) => (typeof v === "string" ? v : Array.isArray(v) ? v.filter((x) => typeof x === "string").join(" ") : "");
+  const out: string[] = [];
+  if (parts.source) out.push(str(m.tags), str(m.alternate_questions), str(m.library_tags), str(m.collections), str(m.keywords));
+  if (parts.derived) {
+    const e = m.enrichment as { summary?: unknown } | undefined;
+    const r = m.refine as { variant_questions?: unknown } | undefined;
+    out.push(str(e?.summary), str(r?.variant_questions));
+  }
+  return out.filter(Boolean).join(" ");
+}
+
+function safeJson(s: string): unknown {
+  try {
+    return JSON.parse(s);
+  } catch {
+    return null;
+  }
 }
 
 /** The `tags` FTS column: LOB and domain tags plus whatever tag text the origin carried. */

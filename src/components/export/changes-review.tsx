@@ -11,7 +11,7 @@ import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
 type Decide = (input: { change_id: string; decision: "accepted" | "rejected" }) => Promise<{ ok: boolean; message: string }>;
 
 /** The document's words against the exported version: added words green, removed words struck. */
-function Diff({ parts }: { parts: DiffPart[] }) {
+export function Diff({ parts }: { parts: DiffPart[] }) {
   return (
     <p className="text-[15px] leading-6 whitespace-pre-wrap text-pretty">
       {parts.map((p, i) =>

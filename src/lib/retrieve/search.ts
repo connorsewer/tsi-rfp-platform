@@ -25,6 +25,22 @@ export const USAGE_PRIOR_WEIGHT = 0.25;
  */
 export const OUTCOME_PRIOR_WEIGHT = 0.5;
 
+/**
+ * Standing (D-027): a person's approval lifts an item one bm25 point (half for approved with
+ * conditions), and use in the last 18 months lifts it half a point, so between two close
+ * matches the vetted, recently used answer wins. An answer the tagging pass read as written for
+ * one client drops half a point. Same scale as the usage prior: it reorders
+ * near-ties, never a clearly better match.
+ */
+export const STANDING_WEIGHT = 1;
+const RECENT_USE_MONTHS = 18;
+
+/** Statuses drafting never reads (D-027): a person said no, or the item was replaced or expired. */
+export const UNUSABLE_TRUST = ["rejected", "archived", "superseded", "stale"] as const;
+
+/** Refine flags (retrieve/refine.ts) that leave nothing to draft from. */
+export const UNUSABLE_QUALITY = ["empty", "pointer_only"] as const;
+
 export type TrustStatus = (typeof TRUST_STATUS)[number];
 
 export interface SearchHit {
@@ -48,7 +64,14 @@ export interface SearchOptions {
   lob?: LineOfBusiness[];
   domains?: string[];
   trust?: TrustStatus[];
+  /**
+   * Drafting's view (D-027): leave out unusable statuses, duplicates folded into another item,
+   * and answers that are empty or only point elsewhere. The library's own search shows all.
+   */
+  usableOnly?: boolean;
   limit?: number;
+  /** For tests: "now" for the recent-use lift. */
+  now?: Date;
 }
 
 interface Row {
@@ -61,6 +84,7 @@ interface Row {
   line_of_business_tags: string | null;
   domain_tags: string | null;
   bm25: number;
+  standing: number;
   snippet: string;
 }
 
@@ -95,19 +119,31 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     where.push(`c2.trust_status IN (${placeholders(opts.trust.length)})`);
     params.push(...opts.trust);
   }
+  if (opts.usableOnly) {
+    where.push(`c2.trust_status NOT IN (${placeholders(UNUSABLE_TRUST.length)})`);
+    params.push(...UNUSABLE_TRUST);
+    where.push(`json_extract(c2.metadata, '$.refine.duplicate_of') IS NULL`);
+    where.push(`NOT EXISTS (SELECT 1 FROM json_each(c2.metadata, '$.refine.quality') WHERE value IN (${placeholders(UNUSABLE_QUALITY.length)}))`);
+    params.push(...UNUSABLE_QUALITY);
+  }
   const filter = where.length
     ? `AND f.content_item_id IN (SELECT c2.content_item_id FROM content_items c2 WHERE ${where.join(" AND ")})`
     : "";
 
+  const recentSince = new Date((opts.now ?? new Date()).getTime() - RECENT_USE_MONTHS * 30.44 * 86_400_000).toISOString().slice(0, 10);
+  const standing = `(CASE c.trust_status WHEN 'approved_trusted' THEN 1.0 WHEN 'approved_with_conditions' THEN 0.5 ELSE 0 END
+      + CASE WHEN substr(COALESCE(c.last_used_at, ''), 1, 10) >= ? THEN 0.5 ELSE 0 END
+      - CASE WHEN json_extract(c.metadata, '$.enrichment.client_specific') = 1 THEN 0.5 ELSE 0 END)`;
   const sql = `
     SELECT c.content_item_id, c.title, c.content_hash, c.trust_status, c.usage_count, c.origin,
            c.line_of_business_tags, c.domain_tags,
            ${BM25} AS bm25,
+           ${standing} AS standing,
            snippet(content_fts, 2, '', '', ' … ', 24) AS snippet
     FROM content_fts f
     JOIN content_items c ON c.content_item_id = f.content_item_id
     WHERE content_fts MATCH ? ${filter}
-    ORDER BY bm25 - ${USAGE_PRIOR_WEIGHT} * ln(COALESCE(c.usage_count, 0) + 1) ASC, COALESCE(c.usage_count, 0) DESC
+    ORDER BY bm25 - ${USAGE_PRIOR_WEIGHT} * ln(COALESCE(c.usage_count, 0) + 1) - ${STANDING_WEIGHT} * standing ASC, COALESCE(c.usage_count, 0) DESC
     LIMIT ?`;
 
   const limit = opts.limit ?? 20;
@@ -115,9 +151,10 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   // With outcomes on record, over-fetch and re-blend so a nudged item from just past the cut can surface.
   let rows = rawClient(db)
     .prepare(sql)
-    .all(match, ...params, signals.size ? limit * 3 : limit) as Row[];
+    .all(recentSince, match, ...params, signals.size ? limit * 3 : limit) as Row[];
   if (signals.size) {
-    const blend = (r: Row) => r.bm25 - USAGE_PRIOR_WEIGHT * Math.log((r.usage_count ?? 0) + 1) - OUTCOME_PRIOR_WEIGHT * outcomePrior(signals.get(r.content_item_id));
+    const blend = (r: Row) =>
+      r.bm25 - USAGE_PRIOR_WEIGHT * Math.log((r.usage_count ?? 0) + 1) - STANDING_WEIGHT * r.standing - OUTCOME_PRIOR_WEIGHT * outcomePrior(signals.get(r.content_item_id));
     rows = rows
       .map((r, i) => ({ r, i, key: blend(r) }))
       .sort((a, b) => a.key - b.key || (b.r.usage_count ?? 0) - (a.r.usage_count ?? 0) || a.i - b.i)

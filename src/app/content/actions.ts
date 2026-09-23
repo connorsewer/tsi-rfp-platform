@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { decideChange, importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
+import { decideCandidate } from "@/lib/library/inbox";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
@@ -35,4 +36,17 @@ export async function decideLibraryChange(input: { change_id: string; decision: 
   const r = decideChange(getDb(), { change_id: input.change_id, decision: input.decision, actor_id: DEMO_ACTOR_ID });
   revalidatePath("/content", "layout");
   return { ok: r.ok, message: r.message };
+}
+
+/** An approved answer or SME answer offered to the library (D-028): add, update the close entry, or dismiss. */
+export async function decideInboxCandidate(input: {
+  candidate_id: string;
+  as: "new" | "update" | "dismiss";
+  text?: string;
+  title?: string;
+}): Promise<{ ok: boolean; message: string; id?: string }> {
+  const decision = input.as === "dismiss" ? ({ as: "dismiss" } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
+  const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: DEMO_ACTOR_ID, text: input.text, title: input.title });
+  revalidatePath("/content", "layout");
+  return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
 }

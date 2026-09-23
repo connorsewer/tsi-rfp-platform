@@ -20,6 +20,8 @@ export interface RetrieveInput {
   lob?: LineOfBusiness[];
   domains?: string[];
   trust?: TrustStatus[];
+  /** Defaults to true: drafting never reads rejected, replaced, expired or folded items (D-027). */
+  usableOnly?: boolean;
   limit?: number;
   correlation_id?: string;
 }
@@ -35,12 +37,14 @@ export async function retrieveForRequirement(
   input: RetrieveInput,
 ): Promise<RetrieveResult> {
   const limit = input.limit ?? 20;
-  const filters = { lob: input.lob ?? null, domains: input.domains ?? null, trust: input.trust ?? null };
+  const usableOnly = input.usableOnly ?? true;
+  const filters = { lob: input.lob ?? null, domains: input.domains ?? null, trust: input.trust ?? null, usable_only: usableOnly };
   const hits = searchContent(db, {
     query: input.requirement_text,
     lob: input.lob,
     domains: input.domains,
     trust: input.trust,
+    usableOnly,
     limit,
   });
   const correlation_id = input.correlation_id ?? randomUUID();
