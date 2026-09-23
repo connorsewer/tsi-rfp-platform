@@ -22,12 +22,20 @@ export const LOSS_THEMES = [
 ] as const;
 export type LossTheme = (typeof LOSS_THEMES)[number][0] | "other";
 
-/** "The 2 losses: price (2)". A loss can carry two themes; one with none counts as other. */
-export function lossThemes(record: TrackRecord): Array<{ theme: LossTheme; count: number }> {
+/** The text a loss is themed from: its reason and its debrief's "what to change". */
+export function lossText(l: Pick<TrackRecord["lines"][number], "reason" | "what_to_change">): string {
+  return [l.reason, l.what_to_change].filter(Boolean).join(" ");
+}
+
+/**
+ * "The 2 losses: price (2)". A loss can carry two themes; one with none counts as other.
+ * D-040: Jev's read of a loss, when `jev` has one, replaces the keyword rules for that loss.
+ */
+export function lossThemes(record: TrackRecord, jev?: Map<string, LossTheme[]>): Array<{ theme: LossTheme; count: number }> {
   const counts = new Map<LossTheme, number>();
   for (const l of record.lines.filter((x) => x.final_outcome === "lost")) {
-    const text = [l.reason, l.what_to_change].filter(Boolean).join(" ");
-    const hits = LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme);
+    const text = lossText(l);
+    const hits = jev?.get(text) ?? LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme);
     for (const t of hits.length ? hits : (["other"] as LossTheme[])) counts.set(t, (counts.get(t) ?? 0) + 1);
   }
   return [...counts].map(([theme, count]) => ({ theme, count })).sort((a, b) => b.count - a.count || a.theme.localeCompare(b.theme));
