@@ -10,6 +10,7 @@ import { loadContentDetail } from "@/lib/library/detail";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { contentVersions } from "@/lib/library/edit";
+import { suggestOwner } from "@/lib/library/owner-suggest";
 import { assignOwner, createItemReviewLink, recordTrustDecision, saveContentEdit } from "./actions";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
 
@@ -115,7 +116,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             item={item}
             roster={roster}
             refine={detail.refine}
-            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} />}
+            owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
           />
         }
       />

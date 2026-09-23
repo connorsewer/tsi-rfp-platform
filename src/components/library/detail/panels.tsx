@@ -410,7 +410,6 @@ export function SideFacts({ item, roster, owner, refine }: { item: Item; roster:
           Owner
         </h2>
         {owner ?? <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>}
-        {!item.owner_id && <p className="mt-0.5 text-xs text-tertiary">Owners by rule haven&apos;t run on the library yet.</p>}
       </section>
       <section aria-labelledby="gov-h">
         <h2 id="gov-h" className="mb-1.5 text-xs text-muted-foreground">
