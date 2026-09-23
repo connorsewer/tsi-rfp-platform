@@ -1,10 +1,13 @@
-import { asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { asc, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { answer_outcome_marks, debriefs, outcome_records, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { answer_outcome_marks, debriefs, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
+import { latestOutcomes } from "./signals";
+
+export { outcomePrior, outcomeSignals, type OutcomeSignal } from "./signals";
 
 /**
  * Nikki's post-mortem stage. An outcome on the record opens a debrief (what worked, what
@@ -163,67 +166,6 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
 // ---------------------------------------------------------------- feeding forward
 
 type Outcome = (typeof E.FINAL_OUTCOME)[number];
-
-/** Latest outcome per RFP. */
-function latestOutcomes(db: Db): Map<string, typeof outcome_records.$inferSelect> {
-  const latest = new Map<string, typeof outcome_records.$inferSelect>();
-  for (const o of db.select().from(outcome_records).orderBy(asc(outcome_records.confirmed_at)).all()) latest.set(o.rfp_id, o);
-  return latest;
-}
-
-export interface OutcomeSignal {
-  /** RFPs TSI won whose shipped answers cited this item. */
-  won: number;
-  lost: number;
-  reuse: number;
-  rework: number;
-}
-
-const emptySignal = (): OutcomeSignal => ({ won: 0, lost: 0, reuse: 0, rework: 0 });
-
-/**
- * Per library item: how the answers that cited it fared. Wins and losses count each RFP
- * once; marks count the marked answer's own citations.
- */
-export function outcomeSignals(db: Db): Map<string, OutcomeSignal> {
-  const signals = new Map<string, OutcomeSignal>();
-  const bump = (id: string, key: keyof OutcomeSignal) => {
-    const s = signals.get(id) ?? emptySignal();
-    s[key] += 1;
-    signals.set(id, s);
-  };
-
-  for (const [rfp_id, o] of latestOutcomes(db)) {
-    if (o.final_outcome !== "won" && o.final_outcome !== "lost") continue;
-    const cited = new Set([...latestResponses(db, rfp_id, { approvedOnly: true }).values()].flatMap((a) => a.source_content_item_ids));
-    for (const id of cited) bump(id, o.final_outcome);
-  }
-
-  const marks = db.select().from(answer_outcome_marks).orderBy(asc(answer_outcome_marks.marked_at)).all();
-  const current = new Map(marks.map((m) => [`${m.rfp_id}:${m.requirement_id}`, m] as const));
-  const ids = [...new Set([...current.values()].map((m) => m.response_item_id))];
-  const cited = new Map(
-    ids.length
-      ? db
-          .select({ id: response_items.response_item_id, sources: response_items.source_content_item_ids })
-          .from(response_items)
-          .where(inArray(response_items.response_item_id, ids))
-          .all()
-          .map((r) => [r.id, r.sources] as const)
-      : [],
-  );
-  for (const m of current.values()) for (const id of new Set(cited.get(m.response_item_id) ?? [])) bump(id, m.mark);
-  return signals;
-}
-
-/**
- * The ranking nudge, in bm25 points per unit (see OUTCOME_PRIOR_WEIGHT in retrieve/search).
- * A loss says nothing about one answer on its own, so only wins and marks move it.
- */
-export function outcomePrior(s: OutcomeSignal | undefined): number {
-  if (!s) return 0;
-  return Math.max(-3, Math.min(3, s.won + s.reuse - s.rework));
-}
 
 export interface TrackRecordLine {
   rfp_id: string;

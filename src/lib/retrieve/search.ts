@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
-import { outcomePrior, outcomeSignals } from "@/lib/outcomes/outcomes";
+import { outcomePrior, outcomeSignals } from "@/lib/outcomes/signals";
 import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
 
 /**
