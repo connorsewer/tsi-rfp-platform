@@ -112,7 +112,8 @@ async function judgeTypesafe(state: Record<string, unknown>, questions: JudgeQue
     kind: "judge",
     // The enum has no TypeSafe value (work order item 6); record the configured fast-tier provider.
     provider: tiers.fast.provider,
-    model_id: "jev",
+    // The Jev version that answered (e.g. jev-1.13.0), so a model change shows in the run log.
+    model_id: res.model || "jev",
     tier: null,
     judge_adapter: "typesafe",
     prompt_hash: sha256(JSON.stringify({ state, questions })),

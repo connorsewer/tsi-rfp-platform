@@ -1,9 +1,11 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
-import { response_items, type GovernanceFlag } from "@/lib/domain/schema";
+import { requirements, response_items, type GovernanceFlag } from "@/lib/domain/schema";
+import { mapLimit } from "@/lib/concurrency";
 import { policy } from "@/config/policy";
-import { routingFor } from "./confidence";
+import { REVIEWS, routingFor } from "./confidence";
+import { coverageCheck } from "./coverage";
 import { frozenSourcesFor } from "./sources";
 
 /**
@@ -22,6 +24,12 @@ export const CITATION_DESCRIPTIONS: Record<string, string> = {
   contradicts: "The passage states the opposite of the claim or implies it is false",
   says_nothing: "The passage does not address what the claim asserts, either way",
 };
+
+/** Review labels `routingFor` derives from the confidence profile. */
+const PROFILE_REVIEWS = new Set<string>(Object.values(REVIEWS));
+
+/** Judge calls in flight at once for one draft. */
+const JUDGE_CONCURRENCY = 4;
 
 /** Sources per claim. Beyond three the judge cost stops buying confidence (spike). */
 export const MAX_SOURCES_PER_CLAIM = 3;
@@ -48,7 +56,9 @@ export interface CitationCheckResult {
   source_support: number;
   /** The draft cited nothing. Not the same as every claim failing; routing says which (day review L9). */
   no_claims: boolean;
-  /** Judge calls made. One per claim-source pair. */
+  /** The judge's read of whether the draft answers every part of the requirement. Null when it did not run. */
+  requirement_coverage: number | null;
+  /** Judge calls made. One per claim-source pair, plus one coverage read. */
   calls: number;
   cost_usd: number;
   input_tokens: number;
@@ -70,43 +80,44 @@ export async function checkCitations(
   const titleById = new Map((frozen?.used ?? []).map((s) => [s.content_item_id, s.title] as const));
   const staleIds = new Set((frozen?.stale ?? []).map((s) => s.content_item_id));
 
-  const flags: GovernanceFlag[] = [];
   const greenClaims = new Set<string>();
   let calls = 0;
   let cost_usd = 0;
   let input_tokens = 0;
   let output_tokens = 0;
+  const add = (usage: { cost_usd: number | null; input_tokens: number; output_tokens: number }) => {
+    calls += 1;
+    cost_usd += usage.cost_usd ?? 0;
+    input_tokens += usage.input_tokens;
+    output_tokens += usage.output_tokens;
+  };
 
-  for (const claim of item.claims) {
-    for (const source_id of claim.source_ids.slice(0, MAX_SOURCES_PER_CLAIM)) {
+  const pairs = item.claims.flatMap((claim) => claim.source_ids.slice(0, MAX_SOURCES_PER_CLAIM).map((source_id) => ({ claim, source_id })));
+  const requirement = db.select({ text: requirements.requirement_text }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
+  const opts = { rfp_id: item.rfp_id, correlation_id };
+
+  // The pairs and the coverage read are independent judge calls, so they run side by side.
+  const [flags, coverage] = await Promise.all([
+    mapLimit(pairs, JUDGE_CONCURRENCY, async ({ claim, source_id }): Promise<GovernanceFlag> => {
       const passage = sliceById.get(source_id);
       if (!passage) {
         const detail = staleIds.has(source_id)
           ? "The library text changed or was removed after the draft was written. Nobody checked this claim."
           : "The cited item is not in the frozen set the drafter saw. Nobody checked this claim.";
-        flags.push({ kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail });
-        continue;
+        return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail };
       }
       // One state, one question (spike: `noul` added nothing next to the choice).
-      const result = await gateway.judge(
-        { claim: claim.claim_text, source_passage: passage },
-        [question],
-        { rfp_id: item.rfp_id, correlation_id },
-      );
-      calls += 1;
-      cost_usd += result.usage.cost_usd ?? 0;
-      input_tokens += result.usage.input_tokens;
-      output_tokens += result.usage.output_tokens;
+      const result = await gateway.judge({ claim: claim.claim_text, source_passage: passage }, [question], opts);
+      add(result.usage);
 
       const answer = result.answers.find((a) => a.id === "citation");
       if (!answer || answer.kind !== "choice") {
-        flags.push({ kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: "The judge returned no answer for this pair.", calibrated: result.calibrated });
-        continue;
+        return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: "The judge returned no answer for this pair.", calibrated: result.calibrated };
       }
       const probability = answer.probabilities[answer.choice] ?? 0;
       const verdict = verdictFor(answer.choice, probability, accept);
       if (verdict === "green") greenClaims.add(claim.claim_text);
-      flags.push({
+      return {
         kind: "citation_check",
         verdict,
         claim_text: claim.claim_text,
@@ -114,14 +125,23 @@ export async function checkCitations(
         probability,
         calibrated: result.calibrated,
         detail: `Read as "${answer.choice.replace(/_/g, " ")}" at ${probability.toFixed(2)}${result.calibrated ? "" : " (estimated, not calibrated)"}. Accept line ${accept.toFixed(2)} in ${titleById.get(source_id) ?? source_id}.`,
-      });
-    }
-  }
+      };
+    }),
+    requirement ? coverageCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
+  ]);
+  if (coverage) add(coverage.usage);
 
   const no_claims = item.claims.length === 0;
   const source_support = no_claims ? 1 : greenClaims.size / item.claims.length;
-  const profile = item.confidence_profile && !no_claims ? { ...item.confidence_profile, source_support } : item.confidence_profile;
-  // Source support just moved, so the routing moves with it (WO item 4).
+  const requirement_coverage = coverage?.probability ?? null;
+  const profile = item.confidence_profile
+    ? {
+        ...item.confidence_profile,
+        ...(no_claims ? {} : { source_support }),
+        ...(requirement_coverage === null ? {} : { requirement_coverage }),
+      }
+    : item.confidence_profile;
+  // Source support and coverage just moved, so the routing moves with it (WO item 4).
   // A human may already have moved this item on; the check never pulls it back.
   const reroutable = item.status === "drafted" || item.status === "needs_domain_review";
   const routing = profile && reroutable ? routingFor(profile, policy, { claims: item.claims.length }) : null;
@@ -131,10 +151,11 @@ export async function checkCitations(
       // This module owns citation_check flags only; other kinds survive a re-run.
       governance_flags: [...item.governance_flags.filter((f) => f.kind !== "citation_check"), ...flags],
       confidence_profile: profile,
-      ...(routing ? { status: routing.status, required_domain_reviews: [...new Set([...item.required_domain_reviews, ...routing.required_reviews])] } : {}),
+      // The profile's own review labels are re-derived from the judged numbers; the drafter's domain names stay.
+      ...(routing ? { status: routing.status, required_domain_reviews: [...new Set([...item.required_domain_reviews.filter((r) => !PROFILE_REVIEWS.has(r)), ...routing.required_reviews])] } : {}),
     })
     .where(eq(response_items.response_item_id, response_item_id))
     .run();
 
-  return { flags, source_support, no_claims, calls, cost_usd, input_tokens, output_tokens };
+  return { flags, source_support, requirement_coverage, no_claims, calls, cost_usd, input_tokens, output_tokens };
 }

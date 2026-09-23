@@ -1,6 +1,7 @@
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { mapLimit } from "@/lib/concurrency";
 
 /**
  * WO-governance item 4. A draft may repeat what a source says; it may not extend
@@ -65,14 +66,11 @@ export async function promiseCheck(
   const sourceText = sources.map((s) => `${s.title}\n${s.text}`).join("\n\n").slice(0, 8_000);
   const question: JudgeQuestion = { kind: "noul", id: "promise", question: PROMISE_QUESTION };
 
-  for (const sentence of sentences) {
-    if (isOutcomeGuarantee(sentence)) {
-      result.flags.push({ kind: "promise_expansion", verdict: "red", claim_text: sentence, detail: GUARANTEE_DETAIL });
-      continue;
-    }
+  // Sentences are independent reads, so up to four go to the judge at once; flags keep sentence order.
+  const flags = await mapLimit(sentences, 4, async (sentence): Promise<GovernanceFlag | null> => {
+    if (isOutcomeGuarantee(sentence)) return { kind: "promise_expansion", verdict: "red", claim_text: sentence, detail: GUARANTEE_DETAIL };
     if (sources.length === 0) {
-      result.flags.push({ kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: "No source was frozen for this draft, so nothing supports this commitment." });
-      continue;
+      return { kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: "No source was frozen for this draft, so nothing supports this commitment." };
     }
     const judged = await gateway.judge({ commitment: sentence, source_text: sourceText }, [question], { rfp_id, correlation_id });
     result.calls += 1;
@@ -82,8 +80,8 @@ export async function promiseCheck(
 
     const answer = judged.answers.find((a) => a.id === "promise");
     const probability = answer?.kind === "noul" ? answer.probability : 0;
-    if (probability >= min) continue;
-    result.flags.push({
+    if (probability >= min) return null;
+    return {
       kind: "promise_expansion",
       verdict: probability < 0.2 ? "red" : "amber",
       claim_text: sentence,
@@ -93,8 +91,9 @@ export async function promiseCheck(
         probability < 0.2
           ? `The sources contradict this commitment or say nothing like it (${probability.toFixed(2)}).`
           : `The sources support this commitment at ${probability.toFixed(2)}, below the ${min.toFixed(2)} line. It may be promising more than the source does.`,
-    });
-  }
+    };
+  });
+  result.flags = flags.filter((f): f is GovernanceFlag => f !== null);
 
   const flagged = result.flags.length;
   result.promise_risk = 1 - flagged / sentences.length;
