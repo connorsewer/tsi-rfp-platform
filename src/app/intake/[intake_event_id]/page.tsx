@@ -198,7 +198,19 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   ["How it arrived", label(row.source_channel)],
                   ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not recorded")],
                   ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-xs break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
-                  ["Notes", detail.notes ?? "None"],
+                  ...(row.raw_message_reference
+                    ? ([
+                        [
+                          "Message ID",
+                          row.raw_message_reference.startsWith("sha256:") ? (
+                            "None in the email. Duplicates are matched on its bytes."
+                          ) : (
+                            <span key="message-id" className="font-mono text-xs break-all">{row.raw_message_reference}</span>
+                          ),
+                        ],
+                      ] as Array<[string, React.ReactNode]>)
+                    : []),
+                  ["Notes", <span key="notes" className="whitespace-pre-line">{detail.notes ?? "None"}</span>],
                 ]}
               />
             )}

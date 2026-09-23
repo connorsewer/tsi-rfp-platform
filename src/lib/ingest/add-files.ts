@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
-import path from "node:path";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
+import { safeFilename } from "./filename";
 import { addPackageItems } from "./store";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./upload-limits";
 
@@ -55,11 +55,7 @@ export class AddFilesError extends Error {}
 /** Formats `extractText` can read. Anything else is stored and listed, with no text. */
 const READABLE = /\.(pdf|docx?|xlsx?)$/i;
 
-/** A browser sends a bare name, but a path in it must never reach the package store. */
-export function safeFilename(name: string): string {
-  const base = path.basename(name.replace(/\\/g, "/")).replace(/[\u0000-\u001f\u007f]/g, "").trim();
-  return base && base !== "." && base !== ".." ? base : "unnamed file";
-}
+export { safeFilename };
 
 export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput): Promise<AddFilesResult> {
   const rfp = db
