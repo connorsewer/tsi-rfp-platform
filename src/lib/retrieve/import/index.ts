@@ -132,7 +132,7 @@ export function statements(db: Db) {
     findByOrigin: client.prepare(
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
-    current: client.prepare(`SELECT content_hash, trust_status, metadata, domain_tags FROM content_items WHERE content_item_id = ?`),
+    current: client.prepare(`SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags FROM content_items WHERE content_item_id = ?`),
     insert: client.prepare(
       `INSERT INTO content_items (content_item_id, title, content_type, content_text_or_reference, content_hash,
          trust_status, line_of_business_tags, domain_tags, origin, origin_ref, usage_count, last_used_at,
@@ -151,11 +151,14 @@ export type Statements = ReturnType<typeof statements>;
 
 export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: string | null, correlation_id: string): string {
   const id = existingId ?? randomUUID();
-  const hash = contentHash(input.title, input.body);
   const current = existingId
-    ? (st.current.get(id) as { content_hash: string; trust_status: string; metadata: string; domain_tags: string })
+    ? (st.current.get(id) as { title: string; body: string; content_hash: string; trust_status: string; metadata: string; domain_tags: string })
     : null;
-  const row = current ? keepEnrichment(input, current, hash) : input;
+  // Words a person edited in the app (library/edit.ts) outrank the source file's; the rest still refreshes.
+  const edited = current ? (JSON.parse(current.metadata || "{}") as { edited_in_app?: unknown }).edited_in_app : undefined;
+  const source = edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : input;
+  const hash = contentHash(source.title, source.body);
+  const row = current ? keepEnrichment(source, current, hash) : source;
   const args = [
     row.title,
     row.content_type,

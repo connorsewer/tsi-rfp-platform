@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { approveResponse, editResponse, sendBack } from "@/lib/review/states";
+import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
 
 export interface ReviewActionResult {
@@ -26,6 +26,18 @@ export async function saveEdit(rfp_id: string, formData: FormData): Promise<Revi
   });
   refresh(rfp_id);
   return result.ok ? { ok: true, message: `Saved as version ${result.response_item.version}.` } : { ok: false, message: result.error };
+}
+
+/** No draft yet: the person's own words become version 1. */
+export async function writeAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = writeResponse(getDb(), {
+    rfp_id,
+    requirement_id: field(formData, "requirement_id"),
+    response_text: String(formData.get("response_text") ?? ""),
+    actor_id: DEMO_ACTOR_ID,
+  });
+  refresh(rfp_id);
+  return result.ok ? { ok: true, message: "Saved as version 1." } : { ok: false, message: result.error };
 }
 
 /** Refused while a blocked flag stands, unless the reviewer writes down why. */

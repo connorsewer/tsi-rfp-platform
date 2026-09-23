@@ -342,7 +342,7 @@ function EnrichmentFacts({ e }: { e: EnrichmentMeta }) {
 
 export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode }) {
   // A SharePoint document's fields are on its document card.
-  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => k !== "enrichment" && v !== null && v !== undefined && v !== "");
+  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => k !== "enrichment" && k !== "edited_in_app" && v !== null && v !== undefined && v !== "");
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   return (
     <div className="flex flex-col gap-5 text-[13px]">

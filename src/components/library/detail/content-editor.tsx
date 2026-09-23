@@ -1,0 +1,273 @@
+"use client";
+
+import { LoaderCircle, Pencil, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useId, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
+import { ReviewLinkForm } from "@/components/write/review-link-form";
+import { cn } from "@/lib/utils";
+import { typingIn } from "../keys";
+
+export interface VersionLine {
+  version: number;
+  who: string;
+  at: string;
+  /** How the words arrived: "Imported", "Edited", "Review link", "Uploaded document". */
+  how: string;
+  note: string | null;
+  title: string;
+  body: string;
+}
+
+type Result = { ok: boolean; message: string };
+
+/**
+ * The Content tab's words, and the editor behind E. Saving writes the next version and
+ * keeps the old one in History; an approved entry goes back to review, because the
+ * approval covered the old words. Documents from the shelves aren't edited here: the file is the source.
+ */
+export function ContentEditor({
+  title,
+  body,
+  version,
+  approved,
+  editable,
+  history,
+  save,
+  children,
+}: {
+  title: string;
+  body: string;
+  version: number;
+  approved: boolean;
+  editable: boolean;
+  history: VersionLine[];
+  save: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(title);
+  const [draftBody, setDraftBody] = useState(body);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [pending, start] = useTransition();
+  const ids = { title: useId(), body: useId(), note: useId() };
+  const dirty = draftTitle !== title || draftBody !== body;
+
+  const open = useCallback(() => {
+    setDraftTitle(title);
+    setDraftBody(body);
+    setNote("");
+    setError(null);
+    setEditing(true);
+  }, [title, body]);
+
+  const cancel = useCallback(() => {
+    if (dirty && !window.confirm("Discard your changes to this entry?")) return;
+    setEditing(false);
+    setError(null);
+  }, [dirty]);
+
+  const submit = useCallback(() => {
+    if (!dirty || pending) return;
+    start(async () => {
+      const r = await save({ title: draftTitle, body: draftBody, note: note.trim() || undefined, base_version: version });
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(r.message);
+      setEditing(false);
+      router.refresh();
+    });
+  }, [dirty, pending, save, draftTitle, draftBody, note, version, router]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (editing) {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          submit();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          cancel();
+        }
+        return;
+      }
+      if (!editable || e.key.toLowerCase() !== "e" || e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
+      e.preventDefault();
+      open();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing, editable, submit, cancel, open]);
+
+  const latest = history.at(-1);
+  const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {(editable || history.length > 1) && !editing && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+          <span className="tabular-nums">
+            Version {version}
+            {byline ? ` · ${byline}` : ""}
+          </span>
+          {history.length > 1 && (
+            <button
+              type="button"
+              aria-expanded={showHistory}
+              onClick={() => setShowHistory((v) => !v)}
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              {showHistory ? "Hide history" : `History (${history.length})`}
+            </button>
+          )}
+          <span className="flex-1" />
+          {editable && (
+            <Button variant="outline" size="sm" onClick={open}>
+              <Pencil aria-hidden />
+              Edit
+              <KbdHint>E</KbdHint>
+            </Button>
+          )}
+        </div>
+      )}
+
+      {showHistory && !editing && <History lines={history} current={version} />}
+
+      {editing ? (
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={ids.title} className="text-[13px] font-medium">
+              Question or heading
+            </label>
+            <input
+              id={ids.title}
+              value={draftTitle}
+              onChange={(e) => setDraftTitle(e.target.value)}
+              className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={ids.body} className="text-[13px] font-medium">
+              Answer
+            </label>
+            <Textarea id={ids.body} autoFocus value={draftBody} onChange={(e) => setDraftBody(e.target.value)} className="min-h-80 font-sans text-[15px] leading-6" />
+            <p className="text-xs text-tertiary tabular-nums">{draftBody.length.toLocaleString()} characters</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={ids.note} className="text-[13px] font-medium">
+              What changed (optional)
+            </label>
+            <input
+              id={ids.note}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Updated the SOC 2 report date."
+              className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+            />
+          </div>
+          {error && (
+            <p role="alert" className="text-[13px] text-gov-contradicts">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+            <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">
+              Saving writes version {version + 1}
+              {approved ? " and sends it back to review" : ""}. The old version stays in History.
+            </p>
+            <Button type="button" variant="ghost" onClick={cancel}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!dirty || pending} aria-busy={pending}>
+              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              Save as version {version + 1}
+              <KbdHint onDark>⌘↵</KbdHint>
+            </Button>
+          </div>
+        </form>
+      ) : (
+        children
+      )}
+    </div>
+  );
+}
+
+function History({ lines, current }: { lines: VersionLine[]; current: number }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <ol className="divide-y divide-border rounded-md border border-border bg-surface text-[13px]">
+      {[...lines].reverse().map((l) => (
+        <li key={l.version}>
+          <button
+            type="button"
+            aria-expanded={open === l.version}
+            onClick={() => setOpen(open === l.version ? null : l.version)}
+            className="flex w-full items-baseline gap-3 px-3.5 py-2 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          >
+            <span className="w-8 shrink-0 font-mono text-xs text-muted-foreground">v{l.version}</span>
+            <span className="min-w-0 flex-1 truncate">
+              {l.how} by {l.who}
+              {l.note ? <span className="text-muted-foreground"> · {l.note}</span> : null}
+            </span>
+            <span className="shrink-0 text-xs text-tertiary">{l.version === current ? "Current" : l.at}</span>
+          </button>
+          {open === l.version && (
+            <div className="border-t border-border bg-surface-subtle px-3.5 py-3">
+              {l.title && <p className="mb-2 font-medium">{l.title}</p>}
+              <p className={cn("whitespace-pre-wrap text-muted-foreground")}>{l.body}</p>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** "Send for review" on an entry: a D-018 link at this version. Trust doesn't change until the owner records it. */
+export function SendEntryForReview({
+  version,
+  people,
+  create,
+}: {
+  version: number;
+  people: Array<{ id: string; name: string; department: string | null }>;
+  create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result & { path?: string; expires_at?: string }>;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Send aria-hidden />
+        Send for review
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
+          <SheetHeader className="border-b border-border px-5 py-4">
+            <SheetTitle>Send for review</SheetTitle>
+            <SheetDescription className="text-[13px]">
+              The expert opens version {version} of this entry on any device without a login. Their edit becomes a new version; trust changes only when its owner records a decision.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="px-5 py-4">
+            <ReviewLinkForm people={people} version={version} create={create} noun="entry" />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}

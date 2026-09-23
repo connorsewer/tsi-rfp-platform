@@ -102,6 +102,8 @@ export function Claims({ detail }: { detail: AnswerDetail }) {
   const item = detail.item!;
   const rank = new Map((detail.sourceSet ?? []).map((s) => [s.content_item_id, s.rank] as const));
   const citationFlags = item.flags.filter((f) => f.kind === "citation_check");
+  // Written by hand: no drafter, so no claims to list. Checks still read the text.
+  if (!item.ai_run_id && item.claims.length === 0) return null;
   return (
     <section aria-labelledby="claims-h" className="flex flex-col gap-2">
       <h2 id="claims-h" className={H}>
