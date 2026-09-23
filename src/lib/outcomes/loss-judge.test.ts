@@ -30,7 +30,7 @@ const record = (reasons: string[]): TrackRecord => ({
   lines: reasons.map((reason, i) => ({ rfp_id: `r${i}`, rfp_name: `R${i}`, issuer_name: "I", final_outcome: "lost", same_issuer: true, same_line: true, reason, what_to_change: null, awarded_to: null })),
 });
 
-describe("readLossThemes (D-039)", () => {
+describe("readLossThemes (D-040)", () => {
   it("reads each loss once with one question per theme", async () => {
     const db = openDb(":memory:");
     const calls: JudgeQuestion[][] = [];

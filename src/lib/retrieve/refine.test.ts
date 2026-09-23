@@ -150,6 +150,19 @@ describe("refineLibrary", () => {
     expect(hits.map((h) => h.content_item_id)).toContain(it.socCopy.content_item_id);
     expect(hits.map((h) => h.content_item_id)).not.toContain(it.soc.content_item_id);
   });
+
+  it("folds a short answer only when the questions match too", async () => {
+    const db = openDb(":memory:");
+    const add = (title: string, body: string) =>
+      db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(title, body), origin: "responsive_export" }).returning().get();
+    const discounts = add("Are there any early payment discounts or incentives for prepayment?", "No.");
+    const credit = add("Do you credit report all individuals on the file?", "No");
+    const credit2 = add("Do you credit report all individuals on the file", "No.");
+    const r = await refineLibrary(db, null);
+    expect(r.folded).toBe(1);
+    expect(refineOf(db, discounts.content_item_id)?.duplicate_of).toBeUndefined();
+    expect([credit.content_item_id, credit2.content_item_id]).toContain(refineOf(db, credit2.content_item_id)?.duplicate_of ?? refineOf(db, credit.content_item_id)?.duplicate_of);
+  });
 });
 
 describe("drafting's view of the library (D-027)", () => {
@@ -185,5 +198,21 @@ describe("drafting's view of the library (D-027)", () => {
     const hits = searchContent(db, { query: "encryption at rest", limit: 5 });
     expect(hits[0].content_item_id).toBe(vetted.content_item_id);
     expect(hits[1].content_item_id).toBe(plain.content_item_id);
+  });
+
+  it("ranks an answer the team used three or more times since July 2025 above an equal match (D-039)", () => {
+    const db = openDb(":memory:");
+    const add = (title: string, metadata: Record<string, unknown>) =>
+      db
+        .insert(content_items)
+        .values({ title, content_type: "atomic_answer", content_text_or_reference: "TSI encrypts data at rest with AES-256.", content_hash: contentHash(title, JSON.stringify(metadata)), origin: "responsive_export", metadata })
+        .returning()
+        .get();
+    const plain = add("Encryption at rest", {});
+    const heavy = add("Encryption at rest", { heavy_use: { since: "2025-07-01", min_uses: 3 } });
+    ensureFts(db);
+    reindexAll(db);
+    const hits = searchContent(db, { query: "encryption at rest", limit: 5 });
+    expect(hits.map((h) => h.content_item_id)).toEqual([heavy.content_item_id, plain.content_item_id]);
   });
 });

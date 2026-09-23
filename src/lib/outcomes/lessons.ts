@@ -29,7 +29,7 @@ export function lossText(l: Pick<TrackRecord["lines"][number], "reason" | "what_
 
 /**
  * "The 2 losses: price (2)". A loss can carry two themes; one with none counts as other.
- * D-039: Jev's read of a loss, when `jev` has one, replaces the keyword rules for that loss.
+ * D-040: Jev's read of a loss, when `jev` has one, replaces the keyword rules for that loss.
  */
 export function lossThemes(record: TrackRecord, jev?: Map<string, LossTheme[]>): Array<{ theme: LossTheme; count: number }> {
   const counts = new Map<LossTheme, number>();

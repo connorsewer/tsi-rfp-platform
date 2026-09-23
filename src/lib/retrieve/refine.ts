@@ -35,6 +35,8 @@ export const FOLD_JEV = 0.85;
 export const SAME_QUESTION = 0.8;
 export const DIFFERENT_ANSWER = 0.4;
 export const CONFLICT_FLAG = 0.7;
+/** "Yes", "No", "$0": answers this short are the same words for different questions, so they fold only when the questions match too. */
+export const SHORT_ANSWER_WORDS = 15;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
 const SKIP_TRUST = new Set(["rejected", "archived", "superseded"]);
@@ -118,6 +120,8 @@ export function shingles(text: string, k = 2): Set<string> {
   for (let i = 0; i + k <= words.length; i++) out.add(words.slice(i, i + k).join(" "));
   return out;
 }
+
+const wordCount = (text: string) => normalize(text).split(" ").filter(Boolean).length;
 
 export function jaccard(a: Set<string>, b: Set<string>): number {
   if (!a.size || !b.size) return 0;
@@ -334,7 +338,9 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
     const a = byId.get(ida)!;
     const b = byId.get(idb)!;
     const sa = jaccard(answerSets.get(ida)!, answerSets.get(idb)!);
-    if (sa >= JUDGE_BAND_MIN && !keepSeparate(a, b)) {
+    const sq = jaccard(questionSets.get(ida)!, questionSets.get(idb)!);
+    const short = Math.min(wordCount(a.body), wordCount(b.body)) < SHORT_ANSWER_WORDS;
+    if (sa >= JUDGE_BAND_MIN && !keepSeparate(a, b) && (!short || sq >= SAME_QUESTION)) {
       if (sa >= FOLD_LEXICAL) folds.push({ a, b, similarity: sa, how: "lexical" });
       else {
         const v = cached("same", a, b);
@@ -344,7 +350,6 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       }
       continue;
     }
-    const sq = jaccard(questionSets.get(ida)!, questionSets.get(idb)!);
     if (sq >= SAME_QUESTION && sa < DIFFERENT_ANSWER) {
       const v = cached("conflict", a, b);
       if (v) {

@@ -8,7 +8,7 @@ import { policy } from "@/config/policy";
 import { LOSS_THEMES, type LossTheme } from "./lessons";
 
 /**
- * D-039. Jev reads why each similar bid was lost, one yes/no question per theme, instead of
+ * D-040. Jev reads why each similar bid was lost, one yes/no question per theme, instead of
  * the keyword rules. A read is logged in `ai_runs` like every judge call and reused by its
  * prompt hash, so a loss is read once, not on every page view. Without a stored read (or with
  * no TypeSafe key, where a read would be a paid fallback call on a page view) the keyword

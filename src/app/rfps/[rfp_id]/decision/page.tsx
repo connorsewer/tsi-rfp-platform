@@ -78,7 +78,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // Themes read every similar loss, not only the lines listed.
   const all = trackRecord(db, rfp_id, Infinity);
   const losses = all.lines.filter((l) => l.final_outcome === "lost");
-  // D-039: Jev's themes, read once per loss and reused. New reads only when TypeSafe answers them.
+  // D-040: Jev's themes, read once per loss and reused. New reads only when TypeSafe answers them.
   const jev = await readLossThemes(db, gateway, losses.map(lossText), { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: Boolean(process.env.TYPESAFE_API_KEY) });
   const lessons = { lost: losses.length, themes: lossThemes(all, jev), material: winningMaterial(db, rfp_id) };
   const terms = contractTerms(db, rfp_id);

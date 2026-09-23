@@ -29,7 +29,7 @@ function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
-/** The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-039). */
+/** The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-040). */
 export function judgePromptHash(state: Record<string, unknown>, questions: JudgeQuestion[]): string {
   return sha256(JSON.stringify({ state, questions }));
 }

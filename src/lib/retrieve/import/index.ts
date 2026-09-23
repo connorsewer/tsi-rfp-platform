@@ -5,7 +5,10 @@ import { and, eq, isNull } from "drizzle-orm";
 import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { parseLibraryDoc } from "./library-doc";
+import { dateOf, isOlderReferenceFile, readResponsiveDocs, responsiveDocFiles, retireMissing, segmentWords, usedCountOf } from "./responsive-docs";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
@@ -47,6 +50,8 @@ export const DEFAULT_PATHS = {
   kbWiki: `${KNOWLEDGE_ROOT}/kb/wiki/current`,
   factsRegistry: `${KNOWLEDGE_ROOT}/kb/wiki/current/00-corpus-governance/00-1-canonical-facts-registry.md`,
   smeList: `${DEMO_DATA_ROOT}/TSI RFP SME and Contributor List v3.xlsx`,
+  /** D-039: Neil's full Responsive export as Word files (a folder or files). Replaces the .xlsx files when present. */
+  responsiveDocs: [`${KNOWLEDGE_ROOT}/kb/data/raw/responsive_export_2026-09-23`] as readonly string[],
 } as const;
 
 // ------------------------------------------------------------- taxonomy
@@ -127,7 +132,7 @@ export function statements(db: Db) {
   const client = rawClient(db);
   return {
     findAnswer: client.prepare(
-      `SELECT content_item_id, title, content_text_or_reference AS body, metadata, usage_count
+      `SELECT content_item_id, title, content_text_or_reference AS body, metadata, usage_count, last_used_at, last_reviewed_at, origin
          FROM content_items WHERE origin_ref = ? AND origin IN ('responsive_export', 'library_doc')`,
     ),
     findByOrigin: client.prepare(
@@ -235,6 +240,10 @@ export interface ImportCounts {
   domain_owners: number;
   by_origin: Record<string, number>;
   by_trust_status: Record<string, number>;
+  /** D-039: the Word export, when it was the spine. */
+  responsive_docs?: { files: number; entries: number; repeated: number; empty_answers: number; never_used: number; older_reference: number };
+  /** D-039: answers whose Responsive ID the export no longer has: archived if unreviewed, else flagged. */
+  not_in_export?: { archived: number; flagged: number };
   /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
 }
@@ -242,6 +251,8 @@ export interface ImportCounts {
 export interface ImportOptions {
   libraryDoc?: string;
   responsive?: readonly string[];
+  /** D-039: the Responsive Word export (folders or .docx files). When any is found, the .xlsx files are skipped. */
+  responsiveDocs?: readonly string[];
   kbWiki?: string;
   factsRegistry?: string;
   smeList?: string;
@@ -249,6 +260,8 @@ export interface ImportOptions {
   /** Called every `progressEvery` rows and at each stage boundary. */
   onProgress?: (message: string) => void;
   progressEvery?: number;
+  /** Skip a source whose file or folder isn't there instead of failing, e.g. a dry run of one export. */
+  skipMissing?: boolean;
 }
 
 export async function importAll(db: Db, opts: ImportOptions = {}): Promise<ImportCounts> {
@@ -274,9 +287,77 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     by_trust_status: {},
   };
 
-  // 1. Responsive export: the spine. One row per ID.
-  say("responsive: streaming three .xlsx files");
-  for await (const rec of readResponsive([...paths.responsive])) {
+  // 1. Responsive: the spine, one row per ID. The Word export when it is there (D-039), else the June .xlsx files.
+  const docFiles = responsiveDocFiles(paths.responsiveDocs ?? []);
+  const exportIds = new Set<string>();
+  if (docFiles.length) {
+    say(`responsive: reading ${docFiles.length} Word export files; the .xlsx files are skipped`);
+    const { entries, repeated } = await readResponsiveDocs(docFiles, (f, n) => say(`responsive: ${path.basename(f)}: ${n} entries`));
+    const retire = rawClient(db).prepare(`UPDATE content_items SET trust_status = ? WHERE content_item_id = ? AND trust_status = 'imported_unreviewed'`);
+    const docs = { files: docFiles.length, entries: entries.length, repeated, empty_answers: 0, never_used: 0, older_reference: 0 };
+    for (const { file, record: rec } of entries) {
+      const m = rec.metadata;
+      const tags = m["Tags"] ?? "";
+      const collections = m["Collections"] ?? "";
+      const alternates = m["Alternate Questions"] ?? "";
+      const status = (m["Status"] ?? "").trim().toUpperCase();
+      const older = isOlderReferenceFile(file);
+      const used = usedCountOf(m);
+      exportIds.add(rec.question_id);
+      counts.responsive_rows++;
+      if (!rec.answer) docs.empty_answers++;
+      if (!used) docs.never_used++;
+      if (older) docs.older_reference++;
+      const existing = st.findAnswer.get(rec.question_id) as { content_item_id: string } | undefined;
+      // Neil calls the reference file older: searchable in the library, not drafted from.
+      const trust = status && status !== "ACTIVE" ? "archived" : older ? "stale" : "imported_unreviewed";
+      // Trust is set on insert only, so a row an earlier import left unreviewed takes the export's word here.
+      if (existing && trust !== "imported_unreviewed") retire.run(trust, existing.content_item_id);
+      writeRow(
+        db,
+        st,
+        {
+          title: rec.question,
+          content_type: "atomic_answer",
+          body: rec.answer,
+          trust_status: trust,
+          line_of_business_tags: lobTagsFor(collections, `${tags} ${segmentWords(rec.question)}`),
+          domain_tags: domainTagsFor(collections, tags, rec.question),
+          origin: "responsive_export",
+          origin_ref: rec.question_id,
+          usage_count: used,
+          last_used_at: dateOf(m["Last Used Date"]),
+          last_reviewed_at: dateOf(m["Last Reviewed Date"]),
+          next_review_due_at: null,
+          metadata: {
+            tags,
+            library_tags: tags,
+            collections,
+            alternate_questions: alternates,
+            star_rating: m["Star Rating"] ?? null,
+            status: m["Status"] ?? null,
+            created_date: dateOf(m["Created Date"]),
+            responsive_updated: dateOf(m["Last Updated Date (Cannot update)"]),
+            export_file: path.basename(file),
+            ...(older ? { older_reference: true } : {}),
+          },
+          tag_text: `${tags} ${collections} ${alternates}`,
+        },
+        existing?.content_item_id ?? null,
+        correlation_id,
+      );
+      if (counts.responsive_rows % every === 0) say(`responsive: ${counts.responsive_rows} rows`);
+    }
+    counts.responsive_docs = docs;
+    counts.responsive_empty_answers = docs.empty_answers;
+  } else say("responsive: streaming three .xlsx files");
+  const present = (p: string | undefined) => {
+    if (p && existsSync(p)) return true;
+    if (opts.skipMissing) return false;
+    throw new Error(`Import source not found: ${p}`);
+  };
+  const xlsx = docFiles.length ? [] : paths.responsive.filter((f) => present(f));
+  for await (const rec of xlsx.length ? readResponsive([...xlsx]) : []) {
     counts.responsive_rows++;
     if (!rec.answer) counts.responsive_empty_answers++;
     const existing = st.findAnswer.get(rec.id) as { content_item_id: string; body: string } | undefined;
@@ -312,14 +393,14 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // 2. Library doc: enriches the same IDs with Collections, Star Rating, Status, review dates.
   say("library doc: streaming word/document.xml");
-  for await (const rec of parseLibraryDoc(paths.libraryDoc)) {
+  for await (const rec of present(paths.libraryDoc) ? parseLibraryDoc(paths.libraryDoc) : []) {
     counts.library_entries++;
     if (!rec.question_id) { say(`library doc: entry without Question Id skipped: ${rec.question.slice(0, 80)}`); continue; }
     const m = rec.metadata;
     const status = (m["Status"] ?? "").trim().toUpperCase();
     if (status && status !== "ACTIVE") counts.library_non_active++;
     const existing = st.findAnswer.get(rec.question_id) as
-      | { content_item_id: string; title: string; body: string; metadata: string; usage_count: number | null }
+      | { content_item_id: string; title: string; body: string; metadata: string; usage_count: number | null; last_used_at: string | null; last_reviewed_at: string | null; origin: string }
       | undefined;
     const previousMeta: Record<string, unknown> = existing ? (JSON.parse(existing.metadata) as Record<string, unknown>) : {};
     let body = existing?.body ?? "";
@@ -330,7 +411,9 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     if (existing) counts.library_enriched++;
     else counts.library_only++;
     const parsedUsed = m["Used Count"] ? Number(m["Used Count"].replace(/,/g, "")) : NaN;
-    const usedCount = Number.isFinite(parsedUsed) ? parsedUsed : (existing?.usage_count ?? null);
+    // This doc is a snapshot; a newer export's count and dates win over its older ones.
+    const usedCount = Number.isFinite(parsedUsed) ? Math.max(parsedUsed, existing?.usage_count ?? 0) : (existing?.usage_count ?? null);
+    const later = (a: string | null | undefined, b: string | null | undefined) => ([a, b].filter(Boolean).sort().pop() ?? null) as string | null;
     const tags = m["Tags"] ?? "";
     const collections = m["Collections"] ?? "";
     writeRow(
@@ -343,11 +426,11 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         trust_status: status && status !== "ACTIVE" ? "archived" : "imported_unreviewed",
         line_of_business_tags: lobTagsFor(collections, tags),
         domain_tags: domainTagsFor(collections, tags, rec.question),
-        origin: existing ? "responsive_export" : "library_doc",
+        origin: (existing?.origin ?? "library_doc") as "responsive_export" | "library_doc",
         origin_ref: rec.question_id,
         usage_count: Number.isFinite(usedCount) ? usedCount : null,
-        last_used_at: m["Last Used Date"] || null,
-        last_reviewed_at: m["Last Reviewed Date"] || null,
+        last_used_at: later(existing?.last_used_at, m["Last Used Date"]),
+        last_reviewed_at: later(existing?.last_reviewed_at, m["Last Reviewed Date"]),
         next_review_due_at: m["Next Review Date"] || null,
         metadata: {
           ...previousMeta,
@@ -358,6 +441,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
           project_name: m["Project Name"] ?? null,
           section_name: m["Section Name"] ?? null,
           alternate_questions: m["Alternate Questions"] || previousMeta.alternate_questions || "",
+          // D-039: this doc lists every answer used three or more times since 2025-07-01. Ranking reads it.
+          heavy_use: { since: "2025-07-01", min_uses: 3 },
         },
         tag_text: `${tags} ${collections} ${m["Alternate Questions"] ?? ""}`,
       },
@@ -367,9 +452,16 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     if (counts.library_entries % every === 0) say(`library doc: ${counts.library_entries} entries`);
   }
 
+  // 2b. With the full export loaded, answers it no longer has were deleted or replaced in Responsive.
+  if (exportIds.size) {
+    const gone = retireMissing(db, exportIds, new Date().toISOString());
+    counts.not_in_export = { archived: gone.archived.length, flagged: gone.flagged.length };
+    say(`responsive: ${gone.archived.length} answers not in the export archived, ${gone.flagged.length} reviewed ones flagged`);
+  }
+
   // 3. KB wiki articles.
   say("kb wiki: reading articles");
-  for (const article of readKbWiki(paths.kbWiki)) {
+  for (const article of present(paths.kbWiki) ? readKbWiki(paths.kbWiki) : []) {
     counts.kb_articles++;
     const fm = article.front_matter;
     const str = (k: string) => (typeof fm[k] === "string" ? (fm[k] as string) : "");
@@ -401,7 +493,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // 4. Facts registry plus the demo overlay.
   say("facts registry");
-  const facts = readFactsRegistry(paths.factsRegistry);
+  const facts = present(paths.factsRegistry) ? readFactsRegistry(paths.factsRegistry) : [];
   for (const fact of facts) {
     db.insert(facts_registry).values(fact).onConflictDoUpdate({ target: facts_registry.fact_id, set: fact }).run();
   }
@@ -409,7 +501,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // 5. SME list -> people and domain_owners.
   say("sme list");
-  await importSmeRoster(db, paths.smeList);
+  if (present(paths.smeList)) await importSmeRoster(db, paths.smeList);
 
   // 6. Refine (D-027) without a judge: quality flags, duplicates the words alone settle, and
   //    Jev verdicts cached by an earlier `scripts/refine-library.ts` run. Model-free.
