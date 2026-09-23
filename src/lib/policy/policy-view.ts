@@ -25,6 +25,7 @@ export const GROUP_LABEL: Record<string, string> = {
   drafting: "Drafting",
   governance: "Governance",
   sme: "SME",
+  library: "Library",
   spend: "Spend",
 };
 
@@ -46,8 +47,11 @@ const SETTING: Record<string, string> = {
   "drafting.stale_read_accept": "Out-of-date source line",
   "governance.number_check_mode": "Number check mode",
   "governance.blocked_certification_claims": "Blocked certification claims",
+  "sme.subject_judge_accept": "SME routing accept line",
   "sme.default_question_due_days": "SME question due",
   "sme.review_link_expiry_days": "Review link expiry",
+  "library.review_cadence_months": "Recheck interval",
+  "library.review_due_window_days": "Recheck notice",
   "spend.ceilings_usd": "Spend ceilings",
 };
 
@@ -70,8 +74,11 @@ const USED_ON: Record<string, string[]> = {
   "drafting.stale_read_accept": ["Answers"],
   "governance.number_check_mode": ["Answers", "Facts registry"],
   "governance.blocked_certification_claims": ["Answers"],
+  "sme.subject_judge_accept": ["Answers"],
   "sme.default_question_due_days": ["SME questions"],
   "sme.review_link_expiry_days": ["Library used"],
+  "library.review_cadence_months": ["Library", "Today"],
+  "library.review_due_window_days": ["Today"],
   "spend.ceilings_usd": ["Settings"],
 };
 
@@ -97,8 +104,9 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>);
     if (key.endsWith("_usd")) return { value: entries.map(([k, v]) => `${PROVIDER[k] ?? words(k)} ${usd(Number(v))}`).join(" · "), items: null };
-    const noun = key.includes("weights") ? "weights" : "values";
-    return { value: `${entries.length} ${noun}`, items: entries.map(([k, v]) => `${words(k)}: ${typeof v === "number" ? v.toFixed(2) : String(v)}`) };
+    const noun = key.includes("weights") ? "weights" : key.endsWith("_months") ? "subject areas" : "values";
+    const show = (v: unknown) => (typeof v !== "number" ? String(v) : key.endsWith("_months") ? `${v} ${v === 1 ? "month" : "months"}` : v.toFixed(2));
+    return { value: `${entries.length} ${noun}`, items: entries.map(([k, v]) => `${words(k)}: ${show(v)}`) };
   }
   if (typeof value === "number") {
     if (key.endsWith("_hours")) return { value: `${value} ${value === 1 ? "hour" : "hours"}`, items: null };

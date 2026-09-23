@@ -65,37 +65,37 @@ export function NewIntakeDialog() {
               </select>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="source_name">Source name</Label>
-              <Input id="source_name" name="source_name" placeholder="Shared RFP mailbox" autoComplete="off" />
+              <Label htmlFor="source_name">Mailbox or list it came through <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Input id="source_name" name="source_name" placeholder="rfp@tsico.com or BidNet Direct" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="sender_name">Sender or issuer</Label>
+              <Label htmlFor="sender_name">Sender or issuer <span className="font-normal text-muted-foreground">(optional)</span></Label>
               <Input id="sender_name" name="sender_name" autoComplete="off" />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="sender_email">Sender email</Label>
+              <Label htmlFor="sender_email">Sender email <span className="font-normal text-muted-foreground">(optional)</span></Label>
               <Input id="sender_email" name="sender_email" type="email" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="portal_name">Portal</Label>
+              <Label htmlFor="portal_name">Portal name <span className="font-normal text-muted-foreground">(optional)</span></Label>
               <Input id="portal_name" name="portal_name" placeholder="SaskTenders" autoComplete="off" />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="portal_url">Portal link</Label>
+              <Label htmlFor="portal_url">Portal link <span className="font-normal text-muted-foreground">(optional)</span></Label>
               <Input id="portal_url" name="portal_url" type="url" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="notes">Notes</Label>
+            <Label htmlFor="notes">Notes <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <Textarea id="notes" name="notes" rows={3} placeholder="What the message said, and anything the subject line leaves out." />
             <p className="text-xs text-muted-foreground">Read by the classifier along with the subject and any attached text.</p>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="files">Files</Label>
+            <Label htmlFor="files">Files <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <Input id="files" name="files" type="file" multiple className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold" />
             <p className="text-xs text-muted-foreground">Held with the intake event. They move into the package when you convert it to an RFP.</p>
           </div>

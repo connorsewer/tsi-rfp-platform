@@ -82,7 +82,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
         ref={findRef}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Filter"
+        placeholder="Filter by subject or sender"
         className="h-7 w-full rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
       />
     </label>

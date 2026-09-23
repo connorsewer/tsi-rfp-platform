@@ -458,7 +458,7 @@ export function AskExpertSheet({
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={did} className="text-[13px] font-medium">
-              Routes to the owner of
+              Subject area
             </label>
             <select
               id={did}
@@ -467,7 +467,7 @@ export function AskExpertSheet({
               className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
             >
               <option value="" disabled>
-                Pick a domain
+                Choose a subject area
               </option>
               {domains.map((d) => (
                 <option key={d} value={d}>

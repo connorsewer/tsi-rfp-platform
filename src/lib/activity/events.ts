@@ -84,6 +84,10 @@ const FAMILY_LABEL: Record<string, string> = {
   submission: "Submission",
   outcome: "Outcome",
   ai_run: "AI run",
+  final_qa: "Final QA",
+  person: "People",
+  domain_owner: "Subject owner",
+  document_import: "Word round-trip",
 };
 
 const sentence = (s: string) => {

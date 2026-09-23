@@ -85,7 +85,7 @@ export function AnswersInlineForm({
 
   if (!item) return null;
   const flagged = item.flags.length > 0;
-  const openHref = `${writeHref}?q=${item.requirementId}`;
+  const openHref = `${writeHref}?requirement=${item.requirementId}`;
 
   return (
     <form

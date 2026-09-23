@@ -48,7 +48,7 @@ export async function approveAnswer(rfp_id: string, formData: FormData): Promise
     override_reason: field(formData, "override_reason") || undefined,
   });
   refresh(rfp_id);
-  return result.ok ? { ok: true, message: `Approved version ${result.response_item.version} as ${DEMO_ACTOR_ID}.` } : { ok: false, message: result.error };
+  return result.ok ? { ok: true, message: `Approved version ${result.response_item.version}.` } : { ok: false, message: result.error };
 }
 
 export async function sendAnswerBack(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {

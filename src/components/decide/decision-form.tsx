@@ -12,8 +12,8 @@ import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEn
  * stays in the enum for older rows but isn't offered: the vault names three lanes.
  */
 export const LANES = [
-  { value: "standard_owner_decision", label: "Standard", help: "The decision owner decides." },
-  { value: "owner_pre_decided", label: "Owner pre-decided", help: "The owner already decided; you record it." },
+  { value: "standard_owner_decision", label: "Decision owner", help: "The decision owner decides." },
+  { value: "owner_pre_decided", label: "Owner decided earlier", help: "The owner already decided; you record it." },
   { value: "executive_override", label: "Executive override", help: "An executive decides over the lane." },
 ] as const;
 
@@ -113,7 +113,7 @@ export function DecisionForm({
       <input type="hidden" name="decision_package_id" value={decisionPackageId} />
 
       <fieldset>
-        <legend className={LEGEND}>Lane</legend>
+        <legend className={LEGEND}>Who decided</legend>
         <div className="grid gap-1.5 sm:grid-cols-3">
           {LANES.map((l, i) => (
             <label key={l.value} className={choiceClass(lane === l.value)} title={l.help}>

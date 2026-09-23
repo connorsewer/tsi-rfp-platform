@@ -64,7 +64,7 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         </DialogHeader>
         <form onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-1.5">
-            <Label htmlFor="rfp_name">Name</Label>
+            <Label htmlFor="rfp_name">RFP name</Label>
             <Input id="rfp_name" name="rfp_name" required aria-required="true" aria-invalid={error ? true : undefined} aria-describedby={error ? "add-rfp-error" : undefined} autoComplete="off" />
           </div>
           <div className="grid gap-1.5">

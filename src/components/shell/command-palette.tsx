@@ -115,7 +115,7 @@ export function CommandPalette() {
                   setQuery(q);
                   setSelected("");
                 }}
-                placeholder="Search RFPs, answers, acts"
+                placeholder="Search RFPs, answers and actions"
                 className="h-11 min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-tertiary"
               />
               <KbdHint>Esc</KbdHint>

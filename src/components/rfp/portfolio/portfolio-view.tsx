@@ -171,7 +171,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
             value={p.q}
             onChange={(e) => void setP({ q: e.target.value || null })}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-            placeholder="Filter by name, issuer, solicitation no."
+            placeholder="Filter by name, issuer or solicitation number"
             className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-tertiary"
           />
           <KbdHint>/</KbdHint>
