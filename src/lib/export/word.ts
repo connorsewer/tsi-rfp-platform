@@ -1,0 +1,176 @@
+import fs from "node:fs";
+import path from "node:path";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, TextRun } from "docx";
+import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
+
+/**
+ * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
+ * from `_system/scripts/tsi_docx.js` in the TSI Marketing workspace: set one dimension on a
+ * brand asset and let the other compute, or the logo ships stretched.
+ */
+export const DARK = "001E41", BRIGHT = "4396F6", GREY = "5A6472", INK = "1B2430", RULE = "D6DCE5";
+const FONT = "Calibri";
+const PAGE_W = 12240, PAGE_H = 15840, MARGIN = 1080;
+
+/** Intrinsic pixels from the PNG IHDR, so the second dimension is derived and never guessed. */
+function pngSize(file: string): { w: number; h: number } {
+  const head = fs.readFileSync(file).subarray(16, 24);
+  return { w: head.readUInt32BE(0), h: head.readUInt32BE(4) };
+}
+
+/** Width is set; height follows the real aspect ratio. */
+function logoRun(file: string, width: number): ImageRun {
+  const { w, h } = pngSize(file);
+  return new ImageRun({ type: "png", data: fs.readFileSync(file), transformation: { width, height: width * (h / w) } });
+}
+
+export const text = (t: string, o: { size?: number; color?: string; bold?: boolean; italics?: boolean } = {}) =>
+  new TextRun({ text: t, font: FONT, size: o.size ?? 21, color: o.color ?? INK, bold: o.bold, italics: o.italics });
+
+export const para = (t: string, o: Parameters<typeof text>[1] & { after?: number; before?: number } = {}) =>
+  new Paragraph({ spacing: { before: o.before ?? 0, after: o.after ?? 120 }, children: [text(t, o)] });
+
+export const heading = (t: string) =>
+  new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
+
+/** One paragraph per blank-line block; a single newline inside a block is a line break. */
+function bodyParagraphs(body: string): Paragraph[] {
+  const blocks = body.split(/\n{2,}/).filter((b) => b.trim());
+  if (!blocks.length) return [new Paragraph({ spacing: { after: 120 }, children: [text("")] })];
+  return blocks.map(
+    (block) =>
+      new Paragraph({
+        spacing: { after: 120 },
+        children: block.split("\n").map((line, i) => new TextRun({ text: line, font: FONT, size: 21, color: INK, break: i > 0 ? 1 : undefined })),
+      }),
+  );
+}
+
+/** An item's words inside a tagged content control, so an edited copy can be matched back. */
+export function taggedBody(tag: Parameters<typeof formatTag>[0], alias: string, words: string): Paragraph[] {
+  const marker = (t: string) => new Paragraph({ children: [text(t)] });
+  return [marker(START(formatTag(tag), alias)), ...bodyParagraphs(textForMode(words, tag.mode)), marker(END)];
+}
+
+/** Cover, body and the footer every TSI document carries, packed, with the controls wrapped. */
+export async function brandedDocx(cover: { title: string; subtitle: string; lines: string[] }, body: Paragraph[]): Promise<Buffer> {
+  const logo = path.join(process.cwd(), "public", "brand", "TSI_Primary_White.png");
+  const children: Paragraph[] = [
+    // The primary logo is white, so it needs the dark blue behind it.
+    new Paragraph({ alignment: AlignmentType.CENTER, shading: { type: ShadingType.CLEAR, fill: DARK, color: "auto" }, spacing: { before: 240, after: 480 }, children: [logoRun(logo, 190)] }),
+    new Paragraph({ spacing: { after: 120 }, children: [text(cover.title, { size: 40, bold: true, color: DARK })] }),
+    para(cover.subtitle, { size: 24, color: BRIGHT, bold: true, after: 240 }),
+    ...cover.lines.map((l, i) => para(l, { size: 19, color: GREY, after: i === cover.lines.length - 1 ? 480 : 60 })),
+    ...body,
+  ];
+  const doc = new Document({
+    styles: { default: { document: { run: { font: FONT, size: 21 } } } },
+    sections: [
+      {
+        properties: { page: { size: { width: PAGE_W, height: PAGE_H }, margin: { top: 1080, bottom: 1000, left: MARGIN, right: MARGIN, footer: 480 } } },
+        footers: {
+          default: new Footer({
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                border: { top: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 8 } },
+                children: [
+                  // The long company name appears exactly once, here (VoiceDNA).
+                  text("© 2026 Transworld Systems Inc.  |  Confidential and proprietary  |  ", { size: 15, color: GREY }),
+                  new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 15, color: GREY }),
+                ],
+              }),
+            ],
+          }),
+        },
+        children,
+      },
+    ],
+  });
+  return wrapControls(await Packer.toBuffer(doc));
+}
+
+const STATUS_WORDS: Record<string, string> = {
+  drafted: "drafted",
+  needs_source: "sent back for a source",
+  needs_domain_review: "in review",
+  owner_review: "in owner review",
+  approved: "approved",
+  final: "final",
+};
+
+const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+const day = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * A working copy of an RFP's answers for editing outside the app: every question in order,
+ * the latest version of each (drafts included), and an empty control where nothing is
+ * written yet, so a person can answer it in Word. `requirement_ids` narrows it to some answers.
+ */
+export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { requirement_ids?: string[] } = {}): Promise<{ buffer: Buffer; file_name: string; count: number }> {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) throw new Error("No such RFP.");
+  const latest = latestResponses(db, rfp_id);
+  const where = opts.requirement_ids?.length
+    ? and(eq(requirements.rfp_id, rfp_id), inArray(requirements.requirement_id, opts.requirement_ids))
+    : and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"));
+  const questions = db.select().from(requirements).where(where).orderBy(asc(requirements.ordinal)).all();
+  if (!questions.length) throw new Error("No questions to export.");
+
+  const body: Paragraph[] = [];
+  for (const q of questions) {
+    const answer = latest.get(q.requirement_id);
+    const label = q.source_label ?? `#${q.ordinal + 1}`;
+    body.push(heading(`${label} · ${q.requirement_text}`));
+    const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
+    body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
+    body.push(...taggedBody({ target_type: "response_item", target_id: q.requirement_id, version: answer?.version ?? 0, mode: "w" as TagMode }, `Answer ${label}`, answer?.response_text ?? ""));
+  }
+
+  const one = questions.length === 1 ? questions[0] : null;
+  const buffer = await brandedDocx(
+    {
+      title: rfp.rfp_name,
+      subtitle: one ? `Answer ${one.source_label ?? ""}`.trim() : rfp.issuer_name,
+      lines: [
+        `Working copy, ${day()}.`,
+        "Edit the answers in their boxes, with Track Changes on if you like. Citations show as [S1]; keep them where they belong. Upload this file back to the RFP to review each change.",
+      ],
+    },
+    body,
+  );
+  const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(one.source_label ?? "1")}` : "working copy"} - ${day()}.docx`;
+  return { buffer, file_name, count: questions.length };
+}
+
+/** Library entries at their current version, for editing outside the app. */
+export async function libraryWorkingCopy(db: Db, content_item_ids: string[]): Promise<{ buffer: Buffer; file_name: string; count: number }> {
+  if (!content_item_ids.length) throw new Error("No entries to export.");
+  const items = db.select().from(content_items).where(inArray(content_items.content_item_id, content_item_ids)).all();
+  const order = new Map(content_item_ids.map((id, i) => [id, i]));
+  items.sort((a, b) => (order.get(a.content_item_id) ?? 0) - (order.get(b.content_item_id) ?? 0));
+  const editable = items.filter((i) => i.origin !== "document_library");
+  if (!editable.length) throw new Error("Shelf documents are edited in their files, not here.");
+
+  const body: Paragraph[] = [];
+  for (const item of editable) {
+    body.push(heading(item.title));
+    body.push(para(`Version ${item.version}, ${item.trust_status.replace(/_/g, " ")}`, { size: 17, color: GREY, italics: true, after: 80 }));
+    body.push(...taggedBody({ target_type: "content_item", target_id: item.content_item_id, version: item.version, mode: "w" }, "Library entry", item.content_text_or_reference));
+  }
+  const one = editable.length === 1 ? editable[0] : null;
+  const buffer = await brandedDocx(
+    {
+      title: one ? one.title : "Library entries",
+      subtitle: "TSI answer library",
+      lines: [`Working copy, ${day()}.`, "Edit the words in their boxes. Upload this file back to the Library to review each change; an approved entry goes back to review when its words change."],
+    },
+    body,
+  );
+  const file_name = one ? `${safeName(one.title)} - ${day()}.docx` : `Library entries (${editable.length}) - ${day()}.docx`;
+  return { buffer, file_name, count: editable.length };
+}

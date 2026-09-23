@@ -38,6 +38,7 @@ export function ContentEditor({
   editable,
   history,
   save,
+  wordHref,
   children,
 }: {
   title: string;
@@ -47,6 +48,8 @@ export function ContentEditor({
   editable: boolean;
   history: VersionLine[];
   save: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
+  /** A Word copy of this entry that can be edited and uploaded back to the Library. */
+  wordHref?: string;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -130,6 +133,11 @@ export function ContentEditor({
             </button>
           )}
           <span className="flex-1" />
+          {editable && wordHref && (
+            <a href={wordHref} download className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+              Word copy
+            </a>
+          )}
           {editable && (
             <Button variant="outline" size="sm" onClick={open}>
               <Pencil aria-hidden />

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
+import { decideChange, importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -17,4 +18,21 @@ export async function createEntry(input: { title: string; body: string }): Promi
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath("/content");
   return { ok: true, message: "Entry saved as version 1. It's unreviewed until its owner records trust.", id: result.item.content_item_id };
+}
+
+/** An edited copy of library entries back from Word. Each change waits for a person. */
+export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boolean; message: string; href?: string }> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the edited .docx." };
+  const r = await importEditedDocument(getDb(), { rfp_id: null, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), actor_id: DEMO_ACTOR_ID });
+  if (!r.ok) return { ok: false, message: r.message };
+  revalidatePath("/content");
+  const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
+  return { ok: true, message: `${line}.`, href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
+}
+
+export async function decideLibraryChange(input: { change_id: string; decision: "accepted" | "rejected" }): Promise<{ ok: boolean; message: string }> {
+  const r = decideChange(getDb(), { change_id: input.change_id, decision: input.decision, actor_id: DEMO_ACTOR_ID });
+  revalidatePath("/content", "layout");
+  return { ok: r.ok, message: r.message };
 }

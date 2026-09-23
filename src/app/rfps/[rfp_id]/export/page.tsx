@@ -3,14 +3,17 @@ import { and, eq, like, or } from "drizzle-orm";
 import { ActionButton } from "@/components/decide/action-button";
 import { Quiet, Section } from "@/components/decide/section";
 import { FillForm } from "@/components/export/fill-form";
+import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { SectionKeys } from "@/components/tsi/section-keys";
+import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
+import { documentImportsFor } from "@/lib/export/upload";
 import { zohoPreview } from "@/lib/export/zoho";
-import { runDocxExport, runQuestionnaireFill, runZohoCsv } from "./actions";
+import { runQuestionnaireFill, runZohoCsv, uploadEditedCopy } from "./actions";
 
 export const metadata = { title: "Export · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -48,8 +51,8 @@ function CellList({ title, items, empty }: { title: string; items: string[]; emp
 const n = (v: unknown) => Number(v ?? 0);
 
 /**
- * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: the Word document, the questionnaire
- * fill and the Zoho preview, one column. Every export is a new file; nothing leaves this
+ * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: the Word document, the working copy
+ * that comes back from Word, the questionnaire fill and the Zoho preview, one column. Every export is a new file; nothing leaves this
  * laptop and nothing is written to Zoho (rule 8).
  */
 export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
@@ -66,30 +69,59 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const filled = lastEvent(db, rfp_id, "export.xlsx_filled");
   const csv = lastEvent(db, rfp_id, "export.zoho_csv_created");
   const preview = zohoPreview(db, rfp_id);
+  const uploads = documentImportsFor(db, rfp_id);
 
   return (
     <div className="@container flex max-w-[68ch] flex-col gap-3">
-      <SectionKeys acts={[{ key: "x", label: "Export the Word document", target: "#export-docx" }]} />
-      <p className="text-[13px] text-pretty text-muted-foreground">Every export is a new file in {FOLDER(rfp_id)}; the originals are never edited. Nothing leaves this laptop.</p>
+      <SectionKeys
+        acts={[
+          { key: "x", label: "Download the Word document", target: "#export-docx" },
+          { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
+        ]}
+      />
+      <p className="text-[13px] text-pretty text-muted-foreground">Every export is a new file, and the Word document and questionnaire are also kept in {FOLDER(rfp_id)}; the originals are never edited. Nothing is sent anywhere.</p>
 
       <div className="rounded-md border border-border bg-surface px-3">
         <Section n={1} id="s-docx" title="Word document" ev={docx ? `event:${docx.sequence}` : undefined}>
           <Quiet>Approved answers only, in requirement order, with sources and checks. Everything still open is listed at the end under &ldquo;Not yet approved&rdquo;.</Quiet>
-          <div id="export-docx">
-            <ActionButton
-              rfpId={rfp_id}
-              run={runDocxExport}
-              label={docx ? "Export again" : "Export the Word document"}
-              busyLabel="Writing the document"
-              failure="The export didn’t run"
-              variant={docx ? "outline" : "default"}
-              hint={docx ? undefined : "Nothing has been exported yet."}
-            />
+          <div>
+            <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: docx ? "outline" : "default" })}>
+              Download the Word document
+            </a>
           </div>
           {docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
         </Section>
 
-        <Section n={2} id="s-fill" title="Questionnaire" ev={filled ? `event:${filled.sequence}` : undefined}>
+        <Section n={2} id="s-word" title="Edit in Word">
+          <Quiet>
+            A working copy has every answer, drafts included, with a box for each one still unwritten. Edit it in Word, with Track Changes on if you like, and upload it here: each changed answer comes back to accept or reject, and an accepted change is saved as its next version.
+          </Quiet>
+          <div className="flex flex-wrap items-center gap-2">
+            <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline" })}>
+              Download working copy
+            </a>
+            <UploadCopy upload={uploadEditedCopy.bind(null, rfp_id)} />
+          </div>
+          {uploads.length > 0 && (
+            <ul className="flex flex-col gap-1 text-[13px]">
+              {uploads.slice(0, 5).map((u) => (
+                <li key={u.document_import_id} className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="min-w-0 truncate">{u.file_name}</span>
+                  <span className="text-xs text-muted-foreground">{formatDateTime(u.uploaded_at)}</span>
+                  {u.summary.changed === 0 ? (
+                    <span className="text-xs text-muted-foreground">no changes</span>
+                  ) : (
+                    <Link href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className="text-xs text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+                      {u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        <Section n={3} id="s-fill" title="Questionnaire" ev={filled ? `event:${filled.sequence}` : undefined}>
           <Quiet>Each approved answer goes into the cell its requirement names, as a value. The client&rsquo;s formatting is kept and no other cell is touched.</Quiet>
           {questionnaires.length === 0 ? (
             <Quiet>
@@ -116,7 +148,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           )}
         </Section>
 
-        <Section n={3} id="s-zoho" title="Zoho preview" ev={csv ? `event:${csv.sequence}` : undefined}>
+        <Section n={4} id="s-zoho" title="Zoho preview" ev={csv ? `event:${csv.sequence}` : undefined}>
           <Quiet>{preview.note}</Quiet>
           <div className="overflow-x-auto" role="region" aria-label="Zoho field preview" tabIndex={0}>
             <table className="w-full min-w-[34rem] border-separate border-spacing-0 text-[13px]">
