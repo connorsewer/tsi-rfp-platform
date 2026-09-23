@@ -1,0 +1,242 @@
+"use client";
+
+import { Search } from "lucide-react";
+import Link from "next/link";
+import { parseAsString, useQueryStates } from "nuqs";
+import { useEffect, useRef, useState } from "react";
+import { typingIn } from "@/components/library/keys";
+import { FacetMenu } from "@/components/tsi/facet-menu";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { PendingApproval } from "@/components/tsi/pending-approval";
+import type { FactUse, Proof, ProofKind, RegistryViewRow } from "@/lib/governance/registry";
+import { cn } from "@/lib/utils";
+
+const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
+const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
+
+export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[] };
+
+const PROOF_WORD: Record<ProofKind, string> = {
+  verified: "Verified",
+  external_safe: "External-safe",
+  needs_verification: "Needs verification",
+  pending: "Pending sign-off",
+  other: "Other",
+};
+
+/** "registry" -> "Registry"; "D1 overlay, pending sign-off" -> "D1 overlay". The proof column says the rest. */
+const sourceWord = (s: string) => {
+  const head = s.split(",")[0].trim();
+  return head[0].toUpperCase() + head.slice(1);
+};
+
+function ProofCell({ row }: { row: RegistryRow }) {
+  const { proof } = row;
+  if (proof.kind === "pending")
+    return <PendingApproval approver={proof.approver} href={`?ev=fact:${row.fact_id}`} title="The overlay stands in for the registry row until this person signs off. Sign-off happens outside the app." />;
+  const family = proof.kind === "verified" || proof.kind === "external_safe" ? "supports" : proof.kind === "needs_verification" ? "unverified" : "neutral";
+  return <GovernanceChip family={family} label={proof.label} />;
+}
+
+/**
+ * docs/ui/pages/write-registry.md (WO-UI-25). The only numbers an answer may reuse, with
+ * source and proof, so a writer can see why a number check came back amber or red.
+ * Read-only: the registry is rebuilt from the KB, and sign-off happens outside the app.
+ */
+export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: RegistryRow[] }) {
+  const [p, setP] = useQueryStates({ proof: parseAsString, q: parseAsString, used: parseAsString, ev: parseAsString }, { history: "replace" });
+  const [cursor, setCursor] = useState<string | null>(null);
+  const findRef = useRef<HTMLInputElement>(null);
+
+  const q = (p.q ?? "").toLowerCase().trim();
+  const usedHere = p.used === "1";
+  const shown = rows.filter((r) => (!p.proof || r.proof.kind === p.proof) && (!usedHere || r.used.length > 0) && (!q || r.label.toLowerCase().includes(q) || r.value_text.toLowerCase().includes(q)));
+  const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
+  const usedCount = rows.filter((r) => r.used.length > 0).length;
+  const proofs = (Object.keys(PROOF_WORD) as ProofKind[]).filter((k) => count(k) > 0);
+
+  const openFact = (id: string) => {
+    setCursor(id);
+    void setP({ ev: `fact:${id}` });
+  };
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
+      const k = e.key.toLowerCase();
+      const ids = shown.map((r) => r.fact_id);
+      const at = cursor ? ids.indexOf(cursor) : -1;
+      if (k === "j" || k === "k") {
+        e.preventDefault();
+        const next = ids[Math.min(ids.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
+        if (next) {
+          setCursor(next);
+          document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
+        }
+      } else if (k === "enter" && cursor && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
+        e.preventDefault();
+        openFact(cursor);
+      } else if (k === "u") {
+        e.preventDefault();
+        void setP({ used: usedHere ? null : "1" });
+      } else if (e.key === "/") {
+        e.preventDefault();
+        findRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (rows.length === 0) {
+    return <p className="px-6 py-8 text-[13px] text-muted-foreground">The registry is empty. Rebuild it from the KB with the import script in the README.</p>;
+  }
+
+  const facts = [
+    `${rows.length} facts`,
+    `${count("verified")} verified`,
+    count("needs_verification") && `${count("needs_verification")} need verification`,
+    count("pending") && `${count("pending")} pending sign-off`,
+    count("external_safe") && `${count("external_safe")} external-safe`,
+  ].filter(Boolean);
+
+  return (
+    <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
+        <div>
+          <p className="text-[13px]">{facts.join(" · ")}</p>
+          <p className="text-xs text-muted-foreground">The only place a reusable number comes from. A number that isn&rsquo;t here comes back amber: not wrong, not verified.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />
+          <label className="relative">
+            <span className="sr-only">Find a fact</span>
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <input
+              ref={findRef}
+              value={p.q ?? ""}
+              onChange={(e) => void setP({ q: e.target.value || null })}
+              placeholder="Find"
+              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+            />
+          </label>
+          <button
+            type="button"
+            aria-pressed={usedHere}
+            onClick={() => void setP({ used: usedHere ? null : "1" })}
+            className={cn(
+              "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] outline-offset-1 focus-visible:outline-2 focus-visible:outline-focus",
+              usedHere ? "border-activity bg-surface-selected font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
+            )}
+          >
+            Used here <span className="tabular-nums">{usedCount}</span>
+            <KbdHint>U</KbdHint>
+          </button>
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
+        <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Facts registry">
+          <thead>
+            <tr>
+              <th scope="col" className={cn(TH, "w-[220px] pl-6")}>
+                Fact
+              </th>
+              <th scope="col" className={cn(TH, "w-[180px]")}>
+                Value
+              </th>
+              <th scope="col" className={cn(TH, "w-auto")}>
+                Source
+              </th>
+              <th scope="col" className={cn(TH, "w-[180px]")}>
+                Proof
+              </th>
+              <th scope="col" className={cn(TH, "w-[200px]")}>
+                Supersedes
+              </th>
+              <th scope="col" className={cn(TH, "w-[96px] pr-6")}>
+                Used in
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-6 py-6 text-muted-foreground">
+                  {usedHere && !p.proof && !q ? (
+                    "No answer on this RFP cites a registry number yet."
+                  ) : (
+                    <>
+                      Nothing matches.{" "}
+                      <button type="button" className="text-link underline underline-offset-2" onClick={() => void setP({ proof: null, q: null, used: null })}>
+                        Clear filters
+                      </button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            )}
+            {shown.map((r) => {
+              const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
+              return (
+                <tr
+                  key={r.fact_id}
+                  data-row={r.fact_id}
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a,button,input")) return;
+                    openFact(r.fact_id);
+                  }}
+                  className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                >
+                  <th scope="row" className={cn(TD, "max-w-0 pl-6 text-left font-medium", on && "shadow-[inset_2px_0_0_var(--activity)]")}>
+                    <span className="block truncate" title={r.label}>
+                      {r.label}
+                    </span>
+                    {r.unit && <span className="block truncate text-xs font-normal text-muted-foreground">{r.unit}</span>}
+                  </th>
+                  <td className={cn(TD, "max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
+                    <span className="block truncate" title={r.value_text}>
+                      {r.value_text}
+                    </span>
+                  </td>
+                  <td className={cn(TD, "max-w-0")}>
+                    {sourceWord(r.source)}
+                    {r.note && (
+                      <span className="block truncate text-xs text-muted-foreground" title={r.note}>
+                        {r.note}
+                      </span>
+                    )}
+                  </td>
+                  <td className={TD}>
+                    <ProofCell row={r} />
+                  </td>
+                  <td className={cn(TD, "max-w-0 text-muted-foreground")}>
+                    {(r.supersedes || r.superseded_by) && (
+                      <span className="line-clamp-2" title={r.supersedes?.value_text ?? r.superseded_by?.value_text}>
+                        {r.supersedes ? `Replaces registry ${r.supersedes.value_text}` : `Superseded for the demo by ${r.superseded_by!.value_text}`}
+                      </span>
+                    )}
+                  </td>
+                  <td className={cn(TD, "max-w-0 pr-6")}>
+                    <span className="flex flex-wrap gap-x-1.5 font-mono text-xs">
+                      {r.used.map((u) => (
+                        <Link
+                          key={u.requirement_id}
+                          href={`/rfps/${rfpId}/drafting?requirement=${u.requirement_id}`}
+                          title={`Number check ${u.verdict}`}
+                          className={cn("underline underline-offset-2", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
+                        >
+                          {u.label}
+                        </Link>
+                      ))}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import {
   ai_runs,
   content_items,
@@ -102,6 +103,12 @@ export interface ChunkEvidence {
 export interface FactEvidence {
   kind: "fact";
   fact: { fact_id: string; label: string; value_text: string; unit: string | null; source: string; governance: string; as_of: string | null; note: string | null };
+  /** Registry words: "Verified", "Pending approval: Budish". */
+  proof: string;
+  /** "D1 overlay, pending sign-off" or "registry". */
+  source_label: string;
+  supersedes: { fact_id: string; value_text: string } | null;
+  superseded_by: { fact_id: string; value_text: string } | null;
 }
 
 export interface RunEvidence {
@@ -178,7 +185,15 @@ export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
 function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
   const f = db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
   if (!f) return missing("No registry fact with this id.");
-  return { kind: "fact", fact: { fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note } };
+  const v = registryOverlayView(db).find((r) => r.fact_id === fact_id)!;
+  return {
+    kind: "fact",
+    fact: { fact_id: f.fact_id, label: f.label, value_text: f.value_text, unit: f.unit, source: f.source, governance: f.governance, as_of: f.as_of, note: f.note },
+    proof: proofOf(v).label,
+    source_label: v.source,
+    supersedes: v.supersedes,
+    superseded_by: v.superseded_by,
+  };
 }
 
 function runSummary(r: typeof ai_runs.$inferSelect): RunEvidence["run"] {

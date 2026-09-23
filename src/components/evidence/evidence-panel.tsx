@@ -131,8 +131,18 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           <Tag>Facts registry</Tag>
           <p className="text-sm font-semibold">{data.fact.label}</p>
           <p className="text-[22px] leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit ? <span className="ml-1 text-sm font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
-          <Facts rows={[["Source", label(data.fact.source)], ["Governance", label(data.fact.governance)], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-xs">{data.fact.fact_id}</span>]]} />
+          <Facts rows={[["Source", data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-xs">{data.fact.fact_id}</span>]]} />
           {data.fact.note && <p className="text-[13px] text-muted-foreground">{data.fact.note}</p>}
+          {data.supersedes && (
+            <p className="text-[13px]">
+              Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
+            </p>
+          )}
+          {data.superseded_by && (
+            <p className="text-[13px]">
+              Superseded for the demo by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
+            </p>
+          )}
         </div>
       );
     case "run":

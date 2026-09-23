@@ -19,6 +19,7 @@ import vm from "node:vm";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { reindexAll } from "@/lib/retrieve/fts";
+import { demoOverlayRows, parseFactsRegistry } from "@/lib/retrieve/import/facts-registry";
 
 const target = process.env.DATABASE_PATH;
 if (!target || path.resolve(target) === path.resolve("./data/rfp.sqlite")) {
@@ -78,11 +79,12 @@ db.insert(S.content_items)
   )
   .run();
 reindexAll(db);
+// The registry as the recon doc copied it verbatim, plus the D1/D3 overlay, so the
+// Facts registry page shows the real 25 rows without the KB on disk.
+const recon = fs.readFileSync(path.join(process.cwd(), "docs/recon/library-structure-2026-09-22.md"), "utf8");
+const registryTable = recon.slice(recon.indexOf("**Full table, verbatim**"), recon.indexOf("## 5."));
 db.insert(S.facts_registry)
-  .values([
-    { fact_id: "demo-d1-company-headcount", label: "Company headcount", value_text: "10,000+", value_number: 10000, unit: "employees", source: "demo_overlay", governance: "pending_approval", as_of: "2026-09-21", note: "D1 overlay, pending sign-off. Supersedes the registry row (4,900)." },
-    { fact_id: "registry-founded", label: "Year founded", value_text: "1970", value_number: 1970, source: "registry", governance: "approved", as_of: "2026-01-01" },
-  ])
+  .values([...parseFactsRegistry(registryTable), ...demoOverlayRows()])
   .run();
 
 // ------------------------------------------------------------------ intake and rfps
