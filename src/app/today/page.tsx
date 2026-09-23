@@ -8,6 +8,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
 import { AttestInlineForm } from "@/components/today/attest-inline-form";
 import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
+import { GatesInlineForm } from "@/components/today/gates-inline-form";
 import { IntakeInlineForm } from "@/components/today/intake-inline-form";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
 import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
@@ -15,13 +16,14 @@ import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { convert, review } from "@/app/intake/actions";
+import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner } from "@/app/work/actions";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { doneToday, nextDueDate, openActs, type Act, type DoneAct } from "@/lib/today/acts";
-import { attestDefaults, confirmFieldsDetail, intakeQueue } from "@/lib/today/detail";
+import { attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue } from "@/lib/today/detail";
 
 export const metadata = { title: "Today · TSI RFX platform" };
 export const dynamic = "force-dynamic";
@@ -119,6 +121,20 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
   }
   if (act.formKind === "attest_package" && act.rfpId) {
     return <AttestInlineForm rfpId={act.rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} defaults={attestDefaults(db, act.rfpId)} nextHref={nextHref} head={head} submit={attest} />;
+  }
+  if (act.formKind === "decide_gates" && act.rfpId) {
+    return (
+      <GatesInlineForm
+        rfpId={act.rfpId}
+        actorId={DEMO_ACTOR_ID}
+        actorName={actor}
+        gates={gatesToDecide(db, act.rfpId)}
+        nextHref={nextHref}
+        head={head}
+        record={recordGateDisposition}
+        recordPasses={recordSuggestedPasses}
+      />
+    );
   }
   if (act.formKind === "classify_intake") {
     return <IntakeInlineForm items={intakeQueue(db)} actorName={actor} nextHref={nextHref} head={head} review={review} convert={convert} />;

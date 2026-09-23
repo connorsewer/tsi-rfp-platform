@@ -41,6 +41,7 @@ export function GateForm({
   actorName = "Nikki Parker",
   record,
   keys = false,
+  onRecorded,
 }: {
   rfpId: string;
   gateId: string;
@@ -52,6 +53,8 @@ export function GateForm({
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   /** Own 1 to 6 and ⌘↵ while this form is the open sheet. */
   keys?: boolean;
+  /** Runs after the disposition is recorded, before the refresh (Today moves on from here). */
+  onRecorded?: () => void;
 }) {
   const [disposition, setDisposition] = useState("");
   const [notes, setNotes] = useState("");
@@ -80,6 +83,7 @@ export function GateForm({
       toast(r.message);
       setDisposition("");
       setNotes("");
+      onRecorded?.();
       router.refresh();
     });
   };
@@ -150,7 +154,7 @@ export function GateForm({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!!missing || pending} aria-busy={pending}>
+        <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
           Record gate disposition
           {keys && <KbdHint onDark>⌘↵</KbdHint>}

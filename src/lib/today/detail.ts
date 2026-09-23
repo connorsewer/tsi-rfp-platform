@@ -1,6 +1,7 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, intake_events, portal_checklists } from "@/lib/domain/schema";
+import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
 import { suggestedOutcome } from "@/lib/intake/outcomes";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
@@ -120,4 +121,16 @@ export function intakeQueue(db: Db): IntakeQueueItem[] {
       convert: { rfp_name: r.subject_line ?? "", issuer_name: r.sender_name ?? r.source_name ?? "" },
     };
   });
+}
+
+/** How much judgment a suggestion leaves: a likely fail first, a likely pass last. */
+const GATE_ORDER: Record<string, number> = { likely_fail_candidate: 0, unresolved: 1, conditional_candidate: 2, pass_candidate: 3 };
+
+/** The decide_gates act's gates: every unresolved one, the ones that need judgment first, then package order. */
+export function gatesToDecide(db: Db, rfpId: string): Array<RequirementView & { gate: NonNullable<RequirementView["gate"]> }> {
+  return requirementsView(db, rfpId)
+    .rows.filter((r): r is RequirementView & { gate: NonNullable<RequirementView["gate"]> } => r.gate?.disposition === "unresolved")
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => (GATE_ORDER[a.r.gate.classification] ?? 1) - (GATE_ORDER[b.r.gate.classification] ?? 1) || a.i - b.i)
+    .map(({ r }) => r);
 }

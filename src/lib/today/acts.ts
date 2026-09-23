@@ -75,7 +75,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 };
 
 /** Which form the Today detail pane renders; `link` opens the act in its stage. */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "link" | "readonly";
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -312,7 +312,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `${plural(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
         stage: "Package › Requirements",
-        formKind: "link",
+        formKind: "decide_gates",
         counts: { unverified: gates.length, suggested: true },
         priority: "critical_gate",
         running: jobFor(rfp.rfp_id, "extraction"),
