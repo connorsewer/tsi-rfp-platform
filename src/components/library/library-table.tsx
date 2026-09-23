@@ -36,6 +36,7 @@ const helper = createColumnHelper<typeof features, LibraryTableRow>();
 const COL: Record<string, { th: string; td?: string }> = {
   title: { th: "w-auto" },
   match: { th: "w-[36%]", td: "text-muted-foreground" },
+  summary: { th: "w-[36%] @max-[40rem]:hidden", td: "text-muted-foreground @max-[40rem]:hidden" },
   trust: { th: "w-[128px]" },
   // Container queries: a narrow table (evidence panel open) drops the low-priority columns first.
   topic: { th: "w-[118px] @max-[30rem]:hidden", td: "@max-[30rem]:hidden" },
@@ -74,6 +75,11 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         helper.accessor("title", {
           header: "Title",
           cell: (c) => c.getValue(),
+        }),
+        helper.accessor((r) => r.summary ?? "", {
+          id: "summary",
+          header: "Summary",
+          cell: (c) => <span title={c.getValue()}>{c.getValue()}</span>,
         }),
         helper.accessor((r) => r.snippet ?? "", {
           id: "match",

@@ -8,6 +8,7 @@ import { supportTierRecommenderTask } from "./support-tier-recommender";
 import { kickoffAndProjectPlanGeneratorTask } from "./kickoff-and-project-plan-generator";
 import { contentRetrievalAndResponseDraftTask } from "./content-retrieval-and-response-draft";
 import { smeQuestionDrafterTask } from "./sme-question-drafter";
+import { libraryItemSummarizerTask } from "./library-item-summarizer";
 
 export {
   intakeClassifierTask,
@@ -20,6 +21,7 @@ export {
   kickoffAndProjectPlanGeneratorTask,
   contentRetrievalAndResponseDraftTask,
   smeQuestionDrafterTask,
+  libraryItemSummarizerTask,
 };
 
 export type {
@@ -35,6 +37,7 @@ export type { SupportTierRecommenderInput, SupportTierRecommendationOutputT } fr
 export type { KickoffAndProjectPlanInput, ProjectPlanOutputT } from "./kickoff-and-project-plan-generator";
 export type { ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT } from "./content-retrieval-and-response-draft";
 export type { SmeQuestionDrafterInput, SmeQuestionDraftOutputT } from "./sme-question-drafter";
+export type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "./library-item-summarizer";
 
 /** Every task, keyed by id — matches `TASK_OUTPUT_SCHEMAS` in ../task-schemas.ts. */
 export const TASKS = {
@@ -48,4 +51,5 @@ export const TASKS = {
   "AI-TASK-008": kickoffAndProjectPlanGeneratorTask,
   "AI-TASK-009": contentRetrievalAndResponseDraftTask,
   "AI-TASK-011": smeQuestionDrafterTask,
+  "AI-TASK-012": libraryItemSummarizerTask,
 } as const;

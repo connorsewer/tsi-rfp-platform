@@ -20,6 +20,8 @@ export const people = sqliteTable("people", {
   person_id: uuid().primaryKey(),
   name: text().notNull(),
   email: text(),
+  /** From the SME list, so a question can reach the SME or their backup by phone. */
+  phone: text(),
   department: text(),
   title: text(),
   /** Free text from the SME list: what they answer for. */

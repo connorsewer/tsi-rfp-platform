@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
+import { and, eq, isNull } from "drizzle-orm";
 import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, indexContentItem, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
@@ -8,7 +9,7 @@ import { parseLibraryDoc } from "./library-doc";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
-import { readSmeList } from "./sme-list";
+import { readSmeRoster, type SmeRoster } from "./sme-list";
 import { domainTagsFor, splitCollections } from "../domains";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
@@ -102,7 +103,7 @@ export function contentHash(title: string, body: string): string {
   return createHash("sha256").update(`${title}\n${body}`, "utf8").digest("hex");
 }
 
-interface ContentRow {
+export interface ContentRow {
   title: string;
   content_type: string;
   body: string;
@@ -121,7 +122,7 @@ interface ContentRow {
 }
 
 /** Prepared statements, built once per import. */
-function statements(db: Db) {
+export function statements(db: Db) {
   const client = rawClient(db);
   return {
     findAnswer: client.prepare(
@@ -131,7 +132,7 @@ function statements(db: Db) {
     findByOrigin: client.prepare(
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
-    current: client.prepare(`SELECT content_hash, trust_status FROM content_items WHERE content_item_id = ?`),
+    current: client.prepare(`SELECT content_hash, trust_status, metadata, domain_tags FROM content_items WHERE content_item_id = ?`),
     insert: client.prepare(
       `INSERT INTO content_items (content_item_id, title, content_type, content_text_or_reference, content_hash,
          trust_status, line_of_business_tags, domain_tags, origin, origin_ref, usage_count, last_used_at,
@@ -146,11 +147,15 @@ function statements(db: Db) {
     ),
   };
 }
-type Statements = ReturnType<typeof statements>;
+export type Statements = ReturnType<typeof statements>;
 
-function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | null, correlation_id: string): string {
+export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: string | null, correlation_id: string): string {
   const id = existingId ?? randomUUID();
-  const hash = contentHash(row.title, row.body);
+  const hash = contentHash(input.title, input.body);
+  const current = existingId
+    ? (st.current.get(id) as { content_hash: string; trust_status: string; metadata: string; domain_tags: string })
+    : null;
+  const row = current ? keepEnrichment(input, current, hash) : input;
   const args = [
     row.title,
     row.content_type,
@@ -168,8 +173,7 @@ function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | 
   ];
   // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion (H2).
   // Unchanged text keeps its version; the tags, usage and review dates still refresh (A8).
-  if (existingId) {
-    const current = st.current.get(id) as { content_hash: string; trust_status: string };
+  if (current) {
     const changed = current.content_hash !== hash;
     st.update.run(...args.slice(0, 4), ...args.slice(5), changed ? 1 : 0, id);
     // New text under an approved status would vouch for words nobody reviewed.
@@ -184,6 +188,22 @@ function writeRow(db: Db, st: Statements, row: ContentRow, existingId: string | 
     tags: tagText(row.tag_text, row.line_of_business_tags, row.domain_tags),
   });
   return id;
+}
+
+/**
+ * The tagging pass (D-020, retrieve/enrich.ts) writes `metadata.enrichment` and adds topics.
+ * A re-import rebuilds metadata and tags from the source, so it carries both over while the
+ * text is the one the pass read; new text drops them, and the pass picks the item up again.
+ */
+function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tags: string }, hash: string): ContentRow {
+  const meta = JSON.parse(current.metadata || "{}") as { enrichment?: { content_hash?: string; topics_added?: string[] } };
+  const e = meta.enrichment;
+  if (!e || e.content_hash !== hash) return row;
+  return {
+    ...row,
+    domain_tags: [...new Set([...row.domain_tags, ...(e.topics_added ?? [])])],
+    metadata: { ...row.metadata, enrichment: e },
+  };
 }
 
 // ------------------------------------------------------------- importAll
@@ -377,35 +397,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // 5. SME list -> people and domain_owners.
   say("sme list");
-  const smes = await readSmeList(paths.smeList);
-  const primaryTaken = new Set<string>();
-  for (const sme of smes) {
-    const existing = db.select().from(people).all().find((p) => p.name === sme.name && p.email === sme.email);
-    const person_id =
-      existing?.person_id ??
-      db
-        .insert(people)
-        .values({
-          name: sme.name,
-          email: sme.email,
-          department: sme.department,
-          title: sme.title,
-          rfp_responsibility: sme.rfp_responsibility,
-        })
-        .returning()
-        .get().person_id;
-    for (const domain of sme.domains) {
-      const role_type = primaryTaken.has(domain) ? "contributor" : "primary";
-      primaryTaken.add(domain);
-      const already = db
-        .select()
-        .from(domain_owners)
-        .all()
-        .some((d) => d.person_id === person_id && d.domain === domain);
-      if (already) continue;
-      db.insert(domain_owners).values({ person_id, domain, role_type }).run();
-    }
-  }
+  await importSmeRoster(db, paths.smeList);
 
   // Tallies straight from the tables, so a rerun reports the real state.
   const client = rawClient(db);
@@ -429,6 +421,84 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     .run();
   say("import complete");
   return counts;
+}
+
+export interface SmeImportResult {
+  roster: SmeRoster;
+  people_added: number;
+  owners_added: number;
+  /** Current ownerships closed because the list marks the person as leaving. */
+  owners_ended: number;
+}
+
+/**
+ * SME list -> `people` and `domain_owners`. By-person lists (v3) make the first person named
+ * for a domain its primary and the rest contributors; by-subject and by-role lists say the role
+ * outright. A person is matched by name and email, and a rerun fills a phone or email the
+ * earlier list lacked. Nobody is removed: someone marked leaving keeps their `people` row and
+ * older records, and their current ownerships get an `effective_to`, so questions stop
+ * routing to them.
+ */
+export async function importSmeRoster(db: Db, file: string, now = new Date()): Promise<SmeImportResult> {
+  const roster = await readSmeRoster(file);
+  const everyone = db.select().from(people).all();
+  const idByName = new Map<string, string>();
+  let people_added = 0;
+  let owners_added = 0;
+  let owners_ended = 0;
+  for (const c of roster.contacts) {
+    const existing =
+      everyone.find((p) => p.name === c.name && (p.email === c.email || !c.email || !p.email)) ?? everyone.find((p) => p.name === c.name);
+    if (existing) {
+      const fill = {
+        email: existing.email ?? c.email,
+        phone: c.phone ?? existing.phone,
+        title: existing.title ?? c.title,
+        department: existing.department ?? c.department,
+        rfp_responsibility: existing.rfp_responsibility ?? c.rfp_responsibility,
+      };
+      db.update(people).set(fill).where(eq(people.person_id, existing.person_id)).run();
+      idByName.set(c.name, existing.person_id);
+      continue;
+    }
+    const row = db
+      .insert(people)
+      .values({ name: c.name, email: c.email, phone: c.phone, department: c.department, title: c.title, rfp_responsibility: c.rfp_responsibility })
+      .returning()
+      .get();
+    everyone.push(row);
+    idByName.set(c.name, row.person_id);
+    people_added++;
+  }
+
+  const ended = now.toISOString();
+  for (const name of roster.leaving) {
+    for (const p of everyone.filter((q) => q.name === name)) {
+      owners_ended += db
+        .update(domain_owners)
+        .set({ effective_to: ended })
+        .where(and(eq(domain_owners.person_id, p.person_id), isNull(domain_owners.effective_to)))
+        .run().changes;
+    }
+  }
+
+  const owners = db.select().from(domain_owners).where(isNull(domain_owners.effective_to)).all();
+  const primaryTaken = new Set(owners.filter((o) => o.role_type === "primary").map((o) => o.domain));
+  for (const a of roster.assignments) {
+    const person_id = idByName.get(a.name);
+    if (!person_id) continue;
+    const role_type = roster.layout !== "by_person" || a.role !== "primary" ? a.role : primaryTaken.has(a.domain) ? "contributor" : "primary";
+    if (role_type === "primary") primaryTaken.add(a.domain);
+    if (owners.some((o) => o.person_id === person_id && o.domain === a.domain && (o.subdomain ?? null) === (a.subject ?? null) && o.role_type === role_type)) continue;
+    const row = db
+      .insert(domain_owners)
+      .values({ person_id, domain: a.domain, subdomain: a.subject, line_of_business: a.line_of_business, role_type })
+      .returning()
+      .get();
+    owners.push(row);
+    owners_added++;
+  }
+  return { roster, people_added, owners_added, owners_ended };
 }
 
 /** KB `article_type` -> `CONTENT_TYPE`. */

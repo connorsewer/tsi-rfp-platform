@@ -2,6 +2,7 @@ import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
+import { shelfOf } from "./shelves";
 
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
@@ -23,10 +24,17 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
       origin: content_items.origin,
       type: content_items.content_type,
       length: sql<number>`length(${content_items.content_text_or_reference})`,
+      storedShelf: sql<string | null>`json_extract(${content_items.metadata}, '$.shelf')`,
+      summary: sql<string | null>`substr(json_extract(${content_items.metadata}, '$.enrichment.summary'), 1, 200)`,
     })
     .from(content_items)
     .all()
-    .map((r) => ({ ...r, lob: r.lob ?? [], topic: r.topic ?? [] }));
+    .map(({ storedShelf, ...r }) => ({
+      ...r,
+      lob: r.lob ?? [],
+      topic: r.topic ?? [],
+      shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
+    }));
 }
 
 export interface LibraryHealth {

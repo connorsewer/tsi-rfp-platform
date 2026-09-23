@@ -21,6 +21,7 @@ import { typingIn } from "./keys";
 const list = parseAsArrayOf(parseAsString).withDefault([]);
 const PARAMS = {
   q: parseAsString.withDefault(""),
+  shelf: list,
   trust: list,
   lob: list,
   topic: list,
@@ -36,6 +37,7 @@ const ORIGIN_WORDS: Record<string, string> = {
   kb_wiki: "the KB",
   library_doc: "the library document",
   facts_registry: "the facts registry",
+  document_library: "SharePoint",
 };
 
 function joinAnd(words: string[]): string {
@@ -98,7 +100,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const searching = !!p.q && search?.q !== p.q;
 
   // ---------------------------------------------------------------- filter, count, sort
-  const filters: LibraryFilters = useMemo(() => ({ trust: p.trust, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue }), [p.trust, p.lob, p.topic, p.type, p.origin, p.queue]);
+  const filters: LibraryFilters = useMemo(() => ({ shelf: p.shelf, trust: p.trust, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue }), [p.shelf, p.trust, p.lob, p.topic, p.type, p.origin, p.queue]);
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
@@ -111,7 +113,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  const clearFilters = () => void setP({ trust: null, lob: null, topic: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ shelf: null, trust: null, lob: null, topic: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -152,11 +154,13 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   }, [view, selectedId, select, open]);
 
   // ---------------------------------------------------------------- columns
+  const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
-    const v: Record<string, boolean> = { match: !!hitMap };
+    // Search results show why each matched; otherwise the tagging pass's summary line, once it has run.
+    const v: Record<string, boolean> = { match: !!hitMap, summary: !hitMap && hasSummaries };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
     return v;
-  }, [p.cols, hitMap]);
+  }, [p.cols, hitMap, hasSummaries]);
   const toggleColumn = (c: OptionalColumn, on: boolean) => void setP({ cols: on ? [...new Set([...p.cols, c])] : p.cols.filter((x) => x !== c) });
   const onVisibleChange = useCallback(
     (next: Record<string, boolean>) => void setP({ cols: OPTIONAL_COLUMNS.filter((c) => next[c]) }),
@@ -204,7 +208,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 ref={searchRef}
                 type="search"
                 aria-label="Search the library"
-                placeholder={`Search ${fmt(total)} answers`}
+                placeholder={`Search ${fmt(total)} answers and documents`}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {

@@ -2,7 +2,7 @@
  * `npx tsx scripts/pack-hosted-data.ts`
  *
  * Packs the laptop's data for the hosted copy (docs/DEPLOY.md): a consistent snapshot of
- * the db (safe while the dev server runs) plus the uploaded package and intake files, as
+ * the db (safe while the dev server runs) plus the uploaded package, intake and library files, as
  * data/hosted-data.tar.gz. Upload that file to the host's /app/data volume and restart;
  * scripts/start-hosted.sh unpacks it on boot.
  *
@@ -36,7 +36,7 @@ async function main() {
   db.$client.close();
 
   const out = path.join("data", "hosted-data.tar.gz");
-  const folders = ["packages", "intake"].filter((d) => fs.existsSync(path.join("data", d)));
+  const folders = ["packages", "intake", "library"].filter((d) => fs.existsSync(path.join("data", d)));
   execFileSync("tar", ["czf", out, "-C", stage, "hosted.sqlite", "-C", path.resolve("data"), ...folders]);
   fs.rmSync(stage, { recursive: true, force: true });
 

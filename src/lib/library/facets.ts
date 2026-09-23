@@ -8,7 +8,7 @@
  * doesn't zero the other LOB options.
  */
 
-export const FACET_KEYS = ["trust", "lob", "topic", "type", "origin"] as const;
+export const FACET_KEYS = ["shelf", "trust", "lob", "topic", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -28,6 +28,10 @@ export interface LibraryRow {
   origin: string;
   type: string;
   length: number;
+  /** lib/library/shelves.ts: answers, knowledge articles, or the shelf a SharePoint file landed on. */
+  shelf: string;
+  /** One line from the tagging pass (D-020), when it has run. */
+  summary: string | null;
 }
 
 export const QUEUES = ["review", "expiring"] as const;
@@ -49,6 +53,8 @@ export const EXPIRING_DAYS = 30;
 
 export function facetValues(row: LibraryRow, key: FacetKey): string[] {
   switch (key) {
+    case "shelf":
+      return [row.shelf];
     case "trust":
       return [row.trust];
     case "lob":
