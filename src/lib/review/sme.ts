@@ -6,6 +6,7 @@ import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-draf
 import { domain_owners, people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
+import type { SmeReplyRead } from "./sme-check";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -183,7 +184,7 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
 }
 
 /** The answer comes back by whatever means; a person types it here. */
-export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string }): SmeUpdate {
+export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null }): SmeUpdate {
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (!input.answer_text.trim()) return { ok: false, error: "Paste what the SME said." };
@@ -200,6 +201,8 @@ export function recordAnswer(db: Db, input: { sme_question_id: string; answer_te
     domain: question.domain,
     was_overdue: existing.status === "overdue",
     characters: input.answer_text.length,
+    // D-037: Jev's read of the reply, when one was taken before recording.
+    ...(input.reply_read ? { reply_read: input.reply_read } : {}),
   });
   return { ok: true, question };
 }
