@@ -20,6 +20,7 @@ import { getDb } from "@/lib/domain/db";
 import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
+import { lossThemes, winningMaterial } from "@/lib/outcomes/lessons";
 import { trackRecord } from "@/lib/outcomes/outcomes";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -70,6 +71,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const v = decisionView(db, rfp_id);
   if (!v) notFound();
   const record = trackRecord(db, rfp_id);
+  // Themes read every similar loss, not only the lines listed.
+  const all = trackRecord(db, rfp_id, Infinity);
+  const lessons = { lost: all.lines.filter((l) => l.final_outcome === "lost").length, themes: lossThemes(all), material: winningMaterial(db, rfp_id) };
   const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
@@ -121,7 +125,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <h2 id="track-record-h" className="text-[13px] font-medium">
             Track record
           </h2>
-          <TrackRecordList record={record} lineOfBusiness={lob} />
+          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
         </section>
       </div>
     );
@@ -314,7 +318,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         </Section>
 
         <Section n={9} id="s-track-record" title="Track record">
-          <TrackRecordList record={record} lineOfBusiness={lob} />
+          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
         </Section>
 
         <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>

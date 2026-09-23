@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, retrieval_snapshots, review_requests } from "@/lib/domain/schema";
+import { inLossesOnly, outcomeSignals } from "@/lib/outcomes/signals";
 
 /**
  * write-library-used.md (WO-UI-25). Every library item the RFP's current answers cite,
@@ -26,6 +27,8 @@ export interface LibraryUsedRow {
   /** The item's hash differs from the one frozen in a citing answer's snapshot. */
   changed_since_cited: boolean;
   review: { due_at: string | null; reviewer: string } | null;
+  /** Cited in this many lost bids and never in a win (D-033): worth a rework. Null otherwise. */
+  losses_only: number | null;
 }
 
 export interface LibraryUsed {
@@ -75,6 +78,7 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
       .map((r) => [r.target, { due_at: r.due_at, reviewer: names.get(r.reviewer) ?? r.reviewer }] as const),
   );
 
+  const signals = outcomeSignals(db);
   const rows = items.map(
     (c): LibraryUsedRow => ({
       id: c.content_item_id,
@@ -89,15 +93,16 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
       cited_by: (citedBy.get(c.content_item_id) ?? []).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })),
       changed_since_cited: pinned.has(c.content_item_id) && !pinned.get(c.content_item_id)!.has(c.content_hash),
       review: open.get(c.content_item_id) ?? null,
+      losses_only: inLossesOnly(signals.get(c.content_item_id)) ? signals.get(c.content_item_id)!.lost : null,
     }),
   );
   // Weakest first: not approved, then changed, then by title.
-  const weight = (r: LibraryUsedRow) => (APPROVED_TRUST.includes(r.trust_status as never) ? 2 : 0) + (r.changed_since_cited ? -1 : 0);
+  const weight = (r: LibraryUsedRow) => (APPROVED_TRUST.includes(r.trust_status as never) ? 2 : 0) + (r.changed_since_cited || r.losses_only ? -1 : 0);
   rows.sort((a, b) => weight(a) - weight(b) || a.title.localeCompare(b.title));
   return { rows, answers: answers.length };
 }
 
-/** Rows a bulk "Send for review" should pick up: not approved, not already requested, still in circulation. */
+/** Rows a bulk "Send for review" should pick up: not approved, changed, or only ever in losses; not already requested; still in circulation. */
 export function needsReview(r: LibraryUsedRow): boolean {
-  return !r.review && !OUT_OF_CIRCULATION.includes(r.trust_status as never) && (!APPROVED_TRUST.includes(r.trust_status as never) || r.changed_since_cited);
+  return !r.review && !OUT_OF_CIRCULATION.includes(r.trust_status as never) && (!APPROVED_TRUST.includes(r.trust_status as never) || r.changed_since_cited || !!r.losses_only);
 }
