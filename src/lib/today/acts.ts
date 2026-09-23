@@ -75,7 +75,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 };
 
 /** Which form the Today detail pane renders; `link` opens the act in its stage. */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "link" | "readonly";
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -640,7 +640,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       evidenceSummary: `${plural(received.length, "item")} arrived and ${received.length === 1 ? "hasn't" : "haven't"} been classified. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to say what it is and what happens next.`,
       href: "/intake",
       stage: "Intake",
-      formKind: "link",
+      formKind: "classify_intake",
       priority: "milestone_delay",
     });
   }

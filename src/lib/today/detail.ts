@@ -1,9 +1,11 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, portal_checklists } from "@/lib/domain/schema";
+import { extracted_fields, intake_events, portal_checklists } from "@/lib/domain/schema";
+import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
+import { suggestedOutcome } from "@/lib/intake/outcomes";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
-/** Read-only loaders for the three forms the Today detail pane renders inline (WO-UI-06). */
+/** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
 
 export interface OpenField {
   id: string;
@@ -69,4 +71,53 @@ export function attestDefaults(db: Db, rfpId: string): AttestDefaults | null {
     known_gaps: row.known_gaps,
     access_blockers: row.access_blockers,
   };
+}
+
+export interface IntakeQueueItem {
+  id: string;
+  subject: string;
+  received: string;
+  channel: string;
+  sender: string | null;
+  senderEmail: string | null;
+  portal: string | null;
+  files: string[];
+  notes: string | null;
+  /** The classifier's reading, when it ran and the provider answered. */
+  classification: string | null;
+  rationale: string | null;
+  confidence: number | null;
+  suggestedOutcome: string | null;
+  suggestedLob: string | null;
+  duplicateOf: string | null;
+  /** Prefill for Convert to RFP, the Intake page's own defaults. */
+  convert: { rfp_name: string; issuer_name: string };
+}
+
+/** Every unclassified intake row, oldest first: the classify_intake act's queue. */
+export function intakeQueue(db: Db): IntakeQueueItem[] {
+  const rows = db.select().from(intake_events).where(eq(intake_events.state, "received")).orderBy(asc(intake_events.received_datetime)).all();
+  const failures = classificationFailures(db);
+  return rows.map((r) => {
+    const detail = intakeDetail(db, r.intake_event_id);
+    const read = r.classification !== "unclassified" && !failures.has(r.intake_event_id);
+    return {
+      id: r.intake_event_id,
+      subject: r.subject_line ?? "No subject",
+      received: r.received_datetime,
+      channel: r.source_channel,
+      sender: r.sender_name,
+      senderEmail: r.sender_email,
+      portal: r.portal_name,
+      files: detail.files.map((f) => f.original_filename),
+      notes: detail.notes,
+      classification: read ? r.classification : null,
+      rationale: read ? r.recommendation_rationale : null,
+      confidence: read ? r.recommendation_confidence : null,
+      suggestedOutcome: read ? suggestedOutcome(r.recommended_action) : null,
+      suggestedLob: read ? r.recommended_line_of_business : null,
+      duplicateOf: r.duplicate_of_intake_event_id,
+      convert: { rfp_name: r.subject_line ?? "", issuer_name: r.sender_name ?? r.source_name ?? "" },
+    };
+  });
 }
