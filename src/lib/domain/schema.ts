@@ -504,6 +504,32 @@ export const content_items = sqliteTable(
   (t) => [index("content_items_origin_idx").on(t.origin), index("content_items_hash_idx").on(t.content_hash)],
 );
 
+/**
+ * Append-only history of a library item's words. `content_items` holds the current text;
+ * each row here is one version of it, so an old retrieval snapshot's hash still resolves to
+ * the text it froze. The first edit writes the imported text as the row it started from.
+ */
+export const content_item_versions = sqliteTable(
+  "content_item_versions",
+  {
+    content_item_version_id: uuid().primaryKey(),
+    content_item_id: text().notNull().references(() => content_items.content_item_id),
+    version: integer().notNull(),
+    title: text().notNull(),
+    body: text().notNull(),
+    content_hash: text().notNull(),
+    /** A person, or `retrieve.import` for the text an import wrote. */
+    actor_id: text().notNull(),
+    via: text({ enum: E.CONTENT_VERSION_VIA }).notNull(),
+    /** What changed and why, when the writer said. */
+    note: text(),
+    /** The review request or document import that carried the change. */
+    related_object_id: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("content_item_versions_item_version_idx").on(t.content_item_id, t.version), index("content_item_versions_hash_idx").on(t.content_hash)],
+);
+
 /** Append-only. Written when a human changes trust status (BR-013). */
 export const verification_ledger = sqliteTable("verification_ledger", {
   ledger_id: uuid().primaryKey(),
@@ -644,6 +670,57 @@ export const review_requests = sqliteTable(
     revoked_at: text(),
   },
   (t) => [index("review_requests_target_idx").on(t.target_type, t.target_id), index("review_requests_rfp_idx").on(t.rfp_id)],
+);
+
+// ------------------------------------------------------- document round-trip
+
+/**
+ * An edited Word document brought back in. Each answer or library entry in an exported
+ * document carries its id and version in a content control tag; the upload reads them back
+ * and proposes one change per edited item. Nothing changes until a person accepts it.
+ */
+export const document_imports = sqliteTable(
+  "document_imports",
+  {
+    document_import_id: uuid().primaryKey(),
+    /** Null for a library-only document. */
+    rfp_id: text(),
+    file_name: text().notNull(),
+    /** Where the uploaded file is kept, relative to the app root. */
+    file_path: text().notNull(),
+    checksum: text().notNull(),
+    uploaded_by: text().notNull(),
+    uploaded_at: now().notNull(),
+    /** Items found, unchanged, changed, and tags the app no longer knows. */
+    summary: json<{ found: number; unchanged: number; changed: number; unknown: number }>().notNull(),
+  },
+  (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
+);
+
+export const document_import_changes = sqliteTable(
+  "document_import_changes",
+  {
+    document_import_change_id: uuid().primaryKey(),
+    document_import_id: text().notNull().references(() => document_imports.document_import_id),
+    target_type: text({ enum: E.REVIEW_TARGET_TYPE }).notNull(),
+    /** response_item: the requirement_id. content_item: the content_item_id. */
+    target_id: text().notNull(),
+    /** The version the document was exported from, and its text. */
+    base_version: integer().notNull(),
+    base_text: text().notNull(),
+    /** The latest version in the app when the file came back. Above base_version means both sides changed. */
+    current_version: integer().notNull(),
+    uploaded_text: text().notNull(),
+    /** Authors of Word tracked changes inside this item, when the reviewer tracked them. */
+    authors: json<string[]>().notNull().default([]),
+    decision: text({ enum: E.DOCUMENT_CHANGE_DECISION }).notNull().default("pending"),
+    decided_by: text(),
+    decided_at: text(),
+    /** The version accepting it wrote. */
+    result_version: integer(),
+    note: text(),
+  },
+  (t) => [index("document_import_changes_import_idx").on(t.document_import_id)],
 );
 
 // ------------------------------------------------------------ submission

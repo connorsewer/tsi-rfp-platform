@@ -308,6 +308,10 @@ export const SUPPORT_CLASS = [
 // SME questions (not in the vault; demo addition, see DECISIONS.md)
 /** D-018 review links: what a link opens, where it stands, and the six reviewer actions (vault UX-REV-001). */
 export const REVIEW_TARGET_TYPE = ["response_item", "content_item"] as const;
+/** Where a library text version came from (content_item_versions.via). */
+export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import"] as const;
+/** A change read from an uploaded document waits for a person to accept or reject it. */
+export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
 export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
 export const REVIEWER_ACTION = [
   "approve_accurate",
@@ -365,12 +369,13 @@ export const WORKFLOW_EVENT_TYPES = [
   "requirement_gate.disposition_recorded", "requirement.owner_assigned",
   "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived",
-  "retrieval.snapshot_created", "response_item.drafted", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
+  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
   "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.xlsx_filled", "export.zoho_csv_created",
-  "content.import_completed", "content.trust_status_changed", "content.owner_assigned",
+  "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited",
+  "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "outcome.debrief_recorded", "response_item.outcome_marked",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
