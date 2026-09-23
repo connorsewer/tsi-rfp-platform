@@ -114,6 +114,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
           <SideFacts
             item={item}
             roster={roster}
+            refine={detail.refine}
             owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} />}
           />
         }

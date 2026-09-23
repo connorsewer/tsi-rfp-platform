@@ -757,9 +757,10 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
   const all = rechecksDue(db, now);
   const items = actorId === DEMO_ACTOR_ID ? all : all.filter((i) => i.owner_id === actorId);
   if (items.length === 0) return null;
-  const overdue = items.filter((i) => i.overdue).length;
-  const soon = items.length - overdue;
-  const parts = [overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
+  const flagged = items.filter((i) => i.why).length;
+  const overdue = items.filter((i) => i.overdue && !i.why).length;
+  const soon = items.length - flagged - overdue;
+  const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
   return {
     id: actorId === DEMO_ACTOR_ID ? "recheck_library:library" : `recheck_library:${actorId}`,
     kind: "recheck_library",
@@ -770,7 +771,7 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
     // A weekly batch, like the top-100 review: a recheck never outranks an RFP deadline.
     dueAt: thisFriday(now).toISOString(),
     dueLabel: null,
-    evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out. Approve again if it still holds, which sets the next date; return it to review if something changed.`,
+    evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out.${flagged ? ` ${flagged === 1 ? "One comes" : `${flagged} come`} round early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it still holds, which sets the next date; return it to review if something changed.`,
     href: "/content?queue=expiring",
     stage: "Library › Expiring",
     formKind: "library_review",

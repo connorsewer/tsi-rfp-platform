@@ -20,6 +20,8 @@ const ORIGIN: Record<string, string> = {
   facts_registry: "Facts registry",
   document_library: "SharePoint documents",
   manual: "Written in the app",
+  rfp_answer: "Approved RFP answer",
+  sme_answer: "SME answer",
 };
 
 export function shelfLabel(value: string): string {

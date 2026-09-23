@@ -3,6 +3,7 @@ import { content_items } from "@/lib/domain/schema";
 import { NONE } from "@/lib/library/facets";
 import { libraryHealth, type LibraryHealth } from "@/lib/library/load";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
+import { libraryGaps, type GapGroup } from "./gaps";
 
 /**
  * Insights › Library. How much of the library is safe to use as is, what comes due for
@@ -50,6 +51,8 @@ export interface LibraryInsights {
   topics: TopicTrust[];
   due: MonthDue[];
   most_used: UsedAnswer[];
+  /** D-028: questions drafting found no source for, by subject area. */
+  gaps: GapGroup[];
 }
 
 export const TOPIC_LIMIT = 8;
@@ -127,5 +130,5 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
       signal: signals.get(i.id) ?? none,
     }));
 
-  return { health: libraryHealth(db, now), overdue: months[0].count, topics, due: months, most_used };
+  return { health: libraryHealth(db, now), overdue: months[0].count, topics, due: months, most_used, gaps: libraryGaps(db, now) };
 }

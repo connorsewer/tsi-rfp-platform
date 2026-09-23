@@ -5,7 +5,7 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import type { ContentDetail, LedgerRow, SourceRow, UsageRow } from "@/lib/library/detail";
+import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { mustAlsoReview } from "@/lib/library/detail";
 import { actorName } from "@/lib/shell/people";
 import { fmt, lobText, originLabel, plural, shelfLabel, shortDate, topicLabel } from "../labels";
@@ -63,7 +63,16 @@ export function SevenQuestions({ detail }: { detail: ContentDetail }) {
     ["Approved by", APPROVED.has(item.trust_status) && item.approver_id ? `${reviewer}${item.last_reviewed_at ? `, ${shortDate(item.last_reviewed_at)}` : ""}` : "Nobody yet"],
     ["Proof", sources.length ? plural(sources.length, "source") : "0 sources"],
     ["Checked", item.last_reviewed_at ? `${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${reviewer}` : ""}` : "Never"],
-    ["Replaced by", item.metadata?.superseded_by ? "A newer version of this document" : item.trust_status === "superseded" ? "Replaced; the newer item isn't linked yet" : "Nothing"],
+    [
+      "Replaced by",
+      item.metadata?.superseded_by
+        ? "A newer version of this document"
+        : item.trust_status === "superseded"
+          ? "Replaced; the newer item isn't linked yet"
+          : detail.refine?.duplicate_of
+            ? "An answer that says the same"
+            : "Nothing",
+    ],
     ["Must also review", review.length ? `${review.join(", ")} (by topic)` : "Nobody by rule"],
   ];
   return (
@@ -305,6 +314,8 @@ interface EnrichmentMeta {
   out_of_date: boolean;
   out_of_date_probability: number | null;
   doc_type_suggestion: { value: string; probability: number } | null;
+  client_specific?: boolean;
+  client_specific_probability?: number | null;
 }
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
@@ -330,6 +341,11 @@ function EnrichmentFacts({ e }: { e: EnrichmentMeta }) {
         )}
         {e.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
         {e.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
+        {e.client_specific_probability != null && (
+          <Fact k="One client">
+            {e.client_specific ? `Likely written for one client (${pct(e.client_specific_probability)}); drafting ranks it lower` : `No (${pct(e.client_specific_probability)})`}
+          </Fact>
+        )}
         {e.out_of_date_probability !== null && (
           <Fact k="Out of date">
             {e.out_of_date ? <span className="text-destructive">Likely ({pct(e.out_of_date_probability)}); check the dates and figures</span> : `Unlikely (${pct(e.out_of_date_probability)})`}
@@ -340,9 +356,52 @@ function EnrichmentFacts({ e }: { e: EnrichmentMeta }) {
   );
 }
 
-export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode }) {
+const QUALITY_WORDS: Record<string, string> = {
+  empty: "No answer text. Drafting skips it.",
+  pointer_only: "Only points elsewhere (\u201csee attached\u201d). Drafting skips it.",
+};
+
+/** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
+function RefineFacts({ r }: { r: RefineNotes }) {
+  const link = (x: { id: string; title: string }) => (
+    <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2">
+      {x.title.trim().replace(/[.?!:;]+$/, "")}
+    </Link>
+  );
+  return (
+    <section aria-labelledby="refine-h">
+      <h2 id="refine-h" className="mb-1.5 text-xs text-muted-foreground">
+        Library cleanup
+      </h2>
+      <ul className="flex flex-col gap-1.5">
+        {r.duplicate_of && <li>Says the same as {link(r.duplicate_of)}. Drafting uses that one.</li>}
+        {r.variants.length > 0 && (
+          <li>
+            {plural(r.variants.length, "other entry", "other entries")} {r.variants.length === 1 ? "says" : "say"} the same thing and {r.variants.length === 1 ? "is" : "are"} folded into this one, so {r.variants.length === 1 ? "its" : "their"} wording finds it too:{" "}
+            {r.variants.slice(0, 5).map((v, i) => (
+              <span key={v.id}>
+                {i > 0 && "; "}
+                {link(v)}
+              </span>
+            ))}
+            {r.variants.length > 5 && ` and ${r.variants.length - 5} more`}.
+          </li>
+        )}
+        {r.conflicts.map((c) => (
+          <li key={c.id}>
+            <span className="text-destructive">Gives different facts</span> from {link(c)} for the same question ({pct(c.probability)}). Keep the current one and reject the other.
+          </li>
+        ))}
+        {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
+      </ul>
+    </section>
+  );
+}
+
+export function SideFacts({ item, roster, owner, refine }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode; refine?: RefineNotes | null }) {
   // A SharePoint document's fields are on its document card.
-  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => k !== "enrichment" && k !== "edited_in_app" && v !== null && v !== undefined && v !== "");
+  const HIDDEN = new Set(["enrichment", "edited_in_app", "refine", "refine_judged", "refine_keep_separate"]);
+  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== undefined && v !== "");
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
   return (
     <div className="flex flex-col gap-5 text-[13px]">
@@ -382,6 +441,7 @@ export function SideFacts({ item, roster, owner }: { item: Item; roster: Map<str
           </Fact>
         </dl>
       </section>
+      {refine && <RefineFacts r={refine} />}
       {enrichment && <EnrichmentFacts e={enrichment} />}
       {meta.length > 0 && (
         <section aria-labelledby="meta-h">

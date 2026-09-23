@@ -65,4 +65,28 @@ describe("rechecks due", () => {
     expect(Date.parse(row.next_review_due_at!) - Date.parse(row.last_reviewed_at!)).toBeGreaterThan(180 * 86_400_000);
     expect(rechecksDue(db)).toEqual([]);
   });
+
+  it("brings an answer round early after a rework mark or an out-of-date read, until it is approved again (D-028)", () => {
+    const db = openDb(":memory:");
+    const reviewed = "2026-09-01T00:00:00.000Z";
+    const soc = item(db, "SOC 2 report", { domain_tags: ["information_security"], last_reviewed_at: reviewed, next_review_due_at: "2027-09-01" });
+    item(db, "Office count", { domain_tags: ["company_information"], last_reviewed_at: reviewed, next_review_due_at: "2027-09-01", metadata: { enrichment: { out_of_date: true, at: "2026-09-10T00:00:00.000Z" } } });
+    item(db, "Old flag", { last_reviewed_at: reviewed, next_review_due_at: "2027-09-01", metadata: { enrichment: { out_of_date: true, at: "2026-08-01T00:00:00.000Z" } } });
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "SGI collections", issuer_name: "SGI" }).returning().get();
+    const req = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "SOC 2?", normalized_requirement: "soc 2", category: "security" }).returning().get();
+    const answer = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Yes.", status: "approved", source_content_item_ids: [soc.content_item_id] }).returning().get();
+    db.insert(S.answer_outcome_marks).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_item_id: answer.response_item_id, mark: "rework", note: "The report date was a year old.", marked_by: DEMO_ACTOR_ID, marked_at: "2026-09-15T00:00:00.000Z" }).run();
+
+    expect(rechecksDue(db, NOW).map((i) => [i.title, i.why])).toEqual([
+      ["Office count", "Jev reads it as out of date"],
+      ["SOC 2 report", "Marked for rework on SGI collections: The report date was a year old"],
+    ]);
+    const [act] = openActs(db, DEMO_ACTOR_ID, NOW).filter((a) => a.kind === "recheck_library");
+    expect(act.objectLabel).toBe("Library · 2 flagged");
+    expect(libraryReviewQueue(db, act.id, DEMO_ACTOR_ID).items[1].facts[0]).toEqual(["Why now", "Marked for rework on SGI collections: The report date was a year old"]);
+
+    // A later reuse mark on the same answer takes the rework back.
+    db.insert(S.answer_outcome_marks).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_item_id: answer.response_item_id, mark: "reuse", marked_by: DEMO_ACTOR_ID, marked_at: "2026-09-16T00:00:00.000Z" }).run();
+    expect(rechecksDue(db, NOW).map((i) => i.title)).toEqual(["Office count"]);
+  });
 });
