@@ -24,6 +24,7 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
+import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 /**
@@ -74,8 +75,11 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
   informational: "informational",
 };
 
-/** Which form the Today detail pane renders; `link` opens the act in its stage. */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "link" | "readonly";
+/**
+ * Which form the Today detail pane renders. `stage_form` is the act's own form from its
+ * stage page, rendered in place; `link` opens the act in its stage.
+ */
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -312,7 +316,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `${plural(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
         stage: "Package › Requirements",
-        formKind: "link",
+        formKind: "decide_gates",
         counts: { unverified: gates.length, suggested: true },
         priority: "critical_gate",
         running: jobFor(rfp.rfp_id, "extraction"),
@@ -336,7 +340,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (rfp.work_started_before_decision ? " Work has already started ahead of it." : ""),
         href: `${root}/decision`,
         stage: "Decide › Decision",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "overdue_decision",
       });
     }
@@ -353,7 +357,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} The tier decides what the plan has to cover.`,
         href: `${root}/decision`,
         stage: "Decide › Decision",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "overdue_decision",
       });
     }
@@ -373,7 +377,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `The plan has ${plural(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
         href: `${root}/plan`,
         stage: "Decide › Plan",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "milestone_delay",
       });
     }
@@ -397,7 +401,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${inReview.length - flagged} with no flags, ${flagged} flagged. Nothing is approved until someone approves it by name.`,
         href: `${root}/drafting?filter=review`,
         stage: "Write › Answers",
-        formKind: "link",
+        formKind: "review_answers",
         counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
         priority: "milestone_delay",
       });
@@ -513,7 +517,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `Every one of the ${plural(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
         href: `${root}/submission#s-final-qa`,
         stage: "Submit › Checklist",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "authorization",
       });
     }
@@ -529,7 +533,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
         href: `${root}/submission#s-final-qa`,
         stage: "Submit › Checklist",
-        formKind: "link",
+        formKind: "stage_form",
         priority: "authorization",
       });
     }
@@ -553,7 +557,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. Submitting needs a named person's authorization. Nothing is sent from this app.`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
-          formKind: "link",
+          formKind: "stage_form",
           priority: "authorization",
         });
       }
@@ -572,7 +576,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
-          formKind: "link",
+          formKind: "stage_form",
           priority: "authorization",
         });
       }
@@ -596,7 +600,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Write › SME questions",
-          formKind: "link",
+          formKind: "stage_form",
           priority: "authorization",
         });
       } else if (q.status === "awaiting_response" || q.status === "overdue") {
@@ -615,7 +619,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
             (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Write › SME questions",
-          formKind: "readonly",
+          formKind: "stage_form",
           priority: "informational",
           group: "waiting",
           waitingOn: { name: who, status: q.status === "overdue" ? "Overdue" : "Awaiting response" },
@@ -640,7 +644,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       evidenceSummary: `${plural(received.length, "item")} arrived and ${received.length === 1 ? "hasn't" : "haven't"} been classified. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to say what it is and what happens next.`,
       href: "/intake",
       stage: "Intake",
-      formKind: "link",
+      formKind: "classify_intake",
       priority: "milestone_delay",
     });
   }
@@ -679,7 +683,8 @@ function flagPhrase(f: { kind: string; claim_text: string; detail: string }): st
   return text.length > 40 ? `${text.slice(0, 38).trimEnd()}…` : text;
 }
 
-const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
+/** Trust states that count as reviewed for the library review target. */
+export const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
 
 function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
@@ -703,7 +708,7 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
         evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
         href: "/content?queue=review",
         stage: "Library › Review",
-        formKind: "link",
+        formKind: "library_review",
         priority: "content",
       };
     }
@@ -722,7 +727,7 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
     evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
     href: "/content?queue=review",
     stage: "Library › Review",
-    formKind: "link",
+    formKind: "library_review",
     priority: "content",
   };
 }
@@ -766,11 +771,14 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     .orderBy(desc(workflow_events.sequence))
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
-  // One owner assignment over many questions is one act: one line per batch (correlation id).
+  // One owner assignment over many questions is one act, and so are gate passes recorded
+  // together: one line per batch (correlation id).
+  const batched = (ev: (typeof events)[number]) =>
+    ev.event_type === "requirement.owner_assigned" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
   const batchSize = new Map<string, number>();
-  for (const ev of events) if (ev.event_type === "requirement.owner_assigned") batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
+  for (const ev of events) if (batched(ev)) batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
   const seenBatch = new Set<string>();
-  const acts = events.filter((ev) => ev.event_type !== "requirement.owner_assigned" || (!seenBatch.has(ev.correlation_id) && seenBatch.add(ev.correlation_id)));
+  const acts = events.filter((ev) => !batched(ev) || (!seenBatch.has(ev.correlation_id) && seenBatch.add(ev.correlation_id)));
   return acts.map((ev) => {
     const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
     let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
@@ -779,6 +787,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned owners to ${batch} questions`;
+    if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
     return {
       id: ev.event_id,
       title,
