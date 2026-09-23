@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { label } from "@/components/rfp/labels";
 import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
 import { createIntake } from "@/app/intake/actions";
 
-const SELECT = "h-9 rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
 /** The manual path: what arrived, from whom, and the files if there are any. */
 export function NewIntakeDialog() {
@@ -39,7 +40,9 @@ export function NewIntakeDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>New intake</DialogTrigger>
+      <DialogTrigger id="new-intake" render={<Button />}>
+        New intake <KbdHint onDark>N</KbdHint>
+      </DialogTrigger>
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Record what arrived</DialogTitle>
@@ -97,13 +100,13 @@ export function NewIntakeDialog() {
             <p className="text-xs text-muted-foreground">Held with the intake event. They move into the package when you convert it to an RFP.</p>
           </div>
           {error && (
-            <p id="new-intake-error" role="alert" className="text-sm font-semibold text-gov-red">
+            <p id="new-intake-error" role="alert" className="text-[13px] text-gov-contradicts">
               {error}
             </p>
           )}
           <DialogFooter>
             <Button type="submit" disabled={pending} aria-busy={pending}>
-              {pending ? "Recording…" : "Record intake event"}
+              {pending ? "Recording" : "Record intake"}
             </Button>
           </DialogFooter>
         </form>

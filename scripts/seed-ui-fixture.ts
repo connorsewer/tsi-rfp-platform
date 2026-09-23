@@ -95,6 +95,18 @@ db.insert(S.intake_events)
     subject_line: ["New opportunity: Collections RFP", "Addendum 1", "Notice: AR outsourcing", "Pre-bid call"][n], received_datetime: `2026-09-2${n}T14:00:00.000Z`,
   })))
   .run();
+// One item the classifier has read, so the detail page has a reading, a suggestion and citations.
+db.update(S.intake_events)
+  .set({ state: "classified", classification: "potential_fit", recommended_action: "route", recommended_line_of_business: "ARM", recommendation_confidence: 0.78, recommendation_rationale: "A public-sector bad-debt collections RFP from a health system, inside ARM's footprint. The notice names a questions deadline and a portal registration step, so it needs an owner before the package is downloaded." })
+  .where(eq(S.intake_events.intake_event_id, intakeIds[1]))
+  .run();
+db.insert(S.workflow_events)
+  .values({
+    correlation_id: "fixture", intake_event_id: intakeIds[1], event_type: "intake_event.classified", previous_state: "received", new_state: "classified", actor_type: "system", actor_id: "intake.classifyIntake",
+    event_at: "2026-09-21T14:02:00.000Z", reason: "Public-sector bad-debt collections RFP, inside ARM's footprint.",
+    metadata: { classification: "potential_fit", recommended_action: "route", citations: [{ source_object_type: "email", source_object_id: intakeIds[1], locator_type: "line_range", locator_value: "body, line 4", evidence_text: "Unity Health invites proposals for bad-debt and early-out collection services." }] },
+  })
+  .run();
 for (const r of D.rfps as Array<Json>) {
   const full = r.rfp_id === SGI ? D.rfp : r;
   db.insert(S.rfp_opportunities)
