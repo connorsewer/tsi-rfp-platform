@@ -2,16 +2,37 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { label } from "@/components/rfp/labels";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
-import { createRfp } from "./actions";
+import { createRfp } from "@/app/work/actions";
 
-export function AddRfpDialog() {
-  const [open, setOpen] = useState(false);
+/** Common submission zones (IANA names, so the deadline converts). Canada first: TSI Canada bids there most. */
+const TIMEZONES = [
+  ["America/Regina", "Saskatchewan (CST, no DST)"],
+  ["America/Winnipeg", "Central (Winnipeg)"],
+  ["America/Toronto", "Eastern (Toronto)"],
+  ["America/Edmonton", "Mountain (Edmonton)"],
+  ["America/Vancouver", "Pacific (Vancouver)"],
+  ["America/Halifax", "Atlantic (Halifax)"],
+  ["America/New_York", "Eastern (New York)"],
+  ["America/Chicago", "Central (Chicago)"],
+  ["America/Denver", "Mountain (Denver)"],
+  ["America/Phoenix", "Arizona (no DST)"],
+  ["America/Los_Angeles", "Pacific (Los Angeles)"],
+  ["UTC", "UTC"],
+] as const;
+
+const SELECT =
+  "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+
+/** rfps-portfolio.md Add RFP. Controlled so the page's N key can open it. */
+export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const setOpen = onOpenChange;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const router = useRouter();
@@ -28,12 +49,12 @@ export function AddRfpDialog() {
       return;
     }
     setOpen(false);
+    toast("RFP added.");
     router.refresh();
   }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button />}>Add RFP</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add an RFP</DialogTitle>
@@ -55,9 +76,13 @@ export function AddRfpDialog() {
             <select
               id="line_of_business"
               name="line_of_business"
-              defaultValue="ARM"
-              className="h-9 rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
+              defaultValue=""
+              required
+              className={SELECT}
             >
+              <option value="" disabled>
+                Choose a line of business
+              </option>
               {LINE_OF_BUSINESS.map((lob) => (
                 <option key={lob} value={lob}>{label(lob)}</option>
               ))}
@@ -70,7 +95,14 @@ export function AddRfpDialog() {
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="submission_timezone">Timezone</Label>
-              <Input id="submission_timezone" name="submission_timezone" placeholder="MT" autoComplete="off" />
+              <select id="submission_timezone" name="submission_timezone" defaultValue="" className={SELECT}>
+                <option value="">Not known yet</option>
+                {TIMEZONES.map(([zone, text]) => (
+                  <option key={zone} value={zone}>
+                    {text}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
           {error && (
@@ -80,7 +112,7 @@ export function AddRfpDialog() {
           )}
           <DialogFooter>
             <Button type="submit" disabled={pending} aria-busy={pending}>
-              {pending ? "Creating…" : "Create RFP"}
+              {pending ? "Adding…" : "Add RFP"}
             </Button>
           </DialogFooter>
         </form>

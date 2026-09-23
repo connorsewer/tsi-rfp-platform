@@ -160,14 +160,14 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
   const hours = hoursUntil(row.submission_deadline, now);
   const deadline = row.submission_deadline
     ? `The submission deadline is ${dayAndTime(row.submission_deadline, row.submission_timezone)}${
-        hours === null ? "" : hours < 0 ? ", which has passed" : `, about ${Math.round(hours)} hours away`
+        hours === null ? "" : hours < 0 ? ", which has passed" : hours < 72 ? `, about ${Math.round(hours)} hours away` : `, about ${Math.round(hours / 24)} days away`
       }.`
     : "No submission deadline has been extracted yet.";
 
   const where = `${row.rfp_name} for ${row.issuer_name} is at ${stateWords(row.lifecycle_state).toLowerCase()}. ${deadline}`;
   const who = row.owner_name
     ? `${row.owner_name} owns it${row.lead_name ? `, with ${row.lead_name} as RFP lead` : ", and no RFP lead is assigned"}.`
-    : `No owner is assigned${row.lead_name ? `, though ${row.lead_name} is the RFP lead` : " and no RFP lead is assigned"}. Assign one from the RFP header.`;
+    : `No owner is assigned${row.lead_name ? `, though ${row.lead_name} is the RFP lead` : " and no RFP lead is assigned"}. Assign one from the RFP header or the RFPs list.`;
   const next = row.next_action
     ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at)}` : "no due date set"}).`
     : "No next action is recorded. Set one from the RFP header so the queue can order this row.";
