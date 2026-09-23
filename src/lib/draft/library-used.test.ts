@@ -3,10 +3,15 @@ import { needsReview, type LibraryUsedRow } from "./library-used";
 
 const row = (over: Partial<LibraryUsedRow>): LibraryUsedRow => ({
   id: "c", title: "t", content_type: "atomic_answer", version: 1, trust_status: "unreviewed", domain_tags: [], owner: null,
-  last_reviewed_at: null, usage_count: null, cited_by: [], changed_since_cited: false, review: null, ...over,
+  last_reviewed_at: null, usage_count: null, cited_by: [], changed_since_cited: false, review: null, losses_only: null, ...over,
 });
 
 describe("Library used: what a bulk send picks up", () => {
+  it("picks an approved item that only ever appeared in lost bids (D-033)", () => {
+    expect(needsReview(row({ trust_status: "approved_trusted", losses_only: 2 }))).toBe(true);
+    expect(needsReview(row({ trust_status: "approved_trusted" }))).toBe(false);
+  });
+
   it("picks an unapproved item with no open request", () => {
     expect(needsReview(row({}))).toBe(true);
   });

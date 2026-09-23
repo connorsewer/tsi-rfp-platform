@@ -228,6 +228,7 @@ export function LibraryUsedView({
   );
   const approved = rows.filter((r) => APPROVED_TRUST.includes(r.trust_status as never)).length;
   const changed = rows.filter((r) => r.changed_since_cited).length;
+  const lossesOnly = rows.filter((r) => r.losses_only).length;
   const pickable = shown.filter(needsReview);
   const chosen = rows.filter((r) => selected.has(r.id));
   const allApproved = rows.length > 0 && rows.every((r) => !needsReview(r) && !r.review);
@@ -299,6 +300,7 @@ export function LibraryUsedView({
         <p className="text-[13px] text-muted-foreground">
           {rows.length} {rows.length === 1 ? "item" : "items"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
           {changed > 0 && ` · ${changed} changed since cited`}
+          {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {allApproved && ". Every cited item is approved."}
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -400,6 +402,11 @@ export function LibraryUsedView({
                       <span className="mt-0.5 flex items-center gap-1 text-xs text-gov-unverified">
                         <RotateCcw aria-hidden className="size-3" />
                         Changed since cited
+                      </span>
+                    )}
+                    {r.losses_only && (
+                      <span className="mt-0.5 block text-xs text-gov-unverified" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
+                        In {r.losses_only} lost bids, no wins
                       </span>
                     )}
                     {r.review && (
