@@ -2,7 +2,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { createContext, useContext, useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -23,10 +23,22 @@ export function choiceClass(on: boolean): string {
   return `flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-[13px] ${on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover"}`;
 }
 
+/**
+ * Where to go once an act is recorded, when the form is hosted somewhere other than its
+ * own page. Today wraps a stage's form in this so recording it moves to the next act;
+ * on the stage page nothing provides it and the page refreshes in place.
+ */
+const AfterActContext = createContext<string | null>(null);
+
+export function AfterAct({ href, children }: { href: string; children: React.ReactNode }) {
+  return <AfterActContext.Provider value={href}>{children}</AfterActContext.Provider>;
+}
+
 /** Runs an act's server action: a toast on success, the guard's message inline on failure. */
 export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: FormData) => Promise<ActResult>, onDone?: () => void) {
   const [pending, start] = useTransition();
   const router = useRouter();
+  const after = useContext(AfterActContext);
   const run = (formData: FormData, setError: (m: string | null) => void) => {
     setError(null);
     start(async () => {
@@ -37,7 +49,8 @@ export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: F
       }
       toast(r.message);
       onDone?.();
-      router.refresh();
+      if (after) router.replace(after, { scroll: false });
+      else router.refresh();
     });
   };
   return { pending, run };
@@ -68,7 +81,7 @@ export function ActFooter({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!!missing || pending} aria-busy={pending}>
+        <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
           {act}
           <KbdHint onDark>⌘↵</KbdHint>
