@@ -3,7 +3,7 @@ import { mapLimit } from "@/lib/concurrency";
 import { policy } from "@/config/policy";
 
 /**
- * D-033. Jev reads each source a draft cites (the frozen slice the drafter read) as current or
+ * D-034. Jev reads each source a draft cites (the frozen slice the drafter read) as current or
  * likely stale. A stale read at or above `policy.drafting.stale_read_accept` lowers the draft's freshness to that
  * read, which routes it to the content owner, and names the source in an amber flag. Below
  * the line the drafter's number stands: only a decisive read moves it, so a sound answer

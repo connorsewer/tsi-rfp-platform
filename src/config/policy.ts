@@ -63,7 +63,7 @@ export const policy = {
     requirement_coverage_min: pending(0.8, "Nikki Parker", "Below this: return to drafting. Lowered from the vault's 0.9 when Jev took over the read (D-026)."),
     /** TypeSafe cookbook accept line; checked against Saskatchewan answers before the demo. */
     citation_check_accept: pending(0.8, "Connor Laughlin", "Plan §5d. Tuned on the spike."),
-    /** D-033: Jev's stale read on a cited source; stale passages read 0.99 to 1.00, current ones at most 0.78. */
+    /** D-034: Jev's stale read on a cited source; stale passages read 0.99 to 1.00, current ones at most 0.78. */
     stale_read_accept: pending(0.9, "Nikki Parker", "At or above this a cited source counts as out of date: freshness drops and the content owner reviews."),
   },
   governance: {

@@ -69,3 +69,8 @@ export function outcomePrior(s: OutcomeSignal | undefined): number {
   if (!s) return 0;
   return Math.max(-3, Math.min(3, s.won + s.reuse - s.rework));
 }
+
+/** Cited in two or more lost bids and never in a win or a reuse mark: worth a rework (D-033). */
+export function inLossesOnly(s: OutcomeSignal | undefined): boolean {
+  return !!s && s.lost >= 2 && s.won === 0 && s.reuse === 0;
+}

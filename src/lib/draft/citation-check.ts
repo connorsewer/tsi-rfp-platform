@@ -133,7 +133,7 @@ export async function checkCitations(
   ]);
   if (coverage) add(coverage.usage);
   for (const usage of stale.usages) add(usage);
-  // D-033: a source Jev reads as stale gets an amber flag naming it, and lowers freshness below.
+  // D-034: a source Jev reads as stale gets an amber flag naming it, and lowers freshness below.
   for (const read of stale.stale) {
     const title = titleById.get(read.source_id) ?? read.source_id;
     flags.push({
