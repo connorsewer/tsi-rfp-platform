@@ -16,8 +16,9 @@ import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 
 /**
- * review_answers inline. One answer at a time, the ones with no flags first. A clean answer
- * approves here through Write's own `approveAnswer`; a flagged one opens in Write, where
+ * review_answers inline. One answer at a time, the ones with no flags first and, within each,
+ * the ones that commit TSI (D-044). A clean answer approves here through Write's own
+ * `approveAnswer`; a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
  * go back to drafting here with a reason, through `sendAnswerBack`.
  */
@@ -103,7 +104,7 @@ export function AnswersInlineForm({
         <section aria-labelledby={`${ids}-q`} className="mt-[18px] flex max-w-2xl flex-col gap-3">
           <div className="flex items-baseline gap-2">
             <h3 id={`${ids}-q`} className="text-[13px] font-semibold">
-              {item.label} <span className="font-normal text-muted-foreground">· version {item.version} · {label(item.status).toLowerCase()}</span>
+              {item.label} <span className="font-normal text-muted-foreground">· version {item.version} · {label(item.status).toLowerCase()}{item.binding ? " · commits TSI" : ""}</span>
             </h3>
             <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
               {index + 1} of {answers.length}
@@ -127,7 +128,10 @@ export function AnswersInlineForm({
               </ul>
             </div>
           ) : (
-            <p className={HELP}>No flags: every number resolves, every citation holds and no claim is blocked.</p>
+            <p className={HELP}>
+              No flags: every number resolves, every citation holds and no claim is blocked.
+              {item.binding ? " It commits TSI to terms the buyer can hold it to, so read them before approving." : ""}
+            </p>
           )}
           {returning && (
             <div className="flex flex-col gap-1.5">

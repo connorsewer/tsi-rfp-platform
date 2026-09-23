@@ -77,6 +77,8 @@ interface StubScript {
   coverage?: number;
   /** The judge's likely-stale read for every cited source. Without it the drafter's freshness stands. */
   stale?: number;
+  /** The judge's commits-TSI read (D-044). Without it there is no read. */
+  binding?: number;
 }
 
 function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
@@ -128,6 +130,10 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
       if (questions.every((q) => q.kind === "score")) {
         const answers = script.rerankScore === undefined ? [] : questions.map((q) => ({ kind: "score" as const, id: q.id, score: script.rerankScore! }));
         return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-rerank" };
+      }
+      if (questions.every((q) => q.id === "binding")) {
+        const answers = script.binding === undefined ? [] : questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: script.binding! }));
+        return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 5, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-binding" };
       }
       if (questions.every((q) => q.kind === "noul")) {
         const answers = script.coverage === undefined ? [] : questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: script.coverage! }));
@@ -305,10 +311,10 @@ describe("checkCitations", () => {
   it("takes requirement coverage from the judge and routes on it", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
-    const result = await checkCitations(db, stubGateway({ coverage: 0.1 }), drafted.response_item!.response_item_id, "c1");
+    const result = await checkCitations(db, stubGateway({ coverage: 0.1, binding: 0.9 }), drafted.response_item!.response_item_id, "c1");
     expect(result.requirement_coverage).toBe(0.1);
-    // Two claim-source pairs, one coverage read, one stale read per cited source.
-    expect(result.calls).toBe(5);
+    // Two claim-source pairs, one coverage read, one commits-TSI read (D-044), one stale read per cited source.
+    expect(result.calls).toBe(6);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
     expect(row.status).toBe("needs_domain_review");
