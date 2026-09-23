@@ -21,6 +21,7 @@ import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { zohoCsv, zohoPreview } from "./zoho";
 import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
+import { finalQaStatus, signOffFinalQa, startFinalQa } from "./final-qa";
 import { shortPath } from "./paths";
 
 const rule = (title: string) => console.log(`\n${"=".repeat(78)}\n${title}`);
@@ -78,6 +79,18 @@ async function main() {
     console.log(`    ${row.field.padEnd(9)} ${String(row.app_value).slice(0, 44).padEnd(46)} ${row.zoho_module}/${row.zoho_field} · ${row.conflict_policy}`);
   }
   say(true, shortPath(zohoCsv(db, rfp.rfp_id, `${ACTOR}.zoho`)));
+
+  rule("Final QA");
+  const qa = finalQaStatus(db, rfp.rfp_id);
+  if (qa.state === "ready") {
+    const started = startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: ACTOR });
+    say(started.ok, started.ok ? "final QA started, RFP is at final_qa" : started.error);
+  }
+  if (finalQaStatus(db, rfp.rfp_id).state === "in_qa") {
+    const signed = signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: ACTOR, note: "Self-check: every approved answer read against the questionnaire." });
+    say(signed.ok, signed.ok ? "final QA signed off" : signed.error);
+  }
+  if (qa.state === "not_ready") say(false, `${qa.reason} The authorization below needs a condition for it.`);
 
   rule("Submission checklist");
   for (const item of submissionChecklist(db, rfp.rfp_id)) {

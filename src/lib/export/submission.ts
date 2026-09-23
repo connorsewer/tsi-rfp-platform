@@ -4,11 +4,11 @@ import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
-import { latestResponses } from "@/lib/domain/latest-version";
 import {
-  outcome_records, package_items, required_artifacts, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
+  outcome_records, package_items, required_artifacts, rfp_opportunities, submission_authorizations, submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
+import { finalQaStatus, questionApproval } from "./final-qa";
 import { recordEvent } from "./paths";
 
 /**
@@ -28,13 +28,8 @@ export interface ChecklistItem {
 }
 
 export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
-  const questions = db
-    .select()
-    .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
-    .all();
-  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
-  const open = questions.filter((q) => !approved.has(q.requirement_id));
+  const { questions, unapproved } = questionApproval(db, rfp_id);
+  const qa = finalQaStatus(db, rfp_id);
 
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   const missingArtifacts = artifacts.filter((a) => !a.provided);
@@ -52,14 +47,28 @@ export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
     {
       key: "questions_approved",
       label: "Every question is approved",
-      ok: questions.length > 0 && open.length === 0,
+      ok: questions > 0 && unapproved === 0,
       blocking: true,
       detail:
-        questions.length === 0
+        questions === 0
           ? "No questions have been extracted yet, so there is nothing to approve."
-          : open.length === 0
-            ? `All ${questions.length} questions are approved.`
-            : `${open.length} of ${questions.length} questions have no approved answer.`,
+          : unapproved === 0
+            ? `All ${questions} questions are approved.`
+            : `${unapproved} of ${questions} questions have no approved answer.`,
+    },
+    {
+      key: "final_qa",
+      label: "Final QA is signed off",
+      ok: qa.state === "signed_off",
+      blocking: true,
+      detail:
+        qa.state === "signed_off"
+          ? `Signed off by ${qa.signed_off_by} on ${qa.signed_off_at}.`
+          : qa.state === "in_qa"
+            ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
+            : qa.state === "ready"
+              ? "Every question is approved. Final QA hasn't started."
+              : `Final QA can't start yet. ${qa.reason}`,
     },
     {
       key: "required_artifacts",
@@ -153,8 +162,9 @@ export function packageChecksum(db: Db, rfp_id: string): { checksum: string; fil
 }
 
 /**
- * The state machine authorizes from final_qa. Nothing in the app moves an RFP through owner_review,
- * domain_review or final_qa yet, so every state from drafting on is accepted, and submission_ready
+ * The state machine authorizes from final_qa, which startFinalQa (./final-qa.ts) moves an RFP into.
+ * Earlier states from drafting on are still accepted, because "Final QA is signed off" is a blocking
+ * checklist item: skipping it takes a written condition, like any other unmet item. submission_ready
  * allows a re-authorization (E7).
  */
 const AUTHORIZABLE_STATES: readonly E.RfpLifecycleState[] = ["drafting", "owner_review", "domain_review", "final_qa", "submission_ready"];
