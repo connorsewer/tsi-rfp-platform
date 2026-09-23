@@ -1,0 +1,160 @@
+import { eq } from "drizzle-orm";
+import JSZip from "jszip";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { contentHash, contentVersions } from "@/lib/library/edit";
+import { currentVersion } from "@/lib/review/states";
+import { decideChange, documentImport, importEditedDocument, readTaggedDocx } from "./upload";
+import { answersWorkingCopy, libraryWorkingCopy } from "./word";
+import { citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
+
+const A = "9281c018-9216-40bc-92c6-03d41211f61d";
+const B = "1ed2ea1f-3e4a-4363-ad69-85a2ac5d3584";
+
+function seed() {
+  const db: Db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "SGI RFP", issuer_name: "SGI", line_of_business: "TSI_CANADA" }).returning().get();
+  const req = (label: string, ordinal: number) =>
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: `Question ${label}`, normalized_requirement: label, category: "security", source_label: label }).returning().get();
+  const q1 = req("4.01", 0), q2 = req("4.02", 1), q3 = req("4.03", 2);
+  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, version: 1, response_text: `We use RBAC. [${A}; ${B}]\n\nAccess is reviewed quarterly. [${B}]` }).run();
+  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q2.requirement_id, version: 2, response_text: "MFA for every account.", status: "approved" }).run();
+  const entry = db
+    .insert(S.content_items)
+    .values({ title: "Payment options", content_type: "atomic_answer", content_text_or_reference: "Mail, phone and online.", content_hash: contentHash("Payment options", "Mail, phone and online."), origin: "responsive_export" })
+    .returning()
+    .get();
+  return { db, rfp_id: rfp.rfp_id, q1, q2, q3, entry };
+}
+
+/** Plays the part of Word: swaps text inside the document XML, optionally as a tracked insertion. */
+async function editInWord(buffer: Buffer, edits: Array<[string, string]>, tracked?: { insert: string; after: string; author: string }): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(buffer);
+  let xml = await zip.file("word/document.xml")!.async("string");
+  for (const [from, to] of edits) {
+    expect(xml).toContain(from);
+    xml = xml.replace(from, to);
+  }
+  if (tracked) {
+    const i = xml.indexOf(tracked.after);
+    const runEnd = xml.indexOf("</w:r>", i) + "</w:r>".length;
+    xml = `${xml.slice(0, runEnd)}<w:ins w:id="90" w:author="${tracked.author}" w:date="2026-09-24T10:00:00Z"><w:r><w:t xml:space="preserve">${tracked.insert}</w:t></w:r></w:ins><w:del w:id="91" w:author="${tracked.author}"><w:r><w:delText>deleted words</w:delText></w:r></w:del>${xml.slice(runEnd)}`;
+  }
+  zip.file("word/document.xml", xml);
+  return zip.generateAsync({ type: "nodebuffer" });
+}
+
+describe("tags and citation markers", () => {
+  it("formats and parses a tag, and refuses anything else", () => {
+    const tag = { target_type: "response_item" as const, target_id: A, version: 3, mode: "w" as const };
+    expect(parseTag(formatTag(tag))).toEqual(tag);
+    expect(formatTag(tag).length).toBeLessThanOrEqual(64);
+    expect(parseTag("tsi:x:nope")).toBeNull();
+  });
+
+  it("shortens markers for Word and restores them from the base text", () => {
+    const base = `One. [${A}; ${B}]\n\nTwo. [${B}]`;
+    expect(citedOrder(base)).toEqual([A, B]);
+    const short = shortenMarkers(base);
+    expect(short).toBe("One. [S1; S2]\n\nTwo. [S2]");
+    expect(restoreMarkers("One, edited. [S1; S2]\n\nTwo. [S2] Three. [S9]", base)).toBe(`One, edited. [${A}; ${B}]\n\nTwo. [${B}] Three. [S9]`);
+    expect(withoutMarkers(base)).toBe("One.\n\nTwo.");
+  });
+});
+
+describe("Word round trip", () => {
+  it("exports every question in tagged controls and reads the same words back unchanged", async () => {
+    const { db, rfp_id, q1, q3 } = seed();
+    const { buffer, count } = await answersWorkingCopy(db, rfp_id);
+    expect(count).toBe(3);
+    const { items } = await readTaggedDocx(buffer);
+    expect(items.map((i) => [i.tag.target_id, i.tag.version, i.tag.mode])).toEqual([
+      [q1.requirement_id, 1, "w"],
+      [expect.any(String), 2, "w"],
+      [q3.requirement_id, 0, "w"],
+    ]);
+    expect(items[0].text).toBe("We use RBAC. [S1; S2]\n\nAccess is reviewed quarterly. [S2]");
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
+  });
+
+  it("turns an edit, a tracked change and a new answer into changes a person accepts or rejects", async () => {
+    const { db, rfp_id, q1, q2, q3 } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const edited = await editInWord(
+      buffer,
+      [
+        ["We use RBAC.", "We use role-based access control."],
+        ["No answer yet: write it in the box below", "No answer yet: write it in the box below"],
+      ],
+      { insert: " Hardware keys too.", after: "MFA for every account.", author: "Shivam Raykhere" },
+    );
+    // Word writes the new answer for 4.03 into its empty control.
+    const zip = await JSZip.loadAsync(edited);
+    let xml = await zip.file("word/document.xml")!.async("string");
+    const tag = formatTag({ target_type: "response_item", target_id: q3.requirement_id, version: 0, mode: "w" });
+    const at = xml.indexOf(tag);
+    const content = xml.indexOf("<w:sdtContent>", at) + "<w:sdtContent>".length;
+    xml = `${xml.slice(0, content)}<w:p><w:r><w:t>Sessions time out after 15 minutes.</w:t></w:r></w:p>${xml.slice(content)}`;
+    zip.file("word/document.xml", xml);
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+
+    const r = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    expect(r).toMatchObject({ found: 3, unchanged: 0, changed: 3 });
+    const { changes } = documentImport(db, r.document_import_id)!;
+    const byReq = new Map(changes.map((c) => [c.target_id, c]));
+    expect(byReq.get(q1.requirement_id)!.uploaded_text).toBe(`We use role-based access control. [${A}; ${B}]\n\nAccess is reviewed quarterly. [${B}]`);
+    expect(byReq.get(q2.requirement_id)).toMatchObject({ uploaded_text: "MFA for every account. Hardware keys too.", authors: ["Shivam Raykhere"], base_version: 2 });
+    expect(byReq.get(q3.requirement_id)).toMatchObject({ uploaded_text: "Sessions time out after 15 minutes.", base_version: 0, current_version: 0 });
+
+    // Nothing changed yet.
+    expect(currentVersion(db, q1.requirement_id)!.version).toBe(1);
+
+    expect(decideChange(db, { change_id: byReq.get(q1.requirement_id)!.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
+    expect(currentVersion(db, q1.requirement_id)!.response_text).toContain(`role-based access control. [${A}; ${B}]`);
+    // The approved answer's edit clears the approval, like any edit.
+    expect(decideChange(db, { change_id: byReq.get(q2.requirement_id)!.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 3 });
+    expect(currentVersion(db, q2.requirement_id)!.status).toBe("needs_domain_review");
+    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.document_import_change_id, decision: "rejected", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: null });
+    expect(currentVersion(db, q3.requirement_id)).toBeUndefined();
+    expect(decideChange(db, { change_id: byReq.get(q3.requirement_id)!.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" }).ok).toBe(false);
+
+    const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, `import-${r.document_import_id}`)).all();
+    expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "document_import.change_accepted", "document_import.change_accepted", "document_import.change_rejected"]);
+  });
+
+  it("keeps an app edit made after the export: both sides stay in the history", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id, { requirement_ids: [q2.requirement_id] });
+    const latest = currentVersion(db, q2.requirement_id)!;
+    db.insert(S.response_items).values({ ...latest, response_item_id: crypto.randomUUID(), version: 3, response_text: "MFA for all accounts, edited in the app." }).run();
+    const r = await importEditedDocument(db, { rfp_id, file_name: "one.docx", buffer: await editInWord(buffer, [["MFA for every account.", "MFA for every account, edited in Word."]]), actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    const [change] = documentImport(db, r.document_import_id)!.changes;
+    expect(change).toMatchObject({ base_version: 2, current_version: 3 });
+    expect(decideChange(db, { change_id: change.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 4 });
+  });
+
+  it("round-trips a library entry as its next version, via document_import", async () => {
+    const { db, entry } = seed();
+    const { buffer } = await libraryWorkingCopy(db, [entry.content_item_id]);
+    const r = await importEditedDocument(db, { rfp_id: null, file_name: "entry.docx", buffer: await editInWord(buffer, [["Mail, phone and online.", "Mail, phone, online and ACH."]]), actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    const [change] = documentImport(db, r.document_import_id)!.changes;
+    expect(decideChange(db, { change_id: change.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 2 });
+    expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
+  });
+
+  it("refuses a file with no markers and one that isn't a .docx", async () => {
+    const { db, rfp_id } = seed();
+    expect(await importEditedDocument(db, { rfp_id, file_name: "x.docx", buffer: Buffer.from("not a zip"), actor_id: "nikki.parker" })).toMatchObject({ ok: false });
+    const zip = new JSZip();
+    zip.file("word/document.xml", `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Retyped</w:t></w:r></w:p></w:body></w:document>`);
+    const plain = await zip.generateAsync({ type: "nodebuffer" });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "retyped.docx", buffer: plain, actor_id: "nikki.parker" });
+    expect(r.ok).toBe(false);
+    expect(db.select().from(S.document_imports).all()).toHaveLength(0);
+  });
+});

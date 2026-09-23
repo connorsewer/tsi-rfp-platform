@@ -1,0 +1,311 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { DOMParser } from "@xmldom/xmldom";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import JSZip from "jszip";
+import type { Db } from "@/lib/domain/db";
+import { content_item_versions, content_items, document_import_changes, document_imports, requirements, response_items, workflow_events } from "@/lib/domain/schema";
+import { editContentItem } from "@/lib/library/edit";
+import { editResponse, writeResponse } from "@/lib/review/states";
+import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
+
+/**
+ * An edited Word document coming back. Each tagged content control is read as it would
+ * print with every tracked change accepted, compared with the version it was exported
+ * from, and kept as a proposed change when the words differ. Nothing changes an answer
+ * or an entry until a person accepts it; accepting writes the next version, so the
+ * history keeps the words from before the document came back.
+ */
+
+export interface ReadItem {
+  tag: Tag;
+  text: string;
+  /** Authors of tracked insertions and deletions inside the control. */
+  authors: string[];
+}
+
+const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+type XNode = { nodeType: number; nodeName: string; localName?: string | null; namespaceURI?: string | null; childNodes: ArrayLike<XNode>; getAttributeNS?(ns: string, n: string): string; getAttribute?(n: string): string | null; data?: string };
+
+const isW = (n: XNode, name: string) => n.nodeType === 1 && n.localName === name && n.namespaceURI === W;
+const attr = (n: XNode, name: string) => n.getAttributeNS?.(W, name) || n.getAttribute?.(`w:${name}`) || "";
+const children = (n: XNode) => Array.from(n.childNodes);
+
+/** Paragraph text with tracked changes accepted: insertions in, deletions and field codes out. */
+function paragraphText(p: XNode, authors: Set<string>): string {
+  let out = "";
+  const walk = (n: XNode) => {
+    for (const c of children(n)) {
+      if (c.nodeType !== 1) continue;
+      if (isW(c, "ins") || isW(c, "del")) {
+        const who = attr(c, "author");
+        if (who) authors.add(who);
+      }
+      if (isW(c, "del") || isW(c, "delText") || isW(c, "instrText") || isW(c, "pPr") || isW(c, "rPr")) continue;
+      if (isW(c, "t")) out += children(c).map((t) => t.data ?? "").join("");
+      else if (isW(c, "tab")) out += "\t";
+      else if (isW(c, "br") || isW(c, "cr")) out += "\n";
+      else walk(c);
+    }
+  };
+  walk(p);
+  return out;
+}
+
+/** Every `w:p` under a node in order, including those inside a table or a nested control. */
+function paragraphs(n: XNode, acc: XNode[] = []): XNode[] {
+  for (const c of children(n)) {
+    if (isW(c, "p")) acc.push(c);
+    else if (c.nodeType === 1) paragraphs(c, acc);
+  }
+  return acc;
+}
+
+/** Reads the tagged controls out of a .docx. Controls without a TSI tag are ignored. */
+export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[]; unknownTags: number }> {
+  let zip: JSZip;
+  try {
+    zip = await JSZip.loadAsync(buffer);
+  } catch {
+    throw new Error("That file isn't a Word document (.docx).");
+  }
+  const xml = await zip.file("word/document.xml")?.async("string");
+  if (!xml) throw new Error("That file isn't a Word document (.docx).");
+  const doc = new DOMParser().parseFromString(xml, "text/xml") as unknown as { getElementsByTagNameNS(ns: string, n: string): ArrayLike<XNode> };
+  const items: ReadItem[] = [];
+  let unknownTags = 0;
+  const seen = new Set<string>();
+  for (const sdt of Array.from(doc.getElementsByTagNameNS(W, "sdt"))) {
+    const pr = children(sdt).find((c) => isW(c, "sdtPr"));
+    const tagNode = pr && children(pr).find((c) => isW(c, "tag"));
+    const value = tagNode ? attr(tagNode, "val") : "";
+    if (!value.startsWith("tsi:")) continue;
+    const tag = parseTag(value);
+    if (!tag) {
+      unknownTags++;
+      continue;
+    }
+    // A control copied inside the document keeps its tag; the first one is the answer.
+    const key = `${tag.target_type}:${tag.target_id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const content = children(sdt).find((c) => isW(c, "sdtContent"));
+    const authors = new Set<string>();
+    const text = content ? paragraphs(content).map((p) => paragraphText(p, authors)).join("\n\n") : "";
+    items.push({ tag, text: normalizeText(text), authors: [...authors] });
+  }
+  return { items, unknownTags };
+}
+
+export type UploadResult =
+  | { ok: true; document_import_id: string; found: number; unchanged: number; changed: number; unknown: number }
+  | { ok: false; message: string };
+
+const latestAnswer = (db: Db, requirement_id: string) =>
+  db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+
+function libraryText(db: Db, content_item_id: string, version: number): string | null {
+  const v = db
+    .select({ body: content_item_versions.body })
+    .from(content_item_versions)
+    .where(and(eq(content_item_versions.content_item_id, content_item_id), eq(content_item_versions.version, version)))
+    .get();
+  if (v) return v.body;
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
+  return item && item.version === version ? item.content_text_or_reference : null;
+}
+
+/**
+ * Stores the file, reads it, and records one proposed change per edited item. `rfp_id`
+ * scopes an RFP upload: answers from another RFP are counted as unknown, not applied.
+ */
+export async function importEditedDocument(
+  db: Db,
+  input: { rfp_id: string | null; file_name: string; buffer: Buffer; actor_id: string; now?: Date },
+): Promise<UploadResult> {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to upload the document." };
+  let read: Awaited<ReturnType<typeof readTaggedDocx>>;
+  try {
+    read = await readTaggedDocx(input.buffer);
+  } catch (err) {
+    return { ok: false, message: (err as Error).message };
+  }
+  if (read.items.length === 0) {
+    return { ok: false, message: "No answers from this app were found in that file. Upload a copy that was downloaded from here; a file that was retyped or pasted into a new document loses the markers." };
+  }
+
+  let unknown = read.unknownTags;
+  let unchanged = 0;
+  const proposals: Array<typeof document_import_changes.$inferInsert> = [];
+  for (const item of read.items) {
+    if (item.tag.target_type === "response_item") {
+      const req = db.select().from(requirements).where(eq(requirements.requirement_id, item.tag.target_id)).get();
+      if (!req || (input.rfp_id && req.rfp_id !== input.rfp_id)) {
+        unknown++;
+        continue;
+      }
+      const base = item.tag.version
+        ? db.select().from(response_items).where(and(eq(response_items.requirement_id, req.requirement_id), eq(response_items.version, item.tag.version))).get()
+        : null;
+      if (item.tag.version && !base) {
+        unknown++;
+        continue;
+      }
+      const baseWords = base?.response_text ?? "";
+      if (normalizeText(item.text) === textForMode(baseWords, item.tag.mode)) {
+        unchanged++;
+        continue;
+      }
+      const uploaded = item.tag.mode === "w" ? restoreMarkers(item.text, baseWords) : item.text;
+      proposals.push({
+        document_import_id: "",
+        target_type: "response_item",
+        target_id: req.requirement_id,
+        base_version: item.tag.version,
+        base_text: baseWords,
+        current_version: latestAnswer(db, req.requirement_id)?.version ?? 0,
+        uploaded_text: uploaded,
+        authors: item.authors,
+      });
+    } else {
+      const item_ = db.select().from(content_items).where(eq(content_items.content_item_id, item.tag.target_id)).get();
+      const baseWords = item_ ? libraryText(db, item_.content_item_id, item.tag.version) : null;
+      if (!item_ || baseWords === null) {
+        unknown++;
+        continue;
+      }
+      if (normalizeText(item.text) === textForMode(baseWords, item.tag.mode)) {
+        unchanged++;
+        continue;
+      }
+      proposals.push({
+        document_import_id: "",
+        target_type: "content_item",
+        target_id: item_.content_item_id,
+        base_version: item.tag.version,
+        base_text: baseWords,
+        current_version: item_.version,
+        uploaded_text: item.tag.mode === "w" ? restoreMarkers(item.text, baseWords) : item.text,
+        authors: item.authors,
+      });
+    }
+  }
+
+  // The file is kept as uploaded, next to the RFP's exports, so the record points at real bytes.
+  const now = input.now ?? new Date();
+  const checksum = createHash("sha256").update(input.buffer).digest("hex");
+  const dir = path.join(process.cwd(), "data", "uploads", input.rfp_id ?? "library");
+  fs.mkdirSync(dir, { recursive: true });
+  const safe = path.basename(input.file_name).replace(/[^\w.\- ()]+/g, "_").slice(-120) || "upload.docx";
+  const file = path.join(dir, `${now.toISOString().replace(/[:.]/g, "-")}-${safe}`);
+  fs.writeFileSync(file, input.buffer);
+
+  const summary = { found: read.items.length, unchanged, changed: proposals.length, unknown };
+  const row = db.transaction((tx) => {
+    const imp = tx
+      .insert(document_imports)
+      .values({ rfp_id: input.rfp_id, file_name: path.basename(input.file_name), file_path: path.relative(process.cwd(), file), checksum, uploaded_by: input.actor_id, uploaded_at: now.toISOString(), summary })
+      .returning()
+      .get();
+    for (const p of proposals) tx.insert(document_import_changes).values({ ...p, document_import_id: imp.document_import_id }).run();
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: `import-${imp.document_import_id}`,
+        rfp_id: input.rfp_id,
+        event_type: "document_import.uploaded",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        related_object_type: "document_import",
+        related_object_id: imp.document_import_id,
+        metadata: { file_name: imp.file_name, checksum, ...summary },
+      })
+      .run();
+    return imp;
+  });
+  return { ok: true, document_import_id: row.document_import_id, ...summary };
+}
+
+export type DecideResult = { ok: true; message: string; version: number | null } | { ok: false; message: string };
+
+/**
+ * Accept or reject one proposed change. Accepting writes the next version on top of
+ * whatever is latest now, so an edit made in the app since the export is kept in the
+ * history rather than lost; the review page shows both before anyone accepts.
+ */
+export function decideChange(db: Db, input: { change_id: string; decision: "accepted" | "rejected"; actor_id: string; note?: string }): DecideResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide." };
+  const change = db.select().from(document_import_changes).where(eq(document_import_changes.document_import_change_id, input.change_id)).get();
+  if (!change) return { ok: false, message: "No such change." };
+  if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.` };
+  const imp = db.select().from(document_imports).where(eq(document_imports.document_import_id, change.document_import_id)).get()!;
+
+  let version: number | null = null;
+  if (input.decision === "accepted") {
+    if (change.target_type === "response_item") {
+      const latest = latestAnswer(db, change.target_id);
+      const req = db.select({ rfp_id: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, change.target_id)).get();
+      const r = latest
+        ? editResponse(db, { response_item_id: latest.response_item_id, response_text: change.uploaded_text, actor_id: input.actor_id })
+        : writeResponse(db, { rfp_id: req?.rfp_id ?? "", requirement_id: change.target_id, response_text: change.uploaded_text, actor_id: input.actor_id });
+      if (!r.ok) return { ok: false, message: r.error };
+      version = r.response_item.version;
+    } else {
+      const r = editContentItem(db, {
+        content_item_id: change.target_id,
+        body: change.uploaded_text,
+        actor_id: input.actor_id,
+        via: "document_import",
+        note: [`From ${imp.file_name}`, change.authors.length ? `tracked by ${change.authors.join(", ")}` : null].filter(Boolean).join(", "),
+        related_object_id: imp.document_import_id,
+      });
+      if (!r.ok) return { ok: false, message: r.message };
+      version = r.version;
+    }
+  }
+
+  const at = new Date().toISOString();
+  db.update(document_import_changes)
+    .set({ decision: input.decision, decided_by: input.actor_id, decided_at: at, result_version: version, note: input.note?.trim() || null })
+    .where(eq(document_import_changes.document_import_change_id, change.document_import_change_id))
+    .run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id: `import-${imp.document_import_id}`,
+      rfp_id: imp.rfp_id,
+      event_type: input.decision === "accepted" ? "document_import.change_accepted" : "document_import.change_rejected",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      previous_state: "pending",
+      new_state: input.decision,
+      reason: input.note?.trim() || null,
+      related_object_type: change.target_type,
+      related_object_id: change.target_id,
+      metadata: { document_import_id: imp.document_import_id, file_name: imp.file_name, base_version: change.base_version, result_version: version, authors: change.authors },
+    })
+    .run();
+  return { ok: true, message: input.decision === "accepted" ? `Accepted as version ${version}.` : "Rejected. The answer stays as it was.", version };
+}
+
+/** One upload with its proposed changes, for the review page. */
+export function documentImport(db: Db, document_import_id: string) {
+  const imp = db.select().from(document_imports).where(eq(document_imports.document_import_id, document_import_id)).get();
+  if (!imp) return null;
+  const changes = db.select().from(document_import_changes).where(eq(document_import_changes.document_import_id, document_import_id)).orderBy(sql`rowid`).all();
+  return { import: imp, changes };
+}
+
+/** Uploads for an RFP (or the library, with null), newest first, with how many changes still wait. */
+export function documentImportsFor(db: Db, rfp_id: string | null) {
+  const imports = db
+    .select()
+    .from(document_imports)
+    .where(rfp_id ? eq(document_imports.rfp_id, rfp_id) : isNull(document_imports.rfp_id))
+    .orderBy(desc(document_imports.uploaded_at))
+    .all();
+  return imports.map((imp) => {
+    const changes = db.select({ decision: document_import_changes.decision }).from(document_import_changes).where(eq(document_import_changes.document_import_id, imp.document_import_id)).all();
+    return { ...imp, pending: changes.filter((c) => c.decision === "pending").length, accepted: changes.filter((c) => c.decision === "accepted").length };
+  });
+}

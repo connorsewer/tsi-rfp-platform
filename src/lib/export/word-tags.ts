@@ -1,0 +1,137 @@
+import JSZip from "jszip";
+
+/**
+ * The round-trip key. Every answer or library entry in an exported Word document sits in
+ * a content control (`w:sdt`) whose tag names what it is and which version was exported:
+ *
+ *   tsi:r:<requirement_id>:<version>:<w|s>   an RFP answer (version 0: nothing written yet)
+ *   tsi:c:<content_item_id>:<version>:<w|s>  a library entry
+ *
+ * `w` is a working copy: citation markers are shortened to [S1], [S2; S3] and come back
+ * as the full ids. `s` is a clean copy: markers are left out, so a re-upload compares
+ * against the text without them. Word keeps a control's tag through editing, copy and
+ * Track Changes; the control is locked against deletion, not against typing.
+ */
+
+export type TagTarget = "response_item" | "content_item";
+export type TagMode = "w" | "s";
+export interface Tag {
+  target_type: TagTarget;
+  target_id: string;
+  version: number;
+  mode: TagMode;
+}
+
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const TAG = new RegExp(`^tsi:([rc]):(${UUID}):(\\d+):([ws])$`);
+
+export function formatTag(t: Tag): string {
+  return `tsi:${t.target_type === "response_item" ? "r" : "c"}:${t.target_id}:${t.version}:${t.mode}`;
+}
+
+export function parseTag(value: string): Tag | null {
+  const m = TAG.exec(value.trim());
+  if (!m) return null;
+  return { target_type: m[1] === "r" ? "response_item" : "content_item", target_id: m[2], version: Number(m[3]), mode: m[4] as TagMode };
+}
+
+// ------------------------------------------------------------- citation markers
+
+/** The drafter's marker: `[<id>; <id>]` after a sentence (see components/write/citations.ts). */
+const MARKER = new RegExp(`\\s?\\[(${UUID}(?:\\s*[;,]\\s*${UUID})*)\\]`, "g");
+const SHORT = /\[(S\d+(?:\s*[;,]\s*S\d+)*)\]/g;
+
+/** Cited ids in order of first appearance: S1 is the first. The same text always gives the same numbering. */
+export function citedOrder(text: string): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(MARKER)) for (const id of m[1].split(/[;,]/).map((s) => s.trim())) if (!out.includes(id)) out.push(id);
+  return out;
+}
+
+/** Working copy: `[<uuid>; <uuid>]` becomes `[S1; S2]`, readable in Word. */
+export function shortenMarkers(text: string): string {
+  const order = citedOrder(text);
+  return text.replace(MARKER, (whole, ids: string) => {
+    const lead = whole.startsWith(" ") ? " " : "";
+    return `${lead}[${ids.split(/[;,]/).map((id) => `S${order.indexOf(id.trim()) + 1}`).join("; ")}]`;
+  });
+}
+
+/** Back from Word: `[S1; S2]` becomes the ids the base version cited. A number the base never had stays as typed. */
+export function restoreMarkers(text: string, base: string): string {
+  const order = citedOrder(base);
+  return text.replace(SHORT, (whole, refs: string) => {
+    const ids = refs.split(/[;,]/).map((r) => order[Number(r.trim().slice(1)) - 1]);
+    return ids.every(Boolean) ? `[${ids.join("; ")}]` : whole;
+  });
+}
+
+/** Clean copy: no markers at all, paragraphs kept. */
+export function withoutMarkers(text: string): string {
+  return text
+    .replace(MARKER, "")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+$/g, ""))
+    .join("\n");
+}
+
+/** What a person sees as "the same words": line endings, trailing spaces and blank-line runs don't count. */
+export function normalizeText(text: string): string {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .replace(/ /g, " ")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+$/g, ""))
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** The text a document carries for an item, given the item's words and the copy's mode. */
+export function textForMode(text: string, mode: TagMode): string {
+  return normalizeText(mode === "w" ? shortenMarkers(text) : withoutMarkers(text));
+}
+
+// ------------------------------------------------------------- content controls
+
+/**
+ * The `docx` package has no content control, so the builder writes a marker paragraph
+ * before and after each item and `wrapControls` turns each pair into a `w:sdt` after packing.
+ */
+export const START = (tag: string, alias: string) => `⟦TSI-START ${tag} ${alias.replace(/[⟦⟧]/g, "")}⟧`;
+export const END = "⟦TSI-END⟧";
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** A whole paragraph (`<w:p>…</w:p>`) holding `needle`, without crossing into the next one. */
+const paragraphHolding = (needle: string) => new RegExp(`<w:p\\b(?:(?!</w:p>)[\\s\\S])*?${needle}(?:(?!</w:p>)[\\s\\S])*?</w:p>`, "g");
+
+export async function wrapControls(docx: Buffer): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(docx);
+  const file = zip.file("word/document.xml");
+  if (!file) throw new Error("wrapControls: no word/document.xml");
+  let xml = await file.async("string");
+  let id = 7100;
+  xml = xml.replace(paragraphHolding("⟦TSI-START ([^ ⟧]+) ([^⟧]*)⟧"), (_p, tag: string, alias: string) => {
+    const name = alias.replace(/&amp;/g, "&").trim() || "Answer";
+    return `<w:sdt><w:sdtPr><w:alias w:val="${esc(name)}"/><w:tag w:val="${esc(tag)}"/><w:id w:val="${id++}"/><w:lock w:val="sdtLocked"/></w:sdtPr><w:sdtContent>`;
+  });
+  xml = xml.replace(paragraphHolding(END), "</w:sdtContent></w:sdt>");
+  zip.file("word/document.xml", xml);
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+}
+
+/** For reading a change: both sides numbered by the base text's order, so a moved citation reads as moved, not renumbered. */
+export function displayMarkers(text: string, base: string): string {
+  const order = citedOrder(base);
+  return text.replace(MARKER, (whole, ids: string) => {
+    const lead = whole.startsWith(" ") ? " " : "";
+    return `${lead}[${ids
+      .split(/[;,]/)
+      .map((id) => {
+        const i = order.indexOf(id.trim());
+        return i >= 0 ? `S${i + 1}` : "source";
+      })
+      .join("; ")}]`;
+  });
+}

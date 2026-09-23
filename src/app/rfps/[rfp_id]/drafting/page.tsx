@@ -275,6 +275,13 @@ export default async function WriteAnswersPage({
                           </span>
                         )}
                         <span className="flex-1" />
+                        <a
+                          href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
+                          download
+                          className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
+                        >
+                          Word copy
+                        </a>
                         <VersionSelect
                           basePath={basePath}
                           requirementId={r.requirement_id}

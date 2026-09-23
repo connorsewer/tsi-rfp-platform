@@ -101,6 +101,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               editable={editable}
               history={history}
               save={saveContentEdit.bind(null, item.content_item_id)}
+              wordHref={`/content/${item.content_item_id}/word`}
             >
               <ContentPanel item={item} />
             </ContentEditor>
