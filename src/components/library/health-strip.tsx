@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
 import { fmt, plural } from "./labels";
 
@@ -7,7 +8,7 @@ function pct(part: number, whole: number): string {
   return `${p < 1 ? p.toFixed(1) : Math.round(p)}%`;
 }
 
-function Figure({ label, children, share, note }: { label: string; children: React.ReactNode; share: number | null; note: string }) {
+function Figure({ label, children, share, note, action }: { label: string; children: React.ReactNode; share: number | null; note: string; action?: React.ReactNode }) {
   return (
     <div className="min-w-0 border-border px-3.5 py-2.5 not-last:border-r">
       <div className="text-xs text-muted-foreground">{label}</div>
@@ -17,7 +18,7 @@ function Figure({ label, children, share, note }: { label: string; children: Rea
         {share !== null && <i className="block h-full bg-gray-700" style={{ width: `${share > 0 ? Math.max(share * 100, 1) : 0}%` }} />}
       </div>
       <div className="truncate text-xs text-tertiary" title={note}>
-        {note}
+        {action ?? note}
       </div>
     </div>
   );
@@ -37,7 +38,18 @@ export function HealthStrip({ health: h }: { health: LibraryHealth }) {
       <Figure label="Approved" share={h.total ? h.approved / h.total : 0} note={h.approved ? `${pct(h.approved, h.total)} of the library` : "Nothing approved yet"}>
         {fmt(h.approved)} <Of total={h.total} />
       </Figure>
-      <Figure label="With an owner" share={h.total ? h.owned / h.total : 0} note={h.owned ? `${pct(h.owned, h.total)} of the library` : "Owners by rule not run yet"}>
+      <Figure
+        label="With an owner"
+        share={h.total ? h.owned / h.total : 0}
+        note={h.owned ? `${pct(h.owned, h.total)} of the library` : "No owners named yet"}
+        action={
+          h.suggestedOwners ? (
+            <Link href="/content/owners" className="text-link underline-offset-2 hover:underline">
+              {fmt(h.suggestedOwners)} suggested from the SME map
+            </Link>
+          ) : undefined
+        }
+      >
         {fmt(h.owned)} <Of total={h.total} />
       </Figure>
       <Figure
