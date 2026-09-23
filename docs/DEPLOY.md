@@ -1,0 +1,65 @@
+# Hosting a shared copy
+
+Status: Railway chosen by Connor on 2026-09-23 (D-019). The laptop setup is unchanged by anything here.
+
+## Why not Vercel yet, and why no new database
+
+The app keeps everything in one SQLite file (`DATABASE_PATH`) and writes uploaded packages, intake files and exports under `./data`. It talks to the db through better-sqlite3, synchronously, in about 440 places.
+
+Vercel functions have no persistent disk: only `/tmp`, per instance, wiped when the instance goes. So on Vercel both the db and the files would have to move out:
+
+- **Database.** Turso (hosted SQLite, keeps the Drizzle schema, migrations and FTS5 search) is the closest fit. Its client is async, so every db call and every function above it becomes async. Postgres (Supabase, Neon) is that rewrite plus a new schema and a replacement for FTS5. Convex replaces the data layer and Drizzle entirely.
+- **Files.** Vercel Blob for `data/packages`, `data/intake`, `data/exports`.
+- **Plan.** Vercel Hobby is for non-commercial use, so a TSI tool needs Pro. Model calls on the fast tier are allowed up to 600 s (`TIER_TIMEOUT_MS`), which also needs a raised `maxDuration`.
+
+That is a large change to the code being demoed on Friday 2026-09-25. A host with a persistent disk runs the app exactly as it runs on the laptop, and SQLite is plenty for a handful of users. That is the recommendation for sharing with Nikki now. The Vercel path stays open for when this becomes a multi-user product.
+
+## What's in the repo for a hosted copy
+
+| Piece | What it does |
+|---|---|
+| `SITE_PASSWORD` gate (`src/lib/shell/site-gate.ts`, `src/proxy.ts`) | Browser password prompt on every page when the variable is set. Any username. Off when unset, so the laptop is unaffected. Review links (`/r/<token>`, D-018) stay open because the token is their credential. |
+| `Dockerfile` | Node 22, `npm ci`, `next build`. Data lives under `/app/data`; mount a volume there. |
+| `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
+| `scripts/pack-hosted-data.ts` | On the laptop: packs a consistent copy of the db plus `data/packages` and `data/intake` into `data/hosted-data.tar.gz`. In the copy the spend window starts now, so laptop spend doesn't count against the hosted ceiling. |
+
+The spend ceiling works the same as on the laptop: the gateway refuses OpenAI calls once the hosted db's `ai_runs` total passes `OPENAI_SPEND_CEILING_USD`. The hosted db only sees hosted spend.
+
+## Railway setup (about 15 minutes, Connor)
+
+1. Sign up at railway.com with GitHub. The Hobby plan is $5 a month and includes $5 of usage.
+2. **New Project → Deploy from GitHub repo →** `connorsewer/tsi-rfp-platform`. Railway finds the `Dockerfile`.
+3. Service **Settings → Source → Branch**: the branch carrying this change until it is merged, then `main`.
+4. Right-click the service → **Attach volume**, mount path `/app/data`.
+5. **Variables:**
+
+   | Name | Value |
+   |---|---|
+   | `SITE_PASSWORD` | a password to give Nikki |
+   | `OPENAI_API_KEY` | the OpenAI key (a separate key for the hosted copy makes its spend easy to see) |
+   | `AI_DEFAULT_PROVIDER` | `openai` |
+   | `OPENAI_SPEND_CEILING_USD` | `10` |
+   | `TYPESAFE_API_KEY` | optional; the judge falls back to the LLM without it |
+   | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
+
+6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
+
+## Data: pick one
+
+Both put TSI RFP content on Railway's servers.
+
+- **Fixture (fast).** Set `SEED_FIXTURE_ON_EMPTY=1` before the first deploy. The site starts with the 3 demo RFPs, Saskatchewan at drafting, and 78 library items (`scripts/seed-ui-fixture.ts`). It seeds only when the volume has no db.
+- **Laptop snapshot (full library).** On the Mac, in the repo:
+
+  ```sh
+  npx tsx scripts/pack-hosted-data.ts
+  npm i -g @railway/cli && railway login && railway link
+  railway volume browse     # upload data/hosted-data.tar.gz to the volume root
+  railway redeploy
+  ```
+
+  On boot the start script unpacks it over the hosted data and renames the file to `hosted-data.restored-<time>.tar.gz`. Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there.
+
+## Later: Vercel
+
+Turso with the async Drizzle libSQL driver, Vercel Blob for files, Vercel Pro, `maxDuration` on the routes that run model calls. `SITE_PASSWORD` and the spend ceiling carry over unchanged.
