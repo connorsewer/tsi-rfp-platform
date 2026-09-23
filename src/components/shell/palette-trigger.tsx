@@ -1,15 +1,17 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { usePalette } from "./palette-context";
 
-/** ⌘K lands in Wave 2 (WO-UI-20). The trigger is in place so the top bar doesn't change shape later. */
+/** The top bar's ⌘K button (shell.md). The palette itself lives in the app shell. */
 export function PaletteTrigger() {
+  const { setOpen } = usePalette();
   return (
     <button
       type="button"
-      onClick={() => toast("Search across RFPs, answers and acts arrives with the command palette. Press ? for shortcuts.")}
+      onClick={() => setOpen(true)}
+      aria-keyshortcuts="Meta+K Control+K"
       className="hidden h-7 w-[280px] items-center gap-2 rounded-sm border border-border bg-surface-subtle px-2 text-[13px] text-tertiary hover:border-border-strong md:flex"
     >
       <Search aria-hidden className="size-4" />

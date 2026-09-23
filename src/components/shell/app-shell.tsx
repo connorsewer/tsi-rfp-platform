@@ -10,6 +10,8 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
+import { CommandPalette } from "./command-palette";
+import { PaletteProvider, usePalette } from "./palette-context";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 
 /** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
@@ -45,9 +47,19 @@ export interface AppShellProps {
 /**
  * docs/ui/pages/shell.md. Rail, top bar, page slot and the global evidence panel.
  * The panel exists only while `?ev=` is set, so Back closes it and a link to
- * evidence can be pasted into a message. Owns `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 5, ?.
+ * evidence can be pasted into a message. Owns ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 5, ?.
  */
-export function AppShell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: AppShellProps) {
+export function AppShell(props: AppShellProps) {
+  return (
+    <PaletteProvider>
+      <Shell {...props} />
+    </PaletteProvider>
+  );
+}
+
+function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: AppShellProps) {
+  const palette = usePalette();
+  const setPaletteOpen = palette.setOpen;
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [density, setDensity] = useState<Density>(initialDensity);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -86,6 +98,11 @@ export function AppShell({ rail, initialCollapsed, initialDensity, initialEviden
     function onKey(e: KeyboardEvent) {
       if (pathname.startsWith("/r/")) return;
       const mod = e.metaKey || e.ctrlKey;
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
       if (mod && e.key === "\\") {
         e.preventDefault();
         void setEv(ev ? null : lastEv.current);
@@ -120,7 +137,7 @@ export function AppShell({ rail, initialCollapsed, initialDensity, initialEviden
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router]);
+  }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router, setPaletteOpen]);
 
   // A review link (/r/<token>) is a page for one outside reviewer: no rail, no top bar, no evidence panel.
   if (pathname.startsWith("/r/")) {
@@ -200,6 +217,7 @@ export function AppShell({ rail, initialCollapsed, initialDensity, initialEviden
         </Sheet>
       )}
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <CommandPalette />
     </div>
   );
 }

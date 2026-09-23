@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { cn } from "@/lib/utils";
+import { usePaletteActs } from "@/components/shell/palette-context";
 import { ReviewLinkForm } from "./review-link-form";
 
 type Mode = "idle" | "edit" | "sendback" | "approve";
@@ -231,6 +232,18 @@ export function ActionBar(props: ActionBarProps) {
 
   const nextVersion = latestVersion + 1;
   const overrideCount = overrides.length;
+
+  usePaletteActs(
+    mode !== "idle"
+      ? []
+      : [
+          ...(canApprove ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
+          { id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") },
+          ...(!checking ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
+          ...(!approved ? [{ id: "sendback", label: "Send back to drafting", run: () => (act.setError(null), setMode("sendback")) }] : []),
+          { id: "ask", label: "Ask an expert", run: () => setAskOpen(true) },
+        ],
+  );
 
   return (
     <div className="sticky bottom-0 z-10 border-t border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
@@ -518,6 +531,8 @@ export function DraftThisAnswer({
       router.refresh();
     });
   }, [run, rfpId, requirementId, router]);
+
+  usePaletteActs(pending ? [] : [{ id: "draft", label: "Draft this answer", shortcut: "D", run: draft }, { id: "ask", label: "Ask an expert", run: () => setAskOpen(true) }]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {

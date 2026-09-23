@@ -7,6 +7,7 @@ const GROUPS: Array<{ title: string; keys: Array<[string, string]> }> = [
   {
     title: "Everywhere",
     keys: [
+      ["⌘K", "Search RFPs, answers and acts"],
       ["[", "Collapse or expand the rail"],
       ["⌘\\", "Toggle the evidence panel"],
       ["G then T, R, L, I", "Go to Today, RFPs, Library, Intake"],
