@@ -3,13 +3,14 @@ import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { and, eq, isNull } from "drizzle-orm";
 import { domain_owners, facts_registry, people, workflow_events } from "@/lib/domain/schema";
-import { ensureFts, indexContentItem, rawClient, tagText } from "../fts";
+import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
 import { parseLibraryDoc } from "./library-doc";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
 import { readSmeRoster, type SmeRoster } from "./sme-list";
+import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
@@ -188,25 +189,31 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
     content_item_id: id,
     title: row.title,
     body: row.body,
-    tags: tagText(row.tag_text, row.line_of_business_tags, row.domain_tags),
+    tags: tagText(row.tag_text, metadataTagText(row.metadata, { derived: true }), row.line_of_business_tags, row.domain_tags),
   });
   return id;
 }
 
 /**
- * The tagging pass (D-020, retrieve/enrich.ts) writes `metadata.enrichment` and adds topics.
- * A re-import rebuilds metadata and tags from the source, so it carries both over while the
- * text is the one the pass read; new text drops them, and the pass picks the item up again.
+ * The tagging pass (D-020, retrieve/enrich.ts) writes `metadata.enrichment` and adds topics;
+ * the refine pass (retrieve/refine.ts) writes `metadata.refine` and caches its Jev verdicts in
+ * `metadata.refine_judged`. A re-import rebuilds metadata and tags from the source, so it
+ * carries them over while the text is the one those passes read. New text drops the
+ * enrichment and the fold, and the passes pick the item up again; cached verdicts are keyed
+ * by content hash, so they always carry.
  */
 function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tags: string }, hash: string): ContentRow {
-  const meta = JSON.parse(current.metadata || "{}") as { enrichment?: { content_hash?: string; topics_added?: string[] } };
-  const e = meta.enrichment;
-  if (!e || e.content_hash !== hash) return row;
-  return {
-    ...row,
-    domain_tags: [...new Set([...row.domain_tags, ...(e.topics_added ?? [])])],
-    metadata: { ...row.metadata, enrichment: e },
-  };
+  const meta = JSON.parse(current.metadata || "{}") as { enrichment?: { content_hash?: string; topics_added?: string[] }; refine?: { content_hash?: string }; refine_judged?: unknown };
+  const carried: Record<string, unknown> = {};
+  let domain_tags = row.domain_tags;
+  if (meta.enrichment && meta.enrichment.content_hash === hash) {
+    carried.enrichment = meta.enrichment;
+    domain_tags = [...new Set([...domain_tags, ...(meta.enrichment.topics_added ?? [])])];
+  }
+  if (meta.refine && meta.refine.content_hash === hash) carried.refine = meta.refine;
+  if (meta.refine_judged) carried.refine_judged = meta.refine_judged;
+  if (!Object.keys(carried).length) return row;
+  return { ...row, domain_tags, metadata: { ...row.metadata, ...carried } };
 }
 
 // ------------------------------------------------------------- importAll
@@ -228,6 +235,8 @@ export interface ImportCounts {
   domain_owners: number;
   by_origin: Record<string, number>;
   by_trust_status: Record<string, number>;
+  /** What the model-free refine step found (retrieve/refine.ts). */
+  refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
 }
 
 export interface ImportOptions {
@@ -401,6 +410,12 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   // 5. SME list -> people and domain_owners.
   say("sme list");
   await importSmeRoster(db, paths.smeList);
+
+  // 6. Refine (D-027) without a judge: quality flags, duplicates the words alone settle, and
+  //    Jev verdicts cached by an earlier `scripts/refine-library.ts` run. Model-free.
+  say("refine");
+  const refined = await refineLibrary(db, null, { correlation_id });
+  counts.refine = { clusters: refined.clusters, folded: refined.folded, conflicts: refined.conflicts, undecided: refined.undecided, quality: refined.quality };
 
   // Tallies straight from the tables, so a rerun reports the real state.
   const client = rawClient(db);

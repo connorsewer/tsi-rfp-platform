@@ -7,7 +7,7 @@ import type { AiRunResult, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/c
 import type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "@/lib/ai-gateway/tasks";
 import { shelfOf } from "@/lib/library/shelves";
 import { CONTENT_DOMAIN_KEYWORDS } from "./domains";
-import { ensureFts, indexContentItem, tagText } from "./fts";
+import { ensureFts, indexContentItem, metadataTagText, tagText } from "./fts";
 import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
 
 /**
@@ -27,6 +27,8 @@ import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
 
 export const TOPIC_ACCEPT = 0.8;
 export const OUT_OF_DATE_FLAG = 0.7;
+/** At or above this an answer reads as written for one client: it ranks lower in drafting (D-027). */
+export const CLIENT_SPECIFIC_FLAG = 0.7;
 const TEXT_CHARS = 4_000;
 const SKIP_TRUST = ["archived", "superseded", "rejected"] as const;
 
@@ -42,6 +44,9 @@ export interface Enrichment {
   lob_suggestion: { value: string; probability: number } | null;
   out_of_date_probability: number | null;
   out_of_date: boolean;
+  /** Answers only (D-027): Jev's probability that the answer is written for one client or contract. */
+  client_specific_probability?: number | null;
+  client_specific?: boolean;
   doc_type_suggestion: { value: string; probability: number } | null;
   judge_run_id: string | null;
   summary_run_id: string | null;
@@ -93,7 +98,7 @@ const LOB_WORDS: Record<string, string> = {
   OTHER: "TSI as a company, not one line of business",
 };
 
-export function judgeQuestions(isUnplacedFile: boolean): JudgeQuestion[] {
+export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false): JudgeQuestion[] {
   const qs: JudgeQuestion[] = [
     {
       kind: "choice",
@@ -116,6 +121,14 @@ export function judgeQuestions(isUnplacedFile: boolean): JudgeQuestion[] {
         "As of September 2026, does this text state something likely out of date: a year, count, figure, named person, certification or report period older than 2025?",
     },
   ];
+  if (isAnswer) {
+    qs.push({
+      kind: "noul",
+      id: "client_specific",
+      question:
+        "Is this answer written for one particular client, contract or RFP (it names that client, their program, their dates or terms), so it could not be reused as it stands for another client?",
+    });
+  }
   if (isUnplacedFile) {
     const types = DOC_TYPES.filter((t) => t !== "sme_list");
     qs.push({
@@ -158,7 +171,11 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
     .where(notInArray(content_items.trust_status, [...SKIP_TRUST]))
     .orderBy(desc(sql`coalesce(${content_items.usage_count}, 0)`), content_items.title)
     .all();
-  const todo = rows.filter((r) => (r.metadata as { enrichment?: Enrichment }).enrichment?.content_hash !== r.content_hash);
+  // A duplicate folded into another answer (refine, D-027) is never drafted from, so it isn't tagged either.
+  const todo = rows.filter((r) => {
+    const m = r.metadata as { enrichment?: Enrichment; refine?: { duplicate_of?: string } };
+    return m.enrichment?.content_hash !== r.content_hash && !m.refine?.duplicate_of;
+  });
   const report: EnrichReport = {
     correlation_id,
     candidates: rows.length,
@@ -204,7 +221,8 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
 
     if (!opts.skipJudge) {
       report.judge_calls++;
-      const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents"), ctx, db);
+      const isAnswer = item.content_type === "atomic_answer" || item.content_type === "past_response_example";
+      const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents", isAnswer), ctx, db);
       const byId = new Map(r.answers.map((a) => [a.id, a]));
       e.judge_run_id = r.ai_run_id;
       e.judge_calibrated = r.calibrated;
@@ -214,6 +232,11 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       const ood = byId.get("out_of_date");
       e.out_of_date_probability = ood?.kind === "noul" ? ood.probability : null;
       e.out_of_date = (e.out_of_date_probability ?? 0) >= OUT_OF_DATE_FLAG;
+      const cs = byId.get("client_specific");
+      if (cs?.kind === "noul") {
+        e.client_specific_probability = cs.probability;
+        e.client_specific = cs.probability >= CLIENT_SPECIFIC_FLAG;
+      }
       const t = e.topic_suggestion;
       if (t && t.value !== "none" && t.probability >= TOPIC_ACCEPT && !item.domain_tags.includes(t.value)) e.topics_added = [t.value];
     }
@@ -256,7 +279,8 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
         content_item_id: item.content_item_id,
         title: item.title,
         body: item.content_text_or_reference,
-        tags: tagText(e.summary ?? "", item.line_of_business_tags, domain_tags),
+        // The source's own tag words stay indexed beside the summary.
+        tags: tagText(metadataTagText({ ...meta, enrichment: e }), item.line_of_business_tags, domain_tags),
       });
     }
     report.topics_added += e.topics_added.length;

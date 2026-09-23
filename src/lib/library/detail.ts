@@ -37,6 +37,33 @@ export interface ContentDetail {
   people: Array<{ id: string; name: string; department: string | null }>;
   /** Conditions from `usage_conditions`, else from the latest "approve with conditions" note. */
   conditions: string | null;
+  /** What the refine pass (D-027) found about this item, with the other items' titles. */
+  refine: RefineNotes | null;
+}
+
+export interface RefineNotes {
+  quality: string[];
+  duplicate_of: { id: string; title: string } | null;
+  variants: Array<{ id: string; title: string }>;
+  conflicts: Array<{ id: string; title: string; probability: number }>;
+}
+
+function refineNotes(db: Db, item: ContentItem): RefineNotes | null {
+  const r = (item.metadata as { refine?: { quality?: string[]; duplicate_of?: string; variants?: string[]; conflicts_with?: Array<{ id: string; probability: number }> } } | null)?.refine;
+  if (!r) return null;
+  const ids = [r.duplicate_of, ...(r.variants ?? []), ...(r.conflicts_with ?? []).map((c) => c.id)].filter((x): x is string => !!x);
+  const titles = new Map(
+    ids.length
+      ? db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(inArray(content_items.content_item_id, ids)).all().map((t) => [t.id, t.title])
+      : [],
+  );
+  const notes: RefineNotes = {
+    quality: r.quality ?? [],
+    duplicate_of: r.duplicate_of && titles.has(r.duplicate_of) ? { id: r.duplicate_of, title: titles.get(r.duplicate_of)! } : null,
+    variants: (r.variants ?? []).filter((v) => titles.has(v)).map((v) => ({ id: v, title: titles.get(v)! })),
+    conflicts: (r.conflicts_with ?? []).filter((c) => titles.has(c.id)).map((c) => ({ id: c.id, title: titles.get(c.id)!, probability: c.probability })),
+  };
+  return notes.quality.length || notes.duplicate_of || notes.variants.length || notes.conflicts.length ? notes : null;
 }
 
 export function loadContentDetail(db: Db, content_item_id: string): ContentDetail | null {
@@ -101,7 +128,7 @@ export function loadContentDetail(db: Db, content_item_id: string): ContentDetai
   const lastConditional = ledger.find((l) => l.to_trust_status === "approved_with_conditions");
   const conditions = item.usage_conditions ?? (item.trust_status === "approved_with_conditions" ? conditionsFromNote(lastConditional?.note) : null);
 
-  return { item, ledger, sources, usage, roster, people: everyone, conditions };
+  return { item, ledger, sources, usage, roster, people: everyone, conditions, refine: refineNotes(db, item) };
 }
 
 /**

@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { CONTENT_TYPE, CONTENT_VERSION_VIA } from "@/lib/domain/enums";
 import { content_item_versions, content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
-import { ensureFts, indexContentItem, tagText } from "@/lib/retrieve/fts";
+import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
 
 /**
@@ -32,7 +32,7 @@ export const contentHash = (title: string, body: string) => createHash("sha256")
 
 const reindex = (db: Db, item: ContentItemRow) => {
   ensureFts(db);
-  indexContentItem(db, { content_item_id: item.content_item_id, title: item.title, body: item.content_text_or_reference, tags: tagText(item.line_of_business_tags, item.domain_tags) });
+  indexContentItem(db, { content_item_id: item.content_item_id, title: item.title, body: item.content_text_or_reference, tags: tagText(metadataTagText(item.metadata), item.line_of_business_tags, item.domain_tags) });
 };
 
 /**

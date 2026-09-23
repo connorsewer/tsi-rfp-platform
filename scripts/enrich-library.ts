@@ -6,7 +6,8 @@
  * dates. Paid calls, capped: $3 of OpenAI spend and 5,000 Jev calls per run by default, on
  * top of OPENAI_SPEND_CEILING_USD. Resumable: rerun to continue after a cap or a failure.
  *
- * Run after `scripts/import-library-docs.ts` so documents get their summaries too.
+ * Run after `scripts/import-library-docs.ts` so documents get their summaries too, and after
+ * `scripts/refine-library.ts` so folded duplicates aren't paid for.
  * `--dry-run` prints the item count and an estimate and makes no call.
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
@@ -44,7 +45,10 @@ async function main() {
       .where(notInArray(content_items.trust_status, ["archived", "superseded", "rejected"]))
       .orderBy(desc(sql`coalesce(${content_items.usage_count}, 0)`))
       .all()
-      .filter((r) => (r.meta as { enrichment?: { content_hash?: string } }).enrichment?.content_hash !== r.hash)
+      .filter((r) => {
+        const m = r.meta as { enrichment?: { content_hash?: string }; refine?: { duplicate_of?: string } };
+        return m.enrichment?.content_hash !== r.hash && !m.refine?.duplicate_of;
+      })
       .slice(0, limit);
     const tiers = await getTiers(db);
     const price = priceFor(await getPrices(db), tiers.fast.model_id);
