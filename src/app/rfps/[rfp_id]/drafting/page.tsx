@@ -39,6 +39,7 @@ import { actorName } from "@/lib/shell/people";
 import { answerDetail, answerRows } from "@/lib/write/answers";
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
+import { sourceChanges } from "@/lib/library/source-changes";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
@@ -122,6 +123,8 @@ export default async function WriteAnswersPage({
   const reused = item ? reusedFrom(db, item.response_item_id) : null;
 
   const r = detail.requirement;
+  // D-029: library text this answer cites changed after it was written or approved.
+  const changed = item ? sourceChanges(db, { rfp_id }).find((c) => c.response_item_id === item.response_item_id) : undefined;
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
@@ -237,6 +240,15 @@ export default async function WriteAnswersPage({
                     />
                   </div>
                   {cover && <ExpertLine key={`expert-${r.requirement_id}`} cover={cover} today={today} setAway={setPersonAway} />}
+                  {changed && (
+                    <p className="mt-1 text-[13px] text-pretty text-gov-unverified">
+                      The library text this cites changed after it was {item?.status === "approved" || item?.status === "final" ? "approved" : "written"}: {changed.title.replace(/[.\s]+$/, "")}, version {changed.version}
+                      {changed.changed_by ? ` by ${changed.changed_by}` : ""}.{" "}
+                      {item?.status === "approved" || item?.status === "final"
+                        ? "If it still holds, send it back and approve it again; if not, redraft it."
+                        : "Read it against the new version before you approve it."}
+                    </p>
+                  )}
                 </header>
 
                 {!item ? (

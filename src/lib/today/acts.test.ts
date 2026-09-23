@@ -112,6 +112,12 @@ describe("openActs", () => {
     const neil = db.insert(S.people).values({ name: "Neil Carter" }).returning().get();
     db.insert(S.domain_owners).values({ person_id: neil.person_id, domain: "information_security", role_type: "primary" }).run();
     db.insert(S.content_items).values({ title: "PCI AOC - TSI - exp 2026-10-10", content_type: "attachment", content_text_or_reference: "c", content_hash: "c", origin: "document_library", metadata: { doc_type: "pci_aoc", entity: "TSI", valid_through: "2026-10-10" } }).run();
+    // source_changed needs an open answer whose cited library text a person changed later (D-029).
+    const live = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.lifecycle_state, "drafting")).get()!;
+    const fee = db.insert(S.content_items).values({ title: "Fee schedule", content_type: "fact", content_text_or_reference: "f", content_hash: "f", origin: "kb_wiki", trust_status: "approved_trusted" }).returning().get();
+    const feeQ = db.insert(S.requirements).values({ rfp_id: live.rfp_id, requirement_text: "Fees?", normalized_requirement: "fees", category: "pricing", kind: "question", ordinal: 99 }).returning().get();
+    db.insert(S.response_items).values({ rfp_id: live.rfp_id, requirement_id: feeQ.requirement_id, response_text: "f", status: "drafted", source_content_item_ids: [fee.content_item_id], created_at: "2026-09-01T00:00:00.000Z" }).run();
+    db.insert(S.content_item_versions).values({ content_item_id: fee.content_item_id, version: 2, title: "Fee schedule", body: "g", content_hash: "g", actor_id: NIKKI, via: "app", created_at: "2026-09-10T00:00:00.000Z" }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });

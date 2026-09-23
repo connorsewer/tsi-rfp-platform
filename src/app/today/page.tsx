@@ -12,6 +12,9 @@ import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
 import { GatesInlineForm } from "@/components/today/gates-inline-form";
 import { IntakeInlineForm } from "@/components/today/intake-inline-form";
 import { LibraryReviewForm } from "@/components/today/library-review-form";
+import { RecheckPackets } from "@/components/today/recheck-packets";
+import { packetsToSend } from "@/lib/library/recheck-packets";
+import { makeRecheckPacket } from "./recheck-actions";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
 import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
 import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
@@ -166,7 +169,20 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
   }
   if (act.formKind === "library_review") {
     const { items, total } = libraryReviewQueue(db, act.id, DEMO_ACTOR_ID);
-    if (items.length > 0) return <LibraryReviewForm items={items} total={total} actorName={actor} nextHref={nextHref} head={head} action={recordTrustDecision} />;
+    // D-029: the recheck act also offers one link per owner, for the library holder.
+    const packets =
+      act.kind === "recheck_library" && act.id === "recheck_library:library"
+        ? packetsToSend(db).map((p) => ({ owner_id: p.owner_id, owner_name: p.owner_name, count: p.items.length, out: p.out }))
+        : [];
+    const withPackets = act.kind === "recheck_library" && act.id === "recheck_library:library" ? (
+      <>
+        {head}
+        <RecheckPackets owners={packets} make={makeRecheckPacket} />
+      </>
+    ) : (
+      head
+    );
+    if (items.length > 0) return <LibraryReviewForm items={items} total={total} actorName={actor} nextHref={nextHref} head={withPackets} action={recordTrustDecision} />;
   }
   if (act.formKind === "directory_gaps") {
     const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
