@@ -26,6 +26,7 @@ import {
   Gaps,
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
+import { addendumMentionsFor } from "@/lib/ingest/addendum-impact";
 import { people } from "@/lib/domain/schema";
 import {
   DRAFTS_PER_CLICK,
@@ -128,6 +129,7 @@ export default async function WriteAnswersPage({
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
+  const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
   const meta = [
     r.label,
     label(r.response_type),
@@ -249,6 +251,14 @@ export default async function WriteAnswersPage({
                         : "Read it against the new version before you approve it."}
                     </p>
                   )}
+                  {addendumNotes.map((n) => (
+                    <p key={n.name} className="mt-1 text-[13px] text-pretty text-muted-foreground">
+                      <Link href={`/rfps/${rfp_id}/package`} className="font-medium text-foreground underline-offset-2 hover:underline">
+                        {n.name}
+                      </Link>{" "}
+                      mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
+                    </p>
+                  ))}
                 </header>
 
                 {!item ? (

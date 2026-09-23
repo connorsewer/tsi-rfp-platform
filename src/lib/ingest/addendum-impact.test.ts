@@ -1,0 +1,100 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { addendaToCheck, addendumMentionsFor, checkAddendum, impactOf } from "./addendum-impact";
+
+const NIKKI = "nikki.parker";
+const EARLY = "2026-09-01T12:00:00.000Z";
+const LATE = "2026-09-20T12:00:00.000Z";
+
+function seed(text: string) {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(S.rfp_opportunities)
+    .values({ rfp_name: "SGI", issuer_name: "SGI", submission_deadline: "2026-10-09T21:00:00.000Z", questions_deadline: "2026-09-25T21:00:00.000Z" })
+    .returning()
+    .get();
+  const file = (name: string, at: string, body: string) => {
+    const item = db
+      .insert(S.package_items)
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: name, normalized_display_name: name, downloaded_or_captured_at: at, captured_by: NIKKI, storage_reference: name })
+      .returning()
+      .get();
+    db.insert(S.document_chunks).values({ package_item_id: item.package_item_id, rfp_id: rfp.rfp_id, ordinal: 0, locator_type: "page", locator_value: "1", text: body, char_count: body.length }).run();
+    return item;
+  };
+  file("RFP.pdf", EARLY, "Question 4.01 asks about MFA. Proposals are due October 9, 2026.");
+  const reqs = ["4.01", "4.02", "14.01", "12"].map((l, i) =>
+    db
+      .insert(S.requirements)
+      .values({ rfp_id: rfp.rfp_id, ordinal: i, requirement_text: `q ${l}`, normalized_requirement: l, category: "security", source_label: l, created_at: "2026-09-02T12:00:00.000Z" })
+      .returning()
+      .get(),
+  );
+  const approved = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, response_text: "t", status: "approved", owner_approved_by: NIKKI }).returning().get();
+  const addendum = file("Addendum 2.pdf", LATE, text);
+  return { db, rfp, reqs, approved, addendum };
+}
+
+const ADDENDUM =
+  "Addendum 2. Question 4.01 now also covers service accounts. The closing date is extended to October 16, 2026 at 2:00 PM CST. " +
+  "Questions must be submitted no later than 10/2/2026. Section 4.012 is unchanged.";
+
+describe("impactOf", () => {
+  it("finds the questions an addendum names and the dates it moves", () => {
+    const { db, rfp, addendum, reqs } = seed(ADDENDUM);
+    const impact = impactOf(db, rfp.rfp_id, addendum.package_item_id)!;
+    expect(impact.mentions.map((m) => m.label)).toEqual(["4.01"]);
+    expect(impact.mentions[0]).toMatchObject({ requirement_id: reqs[0].requirement_id, answer_status: "approved" });
+    // The sentence it sits in, not the whole page.
+    expect(impact.mentions[0].excerpt).toBe("Question 4.01 now also covers service accounts.");
+    expect(impact.drafted).toBe(1);
+    expect(impact.dates).toEqual([
+      expect.objectContaining({ field: "questions_deadline", proposed: "2026-10-02" }),
+      expect.objectContaining({ field: "submission_deadline", proposed: "2026-10-16" }),
+    ]);
+    expect(impact.dates[1].excerpt).toBe("The closing date is extended to October 16, 2026 at 2:00 PM CST.");
+  });
+
+  it("leaves a label alone inside a longer number, and a bare number without a word before it", () => {
+    const { db, rfp, addendum } = seed("Section 14.01 and 4.012 change. Page 12 is removed. Item 12 is clarified.");
+    expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.mentions.map((m) => m.label)).toEqual(["14.01", "12"]);
+  });
+
+  it("says nothing about a date the RFP already has", () => {
+    const { db, rfp, addendum } = seed("Proposals are due October 9, 2026. No other change.");
+    expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.dates).toEqual([]);
+  });
+});
+
+describe("addendaToCheck and checkAddendum", () => {
+  it("lists only files added after the questions were read, until a person checks them", () => {
+    const { db, rfp, addendum, reqs, approved } = seed(ADDENDUM);
+    expect(addendaToCheck(db, rfp.rfp_id).map((a) => a.name)).toEqual(["Addendum 2.pdf"]);
+    expect(addendumMentionsFor(db, rfp.rfp_id, reqs[0].requirement_id)).toHaveLength(1);
+    expect(addendumMentionsFor(db, rfp.rfp_id, reqs[1].requirement_id)).toHaveLength(0);
+
+    const r = checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: ["submission_deadline"], send_back: [reqs[0].requirement_id] });
+    expect(r).toEqual({ ok: true, message: "Addendum 2.pdf checked: one date moved, 1 answer sent back for another look." });
+
+    const after = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
+    // The day moves, the time of day stays; the date not ticked stays put.
+    expect(after.submission_deadline).toBe("2026-10-16T21:00:00.000Z");
+    expect(after.questions_deadline).toBe("2026-09-25T21:00:00.000Z");
+    const answer = db.select().from(S.response_items).where(eq(S.response_items.response_item_id, approved.response_item_id)).get()!;
+    expect(answer.status).toBe("needs_source");
+    const sent = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.sent_back")).get()!;
+    expect(sent.reason).toContain("Addendum 2.pdf mentions this question");
+
+    expect(addendaToCheck(db, rfp.rfp_id)).toEqual([]);
+    const ev = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "package_item.addendum_checked")).get()!;
+    expect(ev).toMatchObject({ actor_id: NIKKI, related_object_id: addendum.package_item_id });
+    expect(ev.metadata).toMatchObject({ mentioned: ["4.01"], sent_back: 1 });
+  });
+
+  it("needs a named person", () => {
+    const { db, rfp, addendum } = seed(ADDENDUM);
+    expect(checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: " ", apply_dates: [], send_back: [] }).ok).toBe(false);
+  });
+});

@@ -48,7 +48,9 @@ export function formatDeadlineTime(iso: string | null, timezone: string | null, 
     }
   }
   const m = source ? /([+-])(\d{2}):?(\d{2})$/.exec(source.trim()) : null;
-  if (m && new Date(source!).getTime() === d.getTime()) {
+  // The offset still holds when only the day moved (an addendum, D-032): same time of day as the source.
+  const sourceAt = source ? new Date(source) : null;
+  if (m && sourceAt && !Number.isNaN(sourceAt.getTime()) && sourceAt.toISOString().slice(11) === d.toISOString().slice(11)) {
     const minutes = (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
     const wall = new Date(d.getTime() + minutes * 60_000);
     const hours = minutes / 60;

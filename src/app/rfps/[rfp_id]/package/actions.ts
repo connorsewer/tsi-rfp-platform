@@ -5,6 +5,7 @@ import { label } from "@/components/rfp/labels";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
+import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
 import { runInventory } from "@/lib/ingest/inventory";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
@@ -106,4 +107,25 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
     if (err instanceof AddFilesError) return { ok: false, message: err.message };
     return { ok: false, message: `The files were not added: ${(err as Error).message}` };
   }
+}
+
+/**
+ * D-032. A person has read an addendum against the questions. The dates they tick move, the
+ * answers they tick go back for another look, and the file stops asking to be checked.
+ */
+export async function checkAddendumAction(rfp_id: string, package_item_id: string, formData: FormData): Promise<PackageActionResult> {
+  const result = checkAddendum(getDb(), {
+    rfp_id,
+    package_item_id,
+    actor_id: DEMO_ACTOR_ID,
+    apply_dates: formData.getAll("date").map(String) as AddendumDate["field"][],
+    send_back: formData.getAll("send_back").map(String),
+  });
+  if (result.ok) {
+    refresh(rfp_id);
+    revalidatePath(`/rfps/${rfp_id}/drafting`);
+    revalidatePath(`/rfps/${rfp_id}`, "layout");
+    revalidatePath("/today");
+  }
+  return result;
 }

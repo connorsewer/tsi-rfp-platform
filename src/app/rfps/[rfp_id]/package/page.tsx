@@ -3,6 +3,7 @@ import { CircleDashed, Info } from "lucide-react";
 import Link from "next/link";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
+import { AddendumCheck } from "@/components/package/addendum-check";
 import { AttestForm, type ChecklistDefaults } from "@/components/package/attest-form";
 import { Citation } from "@/components/rfp/citation";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -11,13 +12,14 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
 import { document_chunks, package_items, people, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { packageChanges } from "@/lib/ingest/add-files";
+import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, inventory } from "./actions";
+import { addFiles, attest, checkAddendumAction, inventory } from "./actions";
 
 export const metadata = { title: "Files · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -67,6 +69,7 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
     .get();
   const suspectedMissing = (lastInventory?.metadata.suspected_missing as string[] | undefined) ?? [];
   const changes = packageChanges(db, rfp_id);
+  const addenda = addendaToCheck(db, rfp_id);
   const notInventoried = new Set(changes.since_inventory.map((f) => f.package_item_id));
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 
@@ -172,6 +175,7 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
               </div>
             </div>
           )}
+          <AddendumCheck impacts={addenda} check={checkAddendumAction.bind(null, rfp_id)} />
           {items.length === 0 ? (
             <p className="rounded-md border border-border bg-surface px-4 py-8 text-[13px] text-muted-foreground">
               No files yet. Load the demo packages from{" "}

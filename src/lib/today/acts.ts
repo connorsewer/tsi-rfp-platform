@@ -24,6 +24,7 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
+import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
@@ -41,7 +42,7 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "renew_documents", "directory_gaps", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -508,6 +509,37 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       });
     }
 
+    // addendum_review (D-032): a file added after the questions were read, not yet checked against them.
+    const addenda = rfp.lifecycle_state === "submitted" || rfp.lifecycle_state === "awaiting_outcome" ? [] : addendaToCheck(db, rfp.rfp_id);
+    if (addenda.length) {
+      const mentioned = new Set(addenda.flatMap((a) => a.mentions.map((m) => m.label)));
+      const drafted = addenda.reduce((n, a) => n + a.drafted, 0);
+      const moves = addenda.flatMap((a) => a.dates);
+      const names = addenda.map((a) => a.name);
+      const what = [
+        mentioned.size ? `names ${plural(mentioned.size, "question")}` : "",
+        moves.length ? `moves the ${moves.map((d) => (d.field === "submission_deadline" ? "submission deadline" : "questions deadline")).join(" and ")}` : "",
+      ].filter(Boolean);
+      drafts.push({
+        ...base,
+        id: `addendum_review:${rfp.rfp_id}`,
+        kind: "addendum_review",
+        title: addenda.length === 1 ? `Check what ${names[0]} changes` : `Check what ${addenda.length} new files change`,
+        objectLabel: `${short} · ${what.length ? what.join(", ") : "arrived after the questions were read"}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary:
+          `${names.join(", ")} arrived after the questions were read.` +
+          (what.length ? ` ${addenda.length === 1 ? "It" : "Together they"} ${what.join(" and ")}.` : "") +
+          (drafted ? ` ${plural(drafted, "answer")} already drafted may need another look.` : "") +
+          " Read it on Files, apply what holds and mark it checked.",
+        href: `${root}/package`,
+        stage: "Package › Files",
+        formKind: "link",
+        priority: moves.length ? "deadline_risk" : "package_blocker",
+      });
+    }
+
     // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
     const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
     if (qa?.state === "ready") {
@@ -903,6 +935,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "requirement.owner_assigned": "Assigned a question owner",
   "person.away_set": "Marked someone away or back",
   "domain_owner.named": "Named an owner or backup in the SME directory",
+  "package_item.addendum_checked": "Checked what an addendum changes",
   "final_qa.started": "Started final QA",
   "final_qa.signed_off": "Signed off final QA",
   "submission.authorized": "Authorized the submission",
