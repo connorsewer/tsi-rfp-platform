@@ -59,5 +59,6 @@ export const SEGMENT_LABELS: Record<string, string> = {
   review: "SME questions",
   export: "Submit",
   submission: "Checklist",
+  debrief: "Debrief",
   timeline: "Activity",
 };

@@ -1,10 +1,13 @@
 import { CircleAlert } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
+import { MailboxActions } from "@/components/intake/mailbox-actions";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { intakeList } from "@/lib/intake/intake-view";
+import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
+import { checkMailbox, importEmailFiles } from "./actions";
 
 export const metadata = { title: "Intake · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -20,6 +23,7 @@ export default async function IntakePage() {
   const rows = intakeList(db);
   const toClassify = rows.filter((r) => r.state === "received").length;
   const failed = rows.filter((r) => r.failed).length;
+  const mailbox = configuredMailboxSource().status();
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
@@ -30,7 +34,8 @@ export default async function IntakePage() {
             {rows.length} {rows.length === 1 ? "item" : "items"} · {toClassify} to classify · {rows.filter((r) => r.mine).length} waiting on a person
           </p>
         </div>
-        <div className="ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox} />
           <NewIntakeDialog />
         </div>
       </div>

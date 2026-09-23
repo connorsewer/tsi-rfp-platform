@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { locate, nextStagePath, stageProgress, STAGES } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "review", "export", "submission", "timeline"];
+const ALL_TABS = ["package", "extraction", "requirements", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "review", "export", "submission", "submission/debrief", "timeline"];
 
 describe("stages", () => {
   it("maps every existing tab segment onto exactly one stage", () => {
     const expected: Record<string, string> = {
       package: "package", extraction: "package", requirements: "package", decision: "decide", plan: "decide",
-      drafting: "write", "drafting/registry": "write", "drafting/library": "write", review: "write", export: "submit", submission: "submit", timeline: "activity",
+      drafting: "write", "drafting/registry": "write", "drafting/library": "write", review: "write", export: "submit", submission: "submit", "submission/debrief": "submit", timeline: "activity",
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage.key).toBe(expected[tab]);
   });
@@ -15,6 +15,7 @@ describe("stages", () => {
   it("picks the longest sub-view, so the registry isn't read as Answers", () => {
     expect(locate(["drafting", "registry"]).sub?.label).toBe("Facts registry");
     expect(locate(["drafting"]).sub?.label).toBe("Answers");
+    expect(locate(["submission", "debrief"]).sub?.label).toBe("Debrief");
     expect(locate(["timeline"]).sub).toBeNull();
   });
 

@@ -23,6 +23,7 @@ import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
+import { finalQaStatus } from "@/lib/export/final-qa";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 /**
@@ -34,8 +35,8 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "authorize_submission", "record_receipt",
-  "library_review", "waiting_sme",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -117,6 +118,10 @@ export interface DoneAct {
 }
 
 const CLOSED = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+/** Drafting is over once final QA starts. */
+const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
+/** Where a final QA act can come from: the states it starts from, and final QA itself. */
+const QA_STATES = new Set(["drafting", "owner_review", "domain_review", "final_qa"]);
 const DAY = 86_400_000;
 
 // ------------------------------------------------------------------ dates
@@ -398,6 +403,40 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       });
     }
 
+    // draft_assigned: questions this actor owns that have no draft yet, until final QA starts.
+    if (!PAST_DRAFTING.has(rfp.lifecycle_state)) {
+      const mine = db
+        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
+        .from(requirements)
+        .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"), eq(requirements.proposed_domain_owner_id, actorId)))
+        .orderBy(asc(requirements.ordinal))
+        .all()
+        .filter((q) => {
+          const v = latestAnswer.get(q.id);
+          return !v || v.status === "not_started";
+        });
+      if (mine.length > 0) {
+        const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
+        const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
+        const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
+        drafts.push({
+          ...base,
+          id: `draft_assigned:${rfp.rfp_id}`,
+          kind: "draft_assigned",
+          title: `Draft ${plural(mine.length, "question")} assigned to you`,
+          objectLabel: `${short} · ${shown}`,
+          dueAt: draftMilestone?.planned_at ?? null,
+          dueLabel: null,
+          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Write › Answers shows them under Mine.`,
+          href: `${root}/drafting?filter=mine`,
+          stage: "Write › Answers",
+          formKind: "link",
+          priority: "milestone_delay",
+          running: jobFor(rfp.rfp_id, "drafting"),
+        });
+      }
+    }
+
     const approvals = db
       .select()
       .from(workflow_events)
@@ -460,8 +499,43 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       });
     }
 
-    // authorize_submission, record_receipt
-    if (rfp.lifecycle_state === "final_qa" || rfp.lifecycle_state === "submission_ready") {
+    // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
+    const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
+    if (qa?.state === "ready") {
+      drafts.push({
+        ...base,
+        id: `start_final_qa:${rfp.rfp_id}`,
+        kind: "start_final_qa",
+        title: "Start final QA",
+        objectLabel: `${short} · all ${plural(qa.questions, "question")} approved`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `Every one of the ${plural(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
+        href: `${root}/submission#s-final-qa`,
+        stage: "Submit › Checklist",
+        formKind: "link",
+        priority: "authorization",
+      });
+    }
+    if (qa?.state === "in_qa") {
+      drafts.push({
+        ...base,
+        id: `sign_off_final_qa:${rfp.rfp_id}`,
+        kind: "sign_off_final_qa",
+        title: "Sign off final QA",
+        objectLabel: `${short} · ${qa.started_by ? `started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
+        href: `${root}/submission#s-final-qa`,
+        stage: "Submit › Checklist",
+        formKind: "link",
+        priority: "authorization",
+      });
+    }
+
+    // authorize_submission, record_receipt. In final QA, authorizing waits for the sign-off.
+    if ((rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready") {
       const auth = db
         .select({ id: submission_authorizations.submission_authorization_id })
         .from(submission_authorizations)
@@ -673,6 +747,9 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "intake_event.converted": "Converted an intake item to an RFP",
   "content.trust_status_changed": "Changed a library item's trust status",
   "content.owner_assigned": "Named a library item's owner",
+  "requirement.owner_assigned": "Assigned a question owner",
+  "final_qa.started": "Started final QA",
+  "final_qa.signed_off": "Signed off final QA",
   "submission.authorized": "Authorized the submission",
   "submission.receipt_recorded": "Recorded the submission receipt",
   "outcome.recorded": "Recorded the outcome",
@@ -689,12 +766,19 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     .orderBy(desc(workflow_events.sequence))
     .all();
   const rfps = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, r] as const));
-  return events.map((ev) => {
+  // One owner assignment over many questions is one act: one line per batch (correlation id).
+  const batchSize = new Map<string, number>();
+  for (const ev of events) if (ev.event_type === "requirement.owner_assigned") batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
+  const seenBatch = new Set<string>();
+  const acts = events.filter((ev) => ev.event_type !== "requirement.owner_assigned" || (!seenBatch.has(ev.correlation_id) && seenBatch.add(ev.correlation_id)));
+  return acts.map((ev) => {
     const rfp = ev.rfp_id ? rfps.get(ev.rfp_id) : undefined;
     let title = DONE_TITLES[ev.event_type] ?? label(ev.event_type.replace(".", " "));
     if (ev.event_type === "extraction.field_confirmed") {
       title = `Confirmed ${lowerFirst(fieldLabel(String(ev.metadata.field_name ?? "a field")))}`;
     }
+    const batch = batchSize.get(ev.correlation_id) ?? 0;
+    if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned owners to ${batch} questions`;
     return {
       id: ev.event_id,
       title,

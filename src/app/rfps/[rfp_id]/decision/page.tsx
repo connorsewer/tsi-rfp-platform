@@ -6,6 +6,7 @@ import { DecisionForm } from "@/components/decide/decision-form";
 import { PreDecisionForm } from "@/components/decide/predecision-form";
 import { Lines, Plain, Quiet, Section } from "@/components/decide/section";
 import { TierForm } from "@/components/decide/tier-form";
+import { TrackRecordList } from "@/components/decide/track-record";
 import { WeightSliders } from "@/components/decide/weight-sliders";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -19,6 +20,7 @@ import { getDb } from "@/lib/domain/db";
 import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
+import { trackRecord } from "@/lib/outcomes/outcomes";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
@@ -64,8 +66,11 @@ function Suggested({ value }: { value: string }) {
  */
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
   const { rfp_id } = await params;
-  const v = decisionView(getDb(), rfp_id);
+  const db = getDb();
+  const v = decisionView(db, rfp_id);
   if (!v) notFound();
+  const record = trackRecord(db, rfp_id);
+  const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
@@ -112,6 +117,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       <div className="flex max-w-[68ch] flex-col gap-3">
         {toolbar}
         <p className="rounded-md border border-border bg-surface px-4 py-8 text-[13px] text-muted-foreground">No decision package yet. Generate one once extraction has run.</p>
+        <section aria-labelledby="track-record-h" className="flex flex-col gap-2 pt-2">
+          <h2 id="track-record-h" className="text-[13px] font-medium">
+            Track record
+          </h2>
+          <TrackRecordList record={record} lineOfBusiness={lob} />
+        </section>
       </div>
     );
   }
@@ -302,7 +313,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </div>
         </Section>
 
-        <Section n={9} id="s-audit" title="Evidence and audit" ev={runEv}>
+        <Section n={9} id="s-track-record" title="Track record">
+          <TrackRecordList record={record} lineOfBusiness={lob} />
+        </Section>
+
+        <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>
           <ul className="flex flex-col gap-1 text-[13px]">
             {runs.map((r) => (
               <li key={r.id}>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef } from "react";
+import { Avatar } from "@/components/today/act-parts";
 import { StatePill } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
@@ -193,6 +194,10 @@ function ListRow({ row, href, selected }: { row: AnswerRow; href: string; select
     >
       <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">{row.label}</span>
       <span className="min-w-0 flex-1 truncate">{row.text}</span>
+      <span className="w-[18px] shrink-0" title={row.owner_name ? `Owner: ${row.owner_name}` : "No owner"}>
+        {row.owner_name ? <Avatar name={row.owner_name} size="sm" /> : null}
+        <span className="sr-only">{row.owner_name ? `Owner ${row.owner_name}` : "No owner"}</span>
+      </span>
       <span className="shrink-0">
         {!row.status || row.status === "not_started" ? (
           <span aria-label="Not drafted" title="Not drafted" className="block size-2 rounded-full border border-border-strong" />

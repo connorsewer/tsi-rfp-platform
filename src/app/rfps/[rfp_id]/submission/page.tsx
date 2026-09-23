@@ -5,19 +5,20 @@ import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { AuthorizationForm, OutcomeForm, ReceiptForm, ResolveMismatchForm } from "@/components/submission/forms";
+import { AuthorizationForm, OutcomeForm, ReceiptForm, ResolveMismatchForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { finalQaStatus } from "@/lib/export/final-qa";
 import { lastEvent } from "@/lib/export/paths";
 import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { submitAuthorization, submitMismatchResolution, submitOutcome, submitReceipt } from "./actions";
+import { submitAuthorization, submitMismatchResolution, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -63,6 +64,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const me = who(DEMO_ACTOR_ID);
 
   const checklist = submissionChecklist(db, rfp_id);
+  const qa = finalQaStatus(db, rfp_id);
   const unmet = checklist.filter((i) => i.blocking && !i.ok);
   const authorization = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
@@ -77,7 +79,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
 
   return (
     <div className="@container flex max-w-[68ch] flex-col gap-3">
-      <SectionKeys acts={[{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]} />
+      <SectionKeys
+        acts={[
+          ...(qa.state === "ready" || qa.state === "in_qa" ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []),
+          { key: "a", label: "Authorize the submission", target: "#authorize-form" },
+        ]}
+      />
       <p className="text-[13px] text-pretty">
         <span className="font-medium">Before you submit:</span>{" "}
         {unmet.length === 0 ? "every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}{" "}
@@ -101,7 +108,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                   <span className="block text-pretty text-muted-foreground">
                     {item.key === "authorization" && authorization
                       ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
-                      : item.key === "receipt" && receipt
+                      : item.key === "final_qa" && qa.state === "signed_off"
+                        ? `Signed off by ${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}.`
+                        : item.key === "final_qa" && qa.state === "in_qa"
+                          ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
+                          : item.key === "receipt" && receipt
                         ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
                         : item.detail}
                   </span>
@@ -120,7 +131,46 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        <Section n={2} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <StatePill done>Authorized</StatePill> : null}>
+        <Section
+          n={2}
+          id="s-final-qa"
+          title="Final QA"
+          ev={ev(qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started")}
+          aside={qa.state === "signed_off" ? <StatePill done>Signed off</StatePill> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
+        >
+          {qa.state === "not_ready" && (
+            <Quiet>
+              {qa.reason}
+              {qa.unapproved > 0 && (
+                <>
+                  {" "}
+                  Final QA starts when every question is approved on{" "}
+                  <Link href={`/rfps/${rfp_id}/drafting?filter=review`} className="text-link underline underline-offset-2">
+                    Write › Answers
+                  </Link>
+                  .
+                </>
+              )}
+            </Quiet>
+          )}
+          {qa.state === "ready" && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
+          {(qa.state === "in_qa" || qa.state === "signed_off") && (
+            <Facts
+              rows={[
+                ["Started by", qa.started_by ? `${who(qa.started_by)}${qa.started_at ? `, ${formatDateTime(qa.started_at)}` : ""}` : "Not recorded"],
+                ...(qa.state === "signed_off"
+                  ? ([
+                      ["Signed off by", `${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}`],
+                      ...(qa.note ? ([["What was checked", qa.note]] as Array<[string, string]>) : []),
+                    ] as Array<[string, string]>)
+                  : []),
+              ]}
+            />
+          )}
+          {qa.state === "in_qa" && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
+        </Section>
+
+        <Section n={3} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <StatePill done>Authorized</StatePill> : null}>
           {authorization && (
             <Facts
               rows={[
@@ -141,7 +191,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        <Section n={3} id="s-receipt" title="Record the receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <StatePill done>{label(receipt.delivery_status)}</StatePill> : null}>
+        <Section n={4} id="s-receipt" title="Record the receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <StatePill done>{label(receipt.delivery_status)}</StatePill> : null}>
           {receipt && (
             <Facts
               rows={[
@@ -159,7 +209,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </Section>
 
         <Section
-          n={4}
+          n={5}
           id="s-outcome"
           title="Record the outcome"
           ev={ev("outcome.recorded")}

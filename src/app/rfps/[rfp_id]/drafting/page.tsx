@@ -13,6 +13,8 @@ import {
 import { AnswerBody } from "@/components/write/answer-body";
 import { flagPhrase, stripMarkers } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
+import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
+import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { VersionSelect } from "@/components/write/version-select";
 import {
   Checks,
@@ -34,6 +36,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { answerDetail, answerRows } from "@/lib/write/answers";
 import { draftOneAnswer, draftRemainingAnswers } from "./actions";
+import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { createReviewLink } from "./review-link-actions";
 import {
@@ -95,6 +98,12 @@ export default async function WriteAnswersPage({
   const drafting = isJobLive(job);
   const domains = ownedDomains(db);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
+  const me = actorName(DEMO_ACTOR_ID);
+  // The actor can take questions themself; that is what the Mine filter matches.
+  const owners: OwnerPerson[] = [{ id: DEMO_ACTOR_ID, name: `${me} (you)`, department: null }, ...roster];
+  const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
+  const unassigned = rows.filter((row) => !row.owner_id).length;
+  const sections = [...rows.reduce((m, row) => m.set(row.section, (m.get(row.section) ?? 0) + 1), new Map<string, number>())].map(([section, count]) => ({ section, count }));
 
   const remainingHint =
     remaining === 0
@@ -141,14 +150,26 @@ export default async function WriteAnswersPage({
           selectedId={selectedId}
           basePath={basePath}
           header={
-            <DraftRemaining
-              key="draft-remaining"
-              rfpId={rfp_id}
-              remaining={remaining}
-              hint={remainingHint}
-              running={drafting}
-              run={draftRemainingAnswers}
-            />
+            <>
+              <DraftRemaining
+                key="draft-remaining"
+                rfpId={rfp_id}
+                remaining={remaining}
+                hint={remainingHint}
+                running={drafting}
+                run={draftRemainingAnswers}
+              />
+              <OwnerSheet
+                rfpId={rfp_id}
+                actorName={me}
+                total={rows.length}
+                unassigned={unassigned}
+                sections={sections}
+                people={owners}
+                assignGroup={assignOwnerGroup}
+                fill={fillOwnersFromDomains}
+              />
+            </>
           }
         />
 
@@ -178,6 +199,21 @@ export default async function WriteAnswersPage({
                   >
                     {r.text}
                   </h1>
+                  <div className="mt-1 flex items-baseline gap-3 text-[13px]">
+                    <span className="shrink-0 text-muted-foreground">Owner</span>
+                    <OwnerPicker
+                      key={r.requirement_id}
+                      ownerName={
+                        r.owner_id
+                          ? r.owner_id === DEMO_ACTOR_ID
+                            ? `${me} (you)`
+                            : actorName(r.owner_id, rosterNames)
+                          : null
+                      }
+                      people={owners}
+                      assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
+                    />
+                  </div>
                 </header>
 
                 {!item ? (

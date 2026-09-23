@@ -15,14 +15,20 @@ import { addPackageItems, type AddPackageItemFile } from "@/lib/ingest/store";
  * decision creates an RFP record. Vault WO-003, state_machine.yaml intake,
  * BR-001 (nothing is closed without a reason), BR-020.
  *
- * Nothing here reads a mailbox or a portal. Every event is a manual upload or a
- * seeded demo row.
+ * Nothing here reads a mailbox or a portal. Events come from a manual upload, a
+ * seeded demo row, or the mailbox feed in ./mailbox (which calls createIntakeEvent).
  */
 
 export type IntakeEventRow = typeof intake_events.$inferSelect;
 
-/** Files staged before conversion live here; conversion copies them into the package store. */
-const STAGE_DIR = process.env.INTAKE_STAGE_DIR ?? path.join("data", "intake");
+/**
+ * Files staged before conversion live here; conversion copies them into the package store.
+ * Read at call time, not import time, so a test or selfcheck that sets INTAKE_STAGE_DIR
+ * after importing this module still stages into its scratch directory.
+ */
+function stageDir(): string {
+  return process.env.INTAKE_STAGE_DIR ?? path.join("data", "intake");
+}
 
 export interface StagedFile {
   original_filename: string;
@@ -38,6 +44,8 @@ export interface CreateIntakeEventInput {
   source_name?: string | null;
   sender?: { name?: string | null; email?: string | null } | null;
   subject?: string | null;
+  /** Where the original message lives, e.g. an email's Message-ID. The mailbox feed dedupes on it. */
+  raw_message_reference?: string | null;
   portal?: { name?: string | null; url?: string | null } | null;
   /** What the person typed about the item. Classification input; kept on the created event. */
   notes?: string | null;
@@ -61,7 +69,7 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
   const staged: StagedFile[] = [];
 
   for (const file of input.files ?? []) {
-    const dest = path.join(STAGE_DIR, intake_event_id, file.original_filename);
+    const dest = path.join(stageDir(), intake_event_id, file.original_filename);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, file.buffer);
     staged.push({
@@ -83,6 +91,7 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
       sender_name: input.sender?.name ?? null,
       sender_email: input.sender?.email ?? null,
       subject_line: input.subject ?? null,
+      raw_message_reference: input.raw_message_reference ?? null,
       portal_name: input.portal?.name ?? null,
       portal_url: input.portal?.url ?? null,
       state: "received",

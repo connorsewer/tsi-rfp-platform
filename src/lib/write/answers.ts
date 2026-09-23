@@ -1,10 +1,11 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { people, requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { draftVersions, openQuestionsFor } from "@/lib/draft/draft";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { routingFor } from "@/lib/draft/confidence";
 import { policy } from "@/config/policy";
+import { actorName } from "@/lib/shell/people";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -23,6 +24,9 @@ export interface AnswerRow {
   status: string | null;
   version: number | null;
   flags: Array<{ kind: string; verdict: string }>;
+  /** Who writes it: `requirements.proposed_domain_owner_id`, a person id or the actor's own id. */
+  owner_id: string | null;
+  owner_name: string | null;
   mine: boolean;
 }
 
@@ -50,6 +54,7 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
   for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
     if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
   }
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   return questions.map((q) => {
     const d = latest.get(q.requirement_id);
     return {
@@ -60,6 +65,8 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
       status: d?.status ?? null,
       version: d?.version ?? null,
       flags: (d?.governance_flags ?? []).map((f) => ({ kind: f.kind, verdict: f.verdict })),
+      owner_id: q.proposed_domain_owner_id ?? null,
+      owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
       mine: q.proposed_domain_owner_id === actorId || d?.edited_by === actorId || d?.owner_approved_by === actorId,
     };
   });
@@ -106,6 +113,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       mandatory_level: q.mandatory_level,
       answer_slot: q.answer_slot ?? null,
       character_limit: q.character_limit,
+      owner_id: q.proposed_domain_owner_id ?? null,
     },
     versions: versions.map((v) => ({ version: v.version, created_at: v.created_at, status: v.status })),
     latestVersion: versions[0]?.version ?? null,

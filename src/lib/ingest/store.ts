@@ -69,16 +69,20 @@ async function copyAndHash(src: Pick<AddPackageItemFile, "path" | "buffer">, des
  * (bytes preserved exactly, name never changed — BR-007), inserts a `package_items`
  * row, and appends a `package_item.captured` workflow event per file.
  *
- * Duplicate checksum inside the same RFP: both rows are kept (never delete). When the
- * filename also matches an existing row, the new row's `supersedes_package_item_id`
- * points at the most recently captured match and a `package_item.superseded` event
- * is logged.
+ * Nothing is ever deleted: a duplicate checksum keeps both rows. When the filename
+ * matches a file already in this RFP (a revised addendum, or the same bytes sent
+ * twice), the new row's `supersedes_package_item_id` points at the most recently
+ * captured file of that name and a `package_item.superseded` event is logged, with
+ * `identical_bytes` saying which of the two it was.
+ *
+ * `opts.metadata` rides on every `package_item.captured` event (for example the note a
+ * person gave when adding files to an RFP that already exists).
  */
 export async function addPackageItems(
   db: Db,
   rfp_id: string,
   files: AddPackageItemFile[],
-  opts: { correlation_id: string; actor_type?: (typeof E.ACTOR_TYPE)[number] },
+  opts: { correlation_id: string; actor_type?: (typeof E.ACTOR_TYPE)[number]; metadata?: Record<string, unknown> },
 ): Promise<PackageItemRow[]> {
   const actor_type = opts.actor_type ?? "user";
   const inserted: PackageItemRow[] = [];
@@ -89,10 +93,11 @@ export async function addPackageItems(
     const { checksum, size_bytes } = await copyAndHash(file, destPath);
     const mime_type = mimeFor(file.original_filename);
 
-    const existingMatches = db
+    // Earlier files of the same name in this RFP, read before this row exists.
+    const sameName = db
       .select()
       .from(package_items)
-      .where(and(eq(package_items.rfp_id, rfp_id), eq(package_items.checksum, checksum)))
+      .where(and(eq(package_items.rfp_id, rfp_id), eq(package_items.original_filename, file.original_filename)))
       .all();
 
     const row = db
@@ -121,12 +126,15 @@ export async function addPackageItems(
         actor_id: file.captured_by,
         related_object_type: "package_item",
         related_object_id: package_item_id,
-        metadata: { original_filename: file.original_filename, checksum, size_bytes },
+        metadata: { ...opts.metadata, original_filename: file.original_filename, checksum, size_bytes },
       })
       .run();
 
-    const sameNameMatch = existingMatches
-      .filter((m) => m.original_filename === file.original_filename)
+    // The head of the chain: the one no later file of that name already supersedes. Capture
+    // times can tie inside a millisecond, so the chain decides and the clock only breaks ties.
+    const replaced = new Set(sameName.map((m) => m.supersedes_package_item_id).filter(Boolean));
+    const sameNameMatch = sameName
+      .filter((m) => !replaced.has(m.package_item_id))
       .sort((a, b) => (b.downloaded_or_captured_at ?? "").localeCompare(a.downloaded_or_captured_at ?? ""))[0];
 
     if (sameNameMatch) {
@@ -144,7 +152,11 @@ export async function addPackageItems(
           actor_id: file.captured_by,
           related_object_type: "package_item",
           related_object_id: package_item_id,
-          metadata: { supersedes_package_item_id: sameNameMatch.package_item_id, original_filename: file.original_filename },
+          metadata: {
+            supersedes_package_item_id: sameNameMatch.package_item_id,
+            original_filename: file.original_filename,
+            identical_bytes: sameNameMatch.checksum === checksum,
+          },
         })
         .run();
     }

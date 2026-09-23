@@ -299,3 +299,62 @@ export function ResolveMismatchForm({
     </form>
   );
 }
+
+/**
+ * Final QA, start. Opens once every question is approved and moves the RFP to final QA.
+ * The note is optional here: the sign-off is where the person says what they checked.
+ */
+export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions, submit }: { rfpId: string; actorName?: string; questions: number; submit: Submit }) {
+  const ids = useId();
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""));
+
+  return (
+    <form
+      id="final-qa-form"
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pending) return;
+        const fd = new FormData();
+        fd.set("note", note.trim());
+        run(fd, setError);
+      }}
+    >
+      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px] font-medium">All {questions} questions are approved.</p>
+      <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
+      <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>
+      <ActFooter act="Start final QA" actorName={actorName} pending={pending} missing={null} error={error} />
+    </form>
+  );
+}
+
+/** Final QA, sign-off. The note is required: it is the record of what was checked. */
+export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }: { rfpId: string; actorName?: string; submit: Submit }) {
+  const ids = useId();
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""));
+  const missing = !note.trim() ? "Say what you checked." : null;
+
+  return (
+    <form
+      id="final-qa-form"
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        fd.set("note", note.trim());
+        run(fd, setError);
+      }}
+    >
+      <Text id={`${ids}-note`} name="note" title="What you checked" value={note} onChange={setNote} placeholder="Every answer read against the questionnaire; numbers match the registry; forms signed." rows={3} />
+      <p className={HELP}>The RFP stays in final QA. Authorizing the submission is the next act.</p>
+      <ActFooter act="Sign off final QA" actorName={actorName} pending={pending} missing={missing} error={error} />
+    </form>
+  );
+}
