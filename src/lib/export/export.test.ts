@@ -207,6 +207,7 @@ describe("submission", () => {
       questions_approved: false,
       final_qa: false,
       required_artifacts: false,
+      compliance_matrix: true,
       pricing_form: true,
       signed_forms: false,
       package_files: false,
