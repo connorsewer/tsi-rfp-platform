@@ -18,6 +18,7 @@ import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions"
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import type { ArtifactView, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
+import { ArtifactRow } from "./artifact-row";
 import { GateForm } from "./gate-form";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
@@ -167,7 +168,7 @@ export function RequirementsView({
       </div>
 
       {p.filter === "artifacts" ? (
-        <Artifacts artifacts={data.artifacts} />
+        <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} />
       ) : (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           {matches.length === 0 ? (
@@ -293,20 +294,14 @@ function Detail({
   );
 }
 
-function Artifacts({ artifacts }: { artifacts: ArtifactView[] }) {
+function Artifacts({ artifacts, rfpId, actorId }: { artifacts: ArtifactView[]; rfpId: string; actorId: string }) {
   if (!artifacts.length) {
     return <p className="border-t border-border px-6 py-8 text-[13px] text-muted-foreground">No artifact named yet. Signed forms and pricing sheets appear here once the instructions name them.</p>;
   }
   return (
     <ul className="min-h-0 flex-1 overflow-auto border-t border-border">
       {artifacts.map((a) => (
-        <li key={a.id} className="flex flex-col gap-1.5 border-b border-border px-6 py-3">
-          <span className="flex items-center gap-2 text-[13px]">
-            <span className="font-medium">{a.name}</span>
-            {a.provided ? <GovernanceChip family="supports" label="Provided" icon="circle-check" /> : <GovernanceChip family="unverified" label="Not provided" icon="circle-dashed" />}
-          </span>
-          <CitationList refs={a.citations} />
-        </li>
+        <ArtifactRow key={a.id} rfpId={rfpId} actorId={actorId} artifact={a} />
       ))}
     </ul>
   );

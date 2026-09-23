@@ -105,6 +105,8 @@ function seed() {
 describe("openActs", () => {
   it("derives every kind from current rows", () => {
     const { db } = seed();
+    // renew_documents needs a library file close to its valid-through date (D-021).
+    db.insert(S.content_items).values({ title: "PCI AOC - TSI - exp 2026-10-10", content_type: "attachment", content_text_or_reference: "c", content_hash: "c", origin: "document_library", metadata: { doc_type: "pci_aoc", entity: "TSI", valid_through: "2026-10-10" } }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });

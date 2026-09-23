@@ -5,9 +5,10 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  outcome_records, package_items, required_artifacts, rfp_opportunities, submission_authorizations, submission_receipts,
+  outcome_records, package_items, rfp_opportunities, submission_authorizations, submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
+import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { recordEvent } from "./paths";
 
@@ -27,12 +28,14 @@ export interface ChecklistItem {
   detail: string;
 }
 
-export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
+export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   const { questions, unapproved } = questionApproval(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
 
-  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
+  const artifacts = artifactLibraryStates(db, rfp_id, now);
   const missingArtifacts = artifacts.filter((a) => !a.provided);
+  // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
+  const outdatedArtifacts = artifacts.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
 
   const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const byType = (document_type: string) => items.filter((i) => i.document_type === document_type);
@@ -73,14 +76,19 @@ export function submissionChecklist(db: Db, rfp_id: string): ChecklistItem[] {
     {
       key: "required_artifacts",
       label: "Required artifacts are provided",
-      ok: missingArtifacts.length === 0,
+      ok: missingArtifacts.length === 0 && outdatedArtifacts.length === 0,
       blocking: true,
       detail:
         artifacts.length === 0
           ? "No required artifacts were extracted. Check the solicitation before you rely on this."
-          : missingArtifacts.length === 0
-            ? `All ${artifacts.length} artifacts are provided.`
-            : `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.`,
+          : [
+              missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
+              outdatedArtifacts.length
+                ? `Attached file out of date: ${outdatedArtifacts.map((a) => `${a.attached!.title} (${a.attached!.state === "expired" ? `expired ${a.attached!.valid_through}` : "replaced by a newer version"})`).join(", ")}.`
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" ") || `All ${artifacts.length} artifacts are provided.`,
     },
     {
       key: "pricing_form",

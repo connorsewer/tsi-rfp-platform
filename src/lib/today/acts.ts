@@ -24,6 +24,7 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
+import { documentsToRenew } from "@/lib/library/artifact-match";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -37,7 +38,7 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "renew_documents", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -653,6 +654,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   const libraryAct = libraryReview(db, actorId, now);
   if (libraryAct) drafts.push(libraryAct);
 
+  // renew_documents (D-021): one act for every file that expires soon or has, never one per file.
+  const renewAct = renewDocuments(db, actorId, now);
+  if (renewAct) drafts.push(renewAct);
+
   return drafts
     .map((d): Act => ({ ...d, group: d.group ?? groupFor(d.dueAt, now), ...dueTextFor(d.dueAt, d.dueLabel, now) }))
     .sort(compareActs);
@@ -729,6 +734,36 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
     stage: "Library › Review",
     formKind: "library_review",
     priority: "content",
+  };
+}
+
+/**
+ * D-021. Current library files (not archived, not replaced) whose valid-through date is past
+ * or within the Expiring window. The library holder gets all of them in one act; an owner
+ * gets only theirs. Loading the renewed file supersedes the old one, which closes the act.
+ */
+function renewDocuments(db: Db, actorId: string, now: Date): Draft | null {
+  const all = documentsToRenew(db, now);
+  const docs = actorId === DEMO_ACTOR_ID ? all : all.filter((d) => d.owner_id === actorId);
+  if (docs.length === 0) return null;
+  const expired = docs.filter((d) => d.state === "expired").length;
+  const first = docs[0];
+  const expiring = docs.length - expired;
+  const counts = [expired ? `${plural(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${plural(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
+  return {
+    id: actorId === DEMO_ACTOR_ID ? "renew_documents:library" : `renew_documents:${actorId}`,
+    kind: "renew_documents",
+    title: `Renew ${plural(docs.length, "document")}`,
+    objectLabel: `Library · ${expired ? `${expired} expired` : "expiring"}${expiring && expired ? `, ${expiring} expiring` : ""}`,
+    rfpId: null,
+    rfpName: null,
+    dueAt: `${first.valid_through}T17:00:00.000Z`,
+    dueLabel: null,
+    evidenceSummary: `${counts[0].toUpperCase()}${counts.slice(1)}. An expired file can't be attached to an RFP. Ask the issuer for the renewal and load it into the library; the older file is then marked replaced.`,
+    href: "/content?queue=expiring",
+    stage: "Library › Expiring",
+    formKind: "link",
+    priority: expired ? "package_blocker" : "content",
   };
 }
 
