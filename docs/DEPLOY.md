@@ -30,7 +30,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
 1. Sign up at railway.com with GitHub. The Hobby plan is $5 a month and includes $5 of usage.
 2. **New Project → Deploy from GitHub repo →** `connorsewer/tsi-rfp-platform`. Railway finds the `Dockerfile`.
 3. Service **Settings → Source → Branch**: the branch carrying this change until it is merged, then `main`.
-4. Right-click the service → **Attach volume**, mount path `/app/data`.
+4. Right-click the service → **Attach volume**, mount path `/app/data` (or `railway volume add --mount-path /app/data`).
 5. **Variables:**
 
    | Name | Value |
@@ -53,8 +53,9 @@ Both put TSI RFP content on Railway's servers.
 
   ```sh
   npx tsx scripts/pack-hosted-data.ts
-  npm i -g @railway/cli && railway login && railway link
-  railway volume browse     # upload data/hosted-data.tar.gz to the volume root
+  brew install railway      # or: npm i -g @railway/cli
+  railway login && railway link
+  railway volume files upload data/hosted-data.tar.gz hosted-data.tar.gz --overwrite
   railway redeploy
   ```
 
