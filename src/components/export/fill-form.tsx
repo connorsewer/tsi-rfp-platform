@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { LoaderCircle } from "lucide-react";
+import { useId, useState } from "react";
+import { FIELD_LABEL, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
-import type { ExportActionResult } from "@/app/rfps/[rfp_id]/export/actions";
 
-const FIELD = "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+const SELECT = "h-8 w-full max-w-md rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
-/** Pick the client's workbook, then fill it. One questionnaire, one new file. */
+/** submit.md "Fill the questionnaire": pick the client's workbook, then fill it. One questionnaire, one new file. */
 export function FillForm({
   rfpId,
   items,
@@ -16,45 +16,47 @@ export function FillForm({
 }: {
   rfpId: string;
   items: Array<{ package_item_id: string; name: string }>;
-  submit: (rfp_id: string, formData: FormData) => Promise<ExportActionResult>;
+  submit: (rfp_id: string, formData: FormData) => Promise<ActResult>;
   hint?: string;
 }) {
-  const [result, setResult] = useState<ExportActionResult | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
+  const ids = useId();
+  const [item, setItem] = useState(items[0]?.package_item_id ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit);
 
   return (
     <form
-      className="grid gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await submit(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!item || pending) return;
+        const fd = new FormData();
+        fd.set("package_item_id", item);
+        run(fd, setError);
       }}
     >
-      <div className="grid gap-1">
-        <label htmlFor="package_item_id" className="text-xs font-semibold text-muted-foreground">
-          Questionnaire
-        </label>
-        <select id="package_item_id" name="package_item_id" className={FIELD} defaultValue={items[0]?.package_item_id}>
-          {items.map((item) => (
-            <option key={item.package_item_id} value={item.package_item_id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <label htmlFor={`${ids}-q`} className={FIELD_LABEL}>
+        Questionnaire
+      </label>
+      <select id={`${ids}-q`} value={item} onChange={(e) => setItem(e.target.value)} className={SELECT}>
+        {items.map((i) => (
+          <option key={i.package_item_id} value={i.package_item_id}>
+            {i.name}
+          </option>
+        ))}
+      </select>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
-          {pending ? "Filling…" : "Fill the questionnaire"}
+        <Button type="submit" variant="outline" disabled={pending || !item} aria-busy={pending}>
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending ? "Filling the questionnaire" : "Fill the questionnaire"}
         </Button>
-        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
-          {result ? result.message : hint}
-        </p>
+        {error ? (
+          <span role="alert" className="text-[13px] text-pretty text-gov-contradicts">
+            The export didn&rsquo;t run: {error}
+          </span>
+        ) : (
+          hint && <span className="text-[13px] text-muted-foreground">{hint}</span>
+        )}
       </div>
     </form>
   );

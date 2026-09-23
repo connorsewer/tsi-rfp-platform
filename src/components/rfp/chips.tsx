@@ -1,56 +1,49 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { label } from "./labels";
+import { GovernanceChip as TsiGovernanceChip } from "@/components/tsi/governance-chip";
+import { encode, type GovFamily } from "@/components/tsi/governance-map";
+import { PendingApproval } from "@/components/tsi/pending-approval";
+import { StatePill } from "@/components/tsi/state-pill";
 
-const CHIP = "inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-semibold whitespace-nowrap";
+/*
+ * WO-UI-03 shims. These names and props stay so every page keeps compiling;
+ * they render the components in components/tsi. WO-UI-37 removes them.
+ */
 
-/** Lifecycle state. Closed states read quieter; active states carry the accent. */
+/** Lifecycle state: a neutral pill (workflow state never uses governance hues). */
 export function StateChip({ state }: { state: RfpLifecycleState | string | null }) {
-  if (!state) return <span className="text-muted-foreground">—</span>;
-  const closed = state.endsWith("_closed");
-  return (
-    <span className={`${CHIP} ${closed ? "border-border bg-muted text-muted-foreground" : "border-border bg-card text-foreground"}`}>
-      {label(state)}
-    </span>
-  );
+  if (!state) return <span className="text-muted-foreground">Not set</span>;
+  return <StatePill state={state} />;
 }
 
-/** Trust status on every library item. "Not approved" is the honest label for imported content. */
+/** Trust status on every library item. */
 export function TrustChip({ status }: { status: string }) {
-  const approved = status === "approved_trusted" || status === "approved_with_conditions";
-  const rejected = status === "rejected" || status === "stale" || status === "superseded";
-  const tone = approved
-    ? "border-gov-green/35 bg-gov-green-tint text-gov-green"
-    : rejected
-      ? "border-gov-red/35 bg-gov-red-tint text-gov-red"
-      : "border-gov-amber/35 bg-gov-amber-tint text-gov-amber";
-  return <span className={`${CHIP} ${tone}`}>{label(status)}</span>;
+  const e = encode("trust", status);
+  return <TsiGovernanceChip family={e.family} label={e.label} icon={e.icon} />;
 }
 
 export type Verdict = "green" | "amber" | "red" | "blocked";
 
-const VERDICT_TONE: Record<Verdict, string> = {
-  green: "border-gov-green/35 bg-gov-green-tint text-gov-green",
-  amber: "border-gov-amber/35 bg-gov-amber-tint text-gov-amber",
-  red: "border-gov-red/35 bg-gov-red-tint text-gov-red",
-  blocked: "border-gov-blocked bg-gov-blocked text-gov-blocked-foreground",
+const VERDICT_FAMILY: Record<Verdict, GovFamily> = {
+  green: "supports",
+  amber: "unverified",
+  red: "contradicts",
+  blocked: "blocked",
 };
 
-/** Governance verdict. The tooltip says what the colour means; the label says it too. */
+/** Governance verdict. The tooltip says what the verdict means; the label says it too. */
 export function GovernanceChip({ verdict, children, explain }: { verdict: Verdict; children: React.ReactNode; explain?: string }) {
-  const chip = <span className={`${CHIP} ${VERDICT_TONE[verdict]}`}>{children}</span>;
+  const chip = <TsiGovernanceChip family={VERDICT_FAMILY[verdict]} label={children} />;
   if (!explain) return chip;
   return (
     <Tooltip>
-      <TooltipTrigger className="rounded-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">
-        {chip}
-      </TooltipTrigger>
+      <TooltipTrigger className="rounded-xs outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">{chip}</TooltipTrigger>
       <TooltipContent>{explain}</TooltipContent>
     </Tooltip>
   );
 }
 
 /** Every policy value carries this, wherever it appears. */
-export function PendingApprovalChip() {
-  return <span className={`${CHIP} border-gov-amber/35 bg-gov-amber-tint text-gov-amber`}>Pending approval</span>;
+export function PendingApprovalChip({ approver }: { approver?: string } = {}) {
+  return <PendingApproval approver={approver} />;
 }

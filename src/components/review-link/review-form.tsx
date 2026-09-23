@@ -1,0 +1,192 @@
+"use client";
+
+import { LoaderCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useState, useTransition } from "react";
+import { label } from "@/components/rfp/labels";
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+const ACTIONS = [
+  ["approve_accurate", "Approve as accurate and deliverable"],
+  ["approve_with_conditions", "Approve with conditions"],
+  ["edit_and_approve", "Edit and approve"],
+  ["return_for_clarification", "Return for clarification"],
+  ["mark_unsupported", "Mark unsupported / not deliverable"],
+  ["ask_other_domain", "Ask another domain reviewer"],
+] as const;
+type Action = (typeof ACTIONS)[number][0];
+
+/**
+ * sme-packet.md "Your decision". No action is preselected; a reason is required for every
+ * action except a plain approve; the named reviewer is the actor whoever holds the link.
+ */
+export function ReviewLinkForm({
+  reviewerName,
+  answerText,
+  domains,
+  unsupportedFirst,
+  isLibraryItem,
+  record,
+}: {
+  reviewerName: string;
+  answerText: string;
+  domains: string[];
+  unsupportedFirst: boolean;
+  isLibraryItem: boolean;
+  record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
+}) {
+  const [action, setAction] = useState<Action | "">("");
+  const [reason, setReason] = useState("");
+  const [conditions, setConditions] = useState("");
+  const [edited, setEdited] = useState(answerText);
+  const [domain, setDomain] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const ids = { reason: useId(), cond: useId(), edit: useId(), domain: useId() };
+
+  const order = unsupportedFirst ? [ACTIONS[4], ...ACTIONS.filter((a) => a[0] !== "mark_unsupported")] : [...ACTIONS];
+  const reasonRequired = action !== "" && action !== "approve_accurate";
+  const missing =
+    action === ""
+      ? "Choose what you want to record."
+      : reasonRequired && !reason.trim()
+        ? action === "edit_and_approve"
+          ? "Say what you changed and why."
+          : "Say why. Your reason stays on the record."
+        : action === "approve_with_conditions" && !conditions.trim()
+          ? "Write the conditions."
+          : action === "ask_other_domain" && !domain
+            ? "Choose the other domain."
+            : action === "edit_and_approve" && edited.trim() === answerText.trim()
+              ? "Change the text, or pick a different action."
+              : null;
+
+  const submit = () => {
+    if (missing || pending) return;
+    setError(null);
+    start(async () => {
+      const r = await record({ action, reason, conditions, edited_text: action === "edit_and_approve" ? edited : undefined, requested_domain: domain || undefined });
+      if (!r.ok) setError(r.message);
+      else router.refresh();
+    });
+  };
+
+  // 1 to 6 pick an action, E jumps to the editor, ⌘↵ records (desktop).
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement | null;
+      const typing = !!t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        submit();
+        return;
+      }
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[1-6]$/.test(e.key)) setAction(order[Number(e.key) - 1][0]);
+      else if (e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        setAction("edit_and_approve");
+        setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-2 text-[15px] font-semibold">Your decision</legend>
+        {order.map(([value, text], i) => (
+          <label
+            key={value}
+            className={cn(
+              "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 text-[14px]",
+              action === value ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
+            )}
+          >
+            <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className="size-4 accent-[var(--activity)]" />
+            <span className="flex-1">{text}</span>
+            <kbd className="kbd hidden sm:inline-flex">{i + 1}</kbd>
+          </label>
+        ))}
+      </fieldset>
+
+      {action === "edit_and_approve" && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.edit} className="text-[13px] font-medium">
+            {isLibraryItem ? "Your wording (saved as a proposal; the library item doesn't change)" : "Your wording (saved as a new version of the answer)"}
+          </label>
+          <Textarea id={ids.edit} value={edited} onChange={(e) => setEdited(e.target.value)} className="min-h-48 text-[15px] leading-6" />
+        </div>
+      )}
+      {action === "approve_with_conditions" && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.cond} className="text-[13px] font-medium">
+            Conditions
+          </label>
+          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20" />
+        </div>
+      )}
+      {action === "ask_other_domain" && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.domain} className="text-[13px] font-medium">
+            Which domain should also review it
+          </label>
+          <select
+            id={ids.domain}
+            value={domain}
+            onChange={(e) => setDomain(e.target.value)}
+            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-[14px] focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h)"
+          >
+            <option value="" disabled>
+              Choose a domain
+            </option>
+            {domains.map((d) => (
+              <option key={d} value={d}>
+                {label(d)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {action !== "" && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.reason} className="text-[13px] font-medium">
+            {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
+          </label>
+          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20" />
+        </div>
+      )}
+
+      <p className="text-[13px] text-muted-foreground">
+        Records as <b className="font-medium text-foreground">{reviewerName}</b>. Not you? Tell the person who sent the link.
+      </p>
+      {error && (
+        <p role="alert" className="text-[13px] text-gov-contradicts">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" className="h-11 px-4 text-[14px] sm:h-(--control-h)" disabled={!!missing || pending} aria-busy={pending}>
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Record your review
+          <KbdHint onDark className="hidden sm:inline-flex">
+            ⌘↵
+          </KbdHint>
+        </Button>
+        {missing && <span className="text-xs text-tertiary">{missing}</span>}
+      </div>
+    </form>
+  );
+}

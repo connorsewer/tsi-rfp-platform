@@ -17,6 +17,7 @@ export interface ActionResult {
 }
 
 function refresh(intake_event_id?: string) {
+  revalidatePath("/", "layout");
   revalidatePath("/intake");
   if (intake_event_id) revalidatePath(`/intake/${intake_event_id}`);
   revalidatePath("/work");
@@ -80,7 +81,7 @@ export async function review(formData: FormData): Promise<ActionResult> {
   if (outcome === "converted_to_rfp_opportunity") {
     return { ok: false, error: "Use Convert to RFP so the record gets a name, an issuer and a line of business." };
   }
-  const reviewed_by = String(formData.get("reviewed_by") ?? "").trim() || DEMO_ACTOR_ID;
+  const reviewed_by = DEMO_ACTOR_ID;
   const reason = String(formData.get("reason") ?? "").trim();
 
   try {
@@ -100,7 +101,7 @@ export async function convert(formData: FormData): Promise<ActionResult> {
   const issuer_name = String(formData.get("issuer_name") ?? "").trim();
   const lob = String(formData.get("line_of_business") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
-  const converted_by = String(formData.get("converted_by") ?? "").trim() || DEMO_ACTOR_ID;
+  const converted_by = DEMO_ACTOR_ID;
 
   if (!rfp_name) return { ok: false, error: "Name the RFP." };
   if (!issuer_name) return { ok: false, error: "Name the issuer." };

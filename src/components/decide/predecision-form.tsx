@@ -1,21 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { PendingApprovalChip } from "@/components/rfp/chips";
+import { useId, useState } from "react";
+import { PendingApproval } from "@/components/tsi/pending-approval";
+import { Textarea } from "@/components/ui/textarea";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 
-const LABEL = "text-xs font-semibold text-muted-foreground";
+const words = (list: readonly string[]) => list.map((t) => t.replace(/_/g, " ")).join(", ");
 
 /**
- * Authorizes work before the decision (BR-006). The cap defaults from policy and
- * carries the pending-approval mark, because no number here is approved yet.
+ * decide.md "Authorize work before the decision" (BR-006), HumanActForm shape. The cap
+ * starts from policy and carries the pending-approval mark, because no number here is
+ * approved yet. A rationale is required.
  */
 export function PreDecisionForm({
   rfpId,
   actorId,
+  actorName = "Nikki Parker",
   defaultCapHours,
   capApprover,
   permitted,
@@ -24,67 +25,65 @@ export function PreDecisionForm({
 }: {
   rfpId: string;
   actorId: string;
+  actorName?: string;
   defaultCapHours: number;
   capApprover: string;
   permitted: readonly string[];
   prohibited: readonly string[];
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
 }) {
-  const [result, setResult] = useState<DecideActionResult | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
+  const [hours, setHours] = useState(String(defaultCapHours));
+  const [rationale, setRationale] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const ids = useId();
+  const { pending, run } = useActSubmit(rfpId, submit, () => setRationale(""));
+  const cap = Number(hours);
+  const missing = !(cap > 0) ? "Enter a cap above zero hours." : !rationale.trim() ? "Say why the work starts now." : null;
 
   return (
     <form
-      className="grid gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await submit(rfpId, formData);
-          setResult(next);
-          if (next.ok) router.refresh();
-        });
+      className="flex flex-col gap-4"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData(e.currentTarget);
+        fd.set("authorized_by", actorId);
+        run(fd, setError);
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
-        <div className="grid gap-1">
-          <label htmlFor="effort_cap_hours" className={LABEL}>
-            Effort cap, hours
-          </label>
-          <Input id="effort_cap_hours" name="effort_cap_hours" type="number" min={1} step={1} defaultValue={defaultCapHours} className="h-9 tabular-nums" />
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <PendingApprovalChip /> {capApprover}
-          </p>
-        </div>
-        <div className="grid gap-1">
-          <label htmlFor="authorized_by" className={LABEL}>
-            Authorized by
-          </label>
-          <Input id="authorized_by" name="authorized_by" defaultValue={actorId} className="h-9" autoComplete="off" required />
-          <p className="text-xs text-muted-foreground">Escalates to the opportunity owner unless you name someone else.</p>
+      <p className={HELP}>The RFP will read work started, decision pending. It never reads as decided.</p>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-cap`} className={FIELD_LABEL}>
+          Effort cap, hours
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            id={`${ids}-cap`}
+            name="effort_cap_hours"
+            type="number"
+            min={1}
+            step={1}
+            value={hours}
+            onChange={(e) => setHours(e.target.value)}
+            className="h-8 w-24 rounded-sm border border-input bg-surface px-2 text-[13px] tabular-nums outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+          />
+          <PendingApproval approver={capApprover} href="/policy#decision.pre_decision_effort_cap_hours" />
         </div>
       </div>
-
-      <dl className="grid gap-2 text-sm sm:grid-cols-2">
-        <div>
-          <dt className={LABEL}>Permitted before the decision</dt>
-          <dd className="mt-1 text-pretty">{permitted.map((t) => t.replace(/_/g, " ")).join(", ")}</dd>
-        </div>
-        <div>
-          <dt className={LABEL}>Never before the decision</dt>
-          <dd className="mt-1 text-pretty">{prohibited.map((t) => t.replace(/_/g, " ")).join(", ")}</dd>
-        </div>
+      <dl className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-[max-content_minmax(0,1fr)]">
+        <dt className="text-muted-foreground">Permitted</dt>
+        <dd className="text-pretty">{words(permitted)}</dd>
+        <dt className="text-muted-foreground">Never before the decision</dt>
+        <dd className="text-pretty">{words(prohibited)}</dd>
       </dl>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
-          {pending ? "Authorizing…" : "Authorize work before the decision"}
-        </Button>
-        <p role={result && !result.ok ? "alert" : "status"} className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}>
-          {result ? result.message : "The RFP will read work started, decision pending, never as if the decision were made."}
-        </p>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${ids}-why`} className={FIELD_LABEL}>
+          Rationale
+        </label>
+        <Textarea id={`${ids}-why`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-14" placeholder="Why the work can't wait for the decision" />
       </div>
+      <ActFooter act="Authorize pre-decision work" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }

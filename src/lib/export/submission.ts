@@ -167,6 +167,8 @@ export interface AuthorizeInput {
   submission_method: (typeof E.SUBMISSION_METHOD)[number];
   conditions: string[];
   package_version: string;
+  /** Why go, in the person's words. Kept on the event: the authorization row has no column for it. */
+  rationale?: string;
 }
 
 /**
@@ -185,6 +187,7 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
   }
 
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
+  const rationale = input.rationale?.trim() || null;
   const unmet = submissionChecklist(db, input.rfp_id).filter((i) => i.blocking && !i.ok);
   if (unmet.length > 0 && conditions.length === 0) {
     return {
@@ -216,10 +219,10 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
     correlation_id: `submission-${input.rfp_id}`,
     previous_state: rfp.lifecycle_state,
     new_state: "submission_ready",
-    reason: conditions.join("; ") || null,
+    reason: rationale ?? (conditions.join("; ") || null),
     related_object_type: "submission_authorization",
     related_object_id: row.submission_authorization_id,
-    metadata: { package_checksum: checksum, export_files: files, submission_method: row.submission_method, unmet_items: unmet.map((i) => i.key), conditions },
+    metadata: { package_checksum: checksum, export_files: files, submission_method: row.submission_method, unmet_items: unmet.map((i) => i.key), conditions, rationale },
   });
   return { ok: true, value: row };
 }
@@ -353,4 +356,62 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     metadata: { deal_status: input.deal_status, rfp_disposition: input.rfp_disposition, reconciliation_status, final_outcome },
   });
   return { ok: true, value: row };
+}
+
+export interface ResolveMismatchInput {
+  rfp_id: string;
+  final_outcome: (typeof E.FINAL_OUTCOME)[number];
+  reason: string;
+  resolved_by: string;
+}
+
+/**
+ * AGENTS.md rule 12, "outcome mismatch resolution". A person picks the final outcome over
+ * two disagreeing sources and says why. The reconciliation status stays `mismatch`, since
+ * the sources still disagree; the resolution is the person's call on top, kept on the
+ * event, and a won/lost/withdrawn/cancelled call closes the RFP.
+ */
+export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Result<typeof outcome_records.$inferSelect> {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { ok: false, error: "No such RFP." };
+  const current = latestOutcome(db, input.rfp_id);
+  if (!current || current.reconciliation_status !== "mismatch") return { ok: false, error: "There is no outcome mismatch to resolve on this RFP." };
+  if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
+  const reason = input.reason.trim();
+  if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
+  if (input.final_outcome === "unknown") return { ok: false, error: "Pick an outcome. Unknown doesn't resolve anything." };
+
+  const row = db
+    .update(outcome_records)
+    .set({ final_outcome: input.final_outcome, outcome_reason: reason, confirmed_by: input.resolved_by.trim(), confirmed_at: new Date().toISOString() })
+    .where(eq(outcome_records.outcome_record_id, current.outcome_record_id))
+    .returning()
+    .get();
+  const closed = CLOSED_STATE[input.final_outcome];
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "outcome.recorded",
+    actor_id: row.confirmed_by ?? input.resolved_by.trim(),
+    actor_type: "user",
+    correlation_id: `submission-${input.rfp_id}`,
+    previous_state: rfp.lifecycle_state,
+    new_state: closed ?? rfp.lifecycle_state,
+    reason,
+    related_object_type: "outcome_record",
+    related_object_id: row.outcome_record_id,
+    metadata: { resolution: "mismatch_resolved", deal_status: row.deal_status, rfp_disposition: row.rfp_disposition, previous_final_outcome: current.final_outcome, final_outcome: row.final_outcome },
+  });
+  return { ok: true, value: row };
+}
+
+/** The resolution event on the latest outcome record, when a person resolved its mismatch. */
+export function mismatchResolution(db: Db, outcome_record_id: string) {
+  return db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "outcome.recorded"), eq(workflow_events.related_object_id, outcome_record_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .all()
+    .find((e) => (e.metadata as Record<string, unknown>).resolution === "mismatch_resolved");
 }

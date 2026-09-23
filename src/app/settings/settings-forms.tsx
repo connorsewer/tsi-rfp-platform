@@ -1,26 +1,37 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { label } from "@/components/rfp/labels";
+import { PREF_COOKIES, setPref, type Density } from "@/components/shell/prefs";
+import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter } from "@/components/tsi/human-act";
+import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { label } from "@/components/rfp/labels";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
 
-const SELECT =
-  "h-9 rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
 const TIER_NOTE: Record<string, string> = {
-  fast: "Extraction and classification.",
-  reasoning: "Drafting, triage synthesis, verification.",
+  fast: "Extraction and classification",
+  reasoning: "Drafting, triage synthesis, verification",
 };
 
 const OTHER = "__other__";
 const usd = (n: number) => `$${n.toFixed(2)}`;
-const perMillion = (m: CatalogModel) => `${usd(m.input_per_million_usd)} in / ${usd(m.output_per_million_usd)} out per 1M tokens`;
+const perMillion = (m: CatalogModel) => `${usd(m.input_per_million_usd)} in, ${usd(m.output_per_million_usd)} out per 1M tokens`;
+
+function FormError({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="alert" className="text-[13px] text-gov-contradicts">
+      {children}
+    </p>
+  );
+}
 
 export function ModelForm({
   tiers,
@@ -31,7 +42,7 @@ export function ModelForm({
   defaults: Record<AiProvider, Record<ModelTier, string>>;
   catalog: Record<AiProvider, CatalogModel[]>;
 }) {
-  const [result, setResult] = useState<ActionResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [providers, setProviders] = useState<Record<ModelTier, AiProvider>>({ fast: tiers.fast.provider, reasoning: tiers.reasoning.provider });
   const [models, setModels] = useState<Record<ModelTier, string>>({ fast: tiers.fast.model_id, reasoning: tiers.reasoning.model_id });
   // A saved model that isn't in the catalog opens in the typed field.
@@ -45,27 +56,36 @@ export function ModelForm({
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    setError(null);
     start(async () => {
       const next = await saveTiers(formData);
-      setResult(next);
-      if (next.ok) router.refresh();
+      if (!next.ok) {
+        setError(next.message);
+        return;
+      }
+      toast("Models saved.");
+      router.refresh();
     });
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5">
+    <form id="models-form" onSubmit={onSubmit} onKeyDown={submitOnModEnter} className="flex flex-col gap-4">
       {MODEL_TIER.map((tier) => {
         const options = catalog[providers[tier]];
         const showTyped = typed[tier] || options.length === 0;
         const picked = options.find((m) => m.model_id === models[tier]);
+        const isDefault = models[tier] === defaults[providers[tier]][tier];
         return (
-          <fieldset key={tier} className="grid gap-3 sm:grid-cols-2">
-            <legend className="mb-2 text-sm font-semibold">
-              {label(tier)} tier
-              <span className="ml-2 font-medium text-muted-foreground">{TIER_NOTE[tier]}</span>
-            </legend>
-            <div className="grid gap-1.5">
-              <Label htmlFor={`${tier}_provider`}>Provider</Label>
+          <fieldset key={tier} className="grid gap-x-3 gap-y-1.5 @md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1.4fr)]">
+            <legend className="sr-only">{label(tier)} tier</legend>
+            <div className="flex flex-col pt-1.5">
+              <span className={FIELD_LABEL}>{label(tier)} tier</span>
+              <span className={HELP}>{TIER_NOTE[tier]}</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={`${tier}_provider`} className="text-xs text-muted-foreground">
+                Provider
+              </label>
               <select
                 id={`${tier}_provider`}
                 name={`${tier}_provider`}
@@ -79,12 +99,16 @@ export function ModelForm({
                 }}
               >
                 {AI_PROVIDER.map((p) => (
-                  <option key={p} value={p}>{label(p)}</option>
+                  <option key={p} value={p}>
+                    {label(p)}
+                  </option>
                 ))}
               </select>
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor={showTyped ? `${tier}_model_id` : `${tier}_model_pick`}>Model</Label>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={showTyped ? `${tier}_model_id` : `${tier}_model_pick`} className="text-xs text-muted-foreground">
+                Model
+              </label>
               {options.length > 0 && (
                 <select
                   id={`${tier}_model_pick`}
@@ -98,7 +122,9 @@ export function ModelForm({
                   }}
                 >
                   {options.map((m) => (
-                    <option key={m.model_id} value={m.model_id}>{m.label}</option>
+                    <option key={m.model_id} value={m.model_id}>
+                      {m.label}
+                    </option>
                   ))}
                   <option value={OTHER}>Other model id…</option>
                 </select>
@@ -109,67 +135,140 @@ export function ModelForm({
                   name={`${tier}_model_id`}
                   value={models[tier]}
                   onChange={(e) => setModels((m) => ({ ...m, [tier]: e.target.value }))}
-                  placeholder={providers[tier] === "azure" ? "Deployment name" : "Model id"}
+                  placeholder={defaults[providers[tier]][tier] || (providers[tier] === "azure" ? "Deployment name" : "Model id")}
+                  className="h-8 font-mono text-[13px]"
                   autoComplete="off"
                 />
               ) : (
                 <input type="hidden" name={`${tier}_model_id`} value={models[tier]} />
               )}
-              <p id={`${tier}_model_price`} className="text-xs text-muted-foreground">
-                {picked && !typed[tier] ? `${picked.model_id} · ${perMillion(picked)}` : "Not in the price list. The gateway refuses a model it can't price."}
+              <p id={`${tier}_model_price`} className={HELP}>
+                {picked && !typed[tier] ? (
+                  <>
+                    <span className="font-mono">{picked.model_id}</span> · {perMillion(picked)}
+                  </>
+                ) : (
+                  "Not in the price list. The gateway refuses a model it can't price."
+                )}
+                {isDefault && " · Using default"}
               </p>
             </div>
           </fieldset>
         );
       })}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending} aria-busy={pending}>
-          {pending ? "Saving…" : "Save models"}
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Save models
+          <KbdHint onDark>⌘↵</KbdHint>
         </Button>
-        {result && (
-          <p role="status" className={`text-sm font-semibold ${result.ok ? "text-gov-green" : "text-gov-red"}`}>
-            {result.message}
-          </p>
-        )}
+        {error && <FormError>{error}</FormError>}
       </div>
     </form>
   );
 }
 
-export function DemoDataForm() {
+export function DemoDataForm({ packages }: { packages: string[] }) {
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
 
-  function onClick() {
-    setResult(null);
-    start(async () => {
-      const next = await loadDemoPackages();
-      setResult(next);
-      router.refresh();
-    });
-  }
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-[13px]">{packages.join(", ")}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          aria-busy={pending}
+          aria-describedby="demo-load-status"
+          onClick={() => {
+            setResult(null);
+            start(async () => {
+              const next = await loadDemoPackages();
+              setResult(next);
+              if (next.ok) toast(next.message);
+              router.refresh();
+            });
+          }}
+        >
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending ? "Loading packages" : "Load demo packages"}
+        </Button>
+        <p id="demo-load-status" role="status" aria-live="polite" className="text-[13px]">
+          {pending ? (
+            <span className="text-muted-foreground">Reading the three packages. This takes about a minute.</span>
+          ) : result && !result.ok ? (
+            <span className="text-gov-contradicts">{result.message}</span>
+          ) : result ? (
+            <span className="text-muted-foreground">{result.message}</span>
+          ) : null}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const DENSITY: Array<{ value: Density; label: string }> = [
+  { value: "comfortable", label: "Comfortable" },
+  { value: "compact", label: "Compact" },
+];
+
+function applyDensity(next: Density) {
+  setPref(PREF_COOKIES.density, next);
+  document.documentElement.dataset.density = next;
+  window.dispatchEvent(new CustomEvent("tsi:density", { detail: next }));
+}
+
+/**
+ * settings.md Display. Density is the same preference as ⌘⇧D and the rail footer toggle: a
+ * cookie plus `data-density`, with an event so the shell's own state follows.
+ */
+export function DisplayForm() {
+  const [density, setDensity] = useState<Density>("comfortable");
+
+  useEffect(() => {
+    const read = () => setDensity(document.documentElement.dataset.density === "compact" ? "compact" : "comfortable");
+    read();
+    // ⌘⇧D toggles it elsewhere; follow along.
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-density"] });
+    return () => observer.disconnect();
+  }, []);
+
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" onClick={onClick} disabled={pending} aria-busy={pending} aria-describedby="demo-load-status">
-        {pending ? "Loading packages…" : "Load demo packages"}
-      </Button>
-      <p id="demo-load-status" role="status" aria-live="polite" className="text-sm">
-        {pending ? (
-          <span className="inline-flex items-center gap-2 text-muted-foreground">
-            <span
-              aria-hidden
-              className="size-3.5 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground motion-reduce:animate-none"
-            />
-            Reading the three packages. This takes about a minute.
-          </span>
-        ) : result ? (
-          <span className={`font-semibold ${result.ok ? "text-gov-green" : "text-gov-red"}`}>{result.message}</span>
-        ) : (
-          <span className="text-muted-foreground">Saskatchewan, Unity Health, and Denver Health.</span>
-        )}
-      </p>
+    <div className="flex flex-col gap-4">
+      <fieldset>
+        <legend className={LEGEND}>
+          Density <KbdHint className="ml-1">⌘⇧D</KbdHint>
+        </legend>
+        <div className="grid max-w-md gap-1.5 sm:grid-cols-2">
+          {DENSITY.map((d) => (
+            <label key={d.value} className={choiceClass(density === d.value)}>
+              <input type="radio" name="density" value={d.value} checked={density === d.value} onChange={() => applyDensity(d.value)} className={RADIO} />
+              {d.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className={LEGEND}>Theme</legend>
+        <div className="grid max-w-md gap-1.5 sm:grid-cols-3">
+          <label className={choiceClass(true)}>
+            <input type="radio" name="theme" value="light" checked readOnly className={RADIO} />
+            Light
+          </label>
+          {["Dark", "System"].map((t) => (
+            <label key={t} className="flex h-8 cursor-not-allowed items-center gap-2 rounded-sm border border-border px-2 text-[13px] text-muted-foreground">
+              <input type="radio" name="theme" value={t.toLowerCase()} disabled className={RADIO} />
+              {t}
+            </label>
+          ))}
+        </div>
+        <p className={`${HELP} mt-1.5`}>Dark and System arrive with the dark theme review of every page.</p>
+      </fieldset>
     </div>
   );
 }

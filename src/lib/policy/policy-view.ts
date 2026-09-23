@@ -1,0 +1,133 @@
+import type { PolicyStatus, PolicyValue } from "@/config/policy";
+
+/**
+ * policy.md (WO-UI-29). Rows for the Policy page: the path in words, the value with its unit,
+ * and where the app reads it. Client-safe: no db, no fs.
+ */
+export interface PolicyViewRow {
+  path: string;
+  group: string;
+  setting: string;
+  /** One line. A list or map reads as a count; `items` carries the members. */
+  value: string;
+  items: string[] | null;
+  status: PolicyStatus;
+  approver: string;
+  approvers: string[];
+  note: string;
+  used_on: string[];
+}
+
+export const GROUP_LABEL: Record<string, string> = {
+  decision: "Decision",
+  tiers: "Tiers",
+  drafting: "Drafting",
+  governance: "Governance",
+  sme: "SME",
+  spend: "Spend",
+};
+
+const SETTING: Record<string, string> = {
+  "decision.decision_sla_hours": "Decision SLA",
+  "decision.pre_decision_effort_cap_hours": "Pre-decision effort cap",
+  "decision.pre_decision_permitted_task_types": "Permitted before a decision",
+  "decision.pre_decision_prohibited_task_types": "Never before a decision",
+  "decision.dimension_weights": "Dimension weights",
+  "tiers.white_glove_min_annual_value_usd": "White glove minimum value",
+  "tiers.automated_max_annual_value_usd": "Automated maximum value",
+  "tiers.white_glove_complexity": "White glove complexity",
+  "drafting.source_support_min": "Source support minimum",
+  "drafting.freshness_min": "Freshness minimum",
+  "drafting.promise_risk_min": "Promise risk minimum",
+  "drafting.requirement_coverage_min": "Requirement coverage minimum",
+  "drafting.citation_check_accept": "Citation check accept line",
+  "governance.number_check_mode": "Number check mode",
+  "governance.blocked_certification_claims": "Blocked certification claims",
+  "sme.default_question_due_days": "SME question due",
+  "sme.review_link_expiry_days": "Review link expiry",
+  "spend.ceilings_usd": "Spend ceilings",
+};
+
+/** Which stages read the value, so an approver can see the effect. From the code's readers. */
+const USED_ON: Record<string, string[]> = {
+  "decision.decision_sla_hours": ["Decide", "Today"],
+  "decision.pre_decision_effort_cap_hours": ["Decide"],
+  "decision.pre_decision_permitted_task_types": ["Decide"],
+  "decision.pre_decision_prohibited_task_types": ["Decide"],
+  "decision.dimension_weights": ["Decide"],
+  "tiers.white_glove_min_annual_value_usd": ["Decide"],
+  "tiers.automated_max_annual_value_usd": ["Decide"],
+  "tiers.white_glove_complexity": ["Decide"],
+  "drafting.source_support_min": ["Answers"],
+  "drafting.freshness_min": ["Answers"],
+  "drafting.promise_risk_min": ["Answers"],
+  "drafting.requirement_coverage_min": ["Answers"],
+  "drafting.citation_check_accept": ["Answers"],
+  "governance.number_check_mode": ["Answers", "Facts registry"],
+  "governance.blocked_certification_claims": ["Answers"],
+  "sme.default_question_due_days": ["SME questions"],
+  "sme.review_link_expiry_days": ["Library used"],
+  "spend.ceilings_usd": ["Settings"],
+};
+
+const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };
+const words = (s: string) => {
+  const w = s.replace(/_/g, " ");
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+
+/** "decision.decision_sla_hours" → "Decision SLA hours" when the path isn't in the map. */
+export function settingName(path: string): string {
+  return SETTING[path] ?? words(path.split(".").slice(1).join(" "));
+}
+
+/** The value with its unit: hours, days, USD, 0 to 1 thresholds with two decimals. */
+export function formatPolicyValue(path: string, value: unknown): { value: string; items: string[] | null } {
+  const key = path.split(".").pop() ?? path;
+  if (Array.isArray(value)) {
+    const noun = key.includes("task_types") ? "task types" : key.includes("claims") ? "claims" : key.includes("complexity") ? "levels" : "values";
+    return { value: `${value.length} ${value.length === 1 ? noun.replace(/s$/, "") : noun}`, items: value.map((v) => (key.includes("claims") ? String(v) : words(String(v)))) };
+  }
+  if (value && typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (key.endsWith("_usd")) return { value: entries.map(([k, v]) => `${PROVIDER[k] ?? words(k)} ${usd(Number(v))}`).join(" · "), items: null };
+    const noun = key.includes("weights") ? "weights" : "values";
+    return { value: `${entries.length} ${noun}`, items: entries.map(([k, v]) => `${words(k)}: ${typeof v === "number" ? v.toFixed(2) : String(v)}`) };
+  }
+  if (typeof value === "number") {
+    if (key.endsWith("_hours")) return { value: `${value} ${value === 1 ? "hour" : "hours"}`, items: null };
+    if (key.endsWith("_days")) return { value: `${value} ${value === 1 ? "day" : "days"}`, items: null };
+    if (key.endsWith("_usd")) return { value: usd(value), items: null };
+    if (value >= 0 && value <= 1 && !Number.isInteger(value)) return { value: value.toFixed(2), items: null };
+    return { value: value.toLocaleString("en-US"), items: null };
+  }
+  if (typeof value === "string") return { value: words(value), items: null };
+  if (typeof value === "boolean") return { value: value ? "On" : "Off", items: null };
+  return { value: String(value), items: null };
+}
+
+/** "Nikki Parker / CRO" names two people who must both sign. */
+export const approversOf = (approver: string) =>
+  approver
+    .split("/")
+    .map((a) => a.trim())
+    .filter(Boolean);
+
+export function policyView(entries: ReadonlyArray<{ path: string; entry: PolicyValue<unknown> }>): PolicyViewRow[] {
+  return entries.map(({ path, entry }) => {
+    const { value, items } = formatPolicyValue(path, entry.value);
+    return {
+      path,
+      group: path.split(".")[0],
+      setting: settingName(path),
+      value,
+      items,
+      status: entry.status,
+      approver: entry.approver,
+      approvers: approversOf(entry.approver),
+      note: entry.note,
+      used_on: USED_ON[path] ?? [],
+    };
+  });
+}

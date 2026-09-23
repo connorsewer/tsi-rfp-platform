@@ -1,230 +1,262 @@
+import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
-import { PageHeader, Panel } from "@/components/rfp/page-header";
-import { ConfidenceBand } from "@/components/rfp/confidence-band";
+import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
+import { IntakeList } from "@/components/intake/intake-list";
+import { ClassifyButton, ConvertSheet, OutcomeForm } from "@/components/intake/review-form";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
-import { ReviewForm } from "@/components/intake/review-form";
+import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { eventLabel } from "@/lib/activity/events";
 import { getDb } from "@/lib/domain/db";
-import { intake_events, workflow_events } from "@/lib/domain/schema";
+import { intake_events, people, workflow_events } from "@/lib/domain/schema";
+import type { SourceLocator } from "@/lib/domain/source-reference";
 import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail } from "@/lib/intake/intake";
+import { intakeList, outcomeLabel, suggestedOutcome } from "@/lib/intake/intake-view";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import type { SourceLocator } from "@/lib/domain/source-reference";
+import { actorName } from "@/lib/shell/people";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-function Field({ term, children }: { term: string; children: React.ReactNode }) {
+const H2 = "text-[13px] font-semibold";
+const TABS = [
+  { key: "source", label: "Source" },
+  { key: "files", label: "Files" },
+  { key: "duplicates", label: "Duplicates" },
+  { key: "activity", label: "Activity" },
+] as const;
+
+function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase text-muted-foreground">{term}</dt>
-      <dd className="mt-0.5 text-[15px]">{children}</dd>
-    </div>
+    <dl className="grid grid-cols-[10rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+      {rows.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="text-xs text-muted-foreground">{k}</dt>
+          <dd className="min-w-0 text-pretty">{v}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-export default async function IntakeDetailPage({ params }: PageProps<"/intake/[intake_event_id]">) {
+const Suggested = () => <span className="ml-1.5 inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] text-muted-foreground">suggested</span>;
+
+/**
+ * docs/ui/pages/intake.md (WO-UI-28). List-detail: the queue stays on the left so J/K walks
+ * it; the detail reads the system's suggestion, then records a person's outcome.
+ */
+export default async function IntakeDetailPage({ params, searchParams }: PageProps<"/intake/[intake_event_id]">) {
   const { intake_event_id } = await params;
+  const tab = ((await searchParams) as Record<string, string | undefined>).tab ?? "source";
   const db = getDb();
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
   if (!row) notFound();
 
+  const list = intakeList(db);
   const detail = intakeDetail(db, intake_event_id);
   const failure = classificationFailures(db).get(intake_event_id);
   const duplicates = duplicateCandidates(db, intake_event_id); // a page read never rewrites a classification
   const convertedName = convertedRfpName(db, row.converted_rfp_id);
-  const events = db
-    .select()
-    .from(workflow_events)
-    .where(eq(workflow_events.intake_event_id, intake_event_id))
-    .orderBy(asc(workflow_events.sequence))
-    .all();
+  const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const who = (id: string | null) => actorName(id, roster);
+  const events = db.select().from(workflow_events).where(eq(workflow_events.intake_event_id, intake_event_id)).orderBy(asc(workflow_events.sequence)).all();
   const citations = (events.findLast((e) => e.event_type === "intake_event.classified")?.metadata as { citations?: SourceLocator[] } | undefined)?.citations ?? [];
+  const classified = row.classification !== "unclassified" && !failure;
+  const suggested = { rfp_name: row.subject_line ?? "", issuer_name: row.sender_name ?? row.source_name ?? "", line_of_business: row.recommended_line_of_business };
 
   return (
-    <>
-      <PageHeader
-        title={row.subject_line ?? "Intake event"}
-        lede={`Received ${formatDateTime(row.received_datetime)} through ${label(row.source_channel).toLowerCase()}. Nothing here has created an RFP unless the state says so.`}
-        actions={
-          <Link
-            href="/intake"
-            className="inline-flex h-9 items-center rounded-sm border border-input bg-card px-3 text-sm font-semibold outline-offset-2 hover:border-accent hover:text-accent-strong focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            Back to the queue
+    <div data-bleed className="flex h-full min-h-0">
+      <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border lg:flex">
+        <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-2">
+          <Link href="/intake" className="text-[13px] font-semibold hover:underline">
+            Intake
           </Link>
-        }
-      />
+          <span className="text-xs text-muted-foreground tabular-nums">{list.length}</span>
+        </div>
+        <IntakeList rows={list} selectedId={intake_event_id} compact />
+      </aside>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="grid gap-5">
-          <Panel className="p-5">
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-10">
+        <div className="flex max-w-[68ch] flex-col gap-5">
+          <header className="flex flex-col gap-2">
+            <h1 className="text-lg leading-6 font-semibold text-pretty">{row.subject_line ?? "No subject"}</h1>
+            <p className="text-[13px] text-muted-foreground">
+              Received {formatDateTime(row.received_datetime)} · {label(row.source_channel)}
+              {row.sender_name ? ` · ${row.sender_name}` : ""}
+            </p>
             <div className="flex flex-wrap items-center gap-2">
               <ClassificationChip classification={row.classification} unavailable={Boolean(failure)} />
-              {!failure && <ConfidenceBand value={row.recommendation_confidence} />}
+              {classified && <ConfidenceMeter value={row.recommendation_confidence} />}
               <DuplicateFlag duplicateOf={row.duplicate_of_intake_event_id} />
-              {detail.demo && (
-                <span className="inline-flex items-center rounded-sm border border-border px-2 py-0.5 text-xs font-semibold text-muted-foreground">Demo data</span>
+              {detail.demo && <Tag>Demo data</Tag>}
+              {convertedName && (
+                <Link href={`/rfps/${row.converted_rfp_id}`} className="text-[13px] text-link underline underline-offset-2">
+                  Open {convertedName}
+                </Link>
               )}
             </div>
-
-            <h2 className="mt-4 text-base font-semibold">What the system read</h2>
-            {failure ? (
-              <div className="mt-2 rounded-sm border border-gov-amber/35 bg-gov-amber-tint px-3 py-2 text-sm text-gov-amber">
-                <p className="font-semibold">Classification unavailable, review manually.</p>
-                <p className="mt-1 text-pretty">The provider returned: {failure}</p>
-                <p className="mt-1 text-pretty">Routing does not depend on it. Pick an outcome below and the record will carry your reason.</p>
+            {!row.converted_rfp_id && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <ClassifyButton intake_event_id={intake_event_id} />
+                <ConvertSheet intake_event_id={intake_event_id} actorName={who(DEMO_ACTOR_ID)} suggested={suggested} />
               </div>
-            ) : row.recommendation_rationale ? (
-              <p className="mt-2 max-w-2xl text-pretty text-[15px]">{row.recommendation_rationale}</p>
-            ) : (
-              <p className="mt-2 max-w-2xl text-pretty text-sm text-muted-foreground">
-                Not classified yet. Run the classifier below, or route it by hand, the classifier is a suggestion either way.
-              </p>
             )}
+          </header>
 
+          <section aria-labelledby="read-h" className="flex flex-col gap-2 border-t border-border pt-4">
+            <h2 id="read-h" className={H2}>
+              What the system read
+            </h2>
+            {failure ? (
+              <p className="text-[13px] text-pretty">
+                <b className="font-medium">Classification unavailable, review manually.</b> <span className="text-muted-foreground">The provider returned: {failure}</span>
+              </p>
+            ) : row.recommendation_rationale ? (
+              <p className="text-[15px] leading-6 text-pretty">{row.recommendation_rationale}</p>
+            ) : (
+              <p className="text-[13px] text-muted-foreground">Not classified yet. Run the classifier, or route it by hand.</p>
+            )}
             {citations.length > 0 && (
-              <div className="mt-3">
-                <h3 className="text-[11px] font-semibold uppercase text-muted-foreground">Cited from</h3>
-                {/* The message itself is the source: there is no package to link into yet. */}
-                <ul className="mt-1 grid gap-1.5">
-                  {citations.map((locator, i) => (
-                    <li key={i} className="text-sm">
-                      <span className="font-semibold">{locator.locator_value}</span>
-                      <span className="text-muted-foreground"> in {label(locator.source_object_type)}</span>
-                      {locator.evidence_text && <span className="mt-0.5 block text-pretty text-muted-foreground">&ldquo;{locator.evidence_text}&rdquo;</span>}
+              <ul className="flex flex-col gap-1 text-[13px]">
+                {citations.map((c, i) => (
+                  <li key={i} className="border-l-2 border-border pl-3 text-pretty">
+                    {c.evidence_text && <span>&ldquo;{c.evidence_text}&rdquo; </span>}
+                    <span className="text-xs text-muted-foreground">
+                      {label(c.source_object_type)}, {c.locator_value}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {classified && (
+              <Facts
+                rows={[
+                  ["Action", <>{row.recommended_action ? label(row.recommended_action) : "None"}<Suggested /></>],
+                  ["Line of business", <>{row.recommended_line_of_business ? label(row.recommended_line_of_business) : "Not suggested"}{row.recommended_line_of_business && <Suggested />}</>],
+                  ["Human review", row.human_review_required ? "Required" : "Not required"],
+                ]}
+              />
+            )}
+          </section>
+
+          <section aria-labelledby="outcome-h" className="flex flex-col gap-3 border-t border-border pt-4">
+            <h2 id="outcome-h" className={H2}>
+              Record an outcome
+            </h2>
+            {row.converted_rfp_id ? (
+              <p className="text-[13px]">
+                Converted by {who(row.reviewed_by)}
+                {row.reviewed_at ? ` on ${formatDateTime(row.reviewed_at)}` : ""}.{" "}
+                <Link href={`/rfps/${row.converted_rfp_id}`} className="text-link underline underline-offset-2">
+                  Open {convertedName ?? "the RFP"}
+                </Link>
+              </p>
+            ) : row.review_outcome ? (
+              <>
+                <p className="flex flex-wrap items-center gap-2 text-[13px]">
+                  <StatePill done>{outcomeLabel(row.review_outcome)}</StatePill>
+                  <span className="text-muted-foreground">
+                    by {who(row.reviewed_by)}
+                    {row.reviewed_at ? `, ${formatDateTime(row.reviewed_at)}` : ""}
+                  </span>
+                </p>
+                <details>
+                  <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2">Change outcome</summary>
+                  <div className="pt-3">
+                    <OutcomeForm intake_event_id={intake_event_id} actorName={who(DEMO_ACTOR_ID)} suggested={suggestedOutcome(row.recommended_action)} />
+                  </div>
+                </details>
+              </>
+            ) : (
+              <OutcomeForm intake_event_id={intake_event_id} actorName={who(DEMO_ACTOR_ID)} suggested={suggestedOutcome(row.recommended_action)} />
+            )}
+          </section>
+
+          <section className="flex flex-col gap-3 border-t border-border pt-3">
+            <nav aria-label="Intake detail" className="flex gap-4 border-b border-border text-[13px]">
+              {TABS.map((t) => (
+                <Link
+                  key={t.key}
+                  href={`/intake/${intake_event_id}${t.key === "source" ? "" : `?tab=${t.key}`}`}
+                  scroll={false}
+                  aria-current={tab === t.key ? "page" : undefined}
+                  className={cn("-mb-px border-b-2 pb-2", tab === t.key ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
+                >
+                  {t.label}
+                  {t.key === "files" && detail.files.length > 0 && <span className="ml-1 text-tertiary tabular-nums">{detail.files.length}</span>}
+                  {t.key === "duplicates" && duplicates.length > 0 && <span className="ml-1 text-tertiary tabular-nums">{duplicates.length}</span>}
+                </Link>
+              ))}
+            </nav>
+            {tab === "source" && (
+              <Facts
+                rows={[
+                  ["Sender", <>{row.sender_name ?? "Not recorded"}{row.sender_email && <span className="block text-xs break-all text-muted-foreground">{row.sender_email}</span>}</>],
+                  ["How it arrived", label(row.source_channel)],
+                  ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not recorded")],
+                  ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-xs break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
+                  ["Notes", detail.notes ?? "None"],
+                ]}
+              />
+            )}
+            {tab === "files" &&
+              (detail.files.length === 0 ? (
+                <p className="text-[13px] text-muted-foreground">No files yet. They move into the package when a person converts this to an RFP.</p>
+              ) : (
+                <ul className="flex flex-col gap-1.5 text-[13px]">
+                  {detail.files.map((f) => (
+                    <li key={f.checksum}>
+                      <span className="break-all">{f.original_filename}</span>
+                      <span className="block text-xs text-muted-foreground tabular-nums">
+                        {(f.size_bytes / 1024).toFixed(1)} KB · sha256 <span className="font-mono">{f.checksum.slice(0, 12)}</span>
+                      </span>
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
-
-            <dl className="mt-5 grid gap-x-6 gap-y-4 border-t border-border pt-4 sm:grid-cols-2">
-              <Field term="Suggested action">{row.recommended_action ? label(row.recommended_action) : <span className="text-muted-foreground">None yet</span>}</Field>
-              <Field term="Suggested line of business">
-                {row.recommended_line_of_business ? label(row.recommended_line_of_business) : <span className="text-muted-foreground">Not suggested</span>}
-              </Field>
-              <Field term="Human review">{row.human_review_required ? "Required" : "Not required"}</Field>
-              <Field term="State">
-                {label(row.state)}
-                {convertedName && (
-                  <Link
-                    href={`/rfps/${row.converted_rfp_id}`}
-                    className="mt-0.5 block text-xs text-accent-strong underline-offset-4 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                  >
-                    {convertedName}
-                  </Link>
-                )}
-              </Field>
-            </dl>
-          </Panel>
-
-          <Panel className="p-5">
-            <h2 className="text-base font-semibold">Your decision</h2>
-            <p className="mt-1 max-w-2xl text-pretty text-sm text-muted-foreground">
-              The system&rsquo;s reading stays above, whatever you choose here. Your name and reason go on the record.
-            </p>
-            <div className="mt-4">
-              <ReviewForm
-                intake_event_id={intake_event_id}
-                actor_id={DEMO_ACTOR_ID}
-                already_reviewed={row.review_outcome}
-                suggested={{
-                  rfp_name: row.subject_line ?? "",
-                  issuer_name: row.sender_name ?? row.source_name ?? "",
-                  line_of_business: row.recommended_line_of_business,
-                }}
-              />
-            </div>
-          </Panel>
-
-          <Panel className="p-5">
-            <h2 className="text-base font-semibold">What happened</h2>
-            <ol className="mt-3 grid gap-3">
-              {events.map((event) => (
-                <li key={event.sequence} className="grid gap-0.5 border-l-2 border-border pl-3">
-                  <span className="text-[15px] font-semibold">{event.event_type}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {formatDateTime(event.event_at)} · {event.actor_id} ({label(event.actor_type)})
-                  </span>
-                  {event.reason && <span className="text-pretty text-sm text-muted-foreground">{event.reason}</span>}
-                </li>
               ))}
-            </ol>
-          </Panel>
-        </div>
-
-        <div className="grid gap-5 self-start">
-          <Panel className="p-5">
-            <h2 className="text-base font-semibold">Where it came from</h2>
-            <dl className="mt-3 grid gap-4">
-              <Field term="Sender">
-                {row.sender_name ?? <span className="text-muted-foreground">Not recorded</span>}
-                {row.sender_email && <span className="mt-0.5 block break-all text-xs text-muted-foreground">{row.sender_email}</span>}
-              </Field>
-              <Field term="Source">
-                {label(row.source_channel)}
-                {row.source_name && <span className="mt-0.5 block text-xs text-muted-foreground">{row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : row.source_name}</span>}
-              </Field>
-              {row.portal_name && (
-                <Field term="Portal">
-                  {row.portal_name}
-                  {row.portal_url && (
-                    <span className="mt-0.5 block break-all text-xs text-muted-foreground">{row.portal_url}</span>
-                  )}
-                </Field>
-              )}
-              <Field term="Notes">{detail.notes ?? <span className="text-muted-foreground">None</span>}</Field>
-            </dl>
-          </Panel>
-
-          <Panel className="p-5">
-            <h2 className="text-base font-semibold">Files held</h2>
-            {detail.files.length === 0 ? (
-              <p className="mt-2 text-pretty text-sm text-muted-foreground">
-                No files yet. Add them with a new intake event, or download the package once this becomes an RFP.
-              </p>
-            ) : (
-              <ul className="mt-3 grid gap-2">
-                {detail.files.map((file) => (
-                  <li key={file.checksum} className="grid gap-0.5">
-                    <span className="break-all text-[15px]">{file.original_filename}</span>
-                    <span className="text-xs tabular-nums text-muted-foreground">
-                      {(file.size_bytes / 1024).toFixed(1)} KB · sha256 {file.checksum.slice(0, 12)}
+            {tab === "duplicates" && (
+              <>
+                <p className="text-xs text-muted-foreground">Matched on subject, issuer inside 30 days and file checksum. No model involved.</p>
+                {duplicates.length === 0 ? (
+                  <p className="text-[13px] text-muted-foreground">No duplicate candidates.</p>
+                ) : (
+                  <ul className="flex flex-col gap-1.5 text-[13px]">
+                    {duplicates.map((d) => (
+                      <li key={d.intake_event_id}>
+                        <Link href={`/intake/${d.intake_event_id}`} className="text-link underline underline-offset-2">
+                          {d.subject_line ?? "No subject"}
+                        </Link>
+                        <span className="block text-xs text-muted-foreground">
+                          {label(d.reason)} · received {formatDateTime(d.received_datetime)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+            {tab === "activity" && (
+              <ol className="flex flex-col gap-2 text-[13px]">
+                {events.map((e) => (
+                  <li key={e.sequence} className="border-l-2 border-border pl-3">
+                    <span className="font-medium" title={e.event_type}>
+                      {eventLabel(e.event_type)}
                     </span>
+                    <span className="block text-xs text-muted-foreground tabular-nums">
+                      {formatDateTime(e.event_at)} · {e.actor_type === "user" ? who(e.actor_id) : <span className="font-mono">{e.actor_id}</span>}
+                    </span>
+                    {e.reason && <span className="block text-pretty text-muted-foreground">{e.reason}</span>}
                   </li>
                 ))}
-              </ul>
+                {events.length === 0 && <li className="text-muted-foreground">Nothing recorded yet.</li>}
+              </ol>
             )}
-            <p className="mt-3 text-xs text-muted-foreground">Files move into the package when a person converts this to an RFP.</p>
-          </Panel>
-
-          <Panel className="p-5">
-            <h2 className="text-base font-semibold">Duplicate candidates</h2>
-            {duplicates.length === 0 ? (
-              <p className="mt-2 text-pretty text-sm text-muted-foreground">None. Matched on subject, issuer inside 30 days, and file checksum, no model involved.</p>
-            ) : (
-              <ul className="mt-3 grid gap-3">
-                {duplicates.map((candidate) => (
-                  <li key={candidate.intake_event_id} className="grid gap-0.5">
-                    <Link
-                      href={`/intake/${candidate.intake_event_id}`}
-                      className="text-[15px] font-semibold text-accent-strong underline-offset-4 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-                    >
-                      {candidate.subject_line ?? "No subject"}
-                    </Link>
-                    <span className="text-xs text-muted-foreground">
-                      {label(candidate.reason)} · received {formatDateTime(candidate.received_datetime)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
+          </section>
         </div>
       </div>
-    </>
+    </div>
   );
 }

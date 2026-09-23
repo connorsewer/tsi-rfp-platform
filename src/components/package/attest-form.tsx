@@ -2,13 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
-const LABEL = "text-xs font-semibold text-muted-foreground";
+const LABEL = "text-[13px] font-medium";
 const CHECKBOX = "size-4 shrink-0 accent-accent outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
 
 export interface ChecklistDefaults {
@@ -27,11 +28,13 @@ export interface ChecklistDefaults {
 export function AttestForm({
   rfpId,
   actorId,
+  actorName = "Nikki Parker",
   defaults,
   submit,
 }: {
   rfpId: string;
   actorId: string;
+  actorName?: string;
   defaults: ChecklistDefaults | null;
   submit: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
 }) {
@@ -41,25 +44,28 @@ export function AttestForm({
 
   return (
     <form
-      className="grid gap-4 p-6"
+      className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         start(async () => {
           const next = await submit(rfpId, formData);
           setResult(next);
-          if (next.ok) router.refresh();
+          if (next.ok) {
+            toast(next.message);
+            router.refresh();
+          }
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-3">
         <div className="grid gap-1">
           <label htmlFor="portal_name" className={LABEL}>
             Portal name
           </label>
           <Input id="portal_name" name="portal_name" defaultValue={defaults?.portal_name ?? ""} className="h-9" autoComplete="off" />
         </div>
-        <div className="grid gap-1 sm:col-span-2">
+        <div className="grid gap-1">
           <label htmlFor="portal_url" className={LABEL}>
             Portal URL
           </label>
@@ -69,17 +75,17 @@ export function AttestForm({
 
       <fieldset className="grid gap-2">
         <legend className={`${LABEL} mb-1`}>What was checked in the portal</legend>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-1.5">
           {PORTAL_CHECK_LABELS.map(([name, text]) => (
-            <label key={name} htmlFor={name} className="flex items-start gap-2 text-[15px]">
-              <input type="checkbox" id={name} name={name} defaultChecked={defaults?.checks[name] ?? false} className={`${CHECKBOX} mt-1`} />
+            <label key={name} htmlFor={name} className="flex items-start gap-2 text-[13px]">
+              <input type="checkbox" id={name} name={name} defaultChecked={defaults?.checks[name] ?? false} className={`${CHECKBOX} mt-px`} />
               <span className="text-pretty">{text}</span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <label htmlFor="package_complete" className="flex items-start gap-2 text-[15px] font-semibold">
+      <label htmlFor="package_complete" className="flex items-start gap-2 text-[13px] font-medium">
         <input
           type="checkbox"
           id="package_complete"
@@ -90,7 +96,7 @@ export function AttestForm({
         <span className="text-pretty">Package complete: every file the response needs is here</span>
       </label>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3">
         <div className="grid gap-1">
           <label htmlFor="known_gaps" className={LABEL}>
             Known gaps, one per line
@@ -111,24 +117,21 @@ export function AttestForm({
         </div>
       </div>
 
-      <div className="grid gap-1 sm:max-w-xs">
-        <label htmlFor="attested_by" className={LABEL}>
-          Attested by (required)
-        </label>
-        <Input id="attested_by" name="attested_by" defaultValue={actorId} className="h-9" autoComplete="off" required aria-describedby="attest_result" />
-      </div>
+      {/* The actor line replaces the old free-text "attested by" field (package.md). */}
+      <input type="hidden" name="attested_by" value={actorId} />
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Recording…" : "Attest this package"}
         </Button>
-        <p
-          id="attest_result"
-          role={result && !result.ok ? "alert" : "status"}
-          className={`text-sm ${result && !result.ok ? "text-gov-red" : "text-muted-foreground"}`}
-        >
-          {result ? result.message : "The attestation is what unlocks extraction. It is kept with your name and the date."}
-        </p>
+        <span className="text-xs text-muted-foreground">
+          Records as <b className="font-medium text-foreground">{actorName}</b>
+        </span>
+        {result && !result.ok && (
+          <p role="alert" className="basis-full text-[13px] text-gov-contradicts">
+            {result.message}
+          </p>
+        )}
       </div>
     </form>
   );

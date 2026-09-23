@@ -1,39 +1,43 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { LoaderCircle } from "lucide-react";
 import { headers } from "next/headers";
 import { getDb } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
-import { costSummary, formatUsd } from "@/lib/shell/cost-summary";
+import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
+import { rfpShortName } from "@/components/rfp/short-name";
+import { Tag } from "@/components/tsi/state-pill";
 import { Breadcrumb } from "./breadcrumb";
-import { MobileNav } from "./mobile-nav";
+import { PaletteTrigger } from "./palette-trigger";
 
-/** The RFP name, when the person is inside an RFP workspace. Path comes from middleware. */
-async function currentRfpName(): Promise<string | null> {
+/** Names for the ids in the path. The path comes from the proxy (src/proxy.ts). */
+async function crumbNames(): Promise<{ rfpName: string | null; itemTitle: string | null }> {
   const pathname = (await headers()).get("x-pathname") ?? "";
+  const db = getDb();
   const rfpId = /^\/rfps\/([^/]+)/.exec(pathname)?.[1];
-  if (!rfpId) return null;
-  const row = await getDb()
-    .select({ rfp_name: rfp_opportunities.rfp_name })
-    .from(rfp_opportunities)
-    .where(eq(rfp_opportunities.rfp_id, rfpId))
-    .get();
-  return row?.rfp_name ?? null;
+  const itemId = /^\/content\/([0-9a-f-]{36})/.exec(pathname)?.[1];
+  const rfp = rfpId ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
+  const item = itemId ? db.select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, itemId)).get() : undefined;
+  return {
+    rfpName: rfp ? rfpShortName(rfp) : null,
+    itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
+  };
 }
 
+/** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, job tray, demo marker. Model spend moved to Settings and the RFP header. */
 export async function TopBar() {
-  const [{ total_usd }, rfpName] = await Promise.all([costSummary(), currentRfpName()]);
+  const { rfpName, itemTitle } = await crumbNames();
+  const running = getDb().select().from(jobs).where(inArray(jobs.status, ["queued", "running"])).all();
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4 lg:px-6">
-      <MobileNav />
-      <Breadcrumb rfpName={rfpName} />
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        <span className="hidden whitespace-nowrap rounded-sm border border-border bg-muted px-2 py-1 text-xs text-muted-foreground sm:inline">
-          Demo data
-        </span>
-        <span className="whitespace-nowrap rounded-sm border border-border px-2 py-1 text-xs tabular-nums text-muted-foreground">
-          <span className="hidden sm:inline">Model spend </span>
-          <span className="sr-only sm:hidden">Model spend </span>
-          <span className="font-semibold text-foreground">{formatUsd(total_usd)}</span>
-        </span>
+    <header className="flex h-11 min-w-0 flex-1 items-center gap-3 px-3 lg:px-5">
+      <Breadcrumb rfpName={rfpName} itemTitle={itemTitle} />
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        {running.length > 0 && (
+          <span className="flex items-center gap-1.5 text-xs font-medium text-activity" title={running.map((j) => j.progress_message ?? j.kind).join("\n")}>
+            <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
+            {running.length === 1 ? running[0].progress_message ?? `${running[0].kind} running` : `${running.length} jobs running`}
+          </span>
+        )}
+        <PaletteTrigger />
+        <Tag>Demo data</Tag>
       </div>
     </header>
   );

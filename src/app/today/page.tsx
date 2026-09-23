@@ -1,0 +1,261 @@
+import { ArrowUpRight, Info } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { formatDeadlineTime } from "@/components/rfp/dates";
+import { nextStagePath, STAGES } from "@/components/rfp/stages";
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { StatePill } from "@/components/tsi/state-pill";
+import { ActBar, DetailScroll } from "@/components/today/act-parts";
+import { AttestInlineForm } from "@/components/today/attest-inline-form";
+import { ConfirmFieldsForm } from "@/components/today/confirm-fields-form";
+import { OwnerInlineForm } from "@/components/today/owner-inline-form";
+import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
+import { TodayKeys } from "@/components/today/today-keys";
+import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
+import { attest } from "@/app/rfps/[rfp_id]/package/actions";
+import { assignOwner } from "@/app/work/actions";
+import { getDb } from "@/lib/domain/db";
+import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { actorName } from "@/lib/shell/people";
+import { doneToday, nextDueDate, openActs, type Act, type DoneAct } from "@/lib/today/acts";
+import { attestDefaults, confirmFieldsDetail } from "@/lib/today/detail";
+
+export const metadata = { title: "Today · TSI RFX platform" };
+export const dynamic = "force-dynamic";
+
+const VIEWS: TodayView[] = ["needs", "waiting", "done"];
+
+function countdown(iso: string, now: Date): string {
+  const days = Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000);
+  if (days < 0) return `${Math.abs(days)} ${days === -1 ? "day" : "days"} overdue`;
+  if (days === 0) return "today";
+  return `${days} ${days === 1 ? "day" : "days"}`;
+}
+
+/** Title, RFP, submission deadline, stage and the way out to the act's own page. */
+function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
+  const stageKey = frame ? nextStagePath(frame.facts) : null;
+  const stage = stageKey ? STAGES.find((s) => s.segments.includes(stageKey)) : null;
+  const rfp = frame?.rfp;
+  return (
+    <>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg leading-6 font-semibold">{act.title}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] text-muted-foreground">
+            {rfp ? <span className="min-w-0">{rfp.rfp_name}</span> : <span>{act.stage}</span>}
+            {rfp?.submission_deadline && (
+              <span className="tabular-nums">
+                Submission <span className="font-medium text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span> · {countdown(rfp.submission_deadline, now)}
+              </span>
+            )}
+            {stage && (
+              <span className="inline-flex items-center gap-1.5">
+                Stage <StatePill mine>{stage.label}</StatePill>
+              </span>
+            )}
+          </div>
+        </div>
+        <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false} className="shrink-0">
+          <ArrowUpRight aria-hidden />
+          Open {act.stage}
+        </Button>
+      </div>
+      <div className="mt-4 flex gap-2.5 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-[13px] text-muted-foreground">
+        <Info aria-hidden className="mt-px size-4 shrink-0" />
+        <p className="min-w-0 text-pretty">
+          <span className="sr-only">Why this is here: </span>
+          {act.evidenceSummary}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: string; nextHref: string }) {
+  const db = getDb();
+  const frame = act.rfpId ? rfpFrame(db, act.rfpId) : null;
+  const head = <DetailHead act={act} frame={frame} now={now} />;
+
+  if (act.running) {
+    return (
+      <>
+        <DetailScroll>
+          {head}
+          <p className="mt-4 text-[13px] text-activity" role="status">
+            {act.running}. The form opens when the job finishes.
+          </p>
+        </DetailScroll>
+        <ActBar actor={actor} />
+      </>
+    );
+  }
+
+  if (act.formKind === "confirm_fields" && act.rfpId) {
+    const detail = confirmFieldsDetail(db, act.rfpId);
+    const byActor = detail.confirmedBy.get(DEMO_ACTOR_ID) ?? 0;
+    const settledLine = detail.settled
+      ? `${detail.settled} ${detail.settled === 1 ? "field" : "fields"} already found or confirmed${byActor ? ` (${byActor} by ${actor})` : ""}`
+      : null;
+    return (
+      <ConfirmFieldsForm
+        rfpId={act.rfpId}
+        actorId={DEMO_ACTOR_ID}
+        actorName={actor}
+        fields={detail.open}
+        settledLine={settledLine}
+        fieldsHref={act.href}
+        nextHref={nextHref}
+        head={head}
+        confirm={confirmExtractedField}
+      />
+    );
+  }
+  if (act.formKind === "assign_owner" && act.rfpId) {
+    return <OwnerInlineForm rfpId={act.rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} roster={frame?.roster ?? []} nextHref={nextHref} head={head} assign={assignOwner} />;
+  }
+  if (act.formKind === "attest_package" && act.rfpId) {
+    return <AttestInlineForm rfpId={act.rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} defaults={attestDefaults(db, act.rfpId)} nextHref={nextHref} head={head} submit={attest} />;
+  }
+  if (act.formKind === "readonly") {
+    return (
+      <>
+        <DetailScroll>{head}</DetailScroll>
+        <ActBar
+          actor={act.waitingOn?.name ?? actor}
+          note={
+            <>
+              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>. Nothing was sent from this app.
+            </>
+          }
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      <DetailScroll>
+        {head}
+        <p className="mt-4 text-[13px] text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
+      </DetailScroll>
+      <ActBar
+        actor={actor}
+        note={
+          <>
+            <span className="text-foreground">{actor}</span> records this in {act.stage}
+          </>
+        }
+      >
+        <Button data-primary-act render={<Link href={act.href} />} nativeButton={false}>
+          Open in {act.stage}
+          <KbdHint onDark>O</KbdHint>
+        </Button>
+      </ActBar>
+    </>
+  );
+}
+
+function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
+  return (
+    <>
+      <DetailScroll>
+        <h2 className="text-lg leading-6 font-semibold">{done.title}</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
+          {done.objectLabel ? `${done.objectLabel} · ` : ""}
+          {actor}, {new Date(done.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+        </p>
+        {done.reason && <p className="mt-4 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-[13px] text-muted-foreground">{done.reason}</p>}
+      </DetailScroll>
+      {done.href && (
+        <ActBar actor={actor} note={<>Recorded as <span className="text-foreground">{actor}</span></>}>
+          <Button variant="outline" render={<Link href={done.href} />} nativeButton={false}>
+            Open Activity
+          </Button>
+        </ActBar>
+      )}
+    </>
+  );
+}
+
+function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
+  const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You haven't recorded anything today.";
+  return (
+    <div className="px-4 py-8 text-[13px]">
+      <p className="text-foreground">{text}</p>
+      {view === "needs" && (
+        <p className="mt-1 text-muted-foreground">
+          {nextDue ? `Next due across RFPs: ${new Date(nextDue).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}. ` : "No RFP has a date coming up. "}
+          <Link href="/rfps" className="text-link underline-offset-2 hover:underline">
+            Open RFPs
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default async function TodayPage({ searchParams }: PageProps<"/today">) {
+  const query = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const view: TodayView = VIEWS.includes(one(query.view) as TodayView) ? (one(query.view) as TodayView) : "needs";
+  const wanted = one(query.act) ?? null;
+
+  const db = getDb();
+  const now = new Date();
+  const actor = actorName(DEMO_ACTOR_ID);
+  const acts = openActs(db, DEMO_ACTOR_ID, now);
+  const needs = acts.filter((a) => a.group !== "waiting");
+  const waiting = acts.filter((a) => a.group === "waiting");
+  const done = doneToday(db, DEMO_ACTOR_ID, now);
+  const counts = { needs: needs.length, waiting: waiting.length, done: done.length };
+
+  const list = view === "done" ? done : view === "waiting" ? waiting : needs;
+  const selectedIndex = Math.max(0, list.findIndex((a) => a.id === wanted));
+  const selected = list[selectedIndex] ?? null;
+  const hrefs = list.map((a) => todayHref(view, a.id));
+  // After an act is recorded, selection moves to the next item (or the previous one at the end).
+  const nextId = list[selectedIndex + 1]?.id ?? list[selectedIndex - 1]?.id ?? null;
+  const nextHref = todayHref(view, nextId);
+
+  const dateLine = [
+    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }),
+    `${needs.length} need${needs.length === 1 ? "s" : ""} you`,
+    `${waiting.length} waiting on others`,
+  ].join(" · ");
+
+  const selectedAct = view !== "done" ? (selected as Act | null) : null;
+  const selectedDone = view === "done" ? (selected as DoneAct | null) : null;
+
+  return (
+    <div data-bleed className="flex h-full min-h-0">
+      <section aria-label="Acts" className="flex w-[420px] shrink-0 flex-col border-r border-border bg-surface">
+        <QueueHead dateLine={dateLine} view={view} counts={counts} />
+        <div data-queue className="min-h-0 flex-1 overflow-y-auto">
+          {list.length === 0 ? (
+            <Empty view={view} nextDue={nextDueDate(db, now)} />
+          ) : view === "done" ? (
+            <DoneQueue done={done} selectedId={selected?.id ?? null} />
+          ) : (
+            <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} />
+          )}
+          {view !== "done" && <OrderRule />}
+        </div>
+        <KeyHints />
+      </section>
+      <section aria-label={selected?.title ?? "Nothing selected"} className="flex min-w-0 flex-1 flex-col">
+        {selectedAct ? (
+          <ActDetail key={selectedAct.id} act={selectedAct} now={now} actor={actor} nextHref={nextHref} />
+        ) : selectedDone ? (
+          <DoneDetail done={selectedDone} actor={actor} />
+        ) : null}
+      </section>
+      <TodayKeys
+        hrefs={hrefs}
+        selectedIndex={selectedIndex}
+        openHref={selectedAct?.href ?? selectedDone?.href ?? null}
+        views={[todayHref("needs"), todayHref("waiting"), todayHref("done")]}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,110 @@
+import { and, count, desc, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { ai_runs, people, requirement_gates, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { latestPackage, packageJudgeAdapter } from "./context";
+import { decisionHistory } from "./decision";
+import { latestAuthorization } from "./predecision";
+import { latestTierRecommendation, tierHistory } from "./tier";
+
+/**
+ * decide.md Decision (WO-UI-24). One read for the numbered column: the package, the
+ * records on file, the gate count, the runs and the decide events behind it.
+ */
+
+const DAY = 86_400_000;
+
+export const DECIDE_EVENTS = [
+  "decision_package.generated",
+  "predecision_work.authorized",
+  "bid_decision.recorded",
+  "support_tier.assigned",
+  "support_tier.overridden",
+] as const;
+
+export interface FactorLine {
+  /** "Factor", "Concern", "Risk", "Candidate blocker", "Condition": the word leads the line. */
+  kind: string;
+  text: string;
+  /** `chunk:<package_item_id>:<locator>` for each package citation, with its locator as the label. */
+  cites: Array<{ ev: string; label: string }>;
+}
+
+interface RawFactor {
+  text?: string;
+  citations?: Array<{ source_object_type?: string; source_object_id?: string; locator_value?: string }>;
+}
+
+export function factorLines(kind: string, list: unknown): FactorLine[] {
+  if (!Array.isArray(list)) return [];
+  return (list as RawFactor[])
+    .filter((f) => typeof f?.text === "string" && f.text.trim())
+    .map((f) => ({
+      kind,
+      text: f.text!.trim(),
+      cites: (f.citations ?? [])
+        .filter((c) => c.source_object_type === "package_item" && c.source_object_id && c.locator_value)
+        .map((c) => ({ ev: `chunk:${c.source_object_id}:${c.locator_value}`, label: c.locator_value! })),
+    }));
+}
+
+/**
+ * Section 2's consequence line: what waiting costs the plan, or how the decision landed
+ * against its due time. Whole days, rounded up, so "1 day" is never "0 days".
+ */
+export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string }): string {
+  const { due, deadline, decidedAt, now, fmt } = input;
+  if (decidedAt) {
+    if (!due) return `Decided ${fmt(decidedAt)}.`;
+    const late = Math.ceil((Date.parse(decidedAt) - Date.parse(due)) / DAY);
+    return late > 0 ? `Decided ${fmt(decidedAt)}, ${late} day${late === 1 ? "" : "s"} after it was due.` : `Decided ${fmt(decidedAt)}, inside the SLA.`;
+  }
+  if (!due) return "The package set no decision date.";
+  const planDays = deadline ? Math.ceil((Date.parse(deadline) - now.getTime()) / DAY) : null;
+  const toDue = Math.ceil((Date.parse(due) - now.getTime()) / DAY);
+  if (toDue <= 0) {
+    return planDays !== null && planDays > 0
+      ? `The decision was due ${fmt(due)}. Each day it waits comes off the plan's ${planDays} days.`
+      : `The decision was due ${fmt(due)}.`;
+  }
+  if (planDays === null) return `Due ${fmt(due)}. The submission deadline isn't extracted, so the plan's length isn't known.`;
+  return `Deciding on ${fmt(due)} leaves the plan ${Math.max(0, planDays - toDue)} of its ${planDays} days.`;
+}
+
+export function decisionView(db: Db, rfp_id: string) {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  const pkg = latestPackage(db, rfp_id);
+  const tierRec = latestTierRecommendation(db, rfp_id);
+  const runIds = [pkg?.ai_run_id, tierRec?.ai_run_id].filter((x): x is string => !!x);
+  const runs = runIds.length
+    ? db
+        .select({ id: ai_runs.ai_run_id, task_id: ai_runs.task_id, tier: ai_runs.tier, cost_usd: ai_runs.cost_usd, generated_at: ai_runs.generated_at, status: ai_runs.status })
+        .from(ai_runs)
+        .where(inArray(ai_runs.ai_run_id, runIds))
+        .all()
+    : [];
+  const events = db
+    .select({ sequence: workflow_events.sequence, event_type: workflow_events.event_type, actor_id: workflow_events.actor_id, actor_type: workflow_events.actor_type, event_at: workflow_events.event_at })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, [...DECIDE_EVENTS])))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const gateCount = db.select({ n: count() }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).get()?.n ?? 0;
+  const roster = db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).all();
+
+  return {
+    rfp,
+    pkg,
+    judgeAdapter: pkg ? packageJudgeAdapter(db, pkg.decision_package_id) : null,
+    decisions: decisionHistory(db, rfp_id),
+    auth: latestAuthorization(db, rfp_id),
+    tiers: tierHistory(db, rfp_id),
+    tierRec,
+    runs,
+    events,
+    gateCount,
+    roster,
+  };
+}
+
+export type DecisionView = NonNullable<ReturnType<typeof decisionView>>;

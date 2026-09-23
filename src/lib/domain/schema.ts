@@ -604,6 +604,46 @@ export const sme_questions = sqliteTable(
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
 );
 
+/**
+ * D-018: a review link is the credential until Entra. One row per request: the token is
+ * stored only as a sha256 hash, the link opens one target at one version, and the named
+ * reviewer is the actor on every act taken through it. The disposition lands on the same
+ * row; the workflow event carries it too.
+ */
+export const review_requests = sqliteTable(
+  "review_requests",
+  {
+    review_id: uuid().primaryKey(),
+    token_hash: text().notNull().unique(),
+    target_type: text({ enum: E.REVIEW_TARGET_TYPE }).notNull(),
+    target_id: text().notNull(),
+    rfp_id: text(),
+    /** The answer version and frozen set the reviewer is asked about; a later version invalidates the ask. */
+    version: integer(),
+    retrieval_snapshot_id: text(),
+    sme_question_id: text(),
+    /** "What we need from you", in sentences. */
+    requested_action: text(),
+    reviewer_person_id: text().notNull().references(() => people.person_id),
+    requested_by: text().notNull(),
+    due_at: text(),
+    expires_at: text().notNull(),
+    status: text({ enum: E.REVIEW_REQUEST_STATUS }).notNull().default("open"),
+    created_at: now().notNull(),
+    completed_at: text(),
+    action: text({ enum: E.REVIEWER_ACTION }),
+    reason: text(),
+    conditions: text(),
+    edited_text: text(),
+    requested_domain: text(),
+    /** The version an "edit and approve" wrote. */
+    result_response_item_id: text(),
+    revoked_by: text(),
+    revoked_at: text(),
+  },
+  (t) => [index("review_requests_target_idx").on(t.target_type, t.target_id), index("review_requests_rfp_idx").on(t.rfp_id)],
+);
+
 // ------------------------------------------------------------ submission
 
 export const submission_authorizations = sqliteTable("submission_authorizations", {

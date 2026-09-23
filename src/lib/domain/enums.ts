@@ -306,6 +306,18 @@ export const SUPPORT_CLASS = [
 ] as const;
 
 // SME questions (not in the vault; demo addition, see DECISIONS.md)
+/** D-018 review links: what a link opens, where it stands, and the six reviewer actions (vault UX-REV-001). */
+export const REVIEW_TARGET_TYPE = ["response_item", "content_item"] as const;
+export const REVIEW_REQUEST_STATUS = ["open", "completed", "revoked", "expired"] as const;
+export const REVIEWER_ACTION = [
+  "approve_accurate",
+  "approve_with_conditions",
+  "edit_and_approve",
+  "return_for_clarification",
+  "mark_unsupported",
+  "ask_other_domain",
+] as const;
+
 export const SME_QUESTION_STATUS = [
   "draft",
   "pending_dispatch_approval",
@@ -353,8 +365,9 @@ export const WORKFLOW_EVENT_TYPES = [
   "project_plan.generated", "milestone.status_changed", "kickoff.waived",
   "retrieval.snapshot_created", "response_item.drafted", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
+  "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.xlsx_filled", "export.zoho_csv_created",
-  "content.import_completed", "content.trust_status_changed",
+  "content.import_completed", "content.trust_status_changed", "content.owner_assigned",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
 ] as const;

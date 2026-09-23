@@ -1,0 +1,83 @@
+import { OwnerForm } from "@/components/work/owner-form";
+import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { actorName } from "@/lib/shell/people";
+import type { RfpFrame } from "@/lib/rfp/frame";
+import { daysUntil, formatDeadlineTime } from "./dates";
+import { label } from "./labels";
+
+function Fact({ term, children }: { term: string; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+      <span className="text-muted-foreground">{term}</span>
+      {children}
+    </span>
+  );
+}
+
+function countdown(iso: string | null): string | null {
+  const days = daysUntil(iso);
+  if (days === null) return null;
+  if (days < 0) return `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} overdue`;
+  if (days === 0) return "today";
+  return `${days} ${days === 1 ? "day" : "days"}`;
+}
+
+/**
+ * WO-UI-04 (shell.md RFP rows). One block: name, state, tier, then one line of facts.
+ * Owner "Unassigned" is plain text plus Assign, never amber. The decision keeps the
+ * system's suggestion beside the person's choice.
+ */
+export function RfpHeader({ frame, costUsd, actorId }: { frame: RfpFrame; costUsd: number; actorId: string }) {
+  const { rfp, decision, tier, roster } = frame;
+  const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
+  const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
+  const due = countdown(rfp.submission_deadline);
+  return (
+    <div className="flex flex-col gap-1.5 px-6 pt-4 pb-3">
+      <div className="flex min-w-0 items-center gap-x-3">
+        <h1 className="min-w-0 truncate text-lg leading-6 font-semibold" title={rfp.rfp_name}>
+          {rfp.rfp_name}
+        </h1>
+        <StatePill state={rfp.lifecycle_state} mine className="shrink-0" />
+        {rfp.support_tier ? (
+          <span className="shrink-0" title={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}>
+            <Tag>{label(rfp.support_tier)}</Tag>
+          </span>
+        ) : (
+          <span className="text-xs text-muted-foreground">Tier not assigned</span>
+        )}
+      </div>
+      <div className="flex min-w-0 items-center gap-x-5 overflow-hidden text-[13px] [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+        <Fact term="Due">
+          {rfp.submission_deadline ? (
+            <span className="tabular-nums">
+              <span className="font-medium text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
+              {due && <span className="text-muted-foreground"> · {due}</span>}
+            </span>
+          ) : (
+            <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline">
+              Not extracted
+            </a>
+          )}
+        </Fact>
+        <Fact term="Owner">
+          <span className="font-medium text-foreground">{owner ?? "Unassigned"}</span>
+          <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} roster={roster} compact />
+        </Fact>
+        <Fact term="Decision">
+          {decision ? (
+            <span className="min-w-0 truncate">
+              <span className="font-medium text-foreground">{label(decision.decision)}</span>, {actorName(decision.decision_owner_id, names)}
+              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground"> (suggested: {label(decision.system_recommendation).toLowerCase()})</span>}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">Not yet recorded</span>
+          )}
+        </Fact>
+        <Fact term="Model spend">
+          <span className="font-medium text-foreground tabular-nums">${costUsd.toFixed(2)}</span>
+        </Fact>
+      </div>
+    </div>
+  );
+}
