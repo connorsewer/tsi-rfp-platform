@@ -1,0 +1,204 @@
+import { sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { intake_events, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
+import { latestOutcomes } from "@/lib/outcomes/signals";
+import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
+import { portfolioRows } from "@/lib/rfp/portfolio";
+import type { RiskLevel } from "@/lib/shell/prioritize";
+
+/**
+ * Insights › Leadership. Read-only rollups over what the app already records: where the open
+ * RFPs are, what's due, how bids turn out and how long they take. Nothing here calls a model.
+ */
+
+/** Lifecycle states folded into the six stages leadership talks about. Closed states sit outside. */
+export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: readonly RfpLifecycleState[] }> = [
+  { key: "package", label: "Package and analysis", states: ["package_acquisition", "package_ready", "analysis_in_progress"] },
+  { key: "deciding", label: "Deciding", states: ["decision_package_ready", "decision_pending", "work_started_decision_pending"] },
+  { key: "planning", label: "Planning", states: ["pursue_approved", "tier_assigned", "kickoff_pending", "planning"] },
+  { key: "writing", label: "Writing", states: ["drafting"] },
+  { key: "review", label: "Review and final QA", states: ["owner_review", "domain_review", "final_qa", "submission_ready"] },
+  { key: "submitted", label: "Submitted, awaiting outcome", states: ["submitted", "awaiting_outcome"] },
+];
+
+const OPEN_STATES = new Set<string>(STAGE_GROUPS.flatMap((g) => g.states));
+const AFTER_SUBMISSION = new Set<string>(["submitted", "awaiting_outcome"]);
+const DAY = 86_400_000;
+
+export interface StageCount {
+  key: string;
+  label: string;
+  count: number;
+  /** Sum of estimated total value where one is recorded. */
+  value_usd: number;
+  /** How many of `count` carry a value, so a partial sum is never read as the whole. */
+  valued: number;
+}
+
+export interface DueRow {
+  rfp_id: string;
+  short_name: string;
+  lifecycle_state: string;
+  submission_deadline: string;
+  submission_timezone: string | null;
+  days: number;
+  schedule: RiskLevel;
+  /** Latest answers approved, of latest answers drafted. Null before any answer exists. */
+  approved: number;
+  answers: number;
+}
+
+export interface QuarterResult {
+  label: string;
+  won: number;
+  lost: number;
+}
+
+export interface CycleTime {
+  /** Median whole days from intake (or the RFP's creation) to its first submission receipt. */
+  median_days: number | null;
+  submitted: number;
+}
+
+export interface LeadershipInsights {
+  active: { count: number; value_usd: number; valued: number };
+  stages: StageCount[];
+  due: DueRow[];
+  due_30: number;
+  at_risk_30: number;
+  win: WinRate;
+  quarters: QuarterResult[];
+  cycle: CycleTime;
+}
+
+/** Calendar quarter label, e.g. "Q3 2026". */
+export function quarterLabel(d: Date): string {
+  return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`;
+}
+
+/** The last `n` calendar quarters, oldest first, ending with the one `now` falls in. */
+export function lastQuarters(now: Date, n = 4): Array<{ label: string; start: number; end: number }> {
+  const out: Array<{ label: string; start: number; end: number }> = [];
+  const q = Math.floor(now.getUTCMonth() / 3);
+  for (let i = n - 1; i >= 0; i--) {
+    const start = new Date(Date.UTC(now.getUTCFullYear(), (q - i) * 3, 1));
+    const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 3, 1));
+    out.push({ label: quarterLabel(start), start: start.getTime(), end: end.getTime() });
+  }
+  return out;
+}
+
+export function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+/** Latest answer per requirement, counted per RFP: [approved or final, all]. */
+function answerProgress(db: Db): Map<string, { approved: number; answers: number }> {
+  const rows = db.all<{ rfp_id: string; status: string }>(sql`
+    select r.rfp_id, r.status from response_items r
+    where r.version = (select max(v.version) from response_items v where v.rfp_id = r.rfp_id and v.requirement_id = r.requirement_id)`);
+  const out = new Map<string, { approved: number; answers: number }>();
+  for (const r of rows) {
+    const p = out.get(r.rfp_id) ?? { approved: 0, answers: 0 };
+    p.answers++;
+    if (r.status === "approved" || r.status === "final") p.approved++;
+    out.set(r.rfp_id, p);
+  }
+  return out;
+}
+
+function cycleTime(db: Db, now: Date): CycleTime {
+  const rfps = db
+    .select({ rfp_id: rfp_opportunities.rfp_id, created_at: rfp_opportunities.created_at, received: intake_events.received_datetime })
+    .from(rfp_opportunities)
+    .leftJoin(intake_events, sql`${intake_events.intake_event_id} = ${rfp_opportunities.intake_event_id}`)
+    .all();
+  const firstReceipt = new Map<string, string>();
+  for (const r of db.select({ rfp_id: submission_receipts.rfp_id, at: submission_receipts.submitted_at }).from(submission_receipts).all()) {
+    const prev = firstReceipt.get(r.rfp_id);
+    if (!prev || r.at < prev) firstReceipt.set(r.rfp_id, r.at);
+  }
+  const yearAgo = now.getTime() - 365 * DAY;
+  const days: number[] = [];
+  for (const r of rfps) {
+    const end = firstReceipt.get(r.rfp_id);
+    if (!end) continue;
+    const endMs = new Date(end).getTime();
+    const startMs = new Date(r.received ?? r.created_at).getTime();
+    if (Number.isNaN(endMs) || Number.isNaN(startMs) || endMs < yearAgo || endMs < startMs) continue;
+    days.push(Math.round((endMs - startMs) / DAY));
+  }
+  return { median_days: median(days), submitted: days.length };
+}
+
+function quarters(db: Db, now: Date): QuarterResult[] {
+  const qs = lastQuarters(now).map((q) => ({ ...q, won: 0, lost: 0 }));
+  for (const o of latestOutcomes(db).values()) {
+    if ((o.final_outcome !== "won" && o.final_outcome !== "lost") || !o.confirmed_at) continue;
+    const t = new Date(o.confirmed_at).getTime();
+    const q = qs.find((x) => t >= x.start && t < x.end);
+    if (q) q[o.final_outcome]++;
+  }
+  return qs.map(({ label, won, lost }) => ({ label, won, lost }));
+}
+
+export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights {
+  const rows = portfolioRows(db, now).filter((r) => OPEN_STATES.has(r.lifecycle_state));
+  const values = new Map(
+    db
+      .select({ rfp_id: rfp_opportunities.rfp_id, v: rfp_opportunities.estimated_total_value_usd })
+      .from(rfp_opportunities)
+      .all()
+      .map((r) => [r.rfp_id, r.v] as const),
+  );
+  const progress = answerProgress(db);
+
+  const stages = STAGE_GROUPS.map((g) => {
+    const inStage = rows.filter((r) => (g.states as readonly string[]).includes(r.lifecycle_state));
+    const vals = inStage.map((r) => values.get(r.rfp_id)).filter((v): v is number => typeof v === "number");
+    return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
+  });
+
+  // Due soon: open RFPs not yet submitted, deadline passed or inside 45 days. Soonest first.
+  const due: DueRow[] = [];
+  for (const r of rows) {
+    if (AFTER_SUBMISSION.has(r.lifecycle_state) || !r.submission_deadline) continue;
+    const t = new Date(r.submission_deadline).getTime();
+    if (Number.isNaN(t)) continue;
+    const days = Math.ceil((t - now.getTime()) / DAY);
+    if (days > 45) continue;
+    const p = progress.get(r.rfp_id) ?? { approved: 0, answers: 0 };
+    due.push({
+      rfp_id: r.rfp_id,
+      short_name: r.short_name,
+      lifecycle_state: r.lifecycle_state,
+      submission_deadline: r.submission_deadline,
+      submission_timezone: r.submission_timezone,
+      days,
+      schedule: r.schedule,
+      approved: p.approved,
+      answers: p.answers,
+    });
+  }
+  due.sort((a, b) => a.submission_deadline.localeCompare(b.submission_deadline));
+  const within30 = due.filter((d) => d.days <= 30);
+
+  return {
+    active: {
+      count: rows.length,
+      value_usd: stages.reduce((a, s) => a + s.value_usd, 0),
+      valued: stages.reduce((a, s) => a + s.valued, 0),
+    },
+    stages,
+    due,
+    due_30: within30.length,
+    at_risk_30: within30.filter((d) => d.schedule === "red" || d.days < 0).length,
+    win: winRate(db),
+    quarters: quarters(db, now),
+    cycle: cycleTime(db, now),
+  };
+}

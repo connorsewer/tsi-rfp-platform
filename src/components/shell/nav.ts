@@ -1,4 +1,4 @@
-import { BookOpen, CircleDashed, FileInput, Inbox, Layers, ListChecks, Scale, Settings, type LucideIcon } from "./icons";
+import { BookOpen, ChartColumn, CircleDashed, FileInput, Inbox, Layers, ListChecks, Scale, Settings, type LucideIcon } from "./icons";
 
 export type RailCountKey = "today" | "rfps" | "intake" | "review" | "inbox";
 
@@ -21,6 +21,7 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
       { href: "/today", label: "Today", icon: ListChecks, count: "today", mine: true },
       { href: "/rfps", label: "RFPs", icon: Layers, count: "rfps" },
       { href: "/intake", label: "Intake", icon: Inbox, count: "intake" },
+      { href: "/insights", label: "Insights", icon: ChartColumn },
     ],
   },
   {
@@ -44,6 +45,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   today: "Today",
   work: "Today",
   intake: "Intake",
+  insights: "Insights",
   rfps: "RFPs",
   content: "Library",
   inbox: "Inbox",

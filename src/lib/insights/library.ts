@@ -1,0 +1,131 @@
+import type { Db } from "@/lib/domain/db";
+import { content_items } from "@/lib/domain/schema";
+import { NONE } from "@/lib/library/facets";
+import { libraryHealth, type LibraryHealth } from "@/lib/library/load";
+import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
+
+/**
+ * Insights › Library. How much of the library is safe to use as is, what comes due for
+ * review, and which answers get used. Read-only; no model calls.
+ */
+
+/** Trust statuses folded into the four groups a reader acts on. */
+export const TRUST_GROUPS = [
+  { key: "approved", label: "Approved", statuses: ["approved_trusted", "approved_with_conditions"] },
+  { key: "review", label: "Needs review", statuses: ["review_needed"] },
+  { key: "unreviewed", label: "Not reviewed yet", statuses: ["imported_unreviewed"] },
+  { key: "retired", label: "Stale or set aside", statuses: ["stale", "superseded", "archived", "rejected", "reference_only", "opportunity_specific"] },
+] as const;
+
+export type TrustGroupKey = (typeof TRUST_GROUPS)[number]["key"];
+const GROUP_OF = new Map<string, TrustGroupKey>(TRUST_GROUPS.flatMap((g) => g.statuses.map((s) => [s, g.key] as const)));
+
+export interface TopicTrust {
+  /** A domain tag, NONE ("none") for untagged items, or "_other" for the folded tail. */
+  topic: string;
+  total: number;
+  counts: Record<TrustGroupKey, number>;
+}
+
+export interface MonthDue {
+  /** "Oct", or "Overdue" for dates already past. */
+  label: string;
+  count: number;
+  overdue: boolean;
+}
+
+export interface UsedAnswer {
+  content_item_id: string;
+  title: string;
+  topic: string | null;
+  trust_status: string;
+  usage_count: number;
+  signal: OutcomeSignal;
+}
+
+export interface LibraryInsights {
+  health: LibraryHealth;
+  /** Approved items whose review date has passed. */
+  overdue: number;
+  topics: TopicTrust[];
+  due: MonthDue[];
+  most_used: UsedAnswer[];
+}
+
+export const TOPIC_LIMIT = 8;
+const MONTHS = 6;
+
+const emptyCounts = (): Record<TrustGroupKey, number> => ({ approved: 0, review: 0, unreviewed: 0, retired: 0 });
+
+export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
+  const items = db
+    .select({
+      id: content_items.content_item_id,
+      title: content_items.title,
+      trust: content_items.trust_status,
+      topics: content_items.domain_tags,
+      usage: content_items.usage_count,
+      due: content_items.next_review_due_at,
+    })
+    .from(content_items)
+    .all();
+
+  // Trust by topic. An item tagged with two topics counts under both; the folded tail sums the rest.
+  const byTopic = new Map<string, TopicTrust>();
+  for (const it of items) {
+    const group = GROUP_OF.get(it.trust) ?? "retired";
+    for (const topic of it.topics.length ? it.topics : [NONE]) {
+      const t = byTopic.get(topic) ?? { topic, total: 0, counts: emptyCounts() };
+      t.total++;
+      t.counts[group]++;
+      byTopic.set(topic, t);
+    }
+  }
+  const ranked = [...byTopic.values()].sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic));
+  const topics = ranked.slice(0, TOPIC_LIMIT);
+  const tail = ranked.slice(TOPIC_LIMIT);
+  if (tail.length) {
+    const other: TopicTrust = { topic: "_other", total: 0, counts: emptyCounts() };
+    for (const t of tail) {
+      other.total += t.total;
+      for (const g of TRUST_GROUPS) other.counts[g.key] += t.counts[g.key];
+    }
+    topics.push(other);
+  }
+
+  // Review dates on approved items: overdue, then the next six calendar months.
+  const approved = items.filter((i) => GROUP_OF.get(i.trust) === "approved" && i.due);
+  const nowMs = now.getTime();
+  const months: MonthDue[] = [{ label: "Overdue", count: 0, overdue: true }];
+  const starts: number[] = [];
+  for (let i = 0; i <= MONTHS; i++) starts.push(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
+  for (let i = 0; i < MONTHS; i++) {
+    months.push({ label: new Date(starts[i]).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }), count: 0, overdue: false });
+  }
+  for (const it of approved) {
+    const t = new Date(it.due!).getTime();
+    if (Number.isNaN(t)) continue;
+    if (t < nowMs) months[0].count++;
+    else {
+      const i = starts.findIndex((s, k) => k < MONTHS && t >= s && t < starts[k + 1]);
+      if (i >= 0) months[i + 1].count++;
+    }
+  }
+
+  const signals = outcomeSignals(db);
+  const none: OutcomeSignal = { won: 0, lost: 0, reuse: 0, rework: 0 };
+  const most_used = items
+    .filter((i) => (i.usage ?? 0) > 0)
+    .sort((a, b) => (b.usage ?? 0) - (a.usage ?? 0) || a.title.localeCompare(b.title))
+    .slice(0, 6)
+    .map((i) => ({
+      content_item_id: i.id,
+      title: i.title,
+      topic: i.topics[0] ?? null,
+      trust_status: i.trust,
+      usage_count: i.usage ?? 0,
+      signal: signals.get(i.id) ?? none,
+    }));
+
+  return { health: libraryHealth(db, now), overdue: months[0].count, topics, due: months, most_used };
+}
