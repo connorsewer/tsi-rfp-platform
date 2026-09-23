@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 
 /**
@@ -30,9 +31,11 @@ export interface SmeRow {
   requirement_label: string | null;
   response_item_id: string | null;
   response_version: number | null;
-  person: { id: string; name: string; department: string | null; title: string | null } | null;
-  /** The domain's routing today: primary owner, a fallback owner, or nobody on file. */
-  routing: "primary" | "fallback" | "unassigned";
+  person: { id: string; name: string; department: string | null; title: string | null; away_until: string | null } | null;
+  /** D-022. Who else covers the subject area (the backup, or the owner when a backup was asked), for an overdue or away answer. */
+  alternate: { name: string; role: "backup" | "owner"; phone: string | null; email: string | null } | null;
+  /** The domain's routing today: primary owner, their backup, another owner, or nobody on file. */
+  routing: "primary" | "backup" | "fallback" | "unassigned";
   dispatch: { by: string; at: string } | null;
   answer: { text: string; at: string | null; by: string | null } | null;
 }
@@ -84,10 +87,21 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       .all()
       .map((e) => [e.id, e.actor] as const),
   );
+  const lob = rfpLob(db, rfp_id);
   const routes = new Map<string, ReturnType<typeof routeToOwner>>();
   const route = (domain: string) => {
-    if (!routes.has(domain)) routes.set(domain, routeToOwner(db, domain));
+    if (!routes.has(domain)) routes.set(domain, routeToOwner(db, domain, { lob }));
     return routes.get(domain)!;
+  };
+  const covers = new Map<string, SubjectCover>();
+  const cover = (domain: string) => {
+    if (!covers.has(domain)) covers.set(domain, coverFor(db, domain, { lob }));
+    return covers.get(domain)!;
+  };
+  const alternateFor = (domain: string, person_id: string | null): SmeRow["alternate"] => {
+    const c = cover(domain);
+    const other = c.owner && c.owner.person_id !== person_id ? { p: c.owner, role: "owner" as const } : c.backup && c.backup.person_id !== person_id ? { p: c.backup, role: "backup" as const } : null;
+    return other ? { name: other.p.name, role: other.role, phone: other.p.phone, email: other.p.email } : null;
   };
 
   return rows
@@ -105,7 +119,8 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         requirement_label: q.requirement_id ? (reqs.get(q.requirement_id) ?? null) : null,
         response_item_id: q.response_item_id,
         response_version: q.response_item_id ? (versions.get(q.response_item_id) ?? null) : null,
-        person: p ? { id: p.person_id, name: p.name, department: p.department, title: p.title } : null,
+        person: p ? { id: p.person_id, name: p.name, department: p.department, title: p.title, away_until: p.away_until } : null,
+        alternate: alternateFor(q.domain, q.sme_person_id),
         routing: p ? route(q.domain).routing : "unassigned",
         dispatch: q.dispatch_approved_by && q.dispatch_approved_at ? { by: q.dispatch_approved_by, at: q.dispatch_approved_at } : null,
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null } : null,

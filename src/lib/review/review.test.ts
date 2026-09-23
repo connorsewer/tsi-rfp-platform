@@ -245,7 +245,7 @@ describe("SME questions", () => {
     addPerson(db, "Only Backup", "Operations", "implementation", "backup");
 
     expect(routeToOwner(db, "information_security")).toMatchObject({ person_id: primary.person_id, name: "Dani Smathers", department: "Client Audits", routing: "primary" });
-    expect(routeToOwner(db, "implementation")).toMatchObject({ name: "Only Backup", routing: "fallback" });
+    expect(routeToOwner(db, "implementation")).toMatchObject({ name: "Only Backup", routing: "backup" });
     expect(routeToOwner(db, "nobody_owns_this")).toMatchObject({ person_id: null, name: "Unassigned", routing: "unassigned" });
 
     const drafted = await draftSmeQuestion(db, stubGateway(), {

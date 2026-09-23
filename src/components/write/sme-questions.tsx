@@ -98,6 +98,9 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
  * the open one in the detail with its routing, the answer it hangs off, the body to
  * copy, and the two acts. Nothing here sends anything (rule 8).
  */
+/** D-022. The person asked is away today. */
+const awayNow = (r: SmeRow, now: Date) => !!r.person?.away_until && r.person.away_until >= now.toISOString().slice(0, 10);
+
 export function SmeQuestions({
   rfpId,
   rows,
@@ -283,6 +286,13 @@ export function SmeQuestions({
                       <span className="text-muted-foreground">To: no owner on file for {label(open.domain)}. Pick someone before approving.</span>
                     )}
                   </p>
+                  {open.alternate && !open.answer && (isOverdue(open, now) || awayNow(open, now)) && (
+                    <p className="text-[13px] text-muted-foreground">
+                      {awayNow(open, now) ? `${open.person!.name} is away until ${day(`${open.person!.away_until!}T12:00:00Z`)}. ` : "No answer yet. "}
+                      {open.alternate.role === "backup" ? "Their backup" : "The subject owner"} is <span className="text-foreground">{open.alternate.name}</span>
+                      {[open.alternate.phone, open.alternate.email].filter(Boolean).length ? `, ${[open.alternate.phone, open.alternate.email].filter(Boolean).join(", ")}` : ""}.
+                    </p>
+                  )}
                   {open.requirement_id && (
                     <p className="text-[13px] text-muted-foreground">
                       On {open.requirement_label ?? "its requirement"}

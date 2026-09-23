@@ -368,6 +368,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "retrieval.snapshot_created", "response_item.drafted", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
   "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
+  "person.away_set", "domain_owner.named",
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.xlsx_filled", "export.zoho_csv_created",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned",

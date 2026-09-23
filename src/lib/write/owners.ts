@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, requirements, workflow_events } from "@/lib/domain/schema";
+import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
 import { sectionOf } from "./answers";
@@ -137,10 +138,23 @@ export function questionDomains(q: Pick<Question, "category" | "requirement_text
 }
 
 /** The first of the question's domains with an owner on file, routed the way SME questions are. */
-export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">): { domain: string; recipient: SmeRecipient } | null {
+export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">, opts: { lob?: string | null; now?: Date } = {}): { domain: string; recipient: SmeRecipient } | null {
   for (const domain of questionDomains(q)) {
-    const recipient = routeToOwner(db, domain);
+    const recipient = routeToOwner(db, domain, opts);
     if (recipient.person_id) return { domain, recipient };
+  }
+  return null;
+}
+
+/**
+ * D-022. Who covers a question's subject area: the first of its domains with anyone on file,
+ * for the RFP's line of business. Write shows it as one line under the owner.
+ */
+export function questionCover(db: Db, q: Pick<Question, "rfp_id" | "category" | "requirement_text">, now: Date = new Date()): SubjectCover | null {
+  const lob = rfpLob(db, q.rfp_id);
+  for (const domain of questionDomains(q)) {
+    const cover = coverFor(db, domain, { lob, now });
+    if (cover.why !== "none") return cover;
   }
   return null;
 }
@@ -157,7 +171,8 @@ export function fillDefaultOwners(db: Db, input: { rfp_id: string; actor_id: str
   if (all.length === 0) return { ok: false, error: "No questions on this RFP yet." };
 
   const open = all.filter((q) => !q.proposed_domain_owner_id);
-  const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q) }));
+  const lob = rfpLob(db, input.rfp_id);
+  const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q, { lob }) }));
   const routed = plan.filter((p): p is { q: Question; route: NonNullable<typeof p.route> } => p.route !== null);
 
   const correlation_id = correlationId();

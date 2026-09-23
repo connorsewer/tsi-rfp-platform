@@ -26,6 +26,8 @@ export const people = sqliteTable("people", {
   title: text(),
   /** Free text from the SME list: what they answer for. */
   rfp_responsibility: text(),
+  /** D-022. Last day away (inclusive), ISO date. Questions route to the backup until then. */
+  away_until: text(),
   created_at: now().notNull(),
 });
 

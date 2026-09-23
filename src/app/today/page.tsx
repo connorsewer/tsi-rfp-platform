@@ -13,6 +13,10 @@ import { GatesInlineForm } from "@/components/today/gates-inline-form";
 import { IntakeInlineForm } from "@/components/today/intake-inline-form";
 import { LibraryReviewForm } from "@/components/today/library-review-form";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
+import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
+import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
+import { people } from "@/lib/domain/schema";
+import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
 import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
@@ -66,10 +70,12 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
             )}
           </div>
         </div>
-        <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false} className="shrink-0">
-          <ArrowUpRight aria-hidden />
-          Open {act.stage}
-        </Button>
+        {act.href && (
+          <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false} className="shrink-0">
+            <ArrowUpRight aria-hidden />
+            Open {act.stage}
+          </Button>
+        )}
       </div>
       <div className="mt-4 flex gap-2.5 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-[13px] text-muted-foreground">
         <Info aria-hidden className="mt-px size-4 shrink-0" />
@@ -161,6 +167,10 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
   if (act.formKind === "library_review") {
     const { items, total } = libraryReviewQueue(db, act.id, DEMO_ACTOR_ID);
     if (items.length > 0) return <LibraryReviewForm items={items} total={total} actorName={actor} nextHref={nextHref} head={head} action={recordTrustDecision} />;
+  }
+  if (act.formKind === "directory_gaps") {
+    const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
+    return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
     return <IntakeInlineForm items={intakeQueue(db)} actorName={actor} nextHref={nextHref} head={head} review={review} convert={convert} />;

@@ -4,7 +4,7 @@ import { inFilter, isOpen, isOverdue, type SmeRow } from "./sme-view";
 const now = new Date("2026-09-26T12:00:00.000Z");
 const row = (over: Partial<SmeRow>): SmeRow => ({
   id: "q", subject: "s", body: "b", status: "awaiting_response", domain: "information_security", due_at: "2026-09-29T00:00:00.000Z", created_at: "",
-  requirement_id: null, requirement_label: null, response_item_id: null, response_version: null, person: null, routing: "primary", dispatch: null, answer: null, ...over,
+  requirement_id: null, requirement_label: null, response_item_id: null, response_version: null, person: null, alternate: null, routing: "primary", dispatch: null, answer: null, ...over,
 });
 
 describe("SME question filters", () => {
