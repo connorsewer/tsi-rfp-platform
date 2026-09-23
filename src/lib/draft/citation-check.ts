@@ -6,6 +6,7 @@ import { mapLimit } from "@/lib/concurrency";
 import { policy } from "@/config/policy";
 import { REVIEWS, routingFor } from "./confidence";
 import { coverageCheck } from "./coverage";
+import { staleCheck } from "./freshness";
 import { frozenSourcesFor } from "./sources";
 
 /**
@@ -58,7 +59,7 @@ export interface CitationCheckResult {
   no_claims: boolean;
   /** The judge's read of whether the draft answers every part of the requirement. Null when it did not run. */
   requirement_coverage: number | null;
-  /** Judge calls made. One per claim-source pair, plus one coverage read. */
+  /** Judge calls made. One per claim-source pair, one coverage read, one stale read per cited source. */
   calls: number;
   cost_usd: number;
   input_tokens: number;
@@ -97,7 +98,7 @@ export async function checkCitations(
   const opts = { rfp_id: item.rfp_id, correlation_id };
 
   // The pairs and the coverage read are independent judge calls, so they run side by side.
-  const [flags, coverage] = await Promise.all([
+  const [flags, coverage, stale] = await Promise.all([
     mapLimit(pairs, JUDGE_CONCURRENCY, async ({ claim, source_id }): Promise<GovernanceFlag> => {
       const passage = sliceById.get(source_id);
       if (!passage) {
@@ -128,17 +129,35 @@ export async function checkCitations(
       };
     }),
     requirement ? coverageCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
+    staleCheck(gateway, [...new Set(pairs.map((p) => p.source_id))].flatMap((id) => (sliceById.has(id) ? [{ source_id: id, text: sliceById.get(id)! }] : [])), opts),
   ]);
   if (coverage) add(coverage.usage);
+  for (const usage of stale.usages) add(usage);
+  // D-034: a source Jev reads as stale gets an amber flag naming it, and lowers freshness below.
+  for (const read of stale.stale) {
+    const title = titleById.get(read.source_id) ?? read.source_id;
+    flags.push({
+      kind: "citation_check",
+      verdict: "amber",
+      claim_text: title,
+      source_id: read.source_id,
+      probability: read.probability,
+      calibrated: read.calibrated,
+      detail: `${title} reads as likely out of date (${read.probability.toFixed(2)}${read.calibrated ? "" : ", estimated"}). Check it with its owner before relying on it.`,
+    });
+  }
 
   const no_claims = item.claims.length === 0;
   const source_support = no_claims ? 1 : greenClaims.size / item.claims.length;
   const requirement_coverage = coverage?.probability ?? null;
+  const staleness = Math.max(0, ...stale.stale.map((r) => r.probability));
+  const freshness = stale.stale.length > 0 && item.confidence_profile ? Math.min(item.confidence_profile.freshness, 1 - staleness) : null;
   const profile = item.confidence_profile
     ? {
         ...item.confidence_profile,
         ...(no_claims ? {} : { source_support }),
         ...(requirement_coverage === null ? {} : { requirement_coverage }),
+        ...(freshness === null ? {} : { freshness }),
       }
     : item.confidence_profile;
   // Source support and coverage just moved, so the routing moves with it (WO item 4).
