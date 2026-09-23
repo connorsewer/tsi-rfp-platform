@@ -184,10 +184,12 @@ describe("zohoPreview", () => {
     const preview = zohoPreview(db, rfp.rfp_id);
 
     expect(preview.note).toBe("Preview only. Nothing is written to Zoho.");
-    expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
+    expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Entity", "Line of business", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
     expect(preview.rows.every((r) => r.zoho_value.includes("unknown"))).toBe(true);
     expect(preview.rows.find((r) => r.field === "Tier")).toMatchObject({ zoho_module: "RFPs", conflict_policy: "no_silent_overwrite", confirmed: false });
-    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "unmapped", zoho_field: "unmapped" });
+    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "RFPs", zoho_field: "Client_Prospect_Name" });
+    expect(preview.rows.find((r) => r.field === "Entity")).toMatchObject({ zoho_field: "Subsidiary" });
+    expect(preview.rows.find((r) => r.field === "Value")).toMatchObject({ zoho_module: "unmapped", zoho_field: "unmapped" });
 
     const csv = zohoCsv(db, rfp.rfp_id);
     expect(fs.readFileSync(csv, "utf8").split("\n")[0]).toBe("# Preview only. Nothing is written to Zoho.");
@@ -263,6 +265,21 @@ describe("submission", () => {
     expect(mismatch.ok === true && mismatch.value.final_outcome).toBe("unknown");
     // A mismatch never closes the RFP on its own: a person resolves it.
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
+  });
+
+  it("reconciles the final outcome against Zoho's disposition (D-041)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const state = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state;
+    const waiting = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: null, final_outcome: "won", confirmed_by: "nikki.parker" });
+    expect(waiting.ok === true && waiting.value.reconciliation_status).toBe("pending_confirmation");
+    expect(state()).not.toBe("won_closed");
+
+    const awaiting = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Awaiting Response from Client/Prospect", final_outcome: "won", confirmed_by: "nikki.parker" });
+    expect(awaiting.ok === true && awaiting.value.reconciliation_status).toBe("mismatch");
+
+    const aligned = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Won", final_outcome: "won", confirmed_by: "nikki.parker" });
+    expect(aligned.ok === true && aligned.value).toMatchObject({ reconciliation_status: "aligned", rfp_disposition: null });
+    expect(state()).toBe("won_closed");
   });
 
   it("resolves a mismatch only with a person's outcome and reason, keeping both sources", () => {

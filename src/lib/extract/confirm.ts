@@ -54,15 +54,20 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
   const human_value = input.human_value.trim();
   const now = new Date().toISOString();
 
+  // A date the schedule hangs on must read as one, or it lands on the RFP as raw text.
+  const column = FIELD_TO_COLUMN[row.field_name as keyof typeof FIELD_TO_COLUMN] ?? null;
+  if (column && DATETIME_COLUMNS.has(column) && human_value && !isoOrNull(human_value)) {
+    return { ok: false, error: "Enter a date and time, for example 2026-10-03 14:00." };
+  }
+
   db.update(extracted_fields)
     .set({ status: "human_confirmed", human_value, confirmed_by, confirmed_at: now })
     .where(eq(extracted_fields.extracted_field_id, row.extracted_field_id))
     .run();
 
-  const column = FIELD_TO_COLUMN[row.field_name as keyof typeof FIELD_TO_COLUMN] ?? null;
   let applied_column: string | null = null;
   if (column && human_value) {
-    const value = DATETIME_COLUMNS.has(column) ? isoOrNull(human_value) ?? human_value : human_value;
+    const value = DATETIME_COLUMNS.has(column) ? (isoOrNull(human_value) as string) : human_value;
     db.update(rfp_opportunities)
       .set({ [column]: value, updated_at: now })
       .where(eq(rfp_opportunities.rfp_id, row.rfp_id))

@@ -86,6 +86,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   account_id: text(),
   account_type: text({ enum: E.ACCOUNT_TYPE }).notNull().default("unknown"),
   line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),
+  /** D-041. Zoho's Entity. Null on rows the backfill couldn't place. */
+  entity: text({ enum: E.ENTITY }),
   service_scope: json<string[]>().notNull().default([]),
   opportunity_owner_id: text(),
   rfp_lead_id: text(),

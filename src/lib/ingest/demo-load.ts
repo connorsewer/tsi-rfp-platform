@@ -7,6 +7,7 @@ import type { Db } from "@/lib/domain/db";
 import { package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { LineOfBusiness } from "@/lib/domain/enums";
 import type { PACKAGE_SOURCE_TYPE } from "@/lib/domain/enums";
+import { entityForLine } from "@/lib/rfp/entity";
 import { addPackageItems } from "./store";
 import { extractText } from "./extract-text";
 import { cellText, sheetLayout } from "./text/xlsx";
@@ -101,7 +102,7 @@ export async function loadDemoPackage(db: Db, name: DemoPackageName, opts: { cor
   }
   const rfp = db
     .insert(rfp_opportunities)
-    .values({ rfp_name: spec.rfp_name, issuer_name: spec.issuer_name, line_of_business: spec.line_of_business })
+    .values({ rfp_name: spec.rfp_name, issuer_name: spec.issuer_name, line_of_business: spec.line_of_business, entity: entityForLine(spec.line_of_business) })
     .returning()
     .get();
   db.insert(workflow_events)

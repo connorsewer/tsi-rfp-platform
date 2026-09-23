@@ -10,7 +10,8 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
+import { ENTITY } from "@/lib/domain/enums";
+import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { CLOSING_OUTCOMES, INTAKE_OUTCOMES } from "@/lib/intake/outcomes";
 import type { ActionResult } from "@/app/intake/actions";
 import type { IntakeQueueItem } from "@/lib/today/detail";
@@ -52,7 +53,8 @@ export function IntakeInlineForm({
   const [name, setName] = useState(items[0]?.convert.rfp_name ?? "");
   const [issuer, setIssuer] = useState(items[0]?.convert.issuer_name ?? "");
   const [solicitation, setSolicitation] = useState("");
-  const [lob, setLob] = useState(items[0]?.suggestedLob ?? "");
+  const [lob, setLob] = useState(splitSuggestedLine(items[0]?.suggestedLob).lob);
+  const [entity, setEntity] = useState<string>(splitSuggestedLine(items[0]?.suggestedLob).entity);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -68,7 +70,9 @@ export function IntakeInlineForm({
     setName(next?.convert.rfp_name ?? "");
     setIssuer(next?.convert.issuer_name ?? "");
     setSolicitation("");
-    setLob(next?.suggestedLob ?? "");
+    const split = splitSuggestedLine(next?.suggestedLob);
+    setLob(split.lob);
+    setEntity(split.entity);
     setError(null);
   }
 
@@ -107,6 +111,7 @@ export function IntakeInlineForm({
           fd.set("issuer_name", issuer.trim());
           fd.set("solicitation_number", solicitation.trim());
           fd.set("line_of_business", lob);
+          fd.set("entity", entity);
         } else {
           fd.set("review_outcome", outcome);
         }
@@ -217,12 +222,6 @@ export function IntakeInlineForm({
                 <Input value={issuer} onChange={(e) => setIssuer(e.target.value)} className="h-8" autoComplete="off" />
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className={FIELD_LABEL}>
-                  Solicitation number <span className="font-normal text-muted-foreground">(optional)</span>
-                </span>
-                <Input value={solicitation} onChange={(e) => setSolicitation(e.target.value)} className="h-8 font-mono" autoComplete="off" />
-              </label>
-              <label className="flex flex-col gap-1.5">
                 <span className={`${FIELD_LABEL} flex items-center gap-2`}>
                   Line of business {!!lob && lob === item.suggestedLob && <span className={SUGGESTED}>suggested</span>}
                 </span>
@@ -230,12 +229,28 @@ export function IntakeInlineForm({
                   <option value="" disabled>
                     Choose one
                   </option>
-                  {LINE_OF_BUSINESS.map((l) => (
+                  {RFP_LINES.map((l) => (
                     <option key={l} value={l}>
                       {label(l)}
                     </option>
                   ))}
                 </select>
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className={FIELD_LABEL}>Entity</span>
+                <select value={entity} onChange={(e) => setEntity(e.target.value)} className={SELECT}>
+                  {ENTITY.map((x) => (
+                    <option key={x} value={x}>
+                      {label(x)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className={FIELD_LABEL}>
+                  Solicitation number <span className="font-normal text-muted-foreground">(optional)</span>
+                </span>
+                <Input value={solicitation} onChange={(e) => setSolicitation(e.target.value)} className="h-8 font-mono" autoComplete="off" />
               </label>
             </div>
           )}

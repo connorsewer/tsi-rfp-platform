@@ -39,8 +39,8 @@ export interface PortfolioRow {
 
 export const PORTFOLIO_VIEWS = [
   { key: "all", label: "All", empty: "No RFP is open yet." },
-  { key: "due72", label: "Due in 72 h", empty: "Nothing is due inside 72 hours." },
-  { key: "pre-decision", label: "Pre-decision", empty: "No work has started ahead of a pursuit decision." },
+  { key: "due72", label: "Due in 3 days", empty: "Nothing is due in the next 3 days." },
+  { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision." },
   { key: "white-glove", label: "White glove", empty: "No pursuit is on the white glove tier." },
   { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting." },
   { key: "awaiting-sme", label: "Awaiting SME", empty: "No SME question is waiting on an answer." },

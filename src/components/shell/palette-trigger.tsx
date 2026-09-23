@@ -15,7 +15,7 @@ export function PaletteTrigger() {
       className="hidden h-7 w-[280px] items-center gap-2 rounded-sm border border-border bg-surface-subtle px-2 text-[13px] text-tertiary hover:border-border-strong md:flex"
     >
       <Search aria-hidden className="size-4" />
-      <span>Search RFPs, answers, acts</span>
+      <span>Search RFPs, answers and actions</span>
       <KbdHint className="ml-auto">⌘K</KbdHint>
     </button>
   );

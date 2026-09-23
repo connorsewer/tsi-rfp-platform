@@ -6,6 +6,7 @@ import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { eq } from "drizzle-orm";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
+import { entityForLine, isEntity } from "@/lib/rfp/entity";
 
 export interface CreateRfpResult {
   ok: boolean;
@@ -18,12 +19,14 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
   const rfp_name = String(formData.get("rfp_name") ?? "").trim();
   const issuer_name = String(formData.get("issuer_name") ?? "").trim();
   const lob = String(formData.get("line_of_business") ?? "");
+  const entity = String(formData.get("entity") ?? "");
   const deadline = String(formData.get("submission_deadline") ?? "").trim();
   const timezone = String(formData.get("submission_timezone") ?? "").trim();
 
-  if (!rfp_name) return { ok: false, error: "Name is required." };
+  if (!rfp_name) return { ok: false, error: "RFP name is required." };
   if (!issuer_name) return { ok: false, error: "Issuer is required." };
   if (!LINE_OF_BUSINESS.includes(lob as LineOfBusiness)) return { ok: false, error: "Pick a line of business." };
+  if (deadline && !timezone) return { ok: false, error: "Pick the time zone the deadline is in." };
 
   const db = getDb();
   const rfp_id = crypto.randomUUID();
@@ -32,6 +35,7 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
     rfp_name,
     issuer_name,
     line_of_business: lob as LineOfBusiness,
+    entity: isEntity(entity) ? entity : entityForLine(lob),
     submission_deadline: deadline ? zonedLocalToIso(deadline, timezone) : null,
     submission_timezone: timezone || null,
     next_action: "Acquire the package",

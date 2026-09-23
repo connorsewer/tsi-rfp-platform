@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { typingIn } from "@/components/library/keys";
 import { formatDateTime } from "@/components/rfp/dates";
+import { policy } from "@/config/policy";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { FacetMenu } from "@/components/tsi/facet-menu";
@@ -165,12 +166,13 @@ function SendSheet({
                 Due <span className="font-normal text-muted-foreground">(optional)</span>
               </span>
               <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-8 w-44 rounded-sm border border-input bg-surface px-2 text-[13px] font-normal" />
+              <span className="text-xs font-normal text-muted-foreground">Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
             </label>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               What should they check?
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
             </label>
-            <p className={HELP}>Records as Nikki Parker. Reviewers get a card in the Review center. Nothing is emailed.</p>
+            <p className={HELP}>Records as Nikki Parker. Each entry gets a review link to send the reviewer. Nothing is emailed.</p>
             {error && (
               <p role="alert" className="text-[13px] text-gov-contradicts">
                 {error}

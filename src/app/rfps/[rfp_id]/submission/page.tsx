@@ -224,7 +224,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               ) : outcome.reconciliation_status === "mismatch" ? (
                 <GovernanceChip family="contradicts" label="Zoho and this record disagree" />
               ) : (
-                <GovernanceChip family="unverified" label="Waiting on the other source" />
+                <GovernanceChip family="unverified" label="Waiting on Zoho's disposition" />
               )
             ) : null
           }
@@ -233,8 +233,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <Facts
               rows={[
                 ["Final outcome", label(outcome.final_outcome)],
-                ["Zoho deal status", outcome.deal_status ?? "Not recorded"],
-                ["RFP disposition", outcome.rfp_disposition ?? "Not recorded"],
+                ["Zoho disposition", outcome.deal_status ?? "Not recorded"],
+                ...(outcome.rfp_disposition ? ([["RFP disposition", outcome.rfp_disposition]] as Array<[string, string]>) : []),
                 ["Confirmed by", outcome.confirmed_by ? `${who(outcome.confirmed_by)}${outcome.confirmed_at ? `, ${formatDateTime(outcome.confirmed_at)}` : ""}` : "Nobody yet"],
                 ...(outcome.outcome_reason ? ([["Why", outcome.outcome_reason]] as Array<[string, string]>) : []),
               ]}
@@ -242,7 +242,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
           {resolution && <Quiet>Mismatch resolved by {who(resolution.actor_id)}. Both sources stay on the record.</Quiet>}
           {outcome?.reconciliation_status === "mismatch" && !resolution && (
-            <ResolveMismatchForm rfpId={rfp_id} actorName={me} dealStatus={outcome.deal_status} disposition={outcome.rfp_disposition} outcomes={E.FINAL_OUTCOME} submit={submitMismatchResolution} />
+            <ResolveMismatchForm rfpId={rfp_id} actorName={me} dealStatus={outcome.deal_status} disposition={outcome.rfp_disposition ?? label(outcome.final_outcome)} outcomes={E.FINAL_OUTCOME} submit={submitMismatchResolution} />
           )}
           {!receipt && !outcome && <Quiet>Opens once a receipt is on the record. Record it at award.</Quiet>}
           <Later open={!!receipt && !outcome} summary={outcome ? "Record the outcome again" : "Record the outcome"}>

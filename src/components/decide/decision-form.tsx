@@ -12,10 +12,13 @@ import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEn
  * stays in the enum for older rows but isn't offered: the vault names three lanes.
  */
 export const LANES = [
-  { value: "standard_owner_decision", label: "Standard", help: "The decision owner decides." },
-  { value: "owner_pre_decided", label: "Owner pre-decided", help: "The owner already decided; you record it." },
+  { value: "standard_owner_decision", label: "Decision owner", help: "The decision owner decides." },
+  { value: "owner_pre_decided", label: "Owner decided earlier", help: "The owner already decided; you record it." },
   { value: "executive_override", label: "Executive override", help: "An executive decides over the lane." },
 ] as const;
+
+/** Zoho RFP module "Reason for Pass" values (Connor's export, 2026-09-23). */
+const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"] as const;
 
 export interface PersonOption {
   id: string;
@@ -54,6 +57,7 @@ export function DecisionForm({
   const [decision, setDecision] = useState("");
   const [executive, setExecutive] = useState("");
   const [rationale, setRationale] = useState("");
+  const [passReason, setPassReason] = useState("");
   const [nextAction, setNextAction] = useState("");
   const [override, setOverride] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -107,13 +111,14 @@ export function DecisionForm({
         fd.set("decision_source", lane);
         fd.set("decision", decision);
         fd.set("decision_owner_id", exec ? executive : actorId);
+        if (decision === "no_pursue" && passReason) fd.set("rationale", `Reason for pass: ${passReason}. ${rationale.trim()}`);
         run(fd, setError);
       }}
     >
       <input type="hidden" name="decision_package_id" value={decisionPackageId} />
 
       <fieldset>
-        <legend className={LEGEND}>Lane</legend>
+        <legend className={LEGEND}>Who decided</legend>
         <div className="grid gap-1.5 sm:grid-cols-3">
           {LANES.map((l, i) => (
             <label key={l.value} className={choiceClass(lane === l.value)} title={l.help}>
@@ -175,6 +180,27 @@ export function DecisionForm({
             The package suggests {label(systemRecommendation).toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
           </p>
           <Textarea id={`${ids}-override`} name="override_reason" value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What the package missed, or what outweighs it" />
+        </div>
+      )}
+
+      {decision === "no_pursue" && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-pass`} className={FIELD_LABEL}>
+            Reason for pass <span className="font-normal text-muted-foreground">(optional)</span>
+          </label>
+          <select
+            id={`${ids}-pass`}
+            value={passReason}
+            onChange={(e) => setPassReason(e.target.value)}
+            className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <option value="">Choose the reason Zoho records</option>
+            {PASS_REASONS.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
         </div>
       )}
 

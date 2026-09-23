@@ -87,7 +87,7 @@ export function RfpHeader({ frame, costUsd, actorId, lastBid }: { frame: RfpFram
             {lastBid.reason && <span className="max-w-48 truncate text-muted-foreground">{lastBid.reason}</span>}
           </Fact>
         )}
-        <Fact term="Model spend">
+        <Fact term="AI cost">
           <span className="font-medium text-foreground tabular-nums">${costUsd.toFixed(2)}</span>
         </Fact>
       </div>

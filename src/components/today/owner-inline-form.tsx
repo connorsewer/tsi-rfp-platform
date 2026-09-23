@@ -98,7 +98,7 @@ export function OwnerInlineForm({
       <ActBar actor={actorName}>
         {!ready && <span className="text-xs text-muted-foreground">Choose an owner, a lead, or both</span>}
         <Button type="submit" data-primary-act disabled={pending || !ready} aria-busy={pending}>
-          {pending ? "Assigning…" : "Assign owner and lead"}
+          {pending ? "Assigning…" : "Assign"}
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

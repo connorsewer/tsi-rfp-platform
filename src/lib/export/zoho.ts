@@ -16,16 +16,20 @@ export const ZOHO_PREVIEW_NOTE = "Preview only. Nothing is written to Zoho.";
 export const ZOHO_VALUE_UNKNOWN = "unknown (no connection in the demo)";
 
 /**
- * Transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`.
- * Every `zoho_api_field` in that template is still blank except the record id,
- * because no field name has been confirmed with the Zoho admin yet.
- * ponytail: seven rows inline beats reading a CSV out of the vault at runtime.
+ * Transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`. API names
+ * come from Connor's export of the Zoho RFP module (2026-09-23); `confirmed` stays false
+ * until the mapping is agreed. Zoho has no support tier field.
+ * ponytail: eight rows inline beats reading a CSV out of the vault at runtime.
  */
 const TEMPLATE = [
-  { app_field: "rfp_name", zoho_module: "RFPs", zoho_api_field: "", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
-  { app_field: "submission_deadline", zoho_module: "RFPs", zoho_api_field: "", direction: "bidirectional", conflict_policy: "latest_confirmed_source", confirmed: false },
-  { app_field: "decision_status", zoho_module: "RFPs", zoho_api_field: "", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
+  { app_field: "rfp_name", zoho_module: "RFPs", zoho_api_field: "RFP_Name", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
+  { app_field: "submission_deadline", zoho_module: "RFPs", zoho_api_field: "Due_Date", direction: "bidirectional", conflict_policy: "latest_confirmed_source", confirmed: false },
+  { app_field: "decision_status", zoho_module: "RFPs", zoho_api_field: "Status_Determining_In_Progress", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
   { app_field: "support_tier", zoho_module: "RFPs", zoho_api_field: "", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
+  { app_field: "issuer_name", zoho_module: "RFPs", zoho_api_field: "Client_Prospect_Name", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
+  { app_field: "opportunity_owner_id", zoho_module: "RFPs", zoho_api_field: "Deal_Owner", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
+  { app_field: "entity", zoho_module: "RFPs", zoho_api_field: "Subsidiary", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
+  { app_field: "line_of_business", zoho_module: "RFPs", zoho_api_field: "BU_Segment", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
 ] as const;
 
 export interface ZohoPreviewRow {
@@ -44,7 +48,7 @@ export interface ZohoPreview {
   rows: ZohoPreviewRow[];
 }
 
-/** Read-only. Eight fields, in the order a person reads a record. */
+/** Read-only. Ten fields, in the order a person reads a record. */
 export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error(`zohoPreview: no RFP ${rfp_id}`);
@@ -54,12 +58,14 @@ export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
 
   const fields: Array<{ field: string; app_field: string | null; app_value: string }> = [
     { field: "Name", app_field: "rfp_name", app_value: rfp.rfp_name },
-    { field: "Issuer", app_field: null, app_value: rfp.issuer_name },
+    { field: "Issuer", app_field: "issuer_name", app_value: rfp.issuer_name },
+    { field: "Entity", app_field: "entity", app_value: rfp.entity ?? "not set" },
+    { field: "Line of business", app_field: "line_of_business", app_value: rfp.line_of_business },
     { field: "Deadline", app_field: "submission_deadline", app_value: rfp.submission_deadline ?? "not set" },
     { field: "State", app_field: null, app_value: rfp.lifecycle_state },
     { field: "Decision", app_field: "decision_status", app_value: rfp.decision_state },
     { field: "Tier", app_field: "support_tier", app_value: rfp.support_tier ?? "not assigned" },
-    { field: "Owner", app_field: null, app_value: owner?.name ?? rfp.opportunity_owner_id ?? "unassigned" },
+    { field: "Owner", app_field: "opportunity_owner_id", app_value: owner?.name ?? rfp.opportunity_owner_id ?? "unassigned" },
     {
       field: "Value",
       app_field: null,

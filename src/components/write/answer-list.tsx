@@ -13,7 +13,7 @@ import { countVerdicts } from "@/components/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
 import { cn } from "@/lib/utils";
 
-const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Mine", todraft: "To draft", review: "Review", approved: "Approved" };
+const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Mine", todraft: "To draft", review: "To review", approved: "Approved" };
 const VIRTUAL_AFTER = 200;
 
 type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow };

@@ -20,12 +20,12 @@ export type ReviewRequestRow = typeof review_requests.$inferSelect;
 export type ReviewerAction = (typeof REVIEWER_ACTION)[number];
 
 export const REVIEWER_ACTION_LABEL: Record<ReviewerAction, string> = {
-  approve_accurate: "Approve as accurate and deliverable",
+  approve_accurate: "Approve as written",
   approve_with_conditions: "Approve with conditions",
   edit_and_approve: "Edit and approve",
-  return_for_clarification: "Return for clarification",
-  mark_unsupported: "Mark unsupported / not deliverable",
-  ask_other_domain: "Ask another domain reviewer",
+  return_for_clarification: "Send back with a question",
+  mark_unsupported: "We can't support or deliver this",
+  ask_other_domain: "Another subject area should review it",
 };
 
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");

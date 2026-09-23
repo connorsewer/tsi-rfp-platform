@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
-export const OPTIONAL_LABELS: Record<OptionalColumn, string> = { package: "Package", milestones: "Milestones", spend: "Model spend" };
+export const OPTIONAL_LABELS: Record<OptionalColumn, string> = { package: "Package", milestones: "Milestones", spend: "AI cost" };
 
 const features = tableFeatures({ columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, PortfolioRow>();
@@ -215,7 +215,7 @@ function useColumns(nowIso: string, acts: RowActs) {
       helper.accessor("at_risk_milestone_count", { id: "milestones", header: "Milestones", cell: (c) => <Count n={c.getValue()} unit="milestones at risk" /> }),
       helper.accessor("spend_usd", {
         id: "spend",
-        header: "Model spend",
+        header: "AI cost",
         cell: (c) => (c.getValue() ? `$${c.getValue().toFixed(2)}` : <span className="text-tertiary">$0.00</span>),
       }),
       helper.display({ id: "menu", header: () => <span className="sr-only">Actions</span>, cell: (c) => <RowMenu row={c.row.original} acts={acts} /> }),

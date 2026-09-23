@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Tag } from "@/components/tsi/state-pill";
+import { FieldValueInput, fieldKind } from "@/components/extract/field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -109,16 +109,17 @@ export function ConfirmFieldsForm({
                       <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
                     </td>
                     <td className={`h-10 px-3 py-1.5 ${last ? "" : "border-b border-border"}`}>
-                      <Input
+                      <FieldValueInput
+                        name={f.name}
                         id={id}
                         value={values[f.id] ?? ""}
-                        onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
+                        onChange={(next) => setValues((v) => ({ ...v, [f.id]: next }))}
                         placeholder={f.extracted ? `Read as "${f.extracted}"` : "Not stated in the package"}
-                        className="h-7"
-                        autoComplete="off"
+                        className="h-7 w-full"
                         aria-invalid={errors[f.id] ? true : undefined}
                         aria-describedby={errors[f.id] ? `${id}_error` : undefined}
                       />
+                      {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-xs text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
                       {errors[f.id] && (
                         <p id={`${id}_error`} role="alert" className="mt-1 text-xs text-gov-contradicts">
                           {errors[f.id]}

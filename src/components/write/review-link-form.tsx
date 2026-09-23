@@ -3,6 +3,7 @@
 import { Copy, LoaderCircle } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
+import { policy } from "@/config/policy";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -78,7 +79,7 @@ export function ReviewLinkForm({
     >
       <div className="flex flex-col gap-1.5">
         <label htmlFor={ids.who} className="text-[13px] font-medium">
-          Who reviews it
+          Reviewer
         </label>
         <select
           id={ids.who}
@@ -107,6 +108,7 @@ export function ReviewLinkForm({
           Due (optional)
         </label>
         <input id={ids.due} type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px]" />
+        <p className="text-xs text-muted-foreground">The link stops working after {policy.sme.review_link_expiry_days.value} days.</p>
       </div>
       {result && !result.ok && (
         <p role="alert" className="text-[13px] text-gov-contradicts">
