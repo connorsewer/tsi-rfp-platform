@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { generate } from "./gateway";
@@ -9,7 +10,8 @@ import { intakeClassifierTask } from "./tasks/intake-classifier";
  * that calls a real provider — and the only OpenAI call in the whole module. Offline
  * `npm test` never runs it; run once with `RUN_LIVE=1 npx vitest run src/lib/ai-gateway/gateway.live.test.ts`.
  */
-process.loadEnvFile(".env");
+// A fresh clone has no .env; the suite is skipped then, so loading it must not throw.
+if (existsSync(".env")) process.loadEnvFile(".env");
 
 const input = {
   message: { source_object_type: "email" as const, source_object_id: "live-test", text: "Subject: RFP for janitorial services. We are not a fit for accounts receivable work." },
