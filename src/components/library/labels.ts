@@ -19,6 +19,7 @@ const ORIGIN: Record<string, string> = {
   kb_wiki: "Knowledge base",
   facts_registry: "Facts registry",
   document_library: "SharePoint documents",
+  manual: "Written in the app",
 };
 
 export function shelfLabel(value: string): string {

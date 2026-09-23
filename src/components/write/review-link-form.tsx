@@ -16,9 +16,12 @@ export function ReviewLinkForm({
   people,
   version,
   create,
+  noun = "answer",
 }: {
   people: Array<{ id: string; name: string; department: string | null }>;
   version: number;
+  /** What the link opens, in the copy: an RFP answer or a library entry. */
+  noun?: "answer" | "entry";
   create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result>;
 }) {
   const [reviewer, setReviewer] = useState("");
@@ -55,7 +58,7 @@ export function ReviewLinkForm({
           </Button>
         </div>
         <p role="status" className="text-xs text-muted-foreground">
-          Nothing was sent. Paste it into your own email. It opens this answer only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
+          Nothing was sent. Paste it into your own email. It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
         </p>
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(""), setAsk(""), setDue(""), setCopied(false))}>
           Make another

@@ -93,6 +93,46 @@ export function editResponse(db: Db, input: { response_item_id: string; response
 }
 
 /**
+ * An answer written by a person where no draft exists yet. It starts at version 1 with no
+ * run, no frozen set and no citations: nothing claims a source it didn't read. From here it
+ * is an answer like any other, so checks, edits, review links and approval all apply.
+ */
+export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: string; response_text: string; actor_id: string }): StateResult {
+  if (!input.actor_id.trim()) return { ok: false, error: "A person has to write the answer." };
+  const text = input.response_text.replace(/\r\n/g, "\n").trim();
+  if (!text) return { ok: false, error: "Write the answer first." };
+  const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
+  if (!requirement || requirement.rfp_id !== input.rfp_id) return { ok: false, error: "No such question on this RFP." };
+  const latest = currentVersion(db, input.requirement_id);
+  if (latest) return { ok: false, error: `Version ${latest.version} already exists. Edit it instead, so its history stays.` };
+
+  const at = new Date().toISOString();
+  const row = db
+    .insert(response_items)
+    .values({
+      rfp_id: input.rfp_id,
+      requirement_id: input.requirement_id,
+      version: 1,
+      response_text: text,
+      status: "drafted",
+      edited_by: input.actor_id,
+      edited_at: at,
+      change_history: [{ at, actor_id: input.actor_id, action: "written" }],
+      created_at: at,
+    })
+    .returning()
+    .get();
+
+  writeEvent(db, row, "response_item.written", input.actor_id, "not_started", row.status, null, {
+    requirement_id: row.requirement_id,
+    version: row.version,
+    characters: row.response_text.length,
+  });
+  db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
+  return { ok: true, response_item: row };
+}
+
+/**
  * A `blocked` governance flag is a compliance stop, not a warning. Approving over
  * one is a human decision, so it needs a written reason, and the reason lands in
  * the event ledger where an auditor reads it.

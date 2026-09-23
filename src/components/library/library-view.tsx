@@ -38,6 +38,7 @@ const ORIGIN_WORDS: Record<string, string> = {
   library_doc: "the library document",
   facts_registry: "the facts registry",
   document_library: "SharePoint",
+  manual: "hand-written entries",
 };
 
 function joinAnd(words: string[]): string {
@@ -54,10 +55,12 @@ export interface LibraryViewProps {
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: { q: string; hits: LibraryHit[]; limit: number } | null;
+  /** The New entry button, rendered by the page with its server action bound. */
+  newEntry?: React.ReactNode;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch }: LibraryViewProps) {
+export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry }: LibraryViewProps) {
   const router = useRouter();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS);
@@ -178,7 +181,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  const originText = joinAnd(origins.map((o) => ORIGIN_WORDS[o] ?? o));
+  const originText = joinAnd(origins.filter((o) => o !== "manual").map((o) => ORIGIN_WORDS[o] ?? o));
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
 
@@ -194,10 +197,13 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
             </p>
           </div>
-          <a href={exportHref} download className={cn(buttonVariants({ variant: "outline" }), "ml-auto")}>
-            <FileOutput aria-hidden className="size-3.5" />
-            Export CSV
-          </a>
+          <div className="ml-auto flex items-center gap-2">
+            {newEntry}
+            <a href={exportHref} download className={buttonVariants({ variant: "outline" })}>
+              <FileOutput aria-hidden className="size-3.5" />
+              Export CSV
+            </a>
+          </div>
         </div>
 
         {total > 0 && (

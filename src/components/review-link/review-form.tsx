@@ -125,7 +125,7 @@ export function ReviewLinkForm({
       {action === "edit_and_approve" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.edit} className="text-[13px] font-medium">
-            {isLibraryItem ? "Your wording (saved as a proposal; the library item doesn't change)" : "Your wording (saved as a new version of the answer)"}
+            {isLibraryItem ? "Your wording (saved as a new version of the entry; its owner approves it for use)" : "Your wording (saved as a new version of the answer)"}
           </label>
           <Textarea id={ids.edit} value={edited} onChange={(e) => setEdited(e.target.value)} className="min-h-48 text-[15px] leading-6" />
         </div>

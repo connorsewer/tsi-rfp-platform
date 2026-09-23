@@ -21,7 +21,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
       rfp: null,
       domains,
       requirement: null,
-      answer: item ? { title: item.title, text: item.content_text_or_reference, version: null, claims: [], flags: [] } : null,
+      answer: item ? { title: item.title, text: item.content_text_or_reference, version: item.version as number | null, claims: [], flags: [] } : null,
       sources: [] as Array<{ rank: number; content_item_id: string; title: string; trust_status: string; excerpt: string }>,
       characterLimit: null as number | null,
     };

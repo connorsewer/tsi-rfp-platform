@@ -4,6 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { content_items, people, response_items, review_requests, workflow_events } from "@/lib/domain/schema";
+import { editContentItem } from "@/lib/library/edit";
 import { editResponse } from "./states";
 
 /**
@@ -86,7 +87,8 @@ export function createReviewRequest(
   } else {
     const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.target_id)).get();
     if (!item) return { ok: false, message: "No such library item." };
-    frame = { rfp_id: null, version: null, retrieval_snapshot_id: null };
+    // The version pins the words the reviewer is asked about; an edit after this makes a new link necessary.
+    frame = { rfp_id: null, version: item.version, retrieval_snapshot_id: null };
   }
 
   const now = input.now ?? new Date();
@@ -138,6 +140,10 @@ export function resolveReviewLink(db: Db, token: string, now = new Date()): Link
         .get();
       if (latest && latest.version > (request.version ?? target.version)) superseded = { latest_version: latest.version, latest_response_item_id: latest.response_item_id };
     }
+  } else if (request.version !== null) {
+    // Links made before library versions existed carry no version and never go stale.
+    const item = db.select({ version: content_items.version }).from(content_items).where(eq(content_items.content_item_id, request.target_id)).get();
+    if (item && item.version > request.version) superseded = { latest_version: item.version, latest_response_item_id: request.target_id };
   }
   const expired = request.status === "open" && new Date(request.expires_at).getTime() <= now.getTime();
   return { state: expired ? "expired" : request.status, request, superseded };
@@ -149,7 +155,7 @@ export type RecordResult = { ok: true; request: ReviewRequestRow; message: strin
  * Records the reviewer's disposition. The actor is always the named reviewer on the request,
  * whoever holds the link. A reason is required for every action except a plain approve; an
  * edit needs its text and a change rationale. An answer edit writes a new version (never an
- * approval); a library edit stays on this row as a proposal and never promotes to trusted.
+ * approval); a library edit writes the entry's next version and never promotes it to trusted.
  */
 export function recordReview(
   db: Db,
@@ -176,12 +182,18 @@ export function recordReview(
   const request = link.request;
   const reviewer = request.reviewer_person_id;
   let resultId: string | null = null;
+  let libraryVersion: number | null = null;
   if (action === "edit_and_approve") {
     if (!edited.trim()) return { ok: false, message: "An edit needs text." };
     if (request.target_type === "response_item") {
       const edit = editResponse(db, { response_item_id: request.target_id, response_text: edited, actor_id: reviewer });
       if (!edit.ok) return { ok: false, message: edit.error };
       resultId = edit.response_item.response_item_id;
+    } else {
+      // A library edit is a new version of the entry. It never promotes: the owner still records trust.
+      const edit = editContentItem(db, { content_item_id: request.target_id, body: edited, actor_id: reviewer, via: "review_link", note: reason, related_object_id: request.review_id });
+      if (!edit.ok && edit.message !== "Nothing changed, so no version was written.") return { ok: false, message: edit.message };
+      libraryVersion = edit.ok ? edit.version : null;
     }
   }
 
@@ -207,6 +219,7 @@ export function recordReview(
     conditions: conditions || null,
     requested_domain: domain || null,
     result_response_item_id: resultId,
+    result_content_version: libraryVersion,
     edited: action === "edit_and_approve",
   });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? "you";
@@ -214,7 +227,10 @@ export function recordReview(
   return {
     ok: true,
     request: done,
-    message: resultId ? `Thanks, ${first}. Your edit is saved as a new version and your review is recorded.` : `Thanks, ${first}. Your review is recorded${request.version ? ` for version ${request.version}` : ""}.`,
+    message:
+      resultId || libraryVersion
+        ? `Thanks, ${first}. Your edit is saved as a new version and your review is recorded.`
+        : `Thanks, ${first}. Your review is recorded${request.version ? ` for version ${request.version}` : ""}.`,
   };
 }
 

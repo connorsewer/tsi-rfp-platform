@@ -1,0 +1,214 @@
+import { createHash } from "node:crypto";
+import { asc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { CONTENT_TYPE, CONTENT_VERSION_VIA } from "@/lib/domain/enums";
+import { content_item_versions, content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { ensureFts, indexContentItem, tagText } from "@/lib/retrieve/fts";
+import { APPROVED_TRUST } from "@/lib/retrieve/trust";
+
+/**
+ * Hand-written library text. The only writers of a library item's words after import: an
+ * edit never overwrites without a trace, it writes the next row in `content_item_versions`
+ * and moves the item's version on. New words on an approved item go back to review, the
+ * same rule an approved answer follows, because nobody has approved them yet. Promotion
+ * stays `promoteContentItem`'s (always-human list); nothing here can raise trust.
+ */
+
+export type ContentItemRow = typeof content_items.$inferSelect;
+export type ContentVersionRow = typeof content_item_versions.$inferSelect;
+type Via = (typeof CONTENT_VERSION_VIA)[number];
+
+export type EditContentResult =
+  | { ok: true; item: ContentItemRow; version: number; demoted: boolean }
+  | { ok: false; message: string };
+
+/** Every version of an item's words, oldest first. Items never edited have none. */
+export function contentVersions(db: Db, content_item_id: string): ContentVersionRow[] {
+  return db.select().from(content_item_versions).where(eq(content_item_versions.content_item_id, content_item_id)).orderBy(asc(content_item_versions.version)).all();
+}
+
+/** Same formula as the importer's `contentHash`, so snapshots and dedup read edits the same way. */
+export const contentHash = (title: string, body: string) => createHash("sha256").update(`${title}\n${body}`, "utf8").digest("hex");
+
+const reindex = (db: Db, item: ContentItemRow) => {
+  ensureFts(db);
+  indexContentItem(db, { content_item_id: item.content_item_id, title: item.title, body: item.content_text_or_reference, tags: tagText(item.line_of_business_tags, item.domain_tags) });
+};
+
+/**
+ * Writes version n+1 of a library item. `via` says how the words arrived: typed in the app,
+ * through a review link, or accepted from an uploaded document.
+ */
+export function editContentItem(
+  db: Db,
+  input: { content_item_id: string; title?: string; body: string; actor_id: string; via?: Exclude<Via, "import">; note?: string; related_object_id?: string; base_version?: number },
+): EditContentResult {
+  const actor = input.actor_id.trim();
+  if (!actor) return { ok: false, message: "A person has to make this change." };
+  const body = input.body.replace(/\r\n/g, "\n").trim();
+  if (!body) return { ok: false, message: "An entry needs text." };
+
+  const result = db.transaction((tx) => {
+    const item = tx.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+    if (!item) return { ok: false, message: "No such library item." } as const;
+    if (input.base_version !== undefined && input.base_version !== item.version) {
+      return { ok: false, message: `Someone saved version ${item.version} while you were editing. Reload to see it, then edit again.` } as const;
+    }
+    const title = input.title?.trim() || item.title;
+    if (title === item.title && body === item.content_text_or_reference) return { ok: false, message: "Nothing changed, so no version was written." } as const;
+
+    // The words it started with become a version the first time anyone edits it.
+    const hasHistory = tx.select({ v: content_item_versions.version }).from(content_item_versions).where(eq(content_item_versions.content_item_id, item.content_item_id)).get();
+    if (!hasHistory) {
+      tx.insert(content_item_versions)
+        .values({
+          content_item_id: item.content_item_id,
+          version: item.version,
+          title: item.title,
+          body: item.content_text_or_reference,
+          content_hash: item.content_hash,
+          actor_id: "retrieve.import",
+          via: "import",
+          created_at: item.created_at,
+        })
+        .run();
+    }
+
+    const at = new Date().toISOString();
+    const version = item.version + 1;
+    const hash = contentHash(title, body);
+    tx.insert(content_item_versions)
+      .values({
+        content_item_id: item.content_item_id,
+        version,
+        title,
+        body,
+        content_hash: hash,
+        actor_id: actor,
+        via: input.via ?? "app",
+        note: input.note?.trim() || null,
+        related_object_id: input.related_object_id ?? null,
+        created_at: at,
+      })
+      .run();
+
+    const demoted = (APPROVED_TRUST as readonly string[]).includes(item.trust_status);
+    const updated = tx
+      .update(content_items)
+      .set({
+        title,
+        content_text_or_reference: body,
+        content_hash: hash,
+        version,
+        ...(demoted ? { trust_status: "review_needed" as const } : {}),
+        // A re-import must not put the old words back over a person's edit (see writeRow).
+        metadata: { ...item.metadata, edited_in_app: { version, at, by: actor } },
+      })
+      .where(eq(content_items.content_item_id, item.content_item_id))
+      .returning()
+      .get();
+
+    const correlation_id = `content-edit-${item.content_item_id}`;
+    tx.insert(workflow_events)
+      .values({
+        correlation_id,
+        event_type: "content.edited",
+        previous_state: String(item.version),
+        new_state: String(version),
+        actor_type: "user",
+        actor_id: actor,
+        reason: input.note?.trim() || null,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null },
+      })
+      .run();
+
+    if (demoted) {
+      const note = `Version ${version} changed the words, so the approval of version ${item.version} no longer covers them.`;
+      const ledger = tx
+        .insert(verification_ledger)
+        .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: "review_needed", actor_id: actor, note })
+        .returning()
+        .get();
+      tx.insert(workflow_events)
+        .values({
+          correlation_id,
+          event_type: "content.trust_status_changed",
+          previous_state: item.trust_status,
+          new_state: "review_needed",
+          actor_type: "user",
+          actor_id: actor,
+          reason: note,
+          related_object_type: "content_item",
+          related_object_id: item.content_item_id,
+          metadata: { ledger_id: ledger.ledger_id, cause: "edited" },
+        })
+        .run();
+    }
+
+    return { ok: true, item: updated, version, demoted } as const;
+  });
+  if (result.ok) reindex(db, result.item);
+  return result;
+}
+
+type ContentType = (typeof CONTENT_TYPE)[number];
+
+export type CreateContentResult = { ok: true; item: ContentItemRow } | { ok: false; message: string };
+
+/**
+ * A library entry written by hand. It starts unreviewed like anything imported (BR-012):
+ * the writer can send it for review or record a trust decision next.
+ */
+export function createContentItem(
+  db: Db,
+  input: { title: string; body: string; content_type?: ContentType; domain_tags?: string[]; line_of_business_tags?: string[]; actor_id: string; note?: string },
+): CreateContentResult {
+  const actor = input.actor_id.trim();
+  if (!actor) return { ok: false, message: "A person has to write the entry." };
+  const title = input.title.trim();
+  const body = input.body.replace(/\r\n/g, "\n").trim();
+  if (!title) return { ok: false, message: "Give the entry a question or heading." };
+  if (!body) return { ok: false, message: "An entry needs text." };
+
+  const result = db.transaction((tx) => {
+    const at = new Date().toISOString();
+    const hash = contentHash(title, body);
+    const item = tx
+      .insert(content_items)
+      .values({
+        title,
+        content_type: input.content_type ?? "atomic_answer",
+        content_text_or_reference: body,
+        content_hash: hash,
+        domain_tags: input.domain_tags ?? [],
+        line_of_business_tags: input.line_of_business_tags ?? [],
+        origin: "manual",
+        origin_ref: null,
+        owner_id: null,
+        metadata: { edited_in_app: { version: 1, at, by: actor } },
+        created_at: at,
+      })
+      .returning()
+      .get();
+    tx.insert(content_item_versions)
+      .values({ content_item_id: item.content_item_id, version: 1, title, body, content_hash: hash, actor_id: actor, via: "app", note: input.note?.trim() || null, created_at: at })
+      .run();
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: `content-edit-${item.content_item_id}`,
+        event_type: "content.created",
+        new_state: item.trust_status,
+        actor_type: "user",
+        actor_id: actor,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { version: 1, content_type: item.content_type, characters: body.length },
+      })
+      .run();
+    return { ok: true, item } as const;
+  });
+  reindex(db, result.item);
+  return result;
+}
