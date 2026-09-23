@@ -78,6 +78,20 @@ export const policy = {
     /** D-018. A review link stops working this many days after it is made. */
     review_link_expiry_days: pending(14, "Connor Laughlin", "Connor confirmed 14 days with D-018 on 2026-09-23. Shown as pending until this page records approvals."),
   },
+  library: {
+    /**
+     * D-023. Months between rechecks of an approved library answer, by subject area; an item
+     * tagged with several uses the shortest. Facts that change often (prices, security
+     * controls, compliance status, financials) come round twice a year.
+     */
+    review_cadence_months: pending(
+      { default: 12, pricing: 6, information_security: 6, compliance: 6, finance: 6, attachments_and_certifications: 6 } as Record<string, number>,
+      "Nikki Parker",
+      "Proposed with the value roadmap (item C). A person's recheck restamps the next date.",
+    ),
+    /** Days ahead a recheck shows in Today, so it can be batched before it falls due. */
+    review_due_window_days: pending(14, "Nikki Parker", "Two weeks' notice, batched into one Today item."),
+  },
   spend: {
     /** USD per provider for the week. Enforced by the gateway; only Connor edits (plan §8b). */
     ceilings_usd: pending(
