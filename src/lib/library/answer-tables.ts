@@ -4,7 +4,8 @@
  */
 export function withTables(text: string): Array<string | string[][]> {
   const lines = text.split("\n");
-  const cells = (l: string) => (l.includes(" | ") ? l.split(" | ").map((c) => c.trim()) : null);
+  // A row whose last cell is empty ends in " |" once the answer is trimmed.
+  const cells = (l: string) => (l.includes(" | ") ? (l.endsWith(" |") ? `${l} ` : l).split(" | ").map((c) => c.trim()) : null);
   const out: Array<string | string[][]> = [];
   let prose: string[] = [];
   let i = 0;
