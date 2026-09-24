@@ -60,14 +60,16 @@ export async function decomposeRequirements(
     return { status: "skipped", reason: "No questionnaire or solicitation text to decompose.", ...empty };
   }
 
-  // normalized text -> requirement_id, seeded with what a previous run wrote so a re-run adds nothing twice.
+  // Text key -> requirement_id, seeded with what a previous run wrote so a re-run adds nothing twice.
+  // Both the source text and the model's normalized wording count: the wording changes between runs.
+  const keys = (r: { requirement_text: string; normalized_requirement: string | null }) => [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""].filter(Boolean);
   const seen = new Map<string, string>(
     db
       .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement })
       .from(requirements)
       .where(eq(requirements.rfp_id, rfp_id))
       .all()
-      .map((r) => [normalize(r.normalized_requirement || r.requirement_text), r.requirement_id] as const),
+      .flatMap((r) => keys(r).map((k) => [k, r.requirement_id] as const)),
   );
   const ai_run_ids: string[] = [];
   const by_kind: Record<string, number> = {};
@@ -101,8 +103,8 @@ export async function decomposeRequirements(
           noise_dropped++;
           continue;
         }
-        const key = normalize(req.normalized_requirement || req.requirement_text);
-        const existing = seen.get(key);
+        const reqKeys = keys(req);
+        const existing = reqKeys.map((k) => seen.get(k)).find(Boolean);
         if (existing) {
           duplicates_dropped++;
           minted.set(req.temp_id, existing); // a child of a duplicate still hangs off the kept row
@@ -110,7 +112,7 @@ export async function decomposeRequirements(
         }
         const requirement_id = crypto.randomUUID();
         minted.set(req.temp_id, requirement_id);
-        seen.set(key, requirement_id);
+        for (const k of reqKeys) seen.set(k, requirement_id);
         kept.push({ req, requirement_id }); // the id travels with the row: a model may reuse a temp_id
       }
 
@@ -127,8 +129,8 @@ export async function decomposeRequirements(
             rfp_id,
             parent_requirement_id: req.parent_temp_id ? minted.get(req.parent_temp_id) ?? null : null,
             ordinal: ordinal++,
-            requirement_text: req.requirement_text,
-            normalized_requirement: req.normalized_requirement,
+            requirement_text: withoutLabel(req.requirement_text, req.source_label),
+            normalized_requirement: withoutLabel(req.normalized_requirement, req.source_label),
             category: req.category,
             kind,
             mandatory_level: req.mandatory_level,
@@ -214,6 +216,25 @@ function artifactExists(db: Db, rfp_id: string, name: string): boolean {
 
 export function normalize(text: string): string {
   return text.toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "").trim();
+}
+
+/** "1.01 ", "4.2) ", "A.3: " or "2. " at the start: an outline label, not part of what is asked. A bare "3 " is kept. */
+const LEADING_LABEL = /^\s*\(?(?:(?:[A-Za-z]|\d+)(?:\.\d+)+[.):]?|\d+[.)])\s+(?=\S)/;
+
+/** The key two runs agree on: one window writes "1.01 Describe your company", another "Describe your company". Pure. */
+export function sameKey(text: string): string {
+  return normalize(text.replace(LEADING_LABEL, ""));
+}
+
+/** The text without the row's own label in front: the Label column already shows it. Pure. */
+export function withoutLabel<T extends string | null>(text: T, label: string | null | undefined): T {
+  if (!text || !label) return text;
+  const t = text.trimStart();
+  const l = label.trim();
+  if (!l || !t.startsWith(l)) return text;
+  // "1.1 Describe" loses its label; "1.10 Describe" and "1.1.2 Describe" are other labels and stay whole.
+  const gap = /^[.):]?\s+(?=\S)/.exec(t.slice(l.length));
+  return (gap ? t.slice(l.length + gap[0].length) : text) as T;
 }
 
 /** XLSX items only: the sheet layouts that hold the answer columns. */

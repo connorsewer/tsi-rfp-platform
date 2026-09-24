@@ -212,5 +212,8 @@ function autoCopyPatch(
  * it in `submission_timezone`, but every reader then read it in the server's zone).
  */
 export function isoOrNull(value: string, zone?: string | null): string | null {
+  // "2026-10-30 14:00 (Pacific Time)": a zone the model wrote after the time, read as the zone when a clock can read it.
+  const m = /^(.*\d)\s*\(([^()]+)\)\s*$/.exec(value.trim());
+  if (m && validZone(m[2])) return instantOrNull(m[1], m[2]);
   return instantOrNull(value, zone);
 }
