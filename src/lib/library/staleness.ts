@@ -2,7 +2,7 @@ import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { policy } from "@/config/policy";
 
 /**
- * Audit A-05 (D-060). One out-of-date question, asked with this month's date, for the library,
+ * Audit A-05 (D-062). One out-of-date question, asked with this month's date, for the library,
  * rechecks and drafting alike. It is the draft-time read D-034 checked live on 16 passages
  * (stale ones 0.99 to 1.00, current ones 0.01 to 0.78, "founded in 1970" 0.23); the tagging
  * pass's own question, which read the founding year at 0.81, is retired.
@@ -63,7 +63,7 @@ interface Source {
 }
 
 /**
- * The entry's out-of-date read of its current text, or null. An entry tagged before D-060 has
+ * The entry's out-of-date read of its current text, or null. An entry tagged before D-062 has
  * only the tagging pass's read; it stands until the entry is read again.
  */
 export function stalenessOf(item: Source): Staleness | null {

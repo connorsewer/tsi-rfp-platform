@@ -48,7 +48,7 @@ export interface Enrichment {
   topic_suggestion: { value: string; probability: number } | null;
   topics_added: string[];
   lob_suggestion: { value: string; probability: number } | null;
-  /** Before D-060 the tagging pass asked its own out-of-date question. Now `metadata.stale_read` holds the read. */
+  /** Before D-062 the tagging pass asked its own out-of-date question. Now `metadata.stale_read` holds the read. */
   out_of_date_probability?: number | null;
   out_of_date?: boolean;
   /** Answers only (D-027): Jev's probability that the answer is written for one client or contract. */
