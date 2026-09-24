@@ -2,7 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { TIMEZONES, isTimezone } from "@/components/rfp/timezones";
-import { cn } from "@/lib/utils";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 /** Extracted fields that hold a date and time. Stored as the package's wall time, beside the submission time zone. */
 const DATETIME_FIELDS = new Set(["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "submission_deadline"]);
@@ -59,22 +59,15 @@ export function FieldValueInput({
   const kind = fieldKind(name);
   if (kind === "timezone") {
     return (
-      <select
+      <ChoiceSelect
         id={id}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn("rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus", className)}
+        onValueChange={onChange}
+        placeholder="Choose a time zone"
+        options={TIMEZONES.map(([zone, text]) => ({ value: zone, label: text }))}
+        className={className}
         {...aria}
-      >
-        <option value="" disabled>
-          Choose a time zone
-        </option>
-        {TIMEZONES.map(([zone, text]) => (
-          <option key={zone} value={zone}>
-            {text}
-          </option>
-        ))}
-      </select>
+      />
     );
   }
   return (

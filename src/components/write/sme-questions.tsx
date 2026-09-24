@@ -44,7 +44,7 @@ async function copyQuestion(r: SmeRow) {
 /** Chips only where a row differs (design audit UI-02): waiting on you is a pill, overdue reads in emphasis, the rest are words. */
 function RowState({ row, now }: { row: SmeRow; now: Date }) {
   if (row.status === "pending_dispatch_approval") return <StatePill mine>{statusWord(row, now)}</StatePill>;
-  return <span className={cn("shrink-0 text-meta", isOverdue(row, now) ? "font-medium text-attention" : "text-muted-foreground")}>{statusWord(row, now)}</span>;
+  return <span className={cn("shrink-0 text-meta", isOverdue(row, now) ? "font-semibold text-attention" : "text-muted-foreground")}>{statusWord(row, now)}</span>;
 }
 
 /** "Danielle (Dani) Smathers" goes by Dani. */
@@ -300,7 +300,7 @@ export function SmeQuestions({
                       )}
                     >
                       <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate font-medium">{r.subject}</span>
+                        <span className="min-w-0 flex-1 truncate">{r.subject}</span>
                         <RowState row={r} now={now} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
@@ -338,7 +338,7 @@ export function SmeQuestions({
                   <p className="text-table">
                     {open.person ? (
                       <>
-                        To <b className="font-medium">{open.person.name}</b>
+                        To <b className="font-semibold">{open.person.name}</b>
                         {open.person.title || open.person.department ? <span className="text-muted-foreground">, {open.person.title ?? open.person.department}</span> : null}
                         <span className="text-muted-foreground">
                           {" "}
@@ -374,7 +374,7 @@ export function SmeQuestions({
                     <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
                       <Copy aria-hidden />
                       Copy subject and body
-                      <kbd className="kbd ml-1">C</kbd>
+                      <kbd aria-hidden className="kbd ml-1">C</kbd>
                     </Button>
                   </div>
                 </section>
@@ -426,7 +426,7 @@ export function SmeQuestions({
                   <section aria-label="Their answer" className="flex flex-col gap-2 border-t border-border pt-4">
                     {open.answer ? (
                       <>
-                        <h3 className="text-table font-medium">Their answer</h3>
+                        <h3 className="text-table font-semibold">Their answer</h3>
                         <p className="text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
                         <p className="text-meta text-muted-foreground">
                           Recorded by {actorName(open.answer.by, names)}

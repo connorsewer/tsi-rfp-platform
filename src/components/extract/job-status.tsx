@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface JobLine {
   status: string;
@@ -13,7 +13,7 @@ export function JobStatus({ job, what }: { job: JobLine | null | undefined; what
   if (job.status === "running" || job.status === "queued") {
     return (
       <span role="status" className="inline-flex items-center gap-1.5 text-table text-activity">
-        <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
+        <Spinner className="size-3.5" />
         {job.progress_message ?? `${what} running`}
         {job.progress > 0 && `, ${Math.round(job.progress * 100)}%`}
       </span>

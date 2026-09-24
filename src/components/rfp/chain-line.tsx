@@ -1,11 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import type { ChainStatus } from "@/lib/chain/status";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * D-067 (audit D-01, D-03). One quiet line in the stage bar: what the AI is working on, a
@@ -37,12 +37,12 @@ export function ChainLine({ status }: { status: ChainStatus }) {
     return () => clearInterval(id);
   }, [live, router]);
 
-  const link = "text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus";
+  const link = "text-link underline-offset-2 hover:underline focus-visible:focus-ring";
   let body: React.ReactNode = null;
   if (status.running) {
     body = (
       <>
-        <LoaderCircle aria-hidden className="size-3.5 shrink-0 animate-[tsi-spin_900ms_linear_infinite] text-activity" />
+        <Spinner className="size-3.5 shrink-0 text-activity" />
         <span className="truncate">
           <span className="text-muted-foreground">Working on it: </span>
           {status.running.message}

@@ -376,7 +376,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           <div className="@container min-w-0 md:border-l md:border-border">
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
-                <span aria-live="polite" className="truncate font-medium">
+                <span aria-live="polite" className="truncate font-semibold">
                   {countGrouped(picked.size, "entry", "entries")} picked
                   {pickedHidden > 0 && <span className="font-normal text-muted-foreground"> · {fmt(pickedHidden)} not in this view</span>}
                 </span>

@@ -17,7 +17,7 @@ import { readInstant, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 // TSI's clock, the same one the detail page shows (D-052), not the browser's.
 const day = (iso: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE }) ?? iso;
@@ -143,7 +143,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                 >
                   <span className="flex items-center gap-1.5">
                     {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-medium")}>{r.subject}</span>
+                    <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")}>{r.subject}</span>
                     <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received)}</span>
                   </span>
                   <span className="truncate text-meta text-muted-foreground">
@@ -214,7 +214,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
               >
                 <td className={cn(TD, "pl-6 text-muted-foreground tabular-nums group-data-selected:shadow-[inset_2px_0_0_var(--activity)]")}>{day(r.received)}</td>
                 <th scope="row" className={cn(TD, "max-w-0 text-left font-normal")}>
-                  <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-medium")}>
+                  <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
                     {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                     <span className="truncate">{r.subject}</span>
                   </Link>

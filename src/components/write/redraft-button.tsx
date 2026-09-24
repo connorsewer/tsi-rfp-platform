@@ -1,10 +1,10 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
+import { Spinner } from "@/components/ui/spinner";
 
 type Result = { ok: boolean; message: string };
 
@@ -51,7 +51,7 @@ export function RedraftButton({ rfpId, requirementId, cost, run }: { rfpId: stri
       title="Draft a new version from the current library. This version stays."
       className="inline-flex items-center gap-1 rounded-xs whitespace-nowrap text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:text-muted-foreground disabled:no-underline"
     >
-      {pending && <LoaderCircle aria-hidden className="size-3.5 animate-spin" />}
+      {pending && <Spinner className="size-3.5" />}
       {pending ? "Redrafting" : asking ? (cost ? `Redraft for ${cost}?` : "Redraft now?") : "Redraft"}
     </button>
   );

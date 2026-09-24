@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { label } from "./labels";
 import { TIMEZONES } from "./timezones";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface RfpDetailsValues {
   rfp_id: string;
@@ -175,7 +176,7 @@ export function RfpDetailsDialog({
                 Cancel
               </Button>
               <Button type="submit" disabled={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Save
               </Button>
             </DialogFooter>

@@ -35,7 +35,7 @@ export function FormField({
   });
   return (
     <Field orientation={orientation} data-invalid={error ? true : undefined} className={cn("gap-1.5", className)}>
-      <FieldLabel htmlFor={children.props.id ?? id} className="text-table font-medium">
+      <FieldLabel htmlFor={children.props.id ?? id} className="text-table">
         {label}
       </FieldLabel>
       {control}

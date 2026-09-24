@@ -1,6 +1,5 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -13,6 +12,7 @@ import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view"
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { addToRfp, classify, convert, review } from "@/app/intake/actions";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
@@ -42,7 +42,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
           })
         }
       >
-        {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+        {pending && <Spinner />}
         {pending ? "Reading" : retry ? "Try the classifier again" : "Read it now"}
       </Button>
       {notice && (
@@ -123,7 +123,7 @@ export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Park
         <span className="ml-auto flex flex-wrap items-center gap-2">
           {d.missing && <span className="text-meta text-muted-foreground">{d.missing}</span>}
           <Button type="submit" data-primary-act disabled={!!d.missing || pending} aria-busy={pending}>
-            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            {pending && <Spinner />}
             {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
             <KbdHint onDark>⌘↵</KbdHint>
           </Button>

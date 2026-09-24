@@ -46,7 +46,7 @@ export function AddendumCheck({
           }
         >
           <p className="text-pretty">
-            <b className="font-medium break-all">{a.name}</b> <span className="text-muted-foreground">arrived {formatDateTime(a.added_at)}, after the questions were read.</span>{" "}
+            <b className="font-semibold break-all">{a.name}</b> <span className="text-muted-foreground">arrived {formatDateTime(a.added_at)}, after the questions were read.</span>{" "}
             {a.mentions.length === 0 && a.dates.length === 0 && <span className="text-muted-foreground">It names no question and moves no date. Read it, then mark it checked.</span>}
           </p>
           {a.dates.length > 0 && (
@@ -57,7 +57,7 @@ export function AddendumCheck({
                     <input type="checkbox" name="date" value={d.field} defaultChecked className={`${CHECKBOX} mt-px`} />
                     <span className="grid gap-0.5 text-pretty">
                       <span>
-                        Move the {FIELD[d.field].toLowerCase()} from {day(d.current)} to <b className="font-medium">{day(d.proposed)}</b>
+                        Move the {FIELD[d.field].toLowerCase()} from {day(d.current)} to <b className="font-semibold">{day(d.proposed)}</b>
                       </span>
                       <span className="text-xs text-muted-foreground">{d.excerpt}</span>
                     </span>

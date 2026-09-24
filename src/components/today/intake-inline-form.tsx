@@ -2,7 +2,6 @@
 
 import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -15,6 +14,7 @@ import type { PersonChoice } from "@/lib/intake/intake-view";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -106,7 +106,7 @@ export function IntakeInlineForm({
                   )}
                 >
                   <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate font-medium">{it.subject}</span>
+                  <span className="min-w-0 flex-1 truncate">{it.subject}</span>
                   <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDayTime(it.received)}</span>
                 </button>
               </li>
@@ -163,7 +163,7 @@ export function IntakeInlineForm({
           </Button>
         )}
         <Button type="submit" data-primary-act disabled={!!d.missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
           {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
           <KbdHint onDark>⌘↵</KbdHint>

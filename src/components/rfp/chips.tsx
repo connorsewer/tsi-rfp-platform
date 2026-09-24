@@ -37,7 +37,7 @@ export function GovernanceChip({ verdict, children, explain }: { verdict: Verdic
   if (!explain) return chip;
   return (
     <Tooltip>
-      <TooltipTrigger className="rounded-xs outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring">{chip}</TooltipTrigger>
+      <TooltipTrigger className="rounded-xs focus-visible:focus-ring">{chip}</TooltipTrigger>
       <TooltipContent>{explain}</TooltipContent>
     </Tooltip>
   );

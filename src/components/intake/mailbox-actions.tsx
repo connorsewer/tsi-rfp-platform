@@ -1,7 +1,7 @@
 "use client";
 
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ChevronDown, Inbox, LoaderCircle, Mail, Sparkles } from "lucide-react";
+import { ChevronDown, Inbox, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -12,9 +12,11 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
-import { usd } from "@/lib/format/money";
+import { Spinner } from "@/components/ui/spinner";
+
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
 
@@ -100,7 +102,7 @@ export function MailboxActions({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger disabled={busy} aria-busy={busy} className={buttonVariants({ variant: "outline" })}>
-          {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Inbox aria-hidden />}
+          {busy ? <Spinner /> : <Inbox aria-hidden />}
           {checking ? "Checking" : reading ? "Reading" : "Mailbox"}
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
@@ -142,7 +144,7 @@ export function MailboxActions({
 
           {mode === "result" && result ? (
             <div className="grid gap-4 text-table" role="status">
-              <p className="font-medium">{mailboxSummary(result)}.</p>
+              <p className="font-semibold">{mailboxSummary(result)}.</p>
               <ul className="grid gap-2">
                 {result.lines.map((line, i) => (
                   <li key={`${line.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">

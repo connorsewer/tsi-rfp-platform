@@ -12,11 +12,7 @@ import { TIMEZONES } from "@/components/rfp/timezones";
 import { ENTITY } from "@/lib/domain/enums";
 import { RFP_LINES } from "@/lib/rfp/entity";
 import { createRfp } from "@/app/work/actions";
-
-/** Common submission zones (IANA names, so the deadline converts). Canada first: TSI Canada bids there most. */
-
-const SELECT =
-  "h-9 w-full rounded-sm border border-input bg-card px-2 text-reading outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 /** rfps-portfolio.md Add RFP. Controlled so the page's N key can open it. */
 export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -63,22 +59,11 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="line_of_business">Line of business</Label>
-              <select id="line_of_business" name="line_of_business" defaultValue="" required className={SELECT}>
-                <option value="" disabled>
-                  Choose a line of business
-                </option>
-                {RFP_LINES.map((lob) => (
-                  <option key={lob} value={lob}>{label(lob)}</option>
-                ))}
-              </select>
+              <ChoiceSelect id="line_of_business" name="line_of_business" required placeholder="Choose a line of business" options={RFP_LINES.map((lob) => ({ value: lob, label: label(lob) }))} />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="entity">Entity</Label>
-              <select id="entity" name="entity" defaultValue="TSI" className={SELECT}>
-                {ENTITY.map((e) => (
-                  <option key={e} value={e}>{label(e)}</option>
-                ))}
-              </select>
+              <ChoiceSelect id="entity" name="entity" defaultValue="TSI" options={ENTITY.map((e) => ({ value: e, label: label(e) }))} />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -88,14 +73,13 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="submission_timezone">Time zone</Label>
-              <select id="submission_timezone" name="submission_timezone" defaultValue="" required={!!deadline} className={SELECT}>
-                <option value="" disabled={!!deadline}>{deadline ? "Choose the deadline's time zone" : "Not known yet"}</option>
-                {TIMEZONES.map(([zone, text]) => (
-                  <option key={zone} value={zone}>
-                    {text}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect
+                id="submission_timezone"
+                name="submission_timezone"
+                required={!!deadline}
+                placeholder={deadline ? "Choose the deadline's time zone" : "Not known yet"}
+                options={TIMEZONES.map(([zone, text]) => ({ value: zone, label: text }))}
+              />
             </div>
           </div>
           {error && (

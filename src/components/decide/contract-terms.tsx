@@ -15,7 +15,7 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
   const fresh = terms.filter((t) => !t.last);
   return (
     <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
-      <p className="text-table font-medium">
+      <p className="text-table font-semibold">
         Contract terms <span className="font-normal text-muted-foreground">· {known.length === terms.length ? `TSI has taken a position on all ${terms.length} before` : `${known.length} of ${terms.length} answered before`}</span>
       </p>
       {known.length > 0 && (

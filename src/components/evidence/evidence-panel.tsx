@@ -3,7 +3,7 @@
 import { monthDayYear } from "@/lib/format/date";
 import { rovingKeys } from "@/components/tsi/roving";
 import { clipAtWord } from "@/lib/text/clip";
-import { Check, ExternalLink, LoaderCircle, PanelRight, X } from "lucide-react";
+import { Check, ExternalLink, PanelRight, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
@@ -17,6 +17,7 @@ import { CopyAnswerButton } from "@/components/library/copy-answer";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { Spinner } from "@/components/ui/spinner";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -68,7 +69,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
           type="button"
           onClick={onClose}
           aria-label="Close the evidence panel"
-          className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+          className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
         >
           <X aria-hidden className="size-4" />
         </button>
@@ -76,8 +77,8 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!ev && <p className="p-4 text-sm text-muted-foreground">Select a citation, a claim or a source to see its evidence here.</p>}
         {loading && (
-          <p className="flex items-center gap-2 p-4 text-xs font-medium text-activity">
-            <LoaderCircle aria-hidden className="size-4 animate-[tsi-spin_900ms_linear_infinite]" /> Loading evidence
+          <p className="flex items-center gap-2 p-4 text-xs text-activity">
+            <Spinner className="size-4" /> Loading evidence
           </p>
         )}
         {error && <p className="p-4 text-sm text-gov-contradicts">{error}</p>}
@@ -239,7 +240,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         <div>
           <TrustChipFor status={i.trust_status} />
         </div>
-        <p className="text-base leading-[22px] font-semibold break-words">{i.title}</p>
+        <p className="text-title-sm font-semibold break-words">{i.title}</p>
         <Facts
           rows={[
             ["Type", label(i.content_type)],
@@ -259,7 +260,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         </div>
       </div>
       <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-surface p-3">
-        <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-table font-medium text-primary-foreground hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-table font-medium text-primary-foreground hover:bg-ink-hover focus-visible:focus-ring">
           Open item <KbdHint onDark>↵</KbdHint>
         </Link>
         {i.length <= i.body.length && <CopyAnswerButton body={i.body} trustStatus={i.trust_status} conditions={i.conditions} />}
@@ -309,7 +310,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                 <TrustChipFor status={i.trust_status} />
                 <Tag>Library item</Tag>
               </div>
-              <p className="text-base leading-[22px] font-semibold break-words">{i.title}</p>
+              <p className="text-title-sm font-semibold break-words">{i.title}</p>
               <Facts
                 rows={[
                   ["Cited by", a.cited_by_claims.length ? `Claim${a.cited_by_claims.length > 1 ? "s" : ""} ${list(a.cited_by_claims)}` : "No claim cites it"],
@@ -368,7 +369,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
           </div>
         )}
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-surface p-3">
-          <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:focus-ring">
             <ExternalLink aria-hidden className="size-4" /> Open in library
           </Link>
         </div>
@@ -391,7 +392,7 @@ function FrozenList({ data, onSelect, limit }: { data: ItemEvidence; onSelect: (
               onClick={() => onSelect(`item:${s.content_item_id}:${a.response_item_id}`)}
               aria-current={selected ? "true" : undefined}
               className={cn(
-                "flex h-8 w-full items-center gap-3 rounded-sm px-2 text-left text-table hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus",
+                "flex h-8 w-full items-center gap-3 rounded-sm px-2 text-left text-table hover:bg-surface-hover focus-visible:focus-ring",
                 selected && "bg-surface-selected",
               )}
             >

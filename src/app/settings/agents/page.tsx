@@ -107,7 +107,7 @@ export default async function AgentsPage() {
                     return (
                       <TableRow key={k.key_id} className={state === "active" ? undefined : "text-muted-foreground"}>
                         <TableCell>
-                          <span className="font-medium whitespace-nowrap">{k.name}</span>
+                          <span className="font-semibold whitespace-nowrap">{k.name}</span>
                           <span className="block font-mono text-meta text-muted-foreground">{k.key_hint}…</span>
                         </TableCell>
                         <TableCell>{k.lanes.join(", ")}</TableCell>

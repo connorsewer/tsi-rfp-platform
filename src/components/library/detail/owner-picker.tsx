@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 type Result = { ok: boolean; message: string };
 
@@ -89,21 +90,14 @@ export function OwnerPicker({
       <label htmlFor={sid} className="sr-only">
         Owner
       </label>
-      <select
+      <ChoiceSelect
         id={sid}
         value={owner}
-        onChange={(e) => setOwner(e.target.value)}
-        className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
-      >
-        <option value="" disabled>
-          Choose a person
-        </option>
-        {people.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.department ? `${p.name}, ${p.department}` : p.name}
-          </option>
-        ))}
-      </select>
+        onValueChange={setOwner}
+        placeholder="Choose a person"
+        options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))}
+        className="w-auto"
+      />
       <label htmlFor={rid} className="text-meta text-muted-foreground">
         Why them (optional)
       </label>

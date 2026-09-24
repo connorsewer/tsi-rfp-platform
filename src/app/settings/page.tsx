@@ -188,10 +188,10 @@ export default async function SettingsPage() {
             </TableBody>
             <TableFooter className="bg-transparent">
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="row" className="h-auto bg-transparent text-table font-medium text-foreground">
+                <TableHead scope="row" className="h-auto bg-transparent text-table font-normal text-foreground">
                   Total, all time
                 </TableHead>
-                <TableCell className="font-medium">{usd(view.total_usd)}</TableCell>
+                <TableCell className="font-semibold">{usd(view.total_usd)}</TableCell>
                 <TableCell />
               </TableRow>
             </TableFooter>
