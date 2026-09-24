@@ -9,6 +9,7 @@ import { winRate } from "@/lib/outcomes/outcomes";
 import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts } from "./portfolio-views";
+import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./zoho-tracked";
 
@@ -148,6 +149,30 @@ describe("Zoho import", () => {
       lifecycle_state: "drafting",
       solicitation_number: "VT-26-9",
     });
+  });
+
+  it("keeps a name or date someone fixed on the header when Zoho changes it later", async () => {
+    const { db, file } = await imported();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const coastal = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;
+    const r = updateRfpDetails(db, {
+      rfp_id: coastal.rfp_id,
+      rfp_name: "Coastal Water: billing and collections",
+      issuer_name: coastal.issuer_name ?? "Coastal Water",
+      solicitation_number: "",
+      line_of_business: "ARM",
+      entity: "TSI",
+      submission_deadline: "",
+      submission_timezone: "",
+      questions_deadline: wallInput(coastal.questions_deadline, coastal.submission_timezone),
+      actor_id: "nikki.parker",
+    });
+    expect(r.ok).toBe(true);
+    const newer = ROWS.map((row) => (row["Record Id"] === "900006" ? { ...row, "RFP Name": "Coastal Water Billing (rev)", Status: "In Progress - Draft with Sales" } : row));
+    const next = await readZohoExport(await exportFile(newer));
+    expect(planZohoImport(db, next.rows, next.headers).rows.find((row) => row.record_id === "900006")).toMatchObject({ action: "update", app_owned: true });
+    applyZohoImport(db, next.rows, "nikki.parker", next.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({ rfp_name: "Coastal Water: billing and collections" });
   });
 
   it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {

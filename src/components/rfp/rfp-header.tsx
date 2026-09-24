@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
 import { OwnerForm } from "@/components/work/owner-form";
+import { saveRfpDetails } from "@/app/work/actions";
+import { ENTITY } from "@/lib/domain/enums";
+import { wallInput } from "@/lib/rfp/details";
+import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
+import { RfpDetailsDialog } from "./details-dialog";
 import { Tag } from "@/components/tsi/state-pill";
 import { LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
@@ -53,6 +58,22 @@ export function RfpHeader({ frame, actorId, lastBid, theRfp, zoho }: { frame: Rf
         <h1 className="min-w-0 truncate text-title font-semibold max-sm:line-clamp-2 max-sm:basis-full max-sm:whitespace-normal" title={rfp.rfp_name}>
           {rfp.rfp_name}
         </h1>
+        <RfpDetailsDialog
+          values={{
+            rfp_id: rfp.rfp_id,
+            rfp_name: rfp.rfp_name,
+            issuer_name: rfp.issuer_name ?? "",
+            solicitation_number: rfp.solicitation_number ?? "",
+            line_of_business: rfp.line_of_business ?? "",
+            entity: rfp.entity ?? entityForLine(rfp.line_of_business),
+            submission_deadline: wallInput(rfp.submission_deadline, rfp.submission_timezone),
+            submission_timezone: rfp.submission_timezone ?? "",
+            questions_deadline: wallInput(rfp.questions_deadline, rfp.submission_timezone),
+          }}
+          lines={rfp.line_of_business === "TSI_CANADA" ? [...RFP_LINES, "TSI_CANADA"] : RFP_LINES}
+          entities={ENTITY}
+          save={saveRfpDetails}
+        />
         {/* Audit C-01: the lifecycle is a state, not the viewer's move, so the pill stays neutral. */}
         <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />
         {rfp.support_tier ? (
