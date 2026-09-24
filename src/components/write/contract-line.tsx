@@ -19,7 +19,7 @@ export function ContractLine({ term }: { term: ContractTerm }) {
   if (!last) return null;
   const others = term.earlier - 1;
   return (
-    <p className="mt-1 text-[13px] text-pretty text-muted-foreground">
+    <p className="mt-1 text-table text-pretty text-muted-foreground">
       <span className="font-medium text-foreground">{term.clause.label}.</span> Last time TSI {POSITION_WORDS[last.position]} (
       <Link href={`/rfps/${last.rfp_id}/drafting?requirement=${last.requirement_id}`} className="text-link underline-offset-2 hover:underline">
         {last.rfp_label}

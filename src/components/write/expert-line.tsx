@@ -93,7 +93,7 @@ export function ExpertLine({
   }
 
   return (
-    <div className={inline ? "contents" : "flex flex-col gap-1 text-[13px]"}>
+    <div className={inline ? "contents" : "flex flex-col gap-1 text-table"}>
       <div className={inline ? "flex min-w-0 items-baseline gap-2" : "flex items-baseline gap-3"} title={inline ? area : undefined}>
         <span className="shrink-0 text-muted-foreground">Expert</span>
         <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
@@ -106,7 +106,7 @@ export function ExpertLine({
                 type="button"
                 disabled={pending}
                 onClick={() => (away ? send(null) : setEditing(true))}
-                className="text-xs text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                className="text-meta text-link underline-offset-2 hover:underline focus-visible:focus-ring"
               >
                 {away ? "Mark back" : "Away?"}
               </button>
@@ -116,7 +116,7 @@ export function ExpertLine({
       </div>
       {editing && owner && (
         <form
-          className={`flex flex-wrap items-center gap-2 text-xs text-muted-foreground ${inline ? "basis-full" : "pl-[52px]"}`}
+          className={`flex flex-wrap items-center gap-2 text-meta text-muted-foreground ${inline ? "basis-full" : "pl-[52px]"}`}
           onSubmit={(e) => {
             e.preventDefault();
             send(until);
@@ -129,7 +129,7 @@ export function ExpertLine({
             min={today}
             value={until}
             onChange={(e) => setUntil(e.target.value)}
-            className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-xs focus-visible:outline-2 focus-visible:outline-focus"
+            className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-meta focus-visible:focus-ring"
           />
           <Button type="submit" size="xs" variant="outline" disabled={pending || !until}>
             Save
@@ -139,7 +139,7 @@ export function ExpertLine({
           </Button>
         </form>
       )}
-      {error && <p className={`text-xs text-gov-contradicts ${inline ? "basis-full" : "pl-[52px]"}`}>{error}</p>}
+      {error && <p className={`text-meta text-gov-contradicts ${inline ? "basis-full" : "pl-[52px]"}`}>{error}</p>}
     </div>
   );
 }
