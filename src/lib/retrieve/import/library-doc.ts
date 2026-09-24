@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { checkZip, DOCX_LIMITS } from "@/lib/ingest/zip-guard";
 
 /**
@@ -109,31 +109,209 @@ function attr(attrs: string, key: string): string | undefined {
   return m ? decodeXmlText(m[1]) : undefined;
 }
 
+// ------------------------------------------------------------ list numbers
+
+/**
+ * List numbers and bullets (D-055). Word keeps a list's "1." or "a." out of the text: a paragraph
+ * names a numbering definition (`w:numPr`, directly or through its style) and Word counts. The
+ * export's numbered headers all share one definition, so Word would count them across the whole
+ * file; an answer library restarts every list at each entry.
+ */
+interface ListLevel {
+  fmt: string;
+  text: string;
+  start: number;
+  style?: string;
+}
+
+export interface Numbering {
+  /** numId -> its levels. */
+  levels: Map<string, Map<number, ListLevel>>;
+  /** Paragraph style -> the list it belongs to. */
+  styles: Map<string, { numId: string; ilvl: number }>;
+}
+
+const val = (xml: string, tag: string) => new RegExp(`<${tag}\\b[^>]*\\bw:val="([^"]*)"`).exec(xml)?.[1];
+
+/** Reads `word/numbering.xml` and `word/styles.xml`. Either may be empty. */
+export function readNumbering(numberingXml: string, stylesXml: string): Numbering {
+  const abstract = new Map<string, Map<number, ListLevel>>();
+  for (const m of numberingXml.matchAll(/<w:abstractNum\b[^>]*\bw:abstractNumId="([^"]*)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g)) {
+    const levels = new Map<number, ListLevel>();
+    for (const l of m[2].matchAll(/<w:lvl\b[^>]*\bw:ilvl="(\d+)"[^>]*>([\s\S]*?)<\/w:lvl>/g)) {
+      levels.set(Number(l[1]), { fmt: val(l[2], "w:numFmt") ?? "decimal", text: decodeXmlText(val(l[2], "w:lvlText") ?? ""), start: Number(val(l[2], "w:start") ?? 1), style: val(l[2], "w:pStyle") });
+    }
+    abstract.set(m[1], levels);
+  }
+  const levels = new Map<string, Map<number, ListLevel>>();
+  for (const m of numberingXml.matchAll(/<w:num\b[^>]*\bw:numId="([^"]*)"[^>]*>([\s\S]*?)<\/w:num>/g)) {
+    const base = abstract.get(val(m[2], "w:abstractNumId") ?? "");
+    if (!base) continue;
+    const own = new Map(base);
+    for (const o of m[2].matchAll(/<w:lvlOverride\b[^>]*\bw:ilvl="(\d+)"[^>]*>([\s\S]*?)<\/w:lvlOverride>/g)) {
+      const start = val(o[2], "w:startOverride");
+      const lvl = own.get(Number(o[1]));
+      if (start && lvl) own.set(Number(o[1]), { ...lvl, start: Number(start) });
+    }
+    levels.set(m[1], own);
+  }
+  const raw = new Map<string, { numId?: string; ilvl?: number; basedOn?: string }>();
+  for (const m of stylesXml.matchAll(/<w:style\b[^>]*\bw:styleId="([^"]*)"[^>]*>([\s\S]*?)<\/w:style>/g)) {
+    const numPr = /<w:numPr>([\s\S]*?)<\/w:numPr>/.exec(m[2])?.[1] ?? "";
+    const ilvl = val(numPr, "w:ilvl");
+    raw.set(m[1], { numId: val(numPr, "w:numId"), ilvl: ilvl === undefined ? undefined : Number(ilvl), basedOn: val(m[2], "w:basedOn") });
+  }
+  const styles = new Map<string, { numId: string; ilvl: number }>();
+  for (const id of raw.keys()) {
+    let s = raw.get(id);
+    for (let hops = 0; s && s.numId === undefined && s.basedOn && hops < 10; hops++) s = raw.get(s.basedOn);
+    if (!s?.numId || s.numId === "0") continue;
+    // A style's level is its own ilvl, else the level that names the style, else the first.
+    const byStyle = [...(levels.get(s.numId) ?? new Map<number, ListLevel>())].find(([, l]) => l.style === id)?.[0];
+    styles.set(id, { numId: s.numId, ilvl: raw.get(id)?.ilvl ?? byStyle ?? 0 });
+  }
+  return { levels, styles };
+}
+
+const ROMAN: Array<[number, string]> = [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]];
+function roman(n: number): string {
+  let out = "";
+  for (const [v, s] of ROMAN) for (; n >= v; n -= v) out += s;
+  return out;
+}
+function letters(n: number): string {
+  // Word's a..z, then aa..zz.
+  const c = String.fromCharCode(97 + ((n - 1) % 26));
+  return c.repeat(Math.floor((n - 1) / 26) + 1);
+}
+function formatNumber(n: number, fmt: string): string {
+  switch (fmt) {
+    case "lowerLetter":
+      return letters(n);
+    case "upperLetter":
+      return letters(n).toUpperCase();
+    case "lowerRoman":
+      return roman(n);
+    case "upperRoman":
+      return roman(n).toUpperCase();
+    case "decimalZero":
+      return String(n).padStart(2, "0");
+    case "none":
+      return "";
+    default:
+      return String(n);
+  }
+}
+
+/** Counts list items through one Word file. `reset` starts every list again (a new entry). */
+export class ListCounter {
+  private counts = new Map<string, number[]>();
+  constructor(private numbering: Numbering) {}
+
+  reset(): void {
+    this.counts.clear();
+  }
+
+  /** The paragraph's marker ("1.", "a.", "•") and level, or null when it is not in a list. */
+  marker(style: string, direct: { numId?: string; ilvl?: number }): { text: string; ilvl: number } | null {
+    const fromStyle = this.numbering.styles.get(style);
+    const numId = direct.numId ?? fromStyle?.numId;
+    if (!numId || numId === "0") return null;
+    const levels = this.numbering.levels.get(numId);
+    if (!levels) return null;
+    const ilvl = direct.ilvl ?? (direct.numId === undefined ? fromStyle?.ilvl : undefined) ?? 0;
+    const lvl = levels.get(ilvl);
+    if (!lvl) return null;
+    if (lvl.fmt === "bullet") return { text: "•", ilvl };
+    const counts = this.counts.get(numId) ?? [];
+    counts[ilvl] = (counts[ilvl] ?? lvl.start - 1) + 1;
+    counts.length = ilvl + 1; // a deeper list starts again under each new item
+    this.counts.set(numId, counts);
+    const text = lvl.text.replace(/%(\d)/g, (_, d: string) => {
+      const k = Number(d) - 1;
+      const l = levels.get(k);
+      return formatNumber(counts[k] ?? l?.start ?? 1, l?.fmt ?? "decimal");
+    });
+    return text.trim() ? { text: text.trim(), ilvl } : null;
+  }
+}
+
+/** One Word file's list definitions, or none when it has no numbering part. */
+export function docxNumbering(docxPath: string): Numbering {
+  const part = (entry: string) => {
+    const r = spawnSync("unzip", ["-p", docxPath, entry], { maxBuffer: 32 * 1024 * 1024 });
+    return r.status === 0 ? r.stdout.toString("utf8") : "";
+  };
+  return readNumbering(part("word/numbering.xml"), part("word/styles.xml"));
+}
+
+// ------------------------------------------------------------ clean text
+
+/** Symbol-font characters Word draws as marks: a check in a capability matrix reads as "ü" without this. */
+const WINGDINGS: Record<string, string> = { "\u00fc": "✓", "\u00fb": "✗", "\u00fd": "☒", "\u00fe": "☑", "\u00a8": "☐", "\u00a7": "▪", "\u00d8": "➢", l: "•", n: "■", o: "□", q: "☐" };
+const SYMBOL: Record<string, string> = { "\u00b7": "•" };
+function symbolText(text: string, font: string): string {
+  const map = /Wingdings/i.test(font) ? WINGDINGS : /Symbol/i.test(font) ? SYMBOL : null;
+  // Word may also store the glyph in the private-use range (U+F0xx).
+  return map ? [...text].map((c) => map[String.fromCharCode(c.charCodeAt(0) & 0xff)] ?? c).join("") : text;
+}
+/** Characters that break search without showing: ligatures read as one letter, zero-width marks, soft hyphens. */
+const LIGATURES: Record<string, string> = { "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl" };
+export const cleanRunText = (text: string) => text.replace(/[\ufb00-\ufb04]/g, (c) => LIGATURES[c]).replace(/[\u200b\u200c\u200e\u200f\u00ad\ufeff]/g, "");
+
 // ------------------------------------------------------- body children
 
 export type BodyChild =
-  | { kind: "p"; style: string; text: string; image: boolean; images: string[] }
-  | { kind: "tbl"; rows: string[][]; images?: string[] };
+  | { kind: "p"; style: string; text: string; image: boolean; images: string[]; list?: { text: string; ilvl: number } | null }
+  /** `rows` keeps each cell's paragraphs on their own lines (the metadata table reads them so);
+   * `cells` is the same table as an answer shows it, one line per row. */
+  | { kind: "tbl"; rows: string[][]; cells?: string[][]; images?: string[] };
+
+/** A list item inside a cell keeps its marker. */
+const marked = (text: string, list: { text: string; ilvl: number } | null | undefined) => (list && text ? `${list.text} ${text}` : text);
+
+/**
+ * A cell as one line of its row: its paragraphs and line breaks joined with "; ", or a space
+ * after a colon, a full stop or before a list item, so a row still lines up with its header.
+ */
+export function cellLine(paras: string[]): string {
+  const parts = paras.flatMap((p) => p.split("\n")).map((p) => p.trim()).filter(Boolean);
+  let out = "";
+  for (const part of parts) {
+    if (!out) out = part;
+    else out += /[.:;!?,]$/.test(out) || /^(?:•|\(?[0-9a-zA-Z]{1,4}[.)])\s/.test(part) ? ` ${part}` : `; ${part}`;
+  }
+  return out;
+}
 
 /**
  * Top-level `<w:body>` children in document order. Paragraphs nested in table
- * cells are folded into their cell, never emitted on their own.
+ * cells are folded into their cell, never emitted on their own; a table inside a
+ * cell folds into that cell too.
  */
-export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGenerator<BodyChild> {
+export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: ListCounter): AsyncGenerator<BodyChild> {
   let tblDepth = 0;
   // Paragraph in progress (top level, or inside a cell).
-  let p: { style: string; text: string; image: boolean; images: string[] } | null = null;
+  let p: { style: string; text: string; image: boolean; images: string[]; numId?: string; ilvl?: number } | null = null;
   let inText = false;
+  let inNumPr = false;
+  // The run in progress and its font, for Wingdings and Symbol glyphs.
+  let inRun = false;
+  let runFont = "";
   // Table in progress: rows -> cells -> paragraph texts.
   let rows: string[][] = [];
+  let answerRows: string[][] = [];
   let cells: string[] = [];
+  let answerCells: string[] = [];
   let cellParas: string[] = [];
+  let cellMarked: string[] = [];
+  let span = 1;
   // Image ids seen in the table in progress, in order; they ride on the table child.
   let tblImages: string[] = [];
 
   for await (const ev of events) {
     if (ev.t === "text") {
-      if (inText && p) p.text += ev.text;
+      if (inText && p) p.text += symbolText(ev.text, runFont);
       continue;
     }
     if (ev.t === "open") {
@@ -142,14 +320,25 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
           tblDepth++;
           if (tblDepth === 1) {
             rows = [];
+            answerRows = [];
             tblImages = [];
           }
           break;
         case "w:tr":
-          if (tblDepth === 1) cells = [];
+          if (tblDepth === 1) {
+            cells = [];
+            answerCells = [];
+          }
           break;
         case "w:tc":
-          if (tblDepth === 1) cellParas = [];
+          if (tblDepth === 1) {
+            cellParas = [];
+            cellMarked = [];
+            span = 1;
+          }
+          break;
+        case "w:gridSpan":
+          if (tblDepth === 1 && !p) span = Math.min(20, Math.max(1, Number(attr(ev.attrs, "w:val")) || 1));
           break;
         case "w:p":
           p = { style: "Normal", text: "", image: false, images: [] };
@@ -157,6 +346,27 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
         case "w:pStyle":
           if (p) p.style = attr(ev.attrs, "w:val") ?? p.style;
           break;
+        case "w:numPr":
+          inNumPr = true;
+          break;
+        case "w:numId":
+          if (p && inNumPr) p.numId = attr(ev.attrs, "w:val");
+          break;
+        case "w:ilvl":
+          if (p && inNumPr) p.ilvl = Number(attr(ev.attrs, "w:val")) || 0;
+          break;
+        case "w:r":
+          inRun = true;
+          runFont = "";
+          break;
+        case "w:rFonts":
+          if (inRun) runFont = `${attr(ev.attrs, "w:ascii") ?? ""} ${attr(ev.attrs, "w:hAnsi") ?? ""}`;
+          break;
+        case "w:sym": {
+          const code = parseInt(attr(ev.attrs, "w:char") ?? "", 16);
+          if (p && Number.isFinite(code)) p.text += symbolText(String.fromCharCode(code), attr(ev.attrs, "w:font") ?? "");
+          break;
+        }
         case "w:t":
           inText = true;
           break;
@@ -184,28 +394,44 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
       case "w:t":
         inText = false;
         break;
+      case "w:numPr":
+        inNumPr = false;
+        break;
+      case "w:r":
+        inRun = false;
+        runFont = "";
+        break;
       case "w:p":
         if (p) {
-          if (tblDepth === 0) yield { kind: "p", ...p };
+          const text = cleanRunText(p.text);
+          const list = lists ? lists.marker(p.style, { numId: p.numId, ilvl: p.ilvl }) : null;
+          if (tblDepth === 0) yield { kind: "p", style: p.style, text, image: p.image, images: p.images, list };
           else {
             // An image in a cell keeps its place as `[image]`; the table numbers it on the way out.
             const marks = p.images.map(() => "[image]").join(" ");
-            if (tblDepth === 1) {
-              cellParas.push([p.text, marks].filter(Boolean).join(" "));
-              tblImages.push(...p.images);
-            }
+            cellParas.push([text, marks].filter(Boolean).join(" "));
+            cellMarked.push([marked(text.trim(), list), marks].filter(Boolean).join(" "));
+            tblImages.push(...p.images);
           }
           p = null;
         }
         break;
       case "w:tc":
-        if (tblDepth === 1) cells.push(cellParas.join("\n").trim());
+        if (tblDepth === 1) {
+          cells.push(cellParas.join("\n").trim());
+          answerCells.push(cellLine(cellMarked));
+          // A cell merged across columns keeps the columns after it under their headers.
+          for (let i = 1; i < span; i++) answerCells.push("");
+        }
         break;
       case "w:tr":
-        if (tblDepth === 1) rows.push(cells);
+        if (tblDepth === 1) {
+          rows.push(cells);
+          answerRows.push(answerCells);
+        }
         break;
       case "w:tbl":
-        if (tblDepth === 1) yield { kind: "tbl", rows, images: tblImages };
+        if (tblDepth === 1) yield { kind: "tbl", rows, cells: answerRows, images: tblImages };
         tblDepth--;
         break;
     }
@@ -228,28 +454,31 @@ const QUESTION_STYLES = new Set(["Question", "TSIQuestionwithoutNumber"]);
 const isMetadataTable = (child: BodyChild) => child.kind === "tbl" && child.rows.some((r) => r[0]?.trim() === "Question Id");
 
 /**
- * Answer text for one paragraph: bullets keep a marker so lists still read as lists. Each image
- * becomes `[image N]`, numbered through `images`, which collects the ids for the record.
+ * Answer text for one paragraph: list items keep their number or bullet so lists still read as
+ * lists. Each image becomes `[image N]`, numbered through `images`, which collects the ids for the record.
  */
 function paragraphText(child: Extract<BodyChild, { kind: "p" }>, images: string[]): string | null {
   const text = child.text.trim();
   const marks = child.images.map((id) => `[image ${images.push(id)}]`).join(" ");
   if (!text) return marks || (child.image ? "[image]" : null);
-  const line = /Bullet/i.test(child.style) ? `${/2$/.test(child.style) ? "  " : ""}• ${text}` : text;
+  const bulletStyle = /Bullet/i.test(child.style);
+  const indent = "  ".repeat(Math.max(child.list?.ilvl ?? 0, bulletStyle && /2$/.test(child.style) ? 1 : 0));
+  const line = child.list ? `${indent}${child.list.text} ${text}` : bulletStyle ? `${indent}• ${text}` : text;
   return marks ? `${line}\n${marks}` : line;
 }
 
-/** A table's rows, with each cell's `[image]` numbered in order. */
+/** A table's rows, one line each, with each cell's `[image]` numbered in order. */
 function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, images: string[]): string {
   const ids = [...(child.images ?? [])];
-  return tableText(child.rows).replace(/\[image\]/g, () => {
+  const rows = child.cells ?? child.rows.map((r) => r.map((c) => cellLine([c])));
+  return tableText(rows).replace(/\[image\]/g, () => {
     const id = ids.shift();
     return id ? `[image ${images.push(id)}]` : "[image]";
   });
 }
 
 /** Assembles records from the body-child stream. */
-export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): AsyncGenerator<LibraryDocRecord> {
+export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, lists?: ListCounter): AsyncGenerator<LibraryDocRecord> {
   let rec: LibraryDocRecord | null = null;
   let inAnswer = false;
   const parts: string[] = [];
@@ -276,6 +505,8 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
         }
         rec.question_id = rec.metadata["Question Id"] ?? "";
         inAnswer = false;
+        // The paragraphs after this table are read only once this entry is open.
+        lists?.reset();
         continue;
       }
       if (rec && inAnswer) {
@@ -308,20 +539,22 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
   if (last) yield last;
 }
 
-/** Parses a raw `word/document.xml` string. Used by the tests. */
-export function parseLibraryDocXml(xml: string): AsyncGenerator<LibraryDocRecord> {
+/** Parses a raw `word/document.xml` string, with the file's list definitions when given. Used by the tests. */
+export function parseLibraryDocXml(xml: string, numbering?: Numbering): AsyncGenerator<LibraryDocRecord> {
   async function* one() {
     yield xml;
   }
-  return parseLibraryEntries(bodyChildren(xmlEvents(one())));
+  const lists = numbering ? new ListCounter(numbering) : undefined;
+  return parseLibraryEntries(bodyChildren(xmlEvents(one()), lists), lists);
 }
 
 /** Streams `word/document.xml` out of the .docx through `unzip -p`. */
 export async function* parseLibraryDoc(docxPath: string): AsyncGenerator<LibraryDocRecord> {
   // D-054: measured before unzip streams it, so a zip bomb is refused, not read for minutes.
   checkZip(docxPath, DOCX_LIMITS, "This Word file");
+  const lists = new ListCounter(docxNumbering(docxPath));
   const child = spawn("unzip", ["-p", docxPath, "word/document.xml"], { stdio: ["ignore", "pipe", "pipe"] });
   child.stderr.resume();
   child.stdout.setEncoding("utf8");
-  yield* parseLibraryEntries(bodyChildren(xmlEvents(child.stdout)));
+  yield* parseLibraryEntries(bodyChildren(xmlEvents(child.stdout), lists), lists);
 }
