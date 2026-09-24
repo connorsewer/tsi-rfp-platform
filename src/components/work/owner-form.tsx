@@ -107,7 +107,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
             </p>
           )}
           {error && (
-            <p role="alert" className="text-sm font-semibold text-gov-red">{error}</p>
+            <p role="alert" className="text-table text-gov-contradicts">{error}</p>
           )}
           <DialogFooter className="items-center">
             <p className="mr-auto text-xs text-muted-foreground">Records as Nikki Parker</p>
