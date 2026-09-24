@@ -1,0 +1,258 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { Db } from "@/lib/domain/db";
+import { facts_registry, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { certificationCheck } from "@/lib/governance/certifications";
+import { effectiveFacts, extractNumbers, flagFor, type FactRow } from "@/lib/governance/numbers";
+import { rawClient } from "@/lib/retrieve/fts";
+import { keptFlags } from "./facts-flags";
+
+/**
+ * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
+ * reads each answer's figures and certification claims against the registry; this keeps what it
+ * found as links, answer to fact (`fact_links`), agreeing or not. Two things use them:
+ * - the Facts registry page says how many library answers state each fact and how many disagree;
+ * - when an import changes a fact, every answer linked to it is read again against the new value
+ *   at once, with no model call (the link already says which fact the words state), and its facts
+ *   flags are replaced, so the Library's Facts filter and the approval check see the change.
+ */
+
+export const CERTIFICATIONS_LABEL = "Certifications";
+
+export interface FactLink {
+  fact_id: string;
+  mention: string;
+  claim_text: string;
+  verdict: GovernanceFlag["verdict"];
+}
+
+const ANSWER_TYPES = ["atomic_answer", "past_response_example"];
+const SKIP_TRUST = ["rejected", "archived", "superseded"];
+
+/** facts-check.ts's hash of an answer's text, repeated so this module doesn't import the checker. */
+const textHashOf = (text: string) => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 32);
+
+/** The words a number flag is about: its detail opens with them in quotes. */
+const quoted = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
+
+/** The certifications fact as the checks read it: the overlay row when there is one. */
+export function certificationsFact(rows: FactRow[]): FactRow | undefined {
+  return effectiveFacts(rows).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
+}
+
+/** Links from a facts read: figures matched to a fact (either way), and every certification claim. */
+export function linksFromFlags(flags: GovernanceFlag[], certFactId: string | undefined): FactLink[] {
+  const out = new Map<string, FactLink>();
+  for (const f of flags) {
+    if (f.kind === "number_check" && f.fact_id && (f.verdict === "green" || f.verdict === "red")) {
+      const mention = quoted(f);
+      if (mention) out.set(`${f.fact_id}\u0000${mention}`, { fact_id: f.fact_id, mention, claim_text: f.claim_text, verdict: f.verdict });
+    } else if (f.kind === "d3_certification" && certFactId) {
+      out.set(`${certFactId}\u0000${f.claim_text}`, { fact_id: certFactId, mention: f.claim_text, claim_text: f.claim_text, verdict: f.verdict });
+    }
+  }
+  return [...out.values()];
+}
+
+export function writeLinks(db: Db, content_item_id: string, content_hash: string, links: FactLink[]): void {
+  const client = rawClient(db);
+  const at = new Date().toISOString();
+  const insert = client.prepare(`INSERT OR REPLACE INTO fact_links (content_item_id, fact_id, mention, claim_text, verdict, content_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`);
+  client.transaction(() => {
+    client.prepare(`DELETE FROM fact_links WHERE content_item_id = ?`).run(content_item_id);
+    for (const l of links) insert.run(content_item_id, l.fact_id, l.mention, l.claim_text, l.verdict, content_hash, at);
+  })();
+}
+
+function linksOf(db: Db, content_item_id: string): Array<FactLink & { content_hash: string }> {
+  return rawClient(db).prepare(`SELECT fact_id, mention, claim_text, verdict, content_hash FROM fact_links WHERE content_item_id = ?`).all(content_item_id) as Array<FactLink & { content_hash: string }>;
+}
+
+interface Row {
+  id: string;
+  body: string;
+  hash: string;
+  meta: string;
+}
+
+function answerRows(db: Db, ids?: string[]): Row[] {
+  if (ids && ids.length === 0) return [];
+  const where = ids ? `AND content_item_id IN (${ids.map(() => "?").join(", ")})` : "";
+  return rawClient(db)
+    .prepare(
+      `SELECT content_item_id AS id, coalesce(content_text_or_reference, '') AS body, content_hash AS hash, coalesce(metadata, '{}') AS meta FROM content_items
+       WHERE content_type IN (${ANSWER_TYPES.map(() => "?").join(", ")}) AND trust_status NOT IN (${SKIP_TRUST.map(() => "?").join(", ")}) ${where}`,
+    )
+    .all(...ANSWER_TYPES, ...SKIP_TRUST, ...(ids ?? [])) as Row[];
+}
+
+interface StoredCheck {
+  text_hash?: string;
+  flags?: GovernanceFlag[];
+  /** From D-085: every figure the read matched to a fact, agreeing ones too. */
+  links?: FactLink[];
+  at?: string;
+  unregistered?: number;
+  rules?: number;
+}
+
+/** An answer's links: its stored facts read (figures) when it was of this text, and a fresh certification read. */
+function linksFor(r: Row, cert: FactRow | undefined): FactLink[] {
+  const stored = (JSON.parse(r.meta) as { facts_check?: StoredCheck }).facts_check;
+  const figures = stored && stored.text_hash === textHashOf(r.body) ? (stored.links ?? linksFromFlags(stored.flags ?? [], undefined)).filter((l) => l.fact_id !== cert?.fact_id) : [];
+  return [...figures, ...linksFromFlags(certificationCheck(r.body, cert?.value_text), cert?.fact_id)];
+}
+
+const sameLinks = (a: FactLink[], b: FactLink[]) => {
+  const key = (l: FactLink) => `${l.fact_id}\u0000${l.mention}\u0000${l.verdict}`;
+  const bs = new Set(b.map(key));
+  return a.length === b.length && a.every((l) => bs.has(key(l)));
+};
+
+/**
+ * Model-free, about a regex pass over the library: brings every answer's links up to its current
+ * text. Answers the facts check never read link only their certification claims until it does.
+ */
+export function refreshFactLinks(db: Db): { changed: number } {
+  const client = rawClient(db);
+  const cert = certificationsFact(db.select().from(facts_registry).all());
+  const existing = new Map<string, Array<FactLink & { content_hash: string }>>();
+  for (const l of client.prepare(`SELECT content_item_id AS id, fact_id, mention, claim_text, verdict, content_hash FROM fact_links`).all() as Array<FactLink & { id: string; content_hash: string }>) {
+    (existing.get(l.id) ?? existing.set(l.id, []).get(l.id)!).push(l);
+  }
+  let changed = 0;
+  for (const r of answerRows(db)) {
+    const had = existing.get(r.id) ?? [];
+    const links = linksFor(r, cert);
+    if (had.every((l) => l.content_hash === r.hash) && sameLinks(had, links)) continue;
+    writeLinks(db, r.id, r.hash, links);
+    changed++;
+  }
+  return { changed };
+}
+
+export interface FactLinkCount {
+  /** Answers that state the fact. */
+  answers: number;
+  /** Of those, answers with a statement of it the registry disagrees with, or a certification claim that may not be made. */
+  disagree: number;
+}
+
+/** Per fact id, the answers in use that state it, on their current text. A superseded row's links count toward the row that replaced it. */
+export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
+  const effective = new Map<string, string>();
+  for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
+    effective.set(c.fact.fact_id, c.fact.fact_id);
+    if (c.superseded) effective.set(c.superseded.fact_id, c.fact.fact_id);
+  }
+  const links = rawClient(db)
+    .prepare(
+      `SELECT l.fact_id, l.content_item_id AS id, max(l.verdict IN ('red', 'blocked')) AS bad FROM fact_links l
+       JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
+       WHERE c.trust_status NOT IN (${SKIP_TRUST.map(() => "?").join(", ")})
+       GROUP BY l.fact_id, l.content_item_id`,
+    )
+    .all(...SKIP_TRUST) as Array<{ fact_id: string; id: string; bad: number }>;
+  const per = new Map<string, Map<string, boolean>>();
+  for (const l of links) {
+    const id = effective.get(l.fact_id) ?? l.fact_id;
+    const m = per.get(id) ?? per.set(id, new Map()).get(id)!;
+    m.set(l.id, (m.get(l.id) ?? false) || l.bad === 1);
+  }
+  return new Map([...per].map(([id, m]) => [id, { answers: m.size, disagree: [...m.values()].filter(Boolean).length }]));
+}
+
+export interface FanOutReport {
+  label: string;
+  from: string;
+  to: string;
+  /** Answers read again. */
+  answers: number;
+  now_disagree: number;
+  now_agree: number;
+}
+
+/**
+ * Compares the registry before and after a write (an import) and, for every fact whose value
+ * changed, reads its linked answers again against the new value. One report per changed fact.
+ */
+export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string }): FanOutReport[] {
+  const after = db.select().from(facts_registry).all();
+  const was = new Map(effectiveFacts(before).map((c) => [c.label, c.fact] as const));
+  const changed = effectiveFacts(after).filter((c) => {
+    const old = was.get(c.label);
+    return old && old.value_text !== c.fact.value_text;
+  });
+  if (!changed.length) return [];
+  // Links as they were read against the old values, before anything is reread.
+  refreshFactLinksAgainst(db, before);
+  return changed.map((c) => fanOutFact(db, after, c.label, was.get(c.label)!, opts));
+}
+
+/** refreshFactLinks, with the certification read made against a given registry. */
+function refreshFactLinksAgainst(db: Db, rows: FactRow[]): void {
+  const cert = certificationsFact(rows);
+  for (const r of answerRows(db)) {
+    const had = linksOf(db, r.id);
+    if (had.length && had.every((l) => l.content_hash === r.hash)) continue;
+    const links = linksFor(r, cert);
+    if (links.length || had.length) writeLinks(db, r.id, r.hash, links);
+  }
+}
+
+function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string }): FanOutReport {
+  const candidate = effectiveFacts(rows).find((c) => c.label === label)!;
+  const fact = candidate.fact;
+  const cert = label === CERTIFICATIONS_LABEL;
+  const ids = new Set([...rows.filter((r) => r.label === label).map((r) => r.fact_id), old.fact_id]);
+  const client = rawClient(db);
+  // A certification the new row no longer allows was a claim no flag (and so no link) named: read every answer's claims again. It is a regex pass.
+  const linkedIds = cert ? undefined : (client.prepare(`SELECT DISTINCT content_item_id AS id FROM fact_links WHERE fact_id IN (${[...ids].map(() => "?").join(", ")})`).all(...ids) as Array<{ id: string }>).map((r) => r.id);
+  const report: FanOutReport = { label, from: old.value_text, to: fact.value_text, answers: 0, now_disagree: 0, now_agree: 0 };
+  const at = new Date().toISOString();
+  const update = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
+
+  for (const r of answerRows(db, linkedIds)) {
+    const all = linksOf(db, r.id).filter((l) => l.content_hash === r.hash);
+    const mine = all.filter((l) => ids.has(l.fact_id));
+    const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
+    const hash = textHashOf(r.body);
+    const stored = meta.facts_check?.text_hash === hash ? meta.facts_check : undefined;
+    // This fact read again: the certification check, or each linked figure against the new value.
+    const fresh: GovernanceFlag[] = cert
+      ? certificationCheck(r.body, fact.value_text)
+      : mine.flatMap((l) => {
+          const m = extractNumbers(l.mention)[0];
+          return m ? [flagFor({ ...m, context: l.claim_text }, candidate)] : [];
+        });
+    if (!mine.length && !fresh.length) continue;
+    const isThisFact = (f: GovernanceFlag) => (cert ? f.kind === "d3_certification" : f.kind === "number_check" && !!f.fact_id && ids.has(f.fact_id));
+    const newLinks = linksFromFlags(fresh, cert ? fact.fact_id : undefined);
+    const others = all.filter((l) => !ids.has(l.fact_id)).map(({ content_hash: _h, ...l }) => l);
+    const facts_check: StoredCheck = {
+      ...(stored ?? { text_hash: hash, unregistered: 0 }),
+      flags: keptFlags([...(stored?.flags ?? []).filter((f) => !isThisFact(f)), ...fresh]),
+      // Certification links are read fresh each time, so only figures are kept with the read.
+      links: [...(stored?.links ?? []).filter((l) => !ids.has(l.fact_id)), ...(cert ? [] : newLinks)],
+      at,
+    };
+    update.run(JSON.stringify({ ...meta, facts_check, fact_change: { label, from: old.value_text, to: fact.value_text, at } }), r.id);
+    writeLinks(db, r.id, r.hash, [...others, ...newLinks]);
+    report.answers++;
+    if (fresh.some((f) => f.verdict === "red" || f.verdict === "blocked")) report.now_disagree++;
+    else report.now_agree++;
+  }
+
+  db.insert(workflow_events)
+    .values({
+      correlation_id: opts.correlation_id ?? randomUUID(),
+      rfp_id: null,
+      event_type: "library.facts_changed",
+      actor_type: "system",
+      actor_id: opts.actor_id,
+      related_object_type: "fact",
+      related_object_id: fact.fact_id,
+      metadata: { ...report },
+    })
+    .run();
+  return report;
+}

@@ -171,7 +171,7 @@ export interface NumberCheckResult {
   output_tokens: number;
 }
 
-function flagFor(mention: NumberMention, candidate: FactCandidate, probability?: number, calibrated?: boolean): GovernanceFlag {
+export function flagFor(mention: NumberMention, candidate: FactCandidate, probability?: number, calibrated?: boolean): GovernanceFlag {
   const { fact, superseded } = candidate;
   const base = { kind: "number_check" as const, claim_text: mention.context, fact_id: fact.fact_id, probability, calibrated };
   const supersedes = superseded ? ` It supersedes the registry row, which says ${superseded.value_text}.` : "";

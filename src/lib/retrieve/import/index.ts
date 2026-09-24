@@ -17,6 +17,7 @@ import { tidyEntry } from "./tidy";
 import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
+import { fanOutFactChanges } from "@/lib/library/fact-links";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -595,10 +596,13 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   // 4. Facts registry plus the demo overlay.
   say("facts registry");
   const facts = present(paths.factsRegistry) ? readFactsRegistry(paths.factsRegistry) : [];
+  const factsBefore = db.select().from(facts_registry).all();
   for (const fact of facts) {
     db.insert(facts_registry).values(fact).onConflictDoUpdate({ target: facts_registry.fact_id, set: fact }).run();
   }
   counts.facts_rows = facts.length;
+  // D-085: a fact whose value changed is read again in every answer that states it.
+  if (factsBefore.length) fanOutFactChanges(db, factsBefore, { actor_id: "retrieve.import", correlation_id });
 
   // 5. SME list -> people and domain_owners.
   say("sme list");
