@@ -10,6 +10,7 @@ import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
 import type { Density } from "./prefs";
+import { ThemeMenu } from "./theme-menu";
 
 export interface RailProps {
   counts: Record<RailCountKey, number>;
@@ -46,7 +47,8 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
           <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
         ) : (
           <>
-            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px]" style={{ width: "auto" }} />
+            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] dark:hidden" style={{ width: "auto" }} />
+            <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] dark:block" style={{ width: "auto" }} />
             <span className="border-l border-border-strong pl-2 text-xs text-muted-foreground">RFX</span>
           </>
         )}
@@ -107,45 +109,48 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
         <Avatar name={actorName} size="md" decorative />
         {!narrow && <span className="min-w-0 flex-1 truncate" title="Every act you record names you">{actorName}</span>}
         {narrow && <span className="sr-only">Signed in as {actorName}</span>}
-        {onToggleDensity && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  onClick={onToggleDensity}
-                  aria-label={density === "compact" ? "Use comfortable rows" : "Use compact rows"}
-                  className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
-                />
-              }
-            >
-              {density === "compact" ? <Rows3 aria-hidden className="size-4" /> : <Rows4 aria-hidden className="size-4" />}
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              {density === "compact" ? "Comfortable rows" : "Compact rows"} <KbdHint className="ml-1">⌘⇧D</KbdHint>
-            </TooltipContent>
-          </Tooltip>
-        )}
-        {onToggleCollapsed && (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  onClick={onToggleCollapsed}
-                  aria-label={collapsed ? "Expand the rail" : "Collapse the rail"}
-                  aria-expanded={!collapsed}
-                  className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
-                />
-              }
-            >
-              <PanelLeft aria-hidden className="size-4" />
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              {collapsed ? "Expand" : "Collapse"} <KbdHint className="ml-1">[</KbdHint>
-            </TooltipContent>
-          </Tooltip>
-        )}
+        <div className={cn("flex items-center", narrow && "flex-col gap-2")}>
+          <ThemeMenu />
+          {onToggleDensity && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={onToggleDensity}
+                    aria-label={density === "compact" ? "Use comfortable rows" : "Use compact rows"}
+                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                  />
+                }
+              >
+                {density === "compact" ? <Rows3 aria-hidden className="size-4" /> : <Rows4 aria-hidden className="size-4" />}
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {density === "compact" ? "Comfortable rows" : "Compact rows"} <KbdHint className="ml-1">⌘⇧D</KbdHint>
+              </TooltipContent>
+            </Tooltip>
+          )}
+          {onToggleCollapsed && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={onToggleCollapsed}
+                    aria-label={collapsed ? "Expand the rail" : "Collapse the rail"}
+                    aria-expanded={!collapsed}
+                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                  />
+                }
+              >
+                <PanelLeft aria-hidden className="size-4" />
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                {collapsed ? "Expand" : "Collapse"} <KbdHint className="ml-1">[</KbdHint>
+              </TooltipContent>
+            </Tooltip>
+          )}
+        </div>
       </div>
     </div>
   );
