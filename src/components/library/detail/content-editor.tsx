@@ -17,6 +17,9 @@ import { typingIn } from "../keys";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 
+
+/** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
+const otherEntry = (to: URL) => to.pathname !== window.location.pathname || to.searchParams.get("id") !== new URLSearchParams(window.location.search).get("id");
 export interface VersionLine {
   version: number;
   who: string;
@@ -124,7 +127,7 @@ export function ContentEditor({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [editing, editable, submit, cancel, open, ids.title]);
-  useUnsavedGuard(editing && dirty, "Discard your changes to this entry?");
+  useUnsavedGuard(editing && dirty, "Discard your changes to this entry?", otherEntry);
 
   const latest = history.at(-1);
   const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;

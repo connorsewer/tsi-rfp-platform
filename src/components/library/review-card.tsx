@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { undoBulk } from "@/app/content/bulk-actions";
 import { FIELD_LABEL } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { overlayOpen } from "@/components/tsi/unsaved-guard";
+import { confirmLeave, overlayOpen } from "@/components/tsi/unsaved-guard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
@@ -82,6 +82,8 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
     if (pending) return;
     // Audit IX-05: the button stays live and says what's missing, instead of sitting disabled.
     if (missing || !choice) return setError(missing ?? "Pick a decision.");
+    // Audit IX-25: an unsaved edit in the editor would be lost, and the decision would land on the saved words.
+    if (!confirmLeave()) return;
     const here = `${window.location.pathname}${window.location.search}`;
     start(async () => {
       const r = await record(id, { choice, note, conditions });
@@ -195,6 +197,7 @@ export function ReviewKeys({ prevHref, nextHref }: { prevHref: string | null; ne
       const to = e.key === "j" ? nextHref : e.key === "k" ? prevHref : null;
       if (!to) return;
       e.preventDefault();
+      if (!confirmLeave()) return;
       router.push(to);
     };
     window.addEventListener("keydown", onKey);

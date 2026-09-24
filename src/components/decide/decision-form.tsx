@@ -134,13 +134,15 @@ export function DecisionForm({
         <legend className={LEGEND}>Who decided</legend>
         <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
           {LANES.map((l, i) => (
-            <label key={l.value} className={choiceClass(lane === l.value)} title={l.help}>
+            <label key={l.value} className={choiceClass(lane === l.value)}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
               <span className="flex-1 truncate">{l.label}</span>
               <kbd className="kbd">⇧{i + 1}</kbd>
             </label>
           ))}
         </div>
+        {/* Audit IX-27: the lane's help sits under the choices, not in a hover-only title. */}
+        <p className={`${HELP} mt-1.5`}>{LANES.find((l) => l.value === lane)?.help}</p>
       </fieldset>
 
       {exec && (

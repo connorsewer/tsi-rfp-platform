@@ -3,6 +3,8 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { formatDeadlineTime } from "@/components/rfp/dates";
+import { label } from "@/components/rfp/labels";
 import { csvCell } from "./csv";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 
@@ -59,9 +61,9 @@ export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
   const fields: Array<{ field: string; app_field: string | null; app_value: string }> = [
     { field: "Name", app_field: "rfp_name", app_value: rfp.rfp_name },
     { field: "Issuer", app_field: "issuer_name", app_value: rfp.issuer_name },
-    { field: "Entity", app_field: "entity", app_value: rfp.entity ?? "not set" },
+    { field: "Entity", app_field: "entity", app_value: rfp.entity ? label(rfp.entity) : "not set" },
     { field: "Line of business", app_field: "line_of_business", app_value: rfp.line_of_business },
-    { field: "Deadline", app_field: "submission_deadline", app_value: rfp.submission_deadline ?? "not set" },
+    { field: "Deadline", app_field: "submission_deadline", app_value: rfp.submission_deadline ? formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone) : "not set" },
     { field: "State", app_field: null, app_value: rfp.lifecycle_state },
     { field: "Decision", app_field: "decision_status", app_value: rfp.decision_state },
     { field: "Tier", app_field: "support_tier", app_value: rfp.support_tier ?? "not assigned" },

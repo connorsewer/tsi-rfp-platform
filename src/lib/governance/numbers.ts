@@ -134,12 +134,17 @@ export function candidatesFor(mention: NumberMention, facts: FactCandidate[]): F
 
 const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 0.005;
 
-/** A floor accepts anything at or above it: "$60B+" is matched by 61e9 and by "$60B+". */
+/**
+ * A floor accepts anything at or above it, up to twice the floor: "$60B+" is matched by 61e9
+ * and by "$60B+", but "95,000 employees" doesn't pass on "10,000+" (adversarial M1).
+ */
+export const FLOOR_STRETCH = 2;
+
 export function matchesFact(mention: NumberMention, fact: FactRow): boolean {
   const value = fact.value_number;
   if (value === null) return false;
   if (near(mention.value, value)) return true;
-  if (/\+/.test(fact.value_text) && mention.value > value) return true;
+  if (/\+/.test(fact.value_text) && mention.value > value && mention.value < value * FLOOR_STRETCH) return true;
   if (mention.modifier === "at_least" && value > mention.value) return true;
   return false;
 }
