@@ -154,7 +154,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router, setPaletteOpen]);
 
   const page = (
-    <main id="main" tabIndex={-1} className="relative h-full min-w-0 overflow-y-auto px-6 pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">
+    <main id="main" tabIndex={-1} className="relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
       {children}
     </main>
   );

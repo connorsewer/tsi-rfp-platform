@@ -67,7 +67,8 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
         const next = ids[Math.min(ids.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
         if (!next) return;
         setCursor(next);
-        document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
+        // The queue renders twice on /intake (phone list, desktop table); scroll the one on screen.
+        [...document.querySelectorAll<HTMLElement>(`[data-row="${next}"]`)].find((el) => el.offsetParent !== null)?.scrollIntoView({ block: "nearest" });
         // In list-detail the detail follows the cursor.
         if (compact) router.replace(href(next), { scroll: false });
       } else if (k === "enter" && cursor && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
@@ -106,14 +107,9 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
     </label>
   );
 
-  if (compact) {
-    return (
-      <div className="flex min-h-0 flex-col">
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
-          {tabs}
-          {find}
-        </div>
-        <ul aria-label="Intake queue" className="min-h-0 flex-1 overflow-y-auto">
+  // One list of two-line rows: the queue beside the detail, and the whole queue on a phone.
+  const list = (className: string) => (
+      <ul aria-label="Intake queue" className={className}>
           {shown.map((r) => {
             const on = r.id === selectedId;
             return (
@@ -141,17 +137,28 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
           })}
           {shown.length === 0 && <li className="px-4 py-6 text-table text-muted-foreground">{needle ? "Nothing matches the filter." : "Nothing is waiting on a person."}</li>}
         </ul>
+  );
+
+  if (compact) {
+    return (
+      <div className="flex min-h-0 flex-col">
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
+          {tabs}
+          {find}
+        </div>
+        {list("min-h-0 flex-1 overflow-y-auto")}
       </div>
     );
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex max-w-lg shrink-0 items-center gap-3 px-6 pb-3">
+      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 sm:px-6">
         {tabs}
         {find}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
+      {list("min-h-0 flex-1 overflow-y-auto border-t border-border md:hidden")}
+      <div className="min-h-0 flex-1 overflow-auto border-t border-border max-md:hidden">
         <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-table" aria-label="Intake queue">
           <thead>
             <tr>

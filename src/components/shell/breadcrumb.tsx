@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CONTENT_SEGMENT_LABELS, SEGMENT_LABELS } from "./nav";
+import { cn } from "@/lib/utils";
 import { useShellState } from "./shell-state";
 
 /**
@@ -31,18 +32,25 @@ export function Breadcrumb() {
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });
   if (crumbs.length === 0) return null;
+  // Phones show only where you are, with a back link to the level above: a chain of truncated crumbs reads as nothing.
+  const parent = crumbs.length > 1 ? crumbs[crumbs.length - 2] : null;
   return (
-    <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1">
+      {parent && (
+        <Link href={parent.href} aria-label={`Back to ${parent.label}`} className="-ml-1 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring sm:hidden">
+          <ChevronLeft aria-hidden className="size-4" />
+        </Link>
+      )}
+      <ol className="flex min-w-0 items-center gap-1.5 text-table">
         {crumbs.map((crumb, i) => (
-          <li key={crumb.href} className="flex min-w-0 items-center gap-1.5">
-            {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary" />}
+          <li key={crumb.href} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && "max-sm:hidden")}>
+            {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-medium text-foreground">
                 {crumb.label}
               </span>
             ) : (
-              <Link href={crumb.href} className="max-w-[16rem] truncate text-muted-foreground hover:text-foreground">
+              <Link href={crumb.href} className="max-w-[16rem] truncate rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
                 {crumb.label}
               </Link>
             )}
