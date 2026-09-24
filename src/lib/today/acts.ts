@@ -38,6 +38,7 @@ import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
+import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -135,7 +136,6 @@ export interface DoneAct {
   reason: string | null;
 }
 
-const CLOSED = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
 /** Drafting is over once final QA starts. */
 const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
 /** Where a final QA act can come from: the states it starts from, and final QA itself. */
@@ -237,7 +237,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
 
   // Zoho-imported bids with no work here are pipeline, not a to-do list (zoho-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
-  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED.has(r.lifecycle_state) && !tracked.has(r.rfp_id));
+  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !tracked.has(r.rfp_id));
   const rfpIds = rfps.map((r) => r.rfp_id);
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 
@@ -263,6 +263,13 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     const root = `/rfps/${rfp.rfp_id}`;
     const next = nextMilestone(rfp.rfp_id);
     const blockerDue = next?.planned_at ?? rfp.submission_deadline ?? null;
+
+    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for.
+    if (AWAITING_STATES.has(rfp.lifecycle_state)) {
+      const receipt = receiptAct(db, rfp, base, short, root);
+      if (receipt) drafts.push(receipt);
+      continue;
+    }
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
@@ -621,25 +628,8 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         });
       }
     }
-    if (rfp.lifecycle_state === "submitted" || rfp.submission_state === "submitted_unconfirmed") {
-      const receipt = db.select({ id: submission_receipts.submission_receipt_id }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).get();
-      if (!receipt) {
-        drafts.push({
-          ...base,
-          id: `record_receipt:${rfp.rfp_id}`,
-          kind: "record_receipt",
-          title: "Record the submission receipt",
-          objectLabel: `${short} · submitted, no receipt yet`,
-          dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY).toISOString() : null,
-          dueLabel: null,
-          evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
-          href: `${root}/submission`,
-          stage: "Submit › Checklist",
-          formKind: "stage_form",
-          priority: "authorization",
-        });
-      }
-    }
+    const receipt = receiptAct(db, rfp, base, short, root);
+    if (receipt) drafts.push(receipt);
 
     // approve_dispatch, waiting_sme
     const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
@@ -754,6 +744,26 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   return drafts
     .map((d): Act => ({ ...d, group: d.group ?? groupFor(d.dueAt, now), ...dueTextFor(d.dueAt, d.dueLabel, now) }))
     .sort(compareActs);
+}
+
+/** record_receipt: marked submitted, and no receipt on the record yet. */
+function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
+  if (rfp.lifecycle_state !== "submitted" && rfp.submission_state !== "submitted_unconfirmed") return null;
+  if (db.select({ id: submission_receipts.submission_receipt_id }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).get()) return null;
+  return {
+    ...base,
+    id: `record_receipt:${rfp.rfp_id}`,
+    kind: "record_receipt",
+    title: "Record the submission receipt",
+    objectLabel: `${short} · submitted, no receipt yet`,
+    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY).toISOString() : null,
+    dueLabel: null,
+    evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
+    href: `${root}/submission`,
+    stage: "Submit › Checklist",
+    formKind: "stage_form",
+    priority: "authorization",
+  };
 }
 
 /** What extraction read, from the last `extraction.requirements_recorded` event (D-012 trim). */

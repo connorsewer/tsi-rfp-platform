@@ -134,6 +134,21 @@ describe("openActs", () => {
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
 
+  it("asks nothing of a sent RFP but its receipt", () => {
+    const { db, sgi } = seed();
+    const before = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id);
+    const liveBefore = railCounts(db, NIKKI, NOW).rfps;
+    expect(before.length).toBeGreaterThan(3);
+    // Zoho or a person marks SGI submitted: the fields, gates, reviews and SME asks are moot.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["record_receipt"]);
+    db.insert(S.submission_receipts).values({ rfp_id: sgi.rfp_id, submitted_by: NIKKI, submitted_at: at(-1), submission_method: "email", confirmation_type: "portal_email" }).run();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
+    // The rail counts what the RFPs list opens on, so a sent bid leaves it too.
+    expect(railCounts(db, NIKKI, NOW).rfps).toBe(liveBefore - 1);
+  });
+
   it("writes titles and object lines in plain words", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
