@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Figure } from "@/components/tsi/figure";
 import type { Format } from "@number-flow/react";
@@ -32,7 +33,11 @@ export function Tile({
 }) {
   const body = (
     <>
-      <span className="text-meta text-muted-foreground">{label}</span>
+      {/* IN-09: a tile that opens a list says so with a chevron, so it doesn't read like the rest. */}
+      <span className="flex items-center gap-0.5 text-meta text-muted-foreground">
+        {label}
+        {href && <ChevronRight aria-hidden className="size-3 text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none" />}
+      </span>
       {value === null ? (
         <span className="text-figure-lg font-medium text-tertiary">
           <span aria-hidden>–</span>

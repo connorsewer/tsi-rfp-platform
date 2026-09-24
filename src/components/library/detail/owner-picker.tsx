@@ -49,7 +49,7 @@ export function OwnerPicker({
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span>{ownerName ?? "No owner yet"}</span>
-          <button type="button" onClick={() => setOpen(true)} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring">
+          <button type="button" onClick={() => setOpen(true)} className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring">
             {ownerName ? "Change" : suggestion ? "Someone else" : "Assign"}
           </button>
         </p>
@@ -63,7 +63,7 @@ export function OwnerPicker({
               type="button"
               disabled={pending}
               onClick={() => submit(suggestion.person_id, `Suggested from the SME map: ${suggestion.subject}`)}
-              className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60"
+              className="relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60"
             >
               Make owner
             </button>

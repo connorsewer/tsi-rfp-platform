@@ -40,7 +40,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
             )
           }
         />
-        <Tile label="SME questions waiting" value={d.sme_waiting} sub={d.oldest_wait_days === null ? "No question is waiting" : d.oldest_wait_days === 0 ? "All sent today" : `Oldest sent ${days(d.oldest_wait_days)} ago`} />
+        <Tile label="SME questions waiting" value={d.sme_waiting} href={d.sme_waiting ? "/rfps?view=awaiting-sme" : undefined} sub={d.oldest_wait_days === null ? "No question is waiting" : d.oldest_wait_days === 0 ? "All sent today" : `Oldest sent ${days(d.oldest_wait_days)} ago`} />
         <Tile
           label="SME reply time"
           value={d.reply_median_days}
