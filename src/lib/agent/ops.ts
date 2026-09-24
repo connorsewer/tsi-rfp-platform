@@ -1,0 +1,313 @@
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { z } from "zod";
+import type { Db } from "@/lib/domain/db";
+import { content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
+import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
+import { requirementsView } from "@/lib/extract/requirements-view";
+import { withExpiry } from "@/lib/extract/jobs";
+import { searchContent } from "@/lib/retrieve/search";
+import { portfolioRows } from "@/lib/rfp/portfolio";
+import { rfpFrame } from "@/lib/rfp/frame";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { openActs } from "@/lib/today/acts";
+
+/**
+ * The agent surface (read-only prototype). One registry of operations that the MCP server
+ * (scripts/rfx-mcp.ts) and the CLI (scripts/rfx.ts) both serve, so an agent and a person at a
+ * terminal see the same thing. Every op here only reads: no model calls, no spend, no writes.
+ *
+ * Text that came from a buyer's document is untrusted (AGENTS.md rule 6). It goes out inside
+ * `{ untrusted: true, text }` with planted lines removed, so the calling agent can tell data
+ * from instructions.
+ */
+
+export type OpKind = "read";
+
+export interface Op<S extends z.ZodRawShape = z.ZodRawShape> {
+  name: string;
+  title: string;
+  description: string;
+  kind: OpKind;
+  input: S;
+  run: (db: Db, args: z.infer<z.ZodObject<S>>) => unknown;
+}
+
+const define = <S extends z.ZodRawShape>(op: Op<S>) => op as unknown as Op;
+
+/** Buyer text, fenced for the calling agent. */
+export function untrusted(text: string | null | undefined) {
+  if (!text) return null;
+  const { text: clean, removed } = stripPlanted(text, { buyer: true });
+  return removed.length ? { untrusted: true as const, text: clean, planted_lines_removed: removed.length } : { untrusted: true as const, text: clean };
+}
+
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+export const OPS: Op[] = [
+  define({
+    name: "whats_on_my_plate",
+    title: "What's on my plate",
+    description:
+      "The open acts from Today for one person, most urgent first: what needs doing, on which RFP, when it is due, and what it waits on. Start here.",
+    kind: "read",
+    input: { person_id: z.string().optional().describe("Person id such as nikki.parker. Defaults to the RFP lead.") },
+    run: (db, { person_id }) =>
+      openActs(db, person_id ?? DEMO_ACTOR_ID).map((a) => ({
+        id: a.id,
+        kind: a.kind,
+        title: a.title,
+        rfp_id: a.rfpId,
+        rfp: a.rfpName,
+        due: a.dueText,
+        priority: a.priority,
+        stage: a.stage,
+        evidence: a.evidenceSummary,
+        waiting_on: a.waitingOn ?? null,
+        running: a.running ?? null,
+        open_in_app: a.href,
+      })),
+  }),
+  define({
+    name: "list_rfps",
+    title: "List RFPs",
+    description: "Every RFP in the portfolio with its stage, deadline, owner, next action, blocker, open gates and AI spend.",
+    kind: "read",
+    input: {},
+    run: (db) =>
+      portfolioRows(db).map((r) => ({
+        rfp_id: r.rfp_id,
+        name: r.rfp_name,
+        issuer: r.issuer_name,
+        solicitation_number: r.solicitation_number,
+        stage: r.lifecycle_state,
+        tier: r.support_tier,
+        deadline: r.submission_deadline,
+        timezone: r.submission_timezone,
+        owner: r.owner_name,
+        lead: r.lead_name,
+        next_action: r.next_action,
+        next_action_due_at: r.next_action_due_at,
+        blocker: r.blocker,
+        open_gates: r.open_gate_count,
+        awaiting_sme: r.awaiting_sme_count,
+        schedule: r.schedule,
+        running_job: r.job,
+        spend_usd: r.spend_usd,
+      })),
+  }),
+  define({
+    name: "get_rfp",
+    title: "Get one RFP",
+    description: "One RFP's frame: stage facts, bid decision, tier, deadline and counts of questions, approved answers, open SME questions and missing fields.",
+    kind: "read",
+    input: { rfp_id: z.string() },
+    run: (db, { rfp_id }) => {
+      const f = rfpFrame(db, rfp_id);
+      if (!f) return { error: `No RFP ${rfp_id}.` };
+      return {
+        rfp_id,
+        name: f.rfp.rfp_name,
+        issuer: f.rfp.issuer_name,
+        stage: f.rfp.lifecycle_state,
+        package: f.rfp.package_completeness_state,
+        deadline: f.deadlineSource,
+        decision: f.decision ? { decision: f.decision.decision, owner: f.decision.decision_owner_id, decided_at: f.decision.decided_at } : null,
+        tier: f.tier?.assigned_tier ?? f.rfp.support_tier ?? null,
+        facts: f.facts,
+        counts: f.counts,
+      };
+    },
+  }),
+  define({
+    name: "list_questions",
+    title: "List an RFP's questions",
+    description:
+      "An RFP's requirements and questions with the latest answer's status and the library's coverage read. Filter to what has no draft or what is not yet approved.",
+    kind: "read",
+    input: {
+      rfp_id: z.string(),
+      only: z.enum(["all", "no_draft", "not_approved", "gates"]).optional().describe("Default all."),
+      limit: z.number().int().min(1).max(500).optional(),
+    },
+    run: (db, { rfp_id, only = "all", limit = 200 }) => {
+      const view = requirementsView(db, rfp_id);
+      const ids = view.rows.map((r) => r.id);
+      const latest = new Map<string, { status: string; version: number; response_item_id: string }>();
+      if (ids.length) {
+        for (const r of db
+          .select({ requirement_id: response_items.requirement_id, status: response_items.status, version: response_items.version, response_item_id: response_items.response_item_id })
+          .from(response_items)
+          .where(inArray(response_items.requirement_id, ids))
+          .all()) {
+          const seen = latest.get(r.requirement_id);
+          if (!seen || r.version > seen.version) latest.set(r.requirement_id, r);
+        }
+      }
+      const rows = view.rows
+        .map((r) => ({ r, answer: latest.get(r.id) ?? null }))
+        .filter(({ r, answer }) => {
+          if (only === "gates") return !!r.gate;
+          if (only === "no_draft") return r.kind === "question" && !answer;
+          if (only === "not_approved") return r.kind === "question" && !["approved", "final"].includes(answer?.status ?? "");
+          return true;
+        })
+        .slice(0, limit)
+        .map(({ r, answer }) => ({
+          requirement_id: r.id,
+          label: r.label,
+          kind: r.kind,
+          mandatory: r.mandatory,
+          category: r.category,
+          text: untrusted(r.text),
+          answer: answer ? { status: answer.status, version: answer.version } : null,
+          gate: r.gate ? { category: r.gate.category, classification: r.gate.classification, disposition: r.gate.disposition } : null,
+          library: r.library ? { level: r.library.level, best: r.library.best?.title ?? null } : null,
+        }));
+      return { facts: view.facts, coverage: view.coverage, rows };
+    },
+  }),
+  define({
+    name: "get_answer",
+    title: "Get an answer",
+    description: "The latest drafted answer to one question: text, status, version, cited claims, confidence and every governance flag the checks raised.",
+    kind: "read",
+    input: { requirement_id: z.string() },
+    run: (db, { requirement_id }) => {
+      const r = db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+      if (!r) return { error: "No answer drafted for this question yet." };
+      return {
+        response_item_id: r.response_item_id,
+        version: r.version,
+        status: r.status,
+        text: r.response_text,
+        claims: r.claims,
+        sources: r.source_content_item_ids,
+        confidence: r.confidence_profile,
+        flags: r.governance_flags,
+        required_domain_reviews: r.required_domain_reviews,
+      };
+    },
+  }),
+  define({
+    name: "search_library",
+    title: "Search the library",
+    description:
+      "Search approved and imported answers the way the Library does. usable_only keeps to what drafting may cite (no rejected, retired, folded or empty entries).",
+    kind: "read",
+    input: {
+      query: z.string().min(2),
+      usable_only: z.boolean().optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+    },
+    run: (db, { query, usable_only = false, limit = 10 }) =>
+      searchContent(db, { query, usableOnly: usable_only, limit, mode: "library" }).map((h) => ({
+        content_item_id: h.content_item_id,
+        title: h.title,
+        trust_status: h.trust_status,
+        usage_count: h.usage_count,
+        lines_of_business: h.line_of_business_tags,
+        subjects: h.domain_tags,
+        snippet: h.snippet,
+        partial_match: h.near ?? false,
+      })),
+  }),
+  define({
+    name: "get_library_entry",
+    title: "Get a library entry",
+    description: "One library entry in full: question, answer, trust status, owner, tags and when it was last used and reviewed.",
+    kind: "read",
+    input: { content_item_id: z.string() },
+    run: (db, { content_item_id }) => {
+      const c = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
+      if (!c) return { error: `No library entry ${content_item_id}.` };
+      return {
+        content_item_id,
+        title: c.title,
+        type: c.content_type,
+        answer: c.content_text_or_reference,
+        trust_status: c.trust_status,
+        owner_id: c.owner_id,
+        lines_of_business: c.line_of_business_tags,
+        subjects: c.domain_tags,
+        usage_count: c.usage_count,
+        last_used_at: c.last_used_at,
+        origin: c.origin,
+      };
+    },
+  }),
+  define({
+    name: "activity_since",
+    title: "Activity since",
+    description:
+      "The workflow events after a sequence number, oldest first: who did what, when, and why. Pass the last sequence you saw to follow along without missing anything.",
+    kind: "read",
+    input: {
+      after_sequence: z.number().int().min(0).optional().describe("Default 0, the start."),
+      rfp_id: z.string().optional(),
+      limit: z.number().int().min(1).max(500).optional(),
+    },
+    run: (db, { after_sequence = 0, rfp_id, limit = 100 }) => {
+      const rows = db
+        .select()
+        .from(workflow_events)
+        .where(rfp_id ? and(gt(workflow_events.sequence, after_sequence), eq(workflow_events.rfp_id, rfp_id)) : gt(workflow_events.sequence, after_sequence))
+        .orderBy(workflow_events.sequence)
+        .limit(limit)
+        .all();
+      return {
+        events: rows.map((e) => ({
+          sequence: e.sequence,
+          at: e.event_at,
+          type: e.event_type,
+          rfp_id: e.rfp_id,
+          actor: e.actor_id,
+          actor_type: e.actor_type,
+          from: e.previous_state,
+          to: e.new_state,
+          reason: e.reason ? clip(e.reason, 400) : null,
+          object: e.related_object_type ? { type: e.related_object_type, id: e.related_object_id } : null,
+        })),
+        next_after_sequence: rows.at(-1)?.sequence ?? after_sequence,
+      };
+    },
+  }),
+  define({
+    name: "list_jobs",
+    title: "List background jobs",
+    description: "Extraction, decision, drafting and check runs: which are running, how far along, and how each ended.",
+    kind: "read",
+    input: { rfp_id: z.string().optional(), limit: z.number().int().min(1).max(100).optional() },
+    run: (db, { rfp_id, limit = 20 }) =>
+      db
+        .select()
+        .from(jobs)
+        .where(rfp_id ? eq(jobs.rfp_id, rfp_id) : undefined)
+        .orderBy(desc(jobs.created_at))
+        .limit(limit)
+        .all()
+        .map((j) => withExpiry(j)!)
+        .map((j) => ({
+          job_id: j.job_id,
+          kind: j.kind,
+          rfp_id: j.rfp_id,
+          status: j.status,
+          progress: j.progress,
+          message: j.progress_message,
+          error: j.error,
+          created_at: j.created_at,
+          finished_at: j.finished_at,
+        })),
+  }),
+];
+
+export function findOp(name: string): Op | undefined {
+  return OPS.find((o) => o.name === name);
+}
+
+/** Validates the arguments against the op's schema, then runs it. */
+export function runOp(db: Db, name: string, args: unknown): unknown {
+  const op = findOp(name);
+  if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
+  const parsed = z.object(op.input).parse(args ?? {});
+  return op.run(db, parsed);
+}
