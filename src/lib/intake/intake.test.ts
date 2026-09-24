@@ -19,6 +19,7 @@ import {
 import { seedIntakeQueue } from "./seed";
 import { addendumTarget, addIntakeToRfp } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
+import { decisionItem, issuerFromSender } from "./intake-view";
 
 /**
  * A stub stands in for the gateway: the Anthropic key has no credit, so a live
@@ -273,6 +274,8 @@ describe("classifyIntake", () => {
     expect(result.row.recommendation_rationale).toBe("A public collections solicitation with a named buyer.");
     const event = db.select().from(workflow_events).where(eq(workflow_events.event_type, "intake_event.classified")).get()!;
     expect(event.metadata).toMatchObject({ urgency: "high", written_read: { recommended_line_of_business: "ARM" } });
+    // The Convert form still prefills the line the reads named beside the Canada read.
+    expect(decisionItem(db, result.row, false)).toMatchObject({ suggestedLob: "TSI_CANADA", lineBeside: "ARM" });
   });
 
   it("sends a notice to an owner when Jev reads it as work TSI does not do", async () => {
@@ -382,5 +385,15 @@ describe("groundCitations (end-to-end run, 2026-09-24)", () => {
       "me",
     );
     expect(out).toHaveLength(1);
+  });
+});
+
+describe("issuerFromSender", () => {
+  it("drops the buyer's office from the sender, keeps everything else", () => {
+    expect(issuerFromSender("Purchasing, City of Maple Ridge")).toBe("City of Maple Ridge");
+    expect(issuerFromSender("Procurement Office - Unity Health")).toBe("Unity Health");
+    expect(issuerFromSender("City of Winnipeg")).toBe("City of Winnipeg");
+    expect(issuerFromSender("Smith, Jane")).toBe("Smith, Jane");
+    expect(issuerFromSender("")).toBe("");
   });
 });
