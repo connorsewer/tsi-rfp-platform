@@ -21,7 +21,13 @@ export function railCounts(db: Db, actorId: string, now: Date = new Date()): Rai
     today: openActs(db, actorId, now).filter((a) => a.group !== "waiting").length,
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${closed})`),
     intake: one(sql`select count(*) as n from intake_events where state = 'received'`),
-    review: one(sql`select count(*) as n from content_items where trust_status = 'review_needed'`),
+    // D-046: what the review page holds (review-queue.ts): sent back or stale, then usable answers nobody has reviewed.
+    review: one(sql`select count(*) as n from content_items where trust_status in ('review_needed', 'stale')
+      or (trust_status = 'imported_unreviewed'
+        and content_type in ('atomic_answer', 'past_response_example')
+        and coalesce(json_extract(metadata, '$.shelf'), 'answers') = 'answers'
+        and json_extract(metadata, '$.refine.duplicate_of') is null
+        and not exists (select 1 from json_each(coalesce(json_extract(metadata, '$.refine.quality'), '[]')) where value in ('empty', 'pointer_only')))`),
     // D-028: approved and SME answers waiting to be offered to the library.
     inbox: inboxCount(db),
   };

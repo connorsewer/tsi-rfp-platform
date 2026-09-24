@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, workflow_events } from "@/lib/domain/schema";
+import { content_items, people, verification_ledger, workflow_events } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
 import { assignContentOwner } from "./owner";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, TAG_VALUES, isApproval, type BulkTrustChoice, type TagField } from "./bulk-choices";
+import { approvalHoldFrom, cleanupFlags, type CleanupSource } from "./cleanup";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
@@ -17,8 +18,9 @@ export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkT
  * writes it; the events of one bulk change share a correlation id (the batch), so the change
  * reads as one act in the log and the reversible parts can be undone together.
  *
- * Reversible: owner, topics, line of business and the next review date. Not reversible here:
- * trust decisions (a person decides again) and text (the version history keeps every word).
+ * Reversible from the toast: owner, topics, line of business, the next review date, and a
+ * trust decision (D-046: a reversing ledger row that puts back what the decision replaced).
+ * Text is not undone this way; the version history keeps every word.
  */
 
 export type BulkResult =
@@ -170,14 +172,8 @@ export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string |
  * Why an entry can't be approved in bulk, else null. Each is something a check found that a
  * person should read on the entry itself before vouching for it.
  */
-export function approvalHold(item: { metadata: Record<string, unknown>; last_reviewed_at: string | null }): string | null {
-  const refine = item.metadata.refine as { duplicate_of?: string; conflicts_with?: unknown[]; quality?: string[] } | undefined;
-  const enrichment = item.metadata.enrichment as { out_of_date?: boolean; at?: string } | undefined;
-  if (refine?.duplicate_of) return "folded into another entry";
-  if (refine?.conflicts_with?.length) return "may contradict another entry";
-  if (refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) return "has no usable answer";
-  if (enrichment?.out_of_date && (!item.last_reviewed_at || (enrichment.at ?? "") > item.last_reviewed_at)) return "reads as out of date";
-  return null;
+export function approvalHold(item: CleanupSource): string | null {
+  return approvalHoldFrom(cleanupFlags(item));
 }
 
 export type BulkTrustResult =
@@ -186,7 +182,7 @@ export type BulkTrustResult =
 
 export function bulkTrustDecision(
   db: Db,
-  input: { ids: string[]; choice: string; note?: string; conditions?: string; actor_id: string },
+  input: { ids: string[]; choice: string; note?: string; conditions?: string; actor_id: string; /** The review page shows the entry itself, so nothing is held back there. */ hold?: boolean },
 ): BulkTrustResult {
   const refused = check(input.ids, input.actor_id);
   if (refused) return { ok: false, message: refused };
@@ -199,7 +195,8 @@ export function bulkTrustDecision(
   if (spec.needs === "conditions" && !conditions) return { ok: false, message: "Approve with conditions needs the conditions." };
   const max = policy.library.bulk_approve_max.value;
   const unique = [...new Set(input.ids)];
-  if (isApproval(choice)) {
+  // One entry at a time is always allowed; the cap is for approving many at once.
+  if (isApproval(choice) && unique.length > 1) {
     if (max <= 0) return { ok: false, message: "Approvals are recorded one entry at a time, on the entry's page." };
     if (unique.length > max) return { ok: false, message: `Approve up to ${max} entries at once. ${unique.length.toLocaleString("en-US")} are picked.` };
   }
@@ -208,7 +205,7 @@ export function bulkTrustDecision(
   const held: Array<{ id: string; title: string; why: string }> = [];
   const todo = rows.filter((item) => {
     if (item.trust_status === spec.to) return false;
-    const why = isApproval(choice) ? approvalHold(item) : null;
+    const why = isApproval(choice) && input.hold !== false ? approvalHold(item) : null;
     if (why) held.push({ id: item.content_item_id, title: item.title, why });
     return !why;
   });
@@ -231,7 +228,7 @@ export function bulkTrustDecision(
 
 // ------------------------------------------------------------------ undo
 
-const UNDOABLE = ["content.owner_assigned", "content.retagged", "content.review_date_set"] as const;
+const UNDOABLE = ["content.owner_assigned", "content.retagged", "content.review_date_set", "content.trust_status_changed"] as const;
 export const undoId = (batch_id: string) => `${batch_id}:undo`;
 
 /**
@@ -259,11 +256,22 @@ export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: stri
       const write = (set: Partial<typeof content_items.$inferInsert>, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown>) => {
         tx.update(content_items).set(set).where(eq(content_items.content_item_id, item.content_item_id)).run();
         tx.insert(workflow_events)
-          .values({ correlation_id: batch_id, event_type: e.event_type, previous_state, new_state, actor_type: "user", actor_id: input.actor_id, reason: "Undid a bulk change", related_object_type: "content_item", related_object_id: item.content_item_id, metadata: { ...metadata, undo_of: input.batch_id } })
+          .values({ correlation_id: batch_id, event_type: e.event_type, previous_state, new_state, actor_type: "user", actor_id: input.actor_id, reason: "Undid a change just made", related_object_type: "content_item", related_object_id: item.content_item_id, metadata: { ...metadata, undo_of: input.batch_id } })
           .run();
         changed += 1;
       };
-      if (e.event_type === "content.owner_assigned") {
+      if (e.event_type === "content.trust_status_changed") {
+        // D-046: a decision undone straight after is a person's reversing record, with what it replaced put back.
+        const before = (e.metadata as { before?: { last_reviewed_at: string | null; approver_id: string | null; next_review_due_at: string | null } }).before;
+        if (!before || item.trust_status !== e.new_state || !e.previous_state) continue;
+        const prev = e.previous_state as typeof item.trust_status;
+        const ledger = tx
+          .insert(verification_ledger)
+          .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: prev, actor_id: input.actor_id, note: "Undid the decision just recorded." })
+          .returning()
+          .get();
+        write({ trust_status: prev, ...before }, item.trust_status, prev, { ledger_id: ledger.ledger_id });
+      } else if (e.event_type === "content.owner_assigned") {
         if ((item.owner_id ?? null) !== (e.new_state ?? null)) continue;
         write({ owner_id: e.previous_state }, item.owner_id ?? null, e.previous_state, { previous_owner_id: item.owner_id ?? null, owner_id: e.previous_state });
       } else if (e.event_type === "content.review_date_set") {

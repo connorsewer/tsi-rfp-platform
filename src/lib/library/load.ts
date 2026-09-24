@@ -1,6 +1,7 @@
 import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
+import { cleanupFlags } from "./cleanup";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { shelfOf } from "./shelves";
 
@@ -26,15 +27,33 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
       length: sql<number>`length(${content_items.content_text_or_reference})`,
       storedShelf: sql<string | null>`json_extract(${content_items.metadata}, '$.shelf')`,
       summary: sql<string | null>`substr(json_extract(${content_items.metadata}, '$.enrichment.summary'), 1, 200)`,
+      // Only the parts of metadata the cleanup flags read, so the list payload stays lean.
+      flagsJson: sql<string>`json_object(
+        'refine', json_object(
+          'duplicate_of', json_extract(${content_items.metadata}, '$.refine.duplicate_of'),
+          'conflicts_with', json(coalesce(json_extract(${content_items.metadata}, '$.refine.conflicts_with'), '[]')),
+          'quality', json(coalesce(json_extract(${content_items.metadata}, '$.refine.quality'), '[]'))),
+        'enrichment', json_object(
+          'out_of_date', json_extract(${content_items.metadata}, '$.enrichment.out_of_date'),
+          'client_specific', json_extract(${content_items.metadata}, '$.enrichment.client_specific'),
+          'at', json_extract(${content_items.metadata}, '$.enrichment.at')),
+        'not_in_export', json_extract(${content_items.metadata}, '$.not_in_export') IS NOT NULL,
+        'heavy_use', json_extract(${content_items.metadata}, '$.heavy_use') IS NOT NULL)`,
     })
     .from(content_items)
     .all()
-    .map(({ storedShelf, ...r }) => ({
-      ...r,
-      lob: r.lob ?? [],
-      topic: r.topic ?? [],
-      shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-    }));
+    .map(({ storedShelf, flagsJson, ...r }) => {
+      const m = JSON.parse(flagsJson) as { refine: Record<string, unknown>; enrichment: Record<string, unknown>; not_in_export: number; heavy_use: number };
+      const metadata = { refine: m.refine, enrichment: m.enrichment, ...(m.not_in_export ? { not_in_export: true } : {}) };
+      return {
+        ...r,
+        lob: r.lob ?? [],
+        topic: r.topic ?? [],
+        shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
+        cleanup: cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed }),
+        heavy: !!m.heavy_use,
+      };
+    });
 }
 
 export interface LibraryHealth {

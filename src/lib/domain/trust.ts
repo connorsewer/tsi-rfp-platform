@@ -45,7 +45,8 @@ export function promoteContentItem(
         reason: input.note ?? null,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { ledger_id: ledger.ledger_id },
+        // What the act replaced, so a person can undo it straight after (D-046).
+        metadata: { ledger_id: ledger.ledger_id, before: { last_reviewed_at: item.last_reviewed_at, approver_id: item.approver_id, next_review_due_at: item.next_review_due_at } },
       })
       .run();
     return ledger;

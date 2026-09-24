@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { ChevronDown, CircleDashed, FileOutput, History, Replace, Search } from "lucide-react";
+import { ChevronDown, CircleDashed, FileOutput, History, ListChecks, Replace, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, QUEUES, SORTS, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibraryHit } from "@/lib/library/search";
 import { cn } from "@/lib/utils";
@@ -30,6 +30,7 @@ const PARAMS = {
   q: parseAsString.withDefault(""),
   shelf: list,
   trust: list,
+  cleanup: list,
   lob: list,
   topic: list,
   type: list,
@@ -37,6 +38,7 @@ const PARAMS = {
   queue: parseAsStringLiteral(QUEUES),
   sort: parseAsStringLiteral([...SORTS, "match"] as const),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
+  all: parseAsStringLiteral(["1"] as const),
 };
 
 const ORIGIN_WORDS: Record<string, string> = {
@@ -110,20 +112,27 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const searching = !!p.q && search?.q !== p.q;
 
   // ---------------------------------------------------------------- filter, count, sort
-  const filters: LibraryFilters = useMemo(() => ({ shelf: p.shelf, trust: p.trust, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue }), [p.shelf, p.trust, p.lob, p.topic, p.type, p.origin, p.queue]);
+  const filters: LibraryFilters = useMemo(
+    () => ({ shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
+    [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.type, p.origin, p.queue, p.all],
+  );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
-  const sort = p.sort ?? (hitMap ? "match" : "used");
+  const baseSort = defaultSort(p.queue);
+  const sort = p.sort ?? (hitMap ? "match" : baseSort);
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
-    const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, "used")) : sortRows(filtered, sort);
+    const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
     return hitMap ? sorted.map((r) => ({ ...r, snippet: hitMap.get(r.id)?.snippet })) : sorted;
-  }, [base, filters, now, sort, hitMap]);
+  }, [base, filters, now, sort, hitMap, baseSort]);
+  // D-046: retired entries and folded copies stay out of the list until asked for.
+  const retiredHidden = useMemo(() => (filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - view.length), [base, filters, now, view.length]);
+  const firstReview = useMemo(() => rows.filter(awaitsFirstReview).length, [rows]);
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
-  const clearFilters = () => void setP({ shelf: null, trust: null, lob: null, topic: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -244,6 +253,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     if (p.q) qs.set("q", p.q);
     for (const k of FACET_KEYS) if (p[k].length) qs.set(k, p[k].join(","));
     if (p.queue) qs.set("queue", p.queue);
+    if (p.all) qs.set("all", "1");
     if (p.sort && p.sort !== "match") qs.set("sort", p.sort);
     const s = qs.toString();
     return `/content/export${s ? `?${s}` : ""}`;
@@ -315,6 +325,20 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 <CircleDashed aria-hidden className="size-3.5 text-muted-foreground" />
                 Needs review <span className="font-semibold tabular-nums">{fmt(health.reviewNeeded)}</span>
               </button>
+              {firstReview > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={p.queue === "unreviewed"}
+                  onClick={() => void setP({ queue: p.queue === "unreviewed" ? null : "unreviewed", sort: null })}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                    p.queue === "unreviewed" && "border-foreground shadow-[inset_0_0_0_1px_var(--text)]",
+                  )}
+                >
+                  <ListChecks aria-hidden className="size-3.5 text-muted-foreground" />
+                  Not reviewed yet <span className="font-semibold tabular-nums">{fmt(firstReview)}</span>
+                </button>
+              )}
               {health.withReviewDates > 0 ? (
                 <button
                   type="button"
@@ -414,8 +438,18 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   Clear filters
                 </button>
               )}
+              {(retiredHidden > 0 || filters.all) && (
+                <button
+                  type="button"
+                  onClick={() => void setP({ all: filters.all ? null : "1" })}
+                  title="Archived, replaced and rejected entries, and copies folded into another entry"
+                  className="shrink-0 truncate rounded-sm px-1 text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                >
+                  {filters.all ? "Hide retired copies" : `${fmt(retiredHidden)} retired or folded hidden`}
+                </button>
+              )}
               <span className="ml-auto shrink-0">Sort</span>
-              <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : "used") ? null : v })} />
+              <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
               <button
                 type="button"

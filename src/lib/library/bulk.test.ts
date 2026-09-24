@@ -118,7 +118,7 @@ describe("undo a bulk change", () => {
     expect(undoBulkChange(db, { batch_id: owner.batch_id, actor_id: NIKKI }).ok).toBe(true);
     expect(undoBulkChange(db, { batch_id: date.batch_id, actor_id: NIKKI }).ok).toBe(true);
     expect(item(db, a)).toMatchObject({ owner_id: null, next_review_due_at: null });
-    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, undoId(owner.batch_id))).all()[0]).toMatchObject({ reason: "Undid a bulk change", metadata: { undo_of: owner.batch_id } });
+    expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, undoId(owner.batch_id))).all()[0]).toMatchObject({ reason: "Undid a change just made", metadata: { undo_of: owner.batch_id } });
   });
 });
 
@@ -136,5 +136,26 @@ describe("bulk send for review", () => {
     expect(list[1].link.state === "open" && list[1].link.request.requested_action).toBe("Check these. It is 2 of 2 in this review.");
     const tooMany = Array.from({ length: PACKET_MAX + 1 }, () => a).map((_, i) => `${a}-${i}`);
     expect(createReviewPacket(db, { content_item_ids: tooMany, reviewer_person_id: dani, requested_by: NIKKI, ask: () => "x" })).toMatchObject({ ok: false, message: /up to 50/ });
+  });
+});
+
+describe("undo a trust decision", () => {
+  it("writes a reversing ledger row and puts back the status, reviewer and dates it replaced", () => {
+    const { db, a, b } = seed();
+    const r = bulkTrustDecision(db, { ids: [a, b], choice: "approve_trusted", actor_id: NIKKI });
+    if (!r.ok) throw new Error(r.message);
+    expect(item(db, a).next_review_due_at).not.toBeNull();
+    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: NIKKI })).toMatchObject({ ok: true, changed: 2 });
+    expect(item(db, a)).toMatchObject({ trust_status: "imported_unreviewed", approver_id: null, last_reviewed_at: null, next_review_due_at: null });
+    const ledger = db.select().from(S.verification_ledger).where(eq(S.verification_ledger.content_item_id, a)).all();
+    expect(ledger.map((l) => [l.from_trust_status, l.to_trust_status])).toEqual([
+      ["imported_unreviewed", "approved_trusted"],
+      ["approved_trusted", "imported_unreviewed"],
+    ]);
+  });
+
+  it("the review page's single decision is not held back by a check", () => {
+    const { db, c } = seed();
+    expect(bulkTrustDecision(db, { ids: [c], choice: "approve_trusted", actor_id: NIKKI, hold: false })).toMatchObject({ ok: true, changed: 1 });
   });
 });

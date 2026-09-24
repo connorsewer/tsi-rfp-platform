@@ -1,5 +1,7 @@
 # Review center
 
+> **As built (D-046, 2026-09-24).** Views are All, Sent back and Not reviewed yet. All is sent back or stale entries, then every usable unreviewed answer (not folded, not empty or see attached), in review order: the used-three-times list, then use, then recent use. This answers the second open question below: yes, first reviews are included. The card shows the seven questions, the cleanup flags with a link to the entry and the words; no diff yet (no proposals table). Six decisions with keys 1 to 6: Approve as trusted, Approve with conditions, Return to review, Reference only, Retire (archived), Reject. N focuses the note, ⌘↵ records and opens the next entry ("Record and next"), J and K move. Undo on the toast for 10 s writes a reversing ledger row. Mine, the topic, LOB and trigger filters and the second approver wait on domain owners and governance rules.
+
 `/content/review` · Wave 2 · New (rail: Library › Review, count 122)
 
 ## Job

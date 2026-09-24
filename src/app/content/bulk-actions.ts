@@ -16,7 +16,7 @@ export interface BulkActionResult {
   ok: boolean;
   message: string;
   batch_id?: string;
-  /** Owner, topics, line of business and review date can be undone together. */
+  /** Owner, topics, line of business, review date and trust decisions can be undone straight after. */
   undoable?: boolean;
   held?: Array<{ id: string; title: string; why: string }>;
   path?: string;
@@ -44,7 +44,7 @@ export async function bulkReviewDate(input: { ids: string[]; date: string | null
 
 export async function bulkDecision(input: { ids: string[]; choice: string; note?: string; conditions?: string }): Promise<BulkActionResult> {
   const r = done(bulkTrustDecision(getDb(), { ...input, actor_id: DEMO_ACTOR_ID }));
-  return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id, held: r.held } : r;
+  return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id, held: r.held, undoable: true } : r;
 }
 
 export async function undoBulk(batch_id: string): Promise<BulkActionResult> {
