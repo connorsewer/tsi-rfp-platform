@@ -34,7 +34,14 @@ function countdown(iso: string | null, timezone: string | null): string | null {
 const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 /** Audit W-17: AI cost lives on Activity and Settings, not in every stage header. */
-export function RfpHeader({ frame, actorId, lastBid, theRfp }: { frame: RfpFrame; actorId: string; lastBid?: LastBid | null; theRfp?: React.ReactNode }) {
+/** Where the RFP came from in Zoho, when it did: its number and Zoho's own status. */
+export interface ZohoLine {
+  zoho_number: string | null;
+  status: string | null;
+  disposition: string | null;
+}
+
+export function RfpHeader({ frame, actorId, lastBid, theRfp, zoho }: { frame: RfpFrame; actorId: string; lastBid?: LastBid | null; theRfp?: React.ReactNode; zoho?: ZohoLine | null }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
@@ -100,6 +107,13 @@ export function RfpHeader({ frame, actorId, lastBid, theRfp }: { frame: RfpFrame
               {lastBidPhrase(lastBid)}
             </a>
             {lastBid.reason && <span className="max-w-48 truncate text-muted-foreground">{lastBid.reason}</span>}
+          </Fact>
+        )}
+        {zoho && (
+          <Fact term="Zoho" className="max-sm:hidden">
+            <span className="text-muted-foreground" title="Imported from Zoho's RFP module under Settings › Zoho">
+              {[zoho.zoho_number, zoho.disposition ?? zoho.status].filter(Boolean).join(" · ") || "Linked"}
+            </span>
           </Fact>
         )}
       </div>

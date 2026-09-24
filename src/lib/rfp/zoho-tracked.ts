@@ -1,5 +1,6 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { zoho_rfp_records } from "@/lib/domain/schema";
 
 /**
  * RFPs that came from a Zoho import and have no work in the app yet: no package, no questions.
@@ -15,5 +16,16 @@ export function trackedOnlyRfpIds(db: Db): Set<string> {
               and not exists (select 1 from requirements q where q.rfp_id = z.rfp_id)`,
       )
       .map((r) => r.rfp_id),
+  );
+}
+
+/** The Zoho record an RFP was imported from, for the header's quiet Zoho line. */
+export function zohoLine(db: Db, rfp_id: string) {
+  return (
+    db
+      .select({ zoho_number: zoho_rfp_records.zoho_number, status: zoho_rfp_records.status, disposition: zoho_rfp_records.disposition })
+      .from(zoho_rfp_records)
+      .where(eq(zoho_rfp_records.rfp_id, rfp_id))
+      .get() ?? null
   );
 }
