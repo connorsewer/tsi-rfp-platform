@@ -8,7 +8,9 @@
  * reports where the right entry lands for each way of finding.
  *
  * --ai        also runs the expanded search (one fast-tier call per question, about $0.0001 each)
- *             and the meaning search when the library has vectors (one embedding call per question).
+ *             and the meaning search: it embeds the copy's entries that have no current vector
+ *             (about $0.03 for the whole library; none when the live library is already embedded)
+ *             and each question.
  * --synthetic builds the library from a JSON file of {title, answer, alternates[]} instead of a
  *             database. For trying the search on made-up data.
  */
@@ -93,7 +95,21 @@ async function main() {
       console.log(`Expanded ${questions.length} questions for $${(spent?.usd ?? 0).toFixed(4)}.`);
     }
 
-    const report = runEval(db, cases, { expansions });
+    let meaning: Map<string, string[]> | undefined;
+    if (flag("--ai")) {
+      const { embedder } = await import("@/lib/ai-gateway/embed");
+      const { refreshEmbeddings, libraryMeaningSearch, indexedCount } = await import("@/lib/retrieve/embeddings");
+      const r = await refreshEmbeddings(db, embedder, { correlation_id: "eval-retrieval" });
+      console.log(`Embedded ${r.embedded} entries on the copy; ${indexedCount(db)} have current vectors.`);
+      const search = libraryMeaningSearch(db, embedder);
+      meaning = new Map();
+      const questions = [...new Set(cases.map((c) => c.question))];
+      for (let i = 0; i < questions.length; i += 8) {
+        await Promise.all(questions.slice(i, i + 8).map(async (q) => meaning!.set(q, await search(q, { usableOnly: true }, 20))));
+      }
+    }
+
+    const report = runEval(db, cases, { expansions, meaning });
     for (const [source, arms] of Object.entries(report.by_source)) {
       console.log(`\n${source === "alternate" ? "Alternate questions (held out)" : "Approved answers"}`);
       console.table(arms);

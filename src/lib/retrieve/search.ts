@@ -115,12 +115,11 @@ function jsonArray(text: string | null): string[] {
 
 const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(", ");
 
-export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
-  ensureFts(db);
-  const library = opts.mode === "library";
-  const match = toFtsQuery(opts.query, { prefixLast: library });
-  if (!match) return [];
-
+/**
+ * The WHERE clauses for a search's filters, over `content_items` aliased `c`. Shared with the
+ * meaning search (D-083), so both find only what drafting may use.
+ */
+export function filterClauses(opts: Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">): { where: string[]; params: unknown[] } {
   const where: string[] = [];
   const params: unknown[] = [];
   if (opts.lob?.length) {
@@ -142,6 +141,25 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     where.push(`NOT EXISTS (SELECT 1 FROM json_each(c.metadata, '$.refine.quality') WHERE value IN (${placeholders(UNUSABLE_QUALITY.length)}))`);
     params.push(...UNUSABLE_QUALITY);
   }
+  return { where, params };
+}
+
+/** Ids of the entries that pass the filters. */
+export function allowedIds(db: Db, opts: Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">): Set<string> {
+  const { where, params } = filterClauses(opts);
+  const rows = rawClient(db)
+    .prepare(`SELECT c.content_item_id AS id FROM content_items c ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`)
+    .all(...params) as Array<{ id: string }>;
+  return new Set(rows.map((r) => r.id));
+}
+
+export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
+  ensureFts(db);
+  const library = opts.mode === "library";
+  const match = toFtsQuery(opts.query, { prefixLast: library });
+  if (!match) return [];
+
+  const { where, params } = filterClauses(opts);
   // Audit L-20: the filters read the joined row, so only matching entries are checked (was a scan of the whole library per search).
   const filter = where.length ? `AND ${where.join(" AND ")}` : "";
 
