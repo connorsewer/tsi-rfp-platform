@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { factorLines, slaConsequence } from "./decision-view";
+import { factorLines, readableLocator, slaConsequence } from "./decision-view";
 
 const fmt = (iso: string) => iso.slice(5, 10);
 const now = new Date("2026-09-22T12:00:00.000Z");
@@ -25,5 +25,13 @@ describe("factorLines", () => {
     ]);
     expect(lines).toEqual([{ kind: "Risk", text: "Short timeline", cites: [{ ev: "chunk:pi1:page 7", label: "page 7" }] }]);
     expect(factorLines("Risk", undefined)).toEqual([]);
+  });
+});
+
+describe("readableLocator (audit D-05)", () => {
+  it("reads a sheet cell as a row and leaves page locators alone", () => {
+    expect(readableLocator("Questions!B2")).toBe("Questions, row 2");
+    expect(readableLocator("'Price Sheet'!$C$14")).toBe("Price Sheet, row 14");
+    expect(readableLocator("page 7")).toBe("page 7");
   });
 });
