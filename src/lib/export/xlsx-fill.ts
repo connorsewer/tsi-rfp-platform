@@ -5,7 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements } from "@/lib/domain/schema";
 import { cellText, columnLetter, sheetLayout } from "@/lib/ingest/text/xlsx";
-import { exportDir, recordEvent, stamp } from "./paths";
+import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 
 /**
@@ -37,6 +37,8 @@ export interface FillResult {
   original_filename: string;
   written: FilledCell[];
   unslotted: UnslottedAnswer[];
+  /** Set when the last fill was served again: nothing changed, so nothing was written or recorded. */
+  reused?: { cells: string[]; unslotted: string[] };
 }
 
 export async function fillQuestionnaire(
@@ -44,6 +46,7 @@ export async function fillQuestionnaire(
   rfp_id: string,
   package_item_id: string,
   actor_id = "export.fillQuestionnaire",
+  opts: { reuse?: boolean } = {},
 ): Promise<FillResult> {
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   if (!item) throw new Error(`fillQuestionnaire: no package item ${package_item_id}`);
@@ -58,6 +61,23 @@ export async function fillQuestionnaire(
     .all()
     .filter((requirement) => approved.has(requirement.requirement_id))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
+
+  // S-04: the same approved answers into the same workbook give the same file, so a repeat download reuses it.
+  const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
+  const key = exportKey([item.storage_reference, item.checksum ?? "", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}` : ""}`)]);
+  if (opts.reuse) {
+    const last = reusableExport(db, rfp_id, "export.xlsx_filled", key, package_item_id);
+    if (last) {
+      const m = last.event.metadata as { cells?: string[]; unslotted?: string[] };
+      return {
+        path: last.file,
+        original_filename,
+        written: [],
+        unslotted: [],
+        reused: { cells: m.cells ?? [], unslotted: m.unslotted ?? [] },
+      };
+    }
+  }
 
   checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
   const workbook = new ExcelJS.Workbook();
@@ -110,7 +130,6 @@ export async function fillQuestionnaire(
   }
 
   // BR-007: the original filename survives into the export's name.
-  const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
   const file = path.join(exportDir(rfp_id), `${stamp()}-${original_filename}`);
   await workbook.xlsx.writeFile(file);
 
@@ -132,6 +151,7 @@ export async function fillQuestionnaire(
       cells_written: written.length,
       cells: written.map((w) => `${w.sheet}!${w.cell}`),
       unslotted: unslotted.map((u) => u.source_label ?? u.requirement_id),
+      key,
     },
   });
 

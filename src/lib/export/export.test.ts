@@ -11,7 +11,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { zohoCsv, zohoPreview } from "./zoho";
-import { authorizeSubmission, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
+import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
 import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
@@ -136,6 +136,27 @@ describe("exportApprovedDocx", () => {
   });
 });
 
+describe("repeat downloads (S-04)", () => {
+  it("serve the last file and record nothing while the answers are unchanged", async () => {
+    const { db, rfp } = seed([{ text: "Approved answer." }]);
+    const count = (type: string) => db.select().from(workflow_events).all().filter((e) => e.event_type === type).length;
+    const first = await exportApprovedDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    const again = await exportApprovedDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    expect(again).toBe(first);
+    expect(count("export.docx_created")).toBe(1);
+
+    const csv = zohoCsv(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    expect(zohoCsv(db, rfp.rfp_id, "nikki.parker", { reuse: true })).toBe(csv);
+    expect(count("export.zoho_csv_created")).toBe(1);
+
+    // A new approved version is a new export.
+    const latest = [...latestResponses(db, rfp.rfp_id).values()][0];
+    db.insert(response_items).values({ ...latest, response_item_id: undefined as unknown as string, version: latest.version + 1, response_text: "Approved answer, revised." }).run();
+    await exportApprovedDocx(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    expect(count("export.docx_created")).toBe(2);
+  });
+});
+
 describe("fillQuestionnaire", () => {
   it("writes the slotted cells, reads them back, and leaves every other cell alone", async () => {
     const original = await questionnaireFile("RFP-26-26 Appendix E - Response Form Final.xlsx");
@@ -220,6 +241,23 @@ describe("submission", () => {
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
   });
 
+  it("reads Not checked when nothing was extracted, until a person confirms none are required", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const before = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "required_artifacts")!;
+    expect(before).toMatchObject({ ok: false, unchecked: true, blocking: true });
+    expect(before.detail).toContain("Check the solicitation");
+
+    expect(confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: " " }).ok).toBe(false);
+    expect(confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "Section 5 lists no forms." }).ok).toBe(true);
+    const after = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "required_artifacts")!;
+    expect(after).toMatchObject({ ok: true, unchecked: false, confirmed: { by: "nikki.parker", note: "Section 5 lists no forms." } });
+  });
+
+  it("refuses the confirmation once artifacts are extracted", () => {
+    const { db, rfp } = seed([{ text: "Approved." }], { artifacts: [{ name: "Certificate of insurance", provided: false }] });
+    expect(confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "Checked." }).ok).toBe(false);
+  });
+
   it("refuses an authorization over unmet items until a condition explains it", async () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], { pricing: true, signed: true });
     const input = { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal" as const, package_version: "v1", conditions: [] as string[] };
@@ -241,6 +279,7 @@ describe("submission", () => {
     expect(early.ok).toBe(false);
 
     signOff(db, rfp.rfp_id);
+    confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The solicitation asks for the response only." });
     authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] });
     const receipt = recordReceipt(db, {
       rfp_id: rfp.rfp_id,
@@ -362,6 +401,7 @@ describe("authorizeSubmission scope", () => {
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
 
     signOff(db, rfp.rfp_id);
+    confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The solicitation asks for the response only." });
     expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] }).ok).toBe(true);
     const files = lastEvent(db, rfp.rfp_id, "submission.authorized")!.metadata.export_files;
     expect(files).toEqual([path.relative(process.cwd(), docx), path.relative(process.cwd(), fill.path)].sort());
