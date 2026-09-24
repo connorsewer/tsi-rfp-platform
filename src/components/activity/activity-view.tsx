@@ -14,7 +14,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { Input } from "@/components/ui/input";
 import { Toggle } from "@/components/ui/toggle";
 import { TimelineExport, type ExportRow } from "@/app/rfps/[rfp_id]/timeline/export-button";
-import type { ActivityRow } from "@/lib/activity/activity-view";
+import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +49,7 @@ function toExport(r: ActivityRow): ExportRow {
  * docs/ui/pages/activity.md (WO-UI-27). The append-only trail for one RFP: filter by actor,
  * event family and run; each row opens its event in the evidence panel. Read-only (rule 7).
  */
-export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows: ActivityRow[]; runs: number; spend: number }) {
+export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: string; rows: ActivityRow[]; runs: number; spend: number; work?: AiWorkRow[] }) {
   const [p, setP] = useQueryStates(
     { actor_type: parseAsString, family: parseAsString, correlation_id: parseAsString, ai: parseAsString, q: parseAsString, order: parseAsString, ev: parseAsString },
     { history: "replace" },
@@ -137,6 +137,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
           </span>{" "}
           · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent
         </p>
+        {work.length > 0 && <AiWork work={work} />}
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
           <FacetMenu name="Event" value={p.family} options={families} onChange={(v) => void setP({ family: v })} labelFor={familyLabel} />
@@ -312,5 +313,45 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
         </table>
       </div>
     </div>
+  );
+}
+
+/** AI plan phase 2. What the AI did on this RFP, by kind of work: calls, failures, stand-in reads, time and cost. */
+function AiWork({ work }: { work: AiWorkRow[] }) {
+  const standIn = work.reduce((n, w) => n + w.stand_in, 0);
+  const failed = work.reduce((n, w) => n + w.failed, 0);
+  return (
+    <details className="group text-table">
+      <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none select-none hover:text-foreground focus-visible:focus-ring">
+        What the AI did
+        {failed > 0 && <span className="text-gov-contradicts"> · {failed} failed</span>}
+        {standIn > 0 && <span> · {standIn} read without Jev</span>}
+      </summary>
+      <table className="mt-2 w-full max-w-2xl border-separate border-spacing-0 tabular-nums" aria-label="AI work on this RFP">
+        <thead>
+          <tr className="text-meta text-muted-foreground">
+            <th scope="col" className="py-1 pr-4 text-left font-medium">Work</th>
+            <th scope="col" className="py-1 pr-4 text-right font-medium">Calls</th>
+            <th scope="col" className="py-1 pr-4 text-right font-medium">Failed</th>
+            <th scope="col" className="py-1 pr-4 text-right font-medium">Avg time</th>
+            <th scope="col" className="py-1 text-right font-medium">Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          {work.map((w) => (
+            <tr key={w.key} className="border-t border-border">
+              <td className="py-1 pr-4">
+                {w.name}
+                {w.stand_in > 0 && <span className="text-meta text-muted-foreground"> · {w.stand_in} by the stand-in model</span>}
+              </td>
+              <td className="py-1 pr-4 text-right">{w.calls}</td>
+              <td className={cn("py-1 pr-4 text-right", w.failed > 0 ? "text-gov-contradicts" : "text-tertiary")}>{w.failed}</td>
+              <td className="py-1 pr-4 text-right">{w.avg_seconds.toFixed(1)} s</td>
+              <td className="py-1 text-right">{usd(w.cost_usd, w.cost_usd > 0 && w.cost_usd < 0.1 ? 3 : 2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   );
 }
