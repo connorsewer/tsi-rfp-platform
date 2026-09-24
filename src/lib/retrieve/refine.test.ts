@@ -5,7 +5,8 @@ import { content_items } from "@/lib/domain/schema";
 import type { JudgeAnswer, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, reindexAll } from "./fts";
 import { contentHash } from "./import";
-import { candidatePairs, jaccard, qualityFlags, refineLibrary, shingles, type RefineDeps, type RefineState } from "./refine";
+import { candidatePairs, jaccard, keepSeparate, numbersDiffer, qualityFlags, refineLibrary, shingles, type RefineDeps, type RefineState } from "./refine";
+import { workflow_events } from "@/lib/domain/schema";
 import { searchContent } from "./search";
 import { retrieveForRequirement } from "./retrieve";
 
@@ -216,5 +217,55 @@ describe("drafting's view of the library (D-027)", () => {
     reindexAll(db);
     const hits = searchContent(db, { query: "encryption at rest", limit: 5 });
     expect(hits.map((h) => h.content_item_id)).toEqual([heavy.content_item_id, plain.content_item_id]);
+  });
+});
+
+describe("folds never hide a newer answer (D-047)", () => {
+  const add = (db: Db, title: string, body: string, extra: Partial<typeof content_items.$inferInsert> = {}) =>
+    db
+      .insert(content_items)
+      .values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(title, body), origin: "responsive_export", ...extra })
+      .returning()
+      .get();
+  const OFFICES = (n: number, staff: string) =>
+    `TSI operates a network of ${n} wholly owned locations, including fourteen offices in the United States, with more than ${staff} employees, and is licensed to do business in all fifty states where licensing is required.`;
+
+  it("reads differing figures as a conflict, not a duplicate", async () => {
+    expect(numbersDiffer("20 offices and 10,000 staff", "20 offices and 10000 staff")).toBe(false);
+    expect(numbersDiffer("20 offices", "22 offices")).toBe(true);
+    expect(numbersDiffer("twenty offices", "22 offices")).toBe(false);
+    const db = openDb(":memory:");
+    const older = add(db, "List your locations", OFFICES(18, "8,000"), { usage_count: 90 });
+    const newer = add(db, "List your locations.", OFFICES(20, "10,000"), { usage_count: 3 });
+    ensureFts(db);
+    reindexAll(db);
+    const judge = fakeJudge({ interchangeable: 0.99, contradicts: 0.9 });
+    const r = await refineLibrary(db, judge);
+    expect(r.folded).toBe(0);
+    expect(judge.calls).toEqual(["contradicts"]);
+    expect(refineOf(db, older.content_item_id)?.conflicts_with?.[0].id).toBe(newer.content_item_id);
+  });
+
+  it("keeps the newer text when the same answer folds, and a person can unfold it", async () => {
+    const db = openDb(":memory:");
+    const text = OFFICES(20, "10,000");
+    const older = add(db, "List your locations", text, { usage_count: 90, metadata: { responsive_updated: "2025-03-01" } });
+    const newer = add(db, "Where are your offices?", `${text} `, { usage_count: 3, metadata: { responsive_updated: "2026-08-01" } });
+    ensureFts(db);
+    reindexAll(db);
+    await refineLibrary(db, null);
+    expect(refineOf(db, older.content_item_id)?.duplicate_of).toBe(newer.content_item_id);
+
+    const r = await keepSeparate(db, { content_item_id: older.content_item_id, actor_id: "nikki.parker" });
+    expect(r).toEqual({ ok: true, separated: 1 });
+    expect(refineOf(db, older.content_item_id)?.duplicate_of).toBeUndefined();
+    expect(refineOf(db, newer.content_item_id)?.variants).toBeUndefined();
+    expect(row(db, newer.content_item_id).metadata.refine_keep_separate).toEqual([older.content_item_id]);
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.edited")).get()!;
+    expect(ev).toMatchObject({ actor_id: "nikki.parker", related_object_id: older.content_item_id });
+    // It stays apart on the next run, and there is nothing left to unfold.
+    await refineLibrary(db, null);
+    expect(refineOf(db, older.content_item_id)?.duplicate_of).toBeUndefined();
+    expect((await keepSeparate(db, { content_item_id: older.content_item_id, actor_id: "nikki.parker" })).ok).toBe(false);
   });
 });

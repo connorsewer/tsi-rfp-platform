@@ -6,6 +6,44 @@ import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 
 /**
+ * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
+ * its fold, both ways, and the fold is recomputed from cached verdicts (no model calls), so it is
+ * back in drafting at once. Logged as `content.edited` under the person.
+ */
+export async function keepSeparate(db: Db, input: { content_item_id: string; actor_id: string }): Promise<{ ok: true; separated: number } | { ok: false; message: string }> {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const read = (id: string) => db.select().from(content_items).where(sql`${content_items.content_item_id} = ${id}`).get();
+  const item = read(input.content_item_id);
+  const refine = (item?.metadata as { refine?: RefineState } | undefined)?.refine;
+  if (!item || !refine?.duplicate_of) return { ok: false, message: "This entry isn't folded into another." };
+  const canon = read(refine.duplicate_of);
+  const fold = [refine.duplicate_of, ...(((canon?.metadata as { refine?: RefineState } | undefined)?.refine?.variants ?? []) as string[])].filter((id) => id !== item.content_item_id);
+  const mark = (id: string, others: string[]) => {
+    const row = read(id);
+    if (!row) return;
+    const meta = row.metadata as Record<string, unknown>;
+    const kept = new Set([...arr(meta.refine_keep_separate), ...others]);
+    db.update(content_items).set({ metadata: { ...meta, refine_keep_separate: [...kept] } }).where(sql`${content_items.content_item_id} = ${id}`).run();
+  };
+  mark(item.content_item_id, fold);
+  for (const id of fold) mark(id, [item.content_item_id]);
+  db.insert(workflow_events)
+    .values({
+      correlation_id: randomUUID(),
+      event_type: "content.edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      reason: "Not a duplicate: kept separate from the answer it was folded into.",
+      metadata: { kept_separate_from: fold },
+    })
+    .run();
+  await refineLibrary(db, null);
+  return { ok: true, separated: fold.length };
+}
+
+/**
  * The refine pass (D-027): sifts the answer library after an import so drafting reads one
  * clean copy of each answer.
  *
@@ -15,15 +53,16 @@ import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from
  * - **Duplicates** fold into one canonical item: answers at `FOLD_LEXICAL` word-pair
  *   similarity or above fold on the words alone; answers between `JUDGE_BAND_MIN` and that go
  *   to TypeSafe Jev, which folds them at `FOLD_JEV` if either could stand in for the other.
- *   The canonical item is the one a person approved, else the most used, else the most
- *   recently used. It takes on its duplicates' lines of business, subject areas and question
+ *   The canonical item is the one a person approved, else the one a person edited, else the
+ *   newer text (Responsive's last update), else the most used (D-047). Two answers whose numbers
+ *   differ never fold: they go to the conflict check instead, so a newer figure is never hidden. It takes on its duplicates' lines of business, subject areas and question
  *   wordings, so every way the question was asked still finds it. Folded items stay in the
  *   library, marked `refine.duplicate_of`; drafting skips them.
  * - **Conflicts**: two answers to the same question whose words differ go to Jev, which flags
  *   them at `CONFLICT_FLAG` if they state different facts, so a person can say which is current.
  *
  * Trust status is never touched, and nothing is deleted. A person's "keep separate"
- * (`metadata.refine_keep_separate`, ids) wins over any fold. Jev verdicts are cached per pair
+ * (`metadata.refine_keep_separate`, ids; `keepSeparate` below) wins over any fold. Jev verdicts are cached per pair
  * of content hashes in `metadata.refine_judged`, so a rerun costs nothing until the text
  * changes; without a judge (the import runs it that way) only cached verdicts and the words
  * decide. Capped at `maxJudgeCalls` per run.
@@ -225,6 +264,22 @@ interface Item {
   domains: string[];
   meta: Record<string, unknown>;
   edited: boolean;
+  /** Responsive's last update, else its created date: which text is newer. */
+  updated: string;
+}
+
+/** Figures an answer states ("20 offices", "$1.5B", "99.5%"), normalized. Years count: a changed year is a changed fact. */
+export function numbersIn(text: string): Set<string> {
+  return new Set((text.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, "").replace(/\.0+$/, "")));
+}
+
+/** D-047: both answers state figures and the figures differ. */
+export function numbersDiffer(a: string, b: string): boolean {
+  const x = numbersIn(a);
+  const y = numbersIn(b);
+  if (!x.size || !y.size || x.size !== y.size) return x.size > 0 && y.size > 0;
+  for (const n of x) if (!y.has(n)) return true;
+  return false;
 }
 
 const parse = (v: unknown): unknown => (typeof v === "string" ? JSON.parse(v || "null") : v);
@@ -236,6 +291,7 @@ function better(a: Item, b: Item): number {
   return (
     Number(APPROVED.has(b.trust)) - Number(APPROVED.has(a.trust)) ||
     Number(b.edited) - Number(a.edited) ||
+    b.updated.localeCompare(a.updated) ||
     b.usage - a.usage ||
     b.last_used.localeCompare(a.last_used) ||
     b.body.length - a.body.length ||
@@ -296,6 +352,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       domains: arr(r.domains),
       meta,
       edited: Boolean(meta.edited_in_app),
+      updated: String(meta.responsive_updated ?? meta.created_date ?? ""),
     };
     (SKIP_TRUST.has(r.trust) ? outside : items).push(it);
   }
@@ -340,6 +397,15 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
     const sa = jaccard(answerSets.get(ida)!, answerSets.get(idb)!);
     const sq = jaccard(questionSets.get(ida)!, questionSets.get(idb)!);
     const short = Math.min(wordCount(a.body), wordCount(b.body)) < SHORT_ANSWER_WORDS;
+    const figures = numbersDiffer(a.body, b.body);
+    if (sa >= JUDGE_BAND_MIN && figures && !keepSeparate(a, b)) {
+      // Close wording, different figures: one of them is out of date. A person picks; nothing folds.
+      const v = cached("conflict", a, b);
+      if (v) {
+        if (v.p >= CONFLICT_FLAG) conflicts.push({ a, b, probability: v.p });
+      } else queue.push({ kind: "conflict", a, b, similarity: sa });
+      continue;
+    }
     if (sa >= JUDGE_BAND_MIN && !keepSeparate(a, b) && (!short || sq >= SAME_QUESTION)) {
       if (sa >= FOLD_LEXICAL) folds.push({ a, b, similarity: sa, how: "lexical" });
       else {
