@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, LoaderCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -15,6 +15,7 @@ import { readableCitations } from "@/components/write/citations";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * review_answers inline. One answer at a time, the ones with no flags first and, within each,
@@ -184,7 +185,7 @@ export function AnswersInlineForm({
               Cancel
             </Button>
             <Button type="submit" data-primary-act disabled={!reason.trim() || pending} aria-busy={pending}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               Send back to drafting
               <KbdHint onDark>⌘↵</KbdHint>
             </Button>
@@ -196,7 +197,7 @@ export function AnswersInlineForm({
             </Button>
             {unchecked ? (
               <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Run checks
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
@@ -207,7 +208,7 @@ export function AnswersInlineForm({
               </Button>
             ) : (
               <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Approve answer
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>

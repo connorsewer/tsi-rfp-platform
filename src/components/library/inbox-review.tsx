@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleX, LoaderCircle } from "lucide-react";
+import { CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
+import { Spinner } from "@/components/ui/spinner";
 
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
 
@@ -169,7 +170,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
             Dismiss
           </Button>
         )}
-        {busy && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}
+        {busy && <Spinner className="size-3.5 text-muted-foreground" />}
       </div>
       {dismissing && (
         <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">

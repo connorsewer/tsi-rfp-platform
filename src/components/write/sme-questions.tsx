@@ -374,7 +374,7 @@ export function SmeQuestions({
                     <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
                       <Copy aria-hidden />
                       Copy subject and body
-                      <kbd className="kbd ml-1">C</kbd>
+                      <kbd aria-hidden className="kbd ml-1">C</kbd>
                     </Button>
                   </div>
                 </section>

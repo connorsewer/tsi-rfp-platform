@@ -1,11 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 /** Every act server action returns this shape. */
 export interface ActResult {
@@ -88,7 +88,7 @@ export function ActFooter({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           {act}
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>

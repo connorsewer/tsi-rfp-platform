@@ -1,7 +1,6 @@
 "use client";
 
 import { usd } from "@/lib/format/money";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
+import { Spinner } from "@/components/ui/spinner";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -172,7 +172,7 @@ export function ModelForm({
       {(dirty || error) && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={pending || !dirty} aria-busy={pending}>
-            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            {pending && <Spinner />}
             Save models
             <KbdHint onDark>⌘↵</KbdHint>
           </Button>
@@ -211,7 +211,7 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
             });
           }}
         >
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           {pending ? "Loading packages" : "Load demo packages"}
         </Button>
         <p id="demo-load-status" role="status" aria-live="polite" className="text-table">

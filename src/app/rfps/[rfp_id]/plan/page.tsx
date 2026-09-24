@@ -26,6 +26,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
+import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
@@ -36,7 +37,6 @@ export const dynamic = "force-dynamic";
 /** On a phone the task table keeps the task, its owner, its due date and its status. */
 const PHONE_HIDDEN = new Set(["Type", "Starts", "Effort"]);
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
 
 /**
@@ -163,7 +163,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 kickoff
                   ? {
                       answers: kickoff.answers,
-                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${day(kickoff.recorded_at)}.`,
+                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
                     }
                   : null
               }
@@ -201,8 +201,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         assign={submitTaskOwner.bind(null, rfp_id)}
                       />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{day(t.start_at)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{day(t.due_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{monthDay(t.start_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{monthDay(t.due_at)}</TableCell>
                     <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">
                       {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">—</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                     </TableCell>
@@ -239,7 +239,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 const late = deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs;
                 return (
                   <li key={m.milestone_id} className={cn("grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-3 border-b border-border py-1.5 last:border-0", m.source_deadline && "font-semibold")}>
-                    <span className="tabular-nums text-muted-foreground">{day(m.planned_at)}</span>
+                    <span className="tabular-nums text-muted-foreground">{monthDay(m.planned_at)}</span>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
                       {m.title}

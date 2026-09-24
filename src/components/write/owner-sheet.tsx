@@ -1,7 +1,6 @@
 "use client";
 
 import { count } from "@/lib/format/count";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActR
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface OwnerPerson {
   id: string;
@@ -119,7 +119,7 @@ export function OwnerSheet({
                   })
                 }
               >
-                {filling && <LoaderCircle aria-hidden className="animate-spin" />}
+                {filling && <Spinner />}
                 Fill {count(unassigned, "question")} from domain owners
               </Button>
               <span className="text-meta text-muted-foreground">

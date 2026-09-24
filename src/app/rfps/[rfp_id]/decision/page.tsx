@@ -35,13 +35,13 @@ import { ContractTermsList } from "@/components/decide/contract-terms";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
+import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
 
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const lower = (v: string | null | undefined) => label(v).toLowerCase();
 const EVENT_WORDS: Record<string, string> = {
   "decision_package.generated": "Decision package generated",
@@ -296,7 +296,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
-              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: day })}</Quiet>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay })}</Quiet>
               {auth && (
                 <p className="text-table">
                   Pre-decision work: <span className="font-semibold">{auth.effort_cap_hours} hours</span>

@@ -1,6 +1,5 @@
 import { timeOfDay } from "@/lib/format/date";
 import Link from "next/link";
-import { LoaderCircle } from "lucide-react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
@@ -11,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { Spinner } from "@/components/ui/spinner";
 
 export type TodayView = "needs" | "waiting" | "done";
 
@@ -96,7 +96,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
         <span className="flex flex-col items-end gap-1 text-meta whitespace-nowrap text-muted-foreground">
           {act.running ? (
             <span className="inline-flex items-center gap-1 text-activity">
-              <LoaderCircle aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
+              <Spinner className="size-3.5" />
               Running
             </span>
           ) : (

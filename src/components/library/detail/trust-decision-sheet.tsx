@@ -168,7 +168,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                     {suggested.from} suggests <span className="text-foreground">{TRUST_CHOICE_SPEC[suggested.choice].label.toLowerCase()}</span>.
                   </span>
                   {choice !== suggested.choice && (
-                    <button type="button" onClick={applySuggestion} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                    <button type="button" onClick={applySuggestion} className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
                       Use it
                     </button>
                   )}

@@ -145,7 +145,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           {p.correlation_id && (
             <span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-strong bg-surface-selected pr-1 pl-2 text-table">
               One run <span className="font-mono text-meta text-muted-foreground">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
-              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="grid size-5 place-items-center rounded-xs outline-none hover:bg-surface-hover focus-visible:focus-ring">
+              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="relative grid size-5 place-items-center rounded-xs outline-none after:absolute after:-inset-1.5 hover:bg-surface-hover focus-visible:focus-ring">
                 <X aria-hidden className="size-3.5" />
               </button>
             </span>

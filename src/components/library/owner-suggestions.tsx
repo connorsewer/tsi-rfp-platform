@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { SuggestedEntry, SuggestedOwnerGroup } from "@/lib/library/owner-suggest";
 import { fmt, topicLabel } from "./labels";
+import { Spinner } from "@/components/ui/spinner";
 
 type Accept = (person_id: string, content_item_ids?: string[]) => Promise<{ ok: boolean; message: string }>;
 type Load = (person_id: string) => Promise<SuggestedEntry[]>;
@@ -75,7 +76,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
           </button>
         </div>
         <div className="flex items-center gap-2">
-          {pending && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}
+          {pending && <Spinner className="size-3.5 text-muted-foreground" />}
           <Button size="sm" variant="outline" disabled={pending || count === 0} onClick={assign}>
             Assign {fmt(count)}
           </Button>
@@ -85,7 +86,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
         <div id={listId} className="flex flex-col gap-1.5">
           {loading || !entries ? (
             <p className="flex items-center gap-2 text-meta text-muted-foreground">
-              <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
+              <Spinner className="size-3.5" />
               Reading the entries
             </p>
           ) : (

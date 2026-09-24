@@ -1,7 +1,7 @@
 "use client";
 
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ChevronDown, Inbox, LoaderCircle, Mail, Sparkles } from "lucide-react";
+import { ChevronDown, Inbox, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -12,8 +12,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
+import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
+import { Spinner } from "@/components/ui/spinner";
 
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
@@ -23,7 +25,7 @@ export function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplic
   return `${r.imported} imported, ${r.duplicates} skipped as ${r.duplicates === 1 ? "a duplicate" : "duplicates"}, ${r.failed} failed`;
 }
 
-const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About $${n.toFixed(2)}`);
+const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About ${usd(n)}`);
 
 /**
  * The mailbox feed on /intake, in one "Mailbox" menu beside New intake (audit SH-16): Import
@@ -100,7 +102,7 @@ export function MailboxActions({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger disabled={busy} aria-busy={busy} className={buttonVariants({ variant: "outline" })}>
-          {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Inbox aria-hidden />}
+          {busy ? <Spinner /> : <Inbox aria-hidden />}
           {checking ? "Checking" : reading ? "Reading" : "Mailbox"}
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>

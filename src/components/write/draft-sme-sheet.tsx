@@ -1,6 +1,5 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -8,6 +7,7 @@ import { useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * write-sme.md header act: a question not tied to a drafter's open question. One model
@@ -80,7 +80,7 @@ export function DraftSmeSheet({
           </form>
           <SheetFooter className="flex-row items-center gap-3">
             <Button type="submit" form={`${ids}-form`} disabled={!!missing || pending} aria-busy={pending}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               {pending ? "Drafting the question" : "Draft SME question"}
             </Button>
             {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
