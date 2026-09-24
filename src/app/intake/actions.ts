@@ -98,9 +98,12 @@ export async function review(formData: FormData): Promise<ActionResult> {
   }
   const reviewed_by = DEMO_ACTOR_ID;
   const reason = String(formData.get("reason") ?? "").trim();
+  // Set-aside M17: a routed item goes to someone by name.
+  const routed_to = String(formData.get("routed_to") ?? "").trim();
+  if (outcome === "routed" && !routed_to) return { ok: false, error: "Pick who it goes to." };
 
   try {
-    reviewIntake(getDb(), { intake_event_id, review_outcome: outcome as (typeof INTAKE_REVIEW_OUTCOME)[number], reviewed_by, reason });
+    reviewIntake(getDb(), { intake_event_id, review_outcome: outcome as (typeof INTAKE_REVIEW_OUTCOME)[number], reviewed_by, reason, routed_to });
   } catch (error) {
     const message = (error as Error).message;
     return { ok: false, error: message.startsWith("close_reason_present") ? "Closing an intake event needs a reason. Say why it is not a fit." : message };

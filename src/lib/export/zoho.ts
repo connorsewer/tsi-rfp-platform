@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { readRfxType, rfxTypeLabel } from "@/lib/rfp/rfx-type";
 import { formatDeadlineTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { csvCell } from "./csv";
@@ -32,6 +33,7 @@ const TEMPLATE = [
   { app_field: "opportunity_owner_id", zoho_module: "RFPs", zoho_api_field: "Deal_Owner", direction: "app_to_zoho", conflict_policy: "no_silent_overwrite", confirmed: false },
   { app_field: "entity", zoho_module: "RFPs", zoho_api_field: "Subsidiary", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
   { app_field: "line_of_business", zoho_module: "RFPs", zoho_api_field: "BU_Segment", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
+  { app_field: "rfx_type", zoho_module: "RFPs", zoho_api_field: "RFP_Type", direction: "bidirectional", conflict_policy: "human_resolution", confirmed: false },
 ] as const;
 
 export interface ZohoPreviewRow {
@@ -50,7 +52,7 @@ export interface ZohoPreview {
   rows: ZohoPreviewRow[];
 }
 
-/** Read-only. Ten fields, in the order a person reads a record. */
+/** Read-only. Eleven fields, in the order a person reads a record. */
 export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error(`zohoPreview: no RFP ${rfp_id}`);
@@ -58,11 +60,16 @@ export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
     ? db.select().from(people).where(eq(people.person_id, rfp.opportunity_owner_id)).get()
     : undefined;
 
+  // Set-aside M15: an RFP imported before the column existed still has Zoho's word on its record.
+  const zohoRow = rfp.rfx_type ? null : db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row;
+  const rfxType = rfp.rfx_type ?? readRfxType(zohoRow?.["RFP Type"]);
+
   const fields: Array<{ field: string; app_field: string | null; app_value: string }> = [
     { field: "Name", app_field: "rfp_name", app_value: rfp.rfp_name },
     { field: "Issuer", app_field: "issuer_name", app_value: rfp.issuer_name },
     { field: "Entity", app_field: "entity", app_value: rfp.entity ? label(rfp.entity) : "not set" },
     { field: "Line of business", app_field: "line_of_business", app_value: rfp.line_of_business },
+    { field: "RFP type", app_field: "rfx_type", app_value: rfxTypeLabel(rfxType) ?? "not set" },
     { field: "Deadline", app_field: "submission_deadline", app_value: rfp.submission_deadline ? formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone) : "not set" },
     { field: "State", app_field: null, app_value: rfp.lifecycle_state },
     { field: "Decision", app_field: "decision_status", app_value: rfp.decision_state },

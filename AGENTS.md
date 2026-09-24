@@ -5,13 +5,18 @@ Plan: `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/spec/DE
 
 ## What this is
 
-One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export. Demo Friday 2026-09-25. Runs on one laptop. SQLite. No Docker.
+One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. Demo Friday 2026-09-25. SQLite. No Docker.
+
+**Where it runs.** Hosted on Railway (`https://tsi-rfp-platform-production.up.railway.app`), which deploys `main` on every merge (about a minute of restart; data survives). The database and files live on the `rfx-data` volume; `scripts/start-hosted.sh` starts the app there. A `SITE_PASSWORD` gate covers the whole site and `ADMIN_PASSWORD`, when set, gates admin edits. See `docs/DEPLOY.md`. A laptop copy still works (`npm run dev`, `data/rfp.sqlite`).
 
 ## Roles
 
-- **Coordinator (Fable 5.1)** plans, owns the shared contracts, integrates, tests in the browser, commits.
-- **Builder subagents (Opus)** build one module each against the contracts. They never commit and never change a contract file without coordinator approval.
-- **Recon subagents (Sonnet)** read and report. They never write code.
+The build runs as a Claude project: one coordinator session and one thread session per piece of work.
+
+- **Coordinator** triages requests, starts threads, sequences merges and keeps project memory. It doesn't hold the repo.
+- **Thread sessions** own one piece of work end to end: branch, draft PR, CI green, a UI check, then merge under Connor's standing merge approval. Before merging they tell the coordinator which files they touched, then check the Railway deploy.
+- **Connor** runs anything that changes live data (Settings › Zoho import, `railway ssh` scripts). Code merges never change data on their own.
+- Subagents a thread starts read, build or review. They don't post, merge or change a shared contract without the thread's say.
 
 ## Shared contracts (change only with coordinator approval)
 
@@ -24,21 +29,32 @@ One Next.js app (App Router, TypeScript strict) that walks a real RFP through Ni
 | `src/lib/ai-gateway/task-schemas.ts` | Zod output schemas for AI tasks 001–009 and 011 |
 | `src/config/policy.ts` | Every policy value, all `pending_approval` |
 
-## Module map (one subagent per module)
+## Module map
 
 ```
 src/lib/
-  ai-gateway/    generate (Vercel AI SDK, generateObject), judge (TypeSafe + LLM fallback), spend ceilings, cost telemetry
+  ai-gateway/    generate (Vercel AI SDK, generateObject), judge (TypeSafe "Jev" + LLM fallback), spend ceilings, cost telemetry
+  chain/         background jobs: the extraction chain, autopilot, recovery after a restart
+  intake/        mailbox import, AI-TASK-001 classification, triage, review outcomes, convert or add to an RFP
   ingest/        package upload and inventory, PDF/DOCX/XLSX text with locators -> document_chunks
   extract/       AI tasks 003, 004, 005 (metadata, requirements, gates) -> rows with source_references
   decide/        AI tasks 006, 007, 008; bid decision, tier assignment, pre-decision auth, plan
-  retrieve/      FTS5 over content_items; two-phase retrieval -> retrieval_snapshots
-  draft/         AI task 009 from a frozen snapshot; confidence profile
+  retrieve/      FTS5 + embeddings over content_items, passages, facts registry; two-phase retrieval -> retrieval_snapshots
+  draft/         AI task 009 from a frozen snapshot; confidence profile; sources
+  write/         the Write panel: batch drafting, checks on every version, clean approve
   governance/    pure TS: number check (flag mode), D3 language, trust status, promise expansion; judge consumers
-  review/        response states, edit in place, SME questions (011), dispatch approval, risk triage
+  review/        response states, SME questions (011), dispatch approval, review links, risk triage
+  library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes
   export/        DOCX writer, XLSX fill-in-place, Zoho CSV preview
+  outcomes/      submission, outcome, Zoho pipeline import (D-082, D-087)
+  rfp/           RFP details, close and reopen, stages, lifecycle
+  today/         the Today queue: one act per thing waiting on a person
+  people/        SME directory: owners, backups, away, leavers
+  insights/      Leadership, Library and Team rollups (read-only)
+  agent/         MCP tools (hosted /api/mcp and stdio), agent keys, work and propose lanes, caps
+  shell/         nav, counts, actor, site and admin gates
   domain/        schema, enums, db, workflow events
-src/app/         routes: command center, rfp/[id]/* screens, settings, policy, library
+src/app/         routes: today, rfps/[rfp_id]/*, intake, content (Library), insights, people, settings, policy, r/[token] (review links), api/mcp
 ```
 
 ## Rules the code must follow (plan §5b; not negotiable)
@@ -62,7 +78,7 @@ OpenAI is the working provider for build, test, rehearsal and the demo while the
 
 ## Keys
 
-Only in `.env` (git-ignored). Never in code, docs, prompts, logs, tests, fixtures, or chat. `.env.example` lists names only.
+Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. Never in code, docs, prompts, logs, tests, fixtures, or chat. `.env.example` lists names only.
 
 ## Definition of done for a module
 
@@ -80,7 +96,11 @@ Only in `.env` (git-ignored). Never in code, docs, prompts, logs, tests, fixture
 - Directory names in the Cowork workspace contain spaces. Quote paths.
 - UI work uses `impeccable` + `tsi-design-system` (brand) and the repo skills in `.claude/skills/`: `interface-design` (product-UI craft), `baseline-ui` (deslop pass), `web-design-guidelines` and `fixing-accessibility` (review). See DECISIONS.md D-008.
 - User-facing copy follows VoiceDNA (`knowledge/brand/voice/VoiceDNA.md` in the TSI Marketing workspace). TSI, never "Transworld Systems Inc." except once in a footer.
-- Two subagents at most at a time. Long commands run in the background.
+- Long commands run in the background.
+- **Migrations** (`drizzle/`): Drizzle skips a migration whose journal `when` is older than the last one applied on Railway. Number them in order, give each a fresh `when`, and merge them in number order. Check `drizzle/meta/_journal.json` on `main` for the next number.
+- **Decisions** go in `docs/DECISIONS.md` as the next `D-NNN`; check `main` first, since several threads add them.
+- **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, test and build on every PR. Merge only on green.
+- **UI checks without Nikki's data:** `DATABASE_PATH=data/ui-fixture.sqlite npx tsx scripts/seed-ui-fixture.ts`, then run `next dev` against it.
 - Demo data lives under `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs/`. Read it; never modify it.
 - Docs for current library APIs: use the Context7 docs connector, not memory. AI SDK is v7 and Zod is v4 here.
 

@@ -1,9 +1,10 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { intake_events, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { peopleWhoLeft } from "@/lib/people/directory";
 import { RFP_LINES } from "@/lib/rfp/entity";
 import { addendumTarget, type AddendumTarget } from "./addenda";
-import { classificationFailures, type IntakeEventRow } from "./intake";
+import { classificationFailures, routedOwners, type IntakeEventRow } from "./intake";
 import { suggestedOutcome, ADD_TO_RFP_OUTCOME } from "./outcomes";
 import { DEMO_SOURCE_NAME } from "./seed";
 
@@ -25,6 +26,8 @@ export interface IntakeListRow {
   state: string;
   converted: { id: string; name: string } | null;
   review_outcome: string | null;
+  /** Set-aside M17: who a routed item went to. */
+  routed_to: string | null;
   /** Waiting on a person: human review required and nothing recorded yet. */
   mine: boolean;
   /** No outcome recorded yet: the To review filter. */
@@ -49,6 +52,7 @@ export function intakeList(db: Db): IntakeListRow[] {
   const rows = [...open, ...decided].sort((a, b) => b.received_datetime.localeCompare(a.received_datetime));
   const failures = classificationFailures(db);
   const rfpIds = rows.map((r) => r.converted_rfp_id).filter((x): x is string => !!x);
+  const routed = routedOwners(db, rows.filter((r) => r.review_outcome === "routed").map((r) => r.intake_event_id));
   const names = new Map(rfpIds.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).all().map((r) => [r.id, r.name] as const) : []);
   return rows.map((r) => ({
     id: r.intake_event_id,
@@ -65,9 +69,30 @@ export function intakeList(db: Db): IntakeListRow[] {
     state: r.state,
     converted: r.converted_rfp_id ? { id: r.converted_rfp_id, name: names.get(r.converted_rfp_id) ?? "the RFP" } : null,
     review_outcome: r.review_outcome,
+    routed_to: routed.get(r.intake_event_id)?.name ?? null,
     mine: r.human_review_required && !r.review_outcome,
     open: !r.review_outcome,
   }));
+}
+
+/** Set-aside M17: someone "Route to an owner" can send an item to. */
+export interface PersonChoice {
+  person_id: string;
+  name: string;
+  /** Department or title, so two people with close names are told apart. */
+  hint: string | null;
+}
+
+/** Everyone on the People list who hasn't left, by name. */
+export function routeChoices(db: Db): PersonChoice[] {
+  const left = new Set(peopleWhoLeft(db).values());
+  return db
+    .select({ person_id: people.person_id, name: people.name, department: people.department, title: people.title })
+    .from(people)
+    .all()
+    .filter((p) => !left.has(p.person_id))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((p) => ({ person_id: p.person_id, name: p.name, hint: p.department || p.title || null }));
 }
 
 /** What the shared decision form needs about one item (I-02): the same on Today and on Intake. */

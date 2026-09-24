@@ -37,6 +37,7 @@ import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { addToRfp, convert, review } from "@/app/intake/actions";
 import { openRfps } from "@/lib/intake/addenda";
+import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -232,7 +233,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
+    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, nextHref, head });

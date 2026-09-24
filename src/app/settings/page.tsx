@@ -170,7 +170,7 @@ export default async function SettingsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     {s.reached ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-sm bg-gov-blocked px-1.5 py-0.5 text-meta font-semibold text-on-gov-blocked">
+                      <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
                         <OctagonX aria-hidden className="size-3.5" />
                         Ceiling reached
                       </span>
@@ -192,7 +192,7 @@ export default async function SettingsPage() {
                 </TableCell>
                 <TableCell className="text-right">
                   {view.jev.calls >= view.jev.limit ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-sm bg-gov-blocked px-1.5 py-0.5 text-meta font-semibold text-on-gov-blocked">
+                    <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
                       <OctagonX aria-hidden className="size-3.5" />
                       Limit reached
                     </span>
