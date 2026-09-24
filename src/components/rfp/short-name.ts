@@ -6,7 +6,8 @@ export function rfpShortName(rfp: { rfp_name: string; issuer_name: string; solic
     const words = rfp.issuer_name.replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w));
     // Three words or more read as their initials (SGI); two stay whole (Denver Health).
     const issuer = words.length >= 3 ? words.map((w) => w[0]).join("") : rfp.issuer_name.trim();
-    return `${issuer} RFP ${number}`;
+    // A number that already names its kind ("RFP-2026-117", "RFQ 55") is kept as the buyer wrote it, not doubled.
+    return /^RF[PQI]\b/i.test(number) ? `${issuer} ${number}` : `${issuer} RFP ${number}`;
   }
   if (rfp.rfp_name.length <= 40) return rfp.rfp_name;
   // Cut on a word, not mid-word.
