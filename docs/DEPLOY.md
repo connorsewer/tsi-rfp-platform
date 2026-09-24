@@ -19,6 +19,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | Piece | What it does |
 |---|---|
 | `SITE_PASSWORD` gate (`src/lib/shell/site-gate.ts`, `src/proxy.ts`) | Browser password prompt on every page when the variable is set. Any username. Off when unset, so the laptop is unaffected. Review links (`/r/<token>`, D-018) stay open because the token is their credential; they show only their own review, and ⌘K search checks the password itself (D-046). |
+| `ADMIN_PASSWORD` gate (`src/lib/shell/admin-gate.ts`) | Super-admin edits (People, RFP details, closing or reopening an RFP) ask for this second password once per browser, then stay unlocked for 12 hours. Off when unset. Stands in for a super admin role until per-person sign-in. |
 | `Dockerfile` | Node 22, `npm ci`, `next build`. Data lives under `/app/data`; mount a volume there. |
 | `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
 | `scripts/pack-hosted-data.ts` | On the laptop: packs a consistent copy of the db plus `data/packages` and `data/intake` into `data/hosted-data.tar.gz`. In the copy the spend window starts now, so laptop spend doesn't count against the hosted ceiling. |
@@ -36,6 +37,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | Name | Value |
    |---|---|
    | `SITE_PASSWORD` | a password to give Nikki |
+   | `ADMIN_PASSWORD` | a second password for super admins only (Nikki, Connor) |
    | `OPENAI_API_KEY` | the OpenAI key (a separate key for the hosted copy makes its spend easy to see) |
    | `AI_DEFAULT_PROVIDER` | `openai` |
    | `OPENAI_SPEND_CEILING_USD` | `10` |
