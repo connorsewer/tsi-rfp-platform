@@ -53,7 +53,7 @@ export interface AddFilesResult {
 export class AddFilesError extends Error {}
 
 /** Formats `extractText` can read. Anything else is stored and listed, with no text. */
-const READABLE = /\.(pdf|docx?|xlsx?)$/i;
+export const READABLE = /\.(pdf|docx?|xlsx?|txt)$/i;
 
 export { safeFilename };
 

@@ -86,7 +86,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   // Audit D-04: one status line that agrees with the record. The stored state can say attested
   // with no attestation on file (seeded or older data); the record wins, and the pill is left out.
   const pillAgrees = !!checklist || state !== "complete_attested";
-  const extractionLine = extracted ? null : extractionOpen ? "Extraction can start." : "Extraction starts after a person attests the package.";
+  // Before any attestation the line under it already says what attesting unlocks.
+  const extractionLine = extracted || !checklist ? null : extractionOpen ? "Extraction can start." : "Extraction starts after a person attests the package.";
   const filesSinceAttest = checklist ? changes.since_attestation.length : 0;
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;

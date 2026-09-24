@@ -5,6 +5,7 @@ import * as E from "@/lib/domain/enums";
 import { extractPdfText } from "./text/pdf";
 import { extractDocxText } from "./text/docx";
 import { extractXlsxText } from "./text/xlsx";
+import { extractPlainText } from "./text/plain";
 import type { ExtractedChunk } from "./text/types";
 
 export interface ExtractTextResult {
@@ -41,6 +42,8 @@ export async function extractText(
     method = r.method;
   } else if (item.mime_type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || item.mime_type === "application/vnd.ms-excel") {
     ({ chunks } = await extractXlsxText(item.storage_reference));
+  } else if (item.mime_type === "text/plain") {
+    ({ chunks } = await extractPlainText(item.storage_reference));
   } else {
     throw new Error(`extractText: unsupported mime type "${item.mime_type}" for ${item.original_filename ?? package_item_id}`);
   }

@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { intake_events, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, intake_events, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, JudgeResult } from "@/lib/ai-gateway/contracts";
 import {
   CLASSIFICATION_UNAVAILABLE,
@@ -193,6 +193,26 @@ describe("convertToRfp", () => {
     expect(types).toContain("rfp.created");
   });
 
+  it("reads the text of the files it moves, so inventory and extraction have something to read (end-to-end run)", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Questionnaire");
+    ws.addRow(["ID", "Question", "Response"]);
+    ws.addRow(["1.01", "Describe your collection methodology.", ""]);
+    const xlsx = Buffer.from(await wb.xlsx.writeBuffer());
+    const row = notice("Collections RFP", "City", "2026-09-01T10:00:00.000Z", [
+      { original_filename: "Appendix A.xlsx", buffer: xlsx },
+      { original_filename: "notice.txt", buffer: Buffer.from("Bid by October.") },
+    ]);
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "converted_to_rfp_opportunity", reviewed_by: "nikki.parker", reason: "Fits ARM." });
+    const { rfp_id } = await convertToRfp(db, { intake_event_id: row.intake_event_id, converted_by: "nikki.parker", rfp_name: "City RFP", issuer_name: "City", line_of_business: "ARM" });
+    const chunks = db.select().from(document_chunks).where(eq(document_chunks.rfp_id, rfp_id)).all();
+    expect(chunks.some((c) => c.text.includes("collection methodology"))).toBe(true);
+    const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+    expect(items.find((i) => i.original_filename === "Appendix A.xlsx")?.text_extracted_at).toBeTruthy();
+    expect(chunks.some((c) => c.text === "Bid by October.")).toBe(true);
+  });
+
   it("refuses to convert until reviewIntake has recorded the outcome", async () => {
     const row = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
     await expect(
@@ -333,5 +353,34 @@ describe("addenda (audit I-02)", () => {
     expect(db.select().from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).all().map((p) => p.original_filename)).toEqual(["Addendum 1.txt"]);
     expect(db.select().from(workflow_events).all().map((e) => e.event_type)).toContain("intake_event.added_to_rfp");
     await expect(addIntakeToRfp(db, { intake_event_id: row.intake_event_id, rfp_id: rfp.rfp_id, added_by: "nikki.parker" })).rejects.toThrow(/already/);
+  });
+});
+
+describe("groundCitations (end-to-end run, 2026-09-24)", () => {
+  it("drops a quote that isn't in this message and strips the model's own quote marks", async () => {
+    const { groundCitations } = await import("./intake");
+    const body = "Subject: RFP-2026-117 Accounts Receivable Collection Services\n\nThe City seeks collection services for delinquent utility and parking accounts receivable.";
+    const out = groundCitations(body, [
+      { evidence_text: "“Accounts Receivable Collection Services”", locator_value: "subject" },
+      { evidence_text: "New opportunity: Collections RFP", locator_value: "subject" },
+      { evidence_text: "collection services for delinquent   utility", locator_value: "1" },
+      { evidence_text: null, locator_value: "2" },
+    ]);
+    expect(out.map((c) => c.evidence_text)).toEqual(["Accounts Receivable Collection Services", "collection services for delinquent   utility", null]);
+  });
+
+  it("keeps a quote that skips words with an ellipsis, and drops one that cites another intake", async () => {
+    const { groundCitations } = await import("./intake");
+    const body = "The City of Maple Ridge (the City) invites proposals from qualified agencies to provide collection services for delinquent utility and parking accounts receivable.";
+    const out = groundCitations(
+      body,
+      [
+        { evidence_text: "The City ... invites proposals from qualified agencies to provide collection services for delinquent utility and parking accounts receivable.", source_object_id: "me" },
+        { evidence_text: "The City ... invites tenders", source_object_id: "me" },
+        { evidence_text: "invites proposals", source_object_id: "someone-else" },
+      ],
+      "me",
+    );
+    expect(out).toHaveLength(1);
   });
 });

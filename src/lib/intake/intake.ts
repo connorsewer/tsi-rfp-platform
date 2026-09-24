@@ -11,6 +11,8 @@ import { intakeClassifierTask, type IntakeClassifierInput } from "@/lib/ai-gatew
 import { policy } from "@/config/policy";
 import { applyTriage, triageRead } from "./triage-judge";
 import { addPackageItems, type AddPackageItemFile } from "@/lib/ingest/store";
+import { READABLE } from "@/lib/ingest/add-files";
+import { extractText } from "@/lib/ingest/extract-text";
 import { pathInside, safeFileName } from "@/lib/ingest/file-name";
 
 /**
@@ -281,13 +283,36 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
         // What each read said, so a disagreement can be looked at later.
         written_read: { classification: r.classification, recommended_line_of_business: r.recommended_line_of_business, recommendation_confidence: r.recommendation_confidence },
         jev_read: read,
-        citations: r.citations,
+        citations: groundCitations(body, r.citations, intake_event_id),
         duplicate_candidate_note: r.duplicate_candidate_note,
       },
     })
     .run();
 
   return { status: "ok", row: updated, ai_run_id: run.ai_run_id };
+}
+
+const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
+
+/**
+ * The read's quotes, kept only where this message says them. The model also sees the other
+ * intake subjects (for duplicates) and has cited one of them as this message's evidence
+ * (end-to-end run, 2026-09-24): a citation pointing at another intake, or a quote that isn't
+ * in this message's text, is dropped. A quote may skip words with an ellipsis; each piece
+ * must be there. Wrapping quote marks are removed, since the page adds its own.
+ */
+export function groundCitations<C extends { evidence_text?: string | null; source_object_id?: string | null }>(body: string, citations: C[], intake_event_id?: string): C[] {
+  const text = squash(body);
+  const said = (quote: string) =>
+    quote
+      .split(/\.{3}|\u2026/)
+      .map((piece) => squash(piece).replace(/^[\s.,;:]+|[\s.,;:]+$/g, ""))
+      .filter(Boolean)
+      .every((piece) => text.includes(piece));
+  return citations
+    .filter((c) => !intake_event_id || !c.source_object_id || c.source_object_id === intake_event_id)
+    .map((c) => (c.evidence_text ? { ...c, evidence_text: c.evidence_text.trim().replace(/^["\u201c\u2018']+|["\u201d\u2019']+$/g, "").trim() } : c))
+    .filter((c) => !c.evidence_text || said(c.evidence_text));
 }
 
 /** The last classification attempt that failed on the provider, per intake event. */
@@ -516,6 +541,15 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
     .filter((f) => fs.existsSync(f.path))
     .map((f) => ({ path: f.path, original_filename: f.original_filename, source_type: f.source_type, captured_by: input.converted_by }));
   const items = files.length > 0 ? await addPackageItems(db, rfp.rfp_id, files, { correlation_id }) : [];
+  // The package's text is what inventory and extraction read; adding files on Package reads it the same way.
+  for (const item of items) {
+    if (!READABLE.test(item.original_filename ?? item.normalized_display_name)) continue;
+    try {
+      await extractText(db, item.package_item_id, { correlation_id, actor_type: "system" });
+    } catch {
+      // A file that can't be read stays listed with no text, as on Package.
+    }
+  }
 
   const now = new Date().toISOString();
   db.update(intake_events)

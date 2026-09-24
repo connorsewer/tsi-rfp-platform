@@ -49,7 +49,8 @@ describe("addFilesToRfp", () => {
     expect(result.note).toBe("Addendum 2");
     expect(result.added.map((a) => a.original_filename)).toEqual(["Addendum 2.txt", "Q&A answers.txt"]);
     expect(result.added.every((a) => a.supersedes === null)).toBe(true);
-    expect(result.added[0].text).toEqual({ status: "not_readable" });
+    // Plain text is read like the other formats (end-to-end run, 2026-09-24).
+    expect(result.added[0].text).toEqual({ status: "read", chunk_count: 1 });
     expect(result.attested_before).toBeNull();
 
     const captured = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.captured"))).all();
