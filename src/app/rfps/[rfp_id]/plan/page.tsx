@@ -3,18 +3,23 @@ import { Flag, TriangleAlert } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
+import { KickoffAnswers } from "@/components/decide/kickoff-answers";
+import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
-import { KICKOFF_QUESTIONS, REQUIRED_APPROVALS, planFor } from "@/lib/decide/plan";
+import { KICKOFF_QUESTIONS, planFor } from "@/lib/decide/plan";
+import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib/decide/kickoff";
 import { TIER_DELIVERABLES, tierHistory } from "@/lib/decide/tier";
-import { required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
+import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { actorName } from "@/lib/shell/people";
+import { instantOrNull } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
-import { runPlanGeneration, submitPlanApproval } from "./actions";
+import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
 
 export const metadata = { title: "Plan · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -27,8 +32,10 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
 
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
- * Call.dotx`: header facts, kick-off questions, tasks, forms and approvals, the timeline,
- * then the approval that starts drafting.
+ * Call.dotx`: header facts, kick-off questions, tasks, forms, the timeline, then the
+ * approval that starts drafting. D-066: the kick-off answers are captured here, tasks take a
+ * person, and the header reads found extraction values when the RFP's own columns are empty.
+ * The template's approvals table is not shown: nothing in the build records those sign-offs.
  */
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/plan">) {
   const { rfp_id } = await params;
@@ -43,6 +50,14 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
   const canApprove = rfp.lifecycle_state === "tier_assigned";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
+  const kickoff = kickoffAnswers(db, rfp_id);
+  const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
+  const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
+  const owners = [{ id: DEMO_ACTOR_ID, name: `${actorName(DEMO_ACTOR_ID)} (you)` }, ...roster];
+  // Found in the package but not yet on the RFP: read as a suggestion, not as fact.
+  const methodFound = rfp.submission_method.length ? null : foundField(db, rfp_id, "submission_method");
+  const questionsFound = rfp.questions_deadline ? null : foundField(db, rfp_id, "questions_deadline");
+  const questionsFoundAt = questionsFound ? instantOrNull(questionsFound, rfp.submission_timezone) : null;
 
   return (
     <div className="@container flex flex-col gap-6">
@@ -78,14 +93,23 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Clarifying question deadline</dt>
-          <dd className={cn("font-medium", !rfp.questions_deadline && "font-normal text-muted-foreground")}>
-            {rfp.questions_deadline ? formatDeadlineTime(rfp.questions_deadline, rfp.submission_timezone) : "Not extracted"}
+          <dd className={cn("font-medium", !rfp.questions_deadline && !questionsFound && "font-normal text-muted-foreground")}>
+            {rfp.questions_deadline
+              ? formatDeadlineTime(rfp.questions_deadline, rfp.submission_timezone)
+              : questionsFound
+                ? questionsFoundAt
+                  ? formatDeadlineTime(questionsFoundAt, rfp.submission_timezone)
+                  : questionsFound
+                : "Not in the package"}
           </dd>
+          {questionsFound && <dd className="text-xs text-muted-foreground">Found in the package, not yet confirmed</dd>}
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Submission method and tier</dt>
           <dd className="flex flex-wrap items-center gap-1.5">
-            <span className={cn(!rfp.submission_method.length && "text-muted-foreground")}>{rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : "Not extracted"}</span>
+            <span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")} title={methodFound ? "Found in the package, not yet confirmed" : undefined}>
+              {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
+            </span>
             {tier ? <Tag>{label(tier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
           </dd>
           {tier && <dd className="text-xs text-muted-foreground">{TIER_DELIVERABLES[tier].length} deliverables at this tier</dd>}
@@ -102,14 +126,21 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             <h2 id="kickoff-h" className={H2}>
               Kick-off questions
             </h2>
-            <ol className="list-decimal gap-x-10 pl-5 text-[13px] marker:text-tertiary @min-[800px]:columns-2 [&>li]:mb-1 [&>li]:break-inside-avoid">
-              {KICKOFF_QUESTIONS.map((q) => (
-                <li key={q} className="text-pretty">
-                  {q}
-                </li>
-              ))}
-            </ol>
-            <p className="text-xs text-muted-foreground">Answers are captured on the call, not generated here.</p>
+            <KickoffAnswers
+              rfpId={rfp_id}
+              actorName={actorName(DEMO_ACTOR_ID)}
+              questions={KICKOFF_QUESTIONS}
+              recorded={
+                kickoff
+                  ? {
+                      answers: kickoff.answers,
+                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${day(kickoff.recorded_at)}.`,
+                    }
+                  : null
+              }
+              suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id)}
+              submit={submitKickoffAnswers}
+            />
           </section>
 
           <section aria-labelledby="tasks-h" className="flex flex-col gap-2">
@@ -117,10 +148,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               Proposal gaps and assignments <span className="font-normal text-tertiary tabular-nums">{tasks.length}</span>
             </h2>
             <div className="overflow-x-auto rounded-md border border-border bg-surface">
-              <table className="w-full min-w-[860px] border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Tasks with owner role, dates, effort range and status">
+              <table className="w-full min-w-[860px] border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Tasks with owner, dates, effort range and status">
                 <thead>
                   <tr>
-                    {["Task", "Type", "Owner role", "Starts", "Due", "Effort", "Status"].map((h) => (
+                    {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
                       <th key={h} scope="col" className={cn(TH, h === "Effort" && "text-right")}>
                         {h}
                       </th>
@@ -134,7 +165,16 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         {t.title}
                       </td>
                       <td className={TD}>{label(t.task_type)}</td>
-                      <td className={TD}>{roleLabel(t.owner_role)}</td>
+                      <td className={cn(TD, "py-0")}>
+                        <TaskOwnerSelect
+                          taskId={t.task_id}
+                          title={t.title}
+                          ownerId={t.owner_id}
+                          roleText={roleLabel(t.owner_role)}
+                          people={owners}
+                          assign={submitTaskOwner.bind(null, rfp_id)}
+                        />
+                      </td>
                       <td className={cn(TD, "tabular-nums")}>{day(t.start_at)}</td>
                       <td className={cn(TD, "tabular-nums")}>{day(t.due_at)}</td>
                       <td className={cn(TD, "text-right tabular-nums")}>
@@ -150,39 +190,23 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </div>
           </section>
 
-          <div className="grid gap-6 @min-[800px]:grid-cols-2">
-            <section aria-labelledby="forms-h" className="flex flex-col gap-2">
-              <h2 id="forms-h" className={H2}>
-                Required forms
-              </h2>
-              {artifacts.length === 0 ? (
-                <p className="text-[13px] text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
-              ) : (
-                <ul className="flex flex-col text-[13px]">
-                  {artifacts.map((a) => (
-                    <li key={a.required_artifact_id} className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-0">
-                      <span className="min-w-0 truncate">{a.name}</span>
-                      <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-            <section aria-labelledby="approvals-h" className="flex flex-col gap-2">
-              <h2 id="approvals-h" className={H2}>
-                Required approvals
-              </h2>
+          <section aria-labelledby="forms-h" className="flex max-w-[68ch] flex-col gap-2">
+            <h2 id="forms-h" className={H2}>
+              Required forms
+            </h2>
+            {artifacts.length === 0 ? (
+              <p className="text-[13px] text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
+            ) : (
               <ul className="flex flex-col text-[13px]">
-                {REQUIRED_APPROVALS.map((role) => (
-                  <li key={role} className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-0">
-                    <span>{role}</span>
-                    <StatePill>Not recorded</StatePill>
+                {artifacts.map((a) => (
+                  <li key={a.required_artifact_id} className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-0">
+                    <span className="min-w-0 truncate">{a.name}</span>
+                    <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-muted-foreground">Each stays a person&rsquo;s sign-off; nothing here approves anything.</p>
-            </section>
-          </div>
+            )}
+          </section>
 
           <section aria-labelledby="timeline-h" className="flex max-w-[68ch] flex-col gap-2">
             <h2 id="timeline-h" className={H2}>
@@ -218,7 +242,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               Approve the plan
             </h2>
             {canApprove ? (
-              <ApprovePlanForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} submit={submitPlanApproval} />
+              <ApprovePlanForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} actorName={actorName(DEMO_ACTOR_ID)} held={!!kickoff} submit={submitPlanApproval} />
             ) : (
               <p className="text-[13px] text-muted-foreground">
                 {approved ? `Approved. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.` : `The plan is approved once a tier is assigned. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.`}

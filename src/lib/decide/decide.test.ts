@@ -20,6 +20,7 @@ import { recordBidDecision } from "./decision";
 import { authorizePreDecisionWork } from "./predecision";
 import { assignTier, recommendTier } from "./tier";
 import { approvePlan, generatePlan, planFor } from "./plan";
+import { recordKickoffAnswers } from "./kickoff";
 import { createDecideStubGateway, stubPackage } from "./stub-gateway";
 import { transition } from "./context";
 import { UNTRUSTED_INSTRUCTION } from "@/lib/ai-gateway/trust-boundary";
@@ -385,6 +386,25 @@ describe("plan", () => {
     expect(waiver.metadata.kickoff_waived).toBe(true);
     expect(waiver.reason).toContain("held offline");
     expect(waiver.actor_id).toBe("nikki.parker");
+  });
+
+  it("D-066: with kick-off answers recorded, approval records no waiver", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    await generatePlan(db, gateway, rfp_id, "c1");
+    expect(recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: ["Managed services for the province."] })).toEqual({ ok: true, answered: 1 });
+
+    const result = approvePlan(db, { rfp_id, approved_by: "nikki.parker" });
+    expect(result.kickoff_waived).toBe(false);
+    expect(state(db, rfp_id)).toBe("drafting");
+    expect(events(db, rfp_id).some((e) => e.event_type === "kickoff.waived")).toBe(false);
+    expect(events(db, rfp_id).find((e) => e.new_state === "planning")!.reason).toMatch(/Kick-off held/);
+  });
+
+  it("D-066: without answers or a reason, the waiver says plainly that none was given", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    await generatePlan(db, gateway, rfp_id, "c1");
+    approvePlan(db, { rfp_id, approved_by: "nikki.parker" });
+    expect(events(db, rfp_id).find((e) => e.event_type === "kickoff.waived")!.reason).toBe("Approved without a kick-off. No reason given.");
   });
 
   it("refuses to approve with no plan, and refuses a second approval", async () => {

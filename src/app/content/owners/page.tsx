@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { OwnerSuggestionList } from "@/components/library/owner-suggestions";
-import { fmt, topicLabel } from "@/components/library/labels";
+import { fmt, plural, topicLabel } from "@/components/library/labels";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
+import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { acceptSuggestedOwners } from "../actions";
@@ -16,31 +18,41 @@ export default function SuggestedOwnersPage() {
   const s = ownerSuggestions(getDb());
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
   return (
-    <div className="flex max-w-[76ch] flex-col gap-3">
-      <div>
-        <h1 className="text-lg leading-6 font-semibold tracking-[-0.005em]">Suggested owners</h1>
-        <p className="text-[13px] text-pretty text-muted-foreground">
-          Entries with no owner, matched to the SME the subject-area map names for their topic and line of business. The owner rechecks the entry and gets its review links. Assigning goes on each
-          entry&rsquo;s record under your name.
-        </p>
-      </div>
+    <PageFrame width="pane">
+      <PageHeader
+        title="Suggested owners"
+        meta={s.groups.length ? `${plural(s.suggested, "entry", "entries")} matched to ${plural(s.groups.length, "SME")} by topic and line of business` : undefined}
+      />
       {s.groups.length ? (
-        <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} />
+        <>
+          <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} />
+          <p className="text-meta text-tertiary">The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
+        </>
       ) : (
-        <div className="rounded-md border border-dashed border-border-strong bg-surface px-6 py-10 text-center">
-          <p className="text-sm">No suggestions right now. Every entry the map covers has an owner.</p>
-          <Link href="/content" className="mt-2 inline-block text-[13px] text-link hover:underline">
-            Open the Library
-          </Link>
-        </div>
+        <EmptyState
+          variant="panel"
+          title="No suggestions right now"
+          body="Every entry the SME map covers has an owner. An entry can also be assigned on its own page."
+          action={<TextLink href="/content">Open the Library</TextLink>}
+        />
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (
-        <p className="text-xs text-pretty text-tertiary">
-          {uncovered.length > 0 &&
-            `Nobody on the map for ${uncovered.map(([d, n]) => `${topicLabel(d).toLowerCase()} (${fmt(n)})`).join(", ")}; add them to the SME list to cover these. `}
-          {s.no_topic > 0 && `${fmt(s.no_topic)} ${s.no_topic === 1 ? "entry has" : "entries have"} no topic yet, so no suggestion.`}
-        </p>
+        <section className="flex flex-col gap-2">
+          <SectionHeading as="h2" title="Not on the SME map" meta={s.no_topic > 0 ? `${plural(s.no_topic, "entry", "entries")} with no topic yet` : undefined} />
+          {uncovered.length > 0 && (
+            <>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-table">
+                {uncovered.map(([d, n]) => (
+                  <li key={d}>
+                    {topicLabel(d)} <span className="text-muted-foreground tabular-nums">{fmt(n)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-meta text-tertiary">Add someone for these topics to the SME list to get suggestions for them.</p>
+            </>
+          )}
+        </section>
       )}
-    </div>
+    </PageFrame>
   );
 }
