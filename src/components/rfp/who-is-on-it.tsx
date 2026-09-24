@@ -44,7 +44,12 @@ export function WhoIsOnIt({
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">RFP lead</dt>
-          <dd className={leadId ? "font-medium" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</dd>
+          <dd className="flex items-baseline gap-2">
+            <span className={leadId ? "font-medium" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
+            <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              {leadId ? "Change" : "Assign"}
+            </Link>
+          </dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Questions with no writer</dt>
