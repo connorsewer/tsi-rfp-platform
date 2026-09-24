@@ -5,12 +5,15 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { FacetMenu } from "@/components/tsi/facet-menu";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PageHeader } from "@/components/tsi/page-header";
 import { PendingApproval } from "@/components/tsi/pending-approval";
+import { Input } from "@/components/ui/input";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 
 /**
  * docs/ui/pages/policy.md (WO-UI-29). Every policy value the app runs on, grouped by its first
@@ -33,6 +36,8 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
   const groups = [...new Set(rows.map((r) => r.group))];
   const approvers = [...new Set(rows.flatMap((r) => r.approvers))].sort();
   const pending = rows.filter((r) => r.status === "pending_approval").length;
+  // Exceptions only: when every value waits on approval, say it once, not on every row.
+  const allPending = pending === rows.length;
 
   const toggle = (path: string) =>
     setOpen((s) => {
@@ -81,37 +86,36 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (rows.length === 0) return <p className="px-6 py-8 text-[13px] text-muted-foreground">No policy values found in src/config/policy.ts.</p>;
+  if (rows.length === 0) return <EmptyState variant="panel" title="No policy values" body="The app found nothing in src/config/policy.ts." />;
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-2 px-6 pt-5 pb-3">
-        <div>
-          <h1 className="text-lg font-semibold" title="Configuration, not an approved rule. Values change in src/config/policy.ts.">
-            Policy
-          </h1>
-          <p className="text-[13px] text-muted-foreground">
-            {rows.length} values · {pending === rows.length ? "all pending approval" : `${pending} pending approval`} · {approvers.length} approvers
-          </p>
-        </div>
+      <div className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-3">
+        <PageHeader
+          title="Policy"
+          meta={
+            <>
+              {rows.length} values · {approvers.length} approvers ·{" "}
+              {allPending ? (
+                <PendingApproval className="align-baseline text-table" title="Every value is a proposal until its approver signs off. Approval is a code change in src/config/policy.ts." />
+              ) : (
+                `${pending} pending approval`
+              )}
+            </>
+          }
+        />
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Group" value={p.group} options={groups} onChange={(v) => void setP({ group: v })} labelFor={(g) => GROUP_LABEL[g] ?? g} />
           <FacetMenu name="Approver" value={p.approver} options={approvers} onChange={(v) => void setP({ approver: v })} labelFor={(a) => a} />
           <label className="relative">
             <span className="sr-only">Find a policy value</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              ref={findRef}
-              value={p.q ?? ""}
-              onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
-            />
+            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7" />
           </label>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[960px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Policy values, all pending approval">
+        <table className="w-full min-w-[960px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
           <thead>
             <tr>
               <th scope="col" className={cn(TH, "w-[280px] pl-6")}>
@@ -120,8 +124,8 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
               <th scope="col" className={cn(TH, "w-auto")}>
                 Value
               </th>
-              <th scope="col" className={cn(TH, "w-[300px]")}>
-                Status
+              <th scope="col" className={cn(TH, "w-[260px]")}>
+                {allPending ? "Approver" : "Status"}
               </th>
               <th scope="col" className={cn(TH, "w-[210px] pr-6")}>
                 Used on
@@ -134,8 +138,9 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
               .map((g) => (
                 <Fragment key={g}>
                   <tr>
-                    <th scope="colgroup" colSpan={4} className="border-b border-border bg-surface px-6 pt-4 pb-1.5 text-left text-xs font-semibold">
+                    <th scope="colgroup" colSpan={4} className="border-b border-border bg-surface px-6 pt-5 pb-2 text-left text-table font-semibold">
                       {GROUP_LABEL[g] ?? g}
+                      <span className="ml-2 text-meta font-normal text-muted-foreground">{shown.filter((r) => r.group === g).length}</span>
                     </th>
                   </tr>
                   {shown
@@ -153,7 +158,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                               setCursor(r.path);
                               toggle(r.path);
                             }}
-                            className={cn("scroll-mt-10 cursor-pointer", selected ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                            className={cn("scroll-mt-10 cursor-pointer transition-colors duration-(--dur-1)", selected ? "bg-surface-selected" : "hover:bg-surface-hover")}
                           >
                             <th scope="row" className={cn(TD, "pl-6 text-left font-normal", selected && "shadow-[inset_2px_0_0_var(--activity)]")}>
                               <button
@@ -166,7 +171,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                                   setCursor(r.path);
                                   toggle(r.path);
                                 }}
-                                className="inline-flex items-center gap-1 rounded-sm text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+                                className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
                               >
                                 <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
                                 {r.setting}
@@ -174,10 +179,12 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                             </th>
                             <td className={cn(TD, "tabular-nums")}>{r.value}</td>
                             <td className={TD}>
-                              {r.status === "pending_approval" ? (
+                              {allPending ? (
+                                r.approver
+                              ) : r.status === "pending_approval" ? (
                                 <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} />
                               ) : (
-                                <span className="text-xs">Approved by {r.approver}</span>
+                                <span className="text-meta">Approved by {r.approver}</span>
                               )}
                             </td>
                             <td className={cn(TD, "pr-6 text-muted-foreground")}>{r.used_on.join(", ")}</td>
@@ -185,7 +192,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                           {on && (
                             <tr id={`${r.path}-note`} className={selected ? "bg-surface-selected" : undefined}>
                               <td colSpan={4} className="border-b border-border py-2 pr-6 pl-[2.625rem]">
-                                <div className="flex max-w-[72ch] flex-col gap-1.5 text-[13px]">
+                                <div className="flex max-w-[72ch] flex-col gap-1.5 text-table">
                                   {r.note && <p className="text-pretty">{r.note}</p>}
                                   {r.items && (
                                     <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
@@ -194,7 +201,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                                       ))}
                                     </ul>
                                   )}
-                                  <p className="text-xs text-muted-foreground">
+                                  <p className="text-meta text-muted-foreground">
                                     <span className="font-mono">{r.path}</span> in src/config/policy.ts. Approval is a code change, signed off by {r.approvers.join(" and ")}.
                                   </p>
                                 </div>

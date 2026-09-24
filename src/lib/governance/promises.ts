@@ -2,6 +2,7 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { mapLimit } from "@/lib/concurrency";
+import { readNoul } from "@/lib/ai-gateway/judge-read";
 
 /**
  * WO-governance item 4. A draft may repeat what a source says; it may not extend
@@ -78,8 +79,7 @@ export async function promiseCheck(
     result.input_tokens += judged.usage.input_tokens;
     result.output_tokens += judged.usage.output_tokens;
 
-    const answer = judged.answers.find((a) => a.id === "promise");
-    const probability = answer?.kind === "noul" ? answer.probability : 0;
+    const probability = readNoul(judged, "promise") ?? 0;
     if (probability >= min) return null;
     return {
       kind: "promise_expansion",

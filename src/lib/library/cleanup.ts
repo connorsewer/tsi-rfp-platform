@@ -1,3 +1,5 @@
+import { outOfDateRead } from "./staleness";
+
 /**
  * D-049 (audit L-03). What the refine and tagging passes found on an entry, as flags a person
  * can filter on. Pure: the Library list, the bulk hold-back and the review queue all read it.
@@ -23,18 +25,20 @@ export const RETIRED_TRUST = ["archived", "superseded", "rejected"] as const;
 export interface CleanupSource {
   metadata: Record<string, unknown> | null;
   last_reviewed_at: string | null;
+  /** Machine reads of an older text don't count (audit L-15). */
+  content_hash?: string | null;
 }
 
 export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   const m = item.metadata ?? {};
   const refine = m.refine as { duplicate_of?: string; conflicts_with?: unknown[]; quality?: string[] } | undefined;
-  const enrichment = m.enrichment as { out_of_date?: boolean; client_specific?: boolean; at?: string } | undefined;
+  const enrichment = m.enrichment as { client_specific?: boolean } | undefined;
   const out: CleanupFlag[] = [];
   if (refine?.duplicate_of) out.push("folded");
   if (refine?.conflicts_with?.length) out.push("conflict");
   if (refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) out.push("no_answer");
-  // A review after the tagging pass's read settles it.
-  if (enrichment?.out_of_date && (!item.last_reviewed_at || (enrichment.at ?? "") > item.last_reviewed_at)) out.push("out_of_date");
+  // A-05: the one out-of-date read, of the current text; a review after it settles it.
+  if (outOfDateRead(item)) out.push("out_of_date");
   if (enrichment?.client_specific) out.push("one_client");
   // D-051: the facts check (a review after it settles it) and answer families.
   const facts = m.facts_check as { flags?: unknown[]; at?: string } | undefined;

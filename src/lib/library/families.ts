@@ -5,6 +5,7 @@ import { content_items } from "@/lib/domain/schema";
 import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { rawClient } from "@/lib/retrieve/fts";
 import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/refine";
+import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
 
 /**
@@ -223,9 +224,9 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
             { rfp_id: null, correlation_id },
             db,
           );
-          const ans = r.answers.find((x) => x.id === question.id);
-          if (ans?.kind !== "noul") throw new Error("The judge returned no probability.");
-          const v: Verdict = { p: Math.round(ans.probability * 1000) / 1000, calibrated: r.calibrated };
+          const p = readNoul(r, question.id);
+          if (p === null) throw new Error("The judge returned no probability.");
+          const v: Verdict = { p: Math.round(p * 1000) / 1000, calibrated: r.calibrated };
           cacheOf(job.a).set(pairKey(job.a, job.b), v);
           edge(job.a, job.b, v.p);
         } catch {

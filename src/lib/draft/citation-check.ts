@@ -9,6 +9,7 @@ import { REVIEWS, routingFor } from "./confidence";
 import { coverageCheck } from "./coverage";
 import { staleCheck } from "./freshness";
 import { frozenSourcesFor } from "./sources";
+import { readChoice } from "@/lib/ai-gateway/judge-read";
 
 /**
  * WO-draft item 3. Every claim is read back against the sources it cites
@@ -114,18 +115,18 @@ export async function checkCitations(
       // One state, one question (spike: `noul` added nothing next to the choice).
       let result;
       try {
-        result = await gateway.judge({ claim: claim.claim_text, source_passage: passage }, [question], opts);
+        result = await gateway.judge({ claim: claim.claim_text, source_passage: passage }, [question], { ...opts, cache: true });
       } catch {
         // Audit A-04: one failed read marks that claim, never the whole draft (which is already saved).
         return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: NOT_CHECKED };
       }
       add(result.usage);
 
-      const answer = result.answers.find((a) => a.id === "citation");
-      if (!answer || answer.kind !== "choice") {
+      const answer = readChoice(result, "citation");
+      if (!answer) {
         return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: "The judge returned no answer for this pair.", calibrated: result.calibrated };
       }
-      const probability = answer.probabilities[answer.choice] ?? 0;
+      const probability = answer.probability;
       const verdict = verdictFor(answer.choice, probability, accept);
       if (verdict === "green") greenClaims.add(claim.claim_text);
       return {
@@ -139,7 +140,7 @@ export async function checkCitations(
       };
     }),
     requirement ? coverageCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
-    staleCheck(gateway, [...new Set(pairs.map((p) => p.source_id))].flatMap((id) => (sliceById.has(id) ? [{ source_id: id, text: sliceById.get(id)! }] : [])), opts),
+    staleCheck(db, gateway, [...new Set(pairs.map((p) => p.source_id))].flatMap((id) => (sliceById.has(id) ? [{ source_id: id, text: sliceById.get(id)! }] : [])), opts),
     // D-044: read here so the review queue can order by it without a call of its own.
     requirement ? bindingCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
   ]);

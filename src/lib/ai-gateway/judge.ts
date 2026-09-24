@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { and, desc, eq } from "drizzle-orm";
 import { generateObject } from "ai";
 import { TypeSafeClient, choice, noul, score } from "@typesafe-ai/sdk";
 import type { EntryType, ScoreCriteria } from "@typesafe-ai/sdk";
@@ -23,6 +24,10 @@ import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCos
  */
 export async function judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db = getDb()): Promise<JudgeResult> {
   const adapter = opts.adapter ?? (process.env.TYPESAFE_API_KEY ? "typesafe" : "llm-fallback");
+  if (opts.cache && opts.adapter !== "llm-fallback") {
+    const stored = storedJudgeRead(db, state, questions);
+    if (stored) return stored;
+  }
   try {
     return await (adapter === "typesafe" ? judgeTypesafe(state, questions, opts, db) : judgeFallback(state, questions, opts, db));
   } catch (err) {
@@ -65,6 +70,23 @@ function sha256(text: string): string {
 /** The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-040). */
 export function judgePromptHash(state: Record<string, unknown>, questions: JudgeQuestion[]): string {
   return sha256(JSON.stringify({ state, questions }));
+}
+
+/**
+ * Audit A-07. The newest TypeSafe read of exactly this state and these questions, or null. Only
+ * TypeSafe reads are reused: they are calibrated, and the fallback logs its runs under the hash
+ * of its own prompt.
+ */
+export function storedJudgeRead(db: Db, state: Record<string, unknown>, questions: JudgeQuestion[]): JudgeResult | null {
+  const row = db
+    .select({ ai_run_id: ai_runs.ai_run_id, output: ai_runs.output })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.prompt_hash, judgePromptHash(state, questions)), eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok")))
+    .orderBy(desc(ai_runs.generated_at))
+    .get();
+  const answers = (row?.output as { answers?: JudgeAnswer[] } | null)?.answers;
+  if (!row || !answers?.length) return null;
+  return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: row.ai_run_id, cached: true };
 }
 
 // ------------------------------------------------------------ typesafe adapter
