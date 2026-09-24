@@ -1,7 +1,7 @@
 "use client";
 
 import { columnVisibilityFeature, createColumnHelper, tableFeatures, useTable, type ColumnVisibilityState } from "@tanstack/react-table";
-import { Clock, ClockAlert, Ellipsis, LoaderCircle, OctagonAlert } from "lucide-react";
+import { Clock, ClockAlert, Ellipsis, OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { dueInLabel, formatDeadlineTime } from "@/components/rfp/dates";
@@ -14,6 +14,7 @@ import { SCHEDULE_WORD, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { PRIORITY_FORMULA, PRIORITY_LEVELS, RISK_EXPLAIN } from "@/lib/shell/prioritize";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
@@ -157,7 +158,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 <LifecyclePill state={c.getValue()} />
                 {job && (
                   <span title={job} className="text-activity">
-                    <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
+                    <Spinner className="size-3.5" />
                     <span className="sr-only">{job}</span>
                   </span>
                 )}

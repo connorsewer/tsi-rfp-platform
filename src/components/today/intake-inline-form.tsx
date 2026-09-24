@@ -2,7 +2,6 @@
 
 import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -14,6 +13,7 @@ import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -160,7 +160,7 @@ export function IntakeInlineForm({
           </Button>
         )}
         <Button type="submit" data-primary-act disabled={!!d.missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
           {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
           <KbdHint onDark>⌘↵</KbdHint>

@@ -1,7 +1,6 @@
 "use client";
 
 import { CHOICE_INPUT } from "@/components/tsi/human-act";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { overlayOpen } from "@/components/tsi/unsaved-guard";
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const ACTIONS = [
   ["approve_accurate", "Approve as written"],
@@ -135,7 +135,7 @@ export function ReviewLinkForm({
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
           <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" disabled={pending} aria-busy={pending} onClick={() => submit("approve_accurate")}>
-            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            {pending && <Spinner />}
             Approve as written
           </Button>
           <button type="button" onClick={() => setWrong(true)} className="inline-flex min-h-11 items-center self-start rounded-xs text-body text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
@@ -155,7 +155,7 @@ export function ReviewLinkForm({
             >
               <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className={`size-4 ${CHOICE_INPUT}`} />
               <span className="flex-1">{text}</span>
-              <kbd className="kbd hidden sm:inline-flex">{i + 1}</kbd>
+              <kbd aria-hidden className="kbd hidden sm:inline-flex">{i + 1}</kbd>
             </label>
           ))}
           <button
@@ -229,7 +229,7 @@ export function ReviewLinkForm({
       {wrong && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" className="h-11 px-4 text-body pointer-fine:h-control" disabled={!!missing || pending} aria-busy={pending}>
-            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            {pending && <Spinner />}
             Record your review
             <KbdHint onDark className="hidden sm:inline-flex">
               ⌘↵

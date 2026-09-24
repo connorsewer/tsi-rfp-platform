@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, MoreHorizontal, Plus } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Settings › People, editable in place: who owns and backs up each subject area, the areas
@@ -102,7 +103,7 @@ export function CoverCell({
           <button
             type="button"
             aria-label={`Change the ${what} for ${areaTitle(area)}${current ? `, now ${current.name}` : ""}`}
-            className="-mx-1.5 block w-[calc(100%+0.75rem)] truncate rounded-sm px-1.5 py-0.5 text-left hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring"
+            className="-mx-1.5 block w-[calc(100%+0.75rem)] truncate rounded-sm px-1.5 py-0.5 text-left hover:bg-surface-subtle focus-visible:focus-ring"
           />
         }
       >
@@ -134,7 +135,7 @@ export function CoverCell({
               </Button>
             )}
             <Button type="submit" size="sm" disabled={pending || !person || person === current?.id}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               Save
             </Button>
           </div>
@@ -229,7 +230,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, as =
   return (
     <>
       {as === "link" ? (
-        <button type="button" onClick={show} className="rounded-sm text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring">
+        <button type="button" onClick={show} className="rounded-sm text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:focus-ring">
           {label(fixed ?? "")}
         </button>
       ) : (
@@ -309,7 +310,7 @@ export function PersonDialog({ person, save, setLeft, trigger }: { person?: Pers
           Add person
         </Button>
       ) : (
-        <button type="button" onClick={show} className="truncate rounded-sm text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Edit ${p.name}`}>
+        <button type="button" onClick={show} className="truncate rounded-sm text-left hover:underline focus-visible:focus-ring" aria-label={`Edit ${p.name}`}>
           {p.name}
         </button>
       )}
@@ -361,7 +362,7 @@ export function PersonDialog({ person, save, setLeft, trigger }: { person?: Pers
                 Cancel
               </Button>
               <Button type="submit" disabled={pending || !v.name.trim()}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 {p.person_id ? "Save" : "Add"}
               </Button>
             </DialogFooter>

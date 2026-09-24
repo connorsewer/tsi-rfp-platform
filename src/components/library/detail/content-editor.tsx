@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown, LoaderCircle, Pencil, Send } from "lucide-react";
+import { FileDown, Pencil, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { typingIn } from "../keys";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { Spinner } from "@/components/ui/spinner";
 
 
 /** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -221,13 +222,13 @@ export function ContentEditor({
                   <KbdHint>⌘↵</KbdHint>
                 </Button>
                 <Button type="button" disabled={!dirty || pending} aria-busy={pending} onClick={() => submit(true)}>
-                  {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  {pending && <Spinner />}
                   Save and approve
                 </Button>
               </>
             ) : (
               <Button type="submit" disabled={!dirty || pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Save as version {version + 1}
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>

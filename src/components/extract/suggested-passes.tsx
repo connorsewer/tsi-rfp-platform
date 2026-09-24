@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
 
@@ -148,7 +149,7 @@ export function SuggestedPasses({
             });
           }}
         >
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Record {picked.length || ""} as pass
         </Button>
         <span className="text-meta text-muted-foreground">

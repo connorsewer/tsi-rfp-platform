@@ -1,7 +1,6 @@
 "use client";
 
 import { RADIO } from "@/components/tsi/human-act";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { overlayOpen } from "@/components/tsi/unsaved-guard";
@@ -13,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { cn } from "@/lib/utils";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { Spinner } from "@/components/ui/spinner";
 
 /** The dispositions a suggestion points at. A different pick asks why it differs. */
 const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
@@ -138,7 +138,7 @@ export function GateForm({
               >
                 <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className={RADIO} />
                 <span className="flex-1 truncate">{e.label}</span>
-                {keys && <kbd className="kbd">{i + 1}</kbd>}
+                {keys && <kbd aria-hidden className="kbd">{i + 1}</kbd>}
               </label>
             );
           })}
@@ -157,7 +157,7 @@ export function GateForm({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Record gate disposition
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>

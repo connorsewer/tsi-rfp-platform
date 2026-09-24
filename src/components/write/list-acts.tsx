@@ -1,7 +1,7 @@
 "use client";
 
 import { count } from "@/lib/format/count";
-import { ChevronDown, LoaderCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { OwnerSheet, type OwnerPerson } from "./owner-sheet";
+import { Spinner } from "@/components/ui/spinner";
 
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 
@@ -78,12 +79,12 @@ export function ListActs({
 
   const primary = running ? (
     <Button size="sm" variant="outline" disabled={pending} aria-busy={pending} onClick={() => call(() => stop(rfpId))}>
-      <LoaderCircle aria-hidden className="animate-spin" />
+      <Spinner />
       Stop drafting
     </Button>
   ) : remaining > 0 ? (
     <Button size="sm" variant="outline" disabled={pending} aria-busy={pending} onClick={() => call(() => draftAll(rfpId))}>
-      {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+      {pending && <Spinner />}
       Draft all {remaining}
     </Button>
   ) : clean > 0 ? (
@@ -138,7 +139,7 @@ export function ListActs({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button disabled={pending} aria-busy={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               Approve {clean}
             </Button>
           </AlertDialogFooter>
