@@ -15,13 +15,13 @@ const COMPLIANCE_APPROVER = policy.governance.blocked_certification_claims.appro
 
 /**
  * Certifications and authorizations that need Compliance to confirm they are current. Any one the
- * registry's certifications row doesn't name is amber (D-048 added FedRAMP, StateRAMP, TX-RAMP,
+ * registry's certifications row doesn't name is amber (D-050 added FedRAMP, StateRAMP, TX-RAMP,
  * CMMC, CJIS, SOC 1 and 3, and every ISO standard but 27001, which has its own rule).
  */
 const NAMED_STANDARDS = /\b(SOC\s?[123]|PCI(?:\s+DSS)?|HIPAA|FISMA|NIST(?:\s+CSF)?|FedRAMP|StateRAMP|TX-?RAMP|CMMC|CJIS|ISO(?:\/IEC)?[\s-]*(?!27001\b)\d{4,5})\b/gi;
 
 /**
- * Held standards claimed the wrong way (D-048). Nobody is "HIPAA certified" or "NIST certified",
+ * Held standards claimed the wrong way (D-050). Nobody is "HIPAA certified" or "NIST certified",
  * SOC 2 is an attestation, and a PCI level has to be the one TSI holds. Amber: Compliance reads it.
  */
 const MISSTATEMENTS: Array<{ pattern: RegExp; fix: string; unless?: (claim: string, row: string) => boolean }> = [
@@ -60,7 +60,7 @@ const HITRUST = /\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|
 /** Any ISO 27001 mention: "ISO/IEC 27001", "ISO 27001:2022", with a trailing claim word when there is one. */
 const ISO_27001 = /\bISO(?:\/IEC)?[\s-]*27001(?::\d{4})?(?:[\s-]+(?:certified|certification|compliant|compliance|accredited))?/gi;
 const ALIGNED = /\balign(?:ed|ment)\b/i;
-/** A claim word on the ISO mention itself is never excused by "aligned" elsewhere in the sentence (D-048). */
+/** A claim word on the ISO mention itself is never excused by "aligned" elsewhere in the sentence (D-050). */
 const ISO_CLAIM = /(?:certified|certification|compliant|compliance|accredited)$/i;
 /** "aligned" excuses an ISO 27001 mention only when it sits right beside it: "aligned with ISO 27001", "ISO 27001 aligned". */
 const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 30), at + length + 20));

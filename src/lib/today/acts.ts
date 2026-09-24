@@ -395,7 +395,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     const inReview = [...latestAnswer.values()].filter((v) => v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
     if (inReview.length > 0) {
       const flagged = inReview.filter((v) => v.governance_flags.some((f) => f.verdict !== "green")).length;
-      // An edit leaves a version with no flags and no checks: it is not clean until Run checks reads it (D-048).
+      // An edit leaves a version with no flags and no checks: it is not clean until Run checks reads it (D-050).
       const checked = checkedVersions(db, inReview.map((v) => v.response_item_id));
       const unchecked = inReview.filter((v) => !checked.has(v.response_item_id) && !v.governance_flags.some((f) => f.verdict !== "green")).length;
       const clean = inReview.length - flagged - unchecked;

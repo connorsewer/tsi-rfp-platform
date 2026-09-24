@@ -86,7 +86,7 @@ export function AnswersInlineForm({
   }
 
   if (!item) return null;
-  // Flagged, or never checked: both are read in Write, where Run checks and the evidence are (D-048).
+  // Flagged, or never checked: both are read in Write, where Run checks and the evidence are (D-050).
   const flagged = !isClean(item);
   const openHref = `${writeHref}?requirement=${item.requirementId}`;
 

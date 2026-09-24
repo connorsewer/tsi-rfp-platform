@@ -10,7 +10,7 @@ fi
 if [ -f data/hosted-data.tar.gz ]; then
   echo "Restoring data/hosted-data.tar.gz."
   # The database the site had is set aside, never deleted: approvals and edits made on the
-  # site since the last snapshot would otherwise be gone for good (D-048).
+  # site since the last snapshot would otherwise be gone for good (D-050).
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   mkdir -p data/backups
   for f in "$DATABASE_PATH" "$DATABASE_PATH-wal" "$DATABASE_PATH-shm"; do

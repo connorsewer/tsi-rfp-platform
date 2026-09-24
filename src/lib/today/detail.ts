@@ -226,7 +226,7 @@ export interface AnswerInReview {
   flags: Array<GovEncoding & { claim: string; detail: string }>;
   /** D-044: Jev reads the draft as committing TSI to a price, a deadline, a service level or a legal term. */
   binding: boolean;
-  /** Run checks has read this version (D-048). No flags on an unchecked version is not clean. */
+  /** Run checks has read this version (D-050). No flags on an unchecked version is not clean. */
   checked: boolean;
 }
 

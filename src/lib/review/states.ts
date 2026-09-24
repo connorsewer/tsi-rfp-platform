@@ -72,7 +72,7 @@ export function editResponse(db: Db, input: { response_item_id: string; response
       final_approved_at: null,
       governance_flags: [],
       risk_score: null,
-      // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-048).
+      // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
       confidence_profile: null,
       response_item_id: crypto.randomUUID(),
       created_at: at,

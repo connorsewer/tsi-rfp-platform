@@ -59,7 +59,7 @@ Both put TSI RFP content on Railway's servers.
   railway redeploy
   ```
 
-  On boot the start script unpacks it over the hosted data and renames the file to `hosted-data.restored-<time>.tar.gz`. Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-048); to go back, move those three files back over `data/hosted.sqlite` and restart.
+  On boot the start script unpacks it over the hosted data and renames the file to `hosted-data.restored-<time>.tar.gz`. Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
 
 ## Later: Vercel
 

@@ -176,7 +176,7 @@ describe("certificationCheck", () => {
     expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
   });
 
-  it("catches the claims the adversarial review got past it (D-048)", () => {
+  it("catches the claims the adversarial review got past it (D-050)", () => {
     const worst = (text: string) => certificationCheck(text).map((f) => f.verdict);
     // HITRUST however it is spelled, and ISO 27001 certified beside an unrelated "aligned".
     expect(worst("TSI is Hi Trust certified.")).toContain("blocked");

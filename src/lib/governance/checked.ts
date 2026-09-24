@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 
 /**
- * The answer versions Run checks has read (D-048). An edit writes a new version with no flags,
+ * The answer versions Run checks has read (D-050). An edit writes a new version with no flags,
  * so "no flags" alone can mean "never checked": nothing may call such a version clean.
  */
 export function checkedVersions(db: Db, responseItemIds: string[]): Set<string> {

@@ -75,7 +75,7 @@ describe("commits-TSI read (D-044)", () => {
         })
         .returning()
         .get();
-      // Only a version Run checks has read can be clean (D-048).
+      // Only a version Run checks has read can be clean (D-050).
       if (checked)
         db.insert(workflow_events)
           .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id })
@@ -93,7 +93,7 @@ describe("commits-TSI read (D-044)", () => {
     expect(order.map((a) => a.binding)).toEqual([true, false, true, false]);
   });
 
-  it("never counts an unchecked answer with no flags as clean (D-048)", () => {
+  it("never counts an unchecked answer with no flags as clean (D-050)", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
     const req = (ordinal: number) =>
