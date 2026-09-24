@@ -1,0 +1,61 @@
+import { and, asc, eq, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { extracted_fields, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import type { Act } from "@/lib/today/acts";
+import { fieldLabel } from "@/lib/today/fields";
+
+/** Where the full views of The RFP live, under /rfps/[id]/. */
+const RFP_PATHS = /\/(package|extraction|requirements)(?:[?#]|$)/;
+
+/** The fields worth a glance, in reading order. Anything else stays on Fields. */
+const KEY_FIELDS = ["issuer_name", "solicitation_number", "submission_method", "questions_deadline", "pre_bid_datetime", "contract_term", "estimated_value", "page_limit", "required_certifications"];
+
+const SETTLED = new Set(["found", "human_confirmed"]);
+
+export interface RfpBrief {
+  /** Acts on this RFP that live on Files, Fields or Requirements: what needs a person. */
+  confirm: { title: string; detail: string; href: string }[];
+  fields: { label: string; value: string; confirmed: boolean }[];
+  fieldsOpen: number;
+  files: { name: string; type: string }[];
+  attested: boolean;
+  requirements: { questions: number; instructions: number; mandatory: number };
+}
+
+/**
+ * Flow review Phase 3 (FX-06). The package, its fields and its requirements as one thing a
+ * person opens from any stage. The AI reads them unasked, so the brief leads with what needs a
+ * person and keeps the rest to a glance; the full views stay one click away.
+ */
+export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
+  const rfp = db.select({ state: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
+  const byName = new Map(rows.map((r) => [r.field_name, r] as const));
+  const fields = KEY_FIELDS.flatMap((name) => {
+    const f = byName.get(name);
+    const value = f && SETTLED.has(f.status) ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
+    return value ? [{ label: fieldLabel(name), value, confirmed: f!.status === "human_confirmed" }] : [];
+  });
+  const files = db
+    .select({ name: package_items.normalized_display_name, file: package_items.original_filename, type: package_items.document_type })
+    .from(package_items)
+    .where(eq(package_items.rfp_id, rfp_id))
+    .orderBy(asc(package_items.original_filename))
+    .all()
+    .map((f) => ({ name: f.file ?? f.name, type: f.type }));
+  const count = (where: ReturnType<typeof and>) => Number(db.select({ n: sql<number>`count(*)` }).from(requirements).where(where).get()?.n ?? 0);
+  return {
+    confirm: acts
+      .filter((a) => a.rfpId === rfp_id && RFP_PATHS.test(a.href))
+      .map((a) => ({ title: a.title, detail: a.objectLabel.split(" · ").slice(1).join(" · "), href: a.href })),
+    fields,
+    fieldsOpen: rows.filter((r) => !SETTLED.has(r.status) && r.status !== "not_applicable").length,
+    files,
+    attested: rfp?.state === "complete_attested",
+    requirements: {
+      questions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))),
+      instructions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"))),
+      mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"))),
+    },
+  };
+}

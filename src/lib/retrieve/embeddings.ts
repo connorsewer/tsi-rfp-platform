@@ -6,7 +6,7 @@ import { allowedIds } from "./search";
 import type { CandidateFilters, MeaningSearch } from "./candidates";
 
 /**
- * D-081. Meaning search over the library. Each entry gets one vector for its question and answer
+ * D-082. Meaning search over the library. Each entry gets one vector for its question and answer
  * (`content_embeddings`, owner_type "item"), made from the text drafting reads and tagged with that
  * text's hash and the model. A vector whose hash no longer matches its entry is never searched and
  * is redone by the next refresh, so an edit can't leave a stale meaning behind. The search is a

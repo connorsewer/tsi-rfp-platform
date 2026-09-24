@@ -109,13 +109,13 @@ export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */
 const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
-  package_item: { path: "package", stage: "Triage" },
-  document_chunk: { path: "package", stage: "Triage" },
-  portal_checklist: { path: "package", stage: "Triage" },
-  rfp_opportunity: { path: "package", stage: "Triage" },
-  extracted_field: { path: "extraction", stage: "Triage" },
-  requirement: { path: "requirements", stage: "Triage" },
-  requirement_gate: { path: "requirements", stage: "Triage" },
+  package_item: { path: "package", stage: "The RFP" },
+  document_chunk: { path: "package", stage: "The RFP" },
+  portal_checklist: { path: "package", stage: "The RFP" },
+  rfp_opportunity: { path: "package", stage: "The RFP" },
+  extracted_field: { path: "extraction", stage: "The RFP" },
+  requirement: { path: "requirements", stage: "The RFP" },
+  requirement_gate: { path: "requirements", stage: "The RFP" },
   decision_package: { path: "decision", stage: "Triage" },
   bid_decision: { path: "decision", stage: "Triage" },
   support_tier_assignment: { path: "decision", stage: "Triage" },

@@ -46,7 +46,7 @@ export default async function SettingsPage() {
   const workingRow = view.spend.find((s) => s.provider === working);
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
-  // D-081: opening Settings also starts the meaning index's refresh when entries are waiting.
+  // D-082: opening Settings also starts the meaning index's refresh when entries are waiting.
   const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
   const meaning = embeddingCoverage(db);
 

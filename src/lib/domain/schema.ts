@@ -540,7 +540,7 @@ export const content_item_versions = sqliteTable(
 );
 
 /**
- * D-081. A meaning vector for a library entry (and, from D-082, for one passage of a long one).
+ * D-082. A meaning vector for a library entry (and, from D-083, for one passage of a long one).
  * `content_hash` is the hash of the text the vector was made from: a vector whose hash no longer
  * matches its entry is ignored and redone, never searched. One row per owner and model, so a change
  * of model re-embeds rather than mixing two models' vectors.

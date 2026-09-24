@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -21,6 +22,9 @@ import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
 import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
 import { content_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { SetupCard, type SetupStep } from "@/components/today/setup-card";
+import { TourInvite } from "@/components/today/tour-invite";
+import { tourSampleRfp } from "@/lib/tour/sample";
+import { tourHref } from "@/lib/tour/steps";
 import { count } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
@@ -311,6 +315,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const facet = view === "done" ? null : (one(query.rfp) ?? null);
 
   const db = getDb();
+  const sample = tourSampleRfp(db);
+  // ⌘K "Take the tour" lands here; the tour walks the sample RFP.
+  if (one(query.tour) === "start") redirect(sample ? tourHref(0, sample) : "/today");
   const now = new Date();
   const actor = actorName(DEMO_ACTOR_ID);
   const acts = requestActs(DEMO_ACTOR_ID);
@@ -373,6 +380,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
           )}
           {view !== "done" && <OrderRule />}
+          {view === "needs" && sample && <TourInvite href={tourHref(0, sample)} />}
         </div>
         <KeyHints />
       </section>

@@ -34,7 +34,7 @@ function countdown(iso: string | null, timezone: string | null): string | null {
 const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 /** Audit W-17: AI cost lives on Activity and Settings, not in every stage header. */
-export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorId: string; lastBid?: LastBid | null }) {
+export function RfpHeader({ frame, actorId, lastBid, theRfp }: { frame: RfpFrame; actorId: string; lastBid?: LastBid | null; theRfp?: React.ReactNode }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
@@ -89,6 +89,7 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
             <span className="text-muted-foreground">Not yet recorded</span>
           )}
         </Fact>
+        {theRfp}
         {lastBid && (
           <Fact term="Last time" className="max-sm:hidden">
             <a

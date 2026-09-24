@@ -10,7 +10,7 @@ import { ensureSpendAllowed, estimateInputTokens } from "./spend";
 import { callLimits } from "./gateway";
 
 /**
- * D-081. Meaning vectors through the Vercel AI SDK (`embedMany`), with the same spend ceiling and
+ * D-082. Meaning vectors through the Vercel AI SDK (`embedMany`), with the same spend ceiling and
  * `ai_runs` row as every other call (kind `embed`, task AI-TASK-014). OpenAI is the only provider
  * with an embedding model here (Anthropic has none), so embeddings stay on OpenAI whatever the
  * drafting tiers use. Every vector records its model and size, so a change of model means a

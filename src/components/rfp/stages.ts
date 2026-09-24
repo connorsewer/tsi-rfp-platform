@@ -26,13 +26,8 @@ export const STAGES: Stage[] = [
   {
     key: "triage",
     label: "Triage",
-    about: "Read the package, then decide whether to pursue and at what tier",
-    sub: [
-      { path: "decision", label: "Decision" },
-      { path: "package", label: "Files" },
-      { path: "extraction", label: "Fields" },
-      { path: "requirements", label: "Requirements" },
-    ],
+    about: "Decide whether to pursue and at what tier",
+    sub: [{ path: "decision", label: "Decision" }],
   },
   { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, and who owns what", sub: [{ path: "plan", label: "Plan" }] },
   {
@@ -69,6 +64,16 @@ export const STAGES: Stage[] = [
 /** Activity sits beside the stages, not among them: it is the record, not a step. */
 export const ACTIVITY_PATH = "timeline";
 
+/**
+ * Phase 3 (FX-06): the package, its fields and its requirements are "The RFP", reference the AI
+ * reads unasked, not a step. The header opens them as a drawer; these are their full views.
+ */
+export const RFP_VIEWS: SubView[] = [
+  { path: "package", label: "Files" },
+  { path: "extraction", label: "Fields" },
+  { path: "requirements", label: "Requirements" },
+];
+
 const pathOf = (p: string) => p.split("?")[0];
 
 /**
@@ -79,6 +84,8 @@ const pathOf = (p: string) => p.split("?")[0];
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
   if (joined === ACTIVITY_PATH || joined.startsWith(`${ACTIVITY_PATH}/`)) return { stage: null, sub: null };
+  const view = RFP_VIEWS.find((v) => joined === v.path || joined.startsWith(`${v.path}/`));
+  if (view) return { stage: null, sub: view };
   const q = new URLSearchParams(search);
   let best: { stage: Stage; sub: SubView; score: number } | null = null;
   for (const stage of STAGES) {
@@ -169,8 +176,9 @@ export function nextStagePath(f: StageFacts): string {
   return "submission/debrief";
 }
 
-/** The stage `nextStagePath` lands on, for "you are here" marks. */
+/** The stage `nextStagePath` lands on, for "you are here" marks; The RFP's views count as Triage. */
 export function nextStage(f: StageFacts): StageKey {
   const p = nextStagePath(f);
   return locate(pathOf(p).split("/"), p.split("?")[1] ?? "").stage?.key ?? "triage";
 }
+

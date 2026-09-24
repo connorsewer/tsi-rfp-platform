@@ -30,7 +30,7 @@ export interface AskHit {
   score: number | null;
   /** SCORE_SCALE's words for the score. */
   relevance: string | null;
-  /** D-081: found only by meaning or only by other words for the question, not by its own words. */
+  /** D-082: found only by meaning or only by other words for the question, not by its own words. */
   found_only?: "meaning" | "expanded";
 }
 
