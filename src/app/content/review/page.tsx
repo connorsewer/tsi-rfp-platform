@@ -122,6 +122,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               <div className="flex items-center gap-2 text-table text-muted-foreground">
                 <TrustChip status={item.trust_status} />
                 <span className="ml-auto tabular-nums">{at >= 0 ? `${fmt(at + 1)} of ${fmt(ids.length)}` : ""}</span>
+                <TextLink href={`/content/${item.content_item_id}`}>Full record</TextLink>
               </div>
               <h2 className="text-title font-semibold text-pretty">{item.title}</h2>
               <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
