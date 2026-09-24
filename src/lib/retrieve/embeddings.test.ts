@@ -46,7 +46,7 @@ function seed(): { db: Db; ids: string[] } {
   return { db, ids };
 }
 
-describe("meaning search (D-082)", () => {
+describe("meaning search (D-083)", () => {
   it("embeds what is pending, once, and redoes an entry whose text changed", async () => {
     const { db, ids } = seed();
     const calls: string[][] = [];

@@ -9,7 +9,7 @@ import { searchContent, type SearchHit, type SearchOptions } from "./search";
 /**
  * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search
  * finds entries that share the buyer's words; the expanded search finds entries that use other
- * words for the same thing (expand.ts); the meaning search (D-082, embeddings.ts) finds entries close in meaning.
+ * words for the same thing (expand.ts); the meaning search (D-083, embeddings.ts) finds entries close in meaning.
  * Each finds its own top 20 and the pool is their union, so a list that finds nothing new costs
  * nothing. The pool's order only matters when Jev can't read: then it is a rank fusion with the
  * buyer's own words first on ties.
@@ -115,7 +115,7 @@ export interface FindDeps {
 
 /**
  * Expands (cached), searches by meaning when vectors exist, and pools. Never throws for a missing AI
- * piece. With a gateway that embeds and no meaning search given, the app's own is used (D-082).
+ * piece. With a gateway that embeds and no meaning search given, the app's own is used (D-083).
  */
 export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): Promise<PoolHit[]> {
   const depth = input.depth ?? ARM_DEPTH;

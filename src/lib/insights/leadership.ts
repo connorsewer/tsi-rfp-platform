@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { intake_events, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
+import { bid_decisions, intake_events, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
 import { latestOutcomes } from "@/lib/outcomes/signals";
 import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
@@ -62,8 +62,29 @@ export interface CycleTime {
   submitted: number;
 }
 
+export interface FunnelStep {
+  key: "received" | "pursued" | "submitted" | "won";
+  label: string;
+  count: number;
+  value_usd: number;
+  valued: number;
+}
+
+/** Every RFP from arrival to award, why bids are passed, and how many submitted bids are still unheard. */
+export interface Funnel {
+  steps: FunnelStep[];
+  /** Decided bids: won plus lost. The won step's rate is over these, not over everything submitted. */
+  decided: number;
+  awaiting: { count: number; value_usd: number; over_90_days: number };
+  passed: number;
+  pass_reasons: Array<{ reason: string; count: number }>;
+}
+
 export interface LeadershipInsights {
   active: { count: number; value_usd: number; valued: number };
+  /** `active` less the bids already submitted: what the team is still working. */
+  live: { count: number; value_usd: number; valued: number };
+  funnel: Funnel;
   stages: StageCount[];
   due: DueRow[];
   due_30: number;
@@ -156,6 +177,55 @@ function quarters(db: Db, now: Date): QuarterResult[] {
   return qs.map(({ label, won, lost }) => ({ label, won, lost }));
 }
 
+const PRE_DECISION = new Set<string>(["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"]);
+const SUBMITTED = new Set<string>(["submitted", "awaiting_outcome", "won_closed", "lost_closed"]);
+const PASS_REASON = /^Reason for pass: ([^.]+)\./;
+
+/** Received, pursued, submitted, won; with the pass reasons and the submitted bids still unheard. */
+export function funnel(db: Db, now = new Date()): Funnel {
+  const rfps = db.select().from(rfp_opportunities).all();
+  const step = (key: FunnelStep["key"], label: string, rows: typeof rfps): FunnelStep => {
+    const vals = rows.map((r) => r.estimated_total_value_usd).filter((v): v is number => typeof v === "number");
+    return { key, label, count: rows.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
+  };
+  const pursued = rfps.filter((r) =>
+    r.decision_state === "pursue" || r.decision_state === "conditional_pursue"
+      ? r.lifecycle_state !== "no_pursue_closed"
+      : !PRE_DECISION.has(r.lifecycle_state) && r.lifecycle_state !== "no_pursue_closed" && r.lifecycle_state !== "cancelled_closed",
+  );
+  const submitted = rfps.filter((r) => SUBMITTED.has(r.lifecycle_state) || (r.lifecycle_state === "cancelled_closed" && r.submission_state === "confirmed"));
+  const won = rfps.filter((r) => r.lifecycle_state === "won_closed");
+  const lost = rfps.filter((r) => r.lifecycle_state === "lost_closed");
+
+  const awaiting = rfps.filter((r) => AFTER_SUBMISSION.has(r.lifecycle_state));
+  const cutoff = now.getTime() - 90 * DAY;
+  const over90 = awaiting.filter((r) => {
+    const t = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
+    return !Number.isNaN(t) && t < cutoff;
+  }).length;
+
+  const passedIds = new Set(rfps.filter((r) => r.lifecycle_state === "no_pursue_closed").map((r) => r.rfp_id));
+  const latest = new Map<string, string>();
+  for (const d of db.select().from(bid_decisions).orderBy(bid_decisions.decided_at).all()) {
+    if (passedIds.has(d.rfp_id)) latest.set(d.rfp_id, d.decision === "no_pursue" ? d.rationale : "");
+  }
+  const reasons = new Map<string, number>();
+  for (const id of passedIds) {
+    const reason = PASS_REASON.exec(latest.get(id) ?? "")?.[1]?.trim() ?? "No reason recorded";
+    reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+  }
+
+  return {
+    steps: [step("received", "Received", rfps), step("pursued", "Pursued", pursued), step("submitted", "Submitted", submitted), step("won", "Won", won)],
+    decided: won.length + lost.length,
+    awaiting: { count: awaiting.length, value_usd: awaiting.reduce((a, r) => a + (r.estimated_total_value_usd ?? 0), 0), over_90_days: over90 },
+    passed: passedIds.size,
+    pass_reasons: [...reasons.entries()]
+      .map(([reason, count]) => ({ reason, count }))
+      .sort((a, b) => (a.reason === "No reason recorded" ? 1 : b.reason === "No reason recorded" ? -1 : b.count - a.count)),
+  };
+}
+
 export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights {
   const rows = portfolioRows(db, now).filter((r) => OPEN_STATES.has(r.lifecycle_state));
   const values = new Map(
@@ -204,6 +274,15 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
       value_usd: stages.reduce((a, s) => a + s.value_usd, 0),
       valued: stages.reduce((a, s) => a + s.valued, 0),
     },
+    live: (() => {
+      const working = stages.filter((g) => g.key !== "submitted");
+      return {
+        count: working.reduce((a, g) => a + g.count, 0),
+        value_usd: working.reduce((a, g) => a + g.value_usd, 0),
+        valued: working.reduce((a, g) => a + g.valued, 0),
+      };
+    })(),
+    funnel: funnel(db, now),
     stages,
     due,
     due_30: within30.length,

@@ -117,7 +117,7 @@ const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(",
 
 /**
  * The WHERE clauses for a search's filters, over `content_items` aliased `c`. Shared with the
- * meaning search (D-082), so both find only what drafting may use.
+ * meaning search (D-083), so both find only what drafting may use.
  */
 export function filterClauses(opts: Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">): { where: string[]; params: unknown[] } {
   const where: string[] = [];

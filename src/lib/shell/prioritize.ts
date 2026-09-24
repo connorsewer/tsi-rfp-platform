@@ -54,10 +54,12 @@ export const PRIORITY_FORMULA =
   "Ordered by: deadline risk, then overdue decision with active work, then blockers, then unresolved gates, then authorization or receipt risk, then milestone or reviewer delay, then integration exceptions, then informational. Ties break on the nearest deadline, then on process order.";
 
 const BEFORE_DRAFTING = new Set<string>(RFP_LIFECYCLE_STATE.slice(0, STATE_ORDER.get("drafting") ?? 0));
+/** A deadline stops being a risk once the bid is in or closed; a passed bid is closed too. */
+const PAST_DEADLINE_RISK = new Set<string>(["submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed", "no_pursue_closed"]);
 
 export function priorityLevel(row: Prioritizable, now: Date = new Date()): PriorityLevel {
   const hours = hoursUntil(row.submission_deadline, now);
-  if (hours !== null && hours < 72) return 1;
+  if (hours !== null && hours < 72 && !PAST_DEADLINE_RISK.has(row.lifecycle_state)) return 1;
   if (row.work_started_before_decision && (row.lifecycle_state === "decision_pending" || row.lifecycle_state === "work_started_decision_pending")) return 2;
   if (row.blocker || row.package_completeness_state === "blocked_access") return 3;
   if ((row.open_gate_count ?? 0) > 0) return 4;
@@ -97,7 +99,7 @@ export type RiskLevel = "red" | "amber" | "green";
  */
 export function riskLevel(row: Prioritizable, now: Date = new Date()): RiskLevel {
   const hours = hoursUntil(row.submission_deadline, now);
-  if (hours !== null && hours < 72 && BEFORE_DRAFTING.has(row.lifecycle_state)) return "red";
+  if (hours !== null && hours < 72 && BEFORE_DRAFTING.has(row.lifecycle_state) && !PAST_DEADLINE_RISK.has(row.lifecycle_state)) return "red";
   if (row.blocker || (row.open_gate_count ?? 0) > 0) return "amber";
   return "green";
 }

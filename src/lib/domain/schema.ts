@@ -540,7 +540,7 @@ export const content_item_versions = sqliteTable(
 );
 
 /**
- * D-082. A meaning vector for a library entry (and, from D-083, for one passage of a long one).
+ * D-083. A meaning vector for a library entry (and, from D-084, for one passage of a long one).
  * `content_hash` is the hash of the text the vector was made from: a vector whose hash no longer
  * matches its entry is ignored and redone, never searched. One row per owner and model, so a change
  * of model re-embeds rather than mixing two models' vectors.
@@ -795,6 +795,32 @@ export const outcome_records = sqliteTable("outcome_records", {
   confirmed_at: text(),
   client_feedback: text(),
 });
+
+/**
+ * The Zoho RFP module row an RFP came from, as last imported (Settings › Import from Zoho).
+ * Zoho keeps fields the app has no column for (its own number, status, submission date,
+ * pass reason, TCV); the pipeline view reads them here. One row per Zoho record id.
+ */
+export const zoho_rfp_records = sqliteTable(
+  "zoho_rfp_records",
+  {
+    zoho_record_id: text().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    zoho_number: text(),
+    status: text(),
+    disposition: text(),
+    reason_for_pass: text(),
+    submission_date: text(),
+    tcv_usd: real(),
+    analyst: text(),
+    proposal_lead: text(),
+    /** The whole row, header -> cell text, so nothing Zoho said is lost. */
+    row: json<Record<string, string>>().notNull().default({}),
+    zoho_modified_at: text(),
+    imported_at: now().notNull(),
+  },
+  (t) => [index("zoho_rfp_records_rfp_idx").on(t.rfp_id)],
+);
 
 /** Post-mortem notes, one row per debrief (a later debrief adds a row; the latest one is read). */
 export const debriefs = sqliteTable(

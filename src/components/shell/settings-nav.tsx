@@ -11,6 +11,7 @@ export const SETTINGS_VIEWS = [
   { href: "/settings", label: "Workspace" },
   { href: "/policy", label: "Policy" },
   { href: "/settings/agents", label: "Agents" },
+  { href: "/settings/zoho", label: "Zoho" },
 ];
 
 export function SettingsNav() {

@@ -1,5 +1,5 @@
 /**
- * D-082. The embedding model's settings and the embedder's shape, with no imports, so retrieval
+ * D-083. The embedding model's settings and the embedder's shape, with no imports, so retrieval
  * code that also reaches the browser bundle can name them without pulling in the gateway.
  */
 
