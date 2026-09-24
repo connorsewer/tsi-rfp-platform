@@ -5,15 +5,16 @@ import Link from "next/link";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { TextLink } from "@/components/tsi/text-link";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
-import { mustAlsoReview } from "@/lib/library/detail";
 import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
-import { fmt, lobText, originLabel, plural, shelfLabel, shortDate } from "../labels";
+import { fmt, originLabel, plural, shelfLabel, shortDate } from "../labels";
 
 type Item = ContentDetail["item"];
 
@@ -30,75 +31,23 @@ function dateTime(iso: string): string {
 
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
 
-function canIUse(item: Item, conditions: string | null): string {
-  switch (item.trust_status) {
-    case "approved_trusted":
-      return "Yes: approved";
+/**
+ * What the old "Can I use it?" cell said that the trust chip doesn't: the conditions, and
+ * the limits of the statuses whose name alone doesn't say how drafting treats them.
+ */
+function usageLimit(status: string, conditions: string | null): string | null {
+  switch (status) {
     case "approved_with_conditions":
-      return conditions ? `Yes, if: ${conditions}` : "Yes, with conditions in the latest review";
-    case "imported_unreviewed":
-      return "Not yet: unreviewed";
-    case "review_needed":
-      return "Not yet: in review";
-    case "stale":
-      return "Not now: stale, needs a fresh review";
+      return conditions ? `Use only if: ${conditions}` : "Use with the conditions in the latest review.";
     case "reference_only":
-      return "For background only, not in answers";
+      return "For background only. Drafting doesn't put it in answers.";
     case "opportunity_specific":
-      return "Only for the RFP it was written for";
-    case "superseded":
-      return "No: replaced by a newer item";
-    case "archived":
-      return "No: archived";
-    case "rejected":
-      return "No: rejected";
+      return "Only for the RFP it was written for.";
+    case "stale":
+      return "Needs a fresh review before it goes in an answer.";
     default:
-      return label(item.trust_status);
+      return null;
   }
-}
-
-/** content-detail.md: seven questions, each answered in a sentence. */
-export function SevenQuestions({ detail, replacedBy }: { detail: ContentDetail; replacedBy?: { id: string; title: string } | null }) {
-  const { item, sources, roster, conditions } = detail;
-  const reviewer = actorName(item.approver_id, roster);
-  const review = mustAlsoReview(item.domain_tags);
-  const cells: Array<[string, string, React.ReactNode?]> = [
-    ["Can I use it?", canIUse(item, conditions)],
-    ["For whom", item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)}${item.line_of_business_tags.length <= 3 ? " LOB" : ""}` : "Any line of business"],
-    ["Approved by", APPROVED.has(item.trust_status) && item.approver_id ? `${reviewer}${item.last_reviewed_at ? `, ${shortDate(item.last_reviewed_at)}` : ""}` : "Nobody yet"],
-    ["Proof", sources.length ? plural(sources.length, "source") : "0 sources"],
-    ["Checked", item.last_reviewed_at ? `${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${reviewer}` : ""}` : "Never"],
-    [
-      "Replaced by",
-      replacedBy
-        ? replacedBy.title
-        : item.metadata?.superseded_by
-        ? "A newer version of this document"
-        : item.trust_status === "superseded"
-          ? "Replaced; the newer item isn't linked yet"
-          : detail.refine?.duplicate_of
-            ? "An answer that says the same"
-            : "Nothing",
-      replacedBy ? (
-        <Link href={`/content/${replacedBy.id}`} className="text-link underline-offset-2 hover:underline">
-          {replacedBy.title}
-        </Link>
-      ) : undefined,
-    ],
-    ["Must also review", review.length ? `${review.join(", ")} (by topic)` : "Nobody by rule"],
-  ];
-  return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] overflow-hidden rounded-md border border-border bg-surface">
-      {cells.map(([k, v, node]) => (
-        <div key={k} className="min-w-0 border-r border-b border-border px-3 py-2.5 -mr-px -mb-px">
-          <dt className="text-xs text-muted-foreground">{k}</dt>
-          <dd className="mt-0.5 line-clamp-2 text-[13px] leading-[18px]" title={v}>
-            {node ?? v}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 interface DocumentMeta {
@@ -150,13 +99,13 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
       ),
     ],
     ["Shelf", shelfLabel(m.shelf ?? "documents")],
-    ["SharePoint path", <span key="p" className="font-mono text-xs">{m.file.relative_path}</span>],
+    ["SharePoint path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
     ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${plural(m.page_count, "page")}` : ""}`],
   ];
   return (
     <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="doc-h" className="min-w-0 text-sm font-semibold break-words">
+        <h2 id="doc-h" className="min-w-0 text-body font-semibold break-words">
           {m.file.name}
         </h2>
         <div className="flex gap-2">
@@ -170,7 +119,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
           </a>
         </div>
       </div>
-      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
+      <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
         {facts.map(([k, v]) => (
           <Fact key={k} k={k}>
             {v}
@@ -178,7 +127,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
         ))}
       </dl>
       {(m.superseded_by || m.looks_old || m.text_note) && (
-        <ul className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-[13px] text-muted-foreground">
+        <ul className="mt-3 flex flex-col gap-1 border-t border-border pt-3 text-table text-muted-foreground">
           {m.superseded_by && (
             <li>
               A newer version is on file.{" "}
@@ -201,7 +150,7 @@ export function ContentPanel({ item }: { item: Item }) {
   return (
     <div className="reading">
       <DocumentCard item={item} />
-      {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-xs text-muted-foreground">Text from the file</h2>}
+      {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta text-muted-foreground">Text from the file</h2>}
       {/* D-060: bold, italic and lists read as formatting; tables and pictures as before. */}
       <RichBlocks
         text={body}
@@ -214,7 +163,7 @@ export function ContentPanel({ item }: { item: Item }) {
               </p>
             ) : (
               <div key={`${i}.${j}`} className="mb-4 overflow-x-auto last:mb-0">
-                <table className="w-full border-collapse text-sm">
+                <table className="w-full border-collapse text-body">
                   <tbody>
                     {part.map((row, r) => (
                       <tr key={r} className="border-b border-border align-top">
@@ -269,21 +218,21 @@ function withImages(text: string, item: Item): React.ReactNode[] {
 
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   if (!sources.length) {
-    return <p className="text-sm text-muted-foreground">No sources recorded. Imported answers carry none until an owner adds them.</p>;
+    return <EmptyState title="No sources recorded." body="Imported answers carry none until an owner adds them." />;
   }
   return (
     <ul className="divide-y divide-border rounded-md border border-border bg-surface">
       {sources.map((s) => (
         <li key={s.source_reference_id}>
-          <Link href={`?tab=evidence&ev=ref:${s.source_reference_id}`} scroll={false} className="block px-3.5 py-2.5 hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
-            <div className="flex items-center gap-2 text-[13px]">
+          <Link href={`?tab=evidence&ev=ref:${s.source_reference_id}`} scroll={false} className="block px-3.5 py-2.5 hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
+            <div className="flex items-center gap-2 text-table">
               <span className="text-foreground">{label(s.locator_type)}</span>
-              <span className="font-mono text-xs text-muted-foreground">{s.locator_value}</span>
-              <span className="ml-auto text-xs text-tertiary">
+              <span className="font-mono text-meta text-muted-foreground">{s.locator_value}</span>
+              <span className="ml-auto text-meta text-tertiary">
                 {actorName(s.captured_by)} · {shortDate(s.captured_at)}
               </span>
             </div>
-            {s.evidence_text && <p className="mt-1 line-clamp-3 text-[13px] text-muted-foreground">{s.evidence_text}</p>}
+            {s.evidence_text && <p className="mt-1 line-clamp-3 text-table text-muted-foreground">{s.evidence_text}</p>}
           </Link>
         </li>
       ))}
@@ -294,20 +243,20 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
 export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[]; usageCount: number | null; lastUsed: string | null }) {
   return (
     <div>
-      <p className="mb-3 text-sm">
+      <p className="mb-3 text-body">
         {usageCount ? `Used ${plural(usageCount, "time")} before this tool` : "No use recorded before this tool"}
         {usageCount && lastUsed ? <span className="text-muted-foreground">, last on {shortDate(lastUsed)}</span> : null}
         <span className="text-muted-foreground"> (Responsive export).</span>
       </p>
       {usage.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No RFP in this tool has drawn on it yet.</p>
+        <EmptyState title="No RFP in this tool has drawn on it yet." />
       ) : (
         <div className="overflow-hidden rounded-md border border-border">
-          <table className="w-full table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]">
+          <table className="w-full table-fixed border-separate border-spacing-0 text-table">
             <thead>
               <tr>
                 {["RFP", "Requirement", "Cited", "Edited after", "Date"].map((h, i) => (
-                  <th key={h} scope="col" className={`h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal text-muted-foreground ${["w-auto", "w-[34%]", "w-[130px]", "w-[96px]", "w-[92px]"][i]}`}>
+                  <th key={h} scope="col" className={`h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal text-muted-foreground ${["w-auto", "w-[34%]", "w-[130px]", "w-[96px]", "w-[92px]"][i]}`}>
                     {h}
                   </th>
                 ))}
@@ -322,7 +271,7 @@ export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[];
                     </Link>
                   </td>
                   <td className="truncate border-b border-border px-(--cell-px)" title={u.requirement_text ?? undefined}>
-                    {u.requirement_label && <span className="mr-1.5 font-mono text-xs">{u.requirement_label}</span>}
+                    {u.requirement_label && <span className="mr-1.5 font-mono text-meta">{u.requirement_label}</span>}
                     <span className="text-muted-foreground">{u.requirement_text ?? ""}</span>
                   </td>
                   <td className="truncate border-b border-border px-(--cell-px)">{u.cited ? "Cited" : "Seen, not cited"}</td>
@@ -340,21 +289,21 @@ export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[];
 
 export function ReviewsPanel({ ledger, roster }: { ledger: LedgerRow[]; roster: Map<string, string> }) {
   if (!ledger.length) {
-    return <p className="text-sm text-muted-foreground">No trust decisions yet. Imported items read Unreviewed until a named reviewer records one.</p>;
+    return <EmptyState title="No trust decisions yet." body="An entry reads Unreviewed until a named reviewer records one." />;
   }
   return (
     <ol className="divide-y divide-border rounded-md border border-border bg-surface">
       {ledger.map((l) => (
         <li key={l.ledger_id} className="px-3.5 py-3">
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2 text-table">
             <TrustChip status={l.from_trust_status} />
             <ArrowRight aria-label="to" className="size-3.5 text-tertiary" />
             <TrustChip status={l.to_trust_status} by={actorName(l.actor_id, roster)} />
-            <time dateTime={l.at} className="ml-auto text-xs text-tertiary tabular-nums">
+            <time dateTime={l.at} className="ml-auto text-meta text-tertiary tabular-nums">
               {dateTime(l.at)}
             </time>
           </div>
-          {l.note && <p className="mt-1.5 text-[13px] whitespace-pre-wrap">{l.note}</p>}
+          {l.note && <p className="mt-1.5 text-table whitespace-pre-wrap">{l.note}</p>}
         </li>
       ))}
     </ol>
@@ -398,7 +347,7 @@ function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | 
   if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer && !oneClient && !outOfDate) return null;
   return (
     <section aria-labelledby="ai-h">
-      <h2 id="ai-h" className="mb-1.5 text-xs text-muted-foreground">
+      <h2 id="ai-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
         {e ? "Read by the tagging pass" : "Read by Jev"}, {shortDate(e?.at ?? stale?.at)}
       </h2>
       <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
@@ -432,7 +381,7 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
   );
   return (
     <section aria-labelledby="refine-h">
-      <h2 id="refine-h" className="mb-1.5 text-xs text-muted-foreground">
+      <h2 id="refine-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
         Library cleanup
       </h2>
       <ul className="flex flex-col gap-1.5">
@@ -557,20 +506,39 @@ function sourceFields(metadata: Record<string, unknown>): Array<[string, React.R
   return out;
 }
 
-/** Plain lines above the tabs for what a writer must know before using the entry (L-14). */
-export function EntryNotices({ item }: { item: Item }) {
+/**
+ * Plain lines above the tabs for what a writer must know before using the entry (L-14): only
+ * the ones that apply. Replaces the seven-question grid, whose cells mostly read "Nothing".
+ */
+export function EntryNotices({ item, conditions, replacedBy }: { item: Item; conditions?: string | null; replacedBy?: { id: string; title: string } | null }) {
   const gone = (item.metadata as { not_in_export?: { at?: string } } | null)?.not_in_export;
   const alert = (item.metadata as { alert?: string } | null)?.alert;
-  if (!gone && !alert) return null;
+  const limit = usageLimit(item.trust_status, conditions ?? null);
+  const replaced = replacedBy || item.metadata?.superseded_by || item.trust_status === "superseded";
+  if (!gone && !alert && !limit && !replaced) return null;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="-mt-2 flex max-w-[88ch] flex-col gap-2 text-table text-pretty">
+      {limit && <p>{limit}</p>}
+      {replaced && (
+        <p>
+          {replacedBy ? (
+            <>
+              Replaced by <TextLink href={`/content/${replacedBy.id}`}>{replacedBy.title}</TextLink>. Drafting uses that one.
+            </>
+          ) : item.metadata?.superseded_by ? (
+            "A newer version of this document is on file."
+          ) : (
+            "Replaced. The newer entry isn't linked yet."
+          )}
+        </p>
+      )}
       {gone && (
-        <p role="note" className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-[13px] text-pretty">
+        <p role="note" className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2">
           Not in the latest Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
         </p>
       )}
       {alert && (
-        <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2 text-[13px] text-pretty">
+        <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
           Note for reuse: {alert}
         </p>
       )}
@@ -610,37 +578,40 @@ export function SideFacts({
   const stale = stalenessOf(item);
   const used = usageWords(item, "");
   return (
-    <div className="flex flex-col gap-5 text-[13px]">
+    <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
-        <h2 id="owner-h" className="mb-1.5 text-xs text-muted-foreground">
+        <h2 id="owner-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
           Owner
         </h2>
         {owner ?? <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>}
       </section>
       {tags && (
         <section aria-labelledby="tags-h">
-          <h2 id="tags-h" className="mb-1.5 text-xs text-muted-foreground">
+          <h2 id="tags-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
             Tags
           </h2>
           {tags}
         </section>
       )}
       <section aria-labelledby="gov-h">
-        <h2 id="gov-h" className="mb-1.5 text-xs text-muted-foreground">
+        <h2 id="gov-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
           Review and use
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <Fact k="Rechecked">{item.review_cadence ? label(item.review_cadence) : cadence ? `Every ${plural(cadence.months, "month")}, ${item.domain_tags.length ? "by policy for its topic" : "the policy default"}` : missing("Not set")}</Fact>
-          <Fact k="Next recheck">
-            {cadence?.due ? (
-              <span className={cadence.overdue ? "text-destructive" : undefined}>
-                {shortDate(cadence.due)}
-                {cadence.overdue ? ", overdue" : ""}
-              </span>
-            ) : (
-              missing(APPROVED.has(item.trust_status) ? "Not set" : "Set when it's approved")
-            )}
-          </Fact>
+          {/* Only an approved entry has a recheck date; the row says nothing on the others. */}
+          {APPROVED.has(item.trust_status) && (
+            <Fact k="Next recheck">
+              {cadence?.due ? (
+                <span className={cadence.overdue ? "text-destructive" : undefined}>
+                  {shortDate(cadence.due)}
+                  {cadence.overdue ? ", overdue" : ""}
+                </span>
+              ) : (
+                missing("Not set")
+              )}
+            </Fact>
+          )}
           <Fact k="From">{originLabel(item.origin)}</Fact>
           <Fact k="Used">
             {used ?? missing("No use recorded")}
@@ -653,7 +624,7 @@ export function SideFacts({
       {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
       {fields.length > 0 && (
         <section aria-labelledby="meta-h">
-          <h2 id="meta-h" className="mb-1.5 text-xs text-muted-foreground">
+          <h2 id="meta-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
             {item.origin === "responsive_export" ? "From Responsive" : "Source fields"}
           </h2>
           <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
@@ -666,7 +637,7 @@ export function SideFacts({
         </section>
       )}
       <details className="group">
-        <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus">Technical</summary>
+        <summary className="cursor-pointer text-meta text-muted-foreground hover:text-foreground outline-none focus-visible:focus-ring">Technical</summary>
         <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <Fact k="Version">
             <span className="tabular-nums">{item.version}</span>
@@ -676,17 +647,12 @@ export function SideFacts({
           </Fact>
           {item.origin_ref && (
             <Fact k="Origin ref">
-              <span className="font-mono text-xs">{item.origin_ref}</span>
+              <span className="font-mono text-meta">{item.origin_ref}</span>
             </Fact>
           )}
           {typeof (item.metadata as { export_file?: unknown } | null)?.export_file === "string" && <Fact k="Export file">{String((item.metadata as { export_file: string }).export_file)}</Fact>}
-          <Fact k="Content hash">
-            <span className="block truncate font-mono text-xs" title={item.content_hash}>
-              {item.content_hash}
-            </span>
-          </Fact>
           <Fact k="Id">
-            <span className="block truncate font-mono text-xs" title={item.content_item_id}>
+            <span className="block truncate font-mono text-meta" title={item.content_item_id}>
               {item.content_item_id}
             </span>
           </Fact>
