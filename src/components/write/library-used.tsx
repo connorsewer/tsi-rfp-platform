@@ -501,7 +501,7 @@ export function LibraryUsedView({
                       </span>
                     )}
                     {r.losses_only && (
-                      <span className="mt-0.5 block text-meta text-gov-unverified" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
+                      <span className="mt-0.5 block text-meta text-attention" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
                         In {r.losses_only} lost bids, no wins
                       </span>
                     )}

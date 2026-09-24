@@ -45,7 +45,7 @@ export function DraftSmeSheet({
         <SheetContent side="right">
           <SheetHeader>
             <SheetTitle>Draft SME question</SheetTitle>
-            <SheetDescription>One model call writes the question. It then waits for your dispatch approval; nothing is sent.</SheetDescription>
+            <SheetDescription>AI writes the question. It waits for you to approve it; nothing is sent.</SheetDescription>
           </SheetHeader>
           <form
             id={`${ids}-form`}

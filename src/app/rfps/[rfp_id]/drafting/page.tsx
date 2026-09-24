@@ -128,6 +128,8 @@ export default async function WriteAnswersPage({
     : null;
   const detail = answerDetail(db, rfp_id, selectedId, query.version)!;
   const item = detail.item;
+  // Audit W-14: read once, used by Checks and Claims.
+  const checked = item ? checkedVersions(db, [item.response_item_id]).has(item.response_item_id) : false;
 
   // W-04: the queue a run drafts, and the questions the library already couldn't answer.
   const remaining = requirementsNeedingDraft(db, rfp_id).length;
@@ -500,8 +502,8 @@ export default async function WriteAnswersPage({
                       </EditableBody>
                     </section>
 
-                    <Checks flags={item.flags} riskScore={item.risk_score} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} approved={item.status === "approved" || item.status === "final"} />
-                    <Claims detail={detail} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} />
+                    <Checks flags={item.flags} riskScore={item.risk_score} checked={checked} approved={item.status === "approved" || item.status === "final"} />
+                    <Claims detail={detail} checked={checked} />
                     <Confidence detail={detail} />
                     <Gaps
                       inferences={item.unsupported_inferences}

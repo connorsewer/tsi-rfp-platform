@@ -135,7 +135,20 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
         Or paste what they said
       </label>
       <Textarea ref={focusRef} id={id} value={text} onChange={(e) => setText(e.target.value)} className="min-h-20" placeholder="Their answer, as they gave it" />
-      <p className={HELP}>Recording an answer doesn&rsquo;t approve the linked answer. Approval stays in Answers.</p>
+      <p className={HELP}>
+        Recording an answer doesn&rsquo;t approve the linked answer.{" "}
+        {row.requirement_id ? (
+          <>
+            Approve it in{" "}
+            <Link href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+              its answer
+            </Link>
+            .
+          </>
+        ) : (
+          "Approval stays in Answers."
+        )}
+      </p>
       <ActFooter act="Record answer" actorName={actor} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -195,7 +208,7 @@ export function SmeQuestions({
     open
       ? [
           { id: "sme.copy", label: "Copy subject and body", shortcut: "C", run: () => void copyQuestion(open) },
-          ...(open.status === "pending_dispatch_approval" ? [{ id: "sme.approve", label: "Approve dispatch", shortcut: "A", run: approveNow }] : []),
+          ...(open.status === "pending_dispatch_approval" ? [{ id: "sme.approve", label: "Approve and make link", shortcut: "A", run: approveNow }] : []),
           ...(!open.answer && open.status !== "pending_dispatch_approval" ? [{ id: "sme.answer", label: "Record answer", shortcut: "R", run: answerNow }] : []),
         ]
       : [],

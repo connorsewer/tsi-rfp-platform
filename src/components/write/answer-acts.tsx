@@ -17,6 +17,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { plainText } from "@/lib/text/rich";
+import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
@@ -299,11 +300,12 @@ export function ActionBar(props: ActionBarProps) {
     act.run(props.save, { response_item_id: responseItemId, response_text: text });
   }, [dirty, idle, act, props.save, responseItemId, text]);
 
-  const leave = useCallback(() => {
-    if (mode === "edit" && dirty && !window.confirm("Discard your changes to this answer?")) return;
+  const discard = useDiscardConfirm();
+  const leave = useCallback(async () => {
+    if (mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
     act.setError(null);
     idle();
-  }, [mode, dirty, act, idle]);
+  }, [mode, dirty, act, idle, discard]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -357,7 +359,8 @@ export function ActionBar(props: ActionBarProps) {
   );
 
   return (
-    <div className="@container/acts sticky bottom-0 z-10 border-t border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+    <div className="@container/acts sticky bottom-0 z-10 border-t border-border bg-surface">
+      {discard.dialog}
       {mode === "sendback" && (
         <InlineForm
           label="What's missing"
@@ -608,7 +611,7 @@ export function AskExpertSheet({
           <SheetDescription className="text-table">
             {kind === "review"
               ? "Make a link a person opens to review this answer on any device. Nothing sends: you paste the link."
-              : "One model call writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link."}
+              : "AI writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link."}
           </SheetDescription>
         </SheetHeader>
         {reviewLink && !drafted && (
@@ -911,7 +914,7 @@ export function DraftThisAnswer({
         variant="panel"
         className="py-6"
         title="No draft for this question yet"
-        body="Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, write it yourself or ask an expert."
+        body="Drafting finds the library answers that match and writes only from those. When nothing in the library fits, write it yourself or ask an expert."
         action={
           pending ? (
             busy
@@ -965,10 +968,11 @@ function WriteYourself({
     if (!text.trim() || act.pending) return;
     act.run(write, { requirement_id: requirementId, response_text: text });
   }, [text, act, write, requirementId]);
-  const cancel = useCallback(() => {
-    if (text.trim() && !window.confirm("Discard what you wrote?")) return;
+  const discard = useDiscardConfirm();
+  const cancel = useCallback(async () => {
+    if (text.trim() && !(await discard.ask("Discard what you wrote?"))) return;
     onCancel();
-  }, [text, onCancel]);
+  }, [text, onCancel, discard]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -989,7 +993,8 @@ function WriteYourself({
   const count = plainText(text).length;
   const over = characterLimit !== null && count > characterLimit;
   return (
-    <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5 shadow-raised">
+    <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5">
+      {discard.dialog}
       <label id={id} className="mb-2 block text-table text-muted-foreground">
         Your answer, saved as version 1 under your name
       </label>
