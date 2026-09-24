@@ -12,18 +12,17 @@ describe("GateForm (WO-UI-12, WO-UI-23)", () => {
     const html = renderToStaticMarkup(createElement(GateForm, { rfpId: "r", gateId: "g", current: "pass", actorId: "nikki.parker", record }));
     expect(html.match(/type="radio"/g)).toHaveLength(6);
     expect(html).not.toMatch(/<input[^>]*checked/);
-    expect(html).toContain("Now: Pass");
+    expect(html).toMatch(/Recorded now: <span[^>]*>pass<\/span>/);
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
     expect(html).toContain("Choose a disposition.");
     expect(html).toContain("Records as <b");
   });
 
-  it("shows the system classification as a dashed suggested chip", () => {
+  it("leaves the suggestion to the rationale above it, with one submit (design plan)", () => {
     const html = renderToStaticMarkup(createElement(GateForm, { rfpId: "r", gateId: "g", current: "unresolved", suggested: "pass_candidate", actorId: "nikki.parker", record }));
-    expect(html).toContain("Likely pass");
-    expect(html).toMatch(/border-dashed/);
-    expect(html).toContain("suggested");
-    expect(html).not.toContain("Now:");
+    expect(html).not.toContain("Recorded now");
+    expect(html).not.toMatch(/border-dashed/);
+    expect(html.match(/type="submit"/g)).toHaveLength(1);
   });
 
   it("asks for an override reason only when the pick differs from the suggestion", () => {

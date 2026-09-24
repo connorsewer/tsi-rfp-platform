@@ -1,3 +1,4 @@
+import { readableLocator } from "@/lib/decide/decision-view";
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, people, required_artifacts, requirement_gates, requirements, source_references } from "@/lib/domain/schema";
@@ -85,6 +86,21 @@ export interface RequirementsData {
   coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
 }
 
+const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+/**
+ * Design audit (pages.md, Requirements): a spreadsheet stores 1.10 as the number 1.1, so the
+ * label reads "1.1" between 1.09 and 1.11. Where a section numbers its items with two digits,
+ * a one-digit label in it gets its zero back ("1.1" becomes "1.10"). Everything else is kept.
+ */
+export function restoreLabels(labels: string[]): Map<string, string> {
+  const twoDigit = new Set(labels.map((l) => /^(\d+)\.\d{2}$/.exec(l)?.[1]).filter((m): m is string => !!m));
+  return new Map(labels.map((l) => {
+    const m = /^(\d+)\.(\d)$/.exec(l);
+    return [l, m && twoDigit.has(m[1]) ? `${l}0` : l] as const;
+  }));
+}
+
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
   const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
@@ -109,7 +125,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         id: r.source_reference_id,
         package_item_id: r.source_object_id,
         locator: r.locator_value,
-        label: [files.get(r.source_object_id), r.locator_value].filter(Boolean).join(" · "),
+        label: [files.get(r.source_object_id), r.locator_value ? readableLocator(r.locator_value) : null].filter(Boolean).join(" · "),
         excerpt: r.evidence_text,
       }));
 
@@ -118,13 +134,15 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
-  const labelById = new Map(reqs.map((r) => [r.requirement_id, r.source_label ?? `#${r.ordinal + 1}`] as const));
+  const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
+  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : `#${r.ordinal + 1}`);
+  const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const rows: RequirementView[] = reqs.map((r) => {
     const g = gateByReq.get(r.requirement_id);
     return {
       id: r.requirement_id,
-      label: r.source_label ?? `#${r.ordinal + 1}`,
+      label: labelOf(r),
       text: r.requirement_text,
       kind: r.kind,
       mandatory: r.mandatory_level,
@@ -154,6 +172,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         : null,
     };
   });
+
+  // Design plan: labels in natural order, so 1.2 comes before 1.10. Extraction order breaks ties.
+  rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
   return {
     rows,
