@@ -1,8 +1,9 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Inbox } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
 import { MailboxActions } from "@/components/intake/mailbox-actions";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
 import { ClassifyWaitingButton } from "@/components/intake/review-form";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { intakeList } from "@/lib/intake/intake-view";
@@ -33,8 +34,8 @@ export default async function IntakePage() {
     <div data-bleed className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-wrap items-end gap-x-4 gap-y-2 px-6 pt-5 pb-3">
         <div>
-          <h1 className="text-lg font-semibold">Intake</h1>
-          <p className="text-[13px] text-muted-foreground">
+          <h1 className="text-title font-semibold">Intake</h1>
+          <p className="text-table text-muted-foreground tabular-nums">
             {open.length === 0 ? "Nothing waiting on a person" : `${open.length} waiting on a person`}
             {unread > 0 ? ` · ${unread} not read yet` : ""}
           </p>
@@ -46,7 +47,7 @@ export default async function IntakePage() {
         </div>
       </div>
       {failed > 0 && (
-        <p role="status" className="mx-6 mb-3 flex items-start gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
+        <p role="status" className="mx-6 mb-3 flex max-w-measure items-start gap-2 text-table text-pretty">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           <span>
             The classifier couldn&rsquo;t read {failed === 1 ? "one item" : `${failed} items`}. Route {failed === 1 ? "it" : "them"} by hand; nothing waits on it. Each item&rsquo;s page has the details.
@@ -54,7 +55,7 @@ export default async function IntakePage() {
         </p>
       )}
       {rows.length === 0 ? (
-        <p className="px-6 py-8 text-[13px] text-muted-foreground">Nothing in the queue. Record what arrived with New intake.</p>
+        <EmptyState variant="panel" className="px-6" icon={<Inbox aria-hidden />} title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives. Record anything else with New intake." />
       ) : (
         <IntakeList rows={rows} />
       )}

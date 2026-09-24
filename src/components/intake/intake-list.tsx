@@ -9,24 +9,29 @@ import { typingIn } from "@/components/library/keys";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { Segmented } from "@/components/tsi/sub-nav";
+import { Input } from "@/components/ui/input";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
 
-const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 function State({ r }: { r: IntakeListRow }) {
   if (r.converted)
     return (
-      <Link href={`/rfps/${r.converted.id}`} className="block max-w-full truncate text-xs text-link underline underline-offset-2" title={r.converted.name}>
+      <Link href={`/rfps/${r.converted.id}`} className="block max-w-full truncate rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" title={r.converted.name}>
         {r.converted.name}
       </Link>
     );
   if (r.review_outcome) return <StatePill done>{outcomeLabel(r.review_outcome)}</StatePill>;
-  return <StatePill mine={r.mine}>{r.mine ? "Needs a person" : label(r.state)}</StatePill>;
+  // Exceptions only (audit): "Needs a person" on every open row said nothing. The dot and weight
+  // on the subject carry it; the cell speaks only when the state is something else.
+  if (r.mine) return null;
+  return <span className="text-muted-foreground">{label(r.state)}</span>;
 }
 
 const SHOW = ["open", "all"] as const;
@@ -84,34 +89,20 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
   });
 
   const tabs = (
-    <div role="radiogroup" aria-label="Show" className="inline-flex shrink-0 rounded-sm bg-surface-subtle p-0.5 text-[13px]">
-      {SHOW.map((v) => (
-        <button
-          key={v}
-          type="button"
-          role="radio"
-          aria-checked={show === v}
-          onClick={() => void setShow(v === "open" ? null : v)}
-          className={cn("h-6 rounded-xs px-2 whitespace-nowrap text-muted-foreground", show === v && "bg-surface font-medium text-foreground shadow-raised")}
-        >
-          {v === "open" ? "To review" : "All"}
-          <span className="ml-1 text-tertiary tabular-nums">{v === "open" ? openCount : rows.length}</span>
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label="Show"
+      value={show}
+      onValueChange={(v) => void setShow(v === "open" ? null : v)}
+      options={SHOW.map((v) => ({ value: v, label: v === "open" ? "To review" : "All", count: v === "open" ? openCount : rows.length }))}
+      className={cn("shrink-0", compact && "h-7")}
+    />
   );
 
   const find = (
     <label className="relative min-w-0 flex-1">
       <span className="sr-only">Filter the queue</span>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-      <input
-        ref={findRef}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="Filter by subject or sender"
-        className="h-7 w-full rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
-      />
+      <Input ref={findRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Subject or sender" className={cn("pl-7", compact ? "h-7" : "h-(--control-h)")} />
     </label>
   );
 
@@ -132,23 +123,23 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                   scroll={false}
                   aria-current={on || undefined}
                   className={cn(
-                    "flex flex-col gap-0.5 border-b border-border px-4 py-2 text-[13px] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-                    on ? "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)]" : r.id === cursor ? "bg-surface-hover" : "hover:bg-surface-hover",
+                    "flex flex-col gap-0.5 border-b border-border px-4 py-2.5 text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring focus-visible:-outline-offset-2",
+                    on ? "row-selected" : r.id === cursor ? "bg-surface-hover" : "hover:bg-surface-hover",
                   )}
                 >
                   <span className="flex items-center gap-1.5">
                     {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                     <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-medium")}>{r.subject}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{day(r.received)}</span>
+                    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received)}</span>
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-meta text-muted-foreground">
                     {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? outcomeLabel(r.review_outcome) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read yet" : label(r.classification)}
                   </span>
                 </Link>
               </li>
             );
           })}
-          {shown.length === 0 && <li className="px-4 py-6 text-[13px] text-muted-foreground">{needle ? "Nothing matches the filter." : "Nothing is waiting on a person."}</li>}
+          {shown.length === 0 && <li className="px-4 py-6 text-table text-muted-foreground">{needle ? "Nothing matches the filter." : "Nothing is waiting on a person."}</li>}
         </ul>
       </div>
     );
@@ -156,12 +147,12 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex max-w-md shrink-0 items-center gap-3 px-6 pb-3">
+      <div className="flex max-w-lg shrink-0 items-center gap-3 px-6 pb-3">
         {tabs}
         {find}
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Intake queue">
+        <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-table" aria-label="Intake queue">
           <thead>
             <tr>
               <th scope="col" className={cn(TH, "w-[90px] pl-6")}>
@@ -196,12 +187,14 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                   if ((e.target as HTMLElement).closest("a,button")) return;
                   router.push(href(r.id));
                 }}
-                className={cn("cursor-pointer", r.id === cursor ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                data-selected={r.id === cursor || undefined}
+                className="group cursor-pointer transition-colors duration-(--dur-1) hover:bg-surface-hover data-selected:bg-surface-selected"
               >
-                <td className={cn(TD, "pl-6 text-muted-foreground tabular-nums", r.id === cursor && "shadow-[inset_2px_0_0_var(--activity)]")}>{day(r.received)}</td>
+                <td className={cn(TD, "pl-6 text-muted-foreground tabular-nums group-data-selected:shadow-[inset_2px_0_0_var(--activity)]")}>{day(r.received)}</td>
                 <th scope="row" className={cn(TD, "max-w-0 text-left font-normal")}>
-                  <Link href={href(r.id)} className={cn("block truncate hover:underline", r.mine && "font-medium")}>
-                    {r.subject}
+                  <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-medium")}>
+                    {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                    <span className="truncate">{r.subject}</span>
                   </Link>
                   {(r.demo || r.duplicate_of) && (
                     <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
@@ -212,12 +205,12 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                 </th>
                 <td className={cn(TD, "max-w-0")}>
                   <span className="block truncate">{label(r.channel)}</span>
-                  {r.sender && <span className="block truncate text-xs text-muted-foreground">{r.sender}</span>}
+                  {r.sender && <span className="block truncate text-meta text-muted-foreground">{r.sender}</span>}
                 </td>
                 <td className={cn(TD, "max-w-0")}>
                   <ClassificationChip classification={r.classification} unavailable={r.failed} />
                 </td>
-                <td className={TD}>{r.failed ? <span className="text-xs text-muted-foreground">Not scored</span> : r.classification === "unclassified" ? null : <ConfidenceMeter value={r.confidence} />}</td>
+                <td className={TD}>{r.failed ? <span className="text-meta text-muted-foreground">Not scored</span> : r.classification === "unclassified" ? null : <ConfidenceMeter value={r.confidence} />}</td>
                 <td className={cn(TD, "max-w-0 truncate")}>{r.recommended_action ? label(r.recommended_action) : null}</td>
                 <td className={cn(TD, "max-w-0 pr-6")}>
                   <State r={r} />

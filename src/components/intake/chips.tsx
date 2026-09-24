@@ -2,15 +2,15 @@ import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 
-const SUGGESTED = "inline-flex h-5 max-w-full items-center gap-1 rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-xs whitespace-nowrap";
+const SUGGESTED = "inline-flex h-5 max-w-full items-center gap-1 rounded-xs border border-dashed border-border-strong bg-surface px-1.5 text-meta whitespace-nowrap";
 
 /**
  * The classifier's reading, as a suggestion: dashed and neutral, never a verdict hue
  * (intake.md "Classification"). A refused provider reads "Not scored", said in words.
  */
 export function ClassificationChip({ classification, unavailable }: { classification: string; unavailable?: boolean }) {
-  if (unavailable) return <span className="text-xs text-muted-foreground">Not scored</span>;
-  if (classification === "unclassified") return <span className="text-xs text-muted-foreground">Not read yet</span>;
+  if (unavailable) return <span className="text-meta text-muted-foreground">Not scored</span>;
+  if (classification === "unclassified") return <span className="text-meta text-muted-foreground">Not read yet</span>;
   return (
     <span className={SUGGESTED}>
       <span className="truncate">{label(classification)}</span>
@@ -23,7 +23,7 @@ export function ClassificationChip({ classification, unavailable }: { classifica
 export function DuplicateFlag({ duplicateOf }: { duplicateOf: string | null }) {
   if (!duplicateOf) return null;
   return (
-    <Link href={`/intake/${duplicateOf}`} title="Matched on subject, issuer inside 30 days and file checksum. No model involved." className="inline-flex">
+    <Link href={`/intake/${duplicateOf}`} title="Matched on subject, issuer inside 30 days and file checksum. No model involved." className="inline-flex rounded-xs outline-none focus-visible:focus-ring">
       <GovernanceChip family="unverified" label="Possible duplicate" icon="circle-dashed" />
     </Link>
   );
