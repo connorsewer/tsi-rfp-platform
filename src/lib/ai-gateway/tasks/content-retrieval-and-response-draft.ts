@@ -15,6 +15,11 @@ export interface ContentRetrievalAndResponseDraftInput {
   parent_context: string | null;
   retrieved_sources: UntrustedText[];
   format_constraints: string | null;
+  /**
+   * D-076. Each source's standing, an app record (JSON half): whether a person approved it, and
+   * whether it was written as an answer to this very requirement.
+   */
+  source_standing?: Array<{ id: string; standing: "approved" | "approved_with_conditions" | "unreviewed"; written_for_this_requirement?: true }>;
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
@@ -34,10 +39,11 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "Answer every part of the requirement.",
           "Use the client's terminology without changing what TSI actually commits to.",
           "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only.",
+          "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
       }),
-      user: userPrompt({ requirement_id: input.requirement_id, format_constraints: input.format_constraints }, [
+      user: userPrompt({ requirement_id: input.requirement_id, format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,

@@ -1,5 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
+import type { ContentRetrievalAndResponseDraftInput } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
 import { SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { plainText } from "@/lib/text/rich";
@@ -51,4 +52,13 @@ export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenS
     stale,
     irrelevant,
   };
+}
+
+/** D-076. Each source's standing (as the snapshot froze it, when drafting), for the drafter's JSON half. */
+export function sourceStanding(used: Array<{ content_item_id: string; trust_status: string }>, own: Set<string>): NonNullable<ContentRetrievalAndResponseDraftInput["source_standing"]> {
+  return used.map((s) => ({
+    id: s.content_item_id,
+    standing: s.trust_status === "approved_trusted" ? "approved" : s.trust_status === "approved_with_conditions" ? "approved_with_conditions" : "unreviewed",
+    ...(own.has(s.content_item_id) ? { written_for_this_requirement: true as const } : {}),
+  }));
 }
