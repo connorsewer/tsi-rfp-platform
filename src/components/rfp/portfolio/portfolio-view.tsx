@@ -20,7 +20,7 @@ import { OwnerForm } from "@/components/work/owner-form";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
-import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
+import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
 
 const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
@@ -174,7 +174,9 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           <KbdHint className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">/</KbdHint>
         </label>
         <span className="ml-auto flex items-center gap-1">
-          <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
+          <span className="contents max-md:hidden">
+            <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
+          </span>
           <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length}>
             <Download aria-hidden />
             Export CSV
@@ -210,9 +212,14 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           }
         />
       ) : (
-        <div className="overflow-x-auto border-t border-border">
-          <PortfolioTable rows={shown} visible={visible} selectedId={selectedId} nowIso={nowIso} acts={acts} onOpen={open} />
-        </div>
+        <>
+          <div className="md:hidden">
+            <PortfolioList rows={shown} nowIso={nowIso} />
+          </div>
+          <div className="overflow-x-auto border-t border-border max-md:hidden">
+            <PortfolioTable rows={shown} visible={visible} selectedId={selectedId} nowIso={nowIso} acts={acts} onOpen={open} />
+          </div>
+        </>
       )}
 
       <HandoffSheet rfpName={handoff?.rfp_name ?? ""} card={handoff?.handoff ?? null} open={!!handoff} onOpenChange={(o) => !o && setHandoffId(null)} />

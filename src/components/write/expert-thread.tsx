@@ -27,7 +27,7 @@ export interface ExpertAsk {
 export function ExpertThread({ asks, hasDraft }: { asks: ExpertAsk[]; hasDraft: boolean }) {
   if (asks.length === 0) return null;
   return (
-    <ul aria-label="Expert questions" className="mt-1 flex flex-col gap-2 text-[13px]">
+    <ul aria-label="Expert questions" className="mt-1 flex flex-col gap-2 text-table">
       {asks.map((a) => (
         <ExpertItem key={a.id} ask={a} hasDraft={hasDraft} />
       ))}

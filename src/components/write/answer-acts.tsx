@@ -221,6 +221,9 @@ export interface ActionBarProps {
  * recorded as Nikki Parker. Nothing approves from the list, and nothing is rejected
  * for the person: flags inform, the override reason says why it ships anyway.
  */
+/** Key hints give way before the buttons do: below 768 px the bar keeps one row of labels (audit IX-42). */
+const HINT = "@max-3xl/acts:hidden";
+
 export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
   const { mode, setMode, text, original, asking, ask, closeAsk } = useActs();
@@ -332,7 +335,7 @@ export function ActionBar(props: ActionBarProps) {
   );
 
   return (
-    <div className="sticky bottom-0 z-10 border-t border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+    <div className="@container/acts sticky bottom-0 z-10 border-t border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
       {mode === "sendback" && (
         <InlineForm
           label="What's missing"
@@ -344,12 +347,12 @@ export function ActionBar(props: ActionBarProps) {
       )}
       {mode === "approve" && (
         <div className="border-b border-border px-6 py-3">
-          <p className="text-[13px] font-medium">
+          <p className="text-table font-medium">
             {overrideCount > 0
               ? `Approving version ${version} overrides ${overrideCount === 1 ? "this flag" : `these ${overrideCount} flags`}:`
               : `Approving version ${version} overrides what the checks found in its text.`}
           </p>
-          <ul className="mt-1.5 flex flex-col gap-1 text-[13px] text-muted-foreground">
+          <ul className="mt-1.5 flex flex-col gap-1 text-table text-muted-foreground">
             {overrides.map((f, i) => (
               <li key={i} className="flex gap-2">
                 <span className={cn("shrink-0 font-medium", f.verdict === "blocked" ? "text-foreground" : "text-gov-contradicts")}>{f.label}</span>
@@ -363,11 +366,11 @@ export function ActionBar(props: ActionBarProps) {
         </div>
       )}
       {mode === "edit" && act.error && (
-        <p role="alert" className="border-b border-border px-6 py-2 text-[13px] text-gov-contradicts">
+        <p role="alert" className="border-b border-border px-6 py-2 text-table text-gov-contradicts">
           {act.error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 px-6 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
           <>
             <Button variant="outline" onClick={() => ask()}>
@@ -383,11 +386,11 @@ export function ActionBar(props: ActionBarProps) {
             <Button variant="outline" onClick={runChecks} disabled={checking} aria-busy={checking}>
               {checking ? <LoaderCircle aria-hidden className="animate-spin" /> : <RefreshCw aria-hidden />}
               {checking ? "Checking claims" : "Run checks"}
-              {!checking && <KbdHint>C</KbdHint>}
+              {!checking && <KbdHint className={HINT}>C</KbdHint>}
             </Button>
             <span className="flex-1" />
             {act.error && (
-              <p role="alert" className="max-w-sm text-[13px] text-gov-contradicts">
+              <p role="alert" className="max-w-sm text-table text-gov-contradicts">
                 {act.error}
               </p>
             )}
@@ -398,20 +401,20 @@ export function ActionBar(props: ActionBarProps) {
             >
               <Pencil aria-hidden />
               Edit answer
-              <KbdHint onDark={!canApprove}>E</KbdHint>
+              <KbdHint className={HINT} onDark={!canApprove}>E</KbdHint>
             </Button>
             {canApprove && (
               <Button onClick={approve} disabled={act.pending} aria-busy={act.pending}>
                 {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
                 {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
-                <KbdHint onDark>⌘↵</KbdHint>
+                <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button>
             )}
           </>
         )}
         {mode === "edit" && (
           <>
-            <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">
+            <p className="min-w-0 flex-1 text-table text-muted-foreground">
               Saving writes version {nextVersion}
               {approved ? " and clears the approval" : ""}. The old version stays.
             </p>
@@ -421,7 +424,7 @@ export function ActionBar(props: ActionBarProps) {
             <Button onClick={save} disabled={act.pending || !dirty} aria-busy={act.pending}>
               {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
               Save as version {nextVersion}
-              <KbdHint onDark>⌘↵</KbdHint>
+              <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
           </>
         )}
@@ -442,14 +445,14 @@ export function ActionBar(props: ActionBarProps) {
         )}
         {mode === "approve" && (
           <>
-            <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">Recorded as Nikki Parker, with the reason.</p>
+            <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as Nikki Parker, with the reason.</p>
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
             <Button onClick={approve} disabled={act.pending || !reason.trim()} aria-busy={act.pending}>
               {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
               {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve with this reason"}
-              <KbdHint onDark>⌘↵</KbdHint>
+              <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
           </>
         )}
@@ -487,11 +490,11 @@ function InlineForm({
   const id = useId();
   return (
     <div className={cn("flex flex-col gap-1.5", bare ? "mt-3" : "border-b border-border px-6 py-3")}>
-      <label htmlFor={id} className="text-[13px] font-medium">
+      <label htmlFor={id} className="text-table font-medium">
         {text}
       </label>
       <Textarea id={id} autoFocus required value={value} onChange={(e) => onChange(e.target.value)} className="min-h-16" aria-describedby={`${id}-hint`} />
-      <p id={`${id}-hint`} role={error ? "alert" : undefined} className={cn("text-xs", error ? "text-gov-contradicts" : "text-tertiary")}>
+      <p id={`${id}-hint`} role={error ? "alert" : undefined} className={cn("text-meta", error ? "text-gov-contradicts" : "text-tertiary")}>
         {error ?? hint}
       </p>
     </div>
@@ -555,16 +558,16 @@ export function AskExpertSheet({
       <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
-          <SheetDescription className="text-[13px]">
+          <SheetDescription className="text-table">
             One model call writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link.
           </SheetDescription>
         </SheetHeader>
         {drafted ? (
           <section aria-label="The drafted question" className="flex flex-col gap-4 px-5 py-4">
             <div className="flex flex-col gap-1.5">
-              <p className="text-xs text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is on file for this subject area yet"}</p>
-              <p className="text-[13px] font-semibold text-pretty">{drafted.subject}</p>
-              <p className="text-[13px] leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
+              <p className="text-meta text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is on file for this subject area yet"}</p>
+              <p className="text-table font-semibold text-pretty">{drafted.subject}</p>
+              <p className="text-table leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
             </div>
             {made && who ? (
               <LinkBox path={made.path} expiresAt={made.expires_at} who={who} />
@@ -588,7 +591,7 @@ export function AskExpertSheet({
                 </Button>
               </div>
             ) : (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-table text-muted-foreground">
                 Choose who to ask in{" "}
                 <Link href={`/rfps/${rfpId}/review?q=${drafted.id}`} className="text-link underline underline-offset-2">
                   SME questions
@@ -597,11 +600,11 @@ export function AskExpertSheet({
               </p>
             )}
             {linking.error && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
+              <p role="alert" className="text-table text-gov-contradicts">
                 {linking.error}
               </p>
             )}
-            {!made && drafted.to && <p className="text-xs text-tertiary">Later leaves it in SME questions, waiting for your approval.</p>}
+            {!made && drafted.to && <p className="text-meta text-tertiary">Later leaves it in SME questions, waiting for your approval.</p>}
             {made && (
               <Button variant="outline" className="self-start" onClick={close}>
                 Done
@@ -627,20 +630,20 @@ export function AskExpertSheet({
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={qid} className="text-[13px] font-medium">
+              <label htmlFor={qid} className="text-table font-medium">
                 What do you need to know?
               </label>
               <Textarea id={qid} required value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={did} className="text-[13px] font-medium">
+              <label htmlFor={did} className="text-table font-medium">
                 Subject area
               </label>
               <select
                 id={did}
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
-                className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+                className="h-control rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring"
               >
                 <option value="" disabled>
                   Choose a subject area
@@ -651,10 +654,10 @@ export function AskExpertSheet({
                   </option>
                 ))}
               </select>
-              {domain && askTo?.[domain] && <p className="text-xs text-muted-foreground">Goes to {askTo[domain]}.</p>}
+              {domain && askTo?.[domain] && <p className="text-meta text-muted-foreground">Goes to {askTo[domain]}.</p>}
             </div>
             {act.error && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
+              <p role="alert" className="text-table text-gov-contradicts">
                 {act.error}
               </p>
             )}
@@ -663,14 +666,14 @@ export function AskExpertSheet({
                 {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
                 {act.pending ? "Drafting the question" : "Draft the question"}
               </Button>
-              {(!question.trim() || !domain) && <span className="text-xs text-tertiary">Write the question and pick a subject area.</span>}
+              {(!question.trim() || !domain) && <span className="text-meta text-tertiary">Write the question and pick a subject area.</span>}
             </div>
           </form>
         )}
         {reviewLink && !drafted && (
           <section className="border-t border-border px-5 py-4">
-            <h3 className="text-[13px] font-semibold">Or ask someone to review the whole answer</h3>
-            <p className="mt-0.5 mb-3 text-[13px] text-muted-foreground">
+            <h3 className="text-table font-semibold">Or ask someone to review the whole answer</h3>
+            <p className="mt-0.5 mb-3 text-table text-muted-foreground">
               They open this answer on any device without a login, and record their review under their own name.
             </p>
             {reviewLink}
@@ -775,7 +778,7 @@ export function DraftThisAnswer({
 
   const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   const busy = (
-    <p role="status" className="mt-4 inline-flex items-center gap-2 text-[13px] text-activity">
+    <p role="status" className="mt-4 inline-flex items-center gap-2 text-table text-activity">
       <LoaderCircle aria-hidden className="size-4 animate-spin" />
       Drafting: retrieving sources, then writing
     </p>
@@ -784,8 +787,8 @@ export function DraftThisAnswer({
   if (declined)
     return (
       <div className="rounded-md border border-border bg-surface-subtle px-6 py-6">
-        <p className="text-[15px] font-semibold">The library has nothing that answers this</p>
-        <p className="mt-1 max-w-xl text-[13px] text-pretty text-muted-foreground">{declined}</p>
+        <p className="text-reading font-semibold">The library has nothing that answers this</p>
+        <p className="mt-1 max-w-xl text-table text-pretty text-muted-foreground">{declined}</p>
         {pending ? (
           busy
         ) : (
@@ -810,8 +813,8 @@ export function DraftThisAnswer({
 
   return (
     <div className="rounded-md border border-dashed border-border-strong px-6 py-8 text-center">
-      <p className="text-[15px] font-semibold">No draft for this question yet</p>
-      <p className="mx-auto mt-1 max-w-md text-[13px] text-pretty text-muted-foreground">
+      <p className="text-reading font-semibold">No draft for this question yet</p>
+      <p className="mx-auto mt-1 max-w-md text-table text-pretty text-muted-foreground">
         Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, write it yourself or ask an expert.
       </p>
       {pending ? (
@@ -832,9 +835,9 @@ export function DraftThisAnswer({
           </Button>
         </div>
       )}
-      {costLine && !pending && <p className="mt-2 text-xs text-tertiary">{costLine}</p>}
+      {costLine && !pending && <p className="mt-2 text-meta text-tertiary">{costLine}</p>}
       {result && !result.ok && (
-        <p role="alert" className="mx-auto mt-3 max-w-md text-[13px] text-gov-contradicts">
+        <p role="alert" className="mx-auto mt-3 max-w-md text-table text-gov-contradicts">
           {result.message}
         </p>
       )}

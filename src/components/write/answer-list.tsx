@@ -6,8 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef } from "react";
-import { Avatar } from "@/components/today/act-parts";
-import { StatePill } from "@/components/tsi/state-pill";
+import { Avatar } from "@/components/tsi/avatar";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
@@ -42,6 +41,8 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
     }
     return c;
   }, [rows]);
+
+  const shown = ANSWER_FILTERS.filter((f) => f === "all" || f === filter || counts[f] > 0);
 
   const entries = useMemo(() => {
     const out: Entry[] = [];
@@ -95,7 +96,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
   const virtualizer = useVirtualizer({
     count: virtual ? entries.length : 0,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (i) => (entries[i]?.kind === "section" ? 32 : 50),
+    estimateSize: (i) => (entries[i]?.kind === "section" ? 32 : 36),
     overscan: 12,
   });
 
@@ -109,14 +110,17 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
       const el = scrollRef.current?.querySelector<HTMLElement>(`[data-rid="${selectedId}"]`);
       const box = scrollRef.current;
       if (el && box && (el.offsetTop < box.scrollTop || el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight)) {
-        box.scrollTop = el.offsetTop - box.clientHeight / 3;
+        // A third of the way down, landing on a row's top edge so no row shows cut in half.
+        const target = el.offsetTop - box.clientHeight / 3;
+        const top = [...box.querySelectorAll<HTMLElement>("[data-rid]")].find((r) => r.offsetTop >= target);
+        box.scrollTop = top ? top.offsetTop : target;
       }
     }
   }, [selectedId, virtual, entries, virtualizer]);
 
   const renderEntry = (entry: Entry) =>
     entry.kind === "section" ? (
-      <div className="flex h-8 items-end bg-surface px-4 pb-1.5 text-xs font-semibold text-tertiary" role="presentation">
+      <div className="flex h-8 items-end bg-surface px-4 pb-1.5 text-meta font-semibold text-tertiary" role="presentation">
         {entry.title}
       </div>
     ) : (
@@ -136,13 +140,14 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
             onChange={(e) => void setQ(e.target.value || null)}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setQ(null))}
             placeholder="Filter by label or words"
-            className="h-(--control-h) w-full rounded-sm border border-border-strong bg-surface pr-8 pl-8 text-[13px] placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+            className="h-control w-full rounded-sm border border-border-strong bg-surface pr-8 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
           <kbd className="kbd absolute top-1/2 right-2 -translate-y-1/2">/</kbd>
         </label>
         <div className="@container">
-        <div role="radiogroup" aria-label="Show" className="grid grid-cols-3 gap-0.5 rounded-sm bg-surface-subtle p-0.5 @[22rem]:flex">
-          {ANSWER_FILTERS.map((f) => (
+        {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. Six fit as two rows of three. */}
+        <div role="radiogroup" aria-label="Show" className={cn("gap-0.5 rounded-sm bg-track p-0.5", shown.length > 5 ? "grid grid-cols-3" : "flex")}>
+          {shown.map((f) => (
             <button
               key={f}
               type="button"
@@ -151,7 +156,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               title={FILTER_LABEL[f]}
               onClick={() => void setFilter(f === "all" ? null : f)}
               className={cn(
-                "flex h-6 flex-1 items-center justify-center gap-1 rounded-xs px-1 text-xs whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus",
+                "flex h-6 flex-auto items-center justify-center gap-1 rounded-xs px-1.5 text-meta whitespace-nowrap text-muted-foreground outline-none transition-colors duration-(--dur-1) ease-out-ui hover:text-foreground focus-visible:focus-ring",
                 filter === f && "bg-surface font-medium text-foreground shadow-raised",
               )}
             >
@@ -161,8 +166,8 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
                 <CircleX aria-label="Flagged" className="size-3.5" />
               ) : FILTER_SHORT[f] ? (
                 <>
-                  <span className="hidden @[16rem]:inline">{FILTER_LABEL[f]}</span>
-                  <span className="@[16rem]:hidden">{FILTER_SHORT[f]}</span>
+                  <span className="hidden @[20rem]:inline">{FILTER_LABEL[f]}</span>
+                  <span className="@[20rem]:hidden">{FILTER_SHORT[f]}</span>
                 </>
               ) : (
                 FILTER_LABEL[f]
@@ -176,7 +181,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
       </div>
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
         {entries.length === 0 ? (
-          <p className="px-4 py-6 text-[13px] text-muted-foreground">Nothing matches. Clear the filter to see every question.</p>
+          <p className="px-4 py-6 text-table text-muted-foreground">Nothing matches. Clear the filter to see every question.</p>
         ) : virtual ? (
           <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
             {virtualizer.getVirtualItems().map((v) => (
@@ -193,9 +198,15 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
   );
 }
 
+/**
+ * One question: its label and a one-line title. Marks only where a row differs (design audit
+ * UI-02): approved, sent back or flagged. A question with no draft yet reads quieter.
+ */
 function ListRow({ row, href, selected }: { row: AnswerRow; href: string; selected: boolean }) {
   const counts = countVerdicts(row.flags);
   const flagged = (counts.blocked ?? 0) + (counts.contradicts ?? 0) > 0;
+  const drafted = !!row.status && row.status !== "not_started";
+  const state = filterOf(row);
   return (
     <Link
       href={href}
@@ -203,28 +214,24 @@ function ListRow({ row, href, selected }: { row: AnswerRow; href: string; select
       aria-current={selected ? "page" : undefined}
       scroll={false}
       className={cn(
-        "flex min-h-(--row-h) items-center gap-3 border-b border-border px-4 py-1.5 text-[13px] hover:bg-surface-hover focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
-        selected && "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)]",
+        "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-4 py-1 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+        selected && "row-selected hover:bg-surface-selected",
       )}
     >
-      <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">{row.label}</span>
-      <span className="line-clamp-2 min-w-0 flex-1 leading-[18px] text-pretty" title={row.text}>
+      <span className="text-meta text-muted-foreground tabular-nums">{row.label}</span>
+      <span className={cn("truncate", !drafted && "text-muted-foreground")} title={row.text}>
         {scanLabel(row.text)}
+        <span className="sr-only">{drafted ? `, version ${row.version}` : ", no draft yet"}</span>
       </span>
-      <span className="w-[18px] shrink-0" title={row.owner_name ? `Owner: ${row.owner_name}` : "No owner"}>
-        {row.owner_name ? <Avatar name={row.owner_name} size="sm" /> : null}
-        <span className="sr-only">{row.owner_name ? `Owner ${row.owner_name}` : "No owner"}</span>
-      </span>
-      <span className="shrink-0">
-        {!row.status || row.status === "not_started" ? (
-          <span aria-label="Not drafted" title="Not drafted" className="block size-2 rounded-full border border-border-strong" />
-        ) : flagged ? (
+      <span className="flex items-center gap-1.5">
+        {row.owner_name && <Avatar name={row.owner_name} size="sm" />}
+        {flagged ? (
           <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
-        ) : (
-          <StatePill state={row.status} className={cn("h-[18px] px-1.5 text-[11px]", row.status === "needs_source" && "text-gov-unverified")}>
-            {filterOf(row) === "approved" ? "Approved" : row.status === "needs_source" ? "Sent back" : `v${row.version}`}
-          </StatePill>
-        )}
+        ) : row.status === "needs_source" ? (
+          <span className="text-meta text-attention">Sent back</span>
+        ) : state === "approved" ? (
+          <Check aria-label="Approved" className="size-3.5 text-muted-foreground" />
+        ) : null}
       </span>
     </Link>
   );

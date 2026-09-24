@@ -32,7 +32,7 @@ export default async function IntakePage() {
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-end gap-x-4 gap-y-2 px-6 pt-5 pb-3">
+      <div className="flex shrink-0 flex-wrap items-end gap-x-4 gap-y-2 px-4 pt-5 pb-3 sm:px-6">
         <div>
           <h1 className="text-title font-semibold">Intake</h1>
           <p className="text-table text-muted-foreground tabular-nums">
@@ -47,7 +47,7 @@ export default async function IntakePage() {
         </div>
       </div>
       {failed > 0 && (
-        <p role="status" className="mx-6 mb-3 flex max-w-measure items-start gap-2 text-table text-pretty">
+        <p role="status" className="mx-4 mb-3 flex max-w-measure sm:mx-6 items-start gap-2 text-table text-pretty">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           <span>
             The classifier couldn&rsquo;t read {failed === 1 ? "one item" : `${failed} items`}. Route {failed === 1 ? "it" : "them"} by hand; nothing waits on it. Each item&rsquo;s page has the details.
@@ -55,7 +55,7 @@ export default async function IntakePage() {
         </p>
       )}
       {rows.length === 0 ? (
-        <EmptyState variant="panel" className="px-6" icon={<Inbox aria-hidden />} title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives. Record anything else with New intake." />
+        <EmptyState variant="panel" className="px-4 sm:px-6" icon={<Inbox aria-hidden />} title="Nothing in the queue" body="Mail to the shared RFP mailbox lands here as it arrives. Record anything else with New intake." />
       ) : (
         <IntakeList rows={rows} />
       )}
