@@ -21,6 +21,7 @@
     "@ai-sdk/google": "^4.0.76",
     "@ai-sdk/openai": "^4.0.72",
     "@base-ui/react": "^1.8.0",
+    "@modelcontextprotocol/sdk": "^1.30.1",
     "@number-flow/react": "^0.6.2",
     "@tanstack/react-table": "^9.2.4",
     "@tanstack/react-virtual": "^3.14.13",

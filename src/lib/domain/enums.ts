@@ -393,5 +393,12 @@ export const WORKFLOW_EVENT_TYPES = [
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "outcome.debrief_recorded", "response_item.outcome_marked",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
+  "agent_key.created", "agent_key.revoked", "agent_request.created", "agent_request.decided",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
+
+/** Agent lanes (D-079). There is no lane for the always-human list. */
+export const AGENT_LANE = ["read", "work", "propose", "ask"] as const;
+/** What an agent may ask a person to do (D-079). The person does it; the agent never does. */
+export const AGENT_REQUEST_KIND = ["approve_answers", "pursue_decision", "tier_assignment", "promote_to_trusted", "send_review_link", "authorize_submission", "other"] as const;
+export const AGENT_REQUEST_STATUS = ["open", "done", "declined", "withdrawn"] as const;
