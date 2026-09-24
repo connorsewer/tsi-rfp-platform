@@ -29,6 +29,36 @@ const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const trustWord = (t: string) => encode("trust", t).label;
 
+const OWNERS = "__owners";
+
+/** "Cited in 4.01 and 4.03. Confirm it's still accurate, or edit it." from the selected entries' citing questions. */
+function defaultNote(items: LibraryUsedRow[]): string {
+  const labels = [...new Set(items.flatMap((i) => i.cited_by.map((c) => c.label)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  if (!labels.length) return "";
+  const shown = labels.length > 6 ? [...labels.slice(0, 5), `${labels.length - 5} more`] : labels;
+  const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
+  return `Cited in ${list} of this RFP. Confirm it's still accurate, or edit it.`;
+}
+
+function CopyLink({ path }: { path: string }) {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      onClick={() => {
+        void navigator.clipboard
+          .writeText(`${window.location.origin}${path}`)
+          .then(() => toast("Link copied."))
+          .catch(() => toast.error("The browser blocked the copy."));
+      }}
+    >
+      <Copy aria-hidden />
+      Copy link
+    </Button>
+  );
+}
+
 function SendSheet({
   rfpId,
   open,
@@ -36,6 +66,7 @@ function SendSheet({
   items,
   people,
   send,
+  sendOwners,
   onSent,
 }: {
   rfpId: string;
@@ -44,11 +75,15 @@ function SendSheet({
   items: LibraryUsedRow[];
   people: Array<{ id: string; name: string; title: string | null }>;
   send: (rfp_id: string, input: { content_item_ids: string[]; reviewer_person_id: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
+  sendOwners: (rfp_id: string, input: { content_item_ids: string[]; fallback_person_id?: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
   onSent: () => void;
 }) {
-  const [reviewer, setReviewer] = useState("");
+  // Audit W-15: by default each entry goes to its own owner, one link per owner, with a note from the citing questions.
+  const [reviewer, setReviewer] = useState(OWNERS);
+  const [fallback, setFallback] = useState("");
   const [due, setDue] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(() => defaultNote(items));
+  const [packets, setPackets] = useState<SendForReviewResult["packets"] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [links, setLinks] = useState<SendForReviewResult["links"] | null>(null);
   // The selection clears once sent; the link list keeps the titles it was sent with.
@@ -57,14 +92,27 @@ function SendSheet({
   const router = useRouter();
   const ids = useId();
   const n = items.length;
-  const missing = !n ? "Select items to send." : !reviewer ? "Choose a reviewer." : !note.trim() ? "Say what the reviewer should check." : null;
+  const toOwners = reviewer === OWNERS;
+  const owners = new Set(items.map((i) => i.owner_id).filter(Boolean)).size;
+  const ownerless = items.filter((i) => !i.owner_id).length;
+  const missing = !n
+    ? "Select items to send."
+    : !reviewer
+      ? "Choose a reviewer."
+      : toOwners && owners === 0 && !fallback
+        ? "None has an owner. Choose who gets them."
+        : !note.trim()
+          ? "Say what the reviewer should check."
+          : null;
   const titles = new Map(items.map((i) => [i.id, i.title]));
 
   const submit = () => {
     if (missing || pending) return;
     setError(null);
     start(async () => {
-      const r = await send(rfpId, { content_item_ids: items.map((i) => i.id), reviewer_person_id: reviewer, due_at: due || undefined, note });
+      const r = toOwners
+        ? await sendOwners(rfpId, { content_item_ids: items.map((i) => i.id), fallback_person_id: fallback || undefined, due_at: due || undefined, note })
+        : await send(rfpId, { content_item_ids: items.map((i) => i.id), reviewer_person_id: reviewer, due_at: due || undefined, note });
       if (!r.ok) {
         setError(r.message);
         return;
@@ -73,6 +121,7 @@ function SendSheet({
       setSentTitles(new Map(titles));
       if (r.failed?.length) setError(`These didn't send: ${r.failed.map((f) => titles.get(f.content_item_id) ?? f.content_item_id).join("; ")}.`);
       setLinks(r.links ?? []);
+      setPackets(r.packets ?? null);
       onSent();
       router.refresh();
     });
@@ -85,6 +134,7 @@ function SendSheet({
         onOpenChange(v);
         if (!v) {
           setLinks(null);
+          setPackets(null);
           setError(null);
         }
       }}
@@ -98,6 +148,14 @@ function SendSheet({
           <div className="flex flex-col gap-2 px-4 text-[13px]">
             <p className="font-medium">Copy each link and send it yourself. They&rsquo;re shown once.</p>
             <ul className="flex flex-col gap-1.5">
+              {packets?.map((l) => (
+                <li key={l.path} className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate">
+                    {l.reviewer} <span className="text-muted-foreground">· {l.count === 1 ? "1 entry" : `${l.count} entries`}</span>
+                  </span>
+                  <CopyLink path={l.path} />
+                </li>
+              ))}
               {links.map((l) => (
                 <li key={l.content_item_id} className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate" title={sentTitles.get(l.content_item_id)}>
@@ -151,8 +209,9 @@ function SendSheet({
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               Reviewer
               <select value={reviewer} onChange={(e) => setReviewer(e.target.value)} className="h-8 rounded-sm border border-input bg-surface px-2 text-[13px] font-normal outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
+                <option value={OWNERS}>Each entry&rsquo;s owner</option>
                 <option value="" disabled>
-                  Choose a person
+                  Or one person
                 </option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -161,6 +220,27 @@ function SendSheet({
                 ))}
               </select>
             </label>
+            {toOwners && (
+              <p className={HELP}>
+                {owners ? `${owners === 1 ? "One owner gets" : `${owners} owners each get`} one link for their entries.` : ""}
+                {ownerless ? ` ${ownerless === 1 ? "One has" : `${ownerless} have`} no owner:` : ""}
+              </p>
+            )}
+            {toOwners && ownerless > 0 && (
+              <select
+                aria-label="Who gets the entries with no owner"
+                value={fallback}
+                onChange={(e) => setFallback(e.target.value)}
+                className="h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+              >
+                <option value="">Leave them out</option>
+                {people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    Send them to {p.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               <span>
                 Due <span className="font-normal text-muted-foreground">(optional)</span>
@@ -172,7 +252,7 @@ function SendSheet({
               What should they check?
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
             </label>
-            <p className={HELP}>Records as Nikki Parker. Each entry gets a review link to send the reviewer. Nothing is emailed.</p>
+            <p className={HELP}>Records as Nikki Parker. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
             {error && (
               <p role="alert" className="text-[13px] text-gov-contradicts">
                 {error}
@@ -211,17 +291,25 @@ export function LibraryUsedView({
   answers,
   people,
   send,
+  sendOwners,
 }: {
   rfpId: string;
   rows: LibraryUsedRow[];
   answers: number;
   people: Array<{ id: string; name: string; title: string | null }>;
   send: (rfp_id: string, input: { content_item_ids: string[]; reviewer_person_id: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
+  sendOwners: (rfp_id: string, input: { content_item_ids: string[]; fallback_person_id?: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
 }) {
   const [p, setP] = useQueryStates({ trust: parseAsString, topic: parseAsString, q: parseAsString, ev: parseAsString }, { history: "replace" });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheetOpen] = useState(false);
+  // A fresh sheet each time it opens, so the note starts from the current selection.
+  const [opened, setOpened] = useState(0);
+  const setSheet = (v: boolean) => {
+    if (v) setOpened((n) => n + 1);
+    setSheetOpen(v);
+  };
   const findRef = useRef<HTMLInputElement>(null);
 
   const q = (p.q ?? "").toLowerCase().trim();
@@ -437,7 +525,7 @@ export function LibraryUsedView({
           </tbody>
         </table>
       </div>
-      <SendSheet rfpId={rfpId} open={sheet} onOpenChange={setSheet} items={chosen} people={people} send={send} onSent={() => setSelected(new Set())} />
+      <SendSheet key={opened} rfpId={rfpId} open={sheet} onOpenChange={setSheet} items={chosen} people={people} send={send} sendOwners={sendOwners} onSent={() => setSelected(new Set())} />
     </div>
   );
 }

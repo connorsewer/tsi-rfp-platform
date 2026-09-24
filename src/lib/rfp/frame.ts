@@ -10,6 +10,7 @@ import {
   support_tier_assignments,
 } from "@/lib/domain/schema";
 import type { StageFacts } from "@/components/rfp/stages";
+import { factUsage } from "@/lib/governance/registry";
 
 /**
  * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
@@ -47,7 +48,8 @@ export function rfpFrame(db: Db, rfpId: string) {
     answers: questions,
     // write-sme.md: the sub-nav counts open questions, not every question ever asked.
     sme: n(sql`select count(*) as n from sme_questions where rfp_id = ${rfpId} and status not in ('answered', 'withdrawn', 'draft')`),
-    registry: db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0,
+    // Audit W-16: the facts this RFP's answers use; the tab opens on those.
+    registry: factUsage(db, rfpId).size || (db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0),
     requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(eq(requirements.rfp_id, rfpId)).get()?.n ?? 0,
     fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),
   };
