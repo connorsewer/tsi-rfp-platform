@@ -1,13 +1,14 @@
 "use client";
 
-import { LoaderCircle, Pencil, Send } from "lucide-react";
+import { FileDown, LoaderCircle, Pencil, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
 import { plainText } from "@/lib/text/rich";
@@ -129,17 +130,20 @@ export function ContentEditor({
   return (
     <div className="flex flex-col gap-3">
       {(editable || history.length > 1 || copy) && !editing && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
-          <span className="tabular-nums">
-            Version {version}
-            {byline ? ` · ${byline}` : ""}
-          </span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
+          {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
+          {history.length > 1 && (
+            <span className="tabular-nums">
+              Version {version}
+              {byline ? ` · ${byline}` : ""}
+            </span>
+          )}
           {history.length > 1 && (
             <button
               type="button"
               aria-expanded={showHistory}
               onClick={() => setShowHistory((v) => !v)}
-              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring"
             >
               {showHistory ? "Hide history" : `History (${history.length})`}
             </button>
@@ -147,7 +151,8 @@ export function ContentEditor({
           <span className="flex-1" />
           {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
           {editable && wordHref && (
-            <a href={wordHref} download className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+            <a href={wordHref} download className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              <FileDown aria-hidden />
               Word copy
             </a>
           )}
@@ -172,42 +177,31 @@ export function ContentEditor({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.title} className="text-[13px] font-medium">
+            <label htmlFor={ids.title} className="text-table font-medium">
               Question or heading
             </label>
-            <input
-              id={ids.title}
-              value={draftTitle}
-              onChange={(e) => setDraftTitle(e.target.value)}
-              className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
-            />
+            <Input id={ids.title} value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-[13px] font-medium">
+            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table font-medium">
               Answer
             </label>
             <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={setDraftBody} />
-            <p className="text-xs text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
+            <p className="text-meta text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.note} className="text-[13px] font-medium">
+            <label htmlFor={ids.note} className="text-table font-medium">
               What changed (optional)
             </label>
-            <input
-              id={ids.note}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Updated the SOC 2 report date."
-              className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
-            />
+            <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
           </div>
           {error && (
-            <p role="alert" className="text-[13px] text-gov-contradicts">
+            <p role="alert" className="text-table text-gov-contradicts">
               {error}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-            <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">
+            <p className="min-w-0 flex-1 text-table text-muted-foreground">
               Saving writes version {version + 1}
               {approved ? (saveAndApprove ? ". Save for review sends it back to review; Save and approve approves the new words under your name" : " and sends it back to review") : ""}. The old version stays in History.
             </p>
@@ -244,21 +238,21 @@ export function ContentEditor({
 function History({ lines, current }: { lines: VersionLine[]; current: number }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <ol className="divide-y divide-border rounded-md border border-border bg-surface text-[13px]">
+    <ol className="divide-y divide-border rounded-md border border-border bg-surface text-table">
       {[...lines].reverse().map((l) => (
         <li key={l.version}>
           <button
             type="button"
             aria-expanded={open === l.version}
             onClick={() => setOpen(open === l.version ? null : l.version)}
-            className="flex w-full items-baseline gap-3 px-3.5 py-2 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            className="flex w-full items-baseline gap-3 px-3.5 py-2 text-left hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
           >
-            <span className="w-8 shrink-0 font-mono text-xs text-muted-foreground">v{l.version}</span>
+            <span className="w-8 shrink-0 font-mono text-meta text-muted-foreground">v{l.version}</span>
             <span className="min-w-0 flex-1 truncate">
               {l.how} by {l.who}
               {l.note ? <span className="text-muted-foreground"> · {l.note}</span> : null}
             </span>
-            <span className="shrink-0 text-xs text-tertiary">{l.version === current ? "Current" : l.at}</span>
+            <span className="shrink-0 text-meta text-tertiary">{l.version === current ? "Current" : l.at}</span>
           </button>
           {open === l.version && (
             <div className="border-t border-border bg-surface-subtle px-3.5 py-3">
@@ -295,7 +289,7 @@ export function SendEntryForReview({
         <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Send for review</SheetTitle>
-            <SheetDescription className="text-[13px]">
+            <SheetDescription className="text-table">
               The expert opens version {version} of this entry on any device without a login. Their edit becomes a new version; trust changes only when its owner records a decision.
             </SheetDescription>
           </SheetHeader>
