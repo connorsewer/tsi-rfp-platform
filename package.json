@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx -e \"import('./src/lib/domain/db').then(m=>{m.openDb();console.log('migrated')})\"",
     "db:studio": "drizzle-kit studio",
-    "demo:reset": "tsx scripts/reset-demo.ts"
+    "demo:reset": "tsx scripts/reset-demo.ts",
+    "eval:judge": "tsx scripts/eval-judge.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.58",
