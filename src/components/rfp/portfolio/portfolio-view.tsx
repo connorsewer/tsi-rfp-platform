@@ -169,7 +169,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           options={views.map((v) => ({ value: v.key, label: `${v.label} · ${counts[v.key] ?? 0}` }))}
           className="w-full md:hidden"
         />
-        <label className="relative w-full max-w-72 @3xl:ml-2">
+        <label className="relative min-w-0 flex-1 max-md:basis-0 md:w-full md:max-w-72 md:flex-none @3xl:ml-2">
           <span className="sr-only">Filter RFPs</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -186,9 +186,10 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           <span className="contents max-md:hidden">
             <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
           </span>
-          <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length}>
+          {/* Audit SH-27: on a phone it sits beside the search as an icon, not alone on a row. */}
+          <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length} aria-label="Export CSV">
             <Download aria-hidden />
-            Export CSV
+            <span className="max-md:sr-only">Export CSV</span>
           </Button>
         </span>
       </div>
