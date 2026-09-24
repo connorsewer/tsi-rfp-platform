@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
 import { checkSiteGate } from "@/lib/shell/site-gate";
 import { agentAccessOn, agentForKey, createAgentKey, keyState, listAgentKeys, revokeAgentKey } from "./keys";
 import { decideRequest, fileRequest, openRequests } from "./requests";
@@ -63,6 +64,19 @@ describe("agent requests (D-079)", () => {
     expect(decideRequest(db, { request_id: filed.request.request_id, actor_id: "agent.c", decision: "done" }).ok).toBe(false);
     expect(decideRequest(db, { request_id: filed.request.request_id, actor_id: "nikki.parker", decision: "approve" }).ok).toBe(false);
     expect(decideRequest(db, { request_id: filed.request.request_id, actor_id: "nikki.parker", decision: "decline" }).ok).toBe(true);
+    expect(openRequests(db)).toHaveLength(0);
+  });
+
+  it("won't approve an answer the checks haven't read (AI plan phase 1)", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const req = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, source_label: "1.01", category: "security", requirement_text: "q", normalized_requirement: "q" }).returning().get();
+    const item = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "An answer.", status: "drafted" }).returning().get();
+    const filed = fileRequest(db, { agent_name: "c", on_behalf_of: "nikki.parker", kind: "approve_answers", summary: "Approve this", object_ids: [item.response_item_id] });
+    if (!filed.ok) throw new Error(filed.error);
+    const r = decideRequest(db, { request_id: filed.request.request_id, actor_id: "nikki.parker", decision: "approve" });
+    expect(r.ok).toBe(true);
+    expect(db.select().from(S.response_items).get()!.status).toBe("drafted");
     expect(openRequests(db)).toHaveLength(0);
   });
 });

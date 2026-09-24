@@ -2,6 +2,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { agent_requests, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { checkedVersions } from "@/lib/governance/run";
 import { approveResponse } from "@/lib/review/states";
 
 /**
@@ -165,7 +166,14 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   const skipped: Array<{ id: string; error: string }> = [];
   if (input.decision === "approve") {
     const wanted = new Set(input.approve_ids ?? row.object_ids);
-    for (const id of row.object_ids.filter((i) => wanted.has(i))) {
+    const ids = row.object_ids.filter((i) => wanted.has(i));
+    // AI plan phase 1: the same rule as the Approve button. A version the checks haven't read waits.
+    const checked = checkedVersions(db, ids);
+    for (const id of ids) {
+      if (!checked.has(id)) {
+        skipped.push({ id, error: "The checks haven't read this version yet." });
+        continue;
+      }
       const r = approveResponse(db, { response_item_id: id, actor_id, note: `Approved from ${row.agent_name}'s request` });
       if (r.ok) approved++;
       else skipped.push({ id, error: r.error });

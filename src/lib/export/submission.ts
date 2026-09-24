@@ -13,6 +13,7 @@ import { personnelStates } from "@/lib/library/key-personnel";
 import { complianceMatrix } from "./compliance-matrix";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
+import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { recordEvent } from "./paths";
@@ -64,6 +65,15 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     const r = reqs.get(id);
     return leftoversIn(a.response_text).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
   });
+  // AI plan phase 1: the words that ship are the words the checks read. An answer approved before
+  // checks were required, or whose checks never came back, is named here until someone runs them.
+  const approvedNow = [...latestResponses(db, rfp_id, { approvedOnly: true })];
+  const checked = checkedVersions(db, approvedNow.map(([, a]) => a.response_item_id));
+  const unchecked = approvedNow.flatMap(([id, a]) => {
+    if (checked.has(a.response_item_id)) return [];
+    const r = reqs.get(id);
+    return [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"];
+  });
   // S-01: nothing extracted is not the same as nothing required. A person has to say so.
   const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(db, rfp_id) : undefined;
 
@@ -79,6 +89,18 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : unapproved === 0
             ? `All ${questions} questions are approved.`
             : `${unapproved} of ${questions} questions have no approved answer.`,
+    },
+    {
+      key: "answers_checked",
+      label: "Every approved answer was checked as written",
+      ok: unchecked.length === 0,
+      blocking: true,
+      detail:
+        approvedNow.length === 0
+          ? "No answer is approved yet."
+          : unchecked.length === 0
+            ? "The checks read the approved version of every answer."
+            : `Approved without the checks reading that version: ${refList(unchecked)}. Open each one and run the checks.`,
     },
     {
       key: "no_blanks",

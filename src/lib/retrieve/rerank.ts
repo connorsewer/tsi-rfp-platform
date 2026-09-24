@@ -3,6 +3,7 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { readScore } from "@/lib/ai-gateway/judge-read";
 import { contentBody, type SearchHit } from "./search";
 import { plainText } from "@/lib/text/rich";
+import { bestPassage } from "@/lib/draft/sentences";
 
 /**
  * Judge reranking (WO-retrieve item 9, plan §5d). One `judge` call carrying the
@@ -37,7 +38,20 @@ export const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, appr
 export const OWN_ANSWER_BONUS = 0.5;
 
 /** Characters of each candidate answer shown to the judge. */
-const CANDIDATE_CHARS = 1200;
+export const CANDIDATE_CHARS = 1200;
+
+/**
+ * AI plan phase 1. What the judge reads of a candidate: its title and, when the body is longer than
+ * the budget, the window of the body that best matches the requirement instead of its opening. A
+ * long answer whose relevant paragraph sits late used to be scored on its preamble.
+ */
+export function candidateText(title: string, body: string, requirement: string, size = CANDIDATE_CHARS): string {
+  const room = Math.max(0, size - title.length - 1);
+  if (body.length <= room) return `${title}\n${body}`;
+  const passage = bestPassage(requirement, body, room);
+  const text = passage.overlap > 0 ? passage.text : body.slice(0, room);
+  return `${title}\n${passage.overlap > 0 && passage.start > 0 ? "…" : ""}${text}`.slice(0, size);
+}
 
 export interface RerankOptions {
   rfp_id: string | null;
@@ -77,7 +91,7 @@ export async function rerankWithJudge(
   // below; told them here too, a popular answer would count twice.
   const candidates = judged.map((h, i) => ({
     candidate: `c${i + 1}`,
-    answer: `${h.title}\n${opts.db ? plainText(contentBody(opts.db, h.content_item_id)) : h.snippet}`.slice(0, CANDIDATE_CHARS),
+    answer: candidateText(h.title, opts.db ? plainText(contentBody(opts.db, h.content_item_id)) : h.snippet, requirementText),
   }));
   const questions: JudgeQuestion[] = candidates.map((c) => ({
     kind: "score",
