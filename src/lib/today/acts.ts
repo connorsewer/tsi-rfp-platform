@@ -840,6 +840,11 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
  * written or approved. The library holder sees every one; anyone else, the questions they own.
  * Redrafting, or approving again after reading, closes each one.
  */
+function shortNameOf(db: Db, rfp_id: string): string | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  return rfp ? rfpShortName(rfp) : null;
+}
+
 function sourceChangedAct(db: Db, actorId: string): Draft | null {
   const all = sourceChanges(db);
   const items = actorId === DEMO_ACTOR_ID ? all : all.filter((c) => c.owner_id === actorId);
@@ -852,7 +857,7 @@ function sourceChangedAct(db: Db, actorId: string): Draft | null {
     title: items.every((c) => c.kind === "retired")
       ? `Redraft ${plural(items.length, "answer")} whose library sources were archived`
       : `Look again at ${plural(items.length, "answer")} whose library ${items.some((c) => c.kind === "retired") ? "sources" : "text"} changed`,
-    objectLabel: rfps === 1 ? `${first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${plural(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
+    objectLabel: rfps === 1 ? `${shortNameOf(db, first.rfp_id) ?? first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${plural(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
     rfpId: rfps === 1 ? first.rfp_id : null,
     rfpName: rfps === 1 ? first.rfp_name : null,
     // The answers go out with their RFP: the nearest submission among them (audit T-05).

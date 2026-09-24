@@ -35,20 +35,24 @@ const helper = createColumnHelper<typeof features, LibraryTableRow>();
 
 /** Width and alignment per column. Table layout is fixed, so the header row sets the widths. */
 const COL: Record<string, { th: string; td?: string }> = {
-  title: { th: "w-auto" },
-  match: { th: "w-[36%]", td: "text-muted-foreground" },
+  // Below 36rem (a phone, or the evidence panel open) the row stacks: the title wraps to two
+  // lines and the trust, topic and match text move under it (StackedFacts), so they aren't columns.
+  title: { th: "w-auto", td: "@max-[36rem]:h-auto @max-[36rem]:py-2 @max-[36rem]:whitespace-normal" },
+  match: { th: "w-[30%] @max-[36rem]:hidden", td: "text-muted-foreground @max-[36rem]:hidden" },
   summary: { th: "w-[36%] @max-[40rem]:hidden", td: "text-muted-foreground @max-[40rem]:hidden" },
-  trust: { th: "w-[128px] @max-[28rem]:hidden", td: "@max-[28rem]:hidden" },
-  // Container queries: a narrow table (evidence panel open) drops the low-priority columns first.
-  topic: { th: "w-[118px] @max-[30rem]:hidden", td: "@max-[30rem]:hidden" },
-  lob: { th: "w-[84px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
+  trust: { th: "w-[128px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
+  // Container queries: a narrower table (the preview open) drops LOB, then topic, so the
+  // fixed-width columns never squeeze the title to nothing.
+  topic: { th: "w-[118px] @max-[44rem]:hidden", td: "@max-[44rem]:hidden" },
+  lob: { th: "w-[84px] @max-[52rem]:hidden", td: "@max-[52rem]:hidden" },
   used: { th: "w-[56px] text-right", td: "text-right tabular-nums" },
-  owner: { th: "w-[120px]" },
-  lastUsed: { th: "w-[92px]", td: "tabular-nums" },
-  lastReviewed: { th: "w-[108px]", td: "tabular-nums" },
-  origin: { th: "w-[132px]" },
-  type: { th: "w-[112px]" },
-  length: { th: "w-[76px] text-right", td: "text-right tabular-nums" },
+  // The optional columns have no room on a stacked row; the Columns menu hides there too.
+  owner: { th: "w-[120px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
+  lastUsed: { th: "w-[92px] @max-[36rem]:hidden", td: "tabular-nums @max-[36rem]:hidden" },
+  lastReviewed: { th: "w-[108px] @max-[36rem]:hidden", td: "tabular-nums @max-[36rem]:hidden" },
+  origin: { th: "w-[132px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
+  type: { th: "w-[112px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
+  length: { th: "w-[76px] text-right @max-[36rem]:hidden", td: "text-right tabular-nums @max-[36rem]:hidden" },
 };
 
 function Highlight({ text, words }: { text: string; words: string[] }) {
@@ -67,6 +71,24 @@ function Highlight({ text, words }: { text: string; words: string[] }) {
       )}
     </>
   );
+}
+
+/**
+ * The second line of a stacked row on a narrow table: the match text while searching,
+ * otherwise the trust state when it isn't the usual one, then the topic.
+ */
+function StackedFacts({ row, words }: { row: LibraryTableRow; words: string[] }) {
+  if (row.snippet) {
+    return (
+      <span className="mt-0.5 hidden text-meta text-muted-foreground @max-[36rem]:line-clamp-2">
+        <Highlight text={row.snippet} words={words} />
+      </span>
+    );
+  }
+  const e = encode("trust", row.trust);
+  const facts = [row.trust === "imported_unreviewed" ? null : e.label, row.topic.length ? row.topic.map(topicLabel).join(", ") : null].filter(Boolean);
+  if (!facts.length) return null;
+  return <span className="mt-0.5 hidden truncate text-meta text-muted-foreground @max-[36rem]:block">{facts.join(" · ")}</span>;
 }
 
 function useColumns(roster: Record<string, string>, words: string[]) {
@@ -243,7 +265,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
         {table.getHeaderGroups().map((group) => (
           <tr key={group.id} className="group/head">
             {pickable && (
-              <th scope="col" className="sticky top-0 z-10 h-row-head w-8 border-b border-border bg-surface-subtle pl-3 text-left">
+              <th scope="col" className="sticky top-0 z-10 h-row-head w-8 border-b border-border bg-surface-subtle pl-3 text-left @max-[36rem]:hidden">
                 <Checkbox
                   aria-label={pickedHere === rowModel.length ? "Unpick every entry shown" : `Pick all ${fmt(rowModel.length)} entries shown`}
                   title={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}
@@ -296,7 +318,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
               )}
             >
               {pickable && (
-                <td className="h-row w-8 border-b border-border pl-3" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+                <td className="h-row w-8 border-b border-border pl-3 @max-[36rem]:hidden" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     aria-label={`Pick ${row.original.title}`}
                     checked={isPicked}
@@ -317,7 +339,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                     <Link
                       href={`/content/${row.id}`}
                       title={row.original.title}
-                      className="block truncate text-foreground outline-none"
+                      className="block truncate text-foreground outline-none @max-[36rem]:line-clamp-2 @max-[36rem]:whitespace-normal"
                       // L-21: Tab reaches each row through its title, and focus selects it like a click does.
                       onFocus={() => {
                         if (!selected) onSelect(row.id);
@@ -330,6 +352,9 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                     >
                       {row.original.title}
                     </Link>
+                  ) : null}
+                  {cell.column.id === "title" ? (
+                    <StackedFacts row={row.original} words={words} />
                   ) : (
                     <table.FlexRender cell={cell} />
                   )}

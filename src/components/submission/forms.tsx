@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,14 +11,17 @@ import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outc
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
-const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] whitespace-nowrap text-muted-foreground";
+/** The "not set" row of a pick list; the ui Select shows an empty value as its placeholder. */
+const NOT_SET = "__not_set";
+
+const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground";
 
 /** A radio row per option, nothing checked until a person picks (DESIGN.md "Don't preselect the human choice"). */
 function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }: { legend: string; name: string; options: readonly string[]; value: string; onChange: (v: string) => void; suggested?: string | null; cols?: 2 | 3 }) {
   return (
     <fieldset>
       <legend className={LEGEND}>{legend}</legend>
-      <div className={cols === 3 ? "grid gap-1.5 sm:grid-cols-3" : "grid gap-1.5 sm:grid-cols-2"}>
+      <div className={cols === 3 ? "grid gap-1.5 @min-[34rem]:grid-cols-3" : "grid gap-1.5 @min-[26rem]:grid-cols-2"}>
         {options.map((o) => (
           <label key={o} className={choiceClass(value === o)}>
             <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={RADIO} />
@@ -93,7 +97,7 @@ export function AuthorizationForm({
   return (
     <form
       id="authorize-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -106,7 +110,7 @@ export function AuthorizationForm({
         run(fd, setError);
       }}
     >
-      <div className="flex flex-col gap-1.5 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
+      <div className="flex flex-col gap-1.5 rounded-sm bg-surface-subtle px-3 py-2 text-table">
         {unmet.length > 0 ? (
           <>
             <p className="font-medium">
@@ -124,7 +128,7 @@ export function AuthorizationForm({
           <p className="font-medium">Every blocking item is met.</p>
         )}
         <p className="text-muted-foreground">
-          Package checksum <span className="font-mono text-xs text-foreground">{checksum.slice(0, 16)}</span> over {files.length === 0 ? "no exported files yet" : files.join(", ")}.
+          Package checksum <span className="font-mono text-meta text-foreground">{checksum.slice(0, 16)}</span> over {files.length === 0 ? "no exported files yet" : files.join(", ")}.
         </p>
       </div>
       <Choices legend="Submission method" name="method" options={methods} value={method} onChange={setMethod} suggested={suggestedMethod} />
@@ -132,7 +136,7 @@ export function AuthorizationForm({
         <label htmlFor={`${ids}-version`} className={FIELD_LABEL}>
           Package version
         </label>
-        <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="h-8 w-32" autoComplete="off" />
+        <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="w-32" autoComplete="off" />
       </div>
       <Text
         id={`${ids}-conditions`}
@@ -178,7 +182,7 @@ export function ReceiptForm({
   return (
     <form
       id="receipt-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -198,7 +202,7 @@ export function ReceiptForm({
           Confirmation number <Optional />
         </label>
         <p className={HELP}>Without one, the submission is recorded as sent but not yet confirmed.</p>
-        <Input id={`${ids}-identifier`} value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="h-8 max-w-72 font-mono" autoComplete="off" placeholder="SGI-RFP-26-26-0041" />
+        <Input id={`${ids}-identifier`} value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="max-w-72 font-mono" autoComplete="off" placeholder="SGI-RFP-26-26-0041" />
       </div>
       <Text id={`${ids}-evidence`} name="evidence_references" title={<>Evidence <Optional /></>} help="One per line: a file name, a screenshot, or an email subject." value={evidence} onChange={setEvidence} placeholder="portal-confirmation.png" />
       <p className={HELP}>Capture the proof from wherever the person actually submitted.</p>
@@ -222,7 +226,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
   return (
     <form
       id="outcome-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -240,21 +244,20 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
         <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
           Zoho disposition <Optional />
         </label>
-        <select id={`${ids}-deal`} value={deal} onChange={(e) => setDeal(e.target.value)} className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
-          <option value="">Not set in Zoho yet</option>
-          {ZOHO_DISPOSITIONS.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect
+          id={`${ids}-deal`}
+          value={deal || NOT_SET}
+          onValueChange={(v) => setDeal(v === NOT_SET ? "" : v)}
+          options={[{ value: NOT_SET, label: "Not set in Zoho yet" }, ...ZOHO_DISPOSITIONS.map((d) => ({ value: d, label: d }))]}
+          className="max-w-sm"
+        />
       </div>
       {outcome === "lost" && (
         <fieldset>
           <legend className={LEGEND}>
             Main reasons <Optional />
           </legend>
-          <div className="grid gap-1.5 sm:grid-cols-3">
+          <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
             {LOSS_THEME_ORDER.map((t) => {
               const on = themes.includes(t);
               return (
@@ -301,7 +304,7 @@ export function ResolveMismatchForm({
   return (
     <form
       id="resolve-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -312,7 +315,7 @@ export function ResolveMismatchForm({
         run(fd, setError);
       }}
     >
-      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px] text-pretty">
+      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
         Zoho says <b className="font-medium">{dealStatus ?? "nothing"}</b>. This record says <b className="font-medium">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
@@ -335,7 +338,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
   return (
     <form
       id="final-qa-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -345,7 +348,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
         run(fd, setError);
       }}
     >
-      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px] font-medium">All {questions} questions are approved.</p>
+      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table font-medium">All {questions} questions are approved.</p>
       <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
       <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>
       <ActFooter act="Start final QA" actorName={actorName} pending={pending} missing={null} error={error} />
@@ -364,7 +367,7 @@ export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }
   return (
     <form
       id="final-qa-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -395,7 +398,7 @@ export function NoArtifactsForm({ rfpId, actorName = "Nikki Parker", submit }: {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-1 block text-[13px] text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+      <button type="button" onClick={() => setOpen(true)} className="mt-1 block rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
         Confirm none are required
       </button>
     );
