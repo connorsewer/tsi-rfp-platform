@@ -39,7 +39,8 @@ export function Tile({
           <span className="sr-only">None yet</span>
         </span>
       ) : (
-        <span className="flex items-baseline gap-1 text-figure-lg font-semibold tabular-nums">
+        // IN-10: proportional digits; a lone "1" in tabular figures reads as spaced out.
+        <span className="flex items-baseline gap-1 text-figure-lg font-semibold">
           <Figure value={value} format={format} />
           {unit && <span className="text-body font-medium text-muted-foreground">{unit}</span>}
         </span>
