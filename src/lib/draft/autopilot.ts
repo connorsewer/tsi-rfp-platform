@@ -66,6 +66,6 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   const correlation_id = `autopilot-${rfp_id}-${Date.now()}`;
   const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"} the library covers` });
   const only = new Set(plan.draft.slice(0, plan.fits));
-  runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id, limit: plan.fits, only, payload: { autopilot: true, gaps: plan.gaps.length } }));
+  runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id, limit: plan.fits, only, payload: { autopilot: true, gaps: plan.gaps.length, only: [...only] } }));
   return { started: true, job_id: job.job_id, plan };
 }
