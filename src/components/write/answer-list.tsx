@@ -1,7 +1,7 @@
 "use client";
 
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Check, Search } from "lucide-react";
+import { Check, CircleX, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -10,23 +10,17 @@ import { Avatar } from "@/components/today/act-parts";
 import { StatePill } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
-import { ANSWER_FILTERS, filterOf, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
+import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
 import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 
-const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Mine", todraft: "To draft", review: "To review", approved: "Approved" };
+const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To review", flagged: "Flagged", approved: "Approved" };
 const VIRTUAL_AFTER = 200;
 
 type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow };
 
-export function matches(row: AnswerRow, filter: AnswerFilter, q: string) {
-  if (filter === "mine" && !row.mine) return false;
-  if (filter !== "all" && filter !== "mine" && filterOf(row) !== filter) return false;
-  if (!q) return true;
-  const needle = q.toLowerCase();
-  return row.label.toLowerCase().includes(needle) || row.text.toLowerCase().includes(needle);
-}
+export const matches = matchesFilter;
 
 /** The list of questions in the order the RFP asks them, with each answer's state. */
 export function AnswerList({ rows, selectedId, basePath, header }: { rows: AnswerRow[]; selectedId: string | null; basePath: string; header: React.ReactNode }) {
@@ -37,10 +31,12 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
   const router = useRouter();
 
   const counts = useMemo(() => {
-    const c: Record<AnswerFilter, number> = { all: rows.length, mine: 0, todraft: 0, review: 0, approved: 0 };
+    const c: Record<AnswerFilter, number> = { all: rows.length, mine: 0, todraft: 0, review: 0, flagged: 0, approved: 0 };
     for (const r of rows) {
-      if (r.mine) c.mine += 1;
-      c[filterOf(r)] += 1;
+      const state = filterOf(r);
+      if (r.mine && state !== "approved") c.mine += 1;
+      if (r.flagged) c.flagged += 1;
+      c[state] += 1;
     }
     return c;
   }, [rows]);
@@ -143,19 +139,26 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
           <kbd className="kbd absolute top-1/2 right-2 -translate-y-1/2">/</kbd>
         </label>
         <div role="radiogroup" aria-label="Show" className="flex gap-0.5 rounded-sm bg-surface-subtle p-0.5">
-          {ANSWER_FILTERS.filter((f) => f !== "review" || counts.review > 0).map((f) => (
+          {ANSWER_FILTERS.map((f) => (
             <button
               key={f}
               type="button"
               role="radio"
               aria-checked={filter === f}
+              title={FILTER_LABEL[f]}
               onClick={() => void setFilter(f === "all" ? null : f)}
               className={cn(
                 "flex h-6 flex-1 items-center justify-center gap-1 rounded-xs px-1 text-xs whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus",
                 filter === f && "bg-surface font-medium text-foreground shadow-raised",
               )}
             >
-              {f === "approved" ? <Check aria-label="Approved" className="size-3.5" /> : FILTER_LABEL[f]}
+              {f === "approved" ? (
+                <Check aria-label="Approved" className="size-3.5" />
+              ) : f === "flagged" ? (
+                <CircleX aria-label="Flagged" className="size-3.5" />
+              ) : (
+                FILTER_LABEL[f]
+              )}
               <span className="tabular-nums text-tertiary">{counts[f]}</span>
             </button>
           ))}
@@ -209,8 +212,8 @@ function ListRow({ row, href, selected }: { row: AnswerRow; href: string; select
         ) : flagged ? (
           <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
         ) : (
-          <StatePill state={row.status} className="h-[18px] px-1.5 text-[11px]">
-            {filterOf(row) === "approved" ? "Approved" : `v${row.version}`}
+          <StatePill state={row.status} className={cn("h-[18px] px-1.5 text-[11px]", row.status === "needs_source" && "text-gov-unverified")}>
+            {filterOf(row) === "approved" ? "Approved" : row.status === "needs_source" ? "Sent back" : `v${row.version}`}
           </StatePill>
         )}
       </span>

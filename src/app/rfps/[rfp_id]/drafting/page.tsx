@@ -42,7 +42,7 @@ import { isOverdue, smeView } from "@/lib/review/sme-view";
 import { rfpLob } from "@/lib/people/directory";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { answerDetail, answerRows } from "@/lib/write/answers";
+import { ANSWER_FILTERS, answerDetail, answerRows, landingRow, nextOpenRow, sentBackNote, type AnswerFilter } from "@/lib/write/answers";
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
 import { sourceChanges } from "@/lib/library/source-changes";
@@ -98,10 +98,13 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const selectedId =
-    rows.find((r) => r.requirement_id === query.requirement)?.requirement_id ??
-    rows.find((r) => r.status)?.requirement_id ??
-    rows[0].requirement_id;
+  const filter = (ANSWER_FILTERS as readonly string[]).includes(query.filter ?? "") ? (query.filter as AnswerFilter) : "all";
+  const selectedId = rows.find((r) => r.requirement_id === query.requirement)?.requirement_id ?? landingRow(rows, filter, query.q)!.requirement_id;
+  // Audit W-09: approving moves on to the next answer in the filter that still needs a read.
+  const next = nextOpenRow(rows, selectedId, filter, query.q);
+  const nextHref = next
+    ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== "all" ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
+    : null;
   const detail = answerDetail(db, rfp_id, selectedId, query.version)!;
   const item = detail.item;
 
@@ -151,6 +154,7 @@ export default async function WriteAnswersPage({
   const declinedLine = decline
     ? `${decline.reason_code === "no_relevant_source" ? "Drafting found no library entry that matches this question, so nothing was written." : `The drafter read the closest library entries and stopped: “${decline.reason.replace(/[.\s]+$/, "")}.”`} Last tried ${day(decline.at)}.`
     : null;
+  const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;
   // Audit W-08: the expert questions on this question, and what came back.
   const asks: ExpertAsk[] = smeView(db, rfp_id)
     .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
@@ -336,6 +340,12 @@ export default async function WriteAnswersPage({
                         />
                       )}
 
+                    {sentBack && (
+                      <p className="-mb-3 text-[13px] text-pretty text-gov-unverified">
+                        Sent back by {actorName(sentBack.actor_id, rosterNames)} on {day(sentBack.at)}
+                        {sentBack.reason ? `: “${sentBack.reason.replace(/[.\s]+$/, "")}.”` : "."} Edit it or redraft it, and it comes back for review.
+                      </p>
+                    )}
                     <section
                       aria-label={`Answer, version ${item.version}`}
                       className="rounded-md border border-border bg-surface px-6 pt-4 pb-6 shadow-raised"
@@ -423,6 +433,7 @@ export default async function WriteAnswersPage({
                 status={item.status}
                 overrides={overrides}
                 askTo={askTo}
+                nextHref={nextHref}
                 domains={domains}
                 approve={approveAnswer.bind(null, rfp_id)}
                 save={saveEdit.bind(null, rfp_id)}
