@@ -174,7 +174,10 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
   const current = existingId ? (st.current.get(id) as CurrentRow) : null;
   // Words a person edited in the app (library/edit.ts) outrank the source file's; the rest still refreshes.
   const edited = current ? (JSON.parse(current.metadata || "{}") as { edited_in_app?: unknown }).edited_in_app : undefined;
-  const source = keepSetInApp(edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : input, current);
+  const source = keepSetInApp(
+    edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+    current,
+  );
   const hash = contentHash(source.title, source.body);
   const row = current ? keepEnrichment(source, current, hash) : source;
   const args = [
@@ -222,6 +225,19 @@ type CurrentRow = {
   line_of_business_tags: string;
   next_review_due_at: string | null;
 };
+
+/**
+ * D-045. The tagging pass gives an answer whose title isn't a question a plain one and records
+ * `metadata.retitled`. While the source title is the one it replaced, a re-import keeps it.
+ */
+function keepRetitle(row: ContentRow, current: CurrentRow | null): ContentRow {
+  if (!current) return row;
+  const r = (JSON.parse(current.metadata || "{}") as { retitled?: { from?: unknown; to?: unknown } }).retitled;
+  if (!r || typeof r.to !== "string" || r.from !== row.title) return row;
+  const alternates = String(row.metadata.alternate_questions ?? "");
+  const withFrom = alternates.split("\n").some((a) => a.trim() === r.from) ? alternates : [alternates.trim(), r.from].filter(Boolean).join("\n");
+  return { ...row, title: r.to, metadata: { ...row.metadata, retitled: r, alternate_questions: withFrom }, tag_text: `${row.tag_text} ${r.from}` };
+}
 
 /**
  * Tags and review dates a person set in the app (bulk edits mark `metadata.set_in_app.<column>`)

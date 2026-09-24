@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { desc, eq, notInArray, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
-import { ai_runs, content_items, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, content_items, domain_owners, workflow_events } from "@/lib/domain/schema";
 import type { AiRunResult, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "@/lib/ai-gateway/tasks";
 import { shelfOf } from "@/lib/library/shelves";
 import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "./domains";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "./fts";
 import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
+import { contentHash } from "./import";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
@@ -29,6 +30,8 @@ export const TOPIC_ACCEPT = 0.8;
 export const OUT_OF_DATE_FLAG = 0.7;
 /** At or above this an answer reads as written for one client: it ranks lower in drafting (D-027). */
 export const CLIENT_SPECIFIC_FLAG = 0.7;
+/** D-045: at or above this, the SME map subject Jev picks routes the owner suggestion. */
+export const SUBJECT_ACCEPT = 0.6;
 const TEXT_CHARS = 4_000;
 const SKIP_TRUST = ["archived", "superseded", "rejected"] as const;
 
@@ -48,6 +51,10 @@ export interface Enrichment {
   client_specific_probability?: number | null;
   client_specific?: boolean;
   doc_type_suggestion: { value: string; probability: number } | null;
+  /** D-045: the SME map subject ("Information security: policies") Jev reads the item as. */
+  subject_suggestion?: { value: string; probability: number } | null;
+  /** D-045, answers: the question the answer answers, as the summarizer wrote it. */
+  question?: string | null;
   judge_run_id: string | null;
   summary_run_id: string | null;
   judge_calibrated: boolean | null;
@@ -83,6 +90,8 @@ export interface EnrichReport {
   judge_calls: number;
   spend_usd: number;
   stopped: null | "spend_cap" | "judge_cap" | "limit" | "spend_ceiling";
+  /** D-045: answers that took the summarizer's plain question as their title. */
+  retitled?: number;
 }
 
 const TOPICS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
@@ -97,7 +106,25 @@ const LOB_WORDS: Record<string, string> = {
   OTHER: "TSI as a company, not one line of business",
 };
 
-export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false): JudgeQuestion[] {
+/**
+ * D-045. A title that is a pasted requirement or heading, not a question, gets the summarizer's
+ * plain question instead. The original stays as an alternate question.
+ */
+export function needsRetitle(title: string): boolean {
+  const t = title.trim();
+  return !t.endsWith("?") || t.length > 150;
+}
+
+const usableQuestion = (q: string | null | undefined): q is string => !!q && q.trim().endsWith("?") && q.trim().length >= 8 && q.trim().length <= 160;
+
+export interface JudgeExtras {
+  /** Responsive's "Source:" tags: the bids the answer was first written for (D-045). */
+  writtenFor?: string[];
+  /** The SME map's subject areas, when a map is loaded (D-045). */
+  subjects?: string[];
+}
+
+export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false, extras: JudgeExtras = {}): JudgeQuestion[] {
   const qs: JudgeQuestion[] = [
     {
       kind: "choice",
@@ -121,11 +148,22 @@ export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false): Judge
     },
   ];
   if (isAnswer) {
+    const named = extras.writtenFor?.length ? extras.writtenFor.join(" or ") : null;
     qs.push({
       kind: "noul",
       id: "client_specific",
-      question:
-        "Is this answer written for one particular client, contract or RFP (it names that client, their program, their dates or terms), so it could not be reused as it stands for another client?",
+      question: named
+        ? `This answer was first written for a bid to ${named}. Does its text name ${named}, their program, their dates or their terms, so it could not be reused as it stands for another client?`
+        : "Is this answer written for one particular client, contract or RFP (it names that client, their program, their dates or terms), so it could not be reused as it stands for another client?",
+    });
+  }
+  if (extras.subjects?.length) {
+    qs.push({
+      kind: "choice",
+      id: "subject",
+      question: "Which of these subject areas does this library item mainly belong to?",
+      options: [...extras.subjects, "none"],
+      descriptions: { none: "none of these" },
     });
   }
   if (isUnplacedFile) {
@@ -146,6 +184,16 @@ function best(answer: JudgeResult["answers"][number] | undefined): { value: stri
   return { value: answer.choice, probability: answer.probabilities?.[answer.choice] ?? 0 };
 }
 
+/** The SME map's subject areas, for the subject question. Empty when no map is loaded. */
+export function smeSubjects(db: Db): string[] {
+  const rows = db
+    .selectDistinct({ subject: domain_owners.subdomain })
+    .from(domain_owners)
+    .where(and(isNotNull(domain_owners.subdomain), sql`${domain_owners.effective_to} IS NULL`))
+    .all();
+  return rows.map((r) => r.subject!).filter(Boolean).sort();
+}
+
 async function runSpend(db: Db, correlation_id: string): Promise<number> {
   const row = db
     .select({ usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
@@ -158,6 +206,7 @@ async function runSpend(db: Db, correlation_id: string): Promise<number> {
 
 export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOptions = {}): Promise<EnrichReport> {
   const correlation_id = opts.correlation_id ?? `enrich-${randomUUID()}`;
+  const subjects = smeSubjects(db);
   const maxUsd = opts.maxUsd ?? 3;
   const maxJudge = opts.maxJudgeCalls ?? 5_000;
   const say = (m: string) => opts.onProgress?.(m);
@@ -221,13 +270,15 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
     if (!opts.skipJudge) {
       report.judge_calls++;
       const isAnswer = item.content_type === "atomic_answer" || item.content_type === "past_response_example";
-      const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents", isAnswer), ctx, db);
+      const writtenFor = Array.isArray(meta.written_for) ? (meta.written_for as string[]) : [];
+      const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents", isAnswer, { writtenFor, subjects }), ctx, db);
       const byId = new Map(r.answers.map((a) => [a.id, a]));
       e.judge_run_id = r.ai_run_id;
       e.judge_calibrated = r.calibrated;
       e.topic_suggestion = best(byId.get("topic"));
       e.lob_suggestion = best(byId.get("lob"));
       e.doc_type_suggestion = best(byId.get("doc_type"));
+      if (subjects.length) e.subject_suggestion = best(byId.get("subject"));
       const ood = byId.get("out_of_date");
       e.out_of_date_probability = ood?.kind === "noul" ? ood.probability : null;
       e.out_of_date = (e.out_of_date_probability ?? 0) >= OUT_OF_DATE_FLAG;
@@ -261,25 +312,43 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
           e.issuer = out.issuer;
           e.valid_through_read = out.valid_through;
           e.effective_date_read = out.effective_date;
-        }
+        } else if (item.content_type === "atomic_answer") e.question = out.question?.trim() || null;
       }
+    }
+
+    // D-045: an unreviewed answer whose title isn't a question takes the plain question. The
+    // import keeps it while the source title stays the same (metadata.retitled).
+    let title = item.title;
+    let content_hash = item.content_hash;
+    let retitle: Record<string, unknown> = {};
+    if (item.trust_status === "imported_unreviewed" && !meta.edited_in_app && needsRetitle(item.title) && usableQuestion(e.question)) {
+      title = e.question.trim();
+      content_hash = contentHash(title, item.content_text_or_reference);
+      e.content_hash = content_hash;
+      const alternates = String(meta.alternate_questions ?? "");
+      retitle = {
+        retitled: { from: item.title, to: title, at: e.at },
+        alternate_questions: alternates.split("\n").some((a) => a.trim() === item.title.trim()) ? alternates : [alternates.trim(), item.title].filter(Boolean).join("\n"),
+      };
+      report.retitled = (report.retitled ?? 0) + 1;
     }
 
     const domain_tags = [...new Set([...item.domain_tags, ...e.topics_added])];
     // A date the file states sets the review date only when the filename carried none.
     const next_review_due_at = isDoc && !meta.valid_through && e.valid_through_read ? e.valid_through_read : item.next_review_due_at;
     if (next_review_due_at !== item.next_review_due_at) report.dates_read++;
+    const metadata = { ...meta, ...retitle, enrichment: e };
     db.update(content_items)
-      .set({ domain_tags, next_review_due_at, metadata: { ...meta, enrichment: e } })
+      .set({ title, content_hash, domain_tags, next_review_due_at, metadata })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
-    if (e.topics_added.length || e.summary) {
+    if (e.topics_added.length || e.summary || title !== item.title) {
       indexContentItem(db, {
         content_item_id: item.content_item_id,
-        title: item.title,
+        title,
         body: item.content_text_or_reference,
         // The source's own tag words stay indexed beside the summary.
-        tags: tagText(metadataTagText({ ...meta, enrichment: e }), item.line_of_business_tags, domain_tags),
+        tags: tagText(metadataTagText(metadata), item.line_of_business_tags, domain_tags),
       });
     }
     report.topics_added += e.topics_added.length;

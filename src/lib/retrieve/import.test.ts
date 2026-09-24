@@ -434,10 +434,19 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       expect(r.metadata).toMatchObject({ labels: { line: "DEBTNEXT" }, written_for: ["CarMax"], blanks: ["XXX"], alert: "Specific for Current Client Only" });
       expect(r.usage_conditions).toBe("Specific for Current Client Only");
 
+      // The tagging pass's plain title survives a re-import while the source title is unchanged.
+      db.update(content_items)
+        .set({ title: "Do you audit client accounts?", metadata: { ...r.metadata, retitled: { from: r.title, to: "Do you audit client accounts?", at: "2026-09-24" } } })
+        .where(eq(content_items.origin_ref, "ccc333"))
+        .run();
+      await importAll(db, opts);
+      expect(row().title).toBe("Do you audit client accounts?");
+      expect(String(row().metadata.alternate_questions)).toContain("How often do you audit [ClientName]'s accounts?");
+
       // A bulk edit in the app sets topics, lines and the review date; a re-import leaves them.
       const set_in_app = { domain_tags: { at: "2026-09-24", by: "nikki.parker" }, line_of_business_tags: { at: "2026-09-24", by: "nikki.parker" }, next_review_due_at: { at: "2026-09-24", by: "nikki.parker" } };
       db.update(content_items)
-        .set({ domain_tags: ["finance"], line_of_business_tags: ["ARM"], next_review_due_at: "2027-01-01", metadata: { ...r.metadata, set_in_app } })
+        .set({ domain_tags: ["finance"], line_of_business_tags: ["ARM"], next_review_due_at: "2027-01-01", metadata: { ...row().metadata, set_in_app } })
         .where(eq(content_items.origin_ref, "ccc333"))
         .run();
       await importAll(db, opts);
