@@ -149,7 +149,7 @@ export function statements(db: Db) {
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
     current: client.prepare(
-      `SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags, line_of_business_tags, next_review_due_at
+      `SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags, line_of_business_tags, next_review_due_at, content_type
          FROM content_items WHERE content_item_id = ?`,
     ),
     insert: client.prepare(
@@ -224,6 +224,7 @@ type CurrentRow = {
   domain_tags: string;
   line_of_business_tags: string;
   next_review_due_at: string | null;
+  content_type: string;
 };
 
 /**
@@ -252,6 +253,7 @@ function keepSetInApp(row: ContentRow, current: CurrentRow | null): ContentRow {
     ...(set.domain_tags ? { domain_tags: JSON.parse(current.domain_tags || "[]") as string[] } : {}),
     ...(set.line_of_business_tags ? { line_of_business_tags: JSON.parse(current.line_of_business_tags || "[]") as string[] } : {}),
     ...(set.next_review_due_at ? { next_review_due_at: current.next_review_due_at } : {}),
+    ...(set.content_type ? { content_type: current.content_type as ContentRow["content_type"] } : {}),
     metadata: { ...row.metadata, set_in_app: set },
   };
 }

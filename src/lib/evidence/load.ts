@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { eventLabel, objectHome } from "@/lib/activity/events";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { actorName } from "@/lib/shell/people";
+import { conditionsForUse } from "@/lib/library/entry-acts";
 import {
   ai_runs,
   content_items,
@@ -75,6 +76,8 @@ export interface ItemEvidence {
     content_hash: string;
     body: string;
     length: number;
+    /** What a writer must honour when using it (audit L-12). */
+    conditions: string | null;
   };
   /** Present when the reference carried an answer: the frame the item was cited in. */
   answer?: {
@@ -274,6 +277,7 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       owner_name: c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
       last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: c.content_text_or_reference.slice(0, BODY_LIMIT), length: c.content_text_or_reference.length,
+      conditions: conditionsForUse(db, c),
     },
   };
   if (!response_item_id) return out;
