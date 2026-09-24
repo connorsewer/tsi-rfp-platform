@@ -14,7 +14,7 @@ export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rf
   const { rfp_id } = await params;
   const db = getDb();
   const used = factUsage(db, rfp_id);
-  // D-084: which library answers state each fact. The links follow edits here, without a model call.
+  // D-085: which library answers state each fact. The links follow edits here, without a model call.
   maybeRefreshFactLinks(db);
   const library = factLinkCounts(db);
   const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: used.get(r.fact_id) ?? [], library: library.get(r.fact_id) }));

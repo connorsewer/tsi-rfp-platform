@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
-/** `library`: D-084, the library answers that state the fact, and how many of them disagree. */
+/** `library`: D-085, the library answers that state the fact, and how many of them disagree. */
 export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount };
 
 const PROOF_WORD: Record<ProofKind, string> = {
