@@ -131,7 +131,7 @@ export function registryFacts(db: Db): UntrustedText[] {
     .map((r) => ({
       source_object_type: "facts_registry",
       source_object_id: r.fact_id,
-      text: `${r.label}: ${r.value_text}${r.source === "demo_overlay" ? " (demo overlay, pending Budish sign-off; supersedes the registry row)" : ""}${r.note ? `. ${r.note}` : ""}`,
+      text: `${r.label}: ${r.value_text}${r.source === "demo_overlay" ? ` (${/pending/i.test(r.governance) ? "demo overlay, pending sign-off" : "overlay"}; supersedes the registry row)` : ""}${r.note ? `. ${r.note}` : ""}`,
     }));
 }
 

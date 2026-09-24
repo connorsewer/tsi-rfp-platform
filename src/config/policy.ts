@@ -83,7 +83,7 @@ export const policy = {
     blocked_certification_claims: pending(
       ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
       "Budish (Compliance)",
-      "D3 overlay, pending Budish sign-off. ISO 27001 may be described as 'aligned'.",
+      "D3 overlay, pending Budish sign-off. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
     ),
   },
   sme: {

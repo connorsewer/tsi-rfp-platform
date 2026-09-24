@@ -124,9 +124,13 @@ export function parseFactsRegistry(markdown: string): FactRow[] {
   return rows;
 }
 
-/** Plan §5c overlay: D1 headcount and D3 certifications, both pending Budish sign-off. */
+/**
+ * Plan §5c overlay: D1 headcount and D3 certifications. Connor settled both on 2026-09-24:
+ * TSI has 10,000+ employees worldwide, and holds neither ISO 27001 nor HITRUST (certification
+ * is under way), so either may only be called "aligned", and even that is best left out.
+ */
 export function demoOverlayRows(): FactRow[] {
-  const governance = "pending Budish sign-off";
+  const governance = "approved";
   return [
     {
       fact_id: "demo-d1-company-headcount",
@@ -137,19 +141,19 @@ export function demoOverlayRows(): FactRow[] {
       source: "demo_overlay",
       governance,
       as_of: null,
-      note: "supersedes registry 4,900; pending sign-off",
+      note: "10,000+ employees worldwide (Connor, 2026-09-24); supersedes the registry's 4,900",
     },
     {
       fact_id: "demo-d3-certifications",
       label: "Certifications",
       value_text:
-        "SOC 2 Type II, FISMA, NIST CSF 2.0, PCI DSS 4.0, HIPAA; ISO 27001 aligned (not certified); HITRUST removed",
+        "SOC 2 Type II, FISMA, NIST CSF 2.0, PCI DSS 4.0, HIPAA; ISO 27001 aligned and HITRUST aligned (neither certified; certification under way)",
       value_number: null,
       unit: null,
       source: "demo_overlay",
       governance,
       as_of: null,
-      note: "D3 pending Budish sign-off",
+      note: 'Connor, 2026-09-24: ISO 27001 and HITRUST are not held. Say "aligned" at most, and prefer leaving them out.',
     },
   ];
 }

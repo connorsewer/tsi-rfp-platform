@@ -228,9 +228,9 @@ describe("facts-registry parser", () => {
     expect(rows.every((r) => r.source === "registry")).toBe(true);
     const overlay = demoOverlayRows();
     expect(overlay.map((r) => r.label)).toEqual(["Company headcount", "Certifications"]);
-    expect(overlay.every((r) => r.source === "demo_overlay" && r.governance === "pending Budish sign-off")).toBe(true);
+    expect(overlay.every((r) => r.source === "demo_overlay" && r.governance === "approved")).toBe(true);
     expect(overlay[0]).toMatchObject({ value_text: "10,000+", value_number: 10000 });
-    expect(overlay[1].value_text).toContain("HITRUST removed");
+    expect(overlay[1].value_text).toContain("HITRUST aligned (neither certified");
   });
 });
 
