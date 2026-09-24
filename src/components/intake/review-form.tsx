@@ -59,7 +59,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
         {!pending && <KbdHint>C</KbdHint>}
       </Button>
       {notice && (
-        <span role="status" className="text-[13px] text-pretty text-muted-foreground">
+        <span role="status" className="text-table text-pretty text-muted-foreground">
           {notice}
         </span>
       )}

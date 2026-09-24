@@ -3,6 +3,7 @@ import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { TextLink } from "@/components/tsi/text-link";
 import { TrustChip } from "@/components/library/detail/panels";
 import { AskForm, ComposeAnswer } from "@/components/library/ask";
 import { getDb } from "@/lib/domain/db";
@@ -40,7 +41,7 @@ async function Answers({ q }: { q: string }) {
   const db = getDb();
   const result = await askLibrary(db, gateway, q, `ask-${randomUUID()}`);
   if (!result.hits.length) {
-    return <EmptyState variant="panel" title="Nothing in the library answers this yet" body="No usable entry shares enough words with the question. Try other words, or ask the topic's owner." action={<Link href="/content" className="text-table text-link hover:underline">Open the Library</Link>} />;
+    return <EmptyState variant="panel" title="Nothing in the library answers this yet" body="No usable entry shares enough words with the question. Try other words, or ask the topic's owner." action={<TextLink href="/content">Open the Library</TextLink>} />;
   }
   const perAnswer = await estimatedDraftCostUsd(db);
   return (
@@ -50,12 +51,12 @@ async function Answers({ q }: { q: string }) {
           ? `The ${result.hits.length} best of ${result.matched} entries that share its words, ranked by Jev.`
           : `Ranked by shared words only: Jev couldn't read them just now.`}
       </p>
-      <ol className="flex flex-col divide-y divide-border rounded-md border border-border">
+      <ol className="flex flex-col divide-y divide-border border-y border-border">
         {result.hits.map((h, i) => (
-          <li key={h.content_item_id} className="flex gap-3 px-4 py-3">
+          <li key={h.content_item_id} className="flex gap-3 py-3">
             <span className="w-4 shrink-0 text-meta text-tertiary tabular-nums">{i + 1}</span>
             <div className="flex min-w-0 flex-col gap-1">
-              <Link href={`/content/${h.content_item_id}`} className="text-table font-medium text-pretty hover:underline">
+              <Link href={`/content/${h.content_item_id}`} className="w-fit rounded-xs text-table font-medium text-pretty outline-none hover:underline focus-visible:focus-ring">
                 {h.title}
               </Link>
               <p className="line-clamp-2 text-table text-muted-foreground">{snippetText(h.snippet)}</p>

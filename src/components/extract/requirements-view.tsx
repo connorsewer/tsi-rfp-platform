@@ -20,6 +20,8 @@ import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import type { ArtifactView, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
 import { ArtifactRow } from "./artifact-row";
+import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
+import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
@@ -30,6 +32,7 @@ const PARAMS = {
   kind: parseAsString,
   mandatory: parseAsString,
   q: parseAsString.withDefault(""),
+  library: parseAsStringLiteral(COVERAGE_LEVELS),
   req: parseAsString,
 };
 
@@ -53,6 +56,7 @@ export function RequirementsView({
   actorName,
   record,
   recordPasses,
+  readCoverage,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -60,6 +64,7 @@ export function RequirementsView({
   actorName: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  readCoverage?: (rfp_id: string) => Promise<GateActionResult>;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -72,9 +77,10 @@ export function RequirementsView({
         (p.filter !== "gates" || r.gate) &&
         (!p.kind || r.kind === p.kind) &&
         (!p.mandatory || r.mandatory === p.mandatory) &&
+        (!p.library || r.library?.level === p.library) &&
         words.every((w) => `${r.label} ${r.text} ${r.category}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.q]);
 
   const open = data.rows.find((r) => r.id === p.req) ?? null;
   // Audit D-09: the suggested passes still open, settled together on the Gates filter as on Today.
@@ -132,6 +138,7 @@ export function RequirementsView({
         <p className="text-[13px] text-muted-foreground">
           {f.requirements} requirements · {f.questions} questions · {f.slots} answer slots · {f.gates} gates{f.gates ? `, ${f.unresolved} unresolved` : ""}
         </p>
+        {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <div role="radiogroup" aria-label="Show" className="flex gap-0.5 rounded-sm bg-gray-100 p-0.5">
             {VIEWS.map((v) => (
@@ -156,6 +163,9 @@ export function RequirementsView({
             <>
               <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />
               <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+              {data.coverage?.at && (
+                <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
+              )}
               <label className="ml-auto flex h-7 w-full max-w-[280px] items-center gap-2 rounded-sm border border-border bg-surface px-2 focus-within:outline-2 focus-within:outline-focus">
                 <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
                 <span className="sr-only">Find a requirement</span>
@@ -223,8 +233,11 @@ export function RequirementsView({
                       className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
                     >
                       <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-6 font-mono text-xs whitespace-nowrap", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{r.label}</td>
-                      <td className="max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap" title={r.text}>
-                        {r.text}
+                      <td className="max-w-0 border-b border-border px-(--cell-px) whitespace-nowrap" title={r.text}>
+                        <span className="flex min-w-0 items-baseline gap-2">
+                          <span className="min-w-0 flex-1 truncate">{r.text}</span>
+                          <LibraryMark library={r.library} />
+                        </span>
                       </td>
                       <td className="max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden">{label(r.kind)}</td>
                       <td className="max-w-0 border-b border-border px-(--cell-px) whitespace-nowrap">
@@ -282,6 +295,7 @@ function Detail({
             <h3 className="mb-1 text-xs font-medium text-muted-foreground">Where the package says it</h3>
             <CitationList refs={row.citations} />
           </div>
+          {row.library && <LibraryDetail library={row.library} />}
         </div>
         {g && (
           <div className="flex min-w-0 flex-col gap-3">

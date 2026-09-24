@@ -231,7 +231,7 @@ function GapList({ groups }: { groups: GapGroup[] }) {
                 </Link>
                 <span className="text-meta text-muted-foreground">
                   {q.label}, {q.rfp_name}
-                  {q.why === "sent_back" ? " · sent back for a source" : ""}
+                  {q.why === "sent_back" ? " · sent back for a source" : q.why === "not_in_library" ? " · found before drafting" : ""}
                 </span>
               </li>
             ))}

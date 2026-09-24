@@ -8,6 +8,8 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "@/lib/extract/gates";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
+import { gateway } from "@/lib/ai-gateway/index";
+import { startStep } from "@/lib/chain/steps";
 
 export interface GateActionResult {
   ok: boolean;
@@ -107,4 +109,11 @@ export async function attachKeyPersonnelAction(rfp_id: string, formData: FormDat
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;
+}
+
+/** D-069: reads the library against every question, in the background. Jev only; nothing is drafted. */
+export async function readLibraryCoverage(rfp_id: string): Promise<GateActionResult> {
+  const r = startStep(getDb(), gateway, rfp_id, "coverage");
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: r.ok, message: r.message };
 }

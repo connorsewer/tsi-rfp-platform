@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -13,7 +14,6 @@ import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
 import { createIntake } from "@/app/intake/actions";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
 
-const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
 /** The manual path: what arrived, from whom, and the files if there are any. */
 export function NewIntakeDialog() {
@@ -67,11 +67,7 @@ export function NewIntakeDialog() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="source_channel">How it arrived</Label>
-              <select id="source_channel" name="source_channel" defaultValue="manual_upload" className={SELECT}>
-                {INTAKE_SOURCE_CHANNEL.map((channel) => (
-                  <option key={channel} value={channel}>{label(channel)}</option>
-                ))}
-              </select>
+              <ChoiceSelect id="source_channel" name="source_channel" defaultValue="manual_upload" options={INTAKE_SOURCE_CHANNEL.map((c) => ({ value: c, label: label(c) }))} />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="source_name">Mailbox or list it came through <span className="font-normal text-muted-foreground">(optional)</span></Label>
@@ -101,17 +97,17 @@ export function NewIntakeDialog() {
           <div className="grid gap-1.5">
             <Label htmlFor="notes">Notes <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <Textarea id="notes" name="notes" rows={3} placeholder="What the message said, and anything the subject line leaves out." />
-            <p className="text-xs text-muted-foreground">Read by the classifier along with the subject and any attached text.</p>
+            <p className="text-meta text-muted-foreground">Read by the classifier along with the subject and any attached text.</p>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="files">Files <span className="font-normal text-muted-foreground">(optional)</span></Label>
-            <Input id="files" name="files" type="file" multiple aria-invalid={tooBig || undefined} aria-describedby="files-help" onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))} className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold" />
-            <p id="files-help" className={tooBig ? "text-xs text-gov-contradicts" : "text-xs text-muted-foreground"}>
+            <Input id="files" name="files" type="file" multiple aria-invalid={tooBig || undefined} aria-describedby="files-help" onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))} className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium" />
+            <p id="files-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
               {tooBig ? `${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one intake.` : `Up to ${UPLOAD_LIMIT_MB} MB together. They move into the package when you convert it to an RFP.`}
             </p>
           </div>
           {error && (
-            <p id="new-intake-error" role="alert" className="text-[13px] text-gov-contradicts">
+            <p id="new-intake-error" role="alert" className="text-table text-gov-contradicts">
               {error}
             </p>
           )}

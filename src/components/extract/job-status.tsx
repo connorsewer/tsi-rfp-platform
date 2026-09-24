@@ -12,7 +12,7 @@ export function JobStatus({ job, what }: { job: JobLine | null | undefined; what
   if (!job) return null;
   if (job.status === "running" || job.status === "queued") {
     return (
-      <span role="status" className="inline-flex items-center gap-1.5 text-[13px] text-activity">
+      <span role="status" className="inline-flex items-center gap-1.5 text-table text-activity">
         <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
         {job.progress_message ?? `${what} running`}
         {job.progress > 0 && `, ${Math.round(job.progress * 100)}%`}
@@ -21,7 +21,7 @@ export function JobStatus({ job, what }: { job: JobLine | null | undefined; what
   }
   if (job.status === "failed") {
     return (
-      <span role="alert" className="text-[13px] text-gov-contradicts">
+      <span role="alert" className="text-table text-gov-contradicts">
         The {what.toLowerCase()} didn&rsquo;t finish: {job.error ?? job.progress_message ?? "no detail recorded"}
       </span>
     );

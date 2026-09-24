@@ -7,6 +7,8 @@ import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-f
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { SubNav } from "@/components/tsi/sub-nav";
+import { TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { eventLabel } from "@/lib/activity/events";
 import { getDb } from "@/lib/domain/db";
@@ -19,11 +21,10 @@ import { isClassifying } from "@/lib/intake/auto-classify";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-const H2 = "text-[13px] font-semibold";
+const H2 = "text-title-sm font-semibold";
 const TABS = [
   { key: "source", label: "Source" },
   { key: "files", label: "Files" },
@@ -33,10 +34,10 @@ const TABS = [
 
 function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="grid grid-cols-[10rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+    <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-table">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-xs text-muted-foreground">{k}</dt>
+          <dt className="pt-px text-meta text-muted-foreground">{k}</dt>
           <dd className="min-w-0 text-pretty">{v}</dd>
         </div>
       ))}
@@ -44,7 +45,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   );
 }
 
-const Suggested = () => <span className="ml-1.5 inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] text-muted-foreground">suggested</span>;
+const Suggested = () => <span className="ml-1.5 inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs text-muted-foreground">suggested</span>;
 
 /**
  * docs/ui/pages/intake.md (WO-UI-28). List-detail: the queue stays on the left so J/K walks
@@ -76,19 +77,19 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
     <div data-bleed className="flex h-full min-h-0">
       <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border lg:flex">
         <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-2">
-          <Link href="/intake" className="text-[13px] font-semibold hover:underline">
+          <Link href="/intake" className="rounded-xs text-title-sm font-semibold outline-none hover:underline focus-visible:focus-ring">
             Intake
           </Link>
-          <span className="text-xs text-muted-foreground tabular-nums">{list.length}</span>
+          <span className="text-meta text-muted-foreground tabular-nums">{list.length}</span>
         </div>
         <IntakeList rows={list} selectedId={intake_event_id} compact />
       </aside>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-10">
-        <div className="flex max-w-[68ch] flex-col gap-5">
+        <div className="flex max-w-measure flex-col gap-6">
           <header className="flex flex-col gap-2">
-            <h1 className="text-lg leading-6 font-semibold text-pretty">{row.subject_line ?? "No subject"}</h1>
-            <p className="text-[13px] text-muted-foreground">
+            <h1 className="text-title font-semibold text-balance">{row.subject_line ?? "No subject"}</h1>
+            <p className="text-table text-muted-foreground tabular-nums">
               Received {formatDateTime(row.received_datetime)} · {label(row.source_channel)}
               {row.sender_name ? ` · ${row.sender_name}` : ""}
             </p>
@@ -98,9 +99,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <DuplicateFlag duplicateOf={row.duplicate_of_intake_event_id} />
               {detail.demo && <Tag>Demo data</Tag>}
               {convertedName && (
-                <Link href={`/rfps/${row.converted_rfp_id}`} className="text-[13px] text-link underline underline-offset-2">
+                <TextLink href={`/rfps/${row.converted_rfp_id}`} className="text-table">
                   Open {convertedName}
-                </Link>
+                </TextLink>
               )}
             </div>
             {!decided && !classified && !reading && (
@@ -115,26 +116,26 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               What the system read
             </h2>
             {failure ? (
-              <div className="flex flex-col gap-1 text-[13px] text-pretty">
+              <div className="flex flex-col gap-1 text-table text-pretty">
                 <p>{CLASSIFIER_FAILED}</p>
                 <details className="text-muted-foreground">
-                  <summary className="cursor-pointer text-xs select-none">Details</summary>
-                  <p className="mt-1 text-xs break-words">{failure}</p>
+                  <summary className="w-fit cursor-pointer rounded-xs text-meta outline-none select-none focus-visible:focus-ring">Details</summary>
+                  <p className="mt-1 text-meta break-words">{failure}</p>
                 </details>
               </div>
             ) : row.recommendation_rationale ? (
-              <p className="text-[15px] leading-6 text-pretty">{row.recommendation_rationale}</p>
+              <p className="text-reading text-pretty">{row.recommendation_rationale}</p>
             ) : reading ? (
-              <p className="text-[13px] text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
+              <p className="text-table text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
             ) : (
-              <p className="text-[13px] text-muted-foreground">Not read yet. Read it now, or route it by hand.</p>
+              <p className="text-table text-muted-foreground">Not read yet. Read it now, or route it by hand.</p>
             )}
             {citations.length > 0 && (
-              <ul className="flex flex-col gap-1 text-[13px]">
+              <ul className="flex flex-col gap-1.5 text-table">
                 {citations.map((c, i) => (
                   <li key={i} className="border-l-2 border-border pl-3 text-pretty">
                     {c.evidence_text && <span>&ldquo;{c.evidence_text}&rdquo; </span>}
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-meta text-muted-foreground">
                       {label(c.source_object_type)}, {c.locator_value}
                     </span>
                   </li>
@@ -157,16 +158,14 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               Record an outcome
             </h2>
             {row.converted_rfp_id ? (
-              <p className="text-[13px]">
+              <p className="text-table">
                 {row.review_outcome === "added_to_rfp" ? "Added to the RFP" : "Converted"} by {who(row.reviewed_by)}
                 {row.reviewed_at ? ` on ${formatDateTime(row.reviewed_at)}` : ""}.{" "}
-                <Link href={`/rfps/${row.converted_rfp_id}`} className="text-link underline underline-offset-2">
-                  Open {convertedName ?? "the RFP"}
-                </Link>
+                <TextLink href={`/rfps/${row.converted_rfp_id}`}>Open {convertedName ?? "the RFP"}</TextLink>
               </p>
             ) : row.review_outcome ? (
               <>
-                <p className="flex flex-wrap items-center gap-2 text-[13px]">
+                <p className="flex flex-wrap items-center gap-2 text-table">
                   <StatePill done>{outcomeLabel(row.review_outcome)}</StatePill>
                   <span className="text-muted-foreground">
                     by {who(row.reviewed_by)}
@@ -174,7 +173,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   </span>
                 </p>
                 <details>
-                  <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2">Change outcome</summary>
+                  <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
                   <div className="pt-3">
                     <IntakeDecisionForm item={item} rfps={rfps} actorName={who(DEMO_ACTOR_ID)} />
                   </div>
@@ -185,29 +184,23 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             )}
           </section>
 
-          <section className="flex flex-col gap-3 border-t border-border pt-3">
-            <nav aria-label="Intake detail" className="flex gap-4 border-b border-border text-[13px]">
-              {TABS.map((t) => (
-                <Link
-                  key={t.key}
-                  href={`/intake/${intake_event_id}${t.key === "source" ? "" : `?tab=${t.key}`}`}
-                  scroll={false}
-                  aria-current={tab === t.key ? "page" : undefined}
-                  className={cn("-mb-px border-b-2 pb-2", tab === t.key ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}
-                >
-                  {t.label}
-                  {t.key === "files" && detail.files.length > 0 && <span className="ml-1 text-tertiary tabular-nums">{detail.files.length}</span>}
-                  {t.key === "duplicates" && duplicates.length > 0 && <span className="ml-1 text-tertiary tabular-nums">{duplicates.length}</span>}
-                </Link>
-              ))}
-            </nav>
+          <section className="flex flex-col gap-4 border-t border-border pt-4">
+            <SubNav
+              label="Intake detail"
+              items={TABS.map((t) => ({
+                href: `/intake/${intake_event_id}${t.key === "source" ? "" : `?tab=${t.key}`}`,
+                label: t.label,
+                active: tab === t.key,
+                count: t.key === "files" && detail.files.length > 0 ? detail.files.length : t.key === "duplicates" && duplicates.length > 0 ? duplicates.length : null,
+              }))}
+            />
             {tab === "source" && (
               <Facts
                 rows={[
-                  ["Sender", <>{row.sender_name ?? "Not recorded"}{row.sender_email && <span className="block text-xs break-all text-muted-foreground">{row.sender_email}</span>}</>],
+                  ["Sender", <>{row.sender_name ?? "Not recorded"}{row.sender_email && <span className="block text-meta break-all text-muted-foreground">{row.sender_email}</span>}</>],
                   ["How it arrived", label(row.source_channel)],
                   ["Source", row.source_name === DEMO_SOURCE_NAME ? "Seeded demo row" : (row.source_name ?? "Not recorded")],
-                  ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-xs break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
+                  ...(row.portal_name ? ([["Portal", <>{row.portal_name}{row.portal_url && <span className="block text-meta break-all text-muted-foreground">{row.portal_url}</span>}</>]] as Array<[string, React.ReactNode]>) : []),
                   ...(row.raw_message_reference
                     ? ([
                         [
@@ -215,7 +208,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                           row.raw_message_reference.startsWith("sha256:") ? (
                             "None in the email. Duplicates are matched on its bytes."
                           ) : (
-                            <span key="message-id" className="font-mono text-xs break-all">{row.raw_message_reference}</span>
+                            <span key="message-id" className="font-mono text-meta break-all">{row.raw_message_reference}</span>
                           ),
                         ],
                       ] as Array<[string, React.ReactNode]>)
@@ -226,13 +219,13 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             )}
             {tab === "files" &&
               (detail.files.length === 0 ? (
-                <p className="text-[13px] text-muted-foreground">No files yet. They move into a package when a person converts this to an RFP or adds it to one.</p>
+                <p className="text-table text-muted-foreground">No files yet. They move into a package when a person converts this to an RFP or adds it to one.</p>
               ) : (
-                <ul className="flex flex-col gap-1.5 text-[13px]">
+                <ul className="flex flex-col gap-2 text-table">
                   {detail.files.map((f) => (
                     <li key={f.checksum}>
                       <span className="break-all">{f.original_filename}</span>
-                      <span className="block text-xs text-muted-foreground tabular-nums">
+                      <span className="block text-meta text-muted-foreground tabular-nums">
                         {(f.size_bytes / 1024).toFixed(1)} KB · sha256 <span className="font-mono">{f.checksum.slice(0, 12)}</span>
                       </span>
                     </li>
@@ -241,17 +234,15 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               ))}
             {tab === "duplicates" && (
               <>
-                <p className="text-xs text-muted-foreground">Matched on subject, issuer inside 30 days and file checksum. No model involved.</p>
+                <p className="text-meta text-muted-foreground">Matched on subject, issuer inside 30 days and file checksum. No model involved.</p>
                 {duplicates.length === 0 ? (
-                  <p className="text-[13px] text-muted-foreground">No duplicate candidates.</p>
+                  <p className="text-table text-muted-foreground">No duplicate candidates.</p>
                 ) : (
-                  <ul className="flex flex-col gap-1.5 text-[13px]">
+                  <ul className="flex flex-col gap-2 text-table">
                     {duplicates.map((d) => (
                       <li key={d.intake_event_id}>
-                        <Link href={`/intake/${d.intake_event_id}`} className="text-link underline underline-offset-2">
-                          {d.subject_line ?? "No subject"}
-                        </Link>
-                        <span className="block text-xs text-muted-foreground">
+                        <TextLink href={`/intake/${d.intake_event_id}`}>{d.subject_line ?? "No subject"}</TextLink>
+                        <span className="block text-meta text-muted-foreground">
                           {label(d.reason)} · received {formatDateTime(d.received_datetime)}
                         </span>
                       </li>
@@ -261,13 +252,13 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               </>
             )}
             {tab === "activity" && (
-              <ol className="flex flex-col gap-2 text-[13px]">
+              <ol className="flex flex-col gap-2.5 text-table">
                 {events.map((e) => (
                   <li key={e.sequence} className="border-l-2 border-border pl-3">
                     <span className="font-medium" title={e.event_type}>
                       {eventLabel(e.event_type)}
                     </span>
-                    <span className="block text-xs text-muted-foreground tabular-nums">
+                    <span className="block text-meta text-muted-foreground tabular-nums">
                       {formatDateTime(e.event_at)} · {e.actor_type === "user" ? who(e.actor_id) : <span className="font-mono">{e.actor_id}</span>}
                     </span>
                     {e.reason && <span className="block text-pretty text-muted-foreground">{e.reason}</span>}
