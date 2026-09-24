@@ -13,7 +13,8 @@ import { configuredMailboxSource, pullMailbox } from "@/lib/intake/mailbox/sourc
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { addIntakeToRfp } from "@/lib/intake/addenda";
 import { classifyInBackground } from "@/lib/intake/auto-classify";
-import { intake_events } from "@/lib/domain/schema";
+import { intake_events, package_items } from "@/lib/domain/schema";
+import { continueChain } from "@/lib/chain/steps";
 import { and, eq, isNull } from "drizzle-orm";
 
 export interface ActionResult {
@@ -129,6 +130,8 @@ export async function addToRfp(formData: FormData): Promise<ActionResult> {
   if (!rfp_id) return { ok: false, error: "Pick the RFP this belongs to." };
   try {
     const r = await addIntakeToRfp(getDb(), { intake_event_id, rfp_id, added_by: DEMO_ACTOR_ID, reason: String(formData.get("reason") ?? "").trim() || null });
+    // An addendum's files re-run the inventory, as adding files on Package does.
+    if (r.files > 0) continueChain(getDb(), gateway, r.rfp_id, "files_added");
     refresh(intake_event_id);
     revalidatePath(`/rfps/${rfp_id}`, "layout");
     return { ok: true, intake_event_id, rfp_id: r.rfp_id };
@@ -164,6 +167,10 @@ export async function convert(formData: FormData): Promise<ActionResult> {
       entity: isEntity(entity) ? entity : entityForLine(lob),
       solicitation_number: cleanLine(formData.get("solicitation_number")) || null,
     });
+    // The files that came with the notice are the package's first files: classify them now, as adding files does.
+    if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, result.rfp_id)).limit(1).get()) {
+      continueChain(db, gateway, result.rfp_id, "files_added");
+    }
     refresh(intake_event_id);
     return { ok: true, intake_event_id, rfp_id: result.rfp_id };
   } catch (error) {

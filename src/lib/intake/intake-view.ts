@@ -1,6 +1,7 @@
-import { desc, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, rfp_opportunities } from "@/lib/domain/schema";
+import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { RFP_LINES } from "@/lib/rfp/entity";
 import { addendumTarget, type AddendumTarget } from "./addenda";
 import { classificationFailures, type IntakeEventRow } from "./intake";
 import { suggestedOutcome, ADD_TO_RFP_OUTCOME } from "./outcomes";
@@ -75,6 +76,8 @@ export interface IntakeDecisionItem {
   subject: string;
   suggestedOutcome: string | null;
   suggestedLob: string | null;
+  /** Beside a TSI Canada read, the line of business the reads also named, so the form still prefills one. */
+  lineBeside: string | null;
   /** The open RFP this reads as an addendum to, when it does. */
   addendumFor: AddendumTarget | null;
   /** Prefill for Convert to an RFP. */
@@ -90,9 +93,28 @@ export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean): Inta
     // A named RFP outranks the classifier: an addendum is never a new opportunity.
     suggestedOutcome: addendumFor ? ADD_TO_RFP_OUTCOME : read ? suggestedOutcome(row.recommended_action) : null,
     suggestedLob: read ? row.recommended_line_of_business : null,
+    lineBeside: read && row.recommended_line_of_business === "TSI_CANADA" ? lineBeside(db, row.intake_event_id) : null,
     addendumFor,
-    convert: { rfp_name: row.subject_line ?? "", issuer_name: row.sender_name ?? row.source_name ?? "" },
+    convert: { rfp_name: row.subject_line ?? "", issuer_name: issuerFromSender(row.sender_name ?? row.source_name ?? "") },
   };
+}
+
+/** A Canada read replaces the line on the row (D-041); the line Jev or the written read named is still in the read. */
+function lineBeside(db: Db, intake_event_id: string): string | null {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.classified")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const m = ev?.metadata as { jev_read?: { line_of_business?: { label?: string } | null }; written_read?: { recommended_line_of_business?: string | null } } | undefined;
+  const lines = RFP_LINES as readonly string[];
+  return [m?.jev_read?.line_of_business?.label, m?.written_read?.recommended_line_of_business].find((l): l is string => !!l && lines.includes(l)) ?? null;
+}
+
+/** "Purchasing, City of Maple Ridge" names the buyer's office; the issuer is the buyer. Pure. */
+export function issuerFromSender(sender: string): string {
+  return sender.replace(/^\s*(purchasing|procurement|contracts?|bids?|solicitations?|sourcing|supply chain|finance)(\s+(department|dept\.?|office|services|division|team))?\s*[,:|\u2013\u2014-]\s*/i, "").trim() || sender;
 }
 
 /** A failed classification, in a sentence a person can act on; the provider's words go under Details. */
