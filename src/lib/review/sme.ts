@@ -7,6 +7,7 @@ import { domain_owners, people, requirements, response_items, sme_questions, wor
 import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -109,7 +110,7 @@ export async function draftSmeQuestion(
       requirement_id: requirement.requirement_id,
       requirement_text: requirement.requirement_text,
       open_question: input.open_question,
-      draft_excerpt: item?.response_text.slice(0, 600) || null,
+      draft_excerpt: item ? plainText(item.response_text).slice(0, 600) || null : null,
       domain: input.domain,
       recipient_context: [
         `Addressed to ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""}.`,

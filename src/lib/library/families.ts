@@ -5,6 +5,7 @@ import { content_items } from "@/lib/domain/schema";
 import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { rawClient } from "@/lib/retrieve/fts";
 import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/refine";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * D-051. Answer families: the answers in the library that respond to the same buyer question in
@@ -214,9 +215,9 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
           const r = await deps.judge(
             {
               question_a: job.a.question.slice(0, 400),
-              answer_a: job.a.body.slice(0, JUDGE_CHARS),
+              answer_a: plainText(job.a.body).slice(0, JUDGE_CHARS),
               question_b: job.b.question.slice(0, 400),
-              answer_b: job.b.body.slice(0, JUDGE_CHARS),
+              answer_b: plainText(job.b.body).slice(0, JUDGE_CHARS),
             },
             [question],
             { rfp_id: null, correlation_id },
