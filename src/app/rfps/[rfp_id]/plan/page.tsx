@@ -253,7 +253,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               <ApprovePlanForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} actorName={actorName(DEMO_ACTOR_ID)} held={!!kickoff} submit={submitPlanApproval} />
             ) : (
               <p className="text-table text-muted-foreground">
-                {approved ? `Approved. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.` : `The plan is approved once a tier is assigned. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.`}
+                {approved ? "Approved." : "The plan can be approved once a support tier is assigned."}
               </p>
             )}
           </section>

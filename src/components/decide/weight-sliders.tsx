@@ -68,7 +68,7 @@ export function WeightSliders({
         </span>
       </p>
       <p className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        {judgeAdapter ? `Scored by ${label(judgeAdapter)}.` : "No judge adapter recorded."}
+        {judgeAdapter && `Scored by ${label(judgeAdapter)}.`}
         {moved && (
           <button type="button" onClick={() => setWeights(initialWeights)} className="text-link underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
             Back to the policy weights

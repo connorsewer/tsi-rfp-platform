@@ -8,16 +8,20 @@ import { cn } from "@/lib/utils";
  */
 export function PendingApproval({
   approver,
+  subject,
   className,
   href = "/policy",
   title = "Policy values are proposals until the named approver signs off",
 }: {
   approver?: string | null;
+  /** What is pending ("48-hour SLA"), so the marker can't be read as the record beside it waiting on someone. */
+  subject?: string;
   className?: string;
   href?: string;
   title?: string;
 }) {
-  const text = approver ? `Pending approval: ${approver}` : "Pending approval";
+  const pending = subject ? `${subject} pending approval` : "Pending approval";
+  const text = approver ? `${pending}: ${approver}` : pending;
   return (
     <Link
       href={href}

@@ -68,6 +68,16 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
     else chunkStats.set(c.id, { n: 1, first: c.locator });
   }
   const checklist = db.select().from(portal_checklists).where(eq(portal_checklists.rfp_id, rfp_id)).orderBy(desc(portal_checklists.attested_at)).get();
+  // Audit RF-04: Activity reads the attestation event. When an older or seeded attestation has no
+  // checklist row, the event still says who attested and when, so Files agrees with Activity.
+  const attestEvent = checklist
+    ? null
+    : db
+        .select({ actor_id: workflow_events.actor_id, event_at: workflow_events.event_at })
+        .from(workflow_events)
+        .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "portal_checklist.attested")))
+        .orderBy(desc(workflow_events.sequence))
+        .get();
   const lastInventory = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
@@ -85,7 +95,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const extracted = !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get();
   // Audit D-04: one status line that agrees with the record. The stored state can say attested
   // with no attestation on file (seeded or older data); the record wins, and the pill is left out.
-  const pillAgrees = !!checklist || state !== "complete_attested";
+  const pillAgrees = !!checklist || !!attestEvent || state !== "complete_attested";
   // Before any attestation the line under it already says what attesting unlocks.
   const extractionLine = extracted || !checklist ? null : extractionOpen ? "Extraction can start." : "Extraction starts after a person attests the package.";
   const filesSinceAttest = checklist ? changes.since_attestation.length : 0;
@@ -131,6 +141,10 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 {checklist.access_blockers.length > 0 && <p className="text-muted-foreground">Access blockers: {checklist.access_blockers.join("; ")}</p>}
                 {checklist.known_gaps.length === 0 && checklist.access_blockers.length === 0 && <p className="text-muted-foreground">No gaps or access blockers recorded.</p>}
               </div>
+            ) : attestEvent ? (
+              <p className="text-table">
+                Attested by <b className="font-medium">{actorName(attestEvent.actor_id, roster)}</b> on {formatDateTime(attestEvent.event_at)}
+              </p>
             ) : (
               <p className="text-table text-muted-foreground">Not attested yet. Attesting is what unlocks extraction.</p>
             )}
@@ -142,10 +156,10 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 defaults={defaults}
                 submit={attest}
                 defaultOpen={attestOpen}
-                primary={!checklist || filesSinceAttest > 0}
-                title={checklist ? "Attest again" : "Attest the package"}
+                primary={(!checklist && !attestEvent) || filesSinceAttest > 0}
+                title={checklist || attestEvent ? "Attest again" : "Attest the package"}
                 description={
-                  !checklist
+                  !checklist && !attestEvent
                     ? "Nine checks, the gaps you know about and the blockers you hit."
                     : gap
                       ? `Adds "${gap}" to the known gaps. Check the rest and attest; the earlier record is kept.`
@@ -224,7 +238,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               title="No files yet"
               body={
                 <>
-                  Load the demo packages from <TextLink href="/settings#demo-data">Settings</TextLink>, convert an intake item that carries files, or use Add files.
+                  Use Add files, or convert an intake item that carries files.
                 </>
               }
             />
