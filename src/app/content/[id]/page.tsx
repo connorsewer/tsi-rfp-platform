@@ -15,6 +15,7 @@ import { beforeApprove } from "@/lib/library/before-approve";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { suggestOwner } from "@/lib/library/owner-suggest";
+import { openVerdict, verdictsFor } from "@/lib/library/expert-verdicts";
 import {
   acceptSuggestionsAction,
   assignOwner,
@@ -71,6 +72,8 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const replacedBy = replacedById
     ? (db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, replacedById)).get() ?? null)
     : null;
+  const verdicts = verdictsFor(db, id);
+  const verdict = retired ? null : openVerdict(verdicts);
   const due = recheckDue(item);
   const cadence = { months: cadenceMonths(item.domain_tags), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
   const open = openSuggestions(item);
@@ -116,13 +119,14 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               action={recordTrustDecision}
               replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
               find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
+              suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
             />
           </>
         }
       />
-      <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} />
+      <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailTabs
-        counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length }}
+        counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length + verdicts.length }}
         panels={{
           content: (
             <ContentEditor
@@ -142,7 +146,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
           ),
           evidence: <EvidenceList sources={sources} />,
           usage: <UsagePanel usage={usage} usageCount={item.usage_count} lastUsed={item.last_used_at} />,
-          reviews: <ReviewsPanel ledger={ledger} roster={roster} />,
+          reviews: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />,
         }}
         side={
           <SideFacts
