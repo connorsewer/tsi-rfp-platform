@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
@@ -55,6 +56,26 @@ describe("poolCandidates (D-080)", () => {
     expect(pooled).toHaveLength(1);
     expect(pooled[0].content_item_id).toBe(ids[3]);
     expect(pooled[0].found_by.meaning).toBe(1);
+  });
+
+  it("drops a one-client entry down the meaning list, as the word search does (audit R4)", () => {
+    const { db, ids } = seed();
+    const tag = (id: string, text: string) => {
+      const row = db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!;
+      db.update(content_items)
+        .set({ metadata: { ...row.metadata, enrichment: { client_specific: true, content_hash: text } } })
+        .where(eq(content_items.content_item_id, id))
+        .run();
+      return row.content_hash;
+    };
+    // Tagged on its current text: demoted below the entry the meaning search put second.
+    tag(ids[3], tag(ids[3], ""));
+    const pooled = poolCandidates(db, { question: "office location", filters: {}, meaning: [ids[3], ids[1]] });
+    expect(pooled.map((h) => h.content_item_id)).toEqual([ids[1], ids[3]]);
+    // A tag read on text since edited no longer counts.
+    tag(ids[3], "an older text");
+    const stale = poolCandidates(db, { question: "office location", filters: {}, meaning: [ids[3], ids[1]] });
+    expect(stale[0].content_item_id).toBe(ids[3]);
   });
 });
 
