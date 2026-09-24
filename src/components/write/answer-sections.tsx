@@ -10,6 +10,7 @@ import type { AnswerDetail } from "@/lib/write/answers";
 import { actorName, initials } from "@/lib/shell/people";
 import { CitationRef, EvButton } from "./answer-body";
 import { stripMarkers } from "./citations";
+import { AskAbout } from "./expert-thread";
 
 const H = "text-[13px] font-semibold";
 
@@ -189,12 +190,14 @@ export function Gaps({ inferences, questions }: { inferences: string[]; question
           <li key={`i${i}`} className="flex gap-2">
             <GovernanceChip family="unverified" label="Unsupported" />
             <span className="text-pretty">{t}</span>
+            <AskAbout question={`Can you confirm this, or say what we should write instead? "${t}"`} />
           </li>
         ))}
         {questions.map((t, i) => (
           <li key={`q${i}`} className="flex gap-2">
             <GovernanceChip family="neutral" label="Open question" icon="circle-minus" />
             <span className="text-pretty">{t}</span>
+            <AskAbout question={t} />
           </li>
         ))}
       </ul>
