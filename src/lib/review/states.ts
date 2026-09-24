@@ -151,9 +151,10 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
 }
 
 /**
- * A `blocked` governance flag is a compliance stop, not a warning. Approving over
- * one is a human decision, so it needs a written reason, and the reason lands in
- * the event ledger where an auditor reads it.
+ * A `blocked` governance flag is a compliance stop, not a warning: the answer can't be
+ * approved while the claim is in its text (design audit RF-18, Connor 2026-09-24). Edit
+ * the claim out and approve the new version. A written reason still rides along with an
+ * approval over contradicted claims, and it lands in the event ledger.
  */
 export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
   const item = load(db, input.response_item_id);
@@ -167,10 +168,11 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   const fresh = certificationCheck(item.response_text).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));
   const blocked = [...stored, ...fresh];
   const override = input.override_reason?.trim();
-  if (blocked.length > 0 && !override) {
+  if (blocked.length > 0) {
+    const named = [...new Set(blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`))].join(", ");
     return {
       ok: false,
-      error: `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer. Edit the claim out, or record why you are approving it anyway.`,
+      error: `${blocked.length} blocked ${blocked.length === 1 ? "claim" : "claims"} on this answer: ${named}. TSI can't say ${blocked.length === 1 ? "this" : "these"}, so edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`,
     };
   }
 

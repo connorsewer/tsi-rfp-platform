@@ -470,7 +470,7 @@ export default async function WriteAnswersPage({
                       </EditableBody>
                     </section>
 
-                    <Checks flags={item.flags} riskScore={item.risk_score} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} />
+                    <Checks flags={item.flags} riskScore={item.risk_score} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} approved={item.status === "approved" || item.status === "final"} />
                     <Claims detail={detail} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} />
                     <Confidence detail={detail} />
                     <Gaps

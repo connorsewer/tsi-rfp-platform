@@ -1,5 +1,6 @@
 "use client";
 
+import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, LoaderCircle, PanelRight, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
@@ -121,7 +122,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
             {data.chunks.map((c) => (
               <li key={c.chunk_id} className={cn("rounded-sm border p-3 text-[13px] leading-5", c.match ? "border-activity bg-surface-selected" : "border-border text-muted-foreground")}>
                 <p className="mb-1 font-mono text-[11px] text-muted-foreground">{c.locator_value}</p>
-                <p className="whitespace-pre-wrap">{c.text.length > 1800 ? `${c.text.slice(0, 1800)}…` : c.text}</p>
+                <p className="whitespace-pre-wrap">{c.text.length > 1800 ? `${clipAtWord(c.text, 1800)}…` : c.text}</p>
               </li>
             ))}
           </ol>
@@ -307,7 +308,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                   ["LOB", lobText(i.line_of_business_tags)],
                   ["Owner", i.owner_name ?? "No owner yet"],
                   ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
-                  ["Drafter saw it", a.frozen_hash ? "Yes, this version" : "No"],
+                  ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
                 ]}
               />
             </div>
