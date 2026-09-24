@@ -9,6 +9,7 @@ import { winRate } from "@/lib/outcomes/outcomes";
 import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts } from "./portfolio-views";
+import { closeRfp } from "./close";
 import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
 import { trackedOnlyRfpIds } from "./zoho-tracked";
@@ -173,6 +174,17 @@ describe("Zoho import", () => {
     expect(planZohoImport(db, next.rows, next.headers).rows.find((row) => row.record_id === "900006")).toMatchObject({ action: "update", app_owned: true });
     applyZohoImport(db, next.rows, "nikki.parker", next.headers);
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({ rfp_name: "Coastal Water: billing and collections" });
+  });
+
+  it("keeps an RFP closed by hand closed when Zoho still shows it live", async () => {
+    const { db, file } = await imported();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const coastal = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;
+    expect(closeRfp(db, { rfp_id: coastal.rfp_id, reason: "duplicate", note: "", actor_id: "nikki.parker" }).ok).toBe(true);
+    const newer = ROWS.map((row) => (row["Record Id"] === "900006" ? { ...row, Status: "In Progress - Draft with Sales" } : row));
+    const next = await readZohoExport(await exportFile(newer));
+    applyZohoImport(db, next.rows, "nikki.parker", next.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({ lifecycle_state: "cancelled_closed" });
   });
 
   it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {

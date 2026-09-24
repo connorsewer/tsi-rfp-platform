@@ -318,7 +318,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   }
   const worked = new Set(
     db
-      .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements union select rfp_id from workflow_events where event_type = 'rfp.details_edited'`)
+      .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements union select rfp_id from workflow_events where event_type = 'rfp.details_edited' or (event_type = 'rfp.state_changed' and json_extract(metadata, '$.by_hand') = 1)`)
       .map((r) => r.rfp_id),
   );
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));

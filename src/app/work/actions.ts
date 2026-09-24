@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
+import { closeRfp, reopenRfp } from "@/lib/rfp/close";
 import { updateRfpDetails } from "@/lib/rfp/details";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { instantOrNull } from "@/lib/time/zone";
@@ -146,4 +147,13 @@ export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean;
   });
   if (r.ok && r.changed.length) revalidatePath("/", "layout");
   return { ok: r.ok, message: r.message };
+}
+
+/** Close an RFP by hand (withdrew, cancelled, duplicate), or reopen one that was. */
+export async function setRfpClosed(formData: FormData): Promise<{ ok: boolean; message: string }> {
+  const f = (k: string) => String(formData.get(k) ?? "");
+  const db = getDb();
+  const r = f("reopen") === "1" ? reopenRfp(db, { rfp_id: f("rfp_id"), actor_id: DEMO_ACTOR_ID }) : closeRfp(db, { rfp_id: f("rfp_id"), reason: f("reason"), note: f("note"), actor_id: DEMO_ACTOR_ID });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
 }
