@@ -65,7 +65,7 @@ function seed(answers: SeedAnswer[]) {
         status: "needs_domain_review",
         governance_flags: answer.flags ?? [],
         risk_score: answer.risk_score ?? null,
-        confidence_profile: { ...PROFILE, overall: answer.overall ?? 0.9 },
+        confidence_profile: { ...PROFILE, overall: answer.overall ?? 0.9, requirement_coverage: answer.overall ?? 0.9 },
         required_domain_reviews: answer.reviews ?? [],
         source_reference_ids: [reference.source_reference_id],
       })
