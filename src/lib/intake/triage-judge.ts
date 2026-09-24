@@ -78,6 +78,8 @@ export interface TriageRead {
   rfx_type: LabelRead<Rfx> | null;
   urgency: LabelRead<Urgency> | null;
   calibrated: boolean;
+  /** Audit H12: the notice carried a line addressed to AI readers, taken out before the read. */
+  planted?: boolean;
 }
 
 export async function triageRead(
@@ -99,6 +101,7 @@ export async function triageRead(
       rfx_type: choiceOf<Rfx>("rfx", Object.keys(RFX)),
       urgency: choiceOf<Urgency>("urgency", Object.keys(URGENCY)),
       calibrated: result.calibrated,
+      ...(result.planted_removed ? { planted: true } : {}),
     };
   } catch {
     // Judge unavailable. The written read's labels stand.
@@ -142,7 +145,10 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
   if (read.fit) out.recommendation_confidence = read.fit.probability;
 
   const jevNonFit = sure(read.fit) && read.fit.label === "obvious_non_fit";
-  if (model.classification === "obvious_non_fit" && !jevNonFit) {
+  if (read.planted) {
+    // Audit H12: the written read saw the planted line too (fenced), so an owner decides either way.
+    Object.assign(out, { classification: "needs_owner_review", recommended_action: "route", note: "The notice carries a line addressed to AI readers, so an owner looks before it goes anywhere." });
+  } else if (model.classification === "obvious_non_fit" && !jevNonFit) {
     // Prefer a false-positive review over closing something relevant (P001): a close needs both reads.
     const p = read.fit ? `${read.fit.label.replace(/_/g, " ")} ${read.fit.probability.toFixed(2)}` : "no read";
     Object.assign(out, { classification: "needs_owner_review", recommended_action: "route", note: `Jev does not read this as a clear non-fit (${p}${est}), so an owner looks before it closes.` });
