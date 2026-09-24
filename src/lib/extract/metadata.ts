@@ -63,6 +63,7 @@ export async function extractMetadata(
         total_chars: context.total_chars,
         trimmed: context.trimmed,
         excluded_reference: context.excluded_reference,
+        excluded_superseded: context.excluded_superseded,
       },
     })
     .run();
@@ -168,6 +169,11 @@ type ExtractedField = z.infer<typeof ExtractedFieldSchema>;
  */
 export function applyFieldRead(field: ExtractedField, read: FieldRead | undefined, accept: number): ExtractedField {
   if (!read) return field;
+  if (read.no_source) {
+    // Nothing stored at the cited place: the value waits for a person instead of copying itself.
+    const note = "No stored passage sits where this value is cited; confirm it against the document.";
+    return { ...field, confidence: Math.min(field.confidence, AUTO_COPY_MIN_CONFIDENCE - 0.01), notes: field.notes ? `${field.notes} ${note}` : note };
+  }
   if (read.contradicts >= accept) {
     const note = `The cited passage contradicts this value (${read.contradicts.toFixed(2)}${read.calibrated ? "" : ", estimated"}).`;
     return { ...field, status: "ambiguous", confidence: read.supports, notes: field.notes ? `${field.notes} ${note}` : note };

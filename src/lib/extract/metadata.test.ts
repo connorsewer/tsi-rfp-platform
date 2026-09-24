@@ -248,6 +248,22 @@ describe("field check (D-031)", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBeNull();
   });
 
+  it("doesn't let the extractor's own quote vouch for a value nothing stored backs (adversarial M2)", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    let asked = 0;
+    const gateway = scripted(
+      db,
+      [field({ extracted_value: "2026-10-14T14:00:00-06:00", normalized_value: "2026-10-14T14:00:00-06:00", confidence: 0.95, citations: [cite(package_item_id, "page 99", "Closing date 14 October 2026.")] })],
+      () => (asked++, { supports: 0.99, contradicts: 0, says_nothing: 0.01 }),
+    );
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    expect(asked).toBe(0);
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+    expect(row.confidence).toBeLessThan(0.8);
+    expect(row.notes).toContain("No stored passage");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBeNull();
+  });
+
   it("keeps the extractor's confidence when the judge is unavailable", async () => {
     const { db, rfp_id, package_item_id } = setup();
     const gateway = scripted(db, [field({ extracted_value: "Portal", normalized_value: "Portal", field_name: "submission_method", confidence: 0.7, citations: [cite(package_item_id, "page 3", "x")] })]);

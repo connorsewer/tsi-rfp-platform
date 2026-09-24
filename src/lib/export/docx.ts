@@ -69,12 +69,14 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       .map((c) => `${c.title} (${c.trust_status.replace(/_/g, " ")})`);
     children.push(para(`Sources: ${cited.length ? cited.join("; ") : "none recorded"}`, { size: 17, color: GREY, italics: true, after: 40 }));
 
-    const counts = { green: 0, amber: 0, red: 0 };
+    const counts = { green: 0, amber: 0, red: 0, blocked: 0 };
     for (const f of answer.governance_flags) if (f.verdict in counts) counts[f.verdict as keyof typeof counts] += 1;
     const overall = answer.confidence_profile?.overall;
+    // Adversarial H2: a blocked claim is the one a reader most needs to see, so it is never left out.
+    const blocked = counts.blocked ? `, ${counts.blocked} blocked` : "";
     children.push(
       para(
-        `Confidence: ${overall === undefined ? "not scored" : bandFor(overall)}; checks: ${counts.green} green, ${counts.amber} amber, ${counts.red} red.`,
+        `Confidence: ${overall === undefined ? "not scored" : bandFor(overall)}; checks: ${counts.green} green, ${counts.amber} amber, ${counts.red} red${blocked}.`,
         { size: 17, color: GREY, italics: true, after: 60 },
       ),
     );

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { typingIn } from "@/components/library/keys";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -158,7 +159,15 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           value={p.view}
           onValueChange={(v) => void setP({ view: v })}
           options={views.map((v) => ({ value: v.key, label: v.label, count: counts[v.key] }))}
-          className="max-w-full"
+          className="max-w-full max-md:hidden"
+        />
+        {/* Up to nine views don't fit a phone's width; there they are one pick list instead of a strip that scrolls sideways. */}
+        <ChoiceSelect
+          aria-label="Views"
+          value={p.view}
+          onValueChange={(v) => void setP({ view: v as typeof p.view })}
+          options={views.map((v) => ({ value: v.key, label: `${v.label} · ${counts[v.key] ?? 0}` }))}
+          className="w-full md:hidden"
         />
         <label className="relative w-full max-w-72 @3xl:ml-2">
           <span className="sr-only">Filter RFPs</span>

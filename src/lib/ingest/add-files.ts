@@ -29,7 +29,7 @@ export interface AddFilesInput {
   correlation_id?: string;
 }
 
-export type AddedFileText = { status: "read"; chunk_count: number } | { status: "not_readable" } | { status: "failed"; message: string };
+export type AddedFileText = { status: "read"; chunk_count: number } | { status: "no_text" } | { status: "not_readable" } | { status: "failed"; message: string };
 
 export interface AddedFile {
   package_item_id: string;
@@ -112,7 +112,8 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     if (READABLE.test(name)) {
       try {
         const r = await extractText(db, row.package_item_id, { correlation_id, actor_type: "system" });
-        text = { status: "read", chunk_count: r.chunk_count };
+        // Adversarial M8: a scanned PDF reads without error but yields nothing to extract from.
+        text = r.chunk_count > 0 ? { status: "read", chunk_count: r.chunk_count } : { status: "no_text" };
       } catch (err) {
         text = { status: "failed", message: (err as Error).message };
       }
