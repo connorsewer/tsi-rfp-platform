@@ -130,25 +130,15 @@ export function ContentEditor({
   return (
     <div className="flex flex-col gap-3">
       {(editable || history.length > 1 || copy) && !editing && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
-          {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
-          {history.length > 1 && (
-            <span className="tabular-nums">
-              Version {version}
-              {byline ? ` · ${byline}` : ""}
-            </span>
+        // The acts sit on the answer's left edge, where the eye already is; the version line goes to the right.
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-table text-muted-foreground">
+          {editable && (
+            <Button variant="outline" size="sm" onClick={open}>
+              <Pencil aria-hidden />
+              Edit
+              <KbdHint>E</KbdHint>
+            </Button>
           )}
-          {history.length > 1 && (
-            <button
-              type="button"
-              aria-expanded={showHistory}
-              onClick={() => setShowHistory((v) => !v)}
-              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring"
-            >
-              {showHistory ? "Hide history" : `History (${history.length})`}
-            </button>
-          )}
-          <span className="flex-1" />
           {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
           {editable && wordHref && (
             <a href={wordHref} download className={buttonVariants({ variant: "ghost", size: "sm" })}>
@@ -156,12 +146,22 @@ export function ContentEditor({
               Word copy
             </a>
           )}
-          {editable && (
-            <Button variant="outline" size="sm" onClick={open}>
-              <Pencil aria-hidden />
-              Edit
-              <KbdHint>E</KbdHint>
-            </Button>
+          {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
+          {history.length > 1 && (
+            <span className="ml-auto flex flex-wrap items-baseline gap-x-3 pl-2 max-sm:ml-0 max-sm:pl-0">
+              <span className="tabular-nums">
+                Version {version}
+                {byline ? ` · ${byline}` : ""}
+              </span>
+              <button
+                type="button"
+                aria-expanded={showHistory}
+                onClick={() => setShowHistory((v) => !v)}
+                className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring"
+              >
+                {showHistory ? "Hide history" : `History (${history.length})`}
+              </button>
+            </span>
           )}
         </div>
       )}

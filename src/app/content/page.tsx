@@ -37,7 +37,8 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       roster={roster}
       nowIso={now.toISOString()}
       initialSearch={q ? librarySearch(db, q) : null}
-      cleanup={<CleanupLine status={await cleanupStatus(db)} run={runLibraryCleanup} />}
+      // A server-made element passed as a prop and rendered beside siblings needs its own key, or React warns in dev.
+      cleanup={<CleanupLine key="cleanup" status={await cleanupStatus(db)} run={runLibraryCleanup} />}
       newEntry={[
         ...pending.slice(0, 1).map((u) => (
           <Link key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center rounded-xs text-table text-link underline-offset-2 hover:underline focus-visible:focus-ring">
