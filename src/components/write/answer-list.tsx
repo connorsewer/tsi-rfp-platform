@@ -165,7 +165,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
             placeholder="Filter by label or words"
             className="h-control w-full rounded-sm border border-border-strong bg-surface pr-8 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
-          <kbd className="kbd absolute top-1/2 right-2 -translate-y-1/2">/</kbd>
+          <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 max-md:hidden pointer-coarse:hidden">/</kbd>
         </label>
         <div className="@container">
         {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. Six fit as two rows of three. */}
@@ -178,6 +178,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               aria-checked={filter === f}
               // Audit RF-20: the icon filters are named for what they show, with the count.
               aria-label={`${FILTER_LABEL[f]}, ${counts[f]}`}
+              title={FILTER_LABEL[f]}
               tabIndex={filter === f ? 0 : -1}
               onClick={() => void setFilter(f === "all" ? null : f)}
               className={cn(

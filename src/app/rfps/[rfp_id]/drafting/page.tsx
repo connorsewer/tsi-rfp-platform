@@ -46,7 +46,7 @@ import { answerReviewsFor } from "@/lib/review/review-links";
 import { rfpLob } from "@/lib/people/directory";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { ANSWER_FILTERS, answerDetail, answerRows, landingRow, nextOpenRow, sentBackNote, type AnswerFilter } from "@/lib/write/answers";
+import { ANSWER_FILTERS, answerDetail, answerRows, filterOf, landingRow, matchesFilter, nextOpenRow, sentBackNote, type AnswerFilter } from "@/lib/write/answers";
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
@@ -67,6 +67,15 @@ import {
   writeAnswer,
 } from "../review/actions";
 import { TSI_ZONE } from "@/lib/time/zone";
+
+const EMPTY_FILTER: Record<AnswerFilter, string> = {
+  all: "No questions yet",
+  mine: "Nothing waiting on you",
+  todraft: "Every question has a draft",
+  review: "Nothing waiting for review",
+  flagged: "No flagged answers",
+  approved: "No approved answers yet",
+};
 
 export const metadata = { title: "Write · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -109,6 +118,9 @@ export default async function WriteAnswersPage({
 
   const filter = (ANSWER_FILTERS as readonly string[]).includes(query.filter ?? "") ? (query.filter as AnswerFilter) : "all";
   const selectedId = rows.find((r) => r.requirement_id === query.requirement)?.requirement_id ?? landingRow(rows, filter, query.q)!.requirement_id;
+  // Audit 2 RF-07: a filter with nothing in it says so instead of showing an answer from outside it.
+  const emptyFilter = filter !== "all" && !query.requirement && !rows.some((r) => matchesFilter(r, filter, query.q));
+  const toDraft = rows.filter((r) => filterOf(r) === "todraft").length;
   // Audit W-09: approving moves on to the next answer in the filter that still needs a read.
   const next = nextOpenRow(rows, selectedId, filter, query.q);
   const nextHref = next
@@ -298,6 +310,19 @@ export default async function WriteAnswersPage({
         />
         }
       >
+        {emptyFilter ? (
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+            <p className="text-reading font-semibold">{EMPTY_FILTER[filter]}</p>
+            {toDraft > 0 && filter !== "todraft" ? (
+              <p className="mt-1 text-table text-muted-foreground">
+                {toDraft === 1 ? "1 question still needs" : `${toDraft} questions still need`} a draft.{" "}
+                <Link href={`${basePath}?filter=todraft`} className="text-link underline underline-offset-2">
+                  Show them
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        ) : (
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
@@ -509,6 +534,7 @@ export default async function WriteAnswersPage({
             )}
           </div>
         </ActsProvider>
+        )}
       </WriteSplit>
     </div>
   );

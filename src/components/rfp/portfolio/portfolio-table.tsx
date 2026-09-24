@@ -21,17 +21,21 @@ export const OPTIONAL_LABELS: Record<OptionalColumn, string> = { package: "Packa
 const features = tableFeatures({ columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, PortfolioRow>();
 
-/** Widths and alignment. Fixed layout: the header row sets the widths. */
+/**
+ * Widths and alignment. Fixed layout: the header row sets the widths. Audit 2 SH-06: Tier, Gates
+ * and SME step aside below an 80rem container, so Name keeps room and nothing scrolls sideways.
+ */
+const NARROW = "@max-[80rem]:hidden";
 const COL: Record<string, { th: string; td?: string }> = {
   priority: { th: "w-[104px]" },
   name: { th: "w-auto" },
   owner: { th: "w-[120px]" },
   state: { th: "w-[160px]" },
-  tier: { th: "w-[96px]" },
-  deadline: { th: "w-[148px]", td: "tabular-nums" },
+  tier: { th: `w-[96px] ${NARROW}`, td: NARROW },
+  deadline: { th: "w-[176px]", td: "tabular-nums" },
   next: { th: "w-[196px]" },
-  gates: { th: "w-[56px] text-right", td: "text-right tabular-nums" },
-  sme: { th: "w-[48px] text-right", td: "text-right tabular-nums" },
+  gates: { th: `w-[56px] text-right ${NARROW}`, td: `text-right tabular-nums ${NARROW}` },
+  sme: { th: `w-[48px] text-right ${NARROW}`, td: `text-right tabular-nums ${NARROW}` },
   package: { th: "w-[140px]" },
   milestones: { th: "w-[88px] text-right", td: "text-right tabular-nums" },
   spend: { th: "w-[96px] text-right", td: "text-right tabular-nums" },
@@ -255,7 +259,7 @@ export function PortfolioTable({
   const columns = useColumns(nowIso, acts);
   const table = useTable({ features, columns, data: rows, getRowId: (r) => r.rfp_id, state: { columnVisibility: visible } });
   return (
-    <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label="RFPs in priority order">
+    <table className="w-full min-w-[930px] @min-[80rem]:min-w-[1110px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label="RFPs in priority order">
       <caption className="sr-only">RFPs in priority order. {PRIORITY_FORMULA}</caption>
       <thead>
         {table.getHeaderGroups().map((group) => (

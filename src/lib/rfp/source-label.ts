@@ -30,3 +30,19 @@ export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(la
   const restored = restoreLabels(labels);
   return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
 }
+
+const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+/**
+ * Questionnaire order by label: "1.2" before "1.10", Section 2 before Section 3, whatever order the
+ * sheets were read in. Rows without a label keep their place after the labelled ones. Pure.
+ */
+export function byLabel<T>(rows: T[], label: (row: T) => string | null, ordinal: (row: T) => number): T[] {
+  return [...rows].sort((a, b) => {
+    const x = label(a);
+    const y = label(b);
+    if (x && y) return collator.compare(x, y) || ordinal(a) - ordinal(b);
+    if (x || y) return x ? -1 : 1;
+    return ordinal(a) - ordinal(b);
+  });
+}

@@ -21,7 +21,8 @@ export function railCounts(db: Db, actorId: string, now: Date = new Date(), acts
   return {
     today: (acts ?? openActs(db, actorId, now)).filter((a) => a.group !== "waiting").length,
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${closed})`),
-    intake: one(sql`select count(*) as n from intake_events where state = 'received'`),
+    // Audit 2 SH-08: the same rule as the Intake page's "waiting on a person": no outcome recorded yet.
+    intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
     // D-049: what the review page holds (review-queue.ts): sent back or stale, then usable answers nobody has reviewed.
     review: one(sql`select count(*) as n from content_items where trust_status in ('review_needed', 'stale')
       or (trust_status = 'imported_unreviewed'

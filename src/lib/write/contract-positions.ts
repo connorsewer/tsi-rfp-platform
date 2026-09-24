@@ -5,6 +5,7 @@ import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { latestOutcomes } from "@/lib/outcomes/signals";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { proseText } from "@/lib/text/rich";
+import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 
 /**
  * D-036. The contract exceptions library, read from answers TSI already approved: a contract
@@ -82,6 +83,7 @@ function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition
   for (const rfp of db.select().from(rfp_opportunities).where(ne(rfp_opportunities.rfp_id, rfp_id)).all()) {
     const answers = latestResponses(db, rfp.rfp_id);
     const reqs = db.select().from(requirements).where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"))).all();
+    const fix = labelFixer(db, rfp.rfp_id);
     for (const r of reqs) {
       const a = answers.get(r.requirement_id);
       if (!a || (a.status !== "approved" && a.status !== "final") || !a.response_text.trim()) continue;
@@ -92,7 +94,7 @@ function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition
         rfp_id: rfp.rfp_id,
         rfp_label: `${rfpShortName(rfp)} (${(rfp.submission_deadline ?? a.owner_approved_at ?? rfp.created_at).slice(0, 4)})`,
         requirement_id: r.requirement_id,
-        label: r.source_label,
+        label: fix(r.source_label),
         position: positionOf(a.response_text),
         excerpt: excerpt(proseText(a.response_text)),
         approved_by: a.owner_approved_by ? (names.get(a.owner_approved_by) ?? a.owner_approved_by) : null,
@@ -119,8 +121,8 @@ export interface ContractTerm {
 /** This RFP's contract terms, in question order, each with TSI's last position on it. */
 export function contractTerms(db: Db, rfp_id: string): ContractTerm[] {
   const reqs = db.select().from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).all();
-  const terms = reqs
-    .sort((a, b) => a.ordinal - b.ordinal)
+  const fix = labelFixer(db, rfp_id);
+  const terms = byLabel(reqs, (r) => fix(r.source_label), (r) => r.ordinal)
     .flatMap((r) => {
       const clause = clauseOf(r.requirement_text, r.category);
       return clause ? [{ r, clause }] : [];
@@ -131,7 +133,7 @@ export function contractTerms(db: Db, rfp_id: string): ContractTerm[] {
     const list = prior.get(clause.key) ?? [];
     return {
       requirement_id: r.requirement_id,
-      label: r.source_label,
+      label: fix(r.source_label),
       clause,
       last: list[0] ?? null,
       earlier: list.length,
@@ -147,5 +149,5 @@ export function contractTermFor(db: Db, rfp_id: string, requirement_id: string):
   const clause = clauseOf(r.requirement_text, r.category);
   if (!clause) return null;
   const list = positionsByClause(db, rfp_id).get(clause.key) ?? [];
-  return { requirement_id, label: r.source_label, clause, last: list[0] ?? null, earlier: list.length, exceptions: list.filter((p) => p.position === "exception").length };
+  return { requirement_id, label: labelFixer(db, rfp_id)(r.source_label), clause, last: list[0] ?? null, earlier: list.length, exceptions: list.filter((p) => p.position === "exception").length };
 }

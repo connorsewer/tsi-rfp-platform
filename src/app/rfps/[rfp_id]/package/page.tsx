@@ -243,7 +243,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               }
             />
           ) : (
-            <Table className="border-t border-border @min-[40rem]:min-w-[720px]" aria-label="Package files">
+            <Table className="border-t border-border" aria-label="Package files">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">File</TableHead>
