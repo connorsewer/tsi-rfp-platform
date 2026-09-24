@@ -44,7 +44,7 @@ export const MAX_SOURCES_PER_CLAIM = 3;
 /** Best-matching sources read per sentence. Two catches a disagreement without paying for every source. */
 export const SOURCES_PER_SENTENCE = 2;
 
-const question: JudgeQuestion = {
+export const CITATION_JUDGE_QUESTION: JudgeQuestion = {
   kind: "choice",
   id: "citation",
   question: CITATION_QUESTION,
@@ -129,7 +129,7 @@ export async function checkCitations(
       // One state, one question (spike: `noul` added nothing next to the choice).
       let result;
       try {
-        result = await gateway.judge({ claim: sentence, source_passage: text }, [question], { ...opts, cache: true });
+        result = await gateway.judge({ claim: sentence, source_passage: text }, [CITATION_JUDGE_QUESTION], { ...opts, cache: true });
       } catch {
         // Audit A-04: one failed read marks that sentence, never the whole draft (which is already saved).
         return { sentence, source_id, verdict: "amber", flag: { ...base, verdict: "amber", detail: NOT_CHECKED } };

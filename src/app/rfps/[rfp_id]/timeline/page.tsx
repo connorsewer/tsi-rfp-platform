@@ -11,6 +11,6 @@ export const dynamic = "force-dynamic";
  */
 export default async function ActivityPage({ params }: PageProps<"/rfps/[rfp_id]/timeline">) {
   const { rfp_id } = await params;
-  const { rows, runs, spend } = activityView(getDb(), rfp_id);
-  return <ActivityView rfpId={rfp_id} rows={rows} runs={runs} spend={spend} />;
+  const { rows, runs, spend, work } = activityView(getDb(), rfp_id);
+  return <ActivityView rfpId={rfp_id} rows={rows} runs={runs} spend={spend} work={work} />;
 }
