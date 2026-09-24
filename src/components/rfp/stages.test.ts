@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { locate, nextStage, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
+import { locate, nextStage, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
 
 const ALL_TABS = ["package", "extraction", "requirements", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "review", "export", "submission", "submission/debrief", "timeline"];
 
 const F: StageFacts = { attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, planApproved: true, submitted: false, hasOutcome: false };
 
 describe("stages", () => {
-  it("maps every existing tab route onto Nikki's stages, Activity apart", () => {
+  it("maps every existing tab route onto Nikki's stages, The RFP and Activity apart", () => {
     const expected: Record<string, string | null> = {
-      package: "triage", extraction: "triage", requirements: "triage", decision: "triage", plan: "plan",
+      package: null, extraction: null, requirements: null, decision: "triage", plan: "plan",
       drafting: "draft", "drafting/registry": "draft", "drafting/library": "draft", review: "review",
       export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null,
     };
@@ -22,10 +22,11 @@ describe("stages", () => {
     expect(locate(["drafting"], "filter=mine").stage?.key).toBe("draft");
     expect(locate(["submission", "debrief"]).stage?.key).toBe("debrief");
     expect(locate(["timeline"]).stage).toBeNull();
+    expect(locate(["extraction"]).sub?.label).toBe("Fields");
   });
 
   it("links every sub-view to an existing tab route", () => {
-    for (const s of STAGES) for (const v of s.sub) expect(ALL_TABS).toContain(v.path.split("?")[0]);
+    for (const v of [...STAGES.flatMap((s) => s.sub), ...RFP_VIEWS]) expect(ALL_TABS).toContain(v.path.split("?")[0]);
   });
 
   it("writes progress from data and sends /rfps/[id] to the first open stage", () => {
