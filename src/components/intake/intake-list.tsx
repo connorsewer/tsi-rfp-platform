@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { label } from "@/components/rfp/labels";
@@ -28,18 +29,26 @@ function State({ r }: { r: IntakeListRow }) {
   return <StatePill mine={r.mine}>{r.mine ? "Needs a person" : label(r.state)}</StatePill>;
 }
 
+const SHOW = ["open", "all"] as const;
+
 /**
  * intake.md (WO-UI-28). The queue: full width at /intake, a 360 px list beside the detail at
- * /intake/[id] so J and K walk it. Newest first; the classifier's reading is a suggestion.
+ * /intake/[id] so J and K walk it. I-03: it opens on the items still waiting on a person, with
+ * All one click away; in All the open ones stay above the decided ones. Newest first within each.
  */
 export function IntakeList({ rows, selectedId, compact = false }: { rows: IntakeListRow[]; selectedId?: string; compact?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const [show, setShow] = useQueryState("show", parseAsStringLiteral(SHOW).withDefault("open"));
   const [cursor, setCursor] = useState<string | null>(selectedId ?? null);
   const findRef = useRef<HTMLInputElement>(null);
   const needle = q.toLowerCase().trim();
-  const shown = rows.filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle));
-  const href = (id: string) => `/intake/${id}`;
+  const openCount = rows.filter((r) => r.open).length;
+  const shown = rows
+    .filter((r) => show === "all" || r.open || r.id === selectedId)
+    .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
+    .sort((a, b) => Number(b.open) - Number(a.open));
+  const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -74,8 +83,26 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const tabs = (
+    <div role="radiogroup" aria-label="Show" className="inline-flex shrink-0 rounded-sm bg-surface-subtle p-0.5 text-[13px]">
+      {SHOW.map((v) => (
+        <button
+          key={v}
+          type="button"
+          role="radio"
+          aria-checked={show === v}
+          onClick={() => void setShow(v === "open" ? null : v)}
+          className={cn("h-6 rounded-xs px-2 whitespace-nowrap text-muted-foreground", show === v && "bg-surface font-medium text-foreground shadow-raised")}
+        >
+          {v === "open" ? "To review" : "All"}
+          <span className="ml-1 text-tertiary tabular-nums">{v === "open" ? openCount : rows.length}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   const find = (
-    <label className="relative">
+    <label className="relative min-w-0 flex-1">
       <span className="sr-only">Filter the queue</span>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
       <input
@@ -91,7 +118,10 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
   if (compact) {
     return (
       <div className="flex min-h-0 flex-col">
-        <div className="shrink-0 border-b border-border px-4 py-2">{find}</div>
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
+          {tabs}
+          {find}
+        </div>
         <ul aria-label="Intake queue" className="min-h-0 flex-1 overflow-y-auto">
           {shown.map((r) => {
             const on = r.id === selectedId;
@@ -112,13 +142,13 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                     <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{day(r.received)}</span>
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? outcomeLabel(r.review_outcome) : r.classification === "unclassified" ? "Not classified" : label(r.classification)}
+                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? outcomeLabel(r.review_outcome) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read yet" : label(r.classification)}
                   </span>
                 </Link>
               </li>
             );
           })}
-          {shown.length === 0 && <li className="px-4 py-6 text-[13px] text-muted-foreground">Nothing matches the filter.</li>}
+          {shown.length === 0 && <li className="px-4 py-6 text-[13px] text-muted-foreground">{needle ? "Nothing matches the filter." : "Nothing is waiting on a person."}</li>}
         </ul>
       </div>
     );
@@ -126,9 +156,12 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="w-60 shrink-0 px-6 pb-3">{find}</div>
+      <div className="flex max-w-md shrink-0 items-center gap-3 px-6 pb-3">
+        {tabs}
+        {find}
+      </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Intake queue, newest first">
+        <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Intake queue">
           <thead>
             <tr>
               <th scope="col" className={cn(TH, "w-[90px] pl-6")}>
@@ -194,7 +227,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
             {shown.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-6 py-6 text-muted-foreground">
-                  Nothing matches the filter.
+                  {needle ? "Nothing matches the filter." : "Nothing is waiting on a person. All shows what was decided."}
                 </td>
               </tr>
             )}

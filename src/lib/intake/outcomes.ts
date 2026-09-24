@@ -1,16 +1,38 @@
 /** Pure and client-safe: the intake page's outcome words (WO-UI-28). */
 
-/** intake.md (WO-UI-28): the outcomes a person records here, in the page's order and words. Convert has its own sheet. */
+/** intake.md (WO-UI-28): the outcomes that only record a decision, in the page's order and words. */
 export const INTAKE_OUTCOMES = [
   { value: "routed", label: "Route to an owner" },
   { value: "parked", label: "Park" },
   { value: "deleted_untracked", label: "Close, not tracked" },
   { value: "passed_before_zoho", label: "Close, passed before Zoho" },
 ] as const;
+
+/**
+ * Audit I-02: the one list both Today and the Intake page offer. The last two act as well as
+ * record: Convert creates an RFP, and Add to an RFP moves the files into one already on file.
+ */
+export const CONVERT_OUTCOME = "converted_to_rfp_opportunity";
+export const ADD_TO_RFP_OUTCOME = "added_to_rfp";
+export const INTAKE_DECISIONS = [
+  { value: CONVERT_OUTCOME, label: "Convert to an RFP" },
+  { value: ADD_TO_RFP_OUTCOME, label: "Add to an RFP on file" },
+  ...INTAKE_OUTCOMES,
+] as const;
+
 export const CLOSING_OUTCOMES: readonly string[] = ["deleted_untracked", "passed_before_zoho"];
-export const outcomeLabel = (v: string | null) => INTAKE_OUTCOMES.find((o) => o.value === v)?.label ?? (v === "converted_to_rfp_opportunity" ? "Converted to an RFP" : v);
+export const outcomeLabel = (v: string | null) =>
+  v === CONVERT_OUTCOME ? "Converted to an RFP" : v === ADD_TO_RFP_OUTCOME ? "Added to an RFP" : (INTAKE_OUTCOMES.find((o) => o.value === v)?.label ?? v);
 
 /** The classifier's recommended action as an outcome to mark "suggested", when one maps. */
 export function suggestedOutcome(recommended_action: string | null): string | null {
-  return recommended_action === "route" || recommended_action === "urgent_review" ? "routed" : recommended_action === "park" ? "parked" : recommended_action === "close" ? "deleted_untracked" : null;
+  return recommended_action === "create_rfp_record"
+    ? CONVERT_OUTCOME
+    : recommended_action === "route" || recommended_action === "urgent_review"
+      ? "routed"
+      : recommended_action === "park"
+        ? "parked"
+        : recommended_action === "close"
+          ? "deleted_untracked"
+          : null;
 }

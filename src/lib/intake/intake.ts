@@ -295,11 +295,17 @@ export function classificationFailures(db: Db): Map<string, string> {
   const rows = db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.event_type, "intake_event.classified"), eq(workflow_events.reason, CLASSIFICATION_UNAVAILABLE)))
+    .where(eq(workflow_events.event_type, "intake_event.classified"))
+    .orderBy(workflow_events.sequence)
     .all();
+  // Only the latest attempt counts: a later successful read clears an earlier refusal.
   const out = new Map<string, string>();
   for (const row of rows) {
     if (!row.intake_event_id) continue;
+    if (row.reason !== CLASSIFICATION_UNAVAILABLE) {
+      out.delete(row.intake_event_id);
+      continue;
+    }
     const meta = row.metadata as { error?: string };
     out.set(row.intake_event_id, meta.error ?? CLASSIFICATION_UNAVAILABLE);
   }
@@ -393,6 +399,7 @@ const STATE_FOR_OUTCOME: Record<(typeof E.INTAKE_REVIEW_OUTCOME)[number], (typeo
   routed: "routed",
   parked: "parked",
   converted_to_rfp_opportunity: "package_acquisition",
+  added_to_rfp: "added_to_rfp",
   pending: "received",
 };
 
@@ -426,8 +433,8 @@ export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
       review_outcome: input.review_outcome,
       reviewed_by: input.reviewed_by,
       reviewed_at,
-      // Conversion sets the state itself, once the RFP row exists.
-      state: input.review_outcome === "converted_to_rfp_opportunity" ? row.state : STATE_FOR_OUTCOME[input.review_outcome],
+      // Conversion and adding to an RFP set the state themselves, once the files have moved.
+      state: input.review_outcome === "converted_to_rfp_opportunity" || input.review_outcome === "added_to_rfp" ? row.state : STATE_FOR_OUTCOME[input.review_outcome],
       updated_at: reviewed_at,
     })
     .where(eq(intake_events.intake_event_id, input.intake_event_id))
