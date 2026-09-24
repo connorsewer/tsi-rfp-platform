@@ -32,6 +32,15 @@ const sourceWord = (s: string) => {
   return head[0].toUpperCase() + head.slice(1);
 };
 
+/** RF-38: what the number check found in an answer that states the fact, said beside its link. A match says nothing. */
+const USE_WORD: Record<FactUse["verdict"], string> = { green: "", amber: "unconfirmed", red: "differs", blocked: "blocked" };
+const USE_TITLE: Record<FactUse["verdict"], (label: string) => string> = {
+  green: (l) => `Answer ${l} states this fact and matches it`,
+  amber: (l) => `Answer ${l} states this fact, but the number check couldn't confirm it`,
+  red: (l) => `Answer ${l} states a figure that differs from this fact. Open it to fix the answer`,
+  blocked: (l) => `Answer ${l} states a figure the registry blocks. Open it to fix the answer`,
+};
+
 function ProofCell({ row }: { row: RegistryRow }) {
   const { proof } = row;
   if (proof.kind === "pending")
@@ -156,7 +165,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
               <th scope="col" className={cn(TH, "w-[200px]")}>
                 Supersedes
               </th>
-              <th scope="col" className={cn(TH, "w-[96px] pr-6")}>
+              <th scope="col" className={cn(TH, "w-[160px] pr-6")} title="Answers on this RFP that state this fact">
                 Used in
               </th>
             </tr>
@@ -234,16 +243,20 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                   </td>
                   <td className={cn(TD, "max-w-0 pr-6")}>
                     <span className="flex flex-wrap gap-x-2 tabular-nums">
-                      {r.used.map((u) => (
-                        <Link
-                          key={u.requirement_id}
-                          href={`/rfps/${rfpId}/drafting?requirement=${u.requirement_id}`}
-                          title={`Number check ${u.verdict}`}
-                          className={cn("rounded-xs underline underline-offset-2 outline-none focus-visible:focus-ring", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
-                        >
-                          {u.label}
-                        </Link>
-                      ))}
+                      {r.used.map((u) => {
+                        const off = USE_WORD[u.verdict];
+                        return (
+                          <Link
+                            key={u.requirement_id}
+                            href={`/rfps/${rfpId}/drafting?requirement=${u.requirement_id}`}
+                            title={USE_TITLE[u.verdict](u.label)}
+                            className={cn("rounded-xs underline underline-offset-2 outline-none focus-visible:focus-ring", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
+                          >
+                            {u.label}
+                            {off && <span className="text-meta"> {off}</span>}
+                          </Link>
+                        );
+                      })}
                     </span>
                   </td>
                 </tr>
