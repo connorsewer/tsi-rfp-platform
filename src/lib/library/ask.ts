@@ -1,7 +1,8 @@
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { content_items } from "@/lib/domain/schema";
+import { ai_runs, content_items } from "@/lib/domain/schema";
+import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
 import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { searchContent } from "@/lib/retrieve/search";
@@ -60,6 +61,32 @@ export interface ComposedAnswer {
   open_questions: string[];
   cost_usd: number;
   ai_run_id: string;
+}
+
+/** The task's fixed prompt, and a short suggested answer, in tokens (from local runs: about 2,300 in and 800 out). */
+const ASK_PROMPT_TOKENS = 1_000;
+const ASK_OUTPUT_TOKENS = 800;
+
+/**
+ * What one suggested answer costs, shown before it's written. The average of earlier library
+ * asks when there are any; otherwise the token math on the entries shown, at the reasoning
+ * tier's price. Drafting an RFP answer reads far more (the RFP's context and more sources), so
+ * its average isn't used here: it made this read about ten times too high.
+ */
+export async function estimatedAskCostUsd(db: Db, question: string, ids: string[]): Promise<number | null> {
+  const runs = db
+    .select({ cost: ai_runs.cost_usd })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.task_id, contentRetrievalAndResponseDraftTask.id), eq(ai_runs.status, "ok"), isNull(ai_runs.rfp_id)))
+    .all()
+    .filter((r) => r.cost !== null);
+  if (runs.length > 0) return runs.reduce((sum, r) => sum + (r.cost ?? 0), 0) / runs.length;
+  const tiers = await getTiers(db);
+  const price = (await getPrices(db))[tiers[contentRetrievalAndResponseDraftTask.tier].model_id];
+  if (!price) return null;
+  const rows = ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : [];
+  const chars = question.length + rows.reduce((n, r) => n + frozenSlice({ title: r.title, body: r.content_text_or_reference }).length, 0);
+  return ((chars / 4 + ASK_PROMPT_TOKENS) * price.input_per_million_usd + ASK_OUTPUT_TOKENS * price.output_per_million_usd) / 1_000_000;
 }
 
 /** A suggested answer from the entries shown, citing them. Throws what the gateway throws. */

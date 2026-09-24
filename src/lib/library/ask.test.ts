@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items } from "@/lib/domain/schema";
+import { ai_runs, content_items } from "@/lib/domain/schema";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
-import { askLibrary, composeAnswer } from "./ask";
+import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
+import { askLibrary, composeAnswer, estimatedAskCostUsd } from "./ask";
 
 const ENTRIES = [
   ["Do you encrypt consumer data at rest?", "Consumer data is encrypted at rest with AES-256 in every data center."],
@@ -76,5 +77,25 @@ describe("Search and ask (audit A-01)", () => {
     expect(sources).toEqual([ids[0], ids[3]]);
     expect(r).toMatchObject({ cost_usd: 0.04, sources: [{ content_item_id: ids[0], rank: 1 }, { content_item_id: ids[3], rank: 2 }], open_questions: ["Key rotation"] });
     expect(await composeAnswer(db, gateway, "Anything?", [], "c")).toHaveProperty("refused");
+  });
+});
+
+describe("the cost shown before a suggested answer", () => {
+  const run = (db: Db, cost: number, rfp_id: string | null) =>
+    db
+      .insert(ai_runs)
+      .values({ correlation_id: "c", task_id: "AI-TASK-009", task_version: "1.0.0", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd: cost, rfp_id })
+      .run();
+
+  it("reads earlier library asks, not RFP drafting, which reads far more", async () => {
+    const { db, ids } = seed();
+    run(db, 0.1, "an-rfp");
+    // No library ask yet: the token math on the four short entries, at the reasoning tier's price, not the RFP's $0.10.
+    const price = (await getPrices(db))[(await getTiers(db)).reasoning.model_id];
+    const chars = "Do you encrypt data?".length + ENTRIES.reduce((n, [t, b]) => n + t.length + 1 + b.length, 0);
+    expect(await estimatedAskCostUsd(db, "Do you encrypt data?", ids)).toBeCloseTo(((chars / 4 + 1_000) * price.input_per_million_usd + 800 * price.output_per_million_usd) / 1_000_000, 8);
+    run(db, 0.008, null);
+    run(db, 0.01, null);
+    expect(await estimatedAskCostUsd(db, "Do you encrypt data?", ids)).toBeCloseTo(0.009, 6);
   });
 });
