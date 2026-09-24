@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
-import { ACTIVITY_PATH, locate, stageProgress, STAGES, type StageFacts } from "./stages";
+import { ACTIVITY_PATH, locate, RFP_VIEWS, stageProgress, STAGES, type StageFacts } from "./stages";
 
 export interface SubCounts {
   answers: number;
@@ -40,6 +40,8 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
   const progress = STAGES.map((s) => stageProgress(s.key, facts));
   const here = progress.findIndex((p) => !p.done);
   const onActivity = rest[0] === ACTIVITY_PATH;
+  // The RFP's full views (Files, Fields, Requirements) sit under no stage; their tabs stand in.
+  const views = active ? (active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null) : activeSub ? { label: "The RFP", items: RFP_VIEWS } : null;
   return (
     <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 sm:px-6">
       <nav aria-label="Stages" className="-mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] max-sm:-mx-4 max-sm:px-2">
@@ -80,11 +82,11 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
       </nav>
       {/* Phones: the status line takes its own row, left-aligned; desktop keeps the #77 layout. */}
       {status && <div className="ml-auto flex min-w-64 flex-1 justify-end max-sm:ml-0 max-sm:min-w-0 max-sm:basis-full max-sm:justify-start max-sm:py-1.5">{status}</div>}
-      {active && active.sub.length > 1 && (
+      {views && (
         <SubNav
-          label={`${active.label} views`}
+          label={views.label}
           className={cn("mb-1 h-7 shrink-0 max-sm:mb-2 max-sm:ml-0 max-sm:max-w-full max-sm:shrink", status ? "ml-4" : "ml-auto")}
-          items={active.sub.map((v) => {
+          items={views.items.map((v) => {
             const key = SUB_COUNT[v.path];
             const show = key && (key !== "fieldsMissing" || counts[key] > 0);
             return {
