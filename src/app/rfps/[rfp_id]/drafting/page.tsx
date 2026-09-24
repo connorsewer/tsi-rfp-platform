@@ -207,7 +207,7 @@ export default async function WriteAnswersPage({
           }
         />
 
-        <ActsProvider text={item?.response_text ?? ""}>
+        <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""}>
           <div className="flex min-h-0 min-w-0 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
 import { plainText } from "@/lib/text/rich";
+import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { typingIn } from "../keys";
 
 export interface VersionLine {
@@ -94,6 +95,8 @@ export function ContentEditor({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      // Audit IX-09: keys typed in a sheet or the palette stay there.
+      if (e.defaultPrevented || overlayOpen(document.getElementById(ids.title))) return;
       if (editing) {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
@@ -110,7 +113,8 @@ export function ContentEditor({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editing, editable, submit, cancel, open]);
+  }, [editing, editable, submit, cancel, open, ids.title]);
+  useUnsavedGuard(editing && dirty, "Discard your changes to this entry?");
 
   const latest = history.at(-1);
   const byline = latest && history.length > 1 ? `${latest.how} by ${latest.who}, ${latest.at}` : null;
