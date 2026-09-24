@@ -4,6 +4,7 @@ import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { SettingsNav } from "@/components/shell/settings-nav";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
@@ -65,17 +66,18 @@ export default async function AgentsPage() {
           description={
             on
               ? "Point any MCP client at this address with a key below."
-              : "The address is closed. It opens when AGENT_ACCESS is set to on for the server in Railway, and closes again the moment it is set to anything else."
+              : "The address is closed. Whoever runs the server opens it, and can close it again at any moment."
           }
         >
           <div className="flex flex-col gap-3">
             <CopyText text={endpoint} />
             <p className="text-meta text-muted-foreground">Claude Code:</p>
-            <CopyText text={`claude mcp add --transport http rfx ${endpoint} --header "Authorization: Bearer <key>"`} />
+            <CopyText code text={`claude mcp add --transport http rfx ${endpoint} --header "Authorization: Bearer <key>"`} />
+            {!on && <Advanced>Set AGENT_ACCESS to on for the service in Railway. Any other value closes it.</Advanced>}
           </div>
         </SettingsGroup>
 
-        <SettingsGroup id="new-key" title="New key" description="Each key acts for the RFP lead, within its lanes and daily cap, until it expires. Everything it changes is recorded as agent.<name>.">
+        <SettingsGroup id="new-key" title="New key" description="Each key acts for the RFP lead, within its lanes and daily cap, until it expires. Everything it changes is recorded under its name.">
           <NewKeyForm />
         </SettingsGroup>
 

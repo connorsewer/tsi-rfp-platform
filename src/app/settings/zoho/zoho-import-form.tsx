@@ -72,7 +72,7 @@ export function ZohoImportForm() {
       />
       {!preview && (
         <span className="inline-flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" disabled={reading} aria-busy={reading} onClick={() => input.current?.click()}>
+          <Button type="button" disabled={reading} aria-busy={reading} onClick={() => input.current?.click()}>
             {reading ? <LoaderCircle aria-hidden className="animate-spin" /> : <FileUp aria-hidden className="size-3.5" />}
             {reading ? "Reading the export" : "Choose the Zoho export"}
           </Button>
