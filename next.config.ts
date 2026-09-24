@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "50mb" },
     proxyClientMaxBodySize: "50mb",
   },
+  // Audit P6: People moved to its own top-level route to match the rail.
+  async redirects() {
+    return [{ source: "/settings/people", destination: "/people", permanent: false }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

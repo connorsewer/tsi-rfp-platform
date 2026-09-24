@@ -156,8 +156,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
           </section>
 
           <section aria-labelledby="outcome-h" className="flex flex-col gap-3 border-t border-border pt-4">
-            <h2 id="outcome-h" className={H2}>
-              Record an outcome
+            {/* Audit SH-18: an open form already reads "Outcome"; the heading shows only over a recorded one. */}
+            <h2 id="outcome-h" className={row.converted_rfp_id || row.review_outcome ? H2 : "sr-only"}>
+              Outcome
             </h2>
             {row.converted_rfp_id ? (
               <p className="text-table">

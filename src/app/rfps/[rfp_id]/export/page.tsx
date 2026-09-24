@@ -1,4 +1,5 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
+import Link from "next/link";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
@@ -36,6 +37,20 @@ function FileLine({ event, counts, inline }: { event: ExportEventRow; counts: st
         Open event
       </TextLink>
     </Tag>
+  );
+}
+
+/** One file: its name and what it holds on the left, its buttons on the right. */
+function FileRow({ name, what, line, children }: { name: React.ReactNode; what: React.ReactNode; line?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 first:pt-0">
+      <span className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
+        <span className="text-table font-medium break-words">{name}</span>
+        <span className="text-meta text-pretty text-muted-foreground">{what}</span>
+        {line}
+      </span>
+      <span className="flex shrink-0 flex-wrap items-center gap-2">{children}</span>
+    </li>
   );
 }
 
@@ -92,14 +107,20 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             </p>
             <Meter value={approvedCount} max={questions.length} label="Questions approved" barClassName="w-full max-w-48" />
             {emptySlots > 0 && <p className="text-table text-muted-foreground">{plural(emptySlots, "questionnaire cell")} would go out empty.</p>}
-            {open.length > 0 && <TextLink href={openHref} className="w-fit text-table">Open the {open.length.toLocaleString()} still to approve</TextLink>}
           </>
         )}
       </RailBlock>
+      {/* Audit RF-17 (P3): while answers are open, the next act is approving them; once all are in, it is the buyer's file. */}
       <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
-        <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
-          Download the Word document
-        </a>
+        {open.length > 0 ? (
+          <Link href={openHref} className={buttonVariants({ variant: "default" })}>
+            Open the {open.length.toLocaleString()} still to approve
+          </Link>
+        ) : (
+          <a href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
+            Download the Word document
+          </a>
+        )}
         <p className="text-meta text-pretty text-muted-foreground">Every export is a new file, kept on the RFP&rsquo;s Activity. The buyer&rsquo;s originals are never edited, and nothing is sent anywhere.</p>
       </div>
     </>
@@ -115,21 +136,26 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
       />
       <StageColumns rail={rail} railLabel="Pre-flight and the export">
         <div className="border-t border-border">
-          <Section n={1} id="s-docx" title="Response files" ev={docx ? `event:${docx.sequence}` : undefined}>
+          <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
-              <li className="flex flex-col gap-0.5 border-t border-border py-2 first:border-t-0 first:pt-0">
-                <span className="text-table font-medium">Word document</span>
-                <span className="text-meta text-pretty text-muted-foreground">Approved answers in requirement order, with sources and checks. Everything still open is listed at the end under &ldquo;Not yet approved&rdquo;.</span>
-                {docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
-              </li>
+              <FileRow
+                name="Word document"
+                what="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under &ldquo;Not yet approved&rdquo;."
+                line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
+              >
+                <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Download .docx
+                </a>
+              </FileRow>
               {questionnaires.map((q) => {
                 const f = filled.get(q.package_item_id);
                 return (
-                  <li key={q.package_item_id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-t border-border py-2">
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="text-table font-medium break-words">{q.original_filename ?? q.normalized_display_name}</span>
-                      <span className="text-meta text-muted-foreground">Every approved answer in the cell its requirement names; the buyer&rsquo;s formatting is kept.</span>
-                      {f && (
+                  <FileRow
+                    key={q.package_item_id}
+                    name={q.original_filename ?? q.normalized_display_name}
+                    what="Every approved answer in the cell its requirement names; the buyer&rsquo;s formatting is kept."
+                    line={
+                      f && (
                         <FileLine
                           event={f}
                           counts={[
@@ -139,12 +165,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                             .filter(Boolean)
                             .join(", ")}
                         />
-                      )}
-                    </span>
+                      )
+                    }
+                  >
                     <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      Download
+                      Download .xlsx
                     </a>
-                  </li>
+                  </FileRow>
                 );
               })}
             </ul>
@@ -155,14 +182,15 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             )}
           </Section>
 
-          <Section n={2} id="s-word" title="Edit in Word">
-            <div className="flex flex-wrap items-center gap-2">
-              <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline" })}>
-                Download working copy
-              </a>
-              <UploadCopy upload={uploadEditedCopy.bind(null, rfp_id)} />
-            </div>
-            <Quiet>Every answer, drafts included, with a box for each one still unwritten. Edit it in Word, Track Changes on if you like, and upload it: each changed answer comes back to accept or reject.</Quiet>
+          <Section n={2} id="s-word" title="For editing">
+            <ul className="flex flex-col">
+              <FileRow name="Working copy" what="Every answer, drafts included, with a box for each one still unwritten. Edit it in Word, Track Changes on if you like, and upload it: each changed answer comes back to accept or reject.">
+                <a id="export-working" href={`/rfps/${rfp_id}/export/word`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Download .docx
+                </a>
+                <UploadCopy size="sm" label="Upload edited copy" upload={uploadEditedCopy.bind(null, rfp_id)} />
+              </FileRow>
+            </ul>
             {uploads.length > 0 && (
               <ul className="flex flex-col text-table">
                 {uploads.slice(0, 5).map((u) => (

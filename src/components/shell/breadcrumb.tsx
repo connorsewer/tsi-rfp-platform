@@ -2,7 +2,8 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { locate } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, SEGMENT_LABELS } from "./nav";
 import { cn } from "@/lib/utils";
 import { useShellState } from "./shell-state";
@@ -11,11 +12,34 @@ import { useShellState } from "./shell-state";
  * Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped.
  * A name shows only once the shell state is for this very id, so a crumb never names the previous RFP (audit T-08).
  */
+type Crumb = { label: string; href: string; last: boolean };
+
+/**
+ * Audit RF-10: inside an RFP the crumb names the stage as the stage bar does, then the view when
+ * the stage has more than one ("Draft › Library used", "The RFP › Fields").
+ */
+function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
+  const { stage, sub } = locate(rest, search);
+  if (!stage && !sub) return [{ label: "Activity", href: `${rfpHref}/${rest.join("/")}`, last: true }];
+  const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
+  const showSub = sub && (!stage || stage.sub.length > 1);
+  const head = stage ? { label: stage.label, href: `${rfpHref}/${stage.sub[0].path}` } : { label: "The RFP", href: `${rfpHref}/${sub!.path}` };
+  return showSub ? [{ ...head, last: false }, { label: sub!.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
+}
+
+/** Audit SH-03: Policy is a Settings view, so it crumbs as Settings › Policy like Agents and Zoho. */
+function settingsPlace(segments: string[]): Crumb[] | null {
+  return segments[0] === "policy" ? [{ label: "Settings", href: "/settings", last: false }, { label: "Policy", href: "/policy", last: true }] : null;
+}
+
 export function Breadcrumb() {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const shell = useShellState();
   const segments = pathname.split("/").filter(Boolean);
-  const crumbs = segments.flatMap((segment, i) => {
+  const inRfp = segments[0] === "rfps" && segments.length > 2;
+  const settings = settingsPlace(segments);
+  const crumbs: Crumb[] = settings ?? segments.slice(0, inRfp ? 2 : segments.length).flatMap((segment, i) => {
     const inContent = segments[0] === "content";
     const isRfpId = segments[0] === "rfps" && i === 1;
     const isItemId = inContent && i === 1 && !CONTENT_SEGMENT_LABELS[segment] && !SEGMENT_LABELS[segment];
@@ -31,7 +55,10 @@ export function Breadcrumb() {
     if (!label) return [];
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });
-  if (crumbs.length === 0) return null;
+  if (inRfp && !settings) crumbs.push(...rfpPlace(`/rfps/${segments[1]}`, segments.slice(2), search));
+  // Audit SH-29: a one-level page's crumb only repeats its title. A lone crumb above the page
+  // (an intake item) stays as the way back.
+  if (crumbs.length === 0 || (crumbs.length === 1 && crumbs[0].last)) return null;
   // Phones show only where you are, with a back link to the level above: a chain of truncated crumbs reads as nothing.
   // When the page's own segment has no crumb (an intake item), the last crumb is the level above
   // and stays on phones as the back link.
