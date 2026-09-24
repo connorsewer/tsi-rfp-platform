@@ -14,9 +14,16 @@ export type GateResult = "open" | "allowed" | "challenge";
 
 export function checkSiteGate(pathname: string, authorization: string | null, password = process.env.SITE_PASSWORD): GateResult {
   if (!password) return "open";
-  if (isReviewPath(pathname)) return "open";
+  if (isReviewPath(pathname) || isAgentPath(pathname)) return "open";
   return hasSiteAccess(authorization, password) ? "allowed" : "challenge";
 }
+
+/**
+ * D-079. The agent endpoint takes an agent key instead of the site password, and checks it
+ * itself (src/app/api/mcp/route.ts). The key opens nothing else, and the password opens nothing here.
+ */
+export const AGENT_PATH = "/api/mcp";
+export const isAgentPath = (pathname: string) => pathname === AGENT_PATH;
 
 /** The paths an outside reviewer opens without the site password. */
 export function isReviewPath(pathname: string): boolean {

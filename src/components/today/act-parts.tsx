@@ -2,6 +2,7 @@ import {
   BadgeCheck,
   CalendarCheck,
   CalendarClock,
+  Bot,
   ClipboardCheck,
   ClipboardList,
   FileSearch,
@@ -52,6 +53,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   renew_documents: CalendarClock,
   directory_gaps: UsersRound,
   waiting_sme: UserRound,
+  agent_request: Bot,
 };
 
 export function Avatar({ name, size = "md", className }: { name: string; size?: "sm" | "md"; className?: string }) {

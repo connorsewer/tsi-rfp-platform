@@ -859,3 +859,52 @@ export const settings = sqliteTable("settings", {
   value: json<unknown>().notNull(),
   updated_at: now().notNull(),
 });
+
+/**
+ * D-079. A key an agent uses to reach /api/mcp. Only the sha256 of the key is kept, like review
+ * links; the key itself is shown once. Each key acts for one named person, within its lanes and
+ * its daily cap, until it expires or is revoked.
+ */
+export const agent_keys = sqliteTable("agent_keys", {
+  key_id: uuid().primaryKey(),
+  name: text().notNull().unique(),
+  key_hash: text().notNull().unique(),
+  /** First characters of the key, so a person can tell keys apart. */
+  key_hint: text().notNull(),
+  on_behalf_of: text().notNull(),
+  lanes: json<Array<(typeof E.AGENT_LANE)[number]>>().notNull(),
+  daily_cap_usd: real().notNull(),
+  expires_at: text().notNull(),
+  created_by: text().notNull(),
+  created_at: now().notNull(),
+  revoked_at: text(),
+  revoked_by: text(),
+  last_used_at: text(),
+});
+
+/**
+ * D-079. An agent's ask for something only a person may do (AGENTS.md rule 12). It shows in
+ * Today; the person does the act there, and the request records how it ended.
+ */
+export const agent_requests = sqliteTable(
+  "agent_requests",
+  {
+    request_id: uuid().primaryKey(),
+    agent_name: text().notNull(),
+    on_behalf_of: text().notNull(),
+    kind: text({ enum: E.AGENT_REQUEST_KIND }).notNull(),
+    rfp_id: text(),
+    /** The answers, library entries or other rows the ask is about. */
+    object_ids: json<string[]>().notNull().default([]),
+    /** The agent's one-line ask, shown as the card's title. */
+    summary: text().notNull(),
+    /** Why the agent thinks the person should say yes. Agent-written: shown as the agent's words. */
+    rationale: text(),
+    status: text({ enum: E.AGENT_REQUEST_STATUS }).notNull().default("open"),
+    created_at: now().notNull(),
+    decided_by: text(),
+    decided_at: text(),
+    decision_note: text(),
+  },
+  (t) => [index("agent_requests_status_idx").on(t.status, t.created_at)],
+);
