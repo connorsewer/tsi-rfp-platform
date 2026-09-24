@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
+import { cleanLine } from "@/lib/shell/clean-text";
 
 export interface CreateRfpResult {
   ok: boolean;
@@ -16,8 +17,8 @@ export interface CreateRfpResult {
 
 /** Minimal RFP row plus its append-only rfp.created event (AGENTS.md rule 7). */
 export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
-  const rfp_name = String(formData.get("rfp_name") ?? "").trim();
-  const issuer_name = String(formData.get("issuer_name") ?? "").trim();
+  const rfp_name = cleanLine(formData.get("rfp_name"));
+  const issuer_name = cleanLine(formData.get("issuer_name"));
   const lob = String(formData.get("line_of_business") ?? "");
   const entity = String(formData.get("entity") ?? "");
   const deadline = String(formData.get("submission_deadline") ?? "").trim();

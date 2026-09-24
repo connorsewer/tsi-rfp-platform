@@ -41,8 +41,9 @@ function basicPassword(header: string | null): string | null {
   return colon === -1 ? null : decoded.slice(colon + 1);
 }
 
-// Hash first so the comparison is constant-time whatever the lengths.
+// Hash first so the comparison is constant-time whatever the lengths. NFC, so an accented or
+// emoji password typed on a Mac matches the same characters set on the server.
 function sameSecret(a: string, b: string): boolean {
-  const digest = (s: string) => createHash("sha256").update(s).digest();
+  const digest = (s: string) => createHash("sha256").update(s.normalize("NFC")).digest();
   return timingSafeEqual(digest(a), digest(b));
 }
