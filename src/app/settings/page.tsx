@@ -135,6 +135,25 @@ export default async function SettingsPage() {
                   </TableCell>
                 </TableRow>
               ))}
+              <TableRow className="hover:bg-transparent">
+                <TableHead scope="row" className="h-auto bg-transparent text-table font-normal text-foreground">
+                  Jev checks
+                  <span className="ml-1.5 text-meta text-muted-foreground">last 24 hours</span>
+                </TableHead>
+                <TableCell>
+                  <Meter value={view.jev.calls} max={view.jev.limit} label="Jev checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} />
+                </TableCell>
+                <TableCell className="text-right">
+                  {view.jev.calls >= view.jev.limit ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-sm bg-gov-blocked px-1.5 py-0.5 text-meta font-semibold text-on-gov-blocked">
+                      <OctagonX aria-hidden className="size-3.5" />
+                      Limit reached
+                    </span>
+                  ) : (
+                    `${(view.jev.limit - view.jev.calls).toLocaleString()} reads`
+                  )}
+                </TableCell>
+              </TableRow>
             </TableBody>
             <TableFooter className="bg-transparent">
               <TableRow className="hover:bg-transparent">

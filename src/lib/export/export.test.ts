@@ -129,7 +129,7 @@ describe("exportApprovedDocx", () => {
     // The unapproved requirement is named in the list, not answered.
     expect(xml).toContain("Requirement 1");
     expect(xml).toContain("Access control policy (approved trusted)");
-    expect(xml).toContain("Confidence: high; checks: 1 green, 1 amber, 0 red.");
+    expect(xml).toContain("Weakest check: high; checks: 1 green, 1 amber, 0 red.");
     // The long company name appears once, in the footer, not in the body.
     expect(xml).not.toContain("Transworld Systems Inc.");
     expect(execFileSync("unzip", ["-p", file, "word/footer1.xml"], { encoding: "utf8" })).toContain("Transworld Systems Inc.");
