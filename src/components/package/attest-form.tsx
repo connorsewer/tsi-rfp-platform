@@ -31,12 +31,15 @@ export function AttestForm({
   actorName = "Nikki Parker",
   defaults,
   submit,
+  onDone,
 }: {
   rfpId: string;
   actorId: string;
   actorName?: string;
   defaults: ChecklistDefaults | null;
   submit: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
+  /** After a recorded attestation, e.g. to close the sheet it sits in. */
+  onDone?: () => void;
 }) {
   const [result, setResult] = useState<PackageActionResult | null>(null);
   const [pending, start] = useTransition();
@@ -53,6 +56,7 @@ export function AttestForm({
           setResult(next);
           if (next.ok) {
             toast(next.message);
+            onDone?.();
             router.refresh();
           }
         });

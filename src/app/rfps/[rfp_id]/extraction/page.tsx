@@ -29,7 +29,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
     <div className="flex flex-wrap items-center gap-3">
       <JobStatus job={job} what="Extraction" />
       {locked && !running ? (
-        <span className="text-[13px] text-muted-foreground">{locked}</span>
+        <span className="text-table text-muted-foreground">{locked}</span>
       ) : (
         <RunExtraction rfpId={rfp_id} start={startExtraction} running={running} label={fields.length ? "Run extraction again" : "Run extraction"} />
       )}
