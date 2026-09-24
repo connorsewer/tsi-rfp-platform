@@ -75,7 +75,7 @@ export function judgePromptHash(state: Record<string, unknown>, questions: Judge
 /**
  * Audit A-07. The newest TypeSafe read of exactly this state and these questions, or null. Only
  * TypeSafe reads are reused: they are calibrated, and the fallback logs its runs under the hash
- * of its own prompt. Answers every question asked or it is not a hit.
+ * of its own prompt.
  */
 export function storedJudgeRead(db: Db, state: Record<string, unknown>, questions: JudgeQuestion[]): JudgeResult | null {
   const row = db
@@ -85,7 +85,7 @@ export function storedJudgeRead(db: Db, state: Record<string, unknown>, question
     .orderBy(desc(ai_runs.generated_at))
     .get();
   const answers = (row?.output as { answers?: JudgeAnswer[] } | null)?.answers;
-  if (!row || !answers || !questions.every((q) => answers.some((a) => a.id === q.id && a.kind === q.kind))) return null;
+  if (!row || !answers?.length) return null;
   return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: row.ai_run_id, cached: true };
 }
 
