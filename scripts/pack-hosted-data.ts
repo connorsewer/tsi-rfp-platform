@@ -8,6 +8,8 @@
  *
  * The live db is only read. In the copy, the spend window starts now, so laptop spend
  * doesn't count against the hosted ceiling (the ceiling itself comes from the host's env).
+ * Env: DATABASE_PATH picks the db; PACK_DATA_DIR the folder holding packages, intake and
+ * library (default ./data), for a library built somewhere else, like the clean room.
  */
 import Database from "better-sqlite3";
 import { execFileSync } from "node:child_process";
@@ -36,8 +38,10 @@ async function main() {
   db.$client.close();
 
   const out = path.join("data", "hosted-data.tar.gz");
-  const folders = ["packages", "intake", "library"].filter((d) => fs.existsSync(path.join("data", d)));
-  execFileSync("tar", ["czf", out, "-C", stage, "hosted.sqlite", "-C", path.resolve("data"), ...folders]);
+  const dataDir = path.resolve(process.env.PACK_DATA_DIR ?? "data");
+  const folders = ["packages", "intake", "library"].filter((d) => fs.existsSync(path.join(dataDir, d)));
+  // A trailing -C with nothing after it is an error, so the folders' -C comes only with folders.
+  execFileSync("tar", ["czf", out, "-C", stage, "hosted.sqlite", ...(folders.length ? ["-C", dataDir, ...folders] : [])]);
   fs.rmSync(stage, { recursive: true, force: true });
 
   const mb = (fs.statSync(out).size / 1_048_576).toFixed(1);
