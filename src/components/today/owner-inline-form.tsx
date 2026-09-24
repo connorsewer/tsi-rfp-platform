@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -100,7 +101,8 @@ export function OwnerInlineForm({
       <ActBar actor={actorName}>
         {!ready && <span className="text-meta text-muted-foreground">Choose an owner, a lead, or both</span>}
         <Button type="submit" data-primary-act disabled={pending || !ready} aria-busy={pending}>
-          {pending ? "Assigning…" : "Assign"}
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Assign
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

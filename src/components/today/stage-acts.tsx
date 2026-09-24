@@ -100,7 +100,7 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
             <Lines title="For it" lines={factorLines("Factor", attr.positive_factors)} />
             <Lines title="Against it" lines={[...factorLines("Concern", attr.concerns), ...factorLines("Risk", risk.risks)]} />
           </div>
-          <section aria-label="Record the pursue decision" className="border-t border-border pt-4">
+          <section aria-label="Record pursue decision" className="border-t border-border pt-4">
             <DecisionForm
               rfpId={rfpId}
               actorId={DEMO_ACTOR_ID}

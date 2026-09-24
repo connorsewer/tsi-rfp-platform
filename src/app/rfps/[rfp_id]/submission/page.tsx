@@ -97,9 +97,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           : !authorization
           ? { label: "Authorize the submission", href: "#s-authorize" }
           : !receipt
-            ? { label: "Record the receipt", href: "#s-receipt" }
+            ? { label: "Record receipt", href: "#s-receipt" }
             : !outcome
-              ? { label: "Record the outcome", href: "#s-outcome" }
+              ? { label: "Record outcome", href: "#s-outcome" }
               : null;
   const records: Array<[string, string | null]> = [
     ["Final QA", qa.state === "signed_off" ? `Signed off by ${who(qa.signed_off_by)}` : qa.state === "in_qa" ? "In final QA" : null],
@@ -255,7 +255,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        <Section n={4} id="s-receipt" title="Record the receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
+        <Section n={4} id="s-receipt" title="Receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
           {receipt && (
             <Facts
               rows={[
@@ -267,7 +267,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             />
           )}
           {!authorization && !receipt && <Quiet>Opens once the submission is authorized.</Quiet>}
-          <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record the receipt"}>
+          <Later open={!!authorization && !receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
             <ReceiptForm rfpId={rfp_id} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
           </Later>
         </Section>
@@ -275,7 +275,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         <Section
           n={5}
           id="s-outcome"
-          title="Record the outcome"
+          title="Outcome"
           ev={ev("outcome.recorded")}
           aside={
             outcome ? (
@@ -305,7 +305,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <ResolveMismatchForm rfpId={rfp_id} actorName={me} dealStatus={outcome.deal_status} disposition={outcome.rfp_disposition ?? label(outcome.final_outcome)} outcomes={E.FINAL_OUTCOME} submit={submitMismatchResolution} />
           )}
           {!receipt && !outcome && <Quiet>Opens once a receipt is on the record. Record it at award.</Quiet>}
-          <Later open={!!receipt && !outcome} summary={outcome ? "Record the outcome again" : "Record the outcome"}>
+          <Later open={!!receipt && !outcome} summary={outcome ? "Record outcome again" : "Record outcome"}>
             <OutcomeForm rfpId={rfp_id} actorName={me} outcomes={E.FINAL_OUTCOME} submit={submitOutcome} />
           </Later>
         </Section>

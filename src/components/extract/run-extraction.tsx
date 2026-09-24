@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,8 @@ export function RunExtraction({
           })
         }
       >
-        {pending ? "Starting…" : running ? "Running" : label}
+        {(pending || running) && <LoaderCircle aria-hidden className="animate-spin" />}
+        {running ? "Running" : label}
       </Button>
       {result && !result.ok && (
         <p role="alert" className="text-table text-gov-contradicts">

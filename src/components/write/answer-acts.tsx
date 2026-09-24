@@ -363,7 +363,7 @@ export function ActionBar(props: ActionBarProps) {
           ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
           { id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") },
           ...(!checking ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
-          ...(!approved ? [{ id: "sendback", label: "Send back to drafting", run: () => (act.setError(null), setMode("sendback")) }] : []),
+          ...(!approved ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
           { id: "ask", label: "Ask an expert", run: () => ask() },
         ],
   );
@@ -775,7 +775,7 @@ export function AskExpertSheet({
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={act.pending} aria-busy={act.pending}>
                 {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
-                {act.pending ? "Drafting the question" : "Draft the question"}
+                Draft question
               </Button>
               {missing && (!question.trim() || !domain) && (
                 <span role="alert" className="text-meta text-gov-contradicts">

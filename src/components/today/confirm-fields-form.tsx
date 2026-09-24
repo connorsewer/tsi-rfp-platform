@@ -1,7 +1,7 @@
 "use client";
 
 import { markRecorded } from "@/components/tsi/human-act";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -160,7 +160,8 @@ export function ConfirmFieldsForm({
         }
       >
         <Button type="submit" data-primary-act disabled={pending || filled.length === 0} aria-busy={pending}>
-          {pending ? "Confirming…" : "Confirm fields"}
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Confirm fields
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

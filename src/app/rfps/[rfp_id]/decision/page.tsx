@@ -210,7 +210,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       {canDecide && (
         <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-border pt-5">
           <h2 id="pursue-h" className="text-title-sm font-semibold">
-            Record the pursue decision
+            Record pursue decision
           </h2>
           <DecisionForm
             rfpId={rfp_id}

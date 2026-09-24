@@ -62,7 +62,7 @@ export function UploadCopy({
       />
       <Button type="button" variant={variant} size={size} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
         {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : <FileUp aria-hidden className="size-3.5" />}
-        <span className={labelClassName}>{pending ? "Reading the document" : label}</span>
+        <span className={labelClassName}>{label}</span>
       </Button>
       {error && (
         <span role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">

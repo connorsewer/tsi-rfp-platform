@@ -303,6 +303,7 @@ export default async function WriteAnswersPage({
               actorId={DEMO_ACTOR_ID}
               status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
               remaining={remaining}
+              cost={perDraft ? `about ${usd(perDraft * remaining)}` : null}
               running={drafting}
               draftAll={draftRemainingAnswers}
               stop={stopDraftingRun}

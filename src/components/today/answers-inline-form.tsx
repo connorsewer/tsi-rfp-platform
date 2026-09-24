@@ -192,7 +192,7 @@ export function AnswersInlineForm({
             </Button>
             <Button type="submit" data-primary-act disabled={!reason.trim() || pending} aria-busy={pending}>
               {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-              Send back to drafting
+              Send back
               <KbdHint onDark>⌘↵</KbdHint>
             </Button>
           </>

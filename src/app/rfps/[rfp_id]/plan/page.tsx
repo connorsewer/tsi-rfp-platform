@@ -100,7 +100,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           // Audit RF-14 (P2): with no tier there is nothing to back-plan, so the primary is the way to one.
           !tier && !milestones.length ? (
             <Link href={`/rfps/${rfp_id}/decision#${tierReady ? "tier-h" : "pursue-h"}`} className={buttonVariants({ variant: "default" })}>
-              {tierReady ? "Assign the support tier" : "Record the pursue decision"}
+              {tierReady ? "Assign the support tier" : "Record pursue decision"}
             </Link>
           ) : (
           <ActionButton

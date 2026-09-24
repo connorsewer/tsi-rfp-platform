@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { CHECKBOX, markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -128,7 +129,8 @@ export function AttestInlineForm({
         }
       >
         <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-          {pending ? "Attesting…" : "Attest the package"}
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          Attest package
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>
