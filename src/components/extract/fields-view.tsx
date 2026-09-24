@@ -106,7 +106,7 @@ export function FieldsView({
             ? `${fields.length - missing} of ${fields.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
             : "Only a found field above the confidence bar reaches the RFP on its own."}
         </p>
-        <div className="ml-auto">{toolbar}</div>
+        <div className="@min-[40rem]:ml-auto">{toolbar}</div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
         {fields.length === 0 ? (
