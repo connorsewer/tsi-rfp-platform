@@ -89,6 +89,8 @@ export const INTAKE_REVIEW_OUTCOME = [
   "routed",
   "parked",
   "converted_to_rfp_opportunity",
+  /** I-02: an addendum or Q&A for an RFP already on file; its files join that package. */
+  "added_to_rfp",
   "pending",
 ] as const;
 export const INTAKE_STATE = [
@@ -99,6 +101,7 @@ export const INTAKE_STATE = [
   "parked",
   "closed_pre_zoho",
   "converted_to_rfp",
+  "added_to_rfp",
 ] as const;
 
 // RfpOpportunity
@@ -369,7 +372,7 @@ export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelle
 
 /** Workflow event types in use. The column is free text; new modules add here first (day-1 review S3). */
 export const WORKFLOW_EVENT_TYPES = [
-  "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted",
+  "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted", "intake_event.added_to_rfp",
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.text_extracted", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",

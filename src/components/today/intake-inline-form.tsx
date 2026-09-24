@@ -4,57 +4,39 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { IntakeDecisionFields, useIntakeDecision, type IntakeDecisionActions } from "@/components/intake/intake-decision";
 import { label } from "@/components/rfp/labels";
-import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { ENTITY } from "@/lib/domain/enums";
-import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
-import { CLOSING_OUTCOMES, INTAKE_OUTCOMES } from "@/lib/intake/outcomes";
-import type { ActionResult } from "@/app/intake/actions";
+import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
 
-const CONVERT = "convert";
-const OUTCOMES = [...INTAKE_OUTCOMES, { value: CONVERT, label: "Convert to an RFP" }] as const;
-const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] font-normal whitespace-nowrap text-muted-foreground";
-const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
-
 const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 /**
- * classify_intake inline. The Intake page records one item at a time with OutcomeForm
- * and ConvertSheet; Today walks the whole queue in place, oldest first, and posts each
- * item to the same `review` and `convert` actions under the same field names. Nothing
- * is preselected; the classifier's reading, when there is one, is a dashed mark.
+ * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
+ * decision fields and actions as the Intake page (I-02). Nothing is preselected; the
+ * classifier's reading, and the RFP an addendum names, are dashed marks.
  */
 export function IntakeInlineForm({
   items,
+  rfps,
   actorName,
   nextHref,
   head,
-  review,
-  convert,
+  actions,
 }: {
   items: IntakeQueueItem[];
+  rfps: RfpChoice[];
   actorName: string;
   nextHref: string;
   head: React.ReactNode;
-  review: (formData: FormData) => Promise<ActionResult>;
-  convert: (formData: FormData) => Promise<ActionResult>;
+  actions: IntakeDecisionActions;
 }) {
   const ids = useId();
   const [currentId, setCurrentId] = useState(items[0]?.id ?? "");
-  const [outcome, setOutcome] = useState("");
-  const [reason, setReason] = useState("");
-  const [name, setName] = useState(items[0]?.convert.rfp_name ?? "");
-  const [issuer, setIssuer] = useState(items[0]?.convert.issuer_name ?? "");
-  const [solicitation, setSolicitation] = useState("");
-  const [lob, setLob] = useState(splitSuggestedLine(items[0]?.suggestedLob).lob);
-  const [entity, setEntity] = useState<string>(splitSuggestedLine(items[0]?.suggestedLob).entity);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -62,37 +44,13 @@ export function IntakeInlineForm({
   // A recorded item leaves the queue on refresh; the next one down takes its place.
   const index = Math.max(0, items.findIndex((i) => i.id === currentId));
   const item = items[index] ?? null;
+  const d = useIntakeDecision(item);
 
   function pick(next: IntakeQueueItem | null) {
     setCurrentId(next?.id ?? "");
-    setOutcome("");
-    setReason("");
-    setName(next?.convert.rfp_name ?? "");
-    setIssuer(next?.convert.issuer_name ?? "");
-    setSolicitation("");
-    const split = splitSuggestedLine(next?.suggestedLob);
-    setLob(split.lob);
-    setEntity(split.entity);
+    d.reset(next);
     setError(null);
   }
-
-  const converting = outcome === CONVERT;
-  const closing = CLOSING_OUTCOMES.includes(outcome);
-  const missing = !outcome
-    ? "Choose an outcome"
-    : converting
-      ? !name.trim()
-        ? "Name the RFP"
-        : !issuer.trim()
-          ? "Name the issuer"
-          : !lob
-            ? "Pick a line of business"
-            : !reason.trim()
-              ? "Say why this needs a record"
-              : null
-      : closing && !reason.trim()
-        ? "Say why it's closed"
-        : null;
 
   if (!item) return null;
 
@@ -102,34 +60,22 @@ export function IntakeInlineForm({
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
-        if (missing || pending) return;
-        const fd = new FormData();
-        fd.set("intake_event_id", item.id);
-        fd.set("reason", reason.trim());
-        if (converting) {
-          fd.set("rfp_name", name.trim());
-          fd.set("issuer_name", issuer.trim());
-          fd.set("solicitation_number", solicitation.trim());
-          fd.set("line_of_business", lob);
-          fd.set("entity", entity);
-        } else {
-          fd.set("review_outcome", outcome);
-        }
+        if (d.missing || pending) return;
         setError(null);
         start(async () => {
-          const r = converting ? await convert(fd) : await review(fd);
+          const r = await d.submit(actions, item.id);
           if (!r.ok) {
             setError(r.error ?? "The outcome wasn't recorded.");
             return;
           }
           const rest = items.filter((i) => i.id !== item.id);
-          if (converting) {
-            toast(`Created ${name.trim()} as ${actorName}`, {
+          if (d.converting || d.adding) {
+            toast(d.converting ? `Created ${d.name.trim()} as ${actorName}` : `Added to ${rfps.find((x) => x.rfp_id === d.rfp)?.rfp_name ?? "the RFP"} as ${actorName}`, {
               description: "The files moved into its package.",
               action: r.rfp_id ? { label: "Open", onClick: () => router.push(`/rfps/${r.rfp_id}`) } : undefined,
             });
           } else {
-            toast(`${OUTCOMES.find((o) => o.value === outcome)?.label} recorded as ${actorName}`, { description: item.subject });
+            toast(`${d.outcomeLabel} recorded as ${actorName}`, { description: item.subject });
           }
           if (rest.length === 0) {
             router.replace(nextHref, { scroll: false });
@@ -185,7 +131,7 @@ export function IntakeInlineForm({
                   {item.classification && <span className="text-muted-foreground"> ({label(item.classification).toLowerCase()}{item.confidence != null ? `, confidence ${item.confidence.toFixed(2)}` : ""})</span>}
                 </>
               ) : (
-                <span className="text-muted-foreground">Not classified. Route it by hand; the classifier runs from Intake.</span>
+                <span className="text-muted-foreground">Not read. Route it by hand; nothing waits on the classifier.</span>
               )}
             </dd>
             <dt className="text-xs text-muted-foreground">Files</dt>
@@ -198,77 +144,7 @@ export function IntakeInlineForm({
             )}
           </dl>
 
-          <fieldset>
-            <legend className={LEGEND}>Outcome</legend>
-            <div className="grid gap-1.5 sm:grid-cols-2">
-              {OUTCOMES.map((o) => (
-                <label key={o.value} className={choiceClass(outcome === o.value)}>
-                  <input type="radio" name="today_intake_outcome" value={o.value} checked={outcome === o.value} onChange={() => setOutcome(o.value)} className={RADIO} />
-                  <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                  {o.value === item.suggestedOutcome && <span className={SUGGESTED}>suggested</span>}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {converting && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5">
-                <span className={FIELD_LABEL}>RFP name</span>
-                <Input value={name} onChange={(e) => setName(e.target.value)} className="h-8" autoComplete="off" />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className={FIELD_LABEL}>Issuer</span>
-                <Input value={issuer} onChange={(e) => setIssuer(e.target.value)} className="h-8" autoComplete="off" />
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className={`${FIELD_LABEL} flex items-center gap-2`}>
-                  Line of business {!!lob && lob === item.suggestedLob && <span className={SUGGESTED}>suggested</span>}
-                </span>
-                <select value={lob} onChange={(e) => setLob(e.target.value)} className={SELECT}>
-                  <option value="" disabled>
-                    Choose one
-                  </option>
-                  {RFP_LINES.map((l) => (
-                    <option key={l} value={l}>
-                      {label(l)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className={FIELD_LABEL}>Entity</span>
-                <select value={entity} onChange={(e) => setEntity(e.target.value)} className={SELECT}>
-                  {ENTITY.map((x) => (
-                    <option key={x} value={x}>
-                      {label(x)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5">
-                <span className={FIELD_LABEL}>
-                  Solicitation number <span className="font-normal text-muted-foreground">(optional)</span>
-                </span>
-                <Input value={solicitation} onChange={(e) => setSolicitation(e.target.value)} className="h-8 font-mono" autoComplete="off" />
-              </label>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${ids}-reason`} className={FIELD_LABEL}>
-              {converting ? "Why this needs a record" : "Reason"} {!converting && !closing && <span className="font-normal text-muted-foreground">(optional)</span>}
-            </label>
-            <p className={HELP}>{converting ? "Goes on the audit trail with the new RFP." : closing ? "Required when you close an item." : "Kept on the record with your name."}</p>
-            <Textarea
-              id={`${ids}-reason`}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={2}
-              className="min-h-14"
-              placeholder={converting ? "Inside ARM's footprint and the questions deadline is next week" : closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
-            />
-          </div>
+          <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} />
           {error && (
             <p role="alert" className="text-[13px] text-pretty text-gov-contradicts">
               {error}
@@ -277,15 +153,15 @@ export function IntakeInlineForm({
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
-        {missing && <span className="text-xs text-muted-foreground">{missing}</span>}
+        {d.missing && <span className="text-xs text-muted-foreground">{d.missing}</span>}
         {items.length > 1 && (
           <Button type="button" variant="ghost" disabled={pending} onClick={() => pick(items[(index + 1) % items.length])}>
             Skip for now
           </Button>
         )}
-        <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
+        <Button type="submit" data-primary-act disabled={!!d.missing || pending} aria-busy={pending}>
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-          {converting ? "Create the RFP" : "Record outcome"}
+          {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
           {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
