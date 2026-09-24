@@ -8,6 +8,7 @@ import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/she
 import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
 import { Toaster } from "@/components/ui/sonner";
+import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Suspense>
           </TooltipProvider>
         </NuqsAdapter>
+        <AdminPrompt />
         <Toaster />
       </body>
     </html>

@@ -43,7 +43,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
                 // IN-03: on a narrow card the share drops to a second line instead of crowding the bar.
                 <span className="flex flex-col items-end leading-tight @md:flex-row @md:gap-1">
                   <span>
-                    <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
+                    <span className={cn(s.count > 0 && "font-semibold text-foreground")}>{s.count}</span>
                     {s.valued > 0 && <span className="@max-md:hidden"> · {usdCompact(s.value_usd)}</span>}
                   </span>
                   {share && (
@@ -96,7 +96,7 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
               quiet={quiet}
               max={max}
               segments={[{ value: r.count, className: quiet ? "bg-data-3" : undefined }]}
-              value={<span className="font-medium text-foreground">{r.count}</span>}
+              value={<span className="font-semibold text-foreground">{r.count}</span>}
             />
           );
         })}

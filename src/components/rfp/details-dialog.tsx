@@ -4,6 +4,7 @@ import { LoaderCircle, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
@@ -67,7 +68,7 @@ export function RfpDetailsDialog({
   const act = (fn: Act, fd: FormData, done: () => void) => {
     setError(null);
     start(async () => {
-      const r = await fn(fd);
+      const r = await withAdmin(fn)(fd);
       if (!r.ok) return setError(r.message);
       toast(r.message);
       done();
