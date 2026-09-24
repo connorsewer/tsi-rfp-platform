@@ -1,17 +1,21 @@
 import Link from "next/link";
 import { ContentEditor } from "@/components/library/detail/content-editor";
-import { ContentPanel, SevenQuestions, TrustChip } from "@/components/library/detail/panels";
+import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
-import { fmt, lobText, plural, topicLabel, typeLabel } from "@/components/library/labels";
+import { fmt, lobText, plural, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
-import { loadContentDetail } from "@/lib/library/detail";
+import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { REVIEW_VIEWS, REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "@/lib/library/review-queue";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PageHeader } from "@/components/tsi/page-header";
+import { SubNav } from "@/components/tsi/sub-nav";
+import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { saveContentEdit } from "../[id]/actions";
 import { recordReview } from "./actions";
@@ -46,48 +50,53 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const item = detail?.item;
   const checks = item ? beforeApprove(db, item.content_item_id) : null;
   const flags = item ? (queue.rows[at]?.cleanup ?? []) : [];
+  // Audit IX-40: one line of facts, and only the ones that aren't at their default. The entry's
+  // own page keeps the full grid; here "Approved by: Nobody yet" on every entry is only noise.
+  const alsoReview = item ? mustAlsoReview(item.domain_tags) : [];
   const facts = item
     ? [
         typeLabel(item.content_type),
-        item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : "No topic",
-        item.line_of_business_tags.length ? lobText(item.line_of_business_tags) : "Any LOB",
+        item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : null,
+        item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)} LOB` : null,
         item.usage_count ? `Used ${plural(item.usage_count, "time")}` : null,
+        detail!.sources.length ? plural(detail!.sources.length, "source") : null,
+        item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,
+        detail!.conditions ? "Conditions apply" : null,
+        item.metadata?.superseded_by || item.trust_status === "superseded" ? "Replaced by a newer version" : detail!.refine?.duplicate_of ? "Another entry says the same" : null,
+        alsoReview.length ? `${alsoReview.join(", ")} also review this topic` : null,
       ].filter(Boolean)
     : [];
 
   return (
-    <div data-bleed className="grid min-h-full grid-cols-[320px_minmax(0,1fr)]">
-      <aside aria-label="Review queue" className="flex min-h-0 flex-col border-r border-border">
-        <div className="px-4 pt-4 pb-3">
-          <h1 className="text-lg leading-6 font-semibold tracking-[-0.005em]">Review</h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}</p>
-          <nav aria-label="Views" className="mt-3 flex flex-wrap gap-1">
-            {REVIEW_VIEWS.map((v) => (
-              <Link
-                key={v}
-                href={v === "all" ? "/content/review" : `/content/review?v=${v}`}
-                aria-current={v === view ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 text-[13px] whitespace-nowrap",
-                  v === view ? "border-foreground font-medium shadow-[inset_0_0_0_1px_var(--text)]" : "border-border text-muted-foreground hover:bg-surface-hover",
-                )}
-              >
-                {REVIEW_VIEW_LABELS[v]} <span className="tabular-nums">{fmt(queue.counts[v])}</span>
-              </Link>
-            ))}
-          </nav>
-        </div>
-        <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border text-[13px]">
-          {start > 0 && <li className="px-4 py-2 text-xs text-tertiary">{fmt(start)} before this</li>}
+    <div data-bleed className="grid min-h-full md:grid-cols-[352px_minmax(0,1fr)]">
+      <aside aria-label="Review queue" className="flex min-h-0 flex-col border-border max-md:border-b md:border-r">
+        <PageHeader
+          className="px-4 pt-5 pb-3"
+          title="Review"
+          meta={queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
+          nav={
+            <SubNav
+              label="Views"
+              items={REVIEW_VIEWS.map((v) => ({
+                href: v === "all" ? "/content/review" : `/content/review?v=${v}`,
+                label: REVIEW_VIEW_LABELS[v],
+                count: queue.counts[v],
+                active: v === view,
+              }))}
+            />
+          }
+        />
+        <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border text-table max-md:max-h-64">
+          {start > 0 && <li className="px-4 py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
             <li key={r.id}>
               <Link
                 href={href(r.id)}
                 aria-current={r.id === currentId ? "true" : undefined}
-                className={cn("block border-b border-border px-4 py-2 hover:bg-surface-hover", r.id === currentId && "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)]")}
+                className={cn("block border-b border-border px-4 py-2 outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2", r.id === currentId && "row-selected")}
               >
-                <span className="line-clamp-2 leading-[18px]">{r.title}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">
+                <span className="line-clamp-2">{r.title}</span>
+                <span className="mt-0.5 block text-meta text-muted-foreground">
                   {r.trust === "review_needed" ? "Sent back" : r.trust === "stale" ? "Stale" : "Not reviewed yet"}
                   {r.used ? ` · used ${fmt(r.used)}` : ""}
                   {r.heavy ? " · on the used-3x list" : ""}
@@ -95,39 +104,36 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               </Link>
             </li>
           ))}
-          {start + WINDOW < ids.length && <li className="px-4 py-2 text-xs text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
+          {start + WINDOW < ids.length && <li className="px-4 py-2 text-meta text-tertiary">{fmt(ids.length - start - WINDOW)} more after these</li>}
         </ol>
       </aside>
 
-      <section aria-label="Entry" className="min-w-0 px-6 py-4">
+      <section aria-label="Entry" className="min-w-0 px-4 py-5 md:px-6">
         {!detail || !item ? (
-          <div className="mt-6 rounded-md border border-dashed border-border-strong bg-surface px-6 py-10 text-center">
-            <p className="text-sm">{queue.counts.all ? "That entry isn't in this queue any more." : "The review queue is clear."}</p>
-            <Link href="/content" className="mt-2 inline-block text-[13px] text-link hover:underline">
-              Open the Library
-            </Link>
-          </div>
+          <EmptyState
+            variant="panel"
+            title={queue.counts.all ? "That entry isn't in this queue any more" : "The review queue is clear"}
+            body={queue.counts.all ? "Pick another entry from the queue." : "Entries land here when they're imported, sent back or marked stale."}
+            action={<TextLink href="/content">Open the Library</TextLink>}
+          />
         ) : (
           <div className="flex max-w-[88ch] flex-col gap-4">
-            <header className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+            <header className="flex flex-col gap-1.5">
+              <div className="flex items-center gap-2 text-table text-muted-foreground">
                 <TrustChip status={item.trust_status} />
-                <span>{facts.join(" · ")}</span>
                 <span className="ml-auto tabular-nums">{at >= 0 ? `${fmt(at + 1)} of ${fmt(ids.length)}` : ""}</span>
               </div>
-              <h2 className="text-lg leading-6 font-semibold tracking-[-0.005em] text-pretty">{item.title}</h2>
+              <h2 className="text-title font-semibold text-pretty">{item.title}</h2>
+              <p className="text-table text-muted-foreground">{facts.join(" · ")}</p>
               {flags.length > 0 && (
-                <p className="text-[13px] text-gov-amber">
+                <p className="text-table">
                   {flags.map((f) => CLEANUP_LABELS[f as CleanupFlag]).join(" · ")}.{" "}
-                  <Link href={`/content/${item.content_item_id}`} className="text-link hover:underline">
-                    See what the checks found
-                  </Link>
+                  <TextLink href={`/content/${item.content_item_id}`}>See what the checks found</TextLink>
                 </p>
               )}
             </header>
-            <SevenQuestions detail={detail} />
             {/* D-060: the words can be edited right here; saving writes the next version, as on the entry's page. */}
-            <div className="rounded-md border border-border bg-surface px-5 py-4 text-[14px] leading-6">
+            <div className="rounded-md border border-border bg-surface px-4 py-4 text-body md:px-5">
               <ContentEditor
                 key={`${item.content_item_id}:${item.version}`}
                 title={item.title}
