@@ -116,7 +116,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         matrix.blocking.length === 0
           ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
-          : `${matrix.blocking.length} open in the compliance matrix: ${matrix.blocking.slice(0, 5).map((r) => r.ref).join(", ")}${matrix.blocking.length > 5 ? ", ..." : ""}.`,
+          : `${matrix.blocking.length} open in the compliance matrix: ${refList(matrix.blocking.map((r) => r.ref))}.`,
     },
     {
       key: "pricing_form",
@@ -501,4 +501,12 @@ export function mismatchResolution(db: Db, outcome_record_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .all()
     .find((e) => (e.metadata as Record<string, unknown>).resolution === "mismatch_resolved");
+}
+
+/** "2. Key dates (4), 4.1, 4.2, ..." A section that holds several open rows is named once, with its count. Pure. */
+export function refList(refs: string[], shown = 5): string {
+  const counts = new Map<string, number>();
+  for (const r of refs) counts.set(r, (counts.get(r) ?? 0) + 1);
+  const names = [...counts].map(([r, n]) => (n > 1 ? `${r} (${n})` : r));
+  return names.slice(0, shown).join(", ") + (names.length > shown ? ", ..." : "");
 }

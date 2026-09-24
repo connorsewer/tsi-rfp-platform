@@ -21,8 +21,8 @@ import { rfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
+import { isoOrNull } from "@/lib/extract/metadata";
 import { actorName } from "@/lib/shell/people";
-import { instantOrNull } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
 
@@ -62,7 +62,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   // Found in the package but not yet on the RFP: read as a suggestion, not as fact.
   const methodFound = rfp.submission_method.length ? null : foundField(db, rfp_id, "submission_method");
   const questionsFound = rfp.questions_deadline ? null : foundField(db, rfp_id, "questions_deadline");
-  const questionsFoundAt = questionsFound ? instantOrNull(questionsFound, rfp.submission_timezone) : null;
+  const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
 
   return (
     <PageFrame>
