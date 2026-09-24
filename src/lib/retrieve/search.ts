@@ -139,7 +139,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   const standing = `(CASE c.trust_status WHEN 'approved_trusted' THEN 1.0 WHEN 'approved_with_conditions' THEN 0.5 ELSE 0 END
       + CASE WHEN substr(COALESCE(c.last_used_at, ''), 1, 10) >= ? THEN 0.5 ELSE 0 END
       + CASE WHEN json_extract(c.metadata, '$.heavy_use') IS NOT NULL THEN 0.5 ELSE 0 END
-      - CASE WHEN json_extract(c.metadata, '$.enrichment.client_specific') = 1 THEN 0.5 ELSE 0 END)`;
+      - CASE WHEN json_extract(c.metadata, '$.enrichment.client_specific') = 1 AND json_extract(c.metadata, '$.enrichment.content_hash') = c.content_hash THEN 0.5 ELSE 0 END)`;
   const sql = `
     SELECT c.content_item_id, c.title, c.content_hash, c.trust_status, c.usage_count, c.origin,
            c.line_of_business_tags, c.domain_tags,

@@ -10,6 +10,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
+import { CopyAnswerButton } from "@/components/library/copy-answer";
 import { cn } from "@/lib/utils";
 
 const cache = new Map<string, Evidence>();
@@ -253,6 +254,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-[13px] font-medium text-primary-foreground hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           Open item <KbdHint onDark>↵</KbdHint>
         </Link>
+        {i.length <= i.body.length && <CopyAnswerButton body={i.body} trustStatus={i.trust_status} conditions={i.conditions} />}
       </div>
     </div>
   );

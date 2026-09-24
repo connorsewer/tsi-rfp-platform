@@ -9,6 +9,9 @@ import { createReviewRequest } from "@/lib/review/review-links";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acceptSuggestions, editAndApprove, replaceEntry, setEntryTags, setEntryType } from "@/lib/library/entry-acts";
+import type { TagField } from "@/lib/library/bulk-choices";
+import { searchContent } from "@/lib/retrieve/search";
 
 export interface TrustDecisionActionResult {
   ok: boolean;
@@ -83,4 +86,47 @@ export async function keepSeparateEntry(content_item_id: string): Promise<{ ok: 
   if (!r.ok) return r;
   revalidatePath("/content", "layout");
   return { ok: true, message: "Kept separate. Drafting can use this answer again." };
+}
+
+function done(content_item_id: string, r: { ok: boolean; message: string }) {
+  if (r.ok) {
+    revalidatePath(`/content/${content_item_id}`);
+    revalidatePath("/content");
+  }
+  return { ok: r.ok, message: r.message };
+}
+
+/** Audit L-13: topics or lines of business set on one entry. Recorded; the entry stays where it is in review. */
+export async function setEntryTagsAction(content_item_id: string, input: { field: TagField; values: string[] }): Promise<TrustDecisionActionResult> {
+  return done(content_item_id, setEntryTags(getDb(), { content_item_id, field: input.field, values: input.values, actor_id: DEMO_ACTOR_ID }));
+}
+
+export async function setEntryTypeAction(content_item_id: string, content_type: string): Promise<TrustDecisionActionResult> {
+  return done(content_item_id, setEntryType(getDb(), { content_item_id, content_type, actor_id: DEMO_ACTOR_ID }));
+}
+
+export async function acceptSuggestionsAction(content_item_id: string): Promise<TrustDecisionActionResult> {
+  return done(content_item_id, acceptSuggestions(getDb(), { content_item_id, actor_id: DEMO_ACTOR_ID }));
+}
+
+/** Audit L-17: new words on an approved entry, approved in the same act. */
+export async function saveAndApprove(
+  content_item_id: string,
+  input: { title: string; body: string; note?: string; base_version: number },
+): Promise<TrustDecisionActionResult> {
+  return done(content_item_id, editAndApprove(getDb(), { content_item_id, ...input, actor_id: DEMO_ACTOR_ID }));
+}
+
+/** Audit L-17: retire the entry as replaced by a newer one. */
+export async function replaceWith(content_item_id: string, input: { replacement_id: string; note?: string }): Promise<TrustDecisionActionResult> {
+  return done(content_item_id, replaceEntry(getDb(), { content_item_id, replacement_id: input.replacement_id, note: input.note, actor_id: DEMO_ACTOR_ID }));
+}
+
+/** Entries a person can pick as the replacement: words match, still in use, not this one. */
+export async function findEntries(content_item_id: string, query: string): Promise<Array<{ id: string; title: string; trust_status: string }>> {
+  if (query.trim().length < 2) return [];
+  return searchContent(getDb(), { query, limit: 12 })
+    .filter((h) => h.content_item_id !== content_item_id && !["archived", "superseded", "rejected"].includes(h.trust_status))
+    .slice(0, 8)
+    .map((h) => ({ id: h.content_item_id, title: h.title, trust_status: h.trust_status }));
 }

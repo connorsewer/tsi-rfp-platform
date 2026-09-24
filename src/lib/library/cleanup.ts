@@ -32,14 +32,15 @@ export interface CleanupSource {
 export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   const m = item.metadata ?? {};
   const refine = m.refine as { duplicate_of?: string; conflicts_with?: unknown[]; quality?: string[] } | undefined;
-  const enrichment = m.enrichment as { client_specific?: boolean } | undefined;
+  const enrichment = m.enrichment as { client_specific?: boolean; content_hash?: string } | undefined;
   const out: CleanupFlag[] = [];
   if (refine?.duplicate_of) out.push("folded");
   if (refine?.conflicts_with?.length) out.push("conflict");
   if (refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) out.push("no_answer");
   // A-05: the one out-of-date read, of the current text; a review after it settles it.
   if (outOfDateRead(item)) out.push("out_of_date");
-  if (enrichment?.client_specific) out.push("one_client");
+  // L-15: a read of older words doesn't count.
+  if (enrichment?.client_specific && (!item.content_hash || !enrichment.content_hash || enrichment.content_hash === item.content_hash)) out.push("one_client");
   // D-051: the facts check (a review after it settles it) and answer families.
   const facts = m.facts_check as { flags?: unknown[]; at?: string } | undefined;
   if (facts?.flags?.length && (!item.last_reviewed_at || (facts.at ?? "") > item.last_reviewed_at)) out.push("facts");

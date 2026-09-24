@@ -1,0 +1,170 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { CONTENT_TYPE } from "@/lib/domain/enums";
+import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { promoteContentItem } from "@/lib/domain/trust";
+import { bulkRetag, type SetInApp } from "./bulk";
+import { TAG_VALUES, type TagField } from "./bulk-choices";
+import { beforeApprove } from "./before-approve";
+import { editContentItem } from "./edit";
+import { conditionsFromNote } from "./trust-decision";
+import { recordTrustDecisionCore } from "./trust-decision-record";
+
+/**
+ * D-068 (audit L-12 to L-15, L-17). One entry's own acts beside its words: correct its topics, line of
+ * business and type; take the tagging pass's suggestions; save words and approve them in one
+ * act; and retire it as replaced by a newer entry. Tags and type are recorded as events and
+ * never send an entry back to review; the words are what an approval covers.
+ */
+
+export type ActResult = { ok: true; message: string } | { ok: false; message: string };
+
+/** Topics or lines of business set to exactly `values`. The bulk change's rules, for one entry. */
+export function setEntryTags(db: Db, input: { content_item_id: string; field: TagField; values: string[]; actor_id: string }): ActResult {
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!item) return { ok: false, message: "No such library item." };
+  const before = input.field === "topic" ? item.domain_tags : item.line_of_business_tags;
+  const want = [...new Set(input.values)];
+  const unknown = want.find((v) => !TAG_VALUES[input.field].includes(v));
+  if (unknown) return { ok: false, message: `"${unknown}" isn't one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
+  const add = want.filter((v) => !before.includes(v));
+  const remove = before.filter((v) => !want.includes(v));
+  if (!add.length && !remove.length) return { ok: false, message: "Nothing changed." };
+  const r = bulkRetag(db, { ids: [item.content_item_id], field: input.field, add, remove, actor_id: input.actor_id });
+  return r.ok ? { ok: true, message: input.field === "topic" ? "Topics saved." : "Line of business saved." } : r;
+}
+
+/** Content types a person can pick. A document stays a document: its file is the source. */
+export const SETTABLE_TYPES = CONTENT_TYPE.filter((t) => t !== "attachment" && t !== "source_document");
+
+export function setEntryType(db: Db, input: { content_item_id: string; content_type: string; actor_id: string }): ActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!item) return { ok: false, message: "No such library item." };
+  if (!(SETTABLE_TYPES as readonly string[]).includes(item.content_type) || !(SETTABLE_TYPES as readonly string[]).includes(input.content_type)) {
+    return { ok: false, message: "A document's type comes from its file." };
+  }
+  if (item.content_type === input.content_type) return { ok: false, message: "Nothing changed." };
+  const at = new Date().toISOString();
+  const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), content_type: { at, by: input.actor_id } };
+  db.transaction((tx) => {
+    tx.update(content_items)
+      .set({ content_type: input.content_type as (typeof CONTENT_TYPE)[number], metadata: { ...item.metadata, set_in_app } })
+      .where(eq(content_items.content_item_id, item.content_item_id))
+      .run();
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: `content-retag-${item.content_item_id}`,
+        event_type: "content.retagged",
+        previous_state: item.content_type,
+        new_state: input.content_type,
+        actor_type: "user",
+        actor_id: input.actor_id,
+        related_object_type: "content_item",
+        related_object_id: item.content_item_id,
+        metadata: { field: "content_type", before: [item.content_type], after: [input.content_type] },
+      })
+      .run();
+  });
+  return { ok: true, message: "Type saved." };
+}
+
+/** What the tagging pass suggested that the entry doesn't carry yet. */
+export function openSuggestions(item: { domain_tags: string[]; line_of_business_tags: string[]; metadata: unknown }): { topic: string | null; lob: string | null } {
+  const e = (item.metadata as { enrichment?: { topic_suggestion?: { value: string } | null; lob_suggestion?: { value: string } | null } } | null)?.enrichment;
+  const topic = e?.topic_suggestion?.value;
+  const lob = e?.lob_suggestion?.value;
+  return {
+    topic: topic && topic !== "none" && TAG_VALUES.topic.includes(topic) && !item.domain_tags.includes(topic) ? topic : null,
+    lob: lob && TAG_VALUES.lob.includes(lob) && !item.line_of_business_tags.includes(lob) ? lob : null,
+  };
+}
+
+/** Adds the suggested topic and line of business (L-13 "Accept suggestions"). */
+export function acceptSuggestions(db: Db, input: { content_item_id: string; actor_id: string }): ActResult {
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!item) return { ok: false, message: "No such library item." };
+  const s = openSuggestions(item);
+  if (!s.topic && !s.lob) return { ok: false, message: "No suggestions left to take." };
+  if (s.topic) {
+    const r = bulkRetag(db, { ids: [item.content_item_id], field: "topic", add: [s.topic], actor_id: input.actor_id, reason: "Accepted the tagging pass's suggestion" });
+    if (!r.ok) return r;
+  }
+  if (s.lob) {
+    const r = bulkRetag(db, { ids: [item.content_item_id], field: "lob", add: [s.lob], actor_id: input.actor_id, reason: "Accepted the tagging pass's suggestion" });
+    if (!r.ok) return r;
+  }
+  return { ok: true, message: "Suggestions added." };
+}
+
+/** The conditions of the entry's latest "approve with conditions" decision. */
+export function approvalConditions(db: Db, content_item_id: string): string | null {
+  const row = db
+    .select({ note: verification_ledger.note })
+    .from(verification_ledger)
+    .where(and(eq(verification_ledger.content_item_id, content_item_id), eq(verification_ledger.to_trust_status, "approved_with_conditions")))
+    .orderBy(desc(verification_ledger.at))
+    .get();
+  return conditionsFromNote(row?.note);
+}
+
+/** What a writer must honour when using the entry: its usage conditions, else its approval's. */
+export function conditionsForUse(db: Db, item: { content_item_id: string; trust_status: string; usage_conditions: string | null }): string | null {
+  return item.usage_conditions ?? (item.trust_status === "approved_with_conditions" ? approvalConditions(db, item.content_item_id) : null);
+}
+
+/**
+ * L-17. New words on an approved entry, approved in the same act by the person who wrote them:
+ * version n+1, then the approval it had (with its conditions) under their name. When the checks
+ * block an approval without a reason, the words are saved and the entry stays in review.
+ */
+export function editAndApprove(
+  db: Db,
+  input: { content_item_id: string; title?: string; body: string; note?: string; base_version?: number; actor_id: string },
+): ActResult & { version?: number } {
+  const before = db.select({ trust: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!before) return { ok: false, message: "No such library item." };
+  const was = before.trust;
+  if (was !== "approved_trusted" && was !== "approved_with_conditions") return { ok: false, message: "Only an approved entry can be saved and approved in one step." };
+  const conditions = was === "approved_with_conditions" ? approvalConditions(db, input.content_item_id) : null;
+  const edited = editContentItem(db, { content_item_id: input.content_item_id, title: input.title, body: input.body, note: input.note, base_version: input.base_version, actor_id: input.actor_id });
+  if (!edited.ok) return edited;
+  // A-02: the checks' flags on the new words need a person's reason, not this act's own note.
+  if (!input.note?.trim() && beforeApprove(db, input.content_item_id)?.blocking) {
+    return { ok: true, version: edited.version, message: `Saved as version ${edited.version}. It's in review: the checks flagged the new words, so approving needs a reason.` };
+  }
+  const approval = recordTrustDecisionCore(db, {
+    content_item_id: input.content_item_id,
+    choice: conditions ? "approve_conditions" : "approve_trusted",
+    conditions,
+    actor_id: input.actor_id,
+    note: `Approved with the edit that made version ${edited.version}.${input.note?.trim() ? ` ${input.note.trim()}` : ""}`,
+  });
+  if (!approval.ok) return { ok: true, version: edited.version, message: `Saved as version ${edited.version}, and it's in review: ${approval.message}` };
+  return { ok: true, version: edited.version, message: `Saved as version ${edited.version} and approved${conditions ? " with the same conditions" : ""}.` };
+}
+
+/**
+ * L-17. Retires an entry as replaced by a newer one: superseded through the trust writer, with
+ * the newer entry named in the note and linked from the entry, so drafting uses the newer one.
+ */
+export function replaceEntry(db: Db, input: { content_item_id: string; replacement_id: string; note?: string; actor_id: string }): ActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person records trust decisions." };
+  if (input.content_item_id === input.replacement_id) return { ok: false, message: "Pick a different entry: an entry can't replace itself." };
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  const newer = db.select().from(content_items).where(eq(content_items.content_item_id, input.replacement_id)).get();
+  if (!item || !newer) return { ok: false, message: "No such library item." };
+  if (["archived", "superseded", "rejected"].includes(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Pick one in use." };
+  promoteContentItem(db, {
+    content_item_id: item.content_item_id,
+    to: "superseded",
+    actor_id: input.actor_id,
+    note: `Replaced by “${newer.title.trim()}”${/[.?!]$/.test(newer.title.trim()) ? "" : "."}${input.note?.trim() ? ` ${input.note.trim()}` : ""}`,
+  });
+  const fresh = db.select({ metadata: content_items.metadata }).from(content_items).where(eq(content_items.content_item_id, item.content_item_id)).get()!;
+  db.update(content_items)
+    .set({ metadata: { ...fresh.metadata, replaced_by: { id: newer.content_item_id, at: new Date().toISOString(), by: input.actor_id } } })
+    .where(eq(content_items.content_item_id, item.content_item_id))
+    .run();
+  return { ok: true, message: "Marked replaced" };
+}

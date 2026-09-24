@@ -28,7 +28,14 @@ export interface TrustDecisionSheetProps {
   /** Audit A-02: the checks on the current text, shown before the choices. */
   checks?: BeforeApprove | null;
   action: (id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string }>;
+  /** Audit L-17: retire this entry as replaced by a newer one, linked. */
+  replace?: (input: { replacement_id: string; note?: string }) => Promise<{ ok: boolean; message: string }>;
+  /** Entries to pick the replacement from. */
+  find?: (query: string) => Promise<Array<{ id: string; title: string; trust_status: string }>>;
 }
+
+type Choice = TrustChoice | "replace";
+const REPLACE_SPEC = { label: "Replaced by a newer entry", hint: "Retires this one and links the newer entry, so drafting uses that.", act: "Mark replaced", needs: "none" as const };
 
 
 /**
@@ -36,10 +43,11 @@ export interface TrustDecisionSheetProps {
  * from TRUST_CHOICE_SPEC, the actor line above the submit, and a button that names the act.
  * T opens it; ⌘↵ submits; Esc asks before throwing away text.
  */
-export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action }: TrustDecisionSheetProps) {
+export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find }: TrustDecisionSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState<TrustChoice | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const [replacement, setReplacement] = useState<{ id: string; title: string } | null>(null);
   const [note, setNote] = useState("");
   const [conditions, setConditions] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +67,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
   const reset = () => {
     setChoice(null);
+    setReplacement(null);
     setNote("");
     setConditions("");
     setError(null);
@@ -73,12 +82,15 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     [note, conditions],
   );
 
-  const spec = choice ? TRUST_CHOICE_SPEC[choice] : null;
+  const spec = choice === "replace" ? REPLACE_SPEC : choice ? TRUST_CHOICE_SPEC[choice] : null;
+  const choices: Choice[] = replace && find ? [...TRUST_CHOICES, "replace"] : [...TRUST_CHOICES];
   // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
   const noteNeeded = spec?.needs === "note" || (!!checks?.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
   const missing = !spec
     ? "Pick a decision to record."
-    : spec.needs === "conditions" && !conditions.trim()
+    : choice === "replace" && !replacement
+      ? "Pick the entry that replaces this one."
+      : spec.needs === "conditions" && !conditions.trim()
       ? "Write the conditions to record this."
       : noteNeeded && !note.trim()
         ? "Write why to record this."
@@ -89,7 +101,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     if (!choice || missing || pending) return;
     setError(null);
     start(async () => {
-      const result = await action(contentItemId, { choice, note, conditions });
+      const result = choice === "replace" ? await replace!({ replacement_id: replacement!.id, note }) : await action(contentItemId, { choice, note, conditions });
       if (!result.ok) {
         setError(result.message);
         return;
@@ -128,9 +140,9 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               <div id={`${id}-choice`} className="mb-2 text-[13px] text-muted-foreground">
                 Decision
               </div>
-              <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => setChoice(v as TrustChoice)} className="flex flex-col gap-1">
-                {TRUST_CHOICES.map((c) => {
-                  const s = TRUST_CHOICE_SPEC[c];
+              <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => setChoice(v as Choice)} className="flex flex-col gap-1">
+                {choices.map((c) => {
+                  const s = c === "replace" ? REPLACE_SPEC : TRUST_CHOICE_SPEC[c];
                   return (
                     <label
                       key={c}
@@ -165,6 +177,8 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                   <Textarea id={`${id}-conditions`} value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16" />
                 </div>
               )}
+
+              {choice === "replace" && find && <ReplacementPicker find={find} picked={replacement} onPick={setReplacement} />}
 
               <div className="mt-4">
                 <label htmlFor={`${id}-note`} className="mb-1.5 block text-[13px]">
@@ -202,4 +216,79 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
       </Sheet>
     </>
   );
+}
+
+/** Finds the newer entry by its words. Retired entries and this one aren't offered. */
+function ReplacementPicker({
+  find,
+  picked,
+  onPick,
+}: {
+  find: (query: string) => Promise<Array<{ id: string; title: string; trust_status: string }>>;
+  picked: { id: string; title: string } | null;
+  onPick: (p: { id: string; title: string } | null) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<Array<{ id: string; title: string; trust_status: string }> | null>(null);
+  const id = useId();
+  useEffect(() => {
+    if (query.trim().length < 2) return;
+    let live = true;
+    const t = setTimeout(() => void find(query).then((r) => live && setHits(r)), 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [query, find]);
+
+  if (picked) {
+    return (
+      <div className="mt-4 text-[13px]">
+        <div className="mb-1.5 text-muted-foreground">Replaced by</div>
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="min-w-0 break-words">{picked.title}</span>
+          <button type="button" onClick={() => onPick(null)} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+            Change
+          </button>
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-4 text-[13px]">
+      <label htmlFor={id} className="mb-1.5 block">
+        Replaced by <span className="text-muted-foreground">(required)</span>
+      </label>
+      <input
+        id={id}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search the library for the newer entry"
+        autoComplete="off"
+        className="h-(--control-h) w-full rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+      />
+      {query.trim().length >= 2 && hits && (
+        <ul className="mt-1.5 flex max-h-56 flex-col overflow-y-auto rounded-sm border border-border">
+          {hits.length === 0 && <li className="px-2.5 py-2 text-muted-foreground">No entry in use matches.</li>}
+          {hits.map((h) => (
+            <li key={h.id}>
+              <button
+                type="button"
+                onClick={() => onPick({ id: h.id, title: h.title })}
+                className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+              >
+                <span className="min-w-0 flex-1 truncate">{h.title}</span>
+                <GovernanceChip {...chip(h.trust_status)} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function chip(status: string) {
+  const e = encode("trust", status);
+  return { family: e.family, label: e.label, icon: e.icon };
 }
