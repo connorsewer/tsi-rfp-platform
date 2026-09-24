@@ -125,6 +125,18 @@ describe("libraryHealth", () => {
     expect(h.medianDaysSinceReview).toBe(15);
   });
 
+  it("leaves out retired entries and copies folded into another entry (audit P-04)", () => {
+    const db = seed();
+    const base = { content_type: "atomic_answer" as const, content_text_or_reference: "Body text", origin: "responsive_export" };
+    db.insert(S.content_items)
+      .values([
+        { ...base, title: "Old MFA", content_hash: "6", trust_status: "archived", owner_id: "joanna.budish" },
+        { ...base, title: "MFA copy", content_hash: "7", trust_status: "approved_trusted", metadata: { refine: { duplicate_of: "x" } } },
+      ])
+      .run();
+    expect(libraryHealth(db, NOW)).toMatchObject({ total: 5, approved: 1, owned: 1 });
+  });
+
   it("says nothing was reviewed with a null median, never a zero", () => {
     const db = openDb(":memory:");
     expect(libraryHealth(db, NOW)).toMatchObject({ total: 0, reviewed: 0, medianDaysSinceReview: null, lastImportAt: null });

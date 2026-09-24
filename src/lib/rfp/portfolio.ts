@@ -3,13 +3,19 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { jobs, people, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpSignalCounts } from "@/lib/intake/intake";
+import { compareActs, type Act } from "@/lib/today/acts";
 import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/prioritize";
 import type { PortfolioRow } from "./portfolio-views";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
 
-/** rfps-portfolio.md. Every RFP in priority order with what the row needs, in a handful of reads. */
-export function portfolioRows(db: Db, now = new Date()): PortfolioRow[] {
+/**
+ * rfps-portfolio.md. Every RFP in priority order with what the row needs, in a handful of reads.
+ * Audit P-02: the next action is the RFP's top open act on Today when `acts` are passed, linked to
+ * where it's done. The stored `next_action` is a note from the last stage step and can go stale, so
+ * it only shows when Today has nothing open for the RFP.
+ */
+export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = []): PortfolioRow[] {
   const all = db.select().from(rfp_opportunities).all();
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const signals = rfpSignalCounts(db);
@@ -21,7 +27,11 @@ export function portfolioRows(db: Db, now = new Date()): PortfolioRow[] {
     if (j.rfp_id && !running.has(j.rfp_id)) running.set(j.rfp_id, j.progress_message ?? `${j.kind} running`);
   }
 
+  const topAct = new Map<string, Act>();
+  for (const a of [...acts].sort(compareActs)) if (a.rfpId && !topAct.has(a.rfpId)) topAct.set(a.rfpId, a);
+
   const rows = all.map((r) => {
+    const act = topAct.get(r.rfp_id);
     const base = {
       rfp_id: r.rfp_id,
       rfp_name: r.rfp_name,
@@ -37,8 +47,9 @@ export function portfolioRows(db: Db, now = new Date()): PortfolioRow[] {
       package_completeness_state: r.package_completeness_state,
       submission_deadline: r.submission_deadline,
       submission_timezone: r.submission_timezone,
-      next_action: r.next_action,
-      next_action_due_at: r.next_action_due_at,
+      next_action: act ? act.title : r.next_action,
+      next_action_due_at: act ? act.dueAt : r.next_action_due_at,
+      next_action_href: act?.href ?? null,
       blocker: r.blocker,
       work_started_before_decision: r.work_started_before_decision,
       ...(signals.get(r.rfp_id) ?? NO_SIGNALS),

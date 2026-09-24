@@ -1,7 +1,10 @@
+import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
+import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { NONE } from "@/lib/library/facets";
 import { libraryHealth, type LibraryHealth } from "@/lib/library/load";
+import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { libraryGaps, type GapGroup } from "./gaps";
 
@@ -60,7 +63,11 @@ const MONTHS = 6;
 
 const emptyCounts = (): Record<TrustGroupKey, number> => ({ approved: 0, review: 0, unreviewed: 0, retired: 0 });
 
+const RETIRED = new Set<string>(RETIRED_TRUST);
+
 export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
+  // Audit P-04: the same entries the library list and its health count, so retired entries and
+  // copies folded into another entry don't swell the totals.
   const items = db
     .select({
       id: content_items.content_item_id,
@@ -69,9 +76,11 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
       topics: content_items.domain_tags,
       usage: content_items.usage_count,
       due: content_items.next_review_due_at,
+      folded: sql<string | null>`json_extract(${content_items.metadata}, '$.refine.duplicate_of')`,
     })
     .from(content_items)
-    .all();
+    .all()
+    .filter((i) => !RETIRED.has(i.trust) && !i.folded);
 
   // Trust by topic. An item tagged with two topics counts under both; the folded tail sums the rest.
   const byTopic = new Map<string, TopicTrust>();
@@ -130,5 +139,6 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
       signal: signals.get(i.id) ?? none,
     }));
 
-  return { health: libraryHealth(db, now), overdue: months[0].count, topics, due: months, most_used, gaps: libraryGaps(db, now) };
+  const health = { ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested };
+  return { health, overdue: months[0].count, topics, due: months, most_used, gaps: libraryGaps(db, now) };
 }
