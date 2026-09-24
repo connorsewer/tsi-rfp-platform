@@ -1,6 +1,8 @@
 "use client";
 
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { Figure } from "@/components/tsi/figure";
+import { POP, useChanged } from "./settle";
 import { Check, CircleX, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -198,7 +200,8 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               ) : (
                 FILTER_LABEL[f]
               )}
-              <span className="tabular-nums text-tertiary">{counts[f]}</span>
+              {/* Audit 2 P10: a count ticks when an approve or send-back moves a question. */}
+              <Figure value={counts[f]} className="tabular-nums text-tertiary" />
             </button>
           ))}
         </div>
@@ -233,6 +236,9 @@ function ListRow({ row, href, selected, tabStop }: { row: AnswerRow; href: strin
   const flagged = (counts.blocked ?? 0) + (counts.contradicts ?? 0) > 0;
   const drafted = !!row.status && row.status !== "not_started";
   const state = filterOf(row);
+  const mark = flagged ? "flagged" : row.status === "needs_source" ? "sentback" : state === "approved" ? "approved" : null;
+  // Audit 2 P10: a row whose mark changed here (approved, sent back) settles with a brief fill.
+  const moved = useChanged(mark);
   return (
     <Link
       href={href}
@@ -243,6 +249,7 @@ function ListRow({ row, href, selected, tabStop }: { row: AnswerRow; href: strin
       className={cn(
         "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-4 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
         selected && "row-selected hover:bg-surface-selected",
+        moved && !selected && "animate-land",
       )}
     >
       <span className="text-meta text-muted-foreground tabular-nums">{row.label}</span>
@@ -252,13 +259,15 @@ function ListRow({ row, href, selected, tabStop }: { row: AnswerRow; href: strin
       </span>
       <span className="flex items-center gap-1.5">
         {row.owner_name && <Avatar name={row.owner_name} size="sm" />}
-        {flagged ? (
+        <span key={mark ?? "none"} className={cn("flex empty:hidden", moved && POP)}>
+          {flagged ? (
           <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
         ) : row.status === "needs_source" ? (
           <span className="text-meta text-attention">Sent back</span>
         ) : state === "approved" ? (
           <Check aria-label="Approved" className="size-3.5 text-muted-foreground" />
-        ) : null}
+          ) : null}
+        </span>
       </span>
     </Link>
   );

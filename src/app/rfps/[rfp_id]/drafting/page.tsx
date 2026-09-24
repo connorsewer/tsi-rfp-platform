@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { Settle } from "@/components/write/settle";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import {
   ActionBar,
@@ -406,14 +407,16 @@ export default async function WriteAnswersPage({
                     {detail.approval &&
                       (item.status === "approved" ||
                         item.status === "final") && (
-                        <DecisionBanner
-                          approval={detail.approval}
-                          version={item.version}
-                          flags={item.flags}
-                          nextVersion={
-                            (detail.latestVersion ?? item.version) + 1
-                          }
-                        />
+                        <Settle at={detail.approval.at}>
+                          <DecisionBanner
+                            approval={detail.approval}
+                            version={item.version}
+                            flags={item.flags}
+                            nextVersion={
+                              (detail.latestVersion ?? item.version) + 1
+                            }
+                          />
+                        </Settle>
                       )}
 
                     {sentBack && (
