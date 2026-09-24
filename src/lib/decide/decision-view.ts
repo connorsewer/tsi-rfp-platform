@@ -34,6 +34,15 @@ interface RawFactor {
   citations?: Array<{ source_object_type?: string; source_object_id?: string; locator_value?: string }>;
 }
 
+/**
+ * Audit D-05. A locator as a person reads it: "Questions!B2" is "Questions, row 2". Page and
+ * paragraph locators already read, so they pass through.
+ */
+export function readableLocator(locator: string): string {
+  const cell = /^'?(.+?)'?!\$?[A-Z]{1,3}\$?(\d+)$/.exec(locator.trim());
+  return cell ? `${cell[1]}, row ${cell[2]}` : locator;
+}
+
 export function factorLines(kind: string, list: unknown): FactorLine[] {
   if (!Array.isArray(list)) return [];
   return (list as RawFactor[])
@@ -43,7 +52,7 @@ export function factorLines(kind: string, list: unknown): FactorLine[] {
       text: f.text!.trim(),
       cites: (f.citations ?? [])
         .filter((c) => c.source_object_type === "package_item" && c.source_object_id && c.locator_value)
-        .map((c) => ({ ev: `chunk:${c.source_object_id}:${c.locator_value}`, label: c.locator_value! })),
+        .map((c) => ({ ev: `chunk:${c.source_object_id}:${c.locator_value}`, label: readableLocator(c.locator_value!) })),
     }));
 }
 
