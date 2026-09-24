@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, FileOutput, Replace, Search } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -279,8 +280,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   // ---------------------------------------------------------------- columns
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
-    // Search results show why each matched; otherwise the tagging pass's summary line, once it has run.
-    const v: Record<string, boolean> = { match: !!hitMap, summary: !hitMap && hasSummaries };
+    // Search results stack the matching words under each title (LI-03), with only Trust and Used
+    // beside them; otherwise the tagging pass's summary line shows, once it has run.
+    const v: Record<string, boolean> = { match: false, summary: !hitMap && hasSummaries, topic: !hitMap, lob: !hitMap };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
     return v;
   }, [p.cols, hitMap, hasSummaries]);
@@ -330,9 +332,10 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           actions={
             <>
               {newEntry}
-              <a href={exportHref} download className={buttonVariants({ variant: "outline", className: "max-sm:hidden" })}>
+              {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
+              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "outline", className: "max-sm:hidden" })}>
                 <FileOutput aria-hidden className="size-3.5" />
-                Export CSV
+                <span className="@max-3xl:sr-only">Export CSV</span>
               </a>
             </>
           }
@@ -340,8 +343,10 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
         {total > 0 && (
           <>
-            <HealthStrip health={health} />
-            {cleanup}
+            <div className="-mt-1 flex flex-col gap-1">
+              <HealthStrip health={health} />
+              {cleanup}
+            </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div role="search" className="relative min-w-64 flex-1">
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
@@ -442,6 +447,12 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "entry", "entries")}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
+              {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. */}
+              {hitMap && p.q.trim() && (
+                <Link href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                  Draft an answer from these
+                </Link>
+              )}
               {anyFilter && (
                 <button type="button" onClick={clearFilters} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                   Clear filters
@@ -497,6 +508,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 onOpen={open}
                 roster={roster}
                 words={words}
+                stacked={!!hitMap}
                 picked={picked}
                 onPick={pick}
                 onPickAll={pickAll}

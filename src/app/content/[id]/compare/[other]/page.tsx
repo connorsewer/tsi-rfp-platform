@@ -36,7 +36,7 @@ export default async function ComparePage({ params }: PageProps<"/content/[id]/c
         meta={
           <>
             {relationWords(c)}
-            {c.too_long ? " Too long to mark the differences word by word." : " Marked: words only that answer has."}
+            {c.too_long ? " Too long to mark the differences word by word." : null}
           </>
         }
       />

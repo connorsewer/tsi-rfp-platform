@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { GapGroup } from "@/lib/insights/gaps";
 import type { LibraryInsights, MonthDue, TopicTrust, UsedAnswer } from "@/lib/insights/library";
 import { cn } from "@/lib/utils";
-import { Card, Key, Quiet, Tile, Tiles } from "./parts";
+import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
 import { TSI_ZONE } from "@/lib/time/zone";
 
 /**
@@ -108,72 +108,65 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
 function TopicBars({ topics }: { topics: TopicTrust[] }) {
   const max = Math.max(1, ...topics.map((t) => t.total - t.counts.retired));
   return (
-    <ul className="-mx-2 flex flex-col gap-0.5">
+    <BarList label="Trust by topic">
       {topics.map((t) => {
         const name = t.topic === "_other" ? "Other topics" : topicLabel(t.topic);
         const live = t.total - t.counts.retired;
         const summary = `${name}: ${SEGMENTS.map((s) => `${fmt(t.counts[s.key])} ${s.label.toLowerCase()}`).join(", ")}${t.counts.retired ? `, ${fmt(t.counts.retired)} stale or set aside` : ""}`;
-        const row = (
-          <>
-            <span className="w-28 shrink-0 truncate text-table sm:w-36">{name}</span>
-            <span aria-hidden className="flex h-2.5 min-w-0 flex-1 items-center">
-              <span className="flex h-full gap-[2px]" style={{ width: `${(live / max) * 100}%` }}>
-                {SEGMENTS.map((s, i) => {
-                  const n = t.counts[s.key];
-                  if (!n) return null;
-                  const last = SEGMENTS.slice(i + 1).every((x) => !t.counts[x.key]);
-                  return <span key={s.key} className={cn("h-full min-w-[2px]", last && "rounded-r-bar")} style={{ flexGrow: n, background: s.color }} />;
-                })}
-              </span>
-            </span>
-            <span className="shrink-0 text-right text-meta text-muted-foreground tabular-nums sm:w-40">
-              {fmt(t.counts.approved)} of {fmt(live)}
-              <span className="max-sm:hidden"> approved</span>
-              {/* Audit 2 IN-07: green and amber are close for color-blind readers, so in review is printed too. */}
-              {t.counts.review > 0 && <span className="max-sm:hidden"> · {fmt(t.counts.review)} in review</span>}
-            </span>
-          </>
-        );
-        const cls = "flex items-center gap-3 rounded-sm px-2 py-1.5";
         return (
-          <li key={t.topic} title={summary}>
-            {t.topic === "_other" ? (
-              <div className={cls} role="img" aria-label={summary}>
-                {row}
-              </div>
-            ) : (
-              <Link
-                href={`/content?topic=${encodeURIComponent(t.topic)}`}
-                aria-label={summary}
-                className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}
-              >
-                {row}
-              </Link>
-            )}
-          </li>
+          <BarRow
+            key={t.topic}
+            label={name}
+            labelWidth="9rem"
+            max={max}
+            segments={SEGMENTS.map((s) => ({ value: t.counts[s.key], color: s.color }))}
+            href={t.topic === "_other" ? undefined : `/content?topic=${encodeURIComponent(t.topic)}`}
+            ariaLabel={summary}
+            title={summary}
+            value={
+              <>
+                {fmt(t.counts.approved)} of {fmt(live)}
+                <span className="max-sm:hidden"> approved</span>
+                {/* Audit 2 IN-07: green and amber are close for color-blind readers, so in review is printed too. */}
+                {t.counts.review > 0 && <span className="max-sm:hidden"> · {fmt(t.counts.review)} in review</span>}
+              </>
+            }
+          />
         );
       })}
-    </ul>
+    </BarList>
   );
 }
 
+/**
+ * Approved items by the month their review lapses. IN-12: a real list, each month's count said in
+ * words, and a lapsed month marked by an icon and the word "overdue", not by color alone.
+ */
 function DueColumns({ months }: { months: MonthDue[] }) {
   const max = Math.max(1, ...months.map((m) => m.count));
   return (
-    <div role="img" aria-label={`Reviews coming due: ${months.map((m) => `${m.label} ${m.count}`).join(", ")}`} className="grid grid-cols-7 gap-x-2">
+    <ol aria-label="Reviews coming due by month" className="grid grid-cols-7 gap-x-2">
       {months.map((m) => {
         const hot = m.overdue && m.count > 0;
         return (
-          <div key={m.label} className="group flex min-w-0 flex-col items-center" title={`${m.label}: ${plural(m.count, "item")}`}>
-            <div className="flex h-40 w-full flex-col items-center justify-end gap-1 rounded-t-xs border-b border-border-strong group-hover:bg-surface-hover">
+          <li key={m.label} className="flex min-w-0 flex-col items-center">
+            <span aria-hidden className="flex h-40 w-full flex-col items-center justify-end gap-1 border-b border-border-strong">
               <span className={cn("text-meta tabular-nums", hot ? "font-medium text-foreground" : "text-muted-foreground")}>{fmt(m.count)}</span>
-              {m.count > 0 && <span className="w-3/5 max-w-8 rounded-t-bar" style={{ height: `${Math.max(3, (m.count / max) * 80)}%`, background: m.overdue ? "var(--gov-unverified)" : "var(--data-1)" }} />}
-            </div>
-            <span className={cn("pt-1.5 text-meta", hot ? "font-medium text-foreground" : "text-muted-foreground")}>{m.label}</span>
-          </div>
+              {m.count > 0 && <span className="w-3/5 max-w-6 rounded-t-bar" style={{ height: `${Math.max(3, (m.count / max) * 80)}%`, background: m.overdue ? "var(--gov-unverified)" : "var(--data-1)" }} />}
+            </span>
+            <span className={cn("flex items-center gap-1 pt-1.5 text-meta", hot ? "font-medium text-foreground" : "text-muted-foreground")}>
+              {hot && <ClockAlert aria-hidden className="size-3" />}
+              {m.label}
+            </span>
+            {hot && <span className="text-meta text-muted-foreground">overdue</span>}
+            <span className="sr-only">
+              : {plural(m.count, "item")}
+              {hot ? ", overdue" : ""}
+            </span>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }
 

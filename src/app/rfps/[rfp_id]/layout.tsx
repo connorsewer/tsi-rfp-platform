@@ -5,7 +5,6 @@ import { RfpHeader } from "@/components/rfp/rfp-header";
 import { ChainLine } from "@/components/rfp/chain-line";
 import { StageBar } from "@/components/rfp/stage-bar";
 import { RfpDrawer } from "@/components/rfp/rfp-drawer";
-import { StageNext } from "@/components/rfp/stage-next";
 import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
@@ -38,7 +37,6 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 sm:px-6 has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         {children}
-        <StageNext rfpId={rfp_id} facts={frame.facts} waiting={status.waiting} />
       </div>
     </div>
   );
