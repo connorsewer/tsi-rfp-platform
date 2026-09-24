@@ -51,6 +51,18 @@ export function currentVersion(db: Db, requirement_id: string): ResponseItemRow 
 const load = (db: Db, response_item_id: string) => db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
 
 /**
+ * Adversarial H8: two people with the same answer open. The second save or approval would act
+ * on a version that is no longer current, writing a duplicate version or approving words the
+ * other person already replaced. Refuse it and say what changed.
+ */
+function staleVersion(db: Db, item: ResponseItemRow): string | null {
+  const latest = currentVersion(db, item.requirement_id);
+  if (!latest || latest.response_item_id === item.response_item_id) return null;
+  const who = latest.edited_by ? ` by ${latest.edited_by}` : "";
+  return `Version ${latest.version} was saved${who} after the one you have open (version ${item.version}). Reload to see it, then try again.`;
+}
+
+/**
  * An edit never overwrites a draft: it writes the next version. An approved
  * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
@@ -59,6 +71,8 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   if (!previous) return { ok: false, error: "No such answer." };
   if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
+  const stale = staleVersion(db, previous);
+  if (stale) return { ok: false, error: stale };
 
   const at = new Date().toISOString();
   const row = db
@@ -143,6 +157,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   if (item.status === "approved") return { ok: false, error: "This version is already approved." };
+  const stale = staleVersion(db, item);
+  if (stale) return { ok: false, error: stale };
 
   // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
   const stored = item.governance_flags.filter((f) => f.verdict === "blocked");

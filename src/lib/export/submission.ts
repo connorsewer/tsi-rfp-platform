@@ -5,13 +5,16 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  outcome_records, package_items, rfp_opportunities, submission_authorizations, submission_receipts,
+  outcome_records, package_items, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { complianceMatrix } from "./compliance-matrix";
 import { finalQaStatus, questionApproval } from "./final-qa";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { recordEvent } from "./paths";
 
 /**
@@ -54,6 +57,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const files = packageFiles(db, rfp_id);
   const auth = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
+  // Audit L-07: a blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
+  const fix = labelFixer(db, rfp_id);
+  const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
+  const leftovers = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
+    const r = reqs.get(id);
+    return leftoversIn(a.response_text).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
+  });
   // S-01: nothing extracted is not the same as nothing required. A person has to say so.
   const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(db, rfp_id) : undefined;
 
@@ -69,6 +79,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : unapproved === 0
             ? `All ${questions} questions are approved.`
             : `${unapproved} of ${questions} questions have no approved answer.`,
+    },
+    {
+      key: "no_blanks",
+      label: "No answer has a blank left to fill",
+      ok: leftovers.length === 0,
+      blocking: false,
+      detail: leftovers.length === 0 ? "No blank or unfilled client name in any answer." : `Fill before it goes out: ${refList(leftovers)}.`,
     },
     {
       key: "final_qa",
@@ -384,7 +401,8 @@ function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number
   const v = value.toLowerCase();
   if (/\bwon\b|\bwin\b|awarded/.test(v)) return "won";
   if (/\blost\b|\bloss\b|not award|unsuccessful/.test(v)) return "lost";
-  if (/withdraw/.test(v)) return "withdrawn";
+  // Zoho's "Pass" is TSI stepping back from the bid (adversarial M7).
+  if (/withdraw|\bpass(ed)?\b/.test(v)) return "withdrawn";
   if (/cancel/.test(v)) return "cancelled";
   if (/no decision|no award|pending|awaiting/.test(v)) return "no_decision";
   return null;
