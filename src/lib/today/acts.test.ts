@@ -182,7 +182,7 @@ describe("openActs", () => {
     const acts = openActs(db, NIKKI, NOW);
     const group = (kind: string) => acts.find((a) => a.kind === kind)!.group;
     expect(group("assign_owner")).toBe("due_today");
-    expect(group("record_decision")).toBe("due_today"); // two days overdue
+    expect(group("record_decision")).toBe("overdue"); // two days overdue
     expect(group("decide_gates")).toBe("this_week");
     expect(group("review_answers")).toBe("later");
     expect(group("attest_package")).toBe("anytime");
@@ -204,7 +204,7 @@ describe("openActs", () => {
   it("orders groups, then due ascending, then the priority rule", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
-    const order = ["due_today", "this_week", "later", "anytime", "waiting"];
+    const order = ["overdue", "due_today", "this_week", "later", "anytime", "waiting"];
     const groups = acts.map((a) => order.indexOf(a.group));
     expect(groups).toEqual([...groups].sort((a, b) => a - b));
     for (let i = 1; i < acts.length; i++) {

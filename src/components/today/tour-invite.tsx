@@ -33,7 +33,7 @@ export function TourInvite({ href }: { href: string }) {
     }
   };
   return (
-    <div className="flex items-center gap-2 border-t border-border px-4 py-3 text-table">
+    <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-table">
       <Compass aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
         New here?{" "}
@@ -41,7 +41,7 @@ export function TourInvite({ href }: { href: string }) {
           Take the two-minute tour
         </Link>
       </span>
-      <button type="button" onClick={dismiss} aria-label="Hide the tour invitation" className="rounded-xs p-0.5 text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
+      <button type="button" onClick={dismiss} aria-label="Hide the tour invitation" className="-mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
         <X aria-hidden className="size-3.5" />
       </button>
     </div>
