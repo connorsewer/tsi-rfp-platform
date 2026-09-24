@@ -7,6 +7,7 @@ import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { calendarDaysBetween, readInstant, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
+import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 
 /**
  * Insights › Leadership. Read-only rollups over what the app already records: where the open
@@ -27,11 +28,11 @@ export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: r
   { key: "draft", label: "Draft", states: ["drafting"] },
   { key: "review", label: "Review", states: ["owner_review", "domain_review", "final_qa"] },
   { key: "submit", label: "Submit", states: ["submission_ready"] },
-  { key: "awaiting", label: "Awaiting outcome", states: ["submitted", "awaiting_outcome"] },
+  { key: "awaiting", label: "Awaiting outcome", states: states(AWAITING_STATES) },
 ];
 
 const OPEN_STATES = new Set<string>(STAGE_GROUPS.flatMap((g) => g.states));
-const AFTER_SUBMISSION = new Set<string>(["submitted", "awaiting_outcome"]);
+const AFTER_SUBMISSION = AWAITING_STATES;
 const DAY = 86_400_000;
 
 export interface StageCount {
@@ -185,7 +186,7 @@ function quarters(db: Db, now: Date): QuarterResult[] {
 }
 
 const PRE_DECISION = new Set<string>(["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"]);
-const SUBMITTED = new Set<string>(["submitted", "awaiting_outcome", "won_closed", "lost_closed"]);
+const SUBMITTED = WENT_OUT_STATES;
 const PASS_REASON = /^Reason for pass: ([^.]+)\./;
 
 /** Received, pursued, submitted, won; with the pass reasons and the submitted bids still unheard. */

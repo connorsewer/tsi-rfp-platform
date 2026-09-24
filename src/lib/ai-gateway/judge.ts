@@ -100,13 +100,14 @@ export function storedJudgeRead(db: Db, state: Record<string, unknown>, question
     )
     .orderBy(desc(ai_runs.generated_at))
     .get();
-  const output = row?.output as { answers?: JudgeAnswer[]; planted_removed?: string[] } | null;
+  const output = row?.output as { answers?: JudgeAnswer[]; calibrated?: boolean; planted_removed?: string[] } | null;
   const answers = output?.answers;
   if (!row || !answers?.length) return null;
   const planted = output?.planted_removed?.length;
   return {
     adapter: "typesafe",
-    calibrated: true,
+    // Backlog M11: a stored read keeps what was known when it was made.
+    calibrated: output?.calibrated !== false,
     answers,
     usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 },
     ai_run_id: row.ai_run_id,
@@ -171,6 +172,22 @@ function buildTypesafeQuestions(questions: JudgeQuestion[]) {
   return out;
 }
 
+/**
+ * Backlog M11. A Jev read counts as calibrated only when every answer came back whole: a
+ * probability from 0 to 1, a choice among the options asked, a score on the scale. Anything else
+ * is labelled "estimated" like the fallback's, rather than trusted because TypeSafe sent it.
+ */
+export function jevCalibrated(questions: JudgeQuestion[], answers: JudgeAnswer[]): boolean {
+  const unit = (p: unknown) => typeof p === "number" && Number.isFinite(p) && p >= 0 && p <= 1;
+  return questions.every((q, i) => {
+    const a = answers[i];
+    if (!a || a.id !== q.id || a.kind !== q.kind) return false;
+    if (a.kind === "noul") return unit(a.probability);
+    if (a.kind === "choice") return q.kind === "choice" && q.options.includes(a.choice) && Object.values(a.probabilities ?? {}).every(unit);
+    return q.kind === "score" && Number.isFinite(a.score) && a.score >= q.scale.min && a.score <= q.scale.max && Object.values(a.probabilities ?? {}).every(unit);
+  });
+}
+
 /** One label per integer level from min to max; contract labels are used when they fit, else "level N". */
 export function scoreCriteria(q: Extract<JudgeQuestion, { kind: "score" }>): string[] {
   const n = q.scale.max - q.scale.min + 1;
@@ -215,6 +232,8 @@ async function judgeTypesafe(
     return fromTypesafeScore(q, raw as unknown as TypesafeScoreAnswer);
   });
 
+  const calibrated = jevCalibrated(questions, answers);
+
   const tiers = await getTiers(db);
   const costPerCall = process.env.TYPESAFE_PRICE_PER_CALL_USD ? Number(process.env.TYPESAFE_PRICE_PER_CALL_USD) : null;
   const ai_run_id = randomUUID();
@@ -241,13 +260,13 @@ async function judgeTypesafe(
     cost_usd: costPerCall,
     latency_ms: latencyMs,
     status: "ok",
-    output: { answers, calibrated: true, typesafe_model: res.model, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
+    output: { answers, calibrated, typesafe_model: res.model, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
     error: null,
   });
 
   return {
     adapter: "typesafe",
-    calibrated: true,
+    calibrated,
     answers,
     usage: { input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens, cost_usd: costPerCall, latency_ms: latencyMs },
     ai_run_id,

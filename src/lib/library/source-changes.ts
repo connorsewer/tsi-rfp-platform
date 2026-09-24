@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { content_item_versions, content_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 
 /**
  * D-029. When library text changes (a hand edit, a reviewer's edit, an accepted Word edit:
@@ -18,7 +19,7 @@ import { content_item_versions, content_items, people, requirements, response_it
 const RETIRED = ["superseded", "archived", "rejected"];
 
 /** RFPs past the point where an answer can still change. */
-const SETTLED: RfpLifecycleState[] = ["submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed", "no_pursue_closed"];
+const SETTLED: RfpLifecycleState[] = states(DONE_STATES);
 
 export interface SourceChange {
   /** "text": a person changed the cited text. "retired": a cited entry was archived, replaced or rejected. */
