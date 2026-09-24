@@ -52,8 +52,8 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
       <div className="flex flex-col gap-0.5">
-        <p className="text-[13px] font-semibold text-pretty">{c.question}</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-table font-semibold text-pretty">{c.question}</p>
+        <p className="text-meta text-muted-foreground">
           {from} ·{" "}
           <Link href={where} className="hover:underline">
             {c.label ? `${c.label}, ` : ""}
@@ -63,7 +63,7 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
       </div>
 
       {c.kind === "revise" && c.match && !editing && (
-        <div className="flex flex-col gap-1 rounded-sm bg-surface-hover px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1 rounded-sm bg-surface-hover px-3 py-2 text-meta text-muted-foreground">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>Close to a library entry, version {c.match.version}</span>
             <TrustChip status={c.match.trust_status} />
@@ -82,7 +82,7 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
               aria-label="Question or heading"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+              className="h-control rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring"
             />
           )}
           <RichTextEditor ariaLabel="Answer" value={text} onChange={setText} contentClassName="min-h-40" />
@@ -90,13 +90,13 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
       ) : c.parts ? (
         <Diff parts={c.parts} />
       ) : (
-        <div className="text-[15px] leading-6 text-pretty">
+        <div className="text-reading text-pretty">
           <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
         </div>
       )}
 
       {c.flags.length > 0 && (
-        <div className="flex flex-col gap-1.5 text-[13px]">
+        <div className="flex flex-col gap-1.5 text-table">
           <p>
             Approved over {c.flags.length === 1 ? "a flag" : `${c.flags.length} flags`}. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} before this goes into the library:
           </p>
@@ -115,7 +115,7 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
       )}
 
       {c.names_client && (
-        <p className="text-[13px] text-gov-unverified">
+        <p className="text-table text-gov-unverified">
           Names {c.names_client}. Take the client out{editing ? "" : " with Edit"} if the library should reuse it.
         </p>
       )}
@@ -159,7 +159,7 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
     <div className="flex flex-col gap-5">
       {groups.map((g) => (
         <section key={g.key} className="flex flex-col gap-2">
-          <h2 className="text-[13px] font-semibold">
+          <h2 className="text-table font-semibold">
             {g.title} <span className="font-normal text-muted-foreground">{g.items.length}</span>
           </h2>
           <ul className="rounded-md border border-border bg-surface px-4">

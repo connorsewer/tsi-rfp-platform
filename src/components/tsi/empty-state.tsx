@@ -11,6 +11,7 @@ export function EmptyState({
   action,
   icon,
   variant = "inline",
+  as: Heading = "h2",
   className,
 }: {
   title: React.ReactNode;
@@ -18,6 +19,8 @@ export function EmptyState({
   action?: React.ReactNode;
   icon?: React.ReactNode;
   variant?: "inline" | "panel";
+  /** `h1` when the panel is the whole page (not found, error): it is then set at page-title size. */
+  as?: "h1" | "h2";
   className?: string;
 }) {
   if (variant === "inline") {
@@ -33,7 +36,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-start gap-2 py-10", className)}>
       {icon && <div className="mb-1 text-tertiary [&_svg]:size-5">{icon}</div>}
-      <h2 className="text-title-sm font-semibold">{title}</h2>
+      <Heading className={cn("font-semibold text-balance", Heading === "h1" ? "text-title" : "text-title-sm")}>{title}</Heading>
       {body && <p className="max-w-md text-body text-pretty text-muted-foreground">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

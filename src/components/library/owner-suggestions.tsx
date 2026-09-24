@@ -16,16 +16,16 @@ function Row({ g, accept }: { g: SuggestedOwnerGroup; accept: Accept }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-[13px] font-semibold">
+        <p className="text-table font-semibold">
           {g.name}
           {g.department && <span className="font-normal text-muted-foreground">, {g.department}</span>}
         </p>
-        <p className="text-xs text-pretty text-muted-foreground">
+        <p className="text-meta text-pretty text-muted-foreground">
           {g.subjects.slice(0, 3).join("; ")}
           {g.subjects.length > 3 ? ` and ${g.subjects.length - 3} more` : ""}
           {g.backups.length ? ` · backup ${g.backups.join(", ")}` : " · no backup on the map"}
         </p>
-        <p className="line-clamp-1 text-xs text-tertiary">For example: {g.examples[0]}</p>
+        <p className="line-clamp-1 text-meta text-tertiary">For example: {g.examples[0]}</p>
       </div>
       <div className="flex items-center gap-2">
         {pending && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}

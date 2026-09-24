@@ -1,7 +1,10 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PageFrame } from "@/components/tsi/page-header";
 import { Button } from "@/components/ui/button";
 
 /** Audit T-13. Plain words, two ways out, and a reference for whoever reads the server log. Never the framework's message. */
@@ -11,20 +14,29 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
   }, [error]);
 
   return (
-    <div className="flex max-w-[60ch] flex-col items-start gap-3 py-10">
-      <h1 className="text-lg leading-6 font-semibold">This page didn&rsquo;t load</h1>
-      <p role="alert" className="text-[14px] text-pretty text-muted-foreground">
-        Something went wrong on our side. Nothing you entered was lost. Try again; if it fails the same way, start from Today.
-      </p>
-      <div className="flex items-center gap-2">
-        <Button type="button" onClick={() => retry()}>
-          Try again
-        </Button>
-        <Button variant="outline" render={<Link href="/today" />} nativeButton={false}>
-          Go to Today
-        </Button>
-      </div>
-      {error.digest && <p className="text-xs text-tertiary">Reference {error.digest}</p>}
-    </div>
+    <PageFrame width="pane">
+      <EmptyState
+        variant="panel"
+        icon={<TriangleAlert aria-hidden />}
+        as="h1"
+        title={<>This page didn&rsquo;t load</>}
+        body={
+          <span role="alert">Something went wrong on our side. Nothing you entered was lost. Try again; if it fails the same way, start from Today.</span>
+        }
+        action={
+          <span className="flex flex-col items-start gap-3">
+            <span className="flex items-center gap-2">
+              <Button type="button" onClick={() => retry()}>
+                Try again
+              </Button>
+              <Button variant="secondary" render={<Link href="/today" />} nativeButton={false}>
+                Go to Today
+              </Button>
+            </span>
+            {error.digest && <span className="text-meta text-tertiary tabular-nums">Reference {error.digest}</span>}
+          </span>
+        }
+      />
+    </PageFrame>
   );
 }

@@ -152,7 +152,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                         <Fragment key={r.path}>
                           <tr
                             id={r.path}
-                            aria-selected={selected || undefined}
+                            data-selected={selected || undefined}
                             onClick={(e) => {
                               if ((e.target as HTMLElement).closest("a")) return;
                               setCursor(r.path);
