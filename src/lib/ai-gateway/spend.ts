@@ -89,7 +89,7 @@ export interface SpendCheckContext {
   correlation_id: string;
   task_id: string;
   task_version: string;
-  kind: "generate" | "judge";
+  kind: "generate" | "judge" | "embed";
   model_id: string;
   tier?: ModelTier | null;
   judge_adapter?: JudgeAdapter | null;

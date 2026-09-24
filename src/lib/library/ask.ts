@@ -30,6 +30,8 @@ export interface AskHit {
   score: number | null;
   /** SCORE_SCALE's words for the score. */
   relevance: string | null;
+  /** D-081: found only by meaning or only by other words for the question, not by its own words. */
+  found_only?: "meaning" | "expanded";
 }
 
 export interface AskResult {
@@ -50,6 +52,7 @@ export async function askLibrary(db: Db, gateway: RetrieveGateway | undefined, q
     snippet: h.snippet,
     score: h.score,
     relevance: h.score === null ? null : (SCORE_SCALE.labels[Math.round(h.score) - SCORE_SCALE.min] ?? null),
+    ...foundOnly(found.find((f) => f.content_item_id === h.content_item_id)?.found_by),
   }));
   return { hits, ranked_by: ranked.some((h) => h.score !== null) ? "jev" : "words", matched: found.length };
 }
@@ -117,4 +120,11 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
     cost_usd,
     ai_run_id: run.ai_run_id,
   };
+}
+
+function foundOnly(by: Partial<Record<string, number>> | undefined): { found_only?: "meaning" | "expanded" } {
+  if (!by || by.words) return {};
+  if (by.meaning && !by.expanded) return { found_only: "meaning" };
+  if (by.expanded && !by.meaning) return { found_only: "expanded" };
+  return {};
 }

@@ -1,4 +1,4 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import * as E from "./enums";
 
 /**
@@ -217,7 +217,7 @@ export const ai_runs = sqliteTable(
     correlation_id: text().notNull(),
     task_id: text().notNull(),
     task_version: text().notNull(),
-    kind: text({ enum: ["generate", "judge"] }).notNull(),
+    kind: text({ enum: ["generate", "judge", "embed"] }).notNull(),
     provider: text({ enum: E.AI_PROVIDER }).notNull(),
     model_id: text().notNull(),
     tier: text({ enum: E.MODEL_TIER }),
@@ -537,6 +537,29 @@ export const content_item_versions = sqliteTable(
     created_at: now().notNull(),
   },
   (t) => [uniqueIndex("content_item_versions_item_version_idx").on(t.content_item_id, t.version), index("content_item_versions_hash_idx").on(t.content_hash)],
+);
+
+/**
+ * D-081. A meaning vector for a library entry (and, from D-082, for one passage of a long one).
+ * `content_hash` is the hash of the text the vector was made from: a vector whose hash no longer
+ * matches its entry is ignored and redone, never searched. One row per owner and model, so a change
+ * of model re-embeds rather than mixing two models' vectors.
+ */
+export const content_embeddings = sqliteTable(
+  "content_embeddings",
+  {
+    /** "item" (a whole entry) or "passage" (content_passages). */
+    owner_type: text({ enum: ["item", "passage"] }).notNull(),
+    owner_id: text().notNull(),
+    content_item_id: text().notNull(),
+    content_hash: text().notNull(),
+    model: text().notNull(),
+    dimensions: integer().notNull(),
+    /** Float32 little-endian. */
+    vector: blob({ mode: "buffer" }).notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.owner_type, t.owner_id, t.model] }), index("content_embeddings_item_idx").on(t.content_item_id)],
 );
 
 /** Append-only. Written when a human changes trust status (BR-013). */
