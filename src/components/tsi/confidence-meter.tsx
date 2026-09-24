@@ -19,7 +19,7 @@ export function ConfidenceMeter({ value, name = "Confidence", className, showNam
           <i key={i} className={cn("h-2.5 w-[3px] rounded-[1px]", i < FILLED[band] ? "bg-fill-strong" : "bg-data-3")} />
         ))}
       </span>
-      <b className="font-medium text-foreground">{BAND_WORD[band]}</b>
+      <b className="font-semibold text-foreground">{BAND_WORD[band]}</b>
       <span>{value.toFixed(2)}</span>
       <span className="sr-only"> {name.toLowerCase()}</span>
     </span>

@@ -229,7 +229,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, as =
   return (
     <>
       {as === "link" ? (
-        <button type="button" onClick={show} className="rounded-sm font-medium text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring">
+        <button type="button" onClick={show} className="rounded-sm text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-ring">
           {label(fixed ?? "")}
         </button>
       ) : (
@@ -309,7 +309,7 @@ export function PersonDialog({ person, save, setLeft, trigger }: { person?: Pers
           Add person
         </Button>
       ) : (
-        <button type="button" onClick={show} className="truncate rounded-sm text-left font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Edit ${p.name}`}>
+        <button type="button" onClick={show} className="truncate rounded-sm text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Edit ${p.name}`}>
           {p.name}
         </button>
       )}

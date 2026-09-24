@@ -22,7 +22,7 @@ export function TopBar() {
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {jobs.length > 0 && (
-          <span role="status" className="flex items-center gap-1.5 text-xs font-medium text-activity" title={jobs.join("\n")}>
+          <span role="status" className="flex items-center gap-1.5 text-xs text-activity" title={jobs.join("\n")}>
             <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
             <span className="max-w-[28ch] truncate">{jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}</span>
           </span>

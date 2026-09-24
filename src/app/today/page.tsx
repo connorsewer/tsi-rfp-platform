@@ -78,7 +78,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
             {rfp ? <span className="min-w-0">{rfp.rfp_name}</span> : <span>{act.stage}</span>}
             {rfp?.submission_deadline && (
               <span className="tabular-nums">
-                Submission <span className="font-medium text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span> · {countdown(rfp.submission_deadline, now)}
+                Submission <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span> · {countdown(rfp.submission_deadline, now)}
               </span>
             )}
             {stage && (

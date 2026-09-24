@@ -86,7 +86,7 @@ export function ZohoImportForm() {
       {preview && (
         <div className="flex flex-col gap-5" aria-live="polite">
           <p className="text-table text-pretty">
-            <span className="font-medium">{file?.name}</span>: {countLocale(preview.counts.new, "record")} to add
+            <span className="font-semibold">{file?.name}</span>: {countLocale(preview.counts.new, "record")} to add
             {preview.counts.update > 0 && `, ${preview.counts.update} to update`}
             {preview.counts.unchanged > 0 && `, ${preview.counts.unchanged} unchanged`}
             {preview.counts.skip > 0 && `, ${preview.counts.skip} skipped`}. Nothing is written until you import.

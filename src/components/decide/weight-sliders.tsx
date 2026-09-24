@@ -61,7 +61,7 @@ export function WeightSliders({
         })}
       </div>
       <p className="text-table text-pretty">
-        Under these weights: <b className="font-medium">{label(ranked.recommendation).toLowerCase()}</b>
+        Under these weights: <b className="font-semibold">{label(ranked.recommendation).toLowerCase()}</b>
         {ranked.weighted_score !== null && <span className="text-muted-foreground tabular-nums">, {ranked.weighted_score.toFixed(2)} of 5</span>}.{" "}
         <span className="text-muted-foreground">
           {ranked.recommendation === systemRecommendation ? "Same as the system recommendation." : `The system recommendation stays ${label(systemRecommendation).toLowerCase()}; this view changes nothing on the record.`}

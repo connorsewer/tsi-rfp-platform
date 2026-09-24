@@ -68,7 +68,7 @@ function ChangeCard({ row, decide, busy, onDecide }: { row: ChangeRow; decide: D
       <Diff parts={row.parts} />
       {row.current_text !== null && (
         <div className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
-          <p className="font-medium">The app moved on to version {row.current_version} after this copy was downloaded.</p>
+          <p className="font-semibold">The app moved on to version {row.current_version} after this copy was downloaded.</p>
           <p className="text-muted-foreground">Accepting saves the document&rsquo;s words on top as the next version; version {row.current_version} stays in the history. Its words now:</p>
           <div className="mt-1">
             <RichBlocks text={row.current_text} blockClassName="mb-2 last:mb-0" />

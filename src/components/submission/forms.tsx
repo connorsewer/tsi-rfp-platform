@@ -113,7 +113,7 @@ export function AuthorizationForm({
       <div className="flex flex-col gap-1.5 rounded-sm bg-surface-subtle px-3 py-2 text-table">
         {unmet.length > 0 ? (
           <>
-            <p className="font-medium">
+            <p className="font-semibold">
               {unmet.length} blocking {unmet.length === 1 ? "item is" : "items are"} not met
             </p>
             <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
@@ -125,7 +125,7 @@ export function AuthorizationForm({
             </ul>
           </>
         ) : (
-          <p className="font-medium">Every blocking item is met.</p>
+          <p className="font-semibold">Every blocking item is met.</p>
         )}
         <p className="text-muted-foreground">
           Package checksum <span className="font-mono text-meta text-foreground">{checksum.slice(0, 16)}</span> over {files.length === 0 ? "no exported files yet" : files.join(", ")}.
@@ -316,7 +316,7 @@ export function ResolveMismatchForm({
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        Zoho says <b className="font-medium">{dealStatus ?? "nothing"}</b>. This record says <b className="font-medium">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
+        Zoho says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />
@@ -348,7 +348,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
         run(fd, setError);
       }}
     >
-      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table font-medium">All {questions} questions are approved.</p>
+      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table">All {questions} questions are approved.</p>
       <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
       <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>
       <ActFooter act="Start final QA" actorName={actorName} pending={pending} missing={null} error={error} />

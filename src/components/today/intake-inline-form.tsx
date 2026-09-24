@@ -103,7 +103,7 @@ export function IntakeInlineForm({
                   )}
                 >
                   <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate font-medium">{it.subject}</span>
+                  <span className="min-w-0 flex-1 truncate">{it.subject}</span>
                   <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDayTime(it.received)}</span>
                 </button>
               </li>

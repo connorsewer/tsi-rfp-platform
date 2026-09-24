@@ -120,11 +120,11 @@ export function GateForm({
     >
       {current !== "unresolved" && (
         <p className="text-table text-muted-foreground">
-          Recorded now: <span className="font-medium text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
+          Recorded now: <span className="font-semibold text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
         </p>
       )}
       <fieldset>
-        <legend className="mb-1.5 text-table font-medium">Disposition</legend>
+        <legend className="mb-1.5 text-table">Disposition</legend>
         <div className="grid grid-cols-2 gap-1.5 @min-[560px]:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d, i) => {
             const e = encode("gate_disposition", d);
@@ -145,7 +145,7 @@ export function GateForm({
         </div>
       </fieldset>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={notesId} className="text-table font-medium">
+        <label htmlFor={notesId} className="text-table">
           {differs ? "Why this differs from the suggestion" : "Rationale"}
         </label>
         <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
@@ -162,7 +162,7 @@ export function GateForm({
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
           {missing ? ` · ${missing}` : ""}
         </span>
       </div>

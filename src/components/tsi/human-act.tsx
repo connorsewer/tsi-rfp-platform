@@ -16,8 +16,8 @@ export interface ActResult {
   expires_at?: string;
 }
 
-export const LEGEND = "mb-1.5 text-table font-medium";
-export const FIELD_LABEL = "text-table font-medium";
+export const LEGEND = "mb-1.5 text-table";
+export const FIELD_LABEL = "text-table";
 /** Every native checkbox and radio: one accent (the text ink) and one focus ring (design audit CS-16). */
 export const CHOICE_INPUT = "shrink-0 accent-foreground focus-visible:focus-ring";
 export const RADIO = `size-3.5 ${CHOICE_INPUT}`;
@@ -93,7 +93,7 @@ export function ActFooter({
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
           {note}
           {missing ? ` · ${missing}` : ""}
         </span>

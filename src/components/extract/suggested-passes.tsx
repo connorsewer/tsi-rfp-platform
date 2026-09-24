@@ -99,7 +99,7 @@ export function SuggestedPasses({
                     })
                   }
                 />
-                <span className="w-12 shrink-0 font-medium tabular-nums">{g.label}</span>
+                <span className="w-12 shrink-0 tabular-nums">{g.label}</span>
                 <span className="min-w-0 flex-1 text-pretty">
                   {g.text}
                   <span className="mt-0.5 block text-meta text-muted-foreground">{g.gate.rationale}</span>
@@ -110,7 +110,7 @@ export function SuggestedPasses({
         })}
       </ul>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${ids}-notes`} className="text-table font-medium">
+        <label htmlFor={`${ids}-notes`} className="text-table">
           Rationale for the checked gates
         </label>
         <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="What you checked them against" />
@@ -152,7 +152,7 @@ export function SuggestedPasses({
           Record {picked.length || ""} as pass
         </Button>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
           {missing ? ` · ${missing}` : ""}
         </span>
       </div>

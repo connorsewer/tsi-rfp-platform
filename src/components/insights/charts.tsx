@@ -20,7 +20,7 @@ function Tip({ active, payload, label }: TooltipContentProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-sm border border-border bg-popover px-2.5 py-1.5 text-meta shadow-overlay">
-      <p className="font-medium text-foreground">{label}</p>
+      <p className="font-semibold text-foreground">{label}</p>
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex items-center gap-1.5 text-muted-foreground tabular-nums">
           <span aria-hidden className="size-2 rounded-bar" style={{ background: p.color }} />
@@ -59,7 +59,7 @@ export function StageChart({ stages }: { stages: StageCount[] }) {
           title={stageDetail(s)}
           value={
             <>
-              <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
+              <span className={cn(s.count > 0 && "font-semibold text-foreground")}>{s.count}</span>
               {s.valued > 0 && <span> · {usdCompact(s.value_usd)}</span>}
               <span className="sr-only"> {s.count === 1 ? "RFP" : "RFPs"}</span>
             </>

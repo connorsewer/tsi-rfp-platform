@@ -372,7 +372,7 @@ export function ActionBar(props: ActionBarProps) {
       )}
       {mode === "approve" && (
         <div className="border-b border-border px-6 py-3">
-          <p className="text-table font-medium">
+          <p className="text-table font-semibold">
             {overrideCount > 0
               ? `Approving version ${version} overrides ${overrideCount === 1 ? "this flag" : `these ${overrideCount} flags`}:`
               : `Approving version ${version} overrides what the checks found in its text.`}
@@ -380,7 +380,7 @@ export function ActionBar(props: ActionBarProps) {
           <ul className="mt-1.5 flex flex-col gap-1 text-table text-muted-foreground">
             {contradicted.map((f, i) => (
               <li key={i} className="flex gap-2">
-                <span className="shrink-0 font-medium text-gov-contradicts">{f.label}</span>
+                <span className="shrink-0 text-gov-contradicts">{f.label}</span>
                 <span className="min-w-0 truncate" title={f.claim_text}>
                   &ldquo;{f.claim_text}&rdquo;
                 </span>
@@ -535,7 +535,7 @@ function InlineForm({
   const id = useId();
   return (
     <div className={cn("flex flex-col gap-1.5", bare ? "mt-3" : "border-b border-border px-6 py-3")}>
-      <label htmlFor={id} className="text-table font-medium">
+      <label htmlFor={id} className="text-table">
         {text}
       </label>
       <Textarea id={id} autoFocus required value={value} onChange={(e) => onChange(e.target.value)} className="min-h-16" aria-describedby={`${id}-hint`} />
@@ -724,13 +724,13 @@ export function AskExpertSheet({
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={qid} className="text-table font-medium">
+              <label htmlFor={qid} className="text-table">
                 What do you need to know?
               </label>
               <Textarea id={qid} value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={did} className="text-table font-medium">
+              <label htmlFor={did} className="text-table">
                 Subject area
               </label>
               {domains.length ? (

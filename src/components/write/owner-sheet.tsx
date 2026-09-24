@@ -123,7 +123,7 @@ export function OwnerSheet({
                 Fill {count(unassigned, "question")} from domain owners
               </Button>
               <span className="text-meta text-muted-foreground">
-                Records as <b className="font-medium text-foreground">{actorName}</b>
+                Records as <b className="font-semibold text-foreground">{actorName}</b>
               </span>
             </div>
           </section>

@@ -183,20 +183,20 @@ export function ContentEditor({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.title} className="text-table font-medium">
+            <label htmlFor={ids.title} className="text-table">
               Question or heading
             </label>
             <Input id={ids.title} value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table font-medium">
+            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
               Answer
             </label>
             <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={setDraftBody} />
             <p className="text-meta text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.note} className="text-table font-medium">
+            <label htmlFor={ids.note} className="text-table">
               What changed (optional)
             </label>
             <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
@@ -262,7 +262,7 @@ function History({ lines, current }: { lines: VersionLine[]; current: number }) 
           </button>
           {open === l.version && (
             <div className="border-t border-border bg-surface-subtle px-3.5 py-3">
-              {l.title && <p className="mb-2 font-medium">{l.title}</p>}
+              {l.title && <p className="mb-2 font-semibold">{l.title}</p>}
               <div className="text-muted-foreground">
                 <RichBlocks text={l.body} blockClassName="mb-3 last:mb-0" />
               </div>

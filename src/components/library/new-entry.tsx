@@ -71,7 +71,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={ids.title} className="text-table font-medium">
+              <label htmlFor={ids.title} className="text-table">
                 Question or heading
               </label>
               <input
@@ -84,7 +84,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table font-medium">
+              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
                 Answer
               </label>
               <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={setBody} contentClassName="min-h-64" />

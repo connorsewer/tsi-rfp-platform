@@ -88,7 +88,7 @@ async function Answers({ q }: { q: string }) {
           <li key={h.content_item_id} className="flex gap-3 py-3">
             <span className="w-4 shrink-0 text-meta text-tertiary tabular-nums">{i + 1}</span>
             <div className="flex min-w-0 flex-col gap-1">
-              <Link href={`/content/${h.content_item_id}`} className="w-fit rounded-xs text-table font-medium text-pretty outline-none hover:underline focus-visible:focus-ring">
+              <Link href={`/content/${h.content_item_id}`} className="w-fit rounded-xs text-table font-semibold text-pretty outline-none hover:underline focus-visible:focus-ring">
                 {h.title}
               </Link>
               <p className="line-clamp-2 text-table text-muted-foreground">{snippetText(h.snippet)}</p>
