@@ -12,7 +12,7 @@ import type { JUDGE_ADAPTER } from "@/lib/domain/enums";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
-import { wrapUntrusted } from "./trust-boundary";
+import { guardJudgeState, wrapUntrusted } from "./trust-boundary";
 import { callLimits } from "./gateway";
 import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
 
@@ -28,8 +28,11 @@ export async function judge(state: Record<string, unknown>, questions: JudgeQues
     const stored = storedJudgeRead(db, state, questions);
     if (stored) return stored;
   }
+  // Audit H12: lines a document plants for an AI reader are taken out before any judge sees the state.
+  const guard = guardJudgeState(state);
   try {
-    return await (adapter === "typesafe" ? judgeTypesafe(state, questions, opts, db) : judgeFallback(state, questions, opts, db));
+    const result = await (adapter === "typesafe" ? judgeTypesafe(state, guard, questions, opts, db) : judgeFallback(guard.state, questions, opts, db));
+    return guard.removed.length ? { ...result, planted_removed: guard.removed.length } : result;
   } catch (err) {
     // Audit A-04: a failed or timed-out read leaves a row too. The ceiling refusal already wrote its own.
     if (!(err instanceof SpendCeilingError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
@@ -67,9 +70,13 @@ function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
-/** The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-040). */
+/**
+ * The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-040).
+ * A state with planted lines hashes apart (audit H12), so a read made before they were taken out is
+ * never reused; a clean state hashes as it always has.
+ */
 export function judgePromptHash(state: Record<string, unknown>, questions: JudgeQuestion[]): string {
-  return sha256(JSON.stringify({ state, questions }));
+  return guardJudgeState(state).removed.length ? sha256(JSON.stringify({ state, questions, guard: 1 })) : sha256(JSON.stringify({ state, questions }));
 }
 
 /**
@@ -84,9 +91,19 @@ export function storedJudgeRead(db: Db, state: Record<string, unknown>, question
     .where(and(eq(ai_runs.prompt_hash, judgePromptHash(state, questions)), eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok")))
     .orderBy(desc(ai_runs.generated_at))
     .get();
-  const answers = (row?.output as { answers?: JudgeAnswer[] } | null)?.answers;
+  const output = row?.output as { answers?: JudgeAnswer[]; planted_removed?: string[] } | null;
+  const answers = output?.answers;
   if (!row || !answers?.length) return null;
-  return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: row.ai_run_id, cached: true };
+  const planted = output?.planted_removed?.length;
+  return {
+    adapter: "typesafe",
+    calibrated: true,
+    answers,
+    usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 },
+    ai_run_id: row.ai_run_id,
+    cached: true,
+    ...(planted ? { planted_removed: planted } : {}),
+  };
 }
 
 // ------------------------------------------------------------ typesafe adapter
@@ -138,12 +155,18 @@ export function fromTypesafeScore(q: Extract<JudgeQuestion, { kind: "score" }>, 
   return { kind: "score", id: q.id, score: q.scale.min + a.score, probabilities };
 }
 
-async function judgeTypesafe(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db): Promise<JudgeResult> {
+async function judgeTypesafe(
+  state: Record<string, unknown>,
+  guard: { state: Record<string, unknown>; removed: string[] },
+  questions: JudgeQuestion[],
+  opts: JudgeOptions,
+  db: Db,
+): Promise<JudgeResult> {
   const client = new TypeSafeClient({ timeout: 30_000 }); // apiKey from env TYPESAFE_API_KEY
   const tsQuestions = buildTypesafeQuestions(questions);
 
   const t0 = performance.now();
-  const res = await client.systemOne({ state: state as EntryType, questions: tsQuestions });
+  const res = await client.systemOne({ state: guard.state as EntryType, questions: tsQuestions });
   const latencyMs = Math.round(performance.now() - t0);
 
   const answers: JudgeAnswer[] = questions.map((q) => {
@@ -185,7 +208,7 @@ async function judgeTypesafe(state: Record<string, unknown>, questions: JudgeQue
     cost_usd: costPerCall,
     latency_ms: latencyMs,
     status: "ok",
-    output: { answers, calibrated: true, typesafe_model: res.model },
+    output: { answers, calibrated: true, typesafe_model: res.model, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
     error: null,
   });
 

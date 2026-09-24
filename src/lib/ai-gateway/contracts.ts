@@ -162,6 +162,8 @@ export interface JudgeResult {
   ai_run_id: string;
   /** Audit A-07: answered from a stored TypeSafe read of the same state and questions; no call was made. */
   cached?: boolean;
+  /** Audit H12: how many lines addressed to AI readers were taken out of the state before the read. */
+  planted_removed?: number;
 }
 
 export interface JudgeOptions {

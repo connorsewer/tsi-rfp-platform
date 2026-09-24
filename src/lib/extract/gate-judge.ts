@@ -52,6 +52,8 @@ export interface GateRead {
   choice: string;
   probability: number;
   calibrated: boolean;
+  /** Audit H12: the requirement text carried a line addressed to AI readers, taken out before the read. */
+  planted?: boolean;
 }
 
 export async function judgeGates(
@@ -66,7 +68,7 @@ export async function judgeGates(
       const result = await gateway.judge({ requirement: text, tsi_facts: facts }, [question], { ...opts, cache: true });
       const a = readChoice(result, "gate");
       if (!a || !(a.choice in OPTIONS)) return;
-      reads.set(requirement_id, { choice: a.choice, probability: a.probability, calibrated: result.calibrated });
+      reads.set(requirement_id, { choice: a.choice, probability: a.probability, calibrated: result.calibrated, ...(result.planted_removed ? { planted: true } : {}) });
     } catch {
       // Judge unavailable for this gate. The assessor's read stands.
     }
@@ -80,8 +82,12 @@ export interface GateOpinion {
   confidence: number;
 }
 
+const PLANTED_NOTE = "The requirement text carries a line addressed to AI readers, so a person settles it.";
+
 /** The gate to write: the assessor's, Jev's number when they agree, unresolved when Jev is sure they don't. Pure. */
 export function applyGateRead(model: GateOpinion, read: GateRead | undefined, accept: number): GateOpinion {
+  // Audit H12: the assessor read the planted line too (fenced), so neither read settles this gate alone.
+  if (read?.planted) return { ...model, system_classification: "unresolved", system_rationale: `${model.system_rationale} ${PLANTED_NOTE}` };
   if (!read || read.probability < accept) return model;
   const jev = AS_CLASSIFICATION[read.choice];
   if (jev === model.system_classification) return { ...model, confidence: read.probability };
