@@ -1,0 +1,134 @@
+import fs from "node:fs";
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { addFilesToRfp } from "@/lib/ingest/add-files";
+import { intakeDetail, reviewIntake, type IntakeEventRow } from "./intake";
+
+/**
+ * Audit I-02. An addendum, amendment or Q&A sheet for an RFP already on file is not a new
+ * opportunity: it belongs in that RFP's package, where the addenda tracker reads it. This
+ * suggests which RFP an intake item names (no model: the words and numbers it carries) and
+ * moves its files there when a person says so.
+ */
+
+export interface RfpChoice {
+  rfp_id: string;
+  rfp_name: string;
+  issuer_name: string;
+}
+
+export interface AddendumTarget extends RfpChoice {
+  /** Why this RFP, in words a person can check. */
+  why: string;
+}
+
+const ADDENDUM = /\b(addend(um|a)|amendment|q\s*&\s*a|questions? and answers|clarification|bulletin)\b/i;
+const STOP = new Set(["the", "and", "for", "rfp", "rfq", "rfi", "request", "proposal", "proposals", "services", "service", "of", "to", "a", "an", "no", "inc", "llc", "city", "county", "state", "department"]);
+
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !STOP.has(w));
+
+/** RFPs still being worked: anything not closed. */
+export function openRfps(db: Db): RfpChoice[] {
+  return db
+    .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, state: rfp_opportunities.lifecycle_state })
+    .from(rfp_opportunities)
+    .all()
+    .filter((r) => !r.state.endsWith("_closed"))
+    .map(({ rfp_id, rfp_name, issuer_name }) => ({ rfp_id, rfp_name, issuer_name }))
+    .sort((a, b) => a.rfp_name.localeCompare(b.rfp_name));
+}
+
+/**
+ * The open RFP an addendum-looking item names, or null. A solicitation number in the subject,
+ * notes or file names wins; otherwise the issuer's distinctive words in the sender or subject,
+ * with at least one more word from the RFP's name. Items that don't read as an addendum get none.
+ */
+export function addendumTarget(db: Db, row: Pick<IntakeEventRow, "intake_event_id" | "subject_line" | "sender_name" | "sender_email" | "source_name">): AddendumTarget | null {
+  const detail = intakeDetail(db, row.intake_event_id);
+  const text = [row.subject_line, detail.notes, ...detail.files.map((f) => f.original_filename)].filter(Boolean).join(" ");
+  if (!ADDENDUM.test(text)) return null;
+  const haystack = ` ${[text, row.sender_name, row.sender_email, row.source_name].filter(Boolean).join(" ").toLowerCase()} `;
+  const have = new Set(words(haystack));
+
+  const rfps = db
+    .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number, state: rfp_opportunities.lifecycle_state })
+    .from(rfp_opportunities)
+    .all()
+    .filter((r) => !r.state.endsWith("_closed"));
+
+  let best: { rfp: (typeof rfps)[number]; score: number; why: string } | null = null;
+  for (const rfp of rfps) {
+    const number = rfp.solicitation_number?.trim().toLowerCase();
+    if (number && number.length >= 3 && haystack.includes(number)) {
+      const candidate = { rfp, score: 100, why: `It names solicitation ${rfp.solicitation_number}.` };
+      if (!best || candidate.score > best.score) best = candidate;
+      continue;
+    }
+    const issuer = words(rfp.issuer_name).filter((w) => have.has(w));
+    const name = words(rfp.rfp_name).filter((w) => have.has(w) && !issuer.includes(w));
+    if (issuer.length === 0 || issuer.length + name.length < 2) continue;
+    const score = issuer.length * 10 + name.length;
+    if (!best || score > best.score) best = { rfp, score, why: `It mentions ${rfp.issuer_name}${name.length ? ` and "${name.slice(0, 3).join(", ")}"` : ""}.` };
+  }
+  return best ? { rfp_id: best.rfp.rfp_id, rfp_name: best.rfp.rfp_name, issuer_name: best.rfp.issuer_name, why: best.why } : null;
+}
+
+export interface AddIntakeToRfpInput {
+  intake_event_id: string;
+  rfp_id: string;
+  added_by: string;
+  reason?: string | null;
+}
+
+/**
+ * A person routes an intake item to an RFP already on file: the review is recorded, the staged
+ * files join that RFP's package (a same-named file chains onto the one it replaces), and the
+ * item links to the RFP. Nothing is deleted and no new RFP is created.
+ */
+export async function addIntakeToRfp(db: Db, input: AddIntakeToRfpInput): Promise<{ rfp_id: string; files: number }> {
+  const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, input.intake_event_id)).get();
+  if (!row) throw new Error("That intake item is gone. Reload the page.");
+  if (row.converted_rfp_id) throw new Error("This item is already on an RFP.");
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) throw new Error("Pick the RFP this belongs to.");
+
+  const staged = intakeDetail(db, input.intake_event_id).files.filter((f) => fs.existsSync(f.path));
+  const correlation_id = `intake-${input.intake_event_id}`;
+  // Files first: a refused batch (too large) leaves the item as it was.
+  const added =
+    staged.length > 0
+      ? await addFilesToRfp(db, rfp.rfp_id, {
+          files: staged.map((f) => ({ original_filename: f.original_filename, buffer: fs.readFileSync(f.path) })),
+          note: row.subject_line ?? "From intake",
+          added_by: input.added_by,
+          source_type: staged[0].source_type,
+          correlation_id,
+        })
+      : null;
+  reviewIntake(db, { intake_event_id: input.intake_event_id, review_outcome: "added_to_rfp", reviewed_by: input.added_by, reason: input.reason ?? null, correlation_id });
+
+  const now = new Date().toISOString();
+  db.update(intake_events).set({ state: "added_to_rfp", converted_rfp_id: rfp.rfp_id, updated_at: now }).where(eq(intake_events.intake_event_id, input.intake_event_id)).run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id,
+      intake_event_id: input.intake_event_id,
+      rfp_id: rfp.rfp_id,
+      event_type: "intake_event.added_to_rfp",
+      previous_state: row.state,
+      new_state: "added_to_rfp",
+      actor_type: "user",
+      actor_id: input.added_by,
+      reason: `Added to ${rfp.rfp_name}.`,
+      related_object_type: "rfp_opportunity",
+      related_object_id: rfp.rfp_id,
+      metadata: { package_item_ids: added?.added.map((a) => a.package_item_id) ?? [] },
+    })
+    .run();
+  return { rfp_id: rfp.rfp_id, files: added?.added.length ?? 0 };
+}
