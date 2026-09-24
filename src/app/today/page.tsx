@@ -50,7 +50,7 @@ import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts
 import { requestActs } from "@/lib/shell/state";
 import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 
-export const metadata = { title: "Today · TSI RFX platform" };
+export const metadata = { title: "Today · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 const VIEWS: TodayView[] = ["needs", "waiting", "done"];
@@ -357,7 +357,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const [entries, peopleCount, rfpCount] = [n(content_items), n(people), shortNames.size];
   const setup: SetupStep[] = [
     { key: "library", label: "Bring in the answer library", detail: entries ? `${entries.toLocaleString("en-US")} entries` : "Upload from Word", done: entries > 0, href: "/content" },
-    { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "SME list", done: peopleCount > 0, href: "/settings/people" },
+    { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "SME list", done: peopleCount > 0, href: "/people" },
     { key: "rfp", label: "Bring in the first RFP", detail: rfpCount ? `${rfpCount} RFPs` : "Add, forward or try a sample", done: rfpCount > 0, href: "/rfps" },
   ];
   // Audit T-16: below 1024 px the list and the open act stack; an act picked from the list takes the screen.
