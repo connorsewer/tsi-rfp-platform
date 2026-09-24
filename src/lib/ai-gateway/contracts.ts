@@ -160,6 +160,8 @@ export interface JudgeResult {
   answers: JudgeAnswer[];
   usage: TokenUsage;
   ai_run_id: string;
+  /** Audit A-07: answered from a stored TypeSafe read of the same state and questions; no call was made. */
+  cached?: boolean;
 }
 
 export interface JudgeOptions {
@@ -167,6 +169,12 @@ export interface JudgeOptions {
   correlation_id: string;
   /** Force an adapter (tests, the spike). Default: typesafe when a key exists. */
   adapter?: (typeof JUDGE_ADAPTER)[number];
+  /**
+   * Audit A-07. Reuse a stored TypeSafe read of the same state and questions (its `prompt_hash`)
+   * instead of calling again. For reads that only change when the text does. The stored run's
+   * `ai_run_id` comes back, so provenance points at the read that answered.
+   */
+  cache?: boolean;
 }
 
 /** The gateway surface. One implementation, exported from ./index.ts. */

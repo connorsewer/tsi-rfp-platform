@@ -42,16 +42,30 @@ function usePressTwice(ms = 4000) {
 type Mode = "idle" | "edit" | "sendback" | "approve";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
+/** What the Ask an expert sheet opens with (audit W-13): the page already knows the gap and the area. */
+export interface AskPrefill {
+  question?: string;
+  domain?: string | null;
+}
+
 interface ActsState {
   mode: Mode;
   setMode: (m: Mode) => void;
   text: string;
   setText: (t: string) => void;
   original: string;
+  /** The open Ask an expert sheet's prefill, or null while it's closed. */
+  asking: AskPrefill | null;
+  ask: (p?: AskPrefill) => void;
+  closeAsk: () => void;
+  /** Words to start from: added under the answer in the editor, or the first version's text (audit W-08). */
+  seed: string | null;
+  startFrom: (words: string) => void;
+  clearSeed: () => void;
 }
 
 const ActsContext = createContext<ActsState | null>(null);
-const useActs = () => {
+export const useActs = () => {
   const ctx = useContext(ActsContext);
   if (!ctx) throw new Error("Write acts need an ActsProvider.");
   return ctx;
@@ -67,9 +81,11 @@ function leavesAnswer(to: URL) {
  * Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save).
  * The page keys it by answer (audit IX-25), and an unsaved edit asks before the page moves on.
  */
-export function ActsProvider({ text, children }: { text: string; children: React.ReactNode }) {
+export function ActsProvider({ text, domain = null, children }: { text: string; domain?: string | null; children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState(text);
+  const [asking, setAsking] = useState<AskPrefill | null>(null);
+  const [seed, setSeed] = useState<string | null>(null);
   // A new version or a different answer resets the editor.
   const [seen, setSeen] = useState(text);
   if (seen !== text) {
@@ -78,7 +94,27 @@ export function ActsProvider({ text, children }: { text: string; children: React
     setMode("idle");
   }
   useUnsavedGuard(mode === "edit" && draft !== text, "Discard your changes to this answer?", leavesAnswer);
-  const value = useMemo(() => ({ mode, setMode, text: draft, setText: setDraft, original: text }), [mode, draft, text]);
+  const value = useMemo<ActsState>(
+    () => ({
+      mode,
+      setMode,
+      text: draft,
+      setText: setDraft,
+      original: text,
+      asking,
+      ask: (p) => setAsking({ domain, ...p }),
+      closeAsk: () => setAsking(null),
+      seed,
+      startFrom: (words) => {
+        if (text) {
+          setDraft((d) => `${(mode === "edit" ? d : text).trimEnd()}\n\n${words.trim()}`);
+          setMode("edit");
+        } else setSeed(words.trim());
+      },
+      clearSeed: () => setSeed(null),
+    }),
+    [mode, draft, text, asking, seed, domain],
+  );
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
 
@@ -161,6 +197,8 @@ export interface ActionBarProps {
   /** Blocked and red flags on this version: approving means overriding each by name. */
   overrides: OverriddenFlag[];
   domains: string[];
+  /** Who a question in each subject area goes to today. */
+  askTo?: Record<string, string>;
   approve: Act;
   save: Act;
   sendBack: Act;
@@ -178,8 +216,7 @@ export interface ActionBarProps {
  */
 export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides } = props;
-  const { mode, setMode, text, original } = useActs();
-  const [askOpen, setAskOpen] = useState(false);
+  const { mode, setMode, text, original, asking, ask, closeAsk } = useActs();
   const [reason, setReason] = useState("");
   const idle = useCallback(() => {
     setMode("idle");
@@ -278,7 +315,7 @@ export function ActionBar(props: ActionBarProps) {
           { id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") },
           ...(!checking ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved ? [{ id: "sendback", label: "Send back to drafting", run: () => (act.setError(null), setMode("sendback")) }] : []),
-          { id: "ask", label: "Ask an expert", run: () => setAskOpen(true) },
+          { id: "ask", label: "Ask an expert", run: () => ask() },
         ],
   );
 
@@ -321,7 +358,7 @@ export function ActionBar(props: ActionBarProps) {
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5">
         {mode === "idle" && (
           <>
-            <Button variant="outline" onClick={() => setAskOpen(true)}>
+            <Button variant="outline" onClick={() => ask()}>
               <MessageCircleQuestion aria-hidden />
               Ask an expert
             </Button>
@@ -406,8 +443,9 @@ export function ActionBar(props: ActionBarProps) {
         )}
       </div>
       <AskExpertSheet
-        open={askOpen}
-        onOpenChange={setAskOpen}
+        prefill={asking}
+        onClose={closeAsk}
+        askTo={props.askTo}
         domains={props.domains}
         fields={{ response_item_id: responseItemId, requirement_id: props.requirementId }}
         action={props.askExpert}
@@ -448,31 +486,43 @@ function InlineForm({
 
 /** The SME draft form. Dispatch approval lives in Write › SME questions; nothing sends. */
 export function AskExpertSheet({
-  open,
-  onOpenChange,
+  prefill,
+  onClose,
   domains,
+  askTo,
   fields,
   action,
   reviewLink,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /** Null while closed; opening fills what the page already knows. */
+  prefill: AskPrefill | null;
+  onClose: () => void;
   domains: string[];
+  askTo?: Record<string, string>;
   fields: Record<string, string>;
   action: Act;
   reviewLink?: React.ReactNode;
 }) {
+  const open = prefill !== null;
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
+  const [shown, setShown] = useState<AskPrefill | null>(null);
+  if (prefill !== shown) {
+    setShown(prefill);
+    if (prefill) {
+      if (prefill.question) setQuestion(prefill.question);
+      if (prefill.domain && domains.includes(prefill.domain)) setDomain(prefill.domain);
+    }
+  }
   const act = useAct(() => {
-    onOpenChange(false);
+    onClose();
     setQuestion("");
     setDomain("");
   });
   const qid = useId();
   const did = useId();
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
@@ -518,6 +568,7 @@ export function AskExpertSheet({
                 </option>
               ))}
             </select>
+            {domain && askTo?.[domain] && <p className="text-xs text-muted-foreground">Goes to {askTo[domain]}.</p>}
           </div>
           {act.error && (
             <p role="alert" className="text-[13px] text-gov-contradicts">
@@ -546,32 +597,44 @@ export function AskExpertSheet({
   );
 }
 
-/** Not drafted yet: one draft, with its cost, and D as the key. */
+/** The question the declined block asks for the writer (audit W-05). */
+const DECLINED_ASK = "The library has nothing that answers this question. What should our answer say?";
+
+/**
+ * Not drafted yet: one draft, with its cost, and D as the key. When drafting already found
+ * nothing, the block says so with the saved reason, and asking an expert leads (audit W-05).
+ */
 export function DraftThisAnswer({
   rfpId,
   requirementId,
   costLine,
   run,
   domains,
+  askTo,
   askExpert,
   write,
   characterLimit,
+  declined,
 }: {
   rfpId: string;
   requirementId: string;
   costLine: string | null;
   run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }>;
   domains: string[];
+  askTo?: Record<string, string>;
   askExpert: Act;
   /** Saves the person's own words as version 1. */
   write: Act;
   characterLimit: number | null;
+  /** The saved decline, in words: why drafting stopped and when. */
+  declined?: string | null;
 }) {
   const router = useRouter();
+  const { asking, ask, closeAsk, seed, clearSeed } = useActs();
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
-  const [askOpen, setAskOpen] = useState(false);
-  const [writing, setWriting] = useState(false);
+  const [writingOwn, setWriting] = useState(false);
+  const writing = writingOwn || seed !== null;
   const twice = usePressTwice();
   const draft = useCallback(() => {
     start(async () => {
@@ -581,14 +644,15 @@ export function DraftThisAnswer({
       router.refresh();
     });
   }, [run, rfpId, requirementId, router]);
+  const askNow = useCallback(() => ask(declined ? { question: DECLINED_ASK } : undefined), [ask, declined]);
 
   usePaletteActs(
     pending || writing
       ? []
       : [
-          { id: "draft", label: "Draft this answer", shortcut: "D", run: draft },
+          { id: "draft", label: declined ? "Draft this answer again" : "Draft this answer", shortcut: "D", run: draft },
           { id: "write", label: "Write it yourself", shortcut: "W", run: () => setWriting(true) },
-          { id: "ask", label: "Ask an expert", run: () => setAskOpen(true) },
+          { id: "ask", label: "Ask an expert", run: askNow },
         ],
   );
 
@@ -598,7 +662,7 @@ export function DraftThisAnswer({
       const key = e.key.toLowerCase();
       if (key === "d") {
         e.preventDefault();
-        twice("d", `Press D again to draft this answer.${costLine ? ` ${costLine}` : ""}`, draft);
+        twice("d", `Press D again to draft this answer${declined ? " again" : ""}.${costLine ? ` ${costLine}` : ""}`, draft);
       } else if (key === "w") {
         e.preventDefault();
         setWriting(true);
@@ -606,9 +670,57 @@ export function DraftThisAnswer({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [draft, pending, writing, twice, costLine]);
+  }, [draft, pending, writing, twice, costLine, declined]);
 
-  if (writing) return <WriteYourself requirementId={requirementId} characterLimit={characterLimit} write={write} onCancel={() => setWriting(false)} />;
+  if (writing)
+    return (
+      <WriteYourself
+        key={seed ?? ""}
+        initial={seed ?? ""}
+        requirementId={requirementId}
+        characterLimit={characterLimit}
+        write={write}
+        onCancel={() => {
+          setWriting(false);
+          clearSeed();
+        }}
+      />
+    );
+
+  const sheet = <AskExpertSheet prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} />;
+  const busy = (
+    <p role="status" className="mt-4 inline-flex items-center gap-2 text-[13px] text-activity">
+      <LoaderCircle aria-hidden className="size-4 animate-spin" />
+      Drafting: retrieving sources, then writing
+    </p>
+  );
+
+  if (declined)
+    return (
+      <div className="rounded-md border border-border bg-surface-subtle px-6 py-6">
+        <p className="text-[15px] font-semibold">The library has nothing that answers this</p>
+        <p className="mt-1 max-w-xl text-[13px] text-pretty text-muted-foreground">{declined}</p>
+        {pending ? (
+          busy
+        ) : (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Button onClick={askNow}>
+              <MessageCircleQuestion aria-hidden />
+              Ask an expert
+            </Button>
+            <Button variant="outline" onClick={() => setWriting(true)}>
+              <Pencil aria-hidden />
+              Write it yourself
+              <KbdHint>W</KbdHint>
+            </Button>
+            <Button variant="ghost" onClick={draft} title={costLine ?? undefined}>
+              Draft again
+            </Button>
+          </div>
+        )}
+        {sheet}
+      </div>
+    );
 
   return (
     <div className="rounded-md border border-dashed border-border-strong px-6 py-8 text-center">
@@ -617,10 +729,7 @@ export function DraftThisAnswer({
         Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, write it yourself or ask an expert.
       </p>
       {pending ? (
-        <p role="status" className="mt-4 inline-flex items-center gap-2 text-[13px] text-activity">
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
-          Drafting: retrieving sources, then writing
-        </p>
+        busy
       ) : (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Button onClick={draft}>
@@ -632,7 +741,7 @@ export function DraftThisAnswer({
             Write it yourself
             <KbdHint>W</KbdHint>
           </Button>
-          <Button variant="outline" onClick={() => setAskOpen(true)}>
+          <Button variant="outline" onClick={askNow}>
             Ask an expert
           </Button>
         </div>
@@ -643,14 +752,26 @@ export function DraftThisAnswer({
           {result.message}
         </p>
       )}
-      <AskExpertSheet open={askOpen} onOpenChange={setAskOpen} domains={domains} fields={{ requirement_id: requirementId }} action={askExpert} />
+      {sheet}
     </div>
   );
 }
 
 /** The editor for a first version nobody drafted: same textarea as Edit answer, saved as version 1. */
-function WriteYourself({ requirementId, characterLimit, write, onCancel }: { requirementId: string; characterLimit: number | null; write: Act; onCancel: () => void }) {
-  const [text, setText] = useState("");
+function WriteYourself({
+  initial,
+  requirementId,
+  characterLimit,
+  write,
+  onCancel,
+}: {
+  initial: string;
+  requirementId: string;
+  characterLimit: number | null;
+  write: Act;
+  onCancel: () => void;
+}) {
+  const [text, setText] = useState(initial);
   const act = useAct();
   const id = useId();
   const save = useCallback(() => {

@@ -4,7 +4,7 @@ import { getDb } from "@/lib/domain/db";
 import { csvCell } from "@/lib/export/csv";
 import { filterRows, parseLibraryParams, sortRows } from "@/lib/library/facets";
 import { loadLibraryRows } from "@/lib/library/load";
-import { searchLibrary } from "@/lib/library/search";
+import { librarySnippets, searchLibrary } from "@/lib/library/search";
 import { actorName } from "@/lib/shell/people";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "@/components/library/labels";
 import { plainText } from "@/lib/text/rich";
@@ -23,13 +23,14 @@ export function GET(request: NextRequest) {
   let rows = loadLibraryRows(db);
   let snippets = new Map<string, string>();
   if (q) {
-    const hits = searchLibrary(db, q);
+    // L-09: every match, not the top 200, so the file holds what the page counts.
+    const hits = searchLibrary(db, q, { snippets: 0 });
     const rank = new Map(hits.map((h) => [h.id, h.rank]));
-    snippets = new Map(hits.map((h) => [h.id, h.snippet]));
     rows = rows.filter((r) => rank.has(r.id)).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
   }
   rows = filterRows(rows, filters, now);
   if (sort || !q) rows = sortRows(rows, sort ?? "used");
+  if (q) snippets = new Map(Object.entries(librarySnippets(db, q, rows.map((r) => r.id))));
 
   const full = new Map(
     db

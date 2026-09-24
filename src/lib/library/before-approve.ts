@@ -37,7 +37,7 @@ function certificationsRow(db: Db): string | undefined {
   return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
-type Entry = Pick<typeof content_items.$inferSelect, "content_text_or_reference" | "metadata" | "last_reviewed_at">;
+type Entry = Pick<typeof content_items.$inferSelect, "content_text_or_reference" | "metadata" | "last_reviewed_at"> & { content_hash?: string };
 
 /** Pure over the row and the certifications row; `beforeApprove` reads the row from the db. */
 export function beforeApproveFor(item: Entry, certifications?: string): BeforeApprove {
@@ -48,7 +48,7 @@ export function beforeApproveFor(item: Entry, certifications?: string): BeforeAp
   const figures = numbers === "read" ? stored!.flags.filter((f) => f.kind === "number_check") : [];
   const flags = keptFlags([...certificationCheck(body, certifications), ...figures]);
   // The facts flag is this list; the rest are the cleanup reads a review hasn't settled yet.
-  const notes = cleanupFlags({ metadata: item.metadata as Record<string, unknown> | null, last_reviewed_at: item.last_reviewed_at })
+  const notes = cleanupFlags({ metadata: item.metadata as Record<string, unknown> | null, last_reviewed_at: item.last_reviewed_at, content_hash: item.content_hash })
     .map((f) => NOTES[f])
     .filter((n): n is string => !!n);
   return { flags, numbers, notes, blocking: flags.some((f) => f.verdict === "blocked" || f.verdict === "red") };
@@ -56,7 +56,7 @@ export function beforeApproveFor(item: Entry, certifications?: string): BeforeAp
 
 export function beforeApprove(db: Db, content_item_id: string): BeforeApprove | null {
   const item = db
-    .select({ content_text_or_reference: content_items.content_text_or_reference, metadata: content_items.metadata, last_reviewed_at: content_items.last_reviewed_at })
+    .select({ content_text_or_reference: content_items.content_text_or_reference, metadata: content_items.metadata, last_reviewed_at: content_items.last_reviewed_at, content_hash: content_items.content_hash })
     .from(content_items)
     .where(eq(content_items.content_item_id, content_item_id))
     .get();

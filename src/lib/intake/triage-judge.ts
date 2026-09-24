@@ -1,6 +1,7 @@
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import type { IntakeClassificationOutputT } from "@/lib/ai-gateway/tasks/intake-classifier";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
+import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
 
 /**
  * D-035. Jev reads the labels of an inbound notice (does TSI do this work, which line of
@@ -88,15 +89,13 @@ export async function triageRead(
   try {
     const result = await gateway.judge({ notice }, questions(today), { rfp_id: null, correlation_id: opts.correlation_id });
     const choiceOf = <T extends string>(id: string, allowed: readonly string[]): LabelRead<T> | null => {
-      const a = result.answers.find((x) => x.id === id);
-      if (!a || a.kind !== "choice" || !allowed.includes(a.choice)) return null;
-      return { label: a.choice as T, probability: a.probabilities[a.choice] ?? 0 };
+      const a = readChoice(result, id);
+      return a && allowed.includes(a.choice) ? { label: a.choice as T, probability: a.probability } : null;
     };
-    const canada = result.answers.find((x) => x.id === "canada");
     return {
       fit: choiceOf("fit", Object.keys(FIT)),
       line_of_business: choiceOf<LineOfBusiness>("lob", LINE_OF_BUSINESS),
-      canada: canada && canada.kind === "noul" ? canada.probability : null,
+      canada: readNoul(result, "canada"),
       rfx_type: choiceOf<Rfx>("rfx", Object.keys(RFX)),
       urgency: choiceOf<Urgency>("urgency", Object.keys(URGENCY)),
       calibrated: result.calibrated,

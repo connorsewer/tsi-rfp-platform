@@ -3,6 +3,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { answer_outcome_marks, content_items, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor } from "@/lib/people/directory";
+import { outOfDateRead } from "./staleness";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -72,6 +73,7 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
       next_review_due_at: content_items.next_review_due_at,
       last_reviewed_at: content_items.last_reviewed_at,
       metadata: content_items.metadata,
+      content_hash: content_items.content_hash,
     })
     .from(content_items)
     .where(and(inArray(content_items.trust_status, [...IN_USE]), ne(content_items.content_type, "attachment")))
@@ -85,10 +87,8 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
   const out: RecheckItem[] = [];
   for (const r of rows) {
     const reviewed = r.last_reviewed_at ?? "";
-    const enrichment = (r.metadata as { enrichment?: { out_of_date?: boolean; at?: string } }).enrichment;
-    const early =
-      flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ??
-      (enrichment?.out_of_date && enrichment.at && enrichment.at > reviewed ? { at: enrichment.at, why: "Jev reads it as out of date" } : undefined);
+    const stale = outOfDateRead(r);
+    const early = flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ?? (stale ? { at: stale.at, why: "Jev reads it as out of date" } : undefined);
     const due = early?.at ?? recheckDue(r);
     if (!due || due.slice(0, 10) > horizon) continue;
     const ask = r.owner_id ? null : r.domain_tags.map((d) => cover(d).ask).find(Boolean) ?? null;
