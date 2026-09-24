@@ -4,6 +4,7 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { useEffect, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { CitationList, Dock, rowKeys } from "@/components/package/dock";
+import { Citation } from "@/components/rfp/citation";
 import { formatDateTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
@@ -17,8 +18,11 @@ import { ConfirmForm } from "./confirm-form";
 
 function StatusChip({ f }: { f: FieldView }) {
   const e = encode("extracted_field", f.status);
-  // Found is the model's reading, so it's a suggestion until a person confirms it.
-  if (f.status === "found") return <GovernanceChip {...e} suggested />;
+  // Audit D-10. A field the package doesn't state isn't an evidence problem, so it reads as plain
+  // text, not the amber kept for "not verified". Found is the model's reading: a neutral, dashed
+  // suggestion until a person confirms it, never the green a confirmation gets.
+  if (f.status === "missing") return <span className="text-[13px] text-muted-foreground">Not in the package</span>;
+  if (f.status === "found") return <GovernanceChip {...e} family="neutral" suggested />;
   if (f.status === "human_confirmed") return <GovernanceChip {...e} by={f.confirmed_by ?? undefined} />;
   return <GovernanceChip {...e} />;
 }
@@ -40,15 +44,18 @@ export function FieldsView({
   /** Run extraction and its status, drawn on the server. */
   toolbar: React.ReactNode;
 }) {
-  const [p, setP] = useQueryStates({ field: parseAsString }, { history: "replace" });
+  const [p, setP] = useQueryStates({ field: parseAsString, ev: parseAsString }, { history: "replace" });
   const [cursor, setCursor] = useState<string | null>(p.field);
   const [editing, setEditing] = useState(false);
   const open = fields.find((f) => f.id === p.field) ?? null;
   const active = cursor ?? open?.id ?? null;
+  // Audit D-02: opening a row opens its first citation in the evidence panel, so the value sits
+  // beside the passage it came from.
   const openRow = (id: string | null) => {
     setCursor(id);
     setEditing(false);
-    void setP({ field: id });
+    const first = id ? fields.find((f) => f.id === id)?.citations[0] : undefined;
+    void setP(first ? { field: id, ev: `chunk:${first.package_item_id}:${first.locator}` } : { field: id });
   };
 
   useEffect(() => {
@@ -83,7 +90,7 @@ export function FieldsView({
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-6 pt-4 pb-3">
         <p className="text-[13px] text-muted-foreground">
-          {fields.length ? `${fields.length} fields · ${confirmed} confirmed · ${missing} missing${needs > missing ? ` · ${needs - missing} to settle` : ""}` : "Only a found field above the confidence bar reaches the RFP on its own."}
+          {fields.length ? `${fields.length} fields · ${confirmed} confirmed · ${missing} not in the package${needs > missing ? ` · ${needs - missing} to settle` : ""}` : "Only a found field above the confidence bar reaches the RFP on its own."}
         </p>
         <div className="ml-auto">{toolbar}</div>
       </div>
@@ -99,7 +106,7 @@ export function FieldsView({
                   ["Value", "w-auto"],
                   ["Confidence", "w-[148px] @max-[46rem]:hidden"],
                   ["Status", "w-[200px]"],
-                  ["Source", "w-[72px] pr-6 text-right"],
+                  ["Source", "w-[132px] pr-6"],
                 ].map(([h, c]) => (
                   <th key={h} scope="col" className={cn("sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-xs font-normal whitespace-nowrap text-muted-foreground", c)}>
                     {h}
@@ -115,15 +122,26 @@ export function FieldsView({
                   <tr key={f.id} data-row={f.id} aria-current={f.id === p.field || undefined} onClick={() => openRow(f.id)} className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}>
                     <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-6 whitespace-nowrap", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{fieldLabel(f.name)}</td>
                     <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
-                      {value ?? "Not found"}
+                      {value ?? (f.status === "missing" ? "—" : "Not found")}
                     </td>
                     <td className="border-b border-border px-(--cell-px) whitespace-nowrap @max-[46rem]:hidden">
-                      <ConfidenceMeter value={f.status === "missing" ? null : f.confidence} />
+                      {f.status === "missing" ? <span className="text-tertiary">—</span> : <ConfidenceMeter value={f.confidence} />}
                     </td>
                     <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) whitespace-nowrap">
                       <StatusChip f={f} />
                     </td>
-                    <td className={cn("border-b border-border px-(--cell-px) pr-6 text-right tabular-nums", f.citations.length ? "" : "text-tertiary")}>{f.citations.length || "None"}</td>
+                    <td className="max-w-0 truncate border-b border-border px-(--cell-px) pr-6 whitespace-nowrap" onClick={(e) => f.citations.length && e.stopPropagation()}>
+                      {f.citations.length ? (
+                        <>
+                          <Citation packageItemId={f.citations[0].package_item_id} locator={f.citations[0].locator}>
+                            {f.citations[0].locator}
+                          </Citation>
+                          {f.citations.length > 1 && <span className="text-xs text-muted-foreground"> +{f.citations.length - 1}</span>}
+                        </>
+                      ) : (
+                        <span className="text-tertiary">{f.status === "missing" ? "—" : "Not cited"}</span>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
