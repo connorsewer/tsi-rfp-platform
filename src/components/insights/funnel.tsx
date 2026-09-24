@@ -17,9 +17,17 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
       <ul aria-label="RFPs from received to won" className="-mx-2 flex flex-col">
         {f.steps.map((s, i) => {
           const prev = f.steps[i - 1];
-          const share = s.key === "won" ? `${pct(s.count, f.decided)} of ${f.decided} decided` : prev ? `${pct(s.count, prev.count)} of ${prev.label.toLowerCase()}` : null;
+          // Audit 2 IN-02: no "– of 0 decided" or "0% of pursued"; a share only when both sides have something.
+          const share =
+            s.key === "won"
+              ? f.decided > 0
+                ? `${pct(s.count, f.decided)} of ${f.decided} decided`
+                : "none decided yet"
+              : prev && prev.count > 0 && s.count > 0
+                ? `${pct(s.count, prev.count)} of ${prev.label.toLowerCase()}`
+                : null;
           return (
-            <li key={s.key} className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5 hover:bg-surface-hover">
+            <li key={s.key} className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5">
               <span className={cn("truncate text-table", s.count === 0 && "text-muted-foreground")}>{s.label}</span>
               <span aria-hidden className="h-2 min-w-0">
                 {s.count > 0 && <span className={cn("block h-full rounded-r-bar", s.key === "won" ? "bg-data-1" : "bg-data-3")} style={{ width: `${(s.count / top) * 100}%` }} />}
@@ -54,7 +62,7 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
       {f.pass_reasons.map((r) => {
         const quiet = r.reason === "No reason recorded";
         return (
-          <li key={r.reason} className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5 hover:bg-surface-hover">
+          <li key={r.reason} className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5">
             <span className={cn("truncate text-table", quiet && "text-muted-foreground")} title={r.reason}>
               {r.reason}
             </span>

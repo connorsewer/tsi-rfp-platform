@@ -21,9 +21,10 @@ import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 function statusWord(r: SmeRow, now: Date): string {
   if (isOverdue(r, now)) return "Overdue";

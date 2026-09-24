@@ -15,7 +15,13 @@ export interface PaletteEntry {
 
 /** Rail pages, plus the current RFP's stages when the path is inside one. */
 export function goToEntries(pathname: string): PaletteEntry[] {
-  const pages = [...NAV_GROUPS.flatMap((g) => g.items), ...LIBRARY_PAGES, { href: "/policy", label: "Policy" }].map((i) => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
+  const pages = [...NAV_GROUPS.flatMap((g) => g.items), ...LIBRARY_PAGES].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
+  // The Settings views besides Workspace (settings-nav.tsx SETTINGS_VIEWS), so "zoho" and "agents" find a page (audit 2 SH-21).
+  const settings = [
+    { href: "/policy", label: "Policy" },
+    { href: "/settings/agents", label: "Agents" },
+    { href: "/settings/zoho", label: "Zoho import" },
+  ].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, detail: "Settings", href: i.href }));
   const rfpId = /^\/rfps\/([^/]+)/.exec(pathname)?.[1];
   const stages = rfpId
     ? [
@@ -27,7 +33,7 @@ export function goToEntries(pathname: string): PaletteEntry[] {
         { id: "go:stage:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },
       ]
     : [];
-  return [...stages, ...pages, { id: "go:tour", label: "Take the tour", detail: "Two minutes through one RFP", href: TOUR_START }];
+  return [...stages, ...pages, ...settings, { id: "go:tour", label: "Take the tour", detail: "Two minutes through one RFP", href: TOUR_START }];
 }
 
 /** Case-insensitive match on every word of the query, for the client-side groups. */
