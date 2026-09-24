@@ -3,16 +3,30 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SEGMENT_LABELS } from "./nav";
+import { CONTENT_SEGMENT_LABELS, SEGMENT_LABELS } from "./nav";
+import { useShellState } from "./shell-state";
 
-/** Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped. */
-export function Breadcrumb({ rfpName, itemTitle }: { rfpName: string | null; itemTitle: string | null }) {
+/**
+ * Ids are replaced by the RFP's short name or the library item's title; unknown ids are skipped.
+ * A name shows only once the shell state is for this very id, so a crumb never names the previous RFP (audit T-08).
+ */
+export function Breadcrumb() {
   const pathname = usePathname();
+  const shell = useShellState();
   const segments = pathname.split("/").filter(Boolean);
   const crumbs = segments.flatMap((segment, i) => {
+    const inContent = segments[0] === "content";
     const isRfpId = segments[0] === "rfps" && i === 1;
-    const isItemId = segments[0] === "content" && i === 1 && !SEGMENT_LABELS[segment];
-    const label = isRfpId ? rfpName : isItemId ? itemTitle : SEGMENT_LABELS[segment];
+    const isItemId = inContent && i === 1 && !CONTENT_SEGMENT_LABELS[segment] && !SEGMENT_LABELS[segment];
+    const label = isRfpId
+      ? shell.rfpId === segment
+        ? shell.rfpName
+        : null
+      : isItemId
+        ? shell.itemId === segment
+          ? shell.itemTitle
+          : null
+        : ((inContent && i > 0 ? CONTENT_SEGMENT_LABELS[segment] : undefined) ?? SEGMENT_LABELS[segment]);
     if (!label) return [];
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });

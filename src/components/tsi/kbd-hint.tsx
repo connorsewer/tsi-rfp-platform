@@ -1,7 +1,27 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
-/** A shortcut hint on a button or in a footer. Pass the keys as the user reads them ("⌘↵", "J"). */
+const noop = () => () => {};
+const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+/**
+ * Audit T-12. The keys as this computer names them: TSI runs Windows, so ⌘ reads Ctrl there.
+ * The server renders the Mac glyphs; the browser swaps them on first paint.
+ */
+export function useModKeys(): boolean {
+  return useSyncExternalStore(noop, isApple, () => true);
+}
+
+export function forPlatform(keys: string, apple: boolean): string {
+  if (apple) return keys;
+  return keys.replace(/⌘⇧/g, "Ctrl+Shift+").replace(/⌘/g, "Ctrl+").replace(/⇧/g, "Shift+").replace(/⌥/g, "Alt+").replace(/\+↵/g, "+Enter");
+}
+
+/** A shortcut hint on a button or in a footer. Pass the keys as a Mac user reads them ("⌘↵", "J"). */
 export function KbdHint({ children, className, onDark }: { children: React.ReactNode; className?: string; onDark?: boolean }) {
+  const apple = useModKeys();
   return (
     <kbd
       className={cn(
@@ -10,7 +30,7 @@ export function KbdHint({ children, className, onDark }: { children: React.React
         className,
       )}
     >
-      {children}
+      {typeof children === "string" ? forPlatform(children, apple) : children}
     </kbd>
   );
 }

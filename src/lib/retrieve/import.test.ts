@@ -9,7 +9,8 @@ import { openDb } from "@/lib/domain/db";
 import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { demoteUnledgeredTrust } from "./trust";
-import { parseLibraryDocXml } from "./import/library-doc";
+import { cellLine, parseLibraryDocXml, readNumbering } from "./import/library-doc";
+import { attachedFilesOf, statusOf } from "./import/responsive-docs";
 import { mapHeader, toRecord, type ResponsiveRecord } from "./import/responsive";
 import { demoOverlayRows, parseFactsRegistry, readFactsRegistry } from "./import/facts-registry";
 import { importAll, kbContentType, kbTrustStatus, lobTagsFor } from "./import";
@@ -94,6 +95,73 @@ describe("library-doc parser, full Responsive export (D-039)", () => {
     expect(records.map((r) => r.question_id)).toEqual(["ddd444", "eee555"]);
     expect(records[0].answer).toBe("Onboarding has three steps:\n• Kickoff\n  • Data mapping\nWhat happens after go-live?\nWeekly reviews for 90 days.");
     expect(records[1].answer).toBe("No.");
+  });
+});
+
+describe("library-doc parser, layout the review found lost (D-055)", () => {
+  const NUMBERING =
+    `<w:numbering>` +
+    `<w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:pStyle w:val="TSIBodyTextNumberedHeader"/><w:lvlText w:val="%1."/></w:lvl>` +
+    `<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="lowerLetter"/><w:lvlText w:val="%2)"/></w:lvl></w:abstractNum>` +
+    `<w:abstractNum w:abstractNumId="7"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="\uf0b7"/></w:lvl></w:abstractNum>` +
+    `<w:num w:numId="6"><w:abstractNumId w:val="1"/></w:num><w:num w:numId="12"><w:abstractNumId w:val="7"/></w:num>` +
+    `</w:numbering>`;
+  const STYLES = `<w:styles><w:style w:type="paragraph" w:styleId="TSIBodyTextNumberedHeader"><w:pPr><w:numPr><w:numId w:val="6"/></w:numPr></w:pPr></w:style></w:styles>`;
+  const listP = (numId: string, ilvl: number, text: string) => `<w:p><w:pPr><w:numPr><w:ilvl w:val="${ilvl}"/><w:numId w:val="${numId}"/></w:numPr></w:pPr><w:r><w:t>${text}</w:t></w:r></w:p>`;
+  const q = (id: string, question: string) =>
+    p("TSIQuestionwithoutNumber", question) + metaTable([["Question Id", id], ["Current Process State (Cannot update)", "ARCHIVED"]]) + p("AnswerHeader", "Response");
+  const cell = (...paras: string[]) => `<w:tc>${paras.join("")}</w:tc>`;
+
+  it("numbers lists from the file's definitions, restarts them at each entry, and keeps bullets inside cells", async () => {
+    const xml =
+      `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>` +
+      q("n1", "Describe your payment controls.") +
+      p("TSIBodyTextNumberedHeader", "Scan line check") +
+      listP("6", 1, "Check digit") +
+      listP("6", 1, "Rekey on mismatch") +
+      p(null, "Body text between items.") +
+      p("TSIBodyTextNumberedHeader", "Amount check") +
+      listP("12", 0, "A bullet set on the paragraph") +
+      `<w:tbl><w:tr>${cell(p(null, "Coverage"))}${cell(listP("12", 0, "Auto"), listP("12", 0, "Umbrella"))}</w:tr></w:tbl>` +
+      q("n2", "Describe your lockbox.") +
+      p("TSIBodyTextNumberedHeader", "Pickup") +
+      `</w:body></w:document>`;
+    const records = [];
+    for await (const r of parseLibraryDocXml(xml, readNumbering(NUMBERING, STYLES))) records.push(r);
+    expect(records[0].answer).toBe(
+      "1. Scan line check\n  a) Check digit\n  b) Rekey on mismatch\nBody text between items.\n2. Amount check\n• A bullet set on the paragraph\nCoverage | • Auto • Umbrella",
+    );
+    expect(records[1].answer).toBe("1. Pickup");
+    expect(statusOf(records[0].metadata)).toBe("ARCHIVED");
+  });
+
+  it("keeps a table row on one line, holds merged columns under their headers, and reads nested tables, check marks and ligatures", async () => {
+    const span = (n: number, text: string) => `<w:tc><w:tcPr><w:gridSpan w:val="${n}"/></w:tcPr>${p(null, text)}</w:tc>`;
+    const wing = (c: string) => `<w:p><w:r><w:rPr><w:rFonts w:ascii="Wingdings" w:hAnsi="Wingdings"/></w:rPr><w:t>${c}</w:t></w:r></w:p>`;
+    const xml =
+      `<?xml version="1.0"?><w:document xmlns:w="x"><w:body>` +
+      q("t1", "What insurance do you carry?") +
+      `<w:tbl><w:tr>${cell(p(null, "Type"))}${span(2, "Limits")}</w:tr>` +
+      `<w:tr>${cell(p(null, "General Liability"))}${cell(p(null, "Each Occurrence"), p(null, "General Aggregate"))}${cell(p(null, "$1,000,000"), p(null, "$2,000,000"))}</w:tr>` +
+      `<w:tr>${cell(p(null, "Cyber"), `<w:tbl><w:tr>${cell(p(null, "Relevant Clients"))}</w:tr></w:tbl>`)}${cell(wing("\u00fc"))}${cell(p(null, "\ufb01rst\u200b line"))}</w:tr></w:tbl>` +
+      `</w:body></w:document>`;
+    const records = [];
+    for await (const r of parseLibraryDocXml(xml)) records.push(r);
+    expect(records[0].answer).toBe(
+      "Type | Limits | \nGeneral Liability | Each Occurrence; General Aggregate | $1,000,000; $2,000,000\nCyber; Relevant Clients | ✓ | first line",
+    );
+  });
+
+  it("joins a cell's paragraphs so the row reads alone", () => {
+    expect(cellLine(["Each Occurrence", "Aggregate"])).toBe("Each Occurrence; Aggregate");
+    expect(cellLine(["Coverage:", "• Auto", "• Umbrella"])).toBe("Coverage: • Auto • Umbrella");
+    expect(cellLine(["Line one\nline two", ""])).toBe("Line one; line two");
+  });
+
+  it("reads the export's attachment list", () => {
+    expect(attachedFilesOf({ "Attached Files": "TSI COI 2025.pdf;\nW-9.pdf" })).toEqual(["TSI COI 2025.pdf", "W-9.pdf"]);
+    expect(statusOf({ Status: "active" })).toBe("ACTIVE");
+    expect(statusOf({})).toBe("");
   });
 });
 
@@ -496,6 +564,15 @@ describe("importAll re-import (A8)", () => {
       ]);
       const events = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, address.content_item_id)).all();
       expect(events.map((e) => `${e.event_type}:${e.new_state}:${e.actor_id}`)).toContain("content.trust_status_changed:review_needed:retrieve.import");
+
+      // D-051's caches ride a re-import; each checks the text it read, so they carry whatever changed.
+      const caches = { family_judged: { "a:b": { p: 0.9, calibrated: true } }, facts_check: { text_hash: "x", at: "", flags: [], unregistered: 0, rules: 2 } };
+      db.update(content_items)
+        .set({ metadata: { ...(mfa.metadata as Record<string, unknown>), ...caches } })
+        .where(eq(content_items.content_item_id, mfa.content_item_id))
+        .run();
+      await importAll(db, await fixtures(dir, "600 Virginia Drive"));
+      expect(byRef("bbb222").metadata).toMatchObject(caches);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

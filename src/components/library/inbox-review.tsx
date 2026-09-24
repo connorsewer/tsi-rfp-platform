@@ -7,7 +7,8 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encode } from "@/components/tsi/governance-map";
+import { encode, encodeFlag } from "@/components/tsi/governance-map";
+import { flagWords } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
@@ -91,6 +92,25 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
       ) : (
         <div className="text-[15px] leading-6 text-pretty">
           <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
+        </div>
+      )}
+
+      {c.flags.length > 0 && (
+        <div className="flex flex-col gap-1.5 text-[13px]">
+          <p>
+            Approved over {c.flags.length === 1 ? "a flag" : `${c.flags.length} flags`}. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} before this goes into the library:
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {c.flags.map((f, i) => {
+              const e = encodeFlag(f);
+              return (
+                <li key={i} className="flex items-start gap-2">
+                  <GovernanceChip family={e.family} label={e.label} icon={e.icon} className="mt-px shrink-0" />
+                  <span className="min-w-0 text-pretty">{flagWords(f.detail)}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 

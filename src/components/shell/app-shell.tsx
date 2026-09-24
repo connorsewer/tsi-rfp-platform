@@ -12,7 +12,9 @@ import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
 import { CommandPalette } from "./command-palette";
 import { PaletteProvider, usePalette } from "./palette-context";
+import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import type { ShellState } from "@/lib/shell/state";
 
 /** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
 const STAGE_SEGMENTS = ["package", "decision", "drafting", "export", "timeline"];
@@ -36,7 +38,9 @@ function useMediaQuery(query: string, initial: boolean) {
 }
 
 export interface AppShellProps {
-  rail: Omit<RailProps, "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
+  rail: Omit<RailProps, "counts" | "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
+  /** Counts, crumb names and jobs for the first paint; kept live after that (audit T-08). */
+  initialState: ShellState;
   initialCollapsed: boolean;
   initialDensity: Density;
   initialEvidenceWidth: number;
@@ -49,15 +53,18 @@ export interface AppShellProps {
  * The panel exists only while `?ev=` is set, so Back closes it and a link to
  * evidence can be pasted into a message. Owns ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 5, ?.
  */
-export function AppShell(props: AppShellProps) {
+export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
-    <PaletteProvider>
-      <Shell {...props} />
-    </PaletteProvider>
+    <ShellStateProvider initial={initialState}>
+      <PaletteProvider>
+        <Shell {...props} />
+      </PaletteProvider>
+    </ShellStateProvider>
   );
 }
 
-function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: AppShellProps) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: Omit<AppShellProps, "initialState">) {
+  const rail = { ...railProps, counts: useShellState().counts };
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -103,7 +110,6 @@ function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, t
   useEffect(() => {
     let gPressed = 0;
     function onKey(e: KeyboardEvent) {
-      if (pathname.startsWith("/r/")) return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -146,15 +152,6 @@ function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, t
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router, setPaletteOpen]);
-
-  // A review link (/r/<token>) is a page for one outside reviewer: no rail, no top bar, no evidence panel.
-  if (pathname.startsWith("/r/")) {
-    return (
-      <main id="main" tabIndex={-1} className="relative h-dvh overflow-y-auto bg-background outline-none">
-        {children}
-      </main>
-    );
-  }
 
   const page = (
     <main id="main" tabIndex={-1} className="relative h-full min-w-0 overflow-y-auto px-6 pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">

@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import { bandFor } from "@/lib/draft/confidence";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { exportDir, recordEvent, stamp } from "./paths";
+import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, GREY, brandedDocx, heading, para, taggedBody, text } from "./word";
 
 /**
@@ -15,8 +15,11 @@ import { DARK, GREY, brandedDocx, heading, para, taggedBody, text } from "./word
  * each one. Nothing here is a package item: an export is a new file. Each answer
  * sits in a tagged content control without its citation markers, so an edited
  * copy can come back through Submit › Export (word-tags.ts).
+ *
+ * `reuse`: when the approved answers are the same as at the last export and that file is still
+ * on disk, return it and record nothing (S-04). The download route passes it; scripts don't.
  */
-export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "export.exportApprovedDocx"): Promise<string> {
+export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "export.exportApprovedDocx", opts: { reuse?: boolean } = {}): Promise<string> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error(`exportApprovedDocx: no RFP ${rfp_id}`);
 
@@ -45,6 +48,12 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     (citedIds.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, citedIds)).all() : [])
       .map((c) => [c.content_item_id, c] as const),
   );
+
+  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`)]);
+  if (opts.reuse) {
+    const last = reusableExport(db, rfp_id, "export.docx_created", key);
+    if (last) return last.file;
+  }
 
   const children: Paragraph[] = [];
   for (const { requirement, answer } of rows) {
@@ -98,7 +107,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     actor_id,
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
-    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length },
+    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, key },
   });
   return file;
 }

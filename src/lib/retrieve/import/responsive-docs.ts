@@ -35,6 +35,19 @@ export const usedCountOf = (m: Record<string, string>): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/**
+ * An entry's state ("ACTIVE", "ARCHIVED"). The 2026-09 export calls the row "Current Process
+ * State (Cannot update)"; the older doc calls it "Status". Upper case, or "" when neither is set.
+ */
+export const statusOf = (m: Record<string, string>): string => (m["Status"]?.trim() || m["Current Process State (Cannot update)"]?.trim() || "").toUpperCase();
+
+/** The file names in an "Attached Files" cell. */
+export const attachedFilesOf = (m: Record<string, string>): string[] =>
+  (m["Attached Files"] ?? "")
+    .split(/[;\n]/)
+    .map((f) => f.trim())
+    .filter(Boolean);
+
 /** A date cell as `YYYY-MM-DD`, or null. */
 export const dateOf = (raw: string | undefined): string | null => {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec((raw ?? "").trim());

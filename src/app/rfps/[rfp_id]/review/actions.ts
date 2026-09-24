@@ -9,6 +9,7 @@ import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/re
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
 import { readSmeReply } from "@/lib/review/sme-check";
 import { sme_questions } from "@/lib/domain/schema";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface ReviewActionResult {
   ok: boolean;
@@ -81,7 +82,7 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
       correlation_id: `review-sme-${rfp_id}-${Date.now()}`,
     });
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
@@ -91,7 +92,7 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
 }
 
 export async function approveQuestionDispatch(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
-  const result = approveDispatch(getDb(), { sme_question_id: field(formData, "sme_question_id"), approved_by: DEMO_ACTOR_ID });
+  const result = approveDispatch(getDb(), { sme_question_id: field(formData, "sme_question_id"), approved_by: DEMO_ACTOR_ID, sme_person_id: String(formData.get("sme_person_id") ?? "") || null });
   refresh(rfp_id);
   return result.ok ? { ok: true, message: "Approved. Nothing was sent. Copy the body and send it yourself." } : { ok: false, message: result.error };
 }

@@ -8,6 +8,8 @@ import { checkCitations } from "@/lib/draft/citation-check";
 import { DRAFTS_PER_CLICK, draftAll, latestDraftingJob, requirementsNeedingDraft } from "@/lib/draft/batch";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
+import { plainError } from "@/lib/ai-gateway/plain-error";
+import { countVerdicts, rollupName } from "@/components/tsi/governance-map";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -27,14 +29,15 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
 
     const check = await checkCitations(db, gateway, drafted.response_item.response_item_id, correlation_id);
     revalidatePath(`/rfps/${rfp_id}/drafting`);
-    const counts = check.flags.reduce<Record<string, number>>((acc, f) => ({ ...acc, [f.verdict]: (acc[f.verdict] ?? 0) + 1 }), {});
+    const claims = drafted.response_item.claims.length;
+    // A-03: the verdicts in words; the cost stays in Activity.
     return {
       ok: true,
-      message: `Version ${drafted.response_item.version}, ${drafted.response_item.claims.length} claims: ${counts.green ?? 0} green, ${counts.amber ?? 0} amber, ${counts.red ?? 0} red. $${(drafted.cost_usd + check.cost_usd).toFixed(4)}.`,
+      message: `Drafted version ${drafted.response_item.version}. ${claims} ${claims === 1 ? "claim" : "claims"} read against the sources: ${rollupName(countVerdicts(check.flags)).toLowerCase()}.`,
     };
   } catch (err) {
     revalidatePath(`/rfps/${rfp_id}/drafting`);
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
 }
 
@@ -56,7 +59,7 @@ export async function draftRemainingAnswers(rfp_id: string): Promise<DraftAction
     runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { limit: DRAFTS_PER_CLICK, job_id: job.job_id }));
     return { ok: true, message: `Drafting ${count} in the background. This page updates as each one lands.` };
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
 }
 

@@ -10,6 +10,7 @@ import { runInventory } from "@/lib/ingest/inventory";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface PackageActionResult {
   ok: boolean;
@@ -55,7 +56,7 @@ export async function inventory(rfp_id: string): Promise<PackageActionResult> {
       message: `${result.updated} files classified, ${result.ignored_filenames.length} filenames ignored, ${result.suspected_missing.length} suspected missing.`,
     };
   } catch (err) {
-    return { ok: false, message: `The inventory did not run: ${(err as Error).message}` };
+    return { ok: false, message: `The inventory did not run. ${plainError(err)}` };
   }
 }
 

@@ -52,6 +52,7 @@ const EVENT_LABEL: Record<string, string> = {
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
   "content.owner_assigned": "Library owner assigned",
+  "required_artifact.none_confirmed": "Confirmed no required artifacts",
   "submission.authorized": "Submission authorized",
   "submission.receipt_recorded": "Submission receipt recorded",
   "outcome.recorded": "Outcome recorded",
@@ -148,6 +149,7 @@ const FAMILY_HOME: Record<string, string> = {
   review_request: "review_request",
   export: "submission_authorization",
   submission: "submission_authorization",
+  required_artifact: "submission_authorization",
   outcome: "outcome_record",
 };
 

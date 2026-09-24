@@ -8,7 +8,7 @@ import { APPROVED_TRUST, demoteToReview } from "../trust";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { parseLibraryDoc } from "./library-doc";
-import { dateOf, isOlderReferenceFile, readResponsiveDocs, responsiveDocFiles, retireMissing, segmentWords, usedCountOf } from "./responsive-docs";
+import { attachedFilesOf, dateOf, isOlderReferenceFile, readResponsiveDocs, responsiveDocFiles, retireMissing, segmentWords, statusOf, usedCountOf } from "./responsive-docs";
 import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
@@ -262,7 +262,7 @@ function keepSetInApp(row: ContentRow, current: CurrentRow | null): ContentRow {
  * `metadata.refine_judged`. A re-import rebuilds metadata and tags from the source, so it
  * carries them over while the text is the one those passes read. New text drops the
  * enrichment and the fold, and the passes pick the item up again; cached verdicts are keyed
- * by content hash, so they always carry.
+ * by the text they read, so they always carry.
  */
 function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tags: string }, hash: string): ContentRow {
   const meta = JSON.parse(current.metadata || "{}") as { enrichment?: { content_hash?: string; topics_added?: string[] }; refine?: { content_hash?: string }; refine_judged?: unknown };
@@ -277,6 +277,11 @@ function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tag
   }
   if (meta.refine && meta.refine.content_hash === hash) carried.refine = meta.refine;
   if (meta.refine_judged) carried.refine_judged = meta.refine_judged;
+  // D-051's caches key on the text they read, so they carry too: a family verdict on the pair's
+  // question and answer, the facts check on a hash of the answer it checked.
+  const d051 = meta as { family_judged?: unknown; facts_check?: unknown };
+  if (d051.family_judged) carried.family_judged = d051.family_judged;
+  if (d051.facts_check) carried.facts_check = d051.facts_check;
   if (!Object.keys(carried).length) return row;
   return { ...row, domain_tags, metadata: { ...row.metadata, ...carried } };
 }
@@ -369,7 +374,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
       const tags = m["Tags"] ?? "";
       const collections = m["Collections"] ?? "";
       const alternates = m["Alternate Questions"] ?? "";
-      const status = (m["Status"] ?? "").trim().toUpperCase();
+      const status = statusOf(m);
       const older = isOlderReferenceFile(file);
       const used = usedCountOf(m);
       exportIds.add(rec.question_id);
@@ -408,9 +413,16 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
             ...tidy.metadata,
             ...imagesOf(file, rec.images),
             star_rating: m["Star Rating"] ?? null,
-            status: m["Status"] ?? null,
+            status: status || null,
             created_date: dateOf(m["Created Date"]),
             responsive_updated: dateOf(m["Last Updated Date (Cannot update)"]),
+            // What the export says about the entry beyond its text: kept so a reviewer can see it.
+            ...(attachedFilesOf(m).length ? { attached_files: attachedFilesOf(m) } : {}),
+            used_in_projects: m["Used in Projects"]?.trim() || null,
+            project_name: m["Project Name"]?.trim() || null,
+            section_name: m["Section Name"]?.trim() || null,
+            created_by: m["Created By (Cannot update)"]?.trim() || null,
+            last_updated_by: m["Last Updated By (Cannot update)"]?.trim() || null,
             export_file: path.basename(file),
             ...(older ? { older_reference: true } : {}),
           },
@@ -471,7 +483,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     counts.library_entries++;
     if (!rec.question_id) { say(`library doc: entry without Question Id skipped: ${rec.question.slice(0, 80)}`); continue; }
     const m = rec.metadata;
-    const status = (m["Status"] ?? "").trim().toUpperCase();
+    const status = statusOf(m);
     if (status && status !== "ACTIVE") counts.library_non_active++;
     const existing = st.findAnswer.get(rec.question_id) as
       | { content_item_id: string; title: string; body: string; metadata: string; usage_count: number | null; last_used_at: string | null; last_reviewed_at: string | null; origin: string }
@@ -519,7 +531,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
           ...previousMeta,
           collections,
           star_rating: m["Star Rating"] ?? null,
-          status: m["Status"] ?? null,
+          status: status || null,
           library_tags: tags,
           project_name: m["Project Name"] ?? null,
           section_name: m["Section Name"] ?? null,

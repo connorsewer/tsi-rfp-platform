@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
-import { openActs } from "@/lib/today/acts";
+import { openActs, type Act } from "@/lib/today/acts";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
 export interface RailCounts {
@@ -14,11 +14,12 @@ export interface RailCounts {
 
 const CLOSED = ["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"];
 
-export function railCounts(db: Db, actorId: string, now: Date = new Date()): RailCounts {
+/** `acts` is the request's own Today list when the caller already has it (audit T-07). */
+export function railCounts(db: Db, actorId: string, now: Date = new Date(), acts?: Act[]): RailCounts {
   const one = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const closed = sql.join(CLOSED.map((s) => sql`${s}`), sql`, `);
   return {
-    today: openActs(db, actorId, now).filter((a) => a.group !== "waiting").length,
+    today: (acts ?? openActs(db, actorId, now)).filter((a) => a.group !== "waiting").length,
     rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${closed})`),
     intake: one(sql`select count(*) as n from intake_events where state = 'received'`),
     // D-049: what the review page holds (review-queue.ts): sent back or stale, then usable answers nobody has reviewed.

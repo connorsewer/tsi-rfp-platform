@@ -7,6 +7,8 @@ import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { loadContentDetail } from "@/lib/library/detail";
+import { beforeApprove } from "@/lib/library/before-approve";
+import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { REVIEW_VIEWS, REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "@/lib/library/review-queue";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -42,6 +44,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const prev = at > 0 ? ids[at - 1] : null;
 
   const item = detail?.item;
+  const checks = item ? beforeApprove(db, item.content_item_id) : null;
   const flags = item ? (queue.rows[at]?.cleanup ?? []) : [];
   const facts = item
     ? [
@@ -139,8 +142,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                 <ContentPanel item={item} />
               </ContentEditor>
             </div>
+            {checks && <BeforeApproveBlock checks={checks} quiet />}
             <ReviewCard
               key={item.content_item_id}
+              blocking={!!checks?.blocking}
               id={item.content_item_id}
               title={item.title}
               nextHref={next ? href(next) : null}

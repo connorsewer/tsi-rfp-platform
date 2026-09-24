@@ -9,6 +9,7 @@ import { isEditable, versionLines } from "@/components/library/detail/version-li
 import { lobText, plural, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail } from "@/lib/library/detail";
+import { beforeApprove } from "@/lib/library/before-approve";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { suggestOwner } from "@/lib/library/owner-suggest";
@@ -76,6 +77,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             trustStatus={item.trust_status}
             actorName={actorName(DEMO_ACTOR_ID)}
             historyCount={ledger.length}
+            checks={beforeApprove(db, item.content_item_id)}
             action={recordTrustDecision}
           />
           </>

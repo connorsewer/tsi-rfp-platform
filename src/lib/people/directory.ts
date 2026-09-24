@@ -265,3 +265,46 @@ export function nameSubjectPerson(
   const what = input.subject ?? input.domain.replace(/_/g, " ");
   return { ok: true, message: `${p.name} is now the ${input.role === "primary" ? "owner" : "backup"} for ${what}.` };
 }
+
+// ------------------------------------------------------------------ the page
+
+export interface DirectoryArea {
+  domain: string;
+  subject: string | null;
+  line_of_business: string | null;
+  owner: Contact | null;
+  backup: Contact | null;
+}
+
+export interface DirectoryPerson extends Contact {
+  /** Subject areas they own or back up now. */
+  owns: number;
+  backs: number;
+}
+
+/** Audit T-10. The whole directory for Settings › People: every current area with its owner and backup, and everyone on it. */
+export function directoryView(db: Db): { areas: DirectoryArea[]; people: DirectoryPerson[] } {
+  const rows = currentRows(db);
+  const roster = new Map(db.select().from(people).all().map((p) => [p.person_id, p] as const));
+  const areas = new Map<string, DirectoryArea>();
+  const owns = new Map<string, { owns: number; backs: number }>();
+  for (const r of rows) {
+    const p = roster.get(r.person_id);
+    if (!p) continue;
+    const k = areaKey(r);
+    const a = areas.get(k) ?? { domain: r.domain, subject: r.subdomain, line_of_business: r.line_of_business, owner: null, backup: null };
+    if (r.role_type === "primary" && !a.owner) a.owner = contact(p);
+    if (r.role_type === "backup" && !a.backup) a.backup = contact(p);
+    areas.set(k, a);
+    const o = owns.get(p.person_id) ?? { owns: 0, backs: 0 };
+    if (r.role_type === "primary") o.owns++;
+    if (r.role_type === "backup") o.backs++;
+    owns.set(p.person_id, o);
+  }
+  return {
+    areas: [...areas.values()].sort((a, b) => a.domain.localeCompare(b.domain) || (a.subject ?? "").localeCompare(b.subject ?? "") || (a.line_of_business ?? "").localeCompare(b.line_of_business ?? "")),
+    people: [...owns.entries()]
+      .map(([id, o]) => ({ ...contact(roster.get(id)!), ...o }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  };
+}

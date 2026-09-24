@@ -10,9 +10,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { railCounts } from "@/lib/shell/counts";
 import { actorName, initials } from "@/lib/shell/people";
 import { isReviewPath } from "@/lib/shell/site-gate";
+import { requestActs, shellState } from "@/lib/shell/state";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -28,10 +28,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
-  // A review link is for an outside reviewer: no workspace counts, names or jobs reach its page (D-046).
-  const review = isReviewPath((await headers()).get("x-pathname") ?? "");
-  const counts = review ? { today: 0, rfps: 0, intake: 0, review: 0, inbox: 0 } : railCounts(getDb(), DEMO_ACTOR_ID);
-  const name = review ? "" : actorName(DEMO_ACTOR_ID);
+  // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046, audit E-02).
+  const path = (await headers()).get("x-pathname") ?? "/";
+  const review = isReviewPath(path);
+  if (review) {
+    return (
+      <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`}>
+        <body className="min-h-full bg-background">
+          <main id="main">{children}</main>
+          <Toaster />
+        </body>
+      </html>
+    );
+  }
+  const shell = shellState(getDb(), path, DEMO_ACTOR_ID, requestActs(DEMO_ACTOR_ID));
+  const name = actorName(DEMO_ACTOR_ID);
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`}>
@@ -46,11 +57,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <TooltipProvider>
             <Suspense>
               <AppShell
-                rail={{ counts, actorName: name, actorInitials: initials(name) }}
+                rail={{ actorName: name, actorInitials: initials(name) }}
+                initialState={shell}
                 initialCollapsed={collapsed}
                 initialDensity={density}
                 initialEvidenceWidth={evidenceWidth}
-                topBar={review ? null : <TopBar />}
+                topBar={<TopBar />}
               >
                 {children}
               </AppShell>

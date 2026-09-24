@@ -1,0 +1,38 @@
+import { SpendCeilingError } from "./contracts";
+import { GenerateError } from "./gateway";
+import { ProviderNotConfiguredError } from "./providers";
+
+/**
+ * Audit A-03. What a person reads when an AI step fails: what happened and what they can do,
+ * never a provider string, a spend figure or an env variable. The technical message still goes
+ * to the server log and the `ai_runs` row. Anything that isn't a gateway failure is a refusal the
+ * app worded itself, so it passes through.
+ */
+export function plainError(err: unknown): string {
+  const log = () => console.error("[ai]", err);
+  if (err instanceof SpendCeilingError) {
+    log();
+    return "The AI spend limit for this site has been reached, so nothing was run. An admin can raise it in Settings. You can still write this yourself.";
+  }
+  if (err instanceof ProviderNotConfiguredError) {
+    log();
+    return "AI isn't set up on this site yet, so nothing was run. You can still write this yourself.";
+  }
+  if (err instanceof GenerateError) {
+    log();
+    return err.status === "schema_invalid"
+      ? "The AI's answer came back in a form the app couldn't use, so nothing was saved. Try again."
+      : "The AI service didn't answer, so nothing was saved. Try again in a minute.";
+  }
+  if (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError" || /timed? ?out/i.test(err.message))) {
+    log();
+    return "The AI took too long to answer, so nothing was saved. Try again.";
+  }
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  // A provider or network string that got here some other way: never shown raw.
+  if (/\b(api key|OPENAI_|ANTHROPIC_|TYPESAFE_|\.env\b|ECONN|ENOTFOUND|fetch failed|status code \d{3})/i.test(message)) {
+    log();
+    return "The AI service couldn't be reached, so nothing was run. Try again in a minute.";
+  }
+  return message || "Something went wrong, and nothing was saved. Try again.";
+}
