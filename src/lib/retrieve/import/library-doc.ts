@@ -17,8 +17,10 @@ export interface LibraryDocRecord {
   question: string;
   /** All 36 metadata rows, keyed by the verbatim row label. */
   metadata: Record<string, string>;
-  /** Paragraphs and in-answer table rows joined with newlines. Images are `[image]`. */
+  /** Paragraphs and in-answer table rows joined with newlines. Images are `[image N]`. */
   answer: string;
+  /** D-045: the relationship id of each image, in order: `[image N]` is `images[N - 1]`. */
+  images: string[];
 }
 
 // ------------------------------------------------------------- xml scanner
@@ -105,8 +107,8 @@ function attr(attrs: string, key: string): string | undefined {
 // ------------------------------------------------------- body children
 
 export type BodyChild =
-  | { kind: "p"; style: string; text: string; image: boolean }
-  | { kind: "tbl"; rows: string[][] };
+  | { kind: "p"; style: string; text: string; image: boolean; images: string[] }
+  | { kind: "tbl"; rows: string[][]; images?: string[] };
 
 /**
  * Top-level `<w:body>` children in document order. Paragraphs nested in table
@@ -115,12 +117,14 @@ export type BodyChild =
 export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGenerator<BodyChild> {
   let tblDepth = 0;
   // Paragraph in progress (top level, or inside a cell).
-  let p: { style: string; text: string; image: boolean } | null = null;
+  let p: { style: string; text: string; image: boolean; images: string[] } | null = null;
   let inText = false;
   // Table in progress: rows -> cells -> paragraph texts.
   let rows: string[][] = [];
   let cells: string[] = [];
   let cellParas: string[] = [];
+  // Image ids seen in the table in progress, in order; they ride on the table child.
+  let tblImages: string[] = [];
 
   for await (const ev of events) {
     if (ev.t === "text") {
@@ -131,7 +135,10 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
       switch (ev.name) {
         case "w:tbl":
           tblDepth++;
-          if (tblDepth === 1) rows = [];
+          if (tblDepth === 1) {
+            rows = [];
+            tblImages = [];
+          }
           break;
         case "w:tr":
           if (tblDepth === 1) cells = [];
@@ -140,7 +147,7 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
           if (tblDepth === 1) cellParas = [];
           break;
         case "w:p":
-          p = { style: "Normal", text: "", image: false };
+          p = { style: "Normal", text: "", image: false, images: [] };
           break;
         case "w:pStyle":
           if (p) p.style = attr(ev.attrs, "w:val") ?? p.style;
@@ -159,6 +166,12 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
         case "w:pict":
           if (p) p.image = true;
           break;
+        case "a:blip":
+        case "v:imagedata": {
+          const id = attr(ev.attrs, ev.name === "a:blip" ? "r:embed" : "r:id");
+          if (p && id) p.images.push(id);
+          break;
+        }
       }
       continue;
     }
@@ -169,7 +182,14 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
       case "w:p":
         if (p) {
           if (tblDepth === 0) yield { kind: "p", ...p };
-          else if (tblDepth === 1) cellParas.push(p.text);
+          else {
+            // An image in a cell keeps its place as `[image]`; the table numbers it on the way out.
+            const marks = p.images.map(() => "[image]").join(" ");
+            if (tblDepth === 1) {
+              cellParas.push([p.text, marks].filter(Boolean).join(" "));
+              tblImages.push(...p.images);
+            }
+          }
           p = null;
         }
         break;
@@ -180,7 +200,7 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>): AsyncGener
         if (tblDepth === 1) rows.push(cells);
         break;
       case "w:tbl":
-        if (tblDepth === 1) yield { kind: "tbl", rows };
+        if (tblDepth === 1) yield { kind: "tbl", rows, images: tblImages };
         tblDepth--;
         break;
     }
@@ -202,12 +222,25 @@ function tableText(rows: string[][]): string {
 const QUESTION_STYLES = new Set(["Question", "TSIQuestionwithoutNumber"]);
 const isMetadataTable = (child: BodyChild) => child.kind === "tbl" && child.rows.some((r) => r[0]?.trim() === "Question Id");
 
-/** Answer text for one paragraph: bullets keep a marker so lists still read as lists. */
-function paragraphText(child: Extract<BodyChild, { kind: "p" }>): string | null {
+/**
+ * Answer text for one paragraph: bullets keep a marker so lists still read as lists. Each image
+ * becomes `[image N]`, numbered through `images`, which collects the ids for the record.
+ */
+function paragraphText(child: Extract<BodyChild, { kind: "p" }>, images: string[]): string | null {
   const text = child.text.trim();
-  if (!text) return child.image ? "[image]" : null;
-  if (/Bullet/i.test(child.style)) return `${/2$/.test(child.style) ? "  " : ""}• ${text}`;
-  return text;
+  const marks = child.images.map((id) => `[image ${images.push(id)}]`).join(" ");
+  if (!text) return marks || (child.image ? "[image]" : null);
+  const line = /Bullet/i.test(child.style) ? `${/2$/.test(child.style) ? "  " : ""}• ${text}` : text;
+  return marks ? `${line}\n${marks}` : line;
+}
+
+/** A table's rows, with each cell's `[image]` numbered in order. */
+function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, images: string[]): string {
+  const ids = [...(child.images ?? [])];
+  return tableText(child.rows).replace(/\[image\]/g, () => {
+    const id = ids.shift();
+    return id ? `[image ${images.push(id)}]` : "[image]";
+  });
 }
 
 /** Assembles records from the body-child stream. */
@@ -232,7 +265,7 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
         const prev = flush();
         if (prev) yield prev;
         parts.length = 0;
-        rec = { question_id: "", question: q.text.trim(), metadata: {}, answer: "" };
+        rec = { question_id: "", question: q.text.trim(), metadata: {}, answer: "", images: [] };
         for (const row of child.rows) {
           if (row.length >= 2 && row[0]) rec.metadata[row[0].trim()] = row[1] ?? "";
         }
@@ -241,7 +274,7 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
         continue;
       }
       if (rec && inAnswer) {
-        const t = paragraphText(q);
+        const t = paragraphText(q, rec.images);
         if (t) parts.push(t);
       }
     }
@@ -251,7 +284,7 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
     }
     if (!rec) continue; // cover block, including the orphan empty AnswerHeader
     if (child.kind === "tbl") {
-      if (inAnswer) parts.push(tableText(child.rows));
+      if (inAnswer) parts.push(tableAnswerText(child, rec.images));
       continue;
     }
     if (child.style === "AnswerHeader") {
@@ -259,11 +292,11 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>): 
       continue;
     }
     if (!inAnswer) continue;
-    const t = paragraphText(child);
+    const t = paragraphText(child, rec.images);
     if (t) parts.push(t);
   }
   if (pending && rec && inAnswer) {
-    const t = paragraphText(pending);
+    const t = paragraphText(pending, rec.images);
     if (t) parts.push(t);
   }
   const last = flush();

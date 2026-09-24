@@ -4,9 +4,14 @@ import { blanksIn, normalizeClientField, parseLabel, splitTitleLabel, tidyEntry,
 describe("tidy (D-045)", () => {
   it("takes known labels off the title and leaves other dashes alone", () => {
     expect(splitTitleLabel("GENERAL - Debt Collection State Licenses")).toEqual({ title: "Debt Collection State Licenses", labels: {} });
-    expect(splitTitleLabel("HR TSI CANADA - describe your hiring process")).toEqual({ title: "Describe your hiring process", labels: { section: "HR", line: "TSI_CANADA" } });
+    expect(splitTitleLabel("HR TSI CANADA - describe your hiring process")).toEqual({
+      title: "Describe your hiring process",
+      labels: { section: "HR", line: "TSI_CANADA" },
+    });
     expect(splitTitleLabel("Energy & Utilities (DebtNext) - Pricing?").labels).toEqual({ market: "Energy & Utilities", line: "DEBTNEXT" });
-    expect(splitTitleLabel("b. Government - Experience").labels).toEqual({ market: "Government" });
+    expect(splitTitleLabel("b. Government - Experience").labels).toEqual({
+      market: "Government",
+    });
     expect(splitTitleLabel("First Placements and Second Placements/Litigation - Prior Experience").labels).toBeNull();
     expect(splitTitleLabel("Healthcare: Kroger reference").labels).toBeNull();
     expect(parseLabel("Healthcare (Nowhere)")).toBeNull();
@@ -22,11 +27,23 @@ describe("tidy (D-045)", () => {
   });
 
   it("keeps the original question as an alternate when the title changes, once", () => {
-    const t = tidyEntry({ question: "ARM - What is your  history?", answer: "Since 1970.", tags: "", alternates: "Company history", alert: "" });
+    const t = tidyEntry({
+      question: "ARM - What is your  history?",
+      answer: "Since 1970.",
+      tags: "",
+      alternates: "Company history",
+      alert: "",
+    });
     expect(t.title).toBe("What is your history?");
     expect(t.alternates).toBe("Company history\nARM - What is your  history?");
     expect(t.metadata).toEqual({ labels: { line: "ARM" } });
-    const same = tidyEntry({ question: "What is your history?", answer: "Since 1970.", tags: "", alternates: "", alert: "" });
+    const same = tidyEntry({
+      question: "What is your history?",
+      answer: "Since 1970.",
+      tags: "",
+      alternates: "",
+      alert: "",
+    });
     expect(same.alternates).toBe("");
     expect(same.usage_conditions).toBeNull();
   });

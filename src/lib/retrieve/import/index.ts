@@ -14,6 +14,7 @@ import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
 import { readSmeRoster, type SmeRoster } from "./sme-list";
 import { tidyEntry } from "./tidy";
+import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 
@@ -305,6 +306,8 @@ export interface ImportOptions {
   progressEvery?: number;
   /** Skip a source whose file or folder isn't there instead of failing, e.g. a dry run of one export. */
   skipMissing?: boolean;
+  /** D-045: where answer images are copied. Default `data/library`. */
+  libraryFileDir?: string;
 }
 
 export async function importAll(db: Db, opts: ImportOptions = {}): Promise<ImportCounts> {
@@ -314,6 +317,13 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   ensureFts(db);
   const st = statements(db);
   const correlation_id = opts.correlation_id ?? randomUUID();
+  // D-045: an answer's images, copied out of its Word file. Relationship maps are read once per file.
+  const targetsByFile = new Map<string, ReturnType<typeof imageTargets>>();
+  const imagesOf = (file: string, ids: readonly string[]) => {
+    if (!ids.length) return {};
+    if (!targetsByFile.has(file)) targetsByFile.set(file, imageTargets(file));
+    return { images: storeAnswerImages(file, ids, targetsByFile.get(file)!, opts.libraryFileDir) };
+  };
   const counts: ImportCounts = {
     responsive_rows: 0,
     responsive_empty_answers: 0,
@@ -380,6 +390,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
             collections,
             alternate_questions: tidy.alternates,
             ...tidy.metadata,
+            ...imagesOf(file, rec.images),
             star_rating: m["Star Rating"] ?? null,
             status: m["Status"] ?? null,
             created_date: dateOf(m["Created Date"]),
@@ -451,8 +462,10 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
       | undefined;
     const previousMeta: Record<string, unknown> = existing ? (JSON.parse(existing.metadata) as Record<string, unknown>) : {};
     let body = existing?.body ?? "";
+    let images = {};
     if (!body.trim() && rec.answer) {
       body = rec.answer;
+      images = imagesOf(paths.libraryDoc, rec.images);
       if (existing) counts.library_answer_wins++;
     }
     if (existing) counts.library_enriched++;
@@ -496,6 +509,7 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
           section_name: m["Section Name"] ?? null,
           alternate_questions: tidy.alternates,
           ...tidy.metadata,
+          ...images,
           // D-039: this doc lists every answer used three or more times since 2025-07-01. Ranking reads it.
           heavy_use: { since: "2025-07-01", min_uses: 3 },
         },

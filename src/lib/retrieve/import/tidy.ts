@@ -73,9 +73,9 @@ const key = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 function part(raw: string, into: TitleLabels): boolean {
   const k = key(raw);
   if (NO_LABEL.has(k)) return true;
-  if (MARKETS[k] && !into.market) return (into.market = MARKETS[k]), true;
-  if (LINES[k] && !into.line) return (into.line = LINES[k]), true;
-  if (SECTIONS[k] && !into.section) return (into.section = SECTIONS[k]), true;
+  if (MARKETS[k] && !into.market) return ((into.market = MARKETS[k]), true);
+  if (LINES[k] && !into.line) return ((into.line = LINES[k]), true);
+  if (SECTIONS[k] && !into.section) return ((into.section = SECTIONS[k]), true);
   return false;
 }
 
@@ -93,11 +93,17 @@ export function parseLabel(raw: string): TitleLabels | null {
 
 /** Collapse runs of spaces and the stray " : " left where a question ran into its follow-up. */
 export function tidySpaces(s: string): string {
-  return s.replace(/[ \t ]{2,}/g, " ").replace(/\?\s+:\s+/g, "? ").trim();
+  return s
+    .replace(/[ \t ]{2,}/g, " ")
+    .replace(/\?\s+:\s+/g, "? ")
+    .trim();
 }
 
 /** A question with a known label in front, split. Anything else comes back as it was. */
-export function splitTitleLabel(question: string): { title: string; labels: TitleLabels | null } {
+export function splitTitleLabel(question: string): {
+  title: string;
+  labels: TitleLabels | null;
+} {
   const q = tidySpaces(question);
   const m = /^([^\n]{2,50}?)\s+[-–]\s+(\S[\s\S]*)$/.exec(q);
   if (!m) return { title: q, labels: null };
@@ -111,13 +117,22 @@ export function splitTitleLabel(question: string): { title: string; labels: Titl
 export const CLIENT_FIELD = "[ClientName]";
 const CLIENT_VARIANTS = /\[\s*c+l+i+e+n+t\s*n[a-z]{2,3}\s*\]/gi;
 
-export function normalizeClientField(text: string): { text: string; changed: number } {
+export function normalizeClientField(text: string): {
+  text: string;
+  changed: number;
+} {
   let changed = 0;
   const out = text.replace(CLIENT_VARIANTS, (m) => {
     if (m !== CLIENT_FIELD) changed++;
     return CLIENT_FIELD;
   });
   return { text: out, changed };
+}
+
+/** The client's name in place of the merge field, however it is spelled. A draft is written for one client. */
+export function fillClientField(text: string, client: string): string {
+  const name = client.trim();
+  return name ? text.replace(CLIENT_VARIANTS, () => name) : text;
 }
 
 /** Blanks someone meant to fill before sending: "[INSERT NAME]", "XXX years", "[page XX]". */
@@ -166,9 +181,8 @@ export function tidyEntry(e: TidyInput): Tidied {
   const t = normalizeClientField(split);
   const b = normalizeClientField(e.answer);
   const original = e.question.trim();
-  const alternates = t.text !== original && !e.alternates.split(/\n/).some((a) => a.trim() === original)
-    ? [e.alternates.trim(), original].filter(Boolean).join("\n")
-    : e.alternates;
+  const alternates =
+    t.text !== original && !e.alternates.split(/\n/).some((a) => a.trim() === original) ? [e.alternates.trim(), original].filter(Boolean).join("\n") : e.alternates;
   const blanks = blanksIn(`${t.text}\n${b.text}`);
   const sources = writtenFor(e.tags);
   const alert = e.alert.trim();
@@ -183,6 +197,10 @@ export function tidyEntry(e: TidyInput): Tidied {
       ...(alert ? { alert } : {}),
     },
     usage_conditions: alert || null,
-    changes: { label: !!labels, client_field: t.changed + b.changed, spaces: tidySpaces(e.question) !== original },
+    changes: {
+      label: !!labels,
+      client_field: t.changed + b.changed,
+      spaces: tidySpaces(e.question) !== original,
+    },
   };
 }

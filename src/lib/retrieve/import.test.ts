@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Document, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
+import { Document, ImageRun, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
@@ -301,10 +301,12 @@ describe("importAll", () => {
   });
 });
 
+const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
 /** A Responsive Word export file (Neil's "Set 1/Set 2" layout): TSI question style, metadata table, answer. */
 async function exportDoc(
   file: string,
-  entries: Array<{ id: string; question: string; answer: string; used?: string; status?: string; tags?: string; alert?: string; lastUsed?: string }>,
+  entries: Array<{ id: string; question: string; answer: string; used?: string; status?: string; tags?: string; alert?: string; lastUsed?: string; image?: Buffer }>,
 ) {
   const doc = new Document({
     styles: { paragraphStyles: [{ id: "TSIQuestionwithoutNumber", name: "TSIQuestionwithoutNumber" }, { id: "AnswerHeader", name: "AnswerHeader" }] },
@@ -328,6 +330,7 @@ async function exportDoc(
           }),
           new Paragraph({ text: "Response", style: "AnswerHeader" }),
           new Paragraph(e.answer),
+          ...(e.image ? [new Paragraph({ children: [new ImageRun({ type: "png", data: e.image, transformation: { width: 10, height: 10 } })] })] : []),
         ]),
       },
     ],
@@ -403,15 +406,30 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
           used: "4",
           tags: "audits\nSource: CarMax",
           alert: "Specific for Current Client Only",
+          image: PNG_1PX,
         },
       ]);
       const db = openDb(":memory:");
-      const opts = { responsive: [], responsiveDocs: [exportDir], libraryDoc: path.join(dir, "none.docx"), kbWiki: path.join(dir, "none"), factsRegistry: path.join(dir, "none.md"), smeList: path.join(dir, "none.xlsx"), skipMissing: true };
+      const store = path.join(dir, "library");
+      const opts = {
+        responsive: [],
+        responsiveDocs: [exportDir],
+        libraryDoc: path.join(dir, "none.docx"),
+        kbWiki: path.join(dir, "none"),
+        factsRegistry: path.join(dir, "none.md"),
+        smeList: path.join(dir, "none.xlsx"),
+        skipMissing: true,
+        libraryFileDir: store,
+      };
       await importAll(db, opts);
       const row = () => db.select().from(content_items).where(eq(content_items.origin_ref, "ccc333")).get()!;
       const r = row();
       expect(r.title).toBe("How often do you audit [ClientName]'s accounts?");
-      expect(r.content_text_or_reference).toBe("Quarterly for [ClientName], with XXX auditors on staff.");
+      expect(r.content_text_or_reference).toBe("Quarterly for [ClientName], with XXX auditors on staff.\n[image 1]");
+      // The picture is copied out of the Word file, once, by its bytes.
+      const [img] = r.metadata.images as { stored: string; mime: string }[];
+      expect(img.mime).toBe("image/png");
+      expect(fs.readFileSync(path.join(store, img.stored))).toEqual(PNG_1PX);
       expect(r.line_of_business_tags).toContain("DEBTNEXT");
       expect(r.metadata).toMatchObject({ labels: { line: "DEBTNEXT" }, written_for: ["CarMax"], blanks: ["XXX"], alert: "Specific for Current Client Only" });
       expect(r.usage_conditions).toBe("Specific for Current Client Only");
