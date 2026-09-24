@@ -152,6 +152,12 @@ describe("numberCheck", () => {
 });
 
 describe("certificationCheck", () => {
+  it("flags the retired SSAE 16 and SAS 70 audit standards for Compliance (D-085)", () => {
+    const flags = certificationCheck("Our SSAE 16 Type II and SAS-70 audits are current.");
+    expect(flags.filter((f) => f.verdict === "amber" && /SSAE 18/.test(f.detail)).map((f) => f.claim_text)).toEqual(["SSAE 16", "SAS-70"]);
+    expect(certificationCheck("We provide a SOC 1 Type II report under SSAE 18.").some((f) => /SSAE 18 in 2017/.test(f.detail))).toBe(false);
+  });
+
   it("blocks every D3 variant", () => {
     const text = "TSI is HITRUST certified, HITRUST-certified, holds HITRUST CSF certification, is ISO 27001 certified and ISO/IEC 27001 certified.";
     const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
