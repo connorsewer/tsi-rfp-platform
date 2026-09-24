@@ -1,5 +1,5 @@
 import type { Db } from "@/lib/domain/db";
-import { EMBEDDING, MAX_EMBED_CHARS, type Embedder } from "@/lib/ai-gateway/embed";
+import { EMBEDDING, MAX_EMBED_CHARS, type Embedder } from "@/lib/ai-gateway/embedding-model";
 import { plainText } from "@/lib/text/rich";
 import { rawClient } from "./fts";
 import { allowedIds } from "./search";
@@ -171,5 +171,43 @@ export function libraryMeaningSearch(db: Db, embed: Embedder): MeaningSearch {
     }
     const hasFilter = !!(filters.lob?.length || filters.domains?.length || filters.trust?.length || filters.usableOnly);
     return nearest(db, q, hasFilter ? allowedIds(db, filters) : null, limit).map((n) => n.id);
+  };
+}
+
+const REFRESH_EVERY_MS = 5 * 60_000;
+let running: Promise<unknown> | null = null;
+let lastStart = 0;
+
+/** Meaning search runs unless `EMBEDDINGS=off`. */
+export function meaningOn(): boolean {
+  return process.env.EMBEDDINGS !== "off";
+}
+
+/**
+ * Starts one background refresh when entries are pending: at most one at a time, and not again for
+ * five minutes. Searches go on with the vectors that are current meanwhile. Returns the running one.
+ */
+export function maybeRefresh(db: Db, embed: Embedder): Promise<unknown> | null {
+  if (!meaningOn() || process.env.VITEST) return null;
+  if (running || Date.now() - lastStart < REFRESH_EVERY_MS) return running;
+  const { entries, current } = embeddingCoverage(db);
+  if (current >= entries) return null;
+  lastStart = Date.now();
+  running = refreshEmbeddings(db, embed, { correlation_id: `embed-refresh-${lastStart}` })
+    .then((r) => console.log(`[embeddings] ${r.embedded} entries embedded`))
+    .catch((err) => console.error(`[embeddings] refresh stopped: ${err instanceof Error ? err.message : String(err)}`))
+    .finally(() => {
+      running = null;
+    });
+  return running;
+}
+
+/** The app's meaning search: the first search after an import or edit also starts the refresh. */
+export function appMeaningSearch(db: Db, embed: Embedder): MeaningSearch | undefined {
+  if (!meaningOn()) return undefined;
+  const search = libraryMeaningSearch(db, embed);
+  return async (question, filters, limit) => {
+    maybeRefresh(db, embed);
+    return search(question, filters, limit);
   };
 }

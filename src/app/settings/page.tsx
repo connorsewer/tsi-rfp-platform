@@ -15,9 +15,8 @@ import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/
 import { settingsView } from "@/lib/settings/settings-view";
 import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
-import { EMBEDDING } from "@/lib/ai-gateway/embed";
-import { embeddingCoverage } from "@/lib/retrieve/embeddings";
-import { maybeRefresh, meaningOn } from "@/lib/retrieve/meaning";
+import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
+import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -48,7 +47,7 @@ export default async function SettingsPage() {
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
   // D-081: opening Settings also starts the meaning index's refresh when entries are waiting.
-  const refreshing = meaningOn() && maybeRefresh(db) !== null;
+  const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
   const meaning = embeddingCoverage(db);
 
   return (

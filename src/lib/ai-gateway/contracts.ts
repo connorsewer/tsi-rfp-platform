@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AI_PROVIDER, JUDGE_ADAPTER, MODEL_TIER } from "@/lib/domain/enums";
+import type { Embedder } from "./embedding-model";
 
 /**
  * AI gateway contracts. Plan §5 and §5d. Everything below is provider-neutral.
@@ -189,4 +190,6 @@ export interface AiGateway {
     opts: GenerateOptions,
   ): Promise<AiRunResult<TOutput>>;
   judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions): Promise<JudgeResult>;
+  /** D-081. Meaning vectors for library search. Optional: without it the search runs on words. */
+  embed?: Embedder;
 }

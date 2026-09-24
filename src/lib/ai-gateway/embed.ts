@@ -3,7 +3,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { embedMany } from "ai";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
-import type { AiProvider } from "@/lib/domain/enums";
+import { EMBEDDING, MAX_EMBED_CHARS, type EmbedContext, type Embedder } from "./embedding-model";
 import { ai_runs } from "@/lib/domain/schema";
 import { ProviderNotConfiguredError } from "./providers";
 import { ensureSpendAllowed, estimateInputTokens } from "./spend";
@@ -17,25 +17,10 @@ import { callLimits } from "./gateway";
  * re-embed, never a mix. Text sent is library text drafting already sends to the same provider.
  */
 
-export const EMBEDDING = {
-  provider: "openai" as AiProvider,
-  model_id: "text-embedding-3-small",
-  /** Shortened (the model supports it natively); 512 keeps 3,200 answers at about 6.6 MB. */
-  dimensions: 512,
-  input_per_million_usd: 0.02,
-};
+export { EMBEDDING, MAX_EMBED_CHARS, type EmbedContext, type Embedder } from "./embedding-model";
 
-/** The model's input limit is 8,191 tokens; callers trim well below it. */
-export const MAX_EMBED_CHARS = 8_000;
 /** One API call carries at most this many texts. */
 const BATCH = 96;
-
-export interface EmbedContext {
-  rfp_id: string | null;
-  correlation_id: string;
-}
-
-export type Embedder = (texts: string[], ctx: EmbedContext) => Promise<Float32Array[]>;
 
 const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 

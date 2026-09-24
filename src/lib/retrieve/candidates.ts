@@ -3,7 +3,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { OutcomeSignal } from "@/lib/outcomes/signals";
 import { outcomeSignals } from "@/lib/outcomes/signals";
 import { expandQuery, expansionText } from "./expand";
-import { appMeaningSearch } from "./meaning";
+import { appMeaningSearch } from "./embeddings";
 import { searchContent, type SearchHit, type SearchOptions } from "./search";
 
 /**
@@ -109,17 +109,17 @@ export interface FindInput {
 }
 
 export interface FindDeps {
-  gateway?: Partial<Pick<AiGateway, "generate">>;
+  gateway?: Partial<Pick<AiGateway, "generate" | "embed">>;
   meaning?: MeaningSearch;
 }
 
 /**
  * Expands (cached), searches by meaning when vectors exist, and pools. Never throws for a missing AI
- * piece. With a gateway and no meaning search given, the app's own is used (meaning.ts, D-081).
+ * piece. With a gateway that embeds and no meaning search given, the app's own is used (D-081).
  */
 export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): Promise<PoolHit[]> {
   const depth = input.depth ?? ARM_DEPTH;
-  const meaningSearch = deps.meaning ?? (deps.gateway?.generate ? appMeaningSearch(db) : undefined);
+  const meaningSearch = deps.meaning ?? (deps.gateway?.embed ? appMeaningSearch(db, deps.gateway.embed) : undefined);
   const [expansion, meaning] = await Promise.all([
     input.expand === false ? Promise.resolve([] as string[]) : expandQuery(db, deps.gateway, input.question, { rfp_id: input.rfp_id, correlation_id: input.correlation_id }),
     meaningSearch ? meaningSearch(input.question, input.filters, depth).catch(() => [] as string[]) : Promise.resolve([] as string[]),
