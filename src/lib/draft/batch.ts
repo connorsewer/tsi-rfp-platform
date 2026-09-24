@@ -7,7 +7,7 @@ import { ai_runs, jobs, requirements, response_items } from "@/lib/domain/schema
 import { startJob, withExpiry } from "@/lib/extract/jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal } from "./draft";
-import { checkCitations } from "./citation-check";
+import { checkAnswer } from "./check-answer";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -98,7 +98,8 @@ export async function draftAll(
         if (result.status === "ok" && result.response_item) {
           drafted += 1;
           // Same as "Draft this answer": every claim is read back before anyone sees it (day review E9).
-          cost_usd += (await checkCitations(db, gateway, result.response_item.response_item_id, correlation_id)).cost_usd;
+          const checked = await checkAnswer(db, gateway, result.response_item.response_item_id, correlation_id);
+          cost_usd += checked.citations.cost_usd + checked.governance.cost_usd;
         } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
       } catch (err) {
         stopped_reason = `${plainError(err)} ${batch.length - i} of ${batch.length} were not drafted.`;

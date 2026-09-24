@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { recordExpertAnswer, recordReview } from "@/lib/review/review-links";
+import { gateway } from "@/lib/ai-gateway/index";
+import { checkInBackground } from "@/lib/draft/check-answer";
 
 export interface RecordReviewResult {
   ok: boolean;
@@ -14,8 +16,11 @@ export async function recordReviewAction(
   token: string,
   input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string },
 ): Promise<RecordReviewResult> {
-  const result = recordReview(getDb(), { token, ...input });
+  const db = getDb();
+  const result = recordReview(db, { token, ...input });
   if (!result.ok) return { ok: false, message: result.message };
+  // An expert's edit is a new version: its checks start at once, like any other edit.
+  if (result.request.result_response_item_id) checkInBackground(db, gateway, result.request.result_response_item_id);
   revalidatePath(`/r/${token}`);
   if (result.request.rfp_id) {
     revalidatePath(`/rfps/${result.request.rfp_id}/drafting`);

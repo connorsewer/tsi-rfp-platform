@@ -68,7 +68,7 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
         {checking}
       </div>
       {!checked && (
-        <p className="text-table text-muted-foreground">Checks haven&rsquo;t run on this version yet. Run checks reads every number, certification, promise and citation before anyone approves it.</p>
+        <p className="text-table text-muted-foreground">Checks haven&rsquo;t finished on this version yet. They start by themselves after every draft and edit, and it can&rsquo;t be approved until they have read every sentence, number, certification and promise.</p>
       )}
       {reduced.length > 0 && (
         <p className="text-table text-muted-foreground">Some checks ran in reduced mode: {reduced.join(", and ")}. Treat those verdicts as a first look.</p>
@@ -110,19 +110,21 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
 }
 
 /** Each claim, how it is supported, and the sources it cites as pills. */
-export function Claims({ detail }: { detail: AnswerDetail }) {
+export function Claims({ detail, checked = true }: { detail: AnswerDetail; checked?: boolean }) {
   const item = detail.item!;
   const rank = new Map((detail.sourceSet ?? []).map((s) => [s.content_item_id, s.rank] as const));
   const citationFlags = item.flags.filter((f) => f.kind === "citation_check");
-  // Written by hand: no drafter, so no claims to list. Checks still read the text.
-  if (!item.ai_run_id && item.claims.length === 0) return null;
+  // Nothing read yet and nothing to show: the checks list each sentence once they run.
+  if (!checked && item.claims.length === 0) {
+    return <p className="text-table text-muted-foreground">Each sentence of this version is read against its sources once the checks run.</p>;
+  }
   return (
     <section aria-labelledby="claims-h" className="flex flex-col gap-2">
       <h2 id="claims-h" className={H}>
         Claims <span className="font-normal text-tertiary tabular-nums">{item.claims.length}</span>
       </h2>
       {item.claims.length === 0 ? (
-        <p className="text-table text-muted-foreground">The drafter made no citable claim.</p>
+        <p className="text-table text-muted-foreground">No sentence here is long enough to carry a claim.</p>
       ) : (
         <ol className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
           {item.claims.map((claim, i) => {
