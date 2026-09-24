@@ -146,7 +146,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
-    return hitMap ? sorted.map((r) => ({ ...r, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
+    return hitMap ? sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
   }, [base, filters, now, sort, hitMap, baseSort, more, search?.q]);
 
   // L-09: every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
