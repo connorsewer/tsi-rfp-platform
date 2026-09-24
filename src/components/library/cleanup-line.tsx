@@ -27,18 +27,19 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
   }, [running, router]);
 
   const waiting = s.changed + s.untagged;
+  // LI-06: the line shows only when there is something to run, a run going, or a failure to see.
   const facts = [
-    `AI cleanup: ${fmt(s.tagged)} of ${fmt(s.in_use)} entries tagged at their current words${s.last_tagged_at ? `, last ${shortDate(s.last_tagged_at)}` : ""}`,
-    s.changed ? `${fmt(s.changed)} changed since` : null,
+    s.changed ? `${fmt(s.changed)} changed since tagged` : null,
     s.untagged ? `${fmt(s.untagged)} never tagged` : null,
     s.reread ? `${plural(s.reread, "date flag")} to read again` : null,
   ].filter(Boolean);
   const work = waiting + s.reread > 0;
+  if (!work && !running && s.job?.status !== "failed") return null;
 
   return (
     <div className="flex flex-col gap-2 text-meta text-muted-foreground">
       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span>{facts.join(" · ")}</span>
+        <span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
         {running ? (
           <span role="status" className="text-activity">
             Running: {s.job?.message || "starting"}
