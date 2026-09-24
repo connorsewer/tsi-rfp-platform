@@ -197,6 +197,54 @@ describe("Zoho import", () => {
     expect(db.select().from(rfp_opportunities).get()).toMatchObject({ zoho_rfp_record_id: "900005", lifecycle_state: "owner_review" });
   });
 
+  it("moves an RFP worked in the app forward when Zoho says it went out, then won (D-087)", async () => {
+    const sub = { "Record Id": "900201", "RFP Name": "Prairie Insurance - Collections Services", "RFP Number (Client ID)": "RFP-26-26", Status: "Submitted", "Due Date": "2026-09-14T14:00:00-05:00", "Submission Date": "2026-09-14" };
+    const { db, file } = await imported([sub]);
+    const mine = db.insert(rfp_opportunities).values({ rfp_name: "Prairie Insurance RFP 26-26 Collections Services", issuer_name: "Prairie Insurance", solicitation_number: "26-26", lifecycle_state: "drafting", next_action: "Draft the answers" }).returning().get();
+    db.insert(package_items).values({ rfp_id: mine.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
+    // "RFP-26-26" in Zoho is the package's "26-26".
+    expect(planZohoImport(db, file.rows, file.headers).rows[0]).toMatchObject({ action: "update", rfp_id: mine.rfp_id, app_owned: true, moves_forward: true });
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(db.select().from(rfp_opportunities).all()).toHaveLength(1);
+    expect(db.select().from(rfp_opportunities).get()).toMatchObject({ lifecycle_state: "awaiting_outcome", rfp_name: mine.rfp_name, next_action: null });
+    expect(openActs(db, "nikki.parker", NOW).filter((a) => a.rfpId === mine.rfp_id)).toEqual([]);
+
+    const won = await readZohoExport(await exportFile([{ ...sub, "Disposition (Won / Lost)": "Won" }]));
+    applyZohoImport(db, won.rows, "nikki.parker", won.headers);
+    expect(db.select().from(rfp_opportunities).get()).toMatchObject({ lifecycle_state: "won_closed" });
+    expect(winRate(db)).toMatchObject({ won: 1 });
+    // Never back: Zoho reverting to a live status leaves the outcome alone.
+    const back = await readZohoExport(await exportFile([{ ...sub, Status: "In Progress - Final Review" }]));
+    applyZohoImport(db, back.rows, "nikki.parker", back.headers);
+    expect(db.select().from(rfp_opportunities).get()).toMatchObject({ lifecycle_state: "won_closed" });
+  });
+
+  it("leaves an RFP closed in the app closed when Zoho says it won", async () => {
+    const { db, file } = await imported([{ ...ROWS[0], "RFP Number (Client ID)": "HC-1" }]);
+    const mine = db.insert(rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", solicitation_number: "HC-1", lifecycle_state: "drafting" }).returning().get();
+    db.insert(package_items).values({ rfp_id: mine.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
+    expect(closeRfp(db, { rfp_id: mine.rfp_id, reason: "withdrawn", note: "Pulled out", actor_id: "nikki.parker" }).ok).toBe(true);
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(db.select().from(rfp_opportunities).get()).toMatchObject({ lifecycle_state: "withdrawn_closed" });
+  });
+
+  it("links a Zoho record to the worked RFP and closes the copy an earlier import added", async () => {
+    const sub = { "Record Id": "900202", "RFP Name": "Prairie Insurance - Collections Services", "RFP Number (Client ID)": "RFP-26-26", Status: "Submitted", "Submission Date": "2026-09-14" };
+    const { db, file } = await imported([sub]);
+    const mine = db.insert(rfp_opportunities).values({ rfp_name: "Prairie RFP", issuer_name: "Prairie Insurance", lifecycle_state: "drafting" }).returning().get();
+    db.insert(package_items).values({ rfp_id: mine.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const copy = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900202")).get()!;
+    expect(copy.rfp_id).not.toBe(mine.rfp_id);
+    // The package's number is read later; the next import finds the worked RFP.
+    db.update(rfp_opportunities).set({ solicitation_number: "26-26" }).where(eq(rfp_opportunities.rfp_id, mine.rfp_id)).run();
+    expect(planZohoImport(db, file.rows, file.headers).rows[0]).toMatchObject({ action: "update", rfp_id: mine.rfp_id, duplicate_rfp_id: copy.rfp_id, moves_forward: true });
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, mine.rfp_id)).get()).toMatchObject({ zoho_rfp_record_id: "900202", lifecycle_state: "awaiting_outcome" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, copy.rfp_id)).get()).toMatchObject({ zoho_rfp_record_id: null, lifecycle_state: "cancelled_closed" });
+    expect(db.select().from(zoho_rfp_records).get()).toMatchObject({ rfp_id: mine.rfp_id });
+  });
+
   it("keeps Zoho-only bids off Today and closed ones out of the live list; Insights reads them all", async () => {
     const { db, file } = await imported();
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);

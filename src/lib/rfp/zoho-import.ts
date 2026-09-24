@@ -14,8 +14,9 @@ import { validZone } from "@/lib/time/zone";
  * Two steps. `planZohoImport` is read-only and says what would happen to every row; nothing
  * is written until a person presses Import, which runs `applyZohoImport` on the same plan.
  * Records are keyed by Zoho's Record Id, so a newer export updates instead of duplicating.
- * The app's own work wins: an RFP with a package or questions keeps its stage and outcome,
- * and Zoho only fills the fields it left blank. No model, no network: Zoho is never called.
+ * The app's own work wins: an RFP with a package or questions keeps its fields, and Zoho only
+ * fills the ones it left blank. Its stage moves only forward, when Zoho says the bid went out,
+ * won or lost and the app hasn't closed it (D-087). No model, no network: Zoho is never called.
  */
 
 export const ZOHO_IMPORT_ACTOR = "zoho.import";
@@ -85,6 +86,10 @@ export interface ZohoPlanRow {
   rfp_id: string | null;
   /** True when the app RFP has its own work, so Zoho only fills blanks. */
   app_owned: boolean;
+  /** An app-owned RFP that Zoho moves ahead: submitted, won or lost (D-087). */
+  moves_forward?: boolean;
+  /** A Zoho-only copy an earlier import added for an RFP worked in the app; closed as a duplicate. */
+  duplicate_rfp_id?: string | null;
   record: ZohoRecord | null;
 }
 
@@ -280,6 +285,19 @@ const norm = (s: string | null | undefined) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+/** "RFP-26-26" in Zoho is "26-26" on the package: a leading solicitation type isn't part of the number. */
+const normSolicitation = (s: string | null | undefined) => norm(s).replace(/^(rfp|rfq|rfi|rfx|rfs|itb|ifb)\s+(?=\S)/, "");
+
+const ZOHO_CLOSED = new Set<string>(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+const FORWARD_TO = new Set<string>(["awaiting_outcome", "won_closed", "lost_closed"]);
+
+/**
+ * D-087. Zoho may move an RFP worked in the app forward to submitted, won or lost, never back.
+ * A closed RFP stays as it is: a hand close, or an outcome recorded in the app, is the app's word.
+ */
+export function zohoMovesForward(current: string, p: Pick<ZohoPlacement, "lifecycle_state">): boolean {
+  return FORWARD_TO.has(p.lifecycle_state) && !ZOHO_CLOSED.has(current) && current !== p.lifecycle_state;
+}
 
 /** "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses. */
 export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: string }>) {
@@ -311,7 +329,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const byName = new Map<string, (typeof rfps)[number] | null>();
   for (const r of rfps) {
     if (r.zoho_rfp_record_id) continue;
-    const s = norm(r.solicitation_number);
+    const s = normSolicitation(r.solicitation_number);
     if (s) bySolicitation.set(s, bySolicitation.has(s) ? null : r);
     const n = norm(r.rfp_name);
     if (n) byName.set(n, byName.has(n) ? null : r);
@@ -347,23 +365,37 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);
     }
 
-    const existing =
-      byZoho.get(record.record_id) ??
-      (record.solicitation_number ? bySolicitation.get(norm(record.solicitation_number)) : undefined) ??
+    const unlinked =
+      (record.solicitation_number ? bySolicitation.get(normSolicitation(record.solicitation_number)) : undefined) ??
       byName.get(norm(record.rfp_name)) ??
       undefined;
+    let existing = byZoho.get(record.record_id) ?? unlinked;
+    // An earlier import added a Zoho-only copy of an RFP the team was already working: follow the worked one.
+    let duplicate_rfp_id: string | null = null;
+    if (existing && unlinked && existing.rfp_id !== unlinked.rfp_id && !worked.has(existing.rfp_id) && worked.has(unlinked.rfp_id)) {
+      duplicate_rfp_id = existing.rfp_id;
+      existing = unlinked;
+    }
     if (!existing) return { ...base, action: "new", note: null, placement, rfp_id: null, app_owned: false, record };
 
     const app_owned = worked.has(existing.rfp_id);
+    const moves_forward = app_owned && zohoMovesForward(existing.lifecycle_state, placement);
     const prev = imported.get(record.record_id);
     const same = prev && prev.rfp_id === existing.rfp_id && JSON.stringify(prev.row) === JSON.stringify(record.row);
-    if (same) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, record };
-    const note = app_owned
-      ? `Matches "${existing.rfp_name}", which has work in the app: Zoho fills blank fields only; its stage and outcome stay`
-      : byZoho.has(record.record_id)
-        ? null
-        : `Matches "${existing.rfp_name}" already in the app`;
-    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, record };
+    if (same && !moves_forward) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, record };
+    const note = [
+      duplicate_rfp_id ? `Links to "${existing.rfp_name}", worked in the app; the copy an earlier import added closes as a duplicate` : null,
+      moves_forward
+        ? `Has work in the app: Zoho moves it to ${placement.stage.toLowerCase()} and fills blank fields only`
+        : app_owned
+          ? `Matches "${existing.rfp_name}", which has work in the app: Zoho fills blank fields only; its stage and outcome stay`
+          : byZoho.has(record.record_id)
+            ? null
+            : `Matches "${existing.rfp_name}" already in the app`,
+    ]
+      .filter(Boolean)
+      .join(". ") || null;
+    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, record };
   });
 
   const counts: Record<ZohoAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
@@ -465,12 +497,30 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
           if (!row.app_owned || blank) patch[k] = v;
         }
         if (!row.app_owned) Object.assign(patch, state);
+        // D-087: the bid went out, won or lost in Zoho. The stored next step was about getting it out.
+        if (row.moves_forward) Object.assign(patch, { lifecycle_state: p.lifecycle_state, submission_state: p.submission_state, next_action: null, blocker: null });
+        if (row.duplicate_rfp_id) closeDuplicate(tx as unknown as Db, row.duplicate_rfp_id, rfp_id, actor_id, at);
         tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+        if (row.moves_forward) {
+          tx.insert(workflow_events)
+            .values({
+              correlation_id: rfp_id,
+              rfp_id,
+              event_type: "rfp.state_changed",
+              actor_type: "user",
+              actor_id,
+              previous_state: current.lifecycle_state,
+              new_state: p.lifecycle_state,
+              reason: `Zoho says ${row.zoho_status}`,
+              metadata: { via: "zoho_import", zoho_record_id: r.record_id },
+            })
+            .run();
+        }
         updated++;
       }
       if (!rfp_id) continue;
 
-      if (!row.app_owned) writeDecisionAndOutcome(tx as unknown as Db, rfp_id, r, p, lead ?? owner, at);
+      if (!row.app_owned || row.moves_forward) writeDecisionAndOutcome(tx as unknown as Db, rfp_id, r, p, lead ?? owner, at);
 
       const snapshot = {
         rfp_id,
@@ -506,6 +556,34 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
       .run();
     return result;
   });
+}
+
+/**
+ * A Zoho-only copy of an RFP worked in the app: closed as a duplicate, like a hand close for that
+ * reason, and its imported decision and outcome removed so the bid counts once.
+ */
+function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: string, at: string) {
+  const dup = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, dup_id)).get();
+  if (!dup) return;
+  db.delete(bid_decisions).where(sql`${bid_decisions.rfp_id} = ${dup_id} and ${bid_decisions.next_action} = ${IMPORTED_DECISION}`).run();
+  db.delete(outcome_records).where(sql`${outcome_records.rfp_id} = ${dup_id} and ${outcome_records.confirmed_by} = ${ZOHO_IMPORT_ACTOR}`).run();
+  db.update(rfp_opportunities)
+    .set({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null, next_action: null, blocker: null, updated_at: at })
+    .where(eq(rfp_opportunities.rfp_id, dup_id))
+    .run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id: dup_id,
+      rfp_id: dup_id,
+      event_type: "rfp.state_changed",
+      actor_type: "user",
+      actor_id,
+      previous_state: dup.lifecycle_state,
+      new_state: "cancelled_closed",
+      reason: "It's a duplicate: the Zoho record belongs to the RFP worked in the app",
+      metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
+    })
+    .run();
 }
 
 /**
