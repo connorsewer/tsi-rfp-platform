@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
 import type { RfpLifecycleState, WorkflowEventType } from "@/lib/domain/enums";
 import { domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 
 /**
  * D-022. The SME directory as the subject-area-first list reads it: subject area, then
@@ -125,7 +126,7 @@ export interface LeaverWork {
 }
 
 /** RFPs whose writing is over: a question there no longer needs an owner. */
-const DONE_STATES: RfpLifecycleState[] = ["submitted", "awaiting_outcome", "no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"];
+const DONE: RfpLifecycleState[] = states(DONE_STATES);
 
 const areaKey = (r: Pick<OwnerRow, "domain" | "subdomain" | "line_of_business">) => `${r.domain}|${r.subdomain ?? ""}|${r.line_of_business ?? ""}`;
 
@@ -176,7 +177,7 @@ export function leaversWithWork(db: Db): LeaverWork[] {
       .select({ requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
       .from(requirements)
       .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
-      .where(and(eq(requirements.proposed_domain_owner_id, id), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE_STATES)))
+      .where(and(eq(requirements.proposed_domain_owner_id, id), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE)))
       .all();
     const sme = db
       .select({ id: sme_questions.sme_question_id })

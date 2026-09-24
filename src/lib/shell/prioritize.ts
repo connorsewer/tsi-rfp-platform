@@ -1,5 +1,6 @@
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { readInstant, TSI_ZONE, validZone } from "@/lib/time/zone";
+import { DONE_STATES } from "@/lib/rfp/lifecycle";
 
 /**
  * Command-center ordering, risk level and handoff card. Pure functions, no db.
@@ -55,7 +56,7 @@ export const PRIORITY_FORMULA =
 
 const BEFORE_DRAFTING = new Set<string>(RFP_LIFECYCLE_STATE.slice(0, STATE_ORDER.get("drafting") ?? 0));
 /** A deadline stops being a risk once the bid is in or closed; a passed bid is closed too. */
-const PAST_DEADLINE_RISK = new Set<string>(["submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed", "no_pursue_closed"]);
+const PAST_DEADLINE_RISK = DONE_STATES;
 
 export function priorityLevel(row: Prioritizable, now: Date = new Date()): PriorityLevel {
   const hours = hoursUntil(row.submission_deadline, now);

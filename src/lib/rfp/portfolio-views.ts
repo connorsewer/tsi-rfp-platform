@@ -1,6 +1,7 @@
 import { label } from "@/components/rfp/labels";
 import type { HandoffCard, PriorityLevel, RiskLevel } from "@/lib/shell/prioritize";
 import { hoursUntil } from "@/lib/shell/prioritize";
+import { AWAITING_STATES, CLOSED_STATES, isLive as isLiveState } from "./lifecycle";
 
 /**
  * WO-UI-22. The portfolio's views, facts line and CSV. Pure, so the client table and
@@ -41,11 +42,9 @@ export interface PortfolioRow {
   handoff: HandoffCard;
 }
 
-/** Submitted and waiting to hear: not work, not closed. */
-export const AWAITING_STATES = new Set(["submitted", "awaiting_outcome"]);
-export const CLOSED_STATES = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+export { AWAITING_STATES, CLOSED_STATES } from "./lifecycle";
 /** Still being worked: the list opens on these, and every work view reads only these. */
-export const isLive = (row: Pick<PortfolioRow, "lifecycle_state">) => !AWAITING_STATES.has(row.lifecycle_state) && !CLOSED_STATES.has(row.lifecycle_state);
+export const isLive = (row: Pick<PortfolioRow, "lifecycle_state">) => isLiveState(row.lifecycle_state);
 
 export const PORTFOLIO_VIEWS = [
   { key: "all", label: "Live", empty: "No RFP is being worked right now." },

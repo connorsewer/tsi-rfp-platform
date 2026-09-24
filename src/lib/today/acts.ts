@@ -38,7 +38,7 @@ import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
-import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
+import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -539,7 +539,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     }
 
     // addendum_review (D-032): a file added after the questions were read, not yet checked against them.
-    const addenda = rfp.lifecycle_state === "submitted" || rfp.lifecycle_state === "awaiting_outcome" ? [] : addendaToCheck(db, rfp.rfp_id);
+    const addenda = isAwaiting(rfp.lifecycle_state) ? [] : addendaToCheck(db, rfp.rfp_id);
     if (addenda.length) {
       const mentioned = new Set(addenda.flatMap((a) => a.mentions.map((m) => m.label)));
       const drafted = addenda.reduce((n, a) => n + a.drafted, 0);
