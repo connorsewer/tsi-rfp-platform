@@ -4,7 +4,8 @@ import { Search } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FacetMenu } from "@/components/tsi/facet-menu";
-import { typingIn } from "@/components/library/keys";
+import { activatable, typingIn } from "@/components/library/keys";
+import { SuggestedPasses, type GateRow } from "./suggested-passes";
 import { CitationList, Dock } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -49,12 +50,16 @@ export function RequirementsView({
   rfpId,
   data,
   actorId,
+  actorName,
   record,
+  recordPasses,
 }: {
   rfpId: string;
   data: RequirementsData;
   actorId: string;
+  actorName: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -72,6 +77,8 @@ export function RequirementsView({
   }, [data.rows, p.filter, p.kind, p.mandatory, p.q]);
 
   const open = data.rows.find((r) => r.id === p.req) ?? null;
+  // Audit D-09: the suggested passes still open, settled together on the Gates filter as on Today.
+  const passes = useMemo(() => data.rows.filter((r): r is GateRow => r.gate?.classification === "pass_candidate" && r.gate.disposition === "unresolved"), [data.rows]);
   const active = cursor ?? open?.id ?? null;
 
   const openRow = (id: string | null) => {
@@ -96,7 +103,7 @@ export function RequirementsView({
         // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
         if (p.req) void setP({ req: next.id });
         document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
-      } else if (e.key === "Enter" && active) {
+      } else if (e.key === "Enter" && active && !activatable(e.target)) {
         e.preventDefault();
         void setP({ req: active });
       } else if (key === "g") {
@@ -166,6 +173,17 @@ export function RequirementsView({
           )}
         </div>
       </div>
+
+      {p.filter === "gates" && passes.length > 1 && (
+        <details className="shrink-0 border-t border-border px-6 py-2.5">
+          <summary className="w-fit cursor-pointer rounded-xs text-[13px] text-link underline decoration-link/40 underline-offset-2 select-none hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus">
+            Record the {passes.length} likely passes together
+          </summary>
+          <div className="mt-3 max-w-3xl pb-2">
+            <SuggestedPasses rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
+          </div>
+        </details>
+      )}
 
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} />
