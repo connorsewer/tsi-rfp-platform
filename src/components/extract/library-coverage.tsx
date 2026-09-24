@@ -10,7 +10,7 @@ import { Meter } from "@/components/tsi/meter";
 import type { CoverageLevel } from "@/lib/library/coverage-words";
 import type { RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 
-const LINK = "text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60";
+const LINK = "text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring disabled:opacity-60";
 
 /**
  * D-069 (audit A-06). One line under the requirement counts: how many questions the library
@@ -74,7 +74,7 @@ export function LibraryCoverage({
         </button>
       ))}
       {read && (
-        <button type="button" disabled={pending} onClick={run} className="text-tertiary underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60">
+        <button type="button" disabled={pending} onClick={run} className="text-tertiary underline-offset-2 hover:text-foreground hover:underline outline-none focus-visible:focus-ring disabled:opacity-60">
           Read again
         </button>
       )}
@@ -106,13 +106,13 @@ export function LibraryDetail({ library }: { library: NonNullable<RequirementVie
   const chip = b ? encode("trust", b.trust_status) : null;
   return (
     <div>
-      <h3 className="mb-1 text-xs font-medium text-muted-foreground">In the library</h3>
-      <p className="max-w-[68ch] text-[13px] leading-5 text-pretty">
+      <h3 className="mb-1 text-meta font-medium text-muted-foreground">In the library</h3>
+      <p className="max-w-[68ch] text-table text-pretty">
         {LEAD[library.level]}
         {b && library.level !== "none" && (
           <>
             {" "}
-            <Link href={`/content/${b.id}`} className="text-link underline-offset-2 hover:underline">
+            <Link href={`/content/${b.id}`} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               {b.title}
             </Link>{" "}
             {chip && <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />}
