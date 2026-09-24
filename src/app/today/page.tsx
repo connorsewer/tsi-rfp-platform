@@ -35,7 +35,8 @@ import { getDb } from "@/lib/domain/db";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
-import { doneToday, nextDueDate, openActs, type Act, type DoneAct } from "@/lib/today/acts";
+import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
+import { requestActs } from "@/lib/shell/state";
 import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 
 export const metadata = { title: "Today · TSI RFX platform" };
@@ -69,7 +70,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
             )}
             {stage && (
               <span className="inline-flex items-center gap-1.5">
-                Stage <StatePill mine>{stage.label}</StatePill>
+                Stage <StatePill>{stage.label}</StatePill>
               </span>
             )}
           </div>
@@ -284,7 +285,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const db = getDb();
   const now = new Date();
   const actor = actorName(DEMO_ACTOR_ID);
-  const acts = openActs(db, DEMO_ACTOR_ID, now);
+  const acts = requestActs(DEMO_ACTOR_ID);
   const needs = acts.filter((a) => a.group !== "waiting");
   const waiting = acts.filter((a) => a.group === "waiting");
   const done = doneToday(db, DEMO_ACTOR_ID, now);

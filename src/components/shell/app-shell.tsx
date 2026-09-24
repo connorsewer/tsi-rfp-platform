@@ -12,7 +12,9 @@ import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
 import { CommandPalette } from "./command-palette";
 import { PaletteProvider, usePalette } from "./palette-context";
+import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import type { ShellState } from "@/lib/shell/state";
 
 /** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
 const STAGE_SEGMENTS = ["package", "decision", "drafting", "export", "timeline"];
@@ -36,7 +38,9 @@ function useMediaQuery(query: string, initial: boolean) {
 }
 
 export interface AppShellProps {
-  rail: Omit<RailProps, "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
+  rail: Omit<RailProps, "counts" | "collapsed" | "density" | "onToggleCollapsed" | "onToggleDensity" | "onNavigate" | "inSheet">;
+  /** Counts, crumb names and jobs for the first paint; kept live after that (audit T-08). */
+  initialState: ShellState;
   initialCollapsed: boolean;
   initialDensity: Density;
   initialEvidenceWidth: number;
@@ -49,15 +53,18 @@ export interface AppShellProps {
  * The panel exists only while `?ev=` is set, so Back closes it and a link to
  * evidence can be pasted into a message. Owns ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 5, ?.
  */
-export function AppShell(props: AppShellProps) {
+export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
-    <PaletteProvider>
-      <Shell {...props} />
-    </PaletteProvider>
+    <ShellStateProvider initial={initialState}>
+      <PaletteProvider>
+        <Shell {...props} />
+      </PaletteProvider>
+    </ShellStateProvider>
   );
 }
 
-function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: AppShellProps) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, topBar, children }: Omit<AppShellProps, "initialState">) {
+  const rail = { ...railProps, counts: useShellState().counts };
   const palette = usePalette();
   const setPaletteOpen = palette.setOpen;
   const [collapsed, setCollapsed] = useState(initialCollapsed);
