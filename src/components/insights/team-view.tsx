@@ -1,3 +1,4 @@
+import { fmt } from "@/components/library/labels";
 import { ClockAlert } from "lucide-react";
 import type { FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
 import { cn } from "@/lib/utils";
@@ -26,12 +27,12 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       <Tiles>
         <Tile
           label="Open tasks"
-          value={String(d.open_tasks)}
+          value={fmt(d.open_tasks)}
           sub={d.open_tasks === 0 ? "Nothing open" : d.overdue_tasks > 0 ? <span className="font-medium text-gov-contradicts">{d.overdue_tasks} past due</span> : "None past due"}
         />
         <Tile
           label="SME questions waiting"
-          value={String(d.sme_waiting)}
+          value={fmt(d.sme_waiting)}
           sub={d.oldest_wait_days === null ? "No question is waiting" : d.oldest_wait_days === 0 ? "All sent today" : `Oldest sent ${days(d.oldest_wait_days)} ago`}
         />
         <Tile
@@ -41,7 +42,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
           muted={d.reply_median_days === null}
           sub={d.answered ? `Median of ${count(d.answered, ["answer", "answers"])}` : "Measured once an SME answers"}
         />
-        <Tile label="Reviews waiting" value={String(d.reviews_waiting)} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
+        <Tile label="Reviews waiting" value={fmt(d.reviews_waiting)} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>
 
       <div className="grid gap-4 lg:grid-cols-2">

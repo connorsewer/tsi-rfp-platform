@@ -1,7 +1,7 @@
 import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
-import { cleanupFlags } from "./cleanup";
+import { RETIRED_TRUST, cleanupFlags } from "./cleanup";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { shelfOf } from "./shelves";
 
@@ -84,13 +84,22 @@ export interface LibraryHealth {
   suggestedOwners?: number;
 }
 
+/**
+ * Audit P-04. Health counts the entries in circulation, the ones the list shows by default (D-049):
+ * not archived, superseded or rejected, and not a copy folded into another entry.
+ */
+const IN_CIRCULATION = sql`${content_items.trust_status} NOT IN (${sql.join(
+  RETIRED_TRUST.map((t) => sql`${t}`),
+  sql`, `,
+)}) AND json_extract(${content_items.metadata}, '$.refine.duplicate_of') IS NULL`;
+
 export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
-  const one = (where?: SQL) => db.select({ n: count() }).from(content_items).where(where).get()?.n ?? 0;
+  const one = (where?: SQL) => db.select({ n: count() }).from(content_items).where(and(IN_CIRCULATION, where)).get()?.n ?? 0;
   const horizon = new Date(now.getTime() + EXPIRING_DAYS * 86_400_000).toISOString();
   const reviewedAt = db
     .select({ at: content_items.last_reviewed_at })
     .from(content_items)
-    .where(isNotNull(content_items.last_reviewed_at))
+    .where(and(IN_CIRCULATION, isNotNull(content_items.last_reviewed_at)))
     .all()
     .map((r) => Math.max(0, Math.floor((now.getTime() - new Date(r.at!).getTime()) / 86_400_000)))
     .filter((n) => Number.isFinite(n))
