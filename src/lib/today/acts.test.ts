@@ -177,6 +177,16 @@ describe("openActs", () => {
     expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
   });
 
+  it("never ranks the weekly library batch above an RFP act (audit T-05)", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    const lib = acts.findIndex((a) => a.kind === "library_review");
+    expect(acts[lib].group).toBe("anytime");
+    expect(acts[lib].dueText).toBe("Weekly");
+    const lastRfp = acts.map((a, i) => (a.rfpId && a.group !== "waiting" ? i : -1)).reduce((m, i) => Math.max(m, i), -1);
+    expect(lib).toBeGreaterThan(lastRfp);
+  });
+
   it("orders groups, then due ascending, then the priority rule", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);

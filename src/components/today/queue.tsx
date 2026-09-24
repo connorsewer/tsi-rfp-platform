@@ -11,9 +11,11 @@ export type TodayView = "needs" | "waiting" | "done";
 
 export const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
 
-export function todayHref(view: TodayView, act?: string | null) {
+/** `rfp` narrows the queue to one RFP, or "library" to acts outside any RFP (audit T-06). */
+export function todayHref(view: TodayView, act?: string | null, rfp?: string | null) {
   const q = new URLSearchParams();
   if (view !== "needs") q.set("view", view);
+  if (rfp && view !== "done") q.set("rfp", rfp);
   if (act) q.set("act", act);
   const s = q.toString();
   return s ? `/today?${s}` : "/today";
@@ -22,7 +24,13 @@ export function todayHref(view: TodayView, act?: string | null) {
 const ROW = "grid grid-cols-[18px_minmax(0,1fr)_auto] gap-2.5 border-b border-border px-4 py-[9px] outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 const SELECTED = "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)] hover:bg-surface-selected";
 
-export function QueueHead({ dateLine, view, counts }: { dateLine: string; view: TodayView; counts: Record<TodayView, number> }) {
+export interface Facet {
+  key: string;
+  label: string;
+  count: number;
+}
+
+export function QueueHead({ dateLine, view, counts, facets, facet }: { dateLine: string; view: TodayView; counts: Record<TodayView, number>; facets: Facet[]; facet: string | null }) {
   return (
     <div className="border-b border-border px-4 pt-4 pb-3">
       <h1 className="text-lg leading-6 font-semibold">Today</h1>
@@ -45,6 +53,29 @@ export function QueueHead({ dateLine, view, counts }: { dateLine: string; view: 
           </Link>
         ))}
       </nav>
+      {view !== "done" && facets.length > 1 && (
+        <nav aria-label="Filter by RFP" className="mt-2 flex flex-wrap gap-1">
+          {[{ key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) }, ...facets].map((f) => {
+            const on = (facet ?? "") === f.key;
+            return (
+              <Link
+                key={f.key || "all"}
+                href={todayHref(view, null, f.key || null)}
+                scroll={false}
+                replace
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "inline-flex h-6 max-w-[16ch] items-center gap-1 rounded-full border px-2 text-xs focus-visible:outline-2 focus-visible:outline-focus",
+                  on ? "border-border-strong bg-surface font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span className="truncate">{f.label}</span>
+                <span className="font-normal text-tertiary tabular-nums">{f.count}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </div>
   );
 }
@@ -90,7 +121,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
   );
 }
 
-export function ActQueue({ acts, view, selectedId }: { acts: Act[]; view: TodayView; selectedId: string | null }) {
+export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view: TodayView; selectedId: string | null; facet: string | null }) {
   const groups = ACT_GROUPS.map((g) => ({ ...g, acts: acts.filter((a) => a.group === g.key) })).filter((g) => g.acts.length > 0);
   return (
     <>
@@ -99,7 +130,7 @@ export function ActQueue({ acts, view, selectedId }: { acts: Act[]; view: TodayV
           <GroupHeading label={g.label} count={g.acts.length} />
           <ul>
             {g.acts.map((a) => (
-              <QueueItem key={a.id} act={a} href={todayHref(view, a.id)} selected={a.id === selectedId} />
+              <QueueItem key={a.id} act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} />
             ))}
           </ul>
         </section>
@@ -141,7 +172,7 @@ export function OrderRule() {
         How this is ordered
       </summary>
       <p className="mt-2 text-pretty">
-        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. Overdue acts sit in due today. Inside a group, the earliest due date comes first; acts due at the same time follow the priority order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
+        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. Overdue acts sit in due today. RFP work with no date of its own is due by the RFP&rsquo;s next milestone; library upkeep is a weekly batch in anytime and never outranks RFP work. Inside a group, the earliest due date comes first; acts due at the same time follow the priority order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
       </p>
     </details>
   );
@@ -149,7 +180,7 @@ export function OrderRule() {
 
 export function KeyHints() {
   return (
-    <div className="flex shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+    <div className="hidden shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground lg:flex">
       <span className="inline-flex items-center gap-1">
         <KbdHint>J</KbdHint>
         <KbdHint>K</KbdHint> move
