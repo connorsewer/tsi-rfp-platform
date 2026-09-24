@@ -43,7 +43,7 @@ async function main() {
 
   if (!has("skip-facts")) {
     const r = await checkLibraryFacts(db, dry ? null : { judge: (s, q, o) => judge(s, q, o, db) }, { maxJudgeCalls, onProgress: say });
-    console.log(`\nFacts: ${r.checked} answers checked (${r.already} unchanged since the last check), ${r.flagged} flagged.`);
+    console.log(`\nFacts: ${r.checked} answers checked (${r.already} unchanged since the last check, ${r.refiltered} read again under newer rules), ${r.flagged} flagged.`);
     console.log(`Contradict the registry: ${r.red}. May not be claimed: ${r.blocked}. Compliance to confirm or older version: ${r.amber}.`);
     console.log(`Jev calls: ${r.judge_calls}.${r.fallback ? " Jev failed at least once; those answers were matched by value." : ""}${r.stopped ? " Stopped at the cap; rerun to continue." : ""}`);
   }
