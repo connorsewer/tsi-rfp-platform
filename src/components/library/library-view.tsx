@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
 import { Segmented, type SegmentedOption } from "@/components/tsi/sub-nav";
-import { TextLink } from "@/components/tsi/text-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
@@ -378,7 +377,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
       {total === 0 ? (
         <div className="px-6">
-          <EmptyState variant="panel" title="The library is empty" body="Import the Responsive export, or add entries one at a time." action={<TextLink href="/settings">Open Settings</TextLink>} />
+          <EmptyState variant="panel" title="The library is empty" body="Use Upload from Word above to bring in the answer library, or add entries one at a time with New entry." />
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border md:grid-cols-[184px_minmax(0,1fr)]">

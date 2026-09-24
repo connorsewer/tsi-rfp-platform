@@ -190,7 +190,7 @@ export function CommandPalette() {
                 </Command.Group>
               )}
               {ask && (
-                <Command.Group heading="Search and ask">
+                <Command.Group heading="Ask the library">
                   <Entry value="ask" icon={MessageSquareText} entry={ask} onSelect={() => go(ask)} />
                 </Command.Group>
               )}

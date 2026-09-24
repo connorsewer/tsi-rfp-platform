@@ -1,12 +1,15 @@
 /**
- * WO-UI-04. IA.md migration rule: Wave 1 keeps every route and maps the existing
- * tab segments onto the five stages. Wave 2 moves folders (WO-UI-21).
+ * WO-UI-04, reworked by the flow review (FX-01): the stage bar names Nikki's own stages.
+ * Routes are unchanged; each stage groups the existing tab routes as its sub-views.
+ * Sourcing lives on Intake, before an RFP exists, so the bar starts at Triage.
  */
 
-export type StageKey = "package" | "decide" | "write" | "submit" | "activity";
+import type { RfpLifecycleState } from "@/lib/domain/enums";
+
+export type StageKey = "triage" | "plan" | "draft" | "review" | "submit" | "debrief";
 
 export interface SubView {
-  /** Path under /rfps/[id]/ */
+  /** Path under /rfps/[id]/, optionally with a query that tells it apart ("drafting?filter=review"). */
   path: string;
   label: string;
 }
@@ -14,63 +17,111 @@ export interface SubView {
 export interface Stage {
   key: StageKey;
   label: string;
-  /** First route segments that light this stage. */
-  segments: string[];
+  /** What happens here, in Nikki's words, for the tooltip. */
+  about: string;
   sub: SubView[];
 }
 
 export const STAGES: Stage[] = [
   {
-    key: "package",
-    label: "Package",
-    segments: ["package", "extraction", "requirements"],
+    key: "triage",
+    label: "Triage",
+    about: "Read the package, then decide whether to pursue and at what tier",
     sub: [
+      { path: "decision", label: "Decision" },
       { path: "package", label: "Files" },
       { path: "extraction", label: "Fields" },
       { path: "requirements", label: "Requirements" },
     ],
   },
+  { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, and who owns what", sub: [{ path: "plan", label: "Plan" }] },
   {
-    key: "decide",
-    label: "Decide",
-    segments: ["decision", "plan"],
-    sub: [
-      { path: "decision", label: "Decision" },
-      { path: "plan", label: "Plan" },
-    ],
-  },
-  {
-    key: "write",
-    label: "Write",
-    segments: ["drafting", "review"],
+    key: "draft",
+    label: "Draft",
+    about: "Write every answer from the library",
     sub: [
       { path: "drafting", label: "Answers" },
-      { path: "review", label: "SME questions" },
       { path: "drafting/library", label: "Library used" },
       { path: "drafting/registry", label: "Facts registry" },
     ],
   },
   {
-    key: "submit",
-    label: "Submit",
-    segments: ["export", "submission"],
+    key: "review",
+    label: "Review",
+    about: "Approve answers and get experts' confirmations",
     sub: [
-      { path: "export", label: "Export" },
-      { path: "submission", label: "Checklist" },
-      { path: "submission/debrief", label: "Debrief" },
+      { path: "drafting?filter=review", label: "To approve" },
+      { path: "review", label: "SME questions" },
     ],
   },
-  { key: "activity", label: "Activity", segments: ["timeline"], sub: [] },
+  {
+    key: "submit",
+    label: "Submit",
+    about: "Final QA, export, authorize and record the receipt",
+    sub: [
+      { path: "submission", label: "Checklist" },
+      { path: "export", label: "Export" },
+    ],
+  },
+  { key: "debrief", label: "Debrief", about: "Record the outcome and what to reuse next time", sub: [{ path: "submission/debrief", label: "Debrief" }] },
 ];
 
-/** Segments after `/rfps/[id]/`, e.g. ["drafting", "registry"]. */
-export function locate(rest: string[]): { stage: Stage; sub: SubView | null } {
-  const first = rest[0] ?? "package";
-  const stage = STAGES.find((s) => s.segments.includes(first)) ?? STAGES[0];
-  const joined = rest.join("/");
-  // Longest matching sub path wins, so drafting/registry beats drafting.
-  const sub = [...stage.sub].sort((a, b) => b.path.length - a.path.length).find((v) => joined === v.path || joined.startsWith(`${v.path}/`)) ?? null;
-  return { stage, sub };
+/** Activity sits beside the stages, not among them: it is the record, not a step. */
+export const ACTIVITY_PATH = "timeline";
+
+const pathOf = (p: string) => p.split("?")[0];
+
+/**
+ * Segments after `/rfps/[id]/` (and the query) to the stage and sub-view on screen. The longest
+ * matching path wins, so drafting/registry beats drafting and submission/debrief beats submission;
+ * Write's "Needs review" filter reads as Review's "To approve".
+ */
+export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
+  const joined = rest.length ? rest.join("/") : "decision";
+  if (joined === ACTIVITY_PATH || joined.startsWith(`${ACTIVITY_PATH}/`)) return { stage: null, sub: null };
+  const q = new URLSearchParams(search);
+  let best: { stage: Stage; sub: SubView; score: number } | null = null;
+  for (const stage of STAGES) {
+    for (const sub of stage.sub) {
+      const [path, query] = sub.path.split("?");
+      if (!(joined === path || joined.startsWith(`${path}/`))) continue;
+      if (query && [...new URLSearchParams(query)].some(([k, v]) => q.get(k) !== v)) continue;
+      const score = path.length * 2 + (query ? 1 : 0);
+      if (!best || score > best.score) best = { stage, sub, score };
+    }
+  }
+  return best ? { stage: best.stage, sub: best.sub } : { stage: STAGES[0], sub: null };
+}
+
+/** The stage the RFP's lifecycle says it is in; closed RFPs sit at Debrief. */
+export function stageOfState(state: RfpLifecycleState | string | null | undefined): StageKey {
+  switch (state) {
+    case "kickoff_pending":
+    case "planning":
+      return "plan";
+    case "drafting":
+      return "draft";
+    case "owner_review":
+    case "domain_review":
+    case "final_qa":
+      return "review";
+    case "submission_ready":
+      return "submit";
+    case "submitted":
+    case "awaiting_outcome":
+    case "won_closed":
+    case "lost_closed":
+    case "cancelled_closed":
+    case "withdrawn_closed":
+    case "no_pursue_closed":
+      return "debrief";
+    default:
+      return "triage";
+  }
+}
+
+export function stageLabel(key: StageKey): string {
+  return STAGES.find((s) => s.key === key)!.label;
 }
 
 export interface StageFacts {
@@ -79,27 +130,47 @@ export interface StageFacts {
   hasDecision: boolean;
   hasTier: boolean;
   questions: number;
+  /** Questions with any draft, latest version not withdrawn. */
+  drafted: number;
   approved: number;
+  /** A person approved the plan. */
+  planApproved: boolean;
+  /** A receipt is on the record. */
+  submitted: boolean;
+  /** An outcome is on the record. */
+  hasOutcome: boolean;
 }
 
-/** Progress text on each stage label (shell.md StageBar). Stages never lock. */
+/** Done mark and progress text on each stage label (shell.md StageBar). Stages never lock. */
 export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; text: string | null } {
   switch (key) {
-    case "package":
-      return { done: f.attested && f.extracted, text: null };
-    case "decide":
-      return { done: f.hasDecision && f.hasTier, text: null };
-    case "write":
-      return f.questions > 0 ? { done: f.approved === f.questions, text: `${f.approved} of ${f.questions} approved` } : { done: false, text: null };
-    default:
-      return { done: false, text: null };
+    case "triage":
+      return { done: f.extracted && f.hasDecision && f.hasTier, text: null };
+    case "plan":
+      return { done: f.planApproved, text: null };
+    case "draft":
+      return f.questions > 0 ? { done: f.drafted >= f.questions, text: f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null } : { done: false, text: null };
+    case "review":
+      return f.questions > 0 && f.drafted > 0 ? { done: f.approved >= f.questions, text: f.approved < f.questions ? `${f.approved} approved` : null } : { done: false, text: null };
+    case "submit":
+      return { done: f.submitted, text: null };
+    case "debrief":
+      return { done: f.hasOutcome, text: null };
   }
 }
 
-/** Where `/rfps/[id]` lands: the stage that holds the next act. */
+/** Where `/rfps/[id]` lands when no act waits on you: the first stage still open. */
 export function nextStagePath(f: StageFacts): string {
   if (!f.attested || !f.extracted) return "package";
   if (!f.hasDecision || !f.hasTier) return "decision";
-  if (f.questions === 0 || f.approved < f.questions) return "drafting";
-  return "export";
+  if (f.questions === 0 || f.drafted < f.questions) return "drafting";
+  if (f.approved < f.questions) return "drafting?filter=review";
+  if (!f.submitted) return "submission";
+  return "submission/debrief";
+}
+
+/** The stage `nextStagePath` lands on, for "you are here" marks. */
+export function nextStage(f: StageFacts): StageKey {
+  const p = nextStagePath(f);
+  return locate(pathOf(p).split("/"), p.split("?")[1] ?? "").stage?.key ?? "triage";
 }

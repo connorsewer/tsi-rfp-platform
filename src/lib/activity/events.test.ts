@@ -18,8 +18,8 @@ describe("activity words", () => {
   });
 
   it("sends a row to its stage, by related object or by family", () => {
-    expect(objectHome("r", "response_item", "response_item.approved")).toEqual({ href: "/rfps/r/drafting", stage: "Write" });
-    expect(objectHome("r", null, "bid_decision.recorded")).toEqual({ href: "/rfps/r/decision", stage: "Decide" });
+    expect(objectHome("r", "response_item", "response_item.approved")).toEqual({ href: "/rfps/r/drafting", stage: "Draft" });
+    expect(objectHome("r", null, "bid_decision.recorded")).toEqual({ href: "/rfps/r/decision", stage: "Triage" });
     expect(objectHome("r", null, "export.docx_created")).toEqual({ href: "/rfps/r/export", stage: "Submit" });
     expect(objectHome("r", "ai_run", "ai_run.completed")).toBeNull();
   });

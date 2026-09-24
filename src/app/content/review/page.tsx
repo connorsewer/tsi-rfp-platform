@@ -72,7 +72,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
       <aside aria-label="Review queue" className="flex min-h-0 flex-col border-border max-md:border-b md:border-r">
         <PageHeader
           className="px-4 pt-5 pb-3"
-          title="Review"
+          title="To review"
           meta={queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
           nav={
             <SubNav

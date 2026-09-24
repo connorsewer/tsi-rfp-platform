@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime } from "@/components/rfp/dates";
-import { nextStagePath, STAGES } from "@/components/rfp/stages";
+import { nextStage, STAGES } from "@/components/rfp/stages";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
@@ -19,7 +19,9 @@ import { makeRecheckPacket } from "./recheck-actions";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
 import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
 import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, people, rfp_opportunities } from "@/lib/domain/schema";
+import { SetupCard, type SetupStep } from "@/components/today/setup-card";
+import { count } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
@@ -58,8 +60,8 @@ function countdown(iso: string, now: Date): string {
 
 /** Title, RFP, submission deadline, stage and the way out to the act's own page. */
 function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
-  const stageKey = frame ? nextStagePath(frame.facts) : null;
-  const stage = stageKey ? STAGES.find((s) => s.segments.includes(stageKey)) : null;
+  const stageKey = frame ? nextStage(frame.facts) : null;
+  const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   return (
     <>
@@ -344,6 +346,13 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     done.length ? `${done.length} done of ${done.length + allNeeds.length}` : `${allNeeds.length} need${allNeeds.length === 1 ? "s" : ""} you`,
     `${allWaiting.length} waiting on others`,
   ].join(" · ");
+  const n = (t: typeof content_items | typeof people | typeof rfp_opportunities) => db.select({ n: count() }).from(t).get()?.n ?? 0;
+  const [entries, peopleCount, rfpCount] = [n(content_items), n(people), shortNames.size];
+  const setup: SetupStep[] = [
+    { key: "library", label: "Bring in the answer library", detail: entries ? `${entries.toLocaleString("en-US")} entries` : "Upload from Word", done: entries > 0, href: "/content" },
+    { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "SME list", done: peopleCount > 0, href: "/settings/people" },
+    { key: "rfp", label: "Bring in the first RFP", detail: rfpCount ? `${rfpCount} RFPs` : "Add, forward or try a sample", done: rfpCount > 0, href: "/rfps" },
+  ];
   // Audit T-16: below 1024 px the list and the open act stack; an act picked from the list takes the screen.
   const picked = found >= 0;
 
@@ -355,6 +364,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       <section aria-label="Acts" className={cn("w-full min-w-0 shrink-0 flex-col border-border bg-surface lg:flex lg:w-[420px] lg:border-r", picked ? "hidden" : "flex")}>
         <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
+          {view === "needs" && <SetupCard steps={setup} />}
           {list.length === 0 ? (
             <Empty view={view} nextDue={nextDueDate(db, now)} />
           ) : view === "done" ? (

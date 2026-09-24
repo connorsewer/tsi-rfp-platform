@@ -7,7 +7,7 @@ import { getDb } from "@/lib/domain/db";
 import { libraryInbox } from "@/lib/library/inbox";
 import { decideInboxCandidate, readInboxWithJev } from "../actions";
 
-export const metadata = { title: "Inbox · Library · TSI RFX" };
+export const metadata = { title: "From RFPs · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -19,7 +19,7 @@ export default function LibraryInboxPage() {
   return (
     <PageFrame width="pane">
       <PageHeader
-        title="Inbox"
+        title="Answers from RFPs"
         meta={
           open.length || in_library ? (
             <>

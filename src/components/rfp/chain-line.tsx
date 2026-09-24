@@ -83,6 +83,6 @@ export function ChainLine({ status }: { status: ChainStatus }) {
 }
 
 /** An act on the RFP itself (owner and lead) opens the header's Assign dialog on this page instead of leaving it. */
-function waitingHref(href: string, pathname: string) {
+export function waitingHref(href: string, pathname: string) {
   return /^\/rfps\/[^/?#]+$/.test(href) ? `${pathname}?assign=1` : href;
 }
