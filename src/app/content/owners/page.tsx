@@ -29,11 +29,16 @@ export default function SuggestedOwnersPage() {
           <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the SME map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
         </>
       ) : (
+        // Audit 2 LI-14: with an empty SME map "every entry has an owner" was true only because the map covered nothing.
         <EmptyState
           variant="panel"
           title="No suggestions right now"
-          body="Every entry the SME map covers has an owner. An entry can also be assigned on its own page."
-          action={<TextLink href="/content">Open the Library</TextLink>}
+          body={
+            uncovered.length > 0
+              ? "No topic below has an SME on the list yet, so there is nobody to suggest. Add people to the SME list, or assign an entry on its own page."
+              : "Every entry the SME map covers has an owner. An entry can also be assigned on its own page."
+          }
+          action={uncovered.length > 0 ? <TextLink href="/settings/people">Open the SME list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}
         />
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (
@@ -44,7 +49,10 @@ export default function SuggestedOwnersPage() {
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-table">
                 {uncovered.map(([d, n]) => (
                   <li key={d}>
-                    {topicLabel(d)} <span className="text-muted-foreground tabular-nums">{fmt(n)}</span>
+                    <TextLink href={`/content?topic=${encodeURIComponent(d)}`} className="text-table">
+                      {topicLabel(d)}
+                    </TextLink>{" "}
+                    <span className="text-muted-foreground tabular-nums">{fmt(n)}</span>
                   </li>
                 ))}
               </ul>

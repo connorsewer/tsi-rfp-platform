@@ -185,7 +185,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 className={cn("block truncate", !r.submission_timezone && "underline decoration-dotted underline-offset-4")}
                 title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on Eastern time until someone confirms it."}
               >
-                {formatDeadlineTime(r.submission_deadline, r.submission_timezone)}
+                {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source)}
                 {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}
               </span>
               <Second>{dueInLabel(r.submission_deadline, now, r.submission_timezone)}</Second>

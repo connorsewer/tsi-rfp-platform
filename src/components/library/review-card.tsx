@@ -114,7 +114,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
     <form
       ref={formRef}
       aria-label="Decision"
-      className="flex flex-col gap-3 rounded-md border border-border px-5 py-4"
+      className="@container flex flex-col gap-3 rounded-md border border-border px-5 py-4"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -127,7 +127,8 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
           setChoice(v as BulkTrustChoice);
           setError(null);
         }}
-        className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+        // Audit 2 LI-01: columns follow the card, not the screen, so "Approve as trusted" and "Approve with conditions" never both cut to "Approve …".
+        className="grid grid-cols-1 gap-1.5 @sm:grid-cols-2 @2xl:grid-cols-3"
       >
         {BULK_TRUST_CHOICES.map((c, i) => (
           // Keys 1 to 6 pick a decision; the number shows on hover instead of on every tile (audit IX-42).
@@ -138,7 +139,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
             >
               <Radio.Indicator className="size-1.5 rounded-full bg-primary" />
             </Radio.Root>
-            <span className="min-w-0 flex-1 truncate">{BULK_TRUST_SPEC[c].label}</span>
+            <span className="min-w-0 flex-1 text-pretty">{BULK_TRUST_SPEC[c].label}</span>
           </label>
         ))}
       </RadioGroup>

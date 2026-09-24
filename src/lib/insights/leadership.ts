@@ -13,14 +13,21 @@ import type { RiskLevel } from "@/lib/shell/prioritize";
  * RFPs are, what's due, how bids turn out and how long they take. Nothing here calls a model.
  */
 
-/** Lifecycle states folded into the six stages leadership talks about. Closed states sit outside. */
+/**
+ * Lifecycle states folded into the stages the app shows (stages.ts stageOfState), so leadership reads
+ * the same names as the stage bar (audit 2 IN-14). Submitted bids wait apart; closed states sit outside.
+ */
 export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: readonly RfpLifecycleState[] }> = [
-  { key: "package", label: "Package and analysis", states: ["package_acquisition", "package_ready", "analysis_in_progress"] },
-  { key: "deciding", label: "Deciding", states: ["decision_package_ready", "decision_pending", "work_started_decision_pending"] },
-  { key: "planning", label: "Planning", states: ["pursue_approved", "tier_assigned", "kickoff_pending", "planning"] },
-  { key: "writing", label: "Writing", states: ["drafting"] },
-  { key: "review", label: "Review and final QA", states: ["owner_review", "domain_review", "final_qa", "submission_ready"] },
-  { key: "submitted", label: "Submitted, awaiting outcome", states: ["submitted", "awaiting_outcome"] },
+  {
+    key: "triage",
+    label: "Triage",
+    states: ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending", "pursue_approved", "tier_assigned"],
+  },
+  { key: "plan", label: "Plan & assign", states: ["kickoff_pending", "planning"] },
+  { key: "draft", label: "Draft", states: ["drafting"] },
+  { key: "review", label: "Review", states: ["owner_review", "domain_review", "final_qa"] },
+  { key: "submit", label: "Submit", states: ["submission_ready"] },
+  { key: "awaiting", label: "Awaiting outcome", states: ["submitted", "awaiting_outcome"] },
 ];
 
 const OPEN_STATES = new Set<string>(STAGE_GROUPS.flatMap((g) => g.states));
@@ -275,7 +282,7 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
       valued: stages.reduce((a, s) => a + s.valued, 0),
     },
     live: (() => {
-      const working = stages.filter((g) => g.key !== "submitted");
+      const working = stages.filter((g) => g.key !== "awaiting");
       return {
         count: working.reduce((a, g) => a + g.count, 0),
         value_usd: working.reduce((a, g) => a + g.value_usd, 0),

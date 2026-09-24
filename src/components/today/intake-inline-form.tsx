@@ -12,8 +12,9 @@ import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
+import { TSI_ZONE } from "@/lib/time/zone";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same

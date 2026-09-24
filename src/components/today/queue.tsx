@@ -8,6 +8,7 @@ import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { ACT_GROUPS, PRIORITIES, PRIORITY_LABEL, type Act, type DoneAct } from "@/lib/today/acts";
 import { cn } from "@/lib/utils";
 import { ACT_ICON, Avatar } from "./act-parts";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 export type TodayView = "needs" | "waiting" | "done";
 
@@ -96,7 +97,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
               Running
             </span>
           ) : (
-            <span className={cn(act.dueNow && "font-semibold text-foreground")} title={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : undefined}>
+            <span className={cn(act.dueNow && "font-semibold text-foreground")} title={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: TSI_ZONE }) : undefined}>
               {act.dueText}
             </span>
           )}
@@ -141,7 +142,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
                 <span className="mt-px block truncate text-meta leading-4 text-muted-foreground">{d.objectLabel || "No RFP"}</span>
               </span>
               <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">
-                {new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
+                {new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE })}
               </span>
             </Link>
           </li>
