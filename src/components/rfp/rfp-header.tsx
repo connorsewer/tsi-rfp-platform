@@ -84,6 +84,7 @@ export function RfpHeader({
             submission_deadline: wallInput(rfp.submission_deadline, rfp.submission_timezone),
             submission_timezone: rfp.submission_timezone ?? "",
             questions_deadline: wallInput(rfp.questions_deadline, rfp.submission_timezone),
+            rfx_type: rfp.rfx_type ?? "",
           }}
           lines={rfp.line_of_business === "TSI_CANADA" ? [...RFP_LINES, "TSI_CANADA"] : RFP_LINES}
           entities={ENTITY}

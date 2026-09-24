@@ -215,7 +215,8 @@ describe("zohoPreview", () => {
     const preview = zohoPreview(db, rfp.rfp_id);
 
     expect(preview.note).toBe("Preview only. Nothing is written to Zoho.");
-    expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Entity", "Line of business", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
+    expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Entity", "Line of business", "RFP type", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
+    expect(preview.rows.find((r) => r.field === "RFP type")).toMatchObject({ app_value: "not set", zoho_field: "RFP_Type" });
     expect(preview.rows.every((r) => r.zoho_value.includes("unknown"))).toBe(true);
     expect(preview.rows.find((r) => r.field === "Tier")).toMatchObject({ zoho_module: "RFPs", conflict_policy: "no_silent_overwrite", confirmed: false });
     expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "RFPs", zoho_field: "Client_Prospect_Name" });

@@ -228,6 +228,16 @@ describe("convertToRfp", () => {
     expect(chunks.some((c) => c.text === "Bid by October.")).toBe(true);
   });
 
+  it("carries the read's RFP type onto the new RFP (set-aside M15)", async () => {
+    const row = notice("Sources sought: collections", "City", "2026-09-01T10:00:00.000Z");
+    db.insert(workflow_events)
+      .values({ correlation_id: "c", intake_event_id: row.intake_event_id, event_type: "intake_event.classified", actor_type: "system", actor_id: "intake.classifyIntake", metadata: { rfx_type: "sources_sought" } })
+      .run();
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "converted_to_rfp_opportunity", reviewed_by: "nikki.parker", reason: "Fits ARM." });
+    const { rfp_id } = await convertToRfp(db, { intake_event_id: row.intake_event_id, converted_by: "nikki.parker", rfp_name: "City", issuer_name: "City", line_of_business: "ARM" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.rfx_type).toBe("sources_sought");
+  });
+
   it("refuses to convert until reviewIntake has recorded the outcome", async () => {
     const row = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
     await expect(

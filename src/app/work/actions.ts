@@ -146,6 +146,7 @@ export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean;
     submission_deadline: f("submission_deadline"),
     submission_timezone: f("submission_timezone"),
     questions_deadline: f("questions_deadline"),
+    rfx_type: f("rfx_type"),
     actor_id: DEMO_ACTOR_ID,
   });
   if (r.ok && r.changed.length) revalidatePath("/", "layout");

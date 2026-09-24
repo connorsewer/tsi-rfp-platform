@@ -528,6 +528,18 @@ export function routedOwners(db: Db, intake_event_ids?: string[]): Map<string, {
   return out;
 }
 
+/** Set-aside M15: the RFP type the latest read of an intake item settled on, if it settled on one. */
+export function intakeRfxType(db: Db, intake_event_id: string): E.RfxType | null {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.classified")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const t = (ev?.metadata as { rfx_type?: string | null } | undefined)?.rfx_type;
+  return t && (E.RFX_TYPE as readonly string[]).includes(t) ? (t as E.RfxType) : null;
+}
+
 // --------------------------------------------------------------- convert
 
 export interface ConvertToRfpInput {
@@ -538,6 +550,8 @@ export interface ConvertToRfpInput {
   line_of_business: (typeof E.LINE_OF_BUSINESS)[number];
   /** D-041. Zoho's Entity; derived from the line when not given. */
   entity?: (typeof E.ENTITY)[number];
+  /** Set-aside M15. Zoho's RFP Type; the intake read's when not given. */
+  rfx_type?: E.RfxType | null;
   solicitation_number?: string | null;
   correlation_id?: string;
 }
@@ -574,6 +588,7 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
       line_of_business: input.line_of_business,
       entity: input.entity ?? entityForLine(input.line_of_business),
       solicitation_number: input.solicitation_number ?? null,
+      rfx_type: input.rfx_type === undefined ? intakeRfxType(db, input.intake_event_id) : input.rfx_type,
       next_action: "Acquire the package",
     })
     .returning()

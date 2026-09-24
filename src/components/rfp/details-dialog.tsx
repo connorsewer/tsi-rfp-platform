@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { label } from "./labels";
 import { TIMEZONES } from "./timezones";
+import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 
 export interface RfpDetailsValues {
   rfp_id: string;
@@ -26,6 +27,8 @@ export interface RfpDetailsValues {
   submission_deadline: string;
   submission_timezone: string;
   questions_deadline: string;
+  /** Zoho's RFP Type (set-aside M15); blank when nobody said. */
+  rfx_type: string;
 }
 
 /**
@@ -136,6 +139,9 @@ export function RfpDetailsDialog({
               </FormField>
               <FormField label="Questions due">
                 <Input type="datetime-local" {...text("questions_deadline")} />
+              </FormField>
+              <FormField label="RFP type">
+                <ChoiceSelect value={v.rfx_type} onValueChange={set("rfx_type")} placeholder="Not set" options={RFX_TYPE_OPTIONS} />
               </FormField>
             </div>
             {error && (
