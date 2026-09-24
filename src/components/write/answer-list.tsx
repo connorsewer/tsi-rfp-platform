@@ -142,7 +142,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
             placeholder="Filter by label or words"
             className="h-control w-full rounded-sm border border-border-strong bg-surface pr-8 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
-          <kbd className="kbd absolute top-1/2 right-2 -translate-y-1/2">/</kbd>
+          <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 max-md:hidden pointer-coarse:hidden">/</kbd>
         </label>
         <div className="@container">
         {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. Six fit as two rows of three. */}
@@ -153,6 +153,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               type="button"
               role="radio"
               aria-checked={filter === f}
+              aria-label={`${FILTER_LABEL[f]}, ${counts[f]}`}
               title={FILTER_LABEL[f]}
               onClick={() => void setFilter(f === "all" ? null : f)}
               className={cn(
@@ -161,9 +162,9 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               )}
             >
               {f === "approved" ? (
-                <Check aria-label="Approved" className="size-3.5" />
+                <Check aria-hidden className="size-3.5" />
               ) : f === "flagged" ? (
-                <CircleX aria-label="Flagged" className="size-3.5" />
+                <CircleX aria-hidden className="size-3.5" />
               ) : FILTER_SHORT[f] ? (
                 <>
                   <span className="hidden @[20rem]:inline">{FILTER_LABEL[f]}</span>

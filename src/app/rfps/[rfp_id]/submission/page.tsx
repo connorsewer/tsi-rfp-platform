@@ -84,13 +84,17 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   };
   const fileNames = files.map((f) => f.split("/").pop()!);
 
-  const met = checklist.filter((i) => i.ok).length;
+  // Audit 2 RF-13: a check with nothing to check yet reads "Not yet" and stays out of the count.
+  const counted = checklist.filter((i) => !i.vacuous);
+  const met = counted.filter((i) => i.ok).length;
   const next: { label: string; href: string } | null =
     qa.state === "ready"
       ? { label: "Start final QA", href: "#s-final-qa" }
       : qa.state === "in_qa"
         ? { label: "Sign off final QA", href: "#s-final-qa" }
-        : !authorization
+        : !authorization && unmet.length > 0
+          ? { label: `Clear ${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"}`, href: "#s-ready" }
+          : !authorization
           ? { label: "Authorize the submission", href: "#s-authorize" }
           : !receipt
             ? { label: "Record the receipt", href: "#s-receipt" }
@@ -110,7 +114,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         <p className={cn("text-title-sm font-semibold", unmet.length > 0 && "text-foreground")}>
           {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
         </p>
-        <Meter value={met} max={checklist.length} label="Checks met" valueText={`${met} of ${checklist.length} checks met`} barClassName="w-20" />
+        <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} checks met`} barClassName="w-20" />
       </RailBlock>
       <RailBlock id="records-h" label="On the record">
         <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
@@ -126,6 +130,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         {next && (
           <a href={next.href} className={buttonVariants({ variant: "default" })}>
             {next.label}
+          </a>
+        )}
+        {next?.href === "#s-ready" && (
+          <a href="#s-authorize" className={buttonVariants({ variant: "secondary" })}>
+            Authorize the submission
           </a>
         )}
         <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
@@ -146,19 +155,19 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         <Section n={1} id="s-ready" title="Readiness" aside={<span className="text-meta text-muted-foreground tabular-nums">{checklist.length} checks</span>}>
           <ul className="flex flex-col">
             {checklist.map((item) => {
-              const open = !item.ok;
-              const blocking = item.blocking && open && !item.unchecked;
+              const open = !item.ok || !!item.vacuous;
+              const blocking = item.blocking && !item.ok && !item.unchecked;
               return (
                 <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
-                  <span aria-hidden className={cn("self-start pt-0.5", item.ok ? "text-tertiary" : "text-foreground")}>
-                    {item.ok ? <Check className="size-3.5" /> : blocking ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
+                  <span aria-hidden className={cn("self-start pt-0.5", !open ? "text-tertiary" : "text-foreground")}>
+                    {!open ? <Check className="size-3.5" /> : blocking ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
                   </span>
                   <span className="min-w-0">
                     <span className={cn(open && "font-medium")}>{item.label}</span>
-                    <span className="sr-only">: {item.ok ? "met" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
+                    <span className="sr-only">: {!open ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
                     {open && (
                       <span aria-hidden className="ml-2 text-meta text-muted-foreground">
-                        {item.unchecked ? "Not checked" : item.blocking ? "Blocking" : "Not yet"}
+                        {item.unchecked ? "Not checked" : item.blocking && !item.vacuous ? "Blocking" : "Not yet"}
                       </span>
                     )}
                     <span className="block text-pretty text-muted-foreground">

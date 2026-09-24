@@ -36,6 +36,8 @@ export interface ChecklistItem {
   unchecked?: boolean;
   /** The person whose confirmation makes this item met, when a person's word is what it rests on. */
   confirmed?: { by: string; at: string; note: string | null };
+  /** Met only because there is nothing to check yet (no approved answer, no answer at all). Display: "Not yet", outside the count. */
+  vacuous?: boolean;
 }
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
@@ -94,6 +96,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       key: "answers_checked",
       label: "Every approved answer was checked as written",
       ok: unchecked.length === 0,
+      vacuous: approvedNow.length === 0,
       blocking: true,
       detail:
         approvedNow.length === 0
@@ -106,6 +109,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       key: "no_blanks",
       label: "No answer has a blank left to fill",
       ok: leftovers.length === 0,
+      vacuous: latestResponses(db, rfp_id).size === 0,
       blocking: false,
       detail: leftovers.length === 0 ? "No blank or unfilled client name in any answer." : `Fill before it goes out: ${refList(leftovers)}.`,
     },

@@ -56,6 +56,22 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
     .filter((r) => !needle || r.subject.toLowerCase().includes(needle) || (r.sender ?? "").toLowerCase().includes(needle))
     .sort((a, b) => Number(b.open) - Number(a.open));
   const href = (id: string) => `/intake/${id}${show === "all" ? "?show=all" : ""}`;
+  // Audit 2 SH-30: the RFPs pattern. Say what was searched and where, and offer the way out.
+  const noMatch = needle ? (
+    <>
+      No intake item matches “{q.trim()}” in {show === "all" ? "All" : "To review"}.{" "}
+      <button
+        type="button"
+        onClick={() => {
+          setQ("");
+          void setShow("all");
+        }}
+        className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
+      >
+        Show all
+      </button>
+    </>
+  ) : null;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -137,7 +153,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
               </li>
             );
           })}
-          {shown.length === 0 && <li className="px-4 py-6 text-table text-muted-foreground">{needle ? "Nothing matches the filter." : "Nothing is waiting on a person."}</li>}
+          {shown.length === 0 && <li className="px-4 py-6 text-table text-muted-foreground">{noMatch ?? "Nothing is waiting on a person."}</li>}
         </ul>
   );
 
@@ -173,18 +189,15 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
               <th scope="col" className={cn(TH, "w-[170px]")}>
                 Source
               </th>
-              <th scope="col" className={cn(TH, "w-[190px]")}>
-                Classification
+              {/* Audit 2 SH-14: one "System read" cell instead of three that sat empty until the classifier ran. */}
+              <th scope="col" className={cn(TH, "w-[240px]", show !== "all" && "pr-6")}>
+                System read
               </th>
-              <th scope="col" className={cn(TH, "w-[130px]")}>
-                Confidence
-              </th>
-              <th scope="col" className={cn(TH, "w-[130px]")}>
-                Suggested action
-              </th>
-              <th scope="col" className={cn(TH, "w-[180px] pr-6")}>
-                State
-              </th>
+              {show === "all" && (
+                <th scope="col" className={cn(TH, "w-[180px] pr-6")}>
+                  State
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -216,20 +229,26 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                   <span className="block truncate">{label(r.channel)}</span>
                   {r.sender && <span className="block truncate text-meta text-muted-foreground">{r.sender}</span>}
                 </td>
-                <td className={cn(TD, "max-w-0")}>
+                <td className={cn(TD, "max-w-0", show !== "all" && "pr-6")}>
                   <ClassificationChip classification={r.classification} unavailable={r.failed} />
+                  {!r.failed && r.classification !== "unclassified" && (
+                    <span className="mt-1 flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
+                      <ConfidenceMeter value={r.confidence} />
+                      {r.recommended_action && <span className="truncate">{label(r.recommended_action)}</span>}
+                    </span>
+                  )}
                 </td>
-                <td className={TD}>{r.failed ? <span className="text-meta text-muted-foreground">Not scored</span> : r.classification === "unclassified" ? null : <ConfidenceMeter value={r.confidence} />}</td>
-                <td className={cn(TD, "max-w-0 truncate")}>{r.recommended_action ? label(r.recommended_action) : null}</td>
-                <td className={cn(TD, "max-w-0 pr-6")}>
-                  <State r={r} />
-                </td>
+                {show === "all" && (
+                  <td className={cn(TD, "max-w-0 pr-6")}>
+                    <State r={r} />
+                  </td>
+                )}
               </tr>
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-6 py-6 text-muted-foreground">
-                  {needle ? "Nothing matches the filter." : "Nothing is waiting on a person. All shows what was decided."}
+                <td colSpan={show === "all" ? 5 : 4} className="px-6 py-6 text-muted-foreground">
+                  {noMatch ?? "Nothing is waiting on a person. All shows what was decided."}
                 </td>
               </tr>
             )}

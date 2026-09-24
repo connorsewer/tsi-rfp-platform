@@ -7,7 +7,7 @@ import { routingFor } from "@/lib/draft/confidence";
 import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/components/tsi/governance-map";
-import { labelFixer } from "@/lib/rfp/source-label";
+import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -92,7 +92,7 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
   }
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const fix = labelFixer(db, rfpId);
-  return questions.map((q) => {
+  return byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal).map((q) => {
     const d = latest.get(q.requirement_id);
     return {
       requirement_id: q.requirement_id,

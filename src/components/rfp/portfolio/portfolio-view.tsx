@@ -244,7 +244,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           <div className="md:hidden">
             <PortfolioList rows={shown} nowIso={nowIso} />
           </div>
-          <div className="overflow-x-auto border-t border-border max-md:hidden">
+          <div className="@container overflow-x-auto border-t border-border max-md:hidden">
             <PortfolioTable rows={shown} visible={visible} selectedId={selectedId} nowIso={nowIso} acts={acts} onOpen={open} />
           </div>
         </>
