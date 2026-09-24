@@ -377,7 +377,7 @@ const QUALITY_WORDS: Record<string, string> = {
 };
 
 /** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
-function RefineFacts({ r }: { r: RefineNotes }) {
+function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }) {
   const link = (x: { id: string; title: string }) => (
     <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2">
       {x.title.trim().replace(/[.?!:;]+$/, "")}
@@ -389,7 +389,11 @@ function RefineFacts({ r }: { r: RefineNotes }) {
         Library cleanup
       </h2>
       <ul className="flex flex-col gap-1.5">
-        {r.duplicate_of && <li>Says the same as {link(r.duplicate_of)}. Drafting uses that one.</li>}
+        {r.duplicate_of && (
+          <li>
+            Says the same as {link(r.duplicate_of)}. Drafting uses that one. {unfold}
+          </li>
+        )}
         {r.variants.length > 0 && (
           <li>
             {plural(r.variants.length, "other entry", "other entries")} {r.variants.length === 1 ? "says" : "say"} the same thing and {r.variants.length === 1 ? "is" : "are"} folded into this one, so {r.variants.length === 1 ? "its" : "their"} wording finds it too:{" "}
@@ -413,7 +417,7 @@ function RefineFacts({ r }: { r: RefineNotes }) {
   );
 }
 
-export function SideFacts({ item, roster, owner, refine }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode; refine?: RefineNotes | null }) {
+export function SideFacts({ item, roster, owner, refine, unfold }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode; refine?: RefineNotes | null; unfold?: React.ReactNode }) {
   // A SharePoint document's fields are on its document card.
   const HIDDEN = new Set(["enrichment", "edited_in_app", "refine", "refine_judged", "refine_keep_separate"]);
   const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== undefined && v !== "");
@@ -455,7 +459,7 @@ export function SideFacts({ item, roster, owner, refine }: { item: Item; roster:
           </Fact>
         </dl>
       </section>
-      {refine && <RefineFacts r={refine} />}
+      {refine && <RefineFacts r={refine} unfold={unfold} />}
       {enrichment && <EnrichmentFacts e={enrichment} />}
       {meta.length > 0 && (
         <section aria-labelledby="meta-h">

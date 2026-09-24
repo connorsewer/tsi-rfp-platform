@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { DetailTabs } from "@/components/library/detail/detail-tabs";
 import { ContentPanel, EvidenceList, ReviewsPanel, SevenQuestions, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
+import { NotDuplicate } from "@/components/library/detail/not-duplicate";
 import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
 import { ContentEditor, SendEntryForReview, type VersionLine } from "@/components/library/detail/content-editor";
 import { lobText, originLabel, plural, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
@@ -11,7 +12,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { contentVersions } from "@/lib/library/edit";
 import { suggestOwner } from "@/lib/library/owner-suggest";
-import { assignOwner, createItemReviewLink, recordTrustDecision, saveContentEdit } from "./actions";
+import { assignOwner, createItemReviewLink, keepSeparateEntry, recordTrustDecision, saveContentEdit } from "./actions";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
 
 export const dynamic = "force-dynamic";
@@ -116,6 +117,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             item={item}
             roster={roster}
             refine={detail.refine}
+            unfold={<NotDuplicate keep={keepSeparateEntry.bind(null, item.content_item_id)} />}
             owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
           />
         }
