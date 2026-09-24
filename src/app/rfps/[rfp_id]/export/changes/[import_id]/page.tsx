@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChangesReview } from "@/components/export/changes-review";
 import { formatDateTime } from "@/components/rfp/dates";
+import { SectionHeading } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
 import { decideDocumentChange } from "../../actions";
@@ -16,8 +17,9 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
   if (!view || view.import.rfp_id !== rfp_id) notFound();
   return (
     <div className="flex max-w-[76ch] flex-col gap-3">
-      <div>
-        <h1 className="text-reading font-semibold">Changes from {view.import.file_name}</h1>
+      <div className="flex flex-col gap-0.5">
+        {/* The RFP header owns the page's h1 (audit IX-33); this is the stage's section title. */}
+        <SectionHeading title={<>Changes from {view.import.file_name}</>} />
         <p className="text-table text-muted-foreground">
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged ·{" "}
           <Link href={`/rfps/${rfp_id}/export#s-word`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">

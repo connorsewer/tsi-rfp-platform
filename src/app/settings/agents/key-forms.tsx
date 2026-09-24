@@ -1,5 +1,6 @@
 "use client";
 
+import { CHECKBOX } from "@/components/tsi/human-act";
 import { Copy } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -80,14 +81,14 @@ export function NewKeyForm() {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-table font-medium">What the agent may do</legend>
         <label className="flex items-start gap-2 text-table">
-          <input type="checkbox" checked disabled className="mt-0.5 size-4 shrink-0 accent-(--color-primary)" />
+          <input type="checkbox" checked disabled className={`mt-0.5 ${CHECKBOX}`} />
           <span>
             Read <span className="text-muted-foreground">· always on. Everything the app shows, with buyer text marked as untrusted.</span>
           </span>
         </label>
         {LANE_CHOICES.map((c) => (
           <label key={c.lane} className="flex items-start gap-2 text-table">
-            <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className="mt-0.5 size-4 shrink-0 accent-(--color-primary)" />
+            <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className={`mt-0.5 ${CHECKBOX}`} />
             <span>
               {c.label} <span className="text-muted-foreground">· {c.hint}</span>
             </span>

@@ -3,6 +3,7 @@ import { IntakeList } from "@/components/intake/intake-list";
 import { MailboxActions } from "@/components/intake/mailbox-actions";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { PageHeader } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { estimatedClassifyCostUsd } from "@/lib/intake/classify-cost";
@@ -33,25 +34,25 @@ export default async function IntakePage() {
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-end gap-x-4 gap-y-2 px-4 pt-5 pb-3 sm:px-6">
-        <div>
-          <h1 className="text-title font-semibold">Intake</h1>
-          <p className="text-table text-muted-foreground tabular-nums">
+      <PageHeader
+        className="shrink-0 px-4 pt-5 pb-3 sm:px-6"
+        title="Intake"
+        meta={
+          <>
             {open.length === 0 ? "Nothing waiting on a person" : `${open.length} waiting on a person`}
             {unread > 0 ? ` · ${unread} not read yet` : ""}
-          </p>
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <MailboxActions
-            source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }}
-            importEmails={importEmailFiles}
-            checkMailbox={checkMailbox}
-            unread={unread + failed}
-            perItemUsd={perItemUsd}
-          />
-          <NewIntakeDialog />
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox}
+              unread={unread + failed}
+              perItemUsd={perItemUsd}
+            />
+            <NewIntakeDialog />
+          </>
+        }
+      />
       {failed > 0 && (
         <p role="status" className="mx-4 mb-3 flex max-w-measure sm:mx-6 items-start gap-2 text-table text-pretty">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />

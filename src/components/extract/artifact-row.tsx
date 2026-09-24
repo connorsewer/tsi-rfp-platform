@@ -1,5 +1,6 @@
 "use client";
 
+import { CHOICE_INPUT } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -195,7 +196,7 @@ function PersonnelPicker({ team, pending, onAttach, onCancel }: { team: Personne
       <span className="flex flex-col gap-1">
         {team.proposals.map((p) => (
           <label key={p.content_item_id} className="flex items-center gap-2 text-foreground">
-            <input type="checkbox" className="size-3.5 accent-primary" checked={picked.has(p.content_item_id)} onChange={() => toggle(p.content_item_id)} />
+            <input type="checkbox" className={`size-3.5 ${CHOICE_INPUT}`} checked={picked.has(p.content_item_id)} onChange={() => toggle(p.content_item_id)} />
             <span>{p.person}</span>
             {p.covers && <span className="text-muted-foreground">covers {p.covers}</span>}
           </label>

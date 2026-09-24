@@ -1,5 +1,6 @@
 "use client";
 
+import { CHECKBOX } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,7 +11,6 @@ import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
 const LABEL = "text-table font-medium";
-const CHECKBOX = "size-4 shrink-0 accent-foreground focus-visible:focus-ring";
 
 export interface ChecklistDefaults {
   portal_name: string | null;

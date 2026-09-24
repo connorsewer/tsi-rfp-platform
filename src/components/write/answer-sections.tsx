@@ -9,7 +9,8 @@ import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { weakestCheck } from "@/lib/draft/confidence";
 import type { AnswerDetail } from "@/lib/write/answers";
-import { actorName, initials } from "@/lib/shell/people";
+import { actorName } from "@/lib/shell/people";
+import { Avatar } from "@/components/tsi/avatar";
 import { CitationRef, EvButton } from "./answer-body";
 import { byRank, stripMarkers } from "./citations";
 import { AskAbout } from "./expert-thread";
@@ -26,9 +27,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
   const overWords = over ? ` over ${over} ${blocked + red === 1 ? "claim" : "claims"}` : "";
   return (
     <section aria-label="Decision" className="flex gap-3 rounded-md border border-border-strong bg-surface p-4 shadow-raised">
-      <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 text-[10px] font-semibold text-gray-700">
-        {initials(name)}
-      </span>
+      <Avatar name={name} size="lg" decorative />
       <div className="min-w-0 flex-1 text-table">
         <p>
           <b className="font-semibold">

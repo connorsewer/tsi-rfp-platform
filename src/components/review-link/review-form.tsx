@@ -1,5 +1,6 @@
 "use client";
 
+import { CHOICE_INPUT } from "@/components/tsi/human-act";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
@@ -150,7 +151,7 @@ export function ReviewLinkForm({
                 action === value ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
               )}
             >
-              <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className="size-4 accent-[var(--activity)]" />
+              <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className={`size-4 ${CHOICE_INPUT}`} />
               <span className="flex-1">{text}</span>
               <kbd className="kbd hidden sm:inline-flex">{i + 1}</kbd>
             </label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CHECKBOX } from "@/components/tsi/human-act";
 import { FileSearch } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -7,7 +8,6 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import type { AddendumImpact } from "@/lib/ingest/addendum-impact";
 
-const CHECKBOX = "size-4 shrink-0 accent-foreground focus-visible:focus-ring";
 
 const FIELD: Record<string, string> = { submission_deadline: "Submission deadline", questions_deadline: "Questions deadline" };
 

@@ -7,6 +7,7 @@ import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-f
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -87,12 +88,16 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-10">
         <div className="flex max-w-measure flex-col gap-6">
-          <header className="flex flex-col gap-2">
-            <h1 className="text-title font-semibold text-balance">{row.subject_line ?? "No subject"}</h1>
-            <p className="text-table text-muted-foreground tabular-nums">
-              Received {formatDateTime(row.received_datetime)} · {label(row.source_channel)}
-              {row.sender_name ? ` · ${row.sender_name}` : ""}
-            </p>
+          <div className="flex flex-col gap-2">
+            <PageHeader
+              title={row.subject_line ?? "No subject"}
+              meta={
+                <>
+                  Received {formatDateTime(row.received_datetime)} · {label(row.source_channel)}
+                  {row.sender_name ? ` · ${row.sender_name}` : ""}
+                </>
+              }
+            />
             <div className="flex flex-wrap items-center gap-2">
               <ClassificationChip classification={row.classification} unavailable={Boolean(failure)} />
               {classified && <ConfidenceMeter value={row.recommendation_confidence} />}
@@ -109,7 +114,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 <ClassifyButton intake_event_id={intake_event_id} retry={Boolean(failure)} />
               </div>
             )}
-          </header>
+          </div>
 
           <section aria-labelledby="read-h" className="flex flex-col gap-2 border-t border-border pt-4">
             <h2 id="read-h" className={H2}>

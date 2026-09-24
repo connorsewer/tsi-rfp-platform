@@ -148,7 +148,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
 
       {request.requested_action && (
         <section aria-labelledby="ask-h" className="flex flex-col gap-1">
-          <h2 id="ask-h" className="text-reading font-semibold">
+          <h2 id="ask-h" className="text-title-sm font-semibold">
             What {firstName(requester)} needs from you
           </h2>
           <p className="text-reading text-pretty whitespace-pre-line">{request.requested_action}</p>
@@ -157,7 +157,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
 
       {packet.requirement && (
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
-          <h2 id="q-h" className="text-reading font-semibold">
+          <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{packet.requirement.label ? ` · ${packet.requirement.label}` : ""}
           </h2>
           <p className="text-reading text-pretty whitespace-pre-line">{packet.requirement.text}</p>
@@ -166,7 +166,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
 
       {answer ? (
         <section aria-labelledby="a-h" className="flex flex-col gap-3">
-          <h2 id="a-h" className="text-reading font-semibold">
+          <h2 id="a-h" className="text-title-sm font-semibold">
             {request.target_type === "response_item" ? "Our proposed answer" : "The library answer"}
           </h2>
           <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 text-reading text-pretty sm:p-5">
@@ -314,7 +314,7 @@ function ExpertQuestion({ db, token, request, done }: { db: ReturnType<typeof ge
       </header>
 
       <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">
-        <h2 id="ask-h" className="text-reading font-semibold text-pretty">
+        <h2 id="ask-h" className="text-title-sm font-semibold text-pretty">
           {p.question.subject}
         </h2>
         <p className="text-reading whitespace-pre-line text-pretty">{p.question.body}</p>
@@ -322,7 +322,7 @@ function ExpertQuestion({ db, token, request, done }: { db: ReturnType<typeof ge
 
       {p.requirement && (
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
-          <h2 id="q-h" className="text-reading font-semibold">
+          <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question{p.requirement.label ? ` · ${p.requirement.label}` : ""}
           </h2>
           <p className="text-reading whitespace-pre-line text-pretty">{p.requirement.text}</p>

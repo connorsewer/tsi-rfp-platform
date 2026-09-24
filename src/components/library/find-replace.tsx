@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { replaceApply, replacePreview } from "@/app/content/bulk-actions";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -129,7 +129,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
             ] as const
           ).map(([label, on, set]) => (
             <label key={label} className="flex items-center gap-1.5">
-              <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="size-4 accent-(--primary)" />
+              <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className={CHECKBOX} />
               {label}
             </label>
           ))}
@@ -165,7 +165,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                 return (
                   <li key={m.id}>
                     <label className={cn("flex cursor-pointer gap-2.5 px-4 py-2 hover:bg-surface-hover", off.has(m.id) && "opacity-60")}>
-                      <input type="checkbox" checked={!off.has(m.id)} onChange={() => toggle(m.id)} className="mt-0.5 size-4 shrink-0 accent-(--primary)" />
+                      <input type="checkbox" checked={!off.has(m.id)} onChange={() => toggle(m.id)} className={`mt-0.5 ${CHECKBOX}`} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="flex items-center gap-2">
                           <Link href={`/content/${m.id}`} target="_blank" className="min-w-0 flex-1 truncate text-table font-medium hover:underline" title={m.title}>

@@ -108,7 +108,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
   return (
     <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="doc-h" className="min-w-0 text-body font-semibold break-words">
+        <h2 id="doc-h" className="min-w-0 text-table font-semibold break-words">
           {m.file.name}
         </h2>
         <div className="flex gap-2">
@@ -153,7 +153,7 @@ export function ContentPanel({ item }: { item: Item }) {
   return (
     <div className="reading">
       <DocumentCard item={item} />
-      {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta text-muted-foreground">Text from the file</h2>}
+      {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta font-semibold text-muted-foreground">Text from the file</h2>}
       {/* D-060: bold, italic and lists read as formatting; tables and pictures as before. */}
       <RichBlocks
         text={body}
@@ -294,7 +294,7 @@ export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: Ledger
     <div className="flex flex-col gap-4">
       {verdicts.length > 0 && (
         <section aria-labelledby="verdicts-h">
-          <h2 id="verdicts-h" className="mb-1.5 text-meta text-muted-foreground">
+          <h2 id="verdicts-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
             From review links
           </h2>
           <ol className="divide-y divide-border rounded-md border border-border bg-surface">
@@ -315,7 +315,7 @@ export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: Ledger
       ) : (
         <section aria-labelledby="ledger-h">
           {verdicts.length > 0 && (
-            <h2 id="ledger-h" className="mb-1.5 text-meta text-muted-foreground">
+            <h2 id="ledger-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
               Trust decisions
             </h2>
           )}
@@ -377,7 +377,7 @@ function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | 
   if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer && !oneClient && !outOfDate) return null;
   return (
     <section aria-labelledby="ai-h">
-      <h2 id="ai-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
+      <h2 id="ai-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
         {e ? "Read by the tagging pass" : "Read by Jev"}, {shortDate(e?.at ?? stale?.at)}
       </h2>
       <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
@@ -411,7 +411,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
   );
   return (
     <section aria-labelledby="refine-h">
-      <h2 id="refine-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
+      <h2 id="refine-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
         Library cleanup
       </h2>
       <ul className="flex flex-col gap-1.5">
@@ -631,21 +631,21 @@ export function SideFacts({
   return (
     <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
-        <h2 id="owner-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
+        <h2 id="owner-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
           Owner
         </h2>
         {owner ?? <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>}
       </section>
       {tags && (
         <section aria-labelledby="tags-h">
-          <h2 id="tags-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
+          <h2 id="tags-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
             Tags
           </h2>
           {tags}
         </section>
       )}
       <section aria-labelledby="gov-h">
-        <h2 id="gov-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
+        <h2 id="gov-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
           Review and use
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
@@ -675,7 +675,7 @@ export function SideFacts({
       {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
       {fields.length > 0 && (
         <section aria-labelledby="meta-h">
-          <h2 id="meta-h" className="mb-1.5 text-meta font-medium text-muted-foreground">
+          <h2 id="meta-h" className="mb-1.5 text-meta font-semibold text-muted-foreground">
             {item.origin === "responsive_export" ? "From Responsive" : "Source fields"}
           </h2>
           <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">

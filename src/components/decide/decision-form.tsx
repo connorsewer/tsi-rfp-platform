@@ -6,7 +6,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
-import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit, CHOICE_INPUT } from "@/components/tsi/human-act";
 
 /**
  * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
@@ -253,7 +253,7 @@ export function DecisionForm({
           <div className="flex flex-wrap gap-x-4 gap-y-1.5">
             {evidence.map((e) => (
               <label key={e.value} className="flex items-center gap-1.5 text-table">
-                <input type="checkbox" name="evidence_reference_ids" value={e.value} className="size-3.5 accent-[var(--activity)]" />
+                <input type="checkbox" name="evidence_reference_ids" value={e.value} className={`size-3.5 ${CHOICE_INPUT}`} />
                 {e.label}
               </label>
             ))}
