@@ -5,7 +5,7 @@ import { routeToOwner } from "@/lib/review/sme";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { questionCover } from "@/lib/write/owners";
-import { coverFor, directoryGaps, leaversWithWork, nameSubjectPerson, setAway } from "./directory";
+import { addPerson, addSubjectArea, coverFor, directoryGaps, directoryView, leaversWithWork, markLeft, markRejoined, nameSubjectPerson, removeSubjectArea, renameSubjectArea, setAreaPerson, setAway, updatePerson } from "./directory";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -106,5 +106,70 @@ describe("the expert line in Write", () => {
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
     expect(questionCover(db, { rfp_id: rfp.rfp_id, category: "pricing", requirement_text: "Provide rates." }, NOW)).toMatchObject({ owner: { name: "Shivam Raykhere" }, backup: { name: "Jo Backup" } });
     expect(questionCover(db, { rfp_id: rfp.rfp_id, category: "geography", requirement_text: "Where are you?" }, NOW)).toBeNull();
+  });
+});
+
+describe("People page acts", () => {
+  const area = { domain: "pricing", subject: "Pricing: rate cards", line_of_business: null };
+
+  it("adds and edits a person, refusing a duplicate and a bad email", () => {
+    const { db } = seed();
+    const r = addPerson(db, { name: "  Ana  Ruiz ", department: "Finance", email: "ana@tsi.example", actor_id: NIKKI });
+    expect(r.ok).toBe(true);
+    expect(addPerson(db, { name: "Ana Ruiz", actor_id: NIKKI }).ok).toBe(false);
+    expect(updatePerson(db, { person_id: r.person_id!, name: "Ana Ruiz", email: "nope", actor_id: NIKKI }).ok).toBe(false);
+    expect(updatePerson(db, { person_id: r.person_id!, name: "Ana Ruiz", title: "Pricing Lead", department: "Finance", email: "ana@tsi.example", actor_id: NIKKI }).ok).toBe(true);
+    const ana = directoryView(db).people.find((p) => p.person_id === r.person_id)!;
+    expect(ana).toMatchObject({ name: "Ana Ruiz", title: "Pricing Lead", owns: 0, left: false });
+    const ev = db.select().from(S.workflow_events).all().map((e) => e.event_type);
+    expect(ev).toEqual(["person.added", "person.updated"]);
+  });
+
+  it("changes the owner, keeping history, and moving the backup up leaves the backup open", () => {
+    const { db, jo } = seed();
+    expect(setAreaPerson(db, { ...area, role: "primary", person_id: jo.person_id, actor_id: NIKKI }).ok).toBe(true);
+    const cover = coverFor(db, "pricing", { now: NOW });
+    expect(cover.owner?.name).toBe(jo.name);
+    expect(cover.backup).toBeNull();
+    // Replaced is not left: nothing flags Shivam as a leaver.
+    expect(directoryGaps(db)).toMatchObject([{ need: "backup", owner: jo.name, left: [] }]);
+    expect(directoryView(db).people.find((p) => p.name === "Shivam Raykhere")).toMatchObject({ owns: 0, left: false });
+  });
+
+  it("sets and clears a backup, and won't make the owner their own backup", () => {
+    const { db, shivam, jo } = seed();
+    expect(setAreaPerson(db, { ...area, role: "backup", person_id: shivam.person_id, actor_id: NIKKI }).ok).toBe(false);
+    expect(setAreaPerson(db, { ...area, role: "backup", person_id: null, actor_id: NIKKI }).ok).toBe(true);
+    expect(coverFor(db, "pricing", { now: NOW }).backup).toBeNull();
+    expect(setAreaPerson(db, { ...area, role: "backup", person_id: jo.person_id, actor_id: NIKKI }).ok).toBe(true);
+    expect(coverFor(db, "pricing", { now: NOW }).backup?.name).toBe(jo.name);
+    expect(setAreaPerson(db, { ...area, role: "primary", person_id: null, actor_id: NIKKI }).ok).toBe(false);
+  });
+
+  it("adds, renames and removes a subject area", () => {
+    const { db, shivam, jo } = seed();
+    const training = { domain: "training", subject: "Training: new hire", line_of_business: null };
+    expect(addSubjectArea(db, { ...training, owner_id: shivam.person_id, backup_id: shivam.person_id, actor_id: NIKKI }).ok).toBe(false);
+    expect(addSubjectArea(db, { ...training, owner_id: shivam.person_id, backup_id: jo.person_id, actor_id: NIKKI }).ok).toBe(true);
+    expect(addSubjectArea(db, { ...training, subject: "training: NEW HIRE", owner_id: jo.person_id, backup_id: null, actor_id: NIKKI }).ok).toBe(false);
+    expect(renameSubjectArea(db, { ...training, to: "Training: onboarding", actor_id: NIKKI }).ok).toBe(true);
+    expect(coverFor(db, "training", { now: NOW })).toMatchObject({ subject: "Training: onboarding", owner: { name: shivam.name }, backup: { name: jo.name } });
+    expect(removeSubjectArea(db, { ...training, subject: "Training: onboarding", actor_id: NIKKI }).ok).toBe(true);
+    expect(coverFor(db, "training", { now: NOW }).why).toBe("none");
+    expect(directoryView(db).areas.map((a) => a.subject)).toEqual(["Pricing: rate cards"]);
+  });
+
+  it("marks someone left and brings them back where their place is still free", () => {
+    const { db, shivam, jo } = seed();
+    expect(markLeft(db, { person_id: shivam.person_id, actor_id: NIKKI }, NOW).ok).toBe(true);
+    expect(directoryView(db).people.find((p) => p.person_id === shivam.person_id)?.left).toBe(true);
+    expect(directoryGaps(db)).toMatchObject([{ need: "owner", left: [shivam.name] }]);
+    expect(markRejoined(db, { person_id: shivam.person_id, actor_id: NIKKI }).ok).toBe(true);
+    expect(coverFor(db, "pricing", { now: NOW }).owner?.name).toBe(shivam.name);
+    // Taken while they were gone: the new owner stays.
+    markLeft(db, { person_id: shivam.person_id, actor_id: NIKKI }, NOW);
+    setAreaPerson(db, { ...area, role: "primary", person_id: jo.person_id, actor_id: NIKKI });
+    markRejoined(db, { person_id: shivam.person_id, actor_id: NIKKI });
+    expect(coverFor(db, "pricing", { now: NOW }).owner?.name).toBe(jo.name);
   });
 });

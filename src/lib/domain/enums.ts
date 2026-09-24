@@ -385,6 +385,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
   "person.away_set", "domain_owner.named",
+  "person.added", "person.updated", "person.left", "person.rejoined", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",

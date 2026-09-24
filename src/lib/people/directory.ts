@@ -1,6 +1,7 @@
-import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
+import type { RfpLifecycleState, WorkflowEventType } from "@/lib/domain/enums";
 import { domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 
 /**
@@ -208,7 +209,7 @@ export type DirectoryActResult = { ok: true; message: string } | { ok: false; me
 
 function logEvent(
   db: Db,
-  e: { event_type: "person.away_set" | "domain_owner.named"; actor_id: string; previous_state: string | null; new_state: string | null; related_object_type: string; related_object_id: string; metadata: Record<string, unknown> },
+  e: { event_type: WorkflowEventType; actor_id: string; previous_state: string | null; new_state: string | null; related_object_type: string; related_object_id: string; metadata: Record<string, unknown> },
 ) {
   db.insert(workflow_events)
     .values({ correlation_id: `directory-${crypto.randomUUID()}`, rfp_id: null, actor_type: "user", ...e })
@@ -266,6 +267,194 @@ export function nameSubjectPerson(
   return { ok: true, message: `${p.name} is now the ${input.role === "primary" ? "owner" : "backup"} for ${what}.` };
 }
 
+// ------------------------------------------------------------------ admin acts (People page)
+
+export interface PersonInput {
+  name: string;
+  title?: string | null;
+  department?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  rfp_responsibility?: string | null;
+}
+
+const PERSON_FIELDS = ["name", "title", "department", "email", "phone", "rfp_responsibility"] as const;
+
+function cleanPerson(input: PersonInput): { ok: true; value: Required<PersonInput> } | { ok: false; message: string } {
+  const t = (v: string | null | undefined) => v?.trim().replace(/\s+/g, " ") || null;
+  const value = { name: t(input.name) ?? "", title: t(input.title), department: t(input.department), email: t(input.email), phone: t(input.phone), rfp_responsibility: t(input.rfp_responsibility) };
+  if (!value.name) return { ok: false, message: "Give them a name." };
+  if (value.name.length > 120) return { ok: false, message: "That name is too long." };
+  if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, message: "That email doesn't look right." };
+  return { ok: true, value };
+}
+
+/** Someone new on the roster: they can own a subject area, an RFP, a question or a library answer. */
+export function addPerson(db: Db, input: PersonInput & { actor_id: string }): DirectoryActResult & { person_id?: string } {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const c = cleanPerson(input);
+  if (!c.ok) return c;
+  const same = db.select().from(people).where(eq(people.name, c.value.name)).all();
+  if (same.some((p) => !c.value.email || !p.email || p.email.toLowerCase() === c.value.email.toLowerCase()))
+    return { ok: false, message: `${c.value.name} is already on the list.` };
+  const row = db.insert(people).values(c.value).returning().get();
+  logEvent(db, { event_type: "person.added", actor_id: input.actor_id, previous_state: null, new_state: row.name, related_object_type: "person", related_object_id: row.person_id, metadata: { ...c.value } });
+  return { ok: true, message: `${row.name} is on the list.`, person_id: row.person_id };
+}
+
+/** A person's details change in place. The event keeps what each field was. */
+export function updatePerson(db: Db, input: PersonInput & { person_id: string; actor_id: string }): DirectoryActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
+  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  const c = cleanPerson(input);
+  if (!c.ok) return c;
+  const before: Record<string, string | null> = {};
+  const after: Record<string, string | null> = {};
+  for (const k of PERSON_FIELDS) {
+    if ((p[k] ?? null) === c.value[k]) continue;
+    before[k] = p[k] ?? null;
+    after[k] = c.value[k];
+  }
+  if (!Object.keys(after).length) return { ok: true, message: "Nothing changed." };
+  db.update(people).set(after).where(eq(people.person_id, p.person_id)).run();
+  logEvent(db, { event_type: "person.updated", actor_id: input.actor_id, previous_state: p.name, new_state: c.value.name, related_object_type: "person", related_object_id: p.person_id, metadata: { before, after } });
+  return { ok: true, message: `Saved ${c.value.name}.` };
+}
+
+/**
+ * Someone has left: every subject area they own or back up ends today, so questions stop
+ * routing to them. Their row stays (older records name them) and Today offers to move their
+ * open questions to whoever covers the area now.
+ */
+export function markLeft(db: Db, input: { person_id: string; actor_id: string }, now: Date = new Date()): DirectoryActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
+  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  const rows = db.select().from(domain_owners).where(and(eq(domain_owners.person_id, p.person_id), isNull(domain_owners.effective_to))).all();
+  if (!rows.length) return { ok: false, message: `${p.name} doesn't cover any subject area, so there's nothing to hand over.` };
+  db.update(domain_owners).set({ effective_to: now.toISOString() }).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
+  logEvent(db, { event_type: "person.left", actor_id: input.actor_id, previous_state: "current", new_state: "left", related_object_type: "person", related_object_id: p.person_id, metadata: { name: p.name, ended: rows.map((r) => r.domain_owner_id) } });
+  const areas = rows.filter((r) => r.role_type === "primary").length;
+  return { ok: true, message: `${p.name} is marked as left.${areas ? ` ${areas} ${areas === 1 ? "area needs" : "areas need"} a new owner.` : ""}` };
+}
+
+/** Undo a "left": the areas they held come back where nobody has taken their place since. */
+export function markRejoined(db: Db, input: { person_id: string; actor_id: string }): DirectoryActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
+  if (!p) return { ok: false, message: "That person isn't in the roster." };
+  const last = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "person.left"), eq(workflow_events.related_object_id, p.person_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const ended = ((last?.metadata as { ended?: string[] } | null)?.ended ?? []).filter(Boolean);
+  const rows = ended.length ? db.select().from(domain_owners).where(inArray(domain_owners.domain_owner_id, ended)).all() : [];
+  const current = currentRows(db);
+  let back = 0;
+  for (const r of rows) {
+    if (!r.effective_to) continue;
+    const taken = current.some((c) => areaKey(c) === areaKey(r) && c.role_type === r.role_type && (r.role_type === "primary" || r.role_type === "backup"));
+    if (taken) continue;
+    db.update(domain_owners).set({ effective_to: null }).where(eq(domain_owners.domain_owner_id, r.domain_owner_id)).run();
+    back++;
+  }
+  logEvent(db, { event_type: "person.rejoined", actor_id: input.actor_id, previous_state: "left", new_state: "current", related_object_type: "person", related_object_id: p.person_id, metadata: { name: p.name, restored: back } });
+  return { ok: true, message: back ? `${p.name} is back on ${back} ${back === 1 ? "area" : "areas"}.` : `${p.name} is back. Their old areas have new people, so name them where they fit.` };
+}
+
+export interface AreaKey {
+  domain: string;
+  subject: string | null;
+  line_of_business: string | null;
+}
+
+const sameArea = (r: OwnerRow, a: AreaKey) => r.domain === a.domain && (r.subdomain ?? null) === (a.subject ?? null) && (r.line_of_business ?? null) === (a.line_of_business ?? null);
+const areaName = (a: AreaKey) => a.subject ?? a.domain.replace(/_/g, " ");
+
+/**
+ * Change who owns or backs up a subject area, or clear the backup (`person_id: null`). Naming
+ * the current backup as owner moves them up and leaves the backup open. The replaced row is
+ * deleted, not ended: an ended row means the person left (the SME list's leaving mark and
+ * "Mark as left" both end rows, and Today reads that), so the event keeps who held it instead.
+ */
+export function setAreaPerson(
+  db: Db,
+  input: AreaKey & { role: "primary" | "backup"; person_id: string | null; actor_id: string },
+): DirectoryActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  if (!(input.domain in CONTENT_DOMAIN_KEYWORDS)) return { ok: false, message: "Pick a library topic." };
+  const area = currentRows(db, input.domain).filter((r) => sameArea(r, input));
+  const held = area.filter((r) => r.role_type === input.role);
+  const p = input.person_id ? db.select().from(people).where(eq(people.person_id, input.person_id)).get() : null;
+  if (input.person_id && !p) return { ok: false, message: "That person isn't in the roster." };
+  if (input.role === "primary" && !p) return { ok: false, message: "A subject area needs an owner. Remove the area instead." };
+  if (p && held.length === 1 && held[0].person_id === p.person_id) return { ok: true, message: `${p.name} already ${input.role === "primary" ? "owns" : "backs up"} ${areaName(input)}.` };
+  if (!p && !held.length) return { ok: true, message: `${areaName(input)} has no backup.` };
+  const other = input.role === "primary" ? "backup" : "primary";
+  if (p && input.role === "backup" && area.some((r) => r.role_type === other && r.person_id === p.person_id)) return { ok: false, message: `${p.name} owns ${areaName(input)}. Pick someone else as backup.` };
+  const ending = [...held, ...(p ? area.filter((r) => r.role_type === other && r.person_id === p.person_id) : [])];
+  if (ending.length) db.delete(domain_owners).where(inArray(domain_owners.domain_owner_id, ending.map((r) => r.domain_owner_id))).run();
+  const row = p
+    ? db.insert(domain_owners).values({ person_id: p.person_id, domain: input.domain, subdomain: input.subject, line_of_business: input.line_of_business as OwnerRow["line_of_business"], role_type: input.role }).returning().get()
+    : null;
+  const was = peopleById(db, held.map((r) => r.person_id));
+  logEvent(db, {
+    event_type: "domain_owner.changed",
+    actor_id: input.actor_id,
+    previous_state: [...was.values()].map((w) => w.name).join(", ") || null,
+    new_state: p?.name ?? null,
+    related_object_type: "domain_owner",
+    related_object_id: row?.domain_owner_id ?? held[0].domain_owner_id,
+    metadata: { domain: input.domain, subject: input.subject, line_of_business: input.line_of_business, role: input.role, person_id: p?.person_id ?? null, replaced: ending.map((r) => ({ person_id: r.person_id, role: r.role_type, since: r.effective_from })) },
+  });
+  const role = input.role === "primary" ? "owner" : "backup";
+  return { ok: true, message: p ? `${p.name} is now the ${role} for ${areaName(input)}.` : `${areaName(input)} has no backup now.` };
+}
+
+/** A new subject area under a library topic, with its owner and, optionally, a backup. */
+export function addSubjectArea(db: Db, input: AreaKey & { owner_id: string; backup_id: string | null; actor_id: string }): DirectoryActResult {
+  const subject = input.subject?.trim().replace(/\s+/g, " ") || null;
+  if (!subject) return { ok: false, message: "Name the subject area." };
+  if (!(input.domain in CONTENT_DOMAIN_KEYWORDS)) return { ok: false, message: "Pick a library topic." };
+  if (!input.owner_id) return { ok: false, message: "Choose an owner." };
+  if (input.backup_id && input.backup_id === input.owner_id) return { ok: false, message: "The backup has to be someone other than the owner." };
+  const area = { domain: input.domain, subject, line_of_business: input.line_of_business || null };
+  const clash = currentRows(db).find((r) => (r.subdomain ?? "").toLowerCase() === subject.toLowerCase() && (r.line_of_business ?? null) === area.line_of_business);
+  if (clash) return { ok: false, message: `${subject} is already a subject area.` };
+  const r = setAreaPerson(db, { ...area, role: "primary", person_id: input.owner_id, actor_id: input.actor_id });
+  if (!r.ok || !input.backup_id) return r.ok ? { ok: true, message: `Added ${subject}.` } : r;
+  const b = setAreaPerson(db, { ...area, role: "backup", person_id: input.backup_id, actor_id: input.actor_id });
+  return b.ok ? { ok: true, message: `Added ${subject}.` } : b;
+}
+
+/** Rename a subject area. Routing and owner suggestions read the name live, so they follow. */
+export function renameSubjectArea(db: Db, input: AreaKey & { to: string; actor_id: string }): DirectoryActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const to = input.to.trim().replace(/\s+/g, " ");
+  if (!to) return { ok: false, message: "Name the subject area." };
+  const rows = currentRows(db, input.domain).filter((r) => sameArea(r, input));
+  if (!rows.length) return { ok: false, message: "That subject area isn't on the list any more. Reload to see." };
+  if (to === input.subject) return { ok: true, message: "Nothing changed." };
+  if (currentRows(db).some((r) => !rows.includes(r) && (r.subdomain ?? "").toLowerCase() === to.toLowerCase() && (r.line_of_business ?? null) === (input.line_of_business ?? null)))
+    return { ok: false, message: `${to} is already a subject area.` };
+  db.update(domain_owners).set({ subdomain: to }).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
+  logEvent(db, { event_type: "subject_area.renamed", actor_id: input.actor_id, previous_state: input.subject, new_state: to, related_object_type: "subject_area", related_object_id: rows[0].domain_owner_id, metadata: { domain: input.domain, line_of_business: input.line_of_business } });
+  return { ok: true, message: `Renamed to ${to}.` };
+}
+
+/** Retire a subject area: its rows go (the event keeps who held them); questions route by topic instead. */
+export function removeSubjectArea(db: Db, input: AreaKey & { actor_id: string }): DirectoryActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const rows = currentRows(db, input.domain).filter((r) => sameArea(r, input));
+  if (!rows.length) return { ok: false, message: "That subject area isn't on the list any more. Reload to see." };
+  db.delete(domain_owners).where(inArray(domain_owners.domain_owner_id, rows.map((r) => r.domain_owner_id))).run();
+  logEvent(db, { event_type: "subject_area.removed", actor_id: input.actor_id, previous_state: areaName(input), new_state: null, related_object_type: "subject_area", related_object_id: rows[0].domain_owner_id, metadata: { domain: input.domain, subject: input.subject, line_of_business: input.line_of_business, held: rows.map((r) => ({ person_id: r.person_id, role: r.role_type, since: r.effective_from })) } });
+  return { ok: true, message: `Removed ${areaName(input)}.` };
+}
+
 // ------------------------------------------------------------------ the page
 
 export interface DirectoryArea {
@@ -274,17 +463,27 @@ export interface DirectoryArea {
   line_of_business: string | null;
   owner: Contact | null;
   backup: Contact | null;
+  /** People who covered it and left, while nobody has taken their place. */
+  left: string[];
 }
 
 export interface DirectoryPerson extends Contact {
+  rfp_responsibility: string | null;
   /** Subject areas they own or back up now. */
   owns: number;
   backs: number;
+  /** Every area they held has ended and none is current. */
+  left: boolean;
 }
 
-/** Audit T-10. The whole directory for Settings › People: every current area with its owner and backup, and everyone on it. */
-export function directoryView(db: Db): { areas: DirectoryArea[]; people: DirectoryPerson[] } {
-  const rows = currentRows(db);
+/**
+ * Audit T-10. The whole directory for Settings › People: every current area with its owner
+ * and backup, every library topic (so a topic nobody covers still shows), and everyone on
+ * the roster, including people who aren't on the SME list and people who left.
+ */
+export function directoryView(db: Db): { areas: DirectoryArea[]; people: DirectoryPerson[]; domains: string[] } {
+  const all = db.select().from(domain_owners).all();
+  const rows = all.filter((r) => !r.effective_to);
   const roster = new Map(db.select().from(people).all().map((p) => [p.person_id, p] as const));
   const areas = new Map<string, DirectoryArea>();
   const owns = new Map<string, { owns: number; backs: number }>();
@@ -292,7 +491,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     const p = roster.get(r.person_id);
     if (!p) continue;
     const k = areaKey(r);
-    const a = areas.get(k) ?? { domain: r.domain, subject: r.subdomain, line_of_business: r.line_of_business, owner: null, backup: null };
+    const a = areas.get(k) ?? { domain: r.domain, subject: r.subdomain, line_of_business: r.line_of_business, owner: null, backup: null, left: [] };
     if (r.role_type === "primary" && !a.owner) a.owner = contact(p);
     if (r.role_type === "backup" && !a.backup) a.backup = contact(p);
     areas.set(k, a);
@@ -301,10 +500,23 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     if (r.role_type === "backup") o.backs++;
     owns.set(p.person_id, o);
   }
+  const current = new Set(rows.map((r) => r.person_id));
+  const ended = new Set(all.filter((r) => r.effective_to).map((r) => r.person_id));
+  // An area whose people left stays on the page, empty, so it can be filled where it's seen.
+  for (const r of all) {
+    if (!r.effective_to || current.has(r.person_id) || (r.role_type !== "primary" && r.role_type !== "backup")) continue;
+    const name = roster.get(r.person_id)?.name;
+    const k = areaKey(r);
+    const a = areas.get(k) ?? { domain: r.domain, subject: r.subdomain, line_of_business: r.line_of_business, owner: null, backup: null, left: [] };
+    if (name && !a.left.includes(name) && !(r.role_type === "primary" ? a.owner : a.backup)) a.left.push(name);
+    areas.set(k, a);
+  }
   return {
-    areas: [...areas.values()].sort((a, b) => a.domain.localeCompare(b.domain) || (a.subject ?? "").localeCompare(b.subject ?? "") || (a.line_of_business ?? "").localeCompare(b.line_of_business ?? "")),
-    people: [...owns.entries()]
-      .map(([id, o]) => ({ ...contact(roster.get(id)!), ...o }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    areas: [...areas.values()]
+      .sort((a, b) => a.domain.localeCompare(b.domain) || (a.subject ?? "").localeCompare(b.subject ?? "") || (a.line_of_business ?? "").localeCompare(b.line_of_business ?? "")),
+    people: [...roster.values()]
+      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, owns: 0, backs: 0, ...owns.get(p.person_id), left: ended.has(p.person_id) && !current.has(p.person_id) }))
+      .sort((a, b) => Number(a.left) - Number(b.left) || a.name.localeCompare(b.name)),
+    domains: Object.keys(CONTENT_DOMAIN_KEYWORDS).sort(),
   };
 }
