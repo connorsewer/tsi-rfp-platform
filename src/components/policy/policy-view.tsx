@@ -93,7 +93,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
     <div data-bleed className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-3">
         <PageHeader
-          title="Settings"
+          title="Policy"
           nav={<SettingsNav />}
           meta={
             <>
