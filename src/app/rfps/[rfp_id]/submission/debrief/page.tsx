@@ -1,11 +1,12 @@
 import { eq } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { DebriefForm, MarkAnswerForm } from "@/components/submission/debrief-forms";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { SectionHeading } from "@/components/tsi/page-header";
+import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { lastEvent } from "@/lib/export/paths";
@@ -13,17 +14,21 @@ import { latestOutcome } from "@/lib/export/submission";
 import { debriefAnswers, latestDebrief } from "@/lib/outcomes/outcomes";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
+import { cn } from "@/lib/utils";
 import { submitAnswerMark, submitDebrief } from "./actions";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
 
+/** A disclosure that opens a form in place: reads as a quiet link, focuses like one. */
+const OPENER = "w-fit cursor-pointer list-none rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden";
+
 function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+    <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-table">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-xs text-muted-foreground">{k}</dt>
+          <dt className="pt-px text-meta text-muted-foreground">{k}</dt>
           <dd className="min-w-0 text-pretty whitespace-pre-line">{v}</dd>
         </div>
       ))}
@@ -56,13 +61,9 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
   };
 
   return (
-    <div className="@container flex max-w-[68ch] flex-col gap-3">
-      <header className="flex flex-col gap-1">
-        <h2 className="text-[15px] font-semibold">Debrief</h2>
-        <p className="text-[13px] text-pretty text-muted-foreground">
-          What this bid teaches the next one. Notes go to the next decision package with this issuer or line of business. Answer marks move their library sources up or down in search.
-        </p>
-      </header>
+    <div className="@container flex w-full max-w-split flex-col gap-4">
+      {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
+      <SectionHeading title="Debrief" meta={answers.length ? `${marked} of ${answers.length} answers marked` : undefined} />
 
       <div className="flex flex-col">
         <Section
@@ -75,7 +76,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
           {outcome ? (
             <Facts
               rows={[
-                ["Final outcome", label(outcome.final_outcome)],
+                // The outcome itself is the chip beside the heading; the facts are who and why.
                 ["Confirmed by", outcome.confirmed_by ? `${who(outcome.confirmed_by)}${outcome.confirmed_at ? `, ${formatDateTime(outcome.confirmed_at)}` : ""}` : "Nobody yet"],
                 ...(outcome.outcome_reason ? ([["Why", outcome.outcome_reason]] as Array<[string, string]>) : []),
                 ...(outcome.client_feedback ? ([["Client feedback", outcome.client_feedback]] as Array<[string, string]>) : []),
@@ -84,9 +85,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
           ) : (
             <Quiet>
               No outcome yet. Record it on{" "}
-              <Link href={`/rfps/${rfp_id}/submission#s-outcome`} className="text-link underline-offset-2 hover:underline">
-                Checklist
-              </Link>{" "}
+              <TextLink href={`/rfps/${rfp_id}/submission#s-outcome`}>Checklist</TextLink>{" "}
               at award, then debrief here.
             </Quiet>
           )}
@@ -105,7 +104,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
           )}
           {outcome ? (
             <details open={!debrief} className="group/later">
-              <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2 select-none group-open/later:mb-3 hover:decoration-link">
+              <summary className={cn(OPENER, "group-open/later:mb-3")}>
                 {debrief ? "Record a new debrief" : "Record the debrief"}
               </summary>
               <DebriefForm rfpId={rfp_id} actorName={me} won={outcome.final_outcome === "won"} submit={submitDebrief} />
@@ -120,41 +119,38 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
           id="d-answers"
           title="Answers to reuse or rework"
           ev={ev("response_item.outcome_marked")}
-          aside={answers.length ? <span className="text-xs text-muted-foreground tabular-nums">{marked} of {answers.length} marked</span> : null}
+          aside={answers.length ? <span className="text-meta text-muted-foreground">A mark moves the answer&rsquo;s library sources up or down in search.</span> : null}
         >
           {answers.length === 0 ? (
             <Quiet>No approved answers on this RFP, so there is nothing to mark.</Quiet>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
+            <ul className="flex flex-col divide-y divide-border border-y border-border">
               {answers.map((a) => (
-                <li key={a.requirement_id} className="flex flex-col gap-2 px-3 py-2.5">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-xs text-muted-foreground">{a.label}</span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium" title={a.question}>
-                      {a.question}
-                    </span>
-                    {a.mark ? (
-                      <GovernanceChip family={a.mark.mark === "reuse" ? "supports" : "unverified"} label={a.mark.mark === "reuse" ? "Reuse" : "Rework"} />
-                    ) : (
-                      <span className="text-xs text-muted-foreground">Not marked</span>
+                <li key={a.requirement_id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 py-3">
+                  <span className="pt-px text-meta text-muted-foreground tabular-nums">{a.label}</span>
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <div className="flex items-baseline gap-3">
+                      <span className="min-w-0 flex-1 truncate text-table font-medium" title={a.question}>
+                        {a.question}
+                      </span>
+                      {/* Exceptions only: a mark is a verdict and shows; an unmarked answer says nothing, the heading counts them. */}
+                      {a.mark && <GovernanceChip family={a.mark.mark === "reuse" ? "supports" : "unverified"} label={a.mark.mark === "reuse" ? "Reuse" : "Rework"} />}
+                    </div>
+                    <p className="text-table text-pretty text-muted-foreground">{a.excerpt}</p>
+                    {a.mark?.note && (
+                      <p className="text-meta text-pretty">
+                        <span className="text-muted-foreground">{who(a.mark.marked_by)}: </span>
+                        {a.mark.note}
+                      </p>
                     )}
+                    <span className="text-meta text-tertiary tabular-nums">
+                      Version {a.version} · {a.source_count} library {a.source_count === 1 ? "source" : "sources"}
+                    </span>
+                    <details className="group/later">
+                      <summary className={cn(OPENER, "group-open/later:mb-3")}>{a.mark ? "Change the mark" : "Mark this answer"}</summary>
+                      <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} />
+                    </details>
                   </div>
-                  <p className="text-[13px] text-pretty text-muted-foreground">{a.excerpt}</p>
-                  {a.mark?.note && (
-                    <p className="text-xs text-pretty">
-                      <span className="text-muted-foreground">{who(a.mark.marked_by)}: </span>
-                      {a.mark.note}
-                    </p>
-                  )}
-                  <details className="group/later">
-                    <summary className="cursor-pointer text-xs text-link underline decoration-link/40 underline-offset-2 select-none group-open/later:mb-2 hover:decoration-link">
-                      {a.mark ? "Change the mark" : "Mark this answer"}
-                    </summary>
-                    <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} />
-                  </details>
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    Version {a.version} · {a.source_count} library {a.source_count === 1 ? "source" : "sources"}
-                  </span>
                 </li>
               ))}
             </ul>
