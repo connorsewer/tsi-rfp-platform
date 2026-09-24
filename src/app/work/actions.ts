@@ -1,5 +1,6 @@
 "use server";
 
+import { adminRefusal } from "@/lib/shell/admin-gate";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
@@ -130,7 +131,9 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
 }
 
 /** The RFP's name, issuer, solicitation number, line, entity and dates, fixed from the header. */
-export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean; message: string }> {
+export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const refused = await adminRefusal();
+  if (refused) return refused;
   const f = (k: string) => String(formData.get(k) ?? "");
   const rfp_id = f("rfp_id");
   const r = updateRfpDetails(getDb(), {
@@ -150,7 +153,9 @@ export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean;
 }
 
 /** Close an RFP by hand (withdrew, cancelled, duplicate), or reopen one that was. */
-export async function setRfpClosed(formData: FormData): Promise<{ ok: boolean; message: string }> {
+export async function setRfpClosed(formData: FormData): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const refused = await adminRefusal();
+  if (refused) return refused;
   const f = (k: string) => String(formData.get(k) ?? "");
   const db = getDb();
   const r = f("reopen") === "1" ? reopenRfp(db, { rfp_id: f("rfp_id"), actor_id: DEMO_ACTOR_ID }) : closeRfp(db, { rfp_id: f("rfp_id"), reason: f("reason"), note: f("note"), actor_id: DEMO_ACTOR_ID });

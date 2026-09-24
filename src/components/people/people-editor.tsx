@@ -4,6 +4,7 @@ import { LoaderCircle, MoreHorizontal, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { withAdmin } from "@/components/shell/admin-prompt";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
@@ -55,7 +56,7 @@ function useAct() {
   const [pending, start] = useTransition();
   const run = (act: Act, fd: FormData, done?: () => void) =>
     start(async () => {
-      const r = await act(fd);
+      const r = await withAdmin(act)(fd);
       if (!r.ok) return void toast.error(r.message);
       toast(r.message);
       done?.();
