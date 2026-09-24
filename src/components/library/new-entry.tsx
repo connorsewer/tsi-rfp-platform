@@ -8,6 +8,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
 export function NewEntry({ create }: { create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }> }) {
@@ -33,16 +34,18 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
     });
   };
 
+  const { ask, dialog } = useDiscardConfirm();
   return (
     <>
+      {dialog}
       <Button variant="outline" onClick={() => setOpen(true)}>
         <Plus aria-hidden className="size-3.5" />
         New entry
       </Button>
       <Sheet
         open={open}
-        onOpenChange={(next) => {
-          if (!next && (title.trim() || body.trim()) && !window.confirm("Close and discard this entry?")) return;
+        onOpenChange={async (next) => {
+          if (!next && (title.trim() || body.trim()) && !(await ask("Close and discard this entry?"))) return;
           setOpen(next);
           setError(null);
         }}

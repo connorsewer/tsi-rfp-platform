@@ -18,6 +18,7 @@ import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/librar
 import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
 import { typingIn } from "../keys";
+import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -91,16 +92,17 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     setError(null);
   };
 
+  const { ask, dialog } = useDiscardConfirm();
   const onOpenChange = useCallback(
-    (next: boolean) => {
-      if (!next && (note.trim() || conditions.trim()) && !window.confirm("Close and discard what you wrote?")) return;
+    async (next: boolean) => {
+      if (!next && (note.trim() || conditions.trim()) && !(await ask("Close and discard what you wrote?"))) return;
       setOpen(next);
       if (!next) {
         reset();
         void setDecide(null);
       }
     },
-    [note, conditions, setDecide],
+    [note, conditions, setDecide, ask],
   );
 
   const spec = choice === "replace" ? REPLACE_SPEC : choice ? TRUST_CHOICE_SPEC[choice] : null;
@@ -139,6 +141,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
   return (
     <>
+      {dialog}
       <Button onClick={() => setOpen(true)}>
         Record trust decision <KbdHint onDark>T</KbdHint>
       </Button>
