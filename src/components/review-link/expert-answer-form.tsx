@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { scrollBehavior } from "@/lib/shell/motion";
 
 /**
  * Audit E-01. The expert's answer, in their own words, recorded under their name. One field and
@@ -22,7 +23,7 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
     start(async () => {
       const r = await record(text);
       if (!r.ok) return setError(r.message);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
       router.refresh();
     });
   };

@@ -4,6 +4,7 @@ import { useQueryState } from "nuqs";
 import { useEffect } from "react";
 import { typingIn } from "@/components/library/keys";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { scrollBehavior } from "@/lib/shell/motion";
 
 export interface SectionAct {
   /** One lowercase letter. */
@@ -22,7 +23,7 @@ function runAct(act: SectionAct): boolean {
   if (!el) return false;
   if (el.tagName === "FORM") {
     el.closest("details")?.setAttribute("open", "");
-    el.scrollIntoView({ block: "start", behavior: "smooth" });
+    el.scrollIntoView({ block: "start", behavior: scrollBehavior() });
     el.querySelector<HTMLElement>("input:not([type=hidden]),select,textarea,button")?.focus({ preventScroll: true });
   } else {
     (el.tagName === "BUTTON" ? el : (el.querySelector<HTMLElement>("button") ?? el)).click();
@@ -56,7 +57,7 @@ export function SectionKeys({ acts = [] }: { acts?: SectionAct[] }) {
         e.preventDefault();
         const next = at < 0 ? (key === "j" ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + (key === "j" ? 1 : -1)));
         list[next].focus({ preventScroll: true });
-        list[next].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
       } else if (key === "e" && at >= 0) {
         const ev = list[at].dataset.ev;
         if (ev) {

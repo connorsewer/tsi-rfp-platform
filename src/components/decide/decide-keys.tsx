@@ -4,6 +4,7 @@ import { useQueryState } from "nuqs";
 import { useEffect } from "react";
 import { typingIn } from "@/components/library/keys";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { scrollBehavior } from "@/lib/shell/motion";
 
 function sections(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>("[data-section]")];
@@ -12,7 +13,7 @@ function sections(): HTMLElement[] {
 function jumpToForm(): boolean {
   const form = document.getElementById("pursue-form");
   if (!form) return false;
-  form.scrollIntoView({ block: "start", behavior: "smooth" });
+  form.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   form.querySelector<HTMLElement>("input:not([type=hidden]),select,textarea,button")?.focus({ preventScroll: true });
   return true;
 }
@@ -45,7 +46,7 @@ export function DecideKeys({ hasForm }: { hasForm: boolean }) {
         const fold = list[next].closest("details");
         if (fold && !fold.open) fold.open = true;
         list[next].focus({ preventScroll: true });
-        list[next].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
       } else if (key === "e" && at >= 0) {
         const ev = list[at].dataset.ev;
         if (ev) {
