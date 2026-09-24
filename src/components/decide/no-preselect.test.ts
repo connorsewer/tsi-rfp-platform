@@ -62,14 +62,17 @@ describe("TierForm", () => {
 });
 
 describe("PreDecisionForm and ApprovePlanForm", () => {
-  it("require a rationale before the act is possible", () => {
+  it("pre-decision work needs a rationale; plan approval's kick-off reason is optional (D-066)", () => {
     const pre = renderToStaticMarkup(
       createElement(PreDecisionForm, { rfpId: "r", actorId: "nikki.parker", defaultCapHours: 8, capApprover: "CRO", permitted: ["package_capture"], prohibited: ["pricing"], submit }),
     );
     expect(submitButton(pre)).toMatch(/disabled/);
     expect(submitButton(pre)).toContain("Authorize pre-decision work");
     const plan = renderToStaticMarkup(createElement(ApprovePlanForm, { rfpId: "r", actorId: "nikki.parker", submit }));
-    expect(submitButton(plan)).toMatch(/disabled/);
+    expect(submitButton(plan)).not.toMatch(/\sdisabled(=""|\s|>)/);
     expect(submitButton(plan)).toContain("Approve the plan and start drafting");
+    expect(plan).toContain("(optional)");
+    const held = renderToStaticMarkup(createElement(ApprovePlanForm, { rfpId: "r", actorId: "nikki.parker", held: true, submit }));
+    expect(held).not.toContain("kickoff_waiver_reason");
   });
 });
