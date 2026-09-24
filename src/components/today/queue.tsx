@@ -1,3 +1,4 @@
+import { timeOfDay } from "@/lib/format/date";
 import Link from "next/link";
 import { LoaderCircle } from "lucide-react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -142,7 +143,7 @@ export function DoneQueue({ done, selectedId }: { done: DoneAct[]; selectedId: s
                 <span className="mt-px block truncate text-meta leading-4 text-muted-foreground">{d.objectLabel || "No RFP"}</span>
               </span>
               <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">
-                {new Date(d.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE })}
+                {timeOfDay(d.at)}
               </span>
             </Link>
           </li>

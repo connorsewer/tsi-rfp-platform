@@ -15,7 +15,8 @@ import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
 import type { ExpertVerdict } from "@/lib/library/expert-verdicts";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
-import { fmt, originLabel, plural, shelfLabel, shortDate } from "../labels";
+import { countGrouped } from "@/lib/format/count";
+import { fmt, originLabel, shelfLabel, shortDate } from "../labels";
 import { TSI_ZONE } from "@/lib/time/zone";
 
 type Item = ContentDetail["item"];
@@ -102,7 +103,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
     ],
     ["Shelf", shelfLabel(m.shelf ?? "documents")],
     ["SharePoint path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
-    ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${plural(m.page_count, "page")}` : ""}`],
+    ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
   ];
   return (
     <section aria-labelledby="doc-h" className="mb-5 rounded-md border border-border bg-surface p-4">
@@ -421,7 +422,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
         )}
         {r.variants.length > 0 && (
           <li>
-            {plural(r.variants.length, "other entry", "other entries")} {r.variants.length === 1 ? "says" : "say"} the same thing and {r.variants.length === 1 ? "is" : "are"} folded into this one, so {r.variants.length === 1 ? "its" : "their"} wording finds it too:{" "}
+            {countGrouped(r.variants.length, "other entry", "other entries")} {r.variants.length === 1 ? "says" : "say"} the same thing and {r.variants.length === 1 ? "is" : "are"} folded into this one, so {r.variants.length === 1 ? "its" : "their"} wording finds it too:{" "}
             {r.variants.slice(0, 5).map((v, i) => (
               <span key={v.id}>
                 {i > 0 && "; "}
@@ -599,7 +600,7 @@ export function EntryNotices({
 /** Where the use count comes from, said once: the header and the side column read the same (L-14). */
 export function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
   if (!item.usage_count) return null;
-  return `${lead}${plural(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
+  return `${lead}${countGrouped(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
 }
 
 export function SideFacts({
@@ -648,7 +649,7 @@ export function SideFacts({
           Review and use
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-          <Fact k="Rechecked">{item.review_cadence ? label(item.review_cadence) : cadence ? `Every ${plural(cadence.months, "month")}, ${item.domain_tags.length ? "by policy for its topic" : "the policy default"}` : missing("Not set")}</Fact>
+          <Fact k="Rechecked">{item.review_cadence ? label(item.review_cadence) : cadence ? `Every ${countGrouped(cadence.months, "month")}, ${item.domain_tags.length ? "by policy for its topic" : "the policy default"}` : missing("Not set")}</Fact>
           {/* Only an approved entry has a recheck date; the row says nothing on the others. */}
           {APPROVED.has(item.trust_status) && (
             <Fact k="Next recheck">

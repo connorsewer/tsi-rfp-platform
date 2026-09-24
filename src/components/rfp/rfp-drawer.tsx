@@ -1,13 +1,12 @@
 "use client";
 
+import { count } from "@/lib/format/count";
 import { ArrowRight, CircleCheck, FileText } from "lucide-react";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { label } from "@/components/rfp/labels";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { RfpBrief } from "@/lib/rfp/brief";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function Section({ title, href, more, children }: { title: string; href: string; more: string; children: React.ReactNode }) {
   return (
@@ -35,7 +34,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
   const root = `/rfps/${rfpId}`;
   const close = () => void setParam(null);
   const { requirements: r } = brief;
-  const summary = [plural(brief.files.length, "file"), r.questions + r.instructions > 0 && plural(r.questions + r.instructions, "requirement")].filter(Boolean).join(" · ");
+  const summary = [count(brief.files.length, "file"), r.questions + r.instructions > 0 && count(r.questions + r.instructions, "requirement")].filter(Boolean).join(" · ");
 
   return (
     <>
@@ -110,7 +109,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
               <p className="text-table text-muted-foreground">None read yet.</p>
             ) : (
               <p className="text-table">
-                {plural(r.questions, "question")} to answer, {plural(r.instructions, "instruction")} to follow
+                {count(r.questions, "question")} to answer, {count(r.instructions, "instruction")} to follow
                 {r.mandatory > 0 && <span className="text-muted-foreground"> · {r.mandatory} mandatory</span>}
               </p>
             )}

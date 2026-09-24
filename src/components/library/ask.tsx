@@ -1,5 +1,6 @@
 "use client";
 
+import { usdFine } from "@/lib/format/money";
 import { useState, useTransition } from "react";
 import Form from "next/form";
 import Link from "next/link";
@@ -31,8 +32,6 @@ export function AskForm({ initial }: { initial: string }) {
     </Form>
   );
 }
-
-const usd = (n: number) => `$${n < 0.01 ? n.toFixed(3) : n.toFixed(2)}`;
 
 /** Citation markers read as the entries' places in the list; the copy leaves them out. */
 function withoutMarkers(text: string) {
@@ -74,7 +73,7 @@ export function ComposeAnswer({
           {pending ? "Writing from these entries…" : "Write a suggested answer"}
         </Button>
         <span className="text-meta text-muted-foreground">
-          {estimate !== null ? `About ${usd(estimate)}. ` : ""}Written from these {ids.length} entries only, and not saved.
+          {estimate !== null ? `About ${usdFine(estimate)}. ` : ""}Written from these {ids.length} entries only, and not saved.
         </span>
         {problem && (
           <p role="alert" className="w-full text-table text-destructive">
@@ -92,7 +91,7 @@ export function ComposeAnswer({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <GovernanceChip family="unverified" label="Suggested" icon="circle-dashed" />
-          <span className="text-meta text-muted-foreground">Not checked against the sources. Cost {usd(answer.cost_usd)}.</span>
+          <span className="text-meta text-muted-foreground">Not checked against the sources. Cost {usdFine(answer.cost_usd)}.</span>
         </div>
         <Button
           variant="ghost"

@@ -1,3 +1,5 @@
+import { monthDay } from "@/lib/format/date";
+import { usd } from "@/lib/format/money";
 import { CircleCheck, OctagonX } from "lucide-react";
 import Link from "next/link";
 import { label } from "@/components/rfp/labels";
@@ -19,7 +21,6 @@ import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
 import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
-import { TSI_ZONE } from "@/lib/time/zone";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -31,10 +32,6 @@ const KEY_ENV_VAR: Record<string, string> = {
   azure: "AZURE_API_KEY",
   google: "GOOGLE_API_KEY",
 };
-
-
-const money = (n: number) => `$${n.toFixed(2)}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 /**
  * docs/ui/pages/settings.md (WO-UI-29), redrawn in the design audit: one frame, a group per
@@ -64,7 +61,7 @@ export default async function SettingsPage() {
             <span>{label(working)} is the working provider</span>
             {workingRow && workingRow.ceiling_usd > 0 && (
               <>
-                <Meter value={workingRow.spent_usd} max={workingRow.ceiling_usd} label={`${label(working)} spend against its ceiling`} valueText={`${money(workingRow.spent_usd)} of ${money(workingRow.ceiling_usd)}`} barClassName="w-16" />
+                <Meter value={workingRow.spent_usd} max={workingRow.ceiling_usd} label={`${label(working)} spend against its ceiling`} valueText={`${usd(workingRow.spent_usd)} of ${usd(workingRow.ceiling_usd)}`} barClassName="w-16" />
               </>
             )}
           </span>
@@ -126,7 +123,7 @@ export default async function SettingsPage() {
         <SettingsGroup
           id="spend"
           title="Spend"
-          description={<>The gateway refuses a call that would cross a ceiling.{view.window_start ? ` Counted since ${day(view.window_start)}.` : ""}</>}
+          description={<>The gateway refuses a call that would cross a ceiling.{view.window_start ? ` Counted since ${monthDay(view.window_start)}.` : ""}</>}
           aside={<PendingApproval approver={ceilings.approver} href="/policy#spend.ceilings_usd" title={ceilings.note} />}
         >
           <Table aria-label="Spend against each provider's ceiling">
@@ -148,10 +145,10 @@ export default async function SettingsPage() {
                   </TableHead>
                   <TableCell>
                     {s.ceiling_usd > 0 ? (
-                      <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${money(s.spent_usd)} of ${money(s.ceiling_usd)}`} />
+                      <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${usd(s.spent_usd)} of ${usd(s.ceiling_usd)}`} />
                     ) : (
                       <span className="text-muted-foreground">
-                        {money(s.spent_usd)} · no ceiling, so calls are off
+                        {usd(s.spent_usd)} · no ceiling, so calls are off
                       </span>
                     )}
                   </TableCell>
@@ -164,7 +161,7 @@ export default async function SettingsPage() {
                     ) : s.ceiling_usd === 0 ? (
                       <span className="text-muted-foreground">Off</span>
                     ) : (
-                      money(Math.max(0, s.ceiling_usd - s.spent_usd))
+                      usd(Math.max(0, s.ceiling_usd - s.spent_usd))
                     )}
                   </TableCell>
                 </TableRow>
@@ -194,7 +191,7 @@ export default async function SettingsPage() {
                 <TableHead scope="row" className="h-auto bg-transparent text-table font-medium text-foreground">
                   Total, all time
                 </TableHead>
-                <TableCell className="font-medium">{money(view.total_usd)}</TableCell>
+                <TableCell className="font-medium">{usd(view.total_usd)}</TableCell>
                 <TableCell />
               </TableRow>
             </TableFooter>
@@ -228,7 +225,7 @@ export default async function SettingsPage() {
                       </Link>
                     </TableCell>
                     <TableCell className="text-right">{r.runs}</TableCell>
-                    <TableCell className="text-right">{money(r.total_usd)}</TableCell>
+                    <TableCell className="text-right">{usd(r.total_usd)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -1,3 +1,4 @@
+import { count } from "@/lib/format/count";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
@@ -188,10 +189,6 @@ function earliestDeadline(db: Db, rfpIds: string[]): string | null {
   return dates[0] ?? null;
 }
 
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
 /** "Danielle (Dani) Smathers" reads as "Dani Smathers". */
 function spokenName(name: string): string {
   const m = /^(\S+)\s+\(([^)]+)\)\s+(.+)$/.exec(name.trim());
@@ -299,12 +296,12 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         ...base,
         id: `confirm_fields:${rfp.rfp_id}`,
         kind: "confirm_fields",
-        title: missing === open.length ? `Fill or waive ${plural(open.length, "missing field")}` : `Confirm ${plural(open.length, "field")}`,
+        title: missing === open.length ? `Fill or waive ${count(open.length, "missing field")}` : `Confirm ${count(open.length, "field")}`,
         objectLabel: missing === open.length ? `${short} · not stated in the package text` : `${short} · ${parts.join(", ")}`,
         dueAt: next?.planned_at ?? null,
         dueLabel: null,
         evidenceSummary:
-          `${read} ${missing === open.length ? `These ${plural(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
+          `${read} ${missing === open.length ? `These ${count(open.length, "field")} weren't stated there.` : `${parts.join(", ")} after reading it.`}` +
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
           " Leave a field empty to keep it open.",
         href: `${root}/extraction`,
@@ -330,11 +327,11 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         ...base,
         id: `decide_gates:${rfp.rfp_id}`,
         kind: "decide_gates",
-        title: `Decide ${plural(gates.length, "gate")}`,
+        title: `Decide ${count(gates.length, "gate")}`,
         objectLabel: `${short} · suggested ${suggestion}`,
         dueAt: gateMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${plural(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
+        evidenceSummary: `${count(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
         stage: "The RFP › Requirements",
         formKind: "decide_gates",
@@ -393,10 +390,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         id: `approve_plan:${rfp.rfp_id}`,
         kind: "approve_plan",
         title: "Approve the plan",
-        objectLabel: `${short} · ${plural(rfpMilestones.length, "milestone")}`,
+        objectLabel: `${short} · ${count(rfpMilestones.length, "milestone")}`,
         dueAt: first.planned_at,
         dueLabel: null,
-        evidenceSummary: `The plan has ${plural(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
+        evidenceSummary: `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
         href: `${root}/plan`,
         stage: "Plan & assign",
         formKind: "stage_form",
@@ -421,11 +418,11 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         ...base,
         id: `review_answers:${rfp.rfp_id}`,
         kind: "review_answers",
-        title: `Review ${plural(inReview.length, "answer")}`,
+        title: `Review ${count(inReview.length, "answer")}`,
         objectLabel: `${short} · ${tally}`,
         dueAt: draftMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${tally}. Nothing is approved until someone approves it by name.`,
+        evidenceSummary: `${count(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${tally}. Nothing is approved until someone approves it by name.`,
         href: `${root}/drafting?filter=review`,
         stage: "Draft › Answers",
         formKind: "review_answers",
@@ -454,11 +451,11 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           ...base,
           id: `draft_assigned:${rfp.rfp_id}`,
           kind: "draft_assigned",
-          title: `Draft ${plural(mine.length, "question")} assigned to you`,
+          title: `Draft ${count(mine.length, "question")} assigned to you`,
           objectLabel: `${short} · ${shown}`,
           dueAt: draftMilestone?.planned_at ?? null,
           dueLabel: null,
-          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Draft › Answers shows them under Needs me.`,
+          evidenceSummary: `You own ${count(mine.length, "question")} on ${short} with no draft yet: ${shown}. Draft › Answers shows them under Needs me.`,
           href: `${root}/drafting?filter=mine`,
           stage: "Draft › Answers",
           formKind: "link",
@@ -489,7 +486,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       const ref = req?.source_label ?? "an answer";
       const counts = hard.length ? countVerdicts(hard) : null;
       const what = hard.length ? hard.map((f) => flagPhrase(f)).join(", ") : overridden.map(String).join(", ");
-      const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : plural(overridden.length, "flag");
+      const over = hard.length ? hard.map((f) => lowerFirst(encodeFlag(f).label)).join(" and ") : count(overridden.length, "flag");
       const reason = (ev.metadata.override_reason as string | undefined) ?? ev.reason;
       drafts.push({
         ...base,
@@ -538,7 +535,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       const moves = addenda.flatMap((a) => a.dates);
       const names = addenda.map((a) => a.name);
       const what = [
-        mentioned.size ? `names ${plural(mentioned.size, "question")}` : "",
+        mentioned.size ? `names ${count(mentioned.size, "question")}` : "",
         moves.length ? `moves the ${moves.map((d) => (d.field === "submission_deadline" ? "submission deadline" : "questions deadline")).join(" and ")}` : "",
       ].filter(Boolean);
       drafts.push({
@@ -552,7 +549,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         evidenceSummary:
           `${names.join(", ")} arrived after the questions were read.` +
           (what.length ? ` ${addenda.length === 1 ? "It" : "Together they"} ${what.join(" and ")}.` : "") +
-          (drafted ? ` ${plural(drafted, "answer")} already drafted may need another look.` : "") +
+          (drafted ? ` ${count(drafted, "answer")} already drafted may need another look.` : "") +
           " Read it on Files, apply what holds and mark it checked.",
         href: `${root}/package`,
         stage: "The RFP › Files",
@@ -569,10 +566,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         id: `start_final_qa:${rfp.rfp_id}`,
         kind: "start_final_qa",
         title: "Start final QA",
-        objectLabel: `${short} · all ${plural(qa.questions, "question")} approved`,
+        objectLabel: `${short} · all ${count(qa.questions, "question")} approved`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `Every one of the ${plural(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
+        evidenceSummary: `Every one of the ${count(qa.questions, "question")} on ${short} has an approved answer. Final QA is a person reading the whole package before anyone authorizes it.`,
         href: `${root}/submission#s-final-qa`,
         stage: "Submit › Checklist",
         formKind: "stage_form",
@@ -693,13 +690,13 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     drafts.push({
       id: "classify_intake:queue",
       kind: "classify_intake",
-      title: `Decide ${plural(received.length, "intake item")}`,
+      title: `Decide ${count(received.length, "intake item")}`,
       objectLabel: `Intake · oldest arrived ${shortDate(oldest.received_datetime)}`,
       rfpId: null,
       rfpName: null,
       dueAt: new Date(new Date(oldest.received_datetime).getTime() + 2 * DAY).toISOString(),
       dueLabel: null,
-      evidenceSummary: `${plural(received.length, "item")} arrived and ${received.length === 1 ? "is" : "are"} waiting on a decision. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to confirm what it is and what happens next.`,
+      evidenceSummary: `${count(received.length, "item")} arrived and ${received.length === 1 ? "is" : "are"} waiting on a decision. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to confirm what it is and what happens next.`,
       href: "/intake",
       stage: "Intake",
       formKind: "classify_intake",
@@ -823,14 +820,14 @@ function libraryReview(db: Db, actorId: string): Draft | null {
   return {
     id: `library_review:${actorId}`,
     kind: "library_review",
-    title: `Review ${plural(mine, "library item")}`,
+    title: `Review ${count(mine, "library item")}`,
     objectLabel: `Library · you own ${mine === 1 ? "it" : "them"}`,
     rfpId: null,
     rfpName: null,
     dueAt: target,
     dueLabel: "Weekly",
     group: "anytime",
-    evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
+    evidenceSummary: `${count(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
     href: "/content/review",
     stage: "Library › To review",
     formKind: "library_review",
@@ -854,7 +851,7 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
   return {
     id: actorId === DEMO_ACTOR_ID ? "recheck_library:library" : `recheck_library:${actorId}`,
     kind: "recheck_library",
-    title: `Recheck ${plural(items.length, "library answer")}`,
+    title: `Recheck ${count(items.length, "library answer")}`,
     objectLabel: `Library · ${parts.join(", ")}`,
     rfpId: null,
     rfpName: null,
@@ -890,9 +887,9 @@ function sourceChangedAct(db: Db, actorId: string): Draft | null {
     id: actorId === DEMO_ACTOR_ID ? "source_changed:library" : `source_changed:${actorId}`,
     kind: "source_changed",
     title: items.every((c) => c.kind === "retired")
-      ? `Redraft ${plural(items.length, "answer")} whose library sources were archived`
-      : `Look again at ${plural(items.length, "answer")} whose library ${items.some((c) => c.kind === "retired") ? "sources" : "text"} changed`,
-    objectLabel: rfps === 1 ? `${shortNameOf(db, first.rfp_id) ?? first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${plural(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
+      ? `Redraft ${count(items.length, "answer")} whose library sources were archived`
+      : `Look again at ${count(items.length, "answer")} whose library ${items.some((c) => c.kind === "retired") ? "sources" : "text"} changed`,
+    objectLabel: rfps === 1 ? `${shortNameOf(db, first.rfp_id) ?? first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${count(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
     rfpId: rfps === 1 ? first.rfp_id : null,
     rfpName: rfps === 1 ? first.rfp_name : null,
     // The answers go out with their RFP: the nearest submission among them (audit T-05).
@@ -949,11 +946,11 @@ function renewDocuments(db: Db, actorId: string, now: Date): Draft | null {
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
   const expiring = docs.length - expired;
-  const counts = [expired ? `${plural(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${plural(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
+  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
   return {
     id: actorId === DEMO_ACTOR_ID ? "renew_documents:library" : `renew_documents:${actorId}`,
     kind: "renew_documents",
-    title: `Renew ${plural(docs.length, "document")}`,
+    title: `Renew ${count(docs.length, "document")}`,
     objectLabel: `Library · ${expired ? `${expired} expired` : "expiring"}${expiring && expired ? `, ${expiring} expiring` : ""}`,
     rfpId: null,
     rfpName: null,
@@ -982,15 +979,15 @@ function directoryGapsAct(db: Db): Draft | null {
   const parts = [
     owners && `${owners} without an owner`,
     backups && `${backups} without a backup`,
-    leavers.length && `${plural(leavers.length, "person", "people")} left`,
+    leavers.length && `${count(leavers.length, "person", "people")} left`,
   ].filter(Boolean);
   const leaverLine = leavers.length
-    ? ` ${leavers.map((l) => l.name).join(" and ")} left with ${plural(leavers.reduce((n, l) => n + l.questions.length, 0), "open question")} still in their name.`
+    ? ` ${leavers.map((l) => l.name).join(" and ")} left with ${count(leavers.reduce((n, l) => n + l.questions.length, 0), "open question")} still in their name.`
     : "";
   return {
     id: "directory_gaps:sme",
     kind: "directory_gaps",
-    title: `Fill ${plural(total, "gap")} in the SME directory`,
+    title: `Fill ${count(total, "gap")} in the SME directory`,
     objectLabel: `SME directory · ${parts.join(", ")}`,
     rfpId: null,
     rfpName: null,

@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/format/count";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -12,7 +13,6 @@ import { ActBar, DetailScroll } from "./act-parts";
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const areaName = (g: DirectoryGap) => [g.subject ?? label(g.domain), g.line_of_business ? label(g.line_of_business) : null].filter(Boolean).join(" · ");
 
 /** One gap: the area, what it lacks, and a person picker that names them in one click. */
@@ -110,7 +110,7 @@ export function DirectoryGapsForm({
                   <span className="min-w-0 flex-1">
                     {l.name}{" "}
                     <span className="text-muted-foreground">
-                      · {[l.questions.length && plural(l.questions.length, "open question"), l.sme_questions && `${plural(l.sme_questions, "SME question")} waiting`].filter(Boolean).join(", ")}
+                      · {[l.questions.length && count(l.questions.length, "open question"), l.sme_questions && `${count(l.sme_questions, "SME question")} waiting`].filter(Boolean).join(", ")}
                     </span>
                   </span>
                   {l.successor && l.questions.length > 0 ? (

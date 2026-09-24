@@ -1,7 +1,7 @@
+import { usdCompact } from "@/lib/format/money";
 import Link from "next/link";
 import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
-import { money } from "./format";
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "–");
 
@@ -35,7 +35,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
               <span className="min-w-12 text-right text-meta text-muted-foreground tabular-nums">
                 <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
                 {share && <span> · {share}</span>}
-                {s.valued > 0 && <span className="hidden @xl:inline"> · {money(s.value_usd)}</span>}
+                {s.valued > 0 && <span className="hidden @xl:inline"> · {usdCompact(s.value_usd)}</span>}
               </span>
             </li>
           );
@@ -47,7 +47,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
             {f.awaiting.count} submitted {f.awaiting.count === 1 ? "bid has" : "bids have"} no outcome yet
           </Link>
           {f.awaiting.over_90_days > 0 && `, ${f.awaiting.over_90_days} of them due more than 90 days ago`}
-          {f.awaiting.value_usd > 0 && ` · ${money(f.awaiting.value_usd)} in contract value`}.
+          {f.awaiting.value_usd > 0 && ` · ${usdCompact(f.awaiting.value_usd)} in contract value`}.
         </p>
       )}
     </div>

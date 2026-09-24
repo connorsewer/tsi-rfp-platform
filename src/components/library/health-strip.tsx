@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Meter } from "@/components/tsi/meter";
 import type { LibraryHealth } from "@/lib/library/load";
-import { fmt, plural } from "./labels";
+import { countGrouped } from "@/lib/format/count";
+import { fmt } from "./labels";
 
 function Stat({ label, figure, of, share, note }: { label: string; figure: React.ReactNode; of?: number; share?: number | null; note?: React.ReactNode }) {
   return (
@@ -45,7 +46,7 @@ export function HealthStrip({ health: h }: { health: LibraryHealth }) {
         figure={fmt(h.reviewed)}
         of={h.total}
         share={share(h.reviewed)}
-        note={h.medianDaysSinceReview === null ? undefined : `Median ${plural(h.medianDaysSinceReview, "day")} since review`}
+        note={h.medianDaysSinceReview === null ? undefined : `Median ${countGrouped(h.medianDaysSinceReview, "day")} since review`}
       />
       <Stat
         label="Stale"

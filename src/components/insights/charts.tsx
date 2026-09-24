@@ -1,11 +1,12 @@
 "use client";
 
+import { usdCompact } from "@/lib/format/money";
 import { Bar, BarChart, CartesianGrid, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis, type RectangleProps, type TooltipContentProps } from "recharts";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@number-flow/react";
 import type { QuarterResult, StageCount } from "@/lib/insights/leadership";
-import { RECEDE, SERIES, money } from "./format";
+import { RECEDE, SERIES } from "./format";
 
 /**
  * Insights charts. dataviz rules: a neutral data ramp (ink, then the gray that recedes), so
@@ -34,7 +35,7 @@ function Tip({ active, payload, label }: TooltipContentProps) {
 const stageHref = (key: string) => (key === "awaiting" ? "/rfps?view=awaiting-outcome" : `/rfps?stage=${key}`);
 
 const stageDetail = (s: StageCount) =>
-  `${s.label}: ${s.count} ${s.count === 1 ? "RFP" : "RFPs"}${s.valued > 0 ? `, ${money(s.value_usd)} estimated${s.valued < s.count ? ` (${s.valued} of ${s.count} valued)` : ""}` : ""}`;
+  `${s.label}: ${s.count} ${s.count === 1 ? "RFP" : "RFPs"}${s.valued > 0 ? `, ${usdCompact(s.value_usd)} estimated${s.valued < s.count ? ` (${s.valued} of ${s.count} valued)` : ""}` : ""}`;
 
 /**
  * Open RFPs by stage, in process order. Plain rows rather than an SVG chart: the label, a
@@ -54,7 +55,7 @@ export function StageChart({ stages }: { stages: StageCount[] }) {
             </span>
             <span className="min-w-12 text-right text-meta text-muted-foreground tabular-nums">
               <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
-              {s.valued > 0 && <span> · {money(s.value_usd)}</span>}
+              {s.valued > 0 && <span> · {usdCompact(s.value_usd)}</span>}
               <span className="sr-only"> {s.count === 1 ? "RFP" : "RFPs"}</span>
             </span>
           </>

@@ -1,3 +1,4 @@
+import { monthDay } from "@/lib/format/date";
 import { Bot } from "lucide-react";
 import { headers } from "next/headers";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
@@ -11,14 +12,14 @@ import { getDb } from "@/lib/domain/db";
 import { agentAccessOn, keyState, listAgentKeys } from "@/lib/agent/keys";
 import { openRequestViews } from "@/lib/agent/requests";
 import { agentSpendToday } from "@/lib/agent/spend";
+import { usd } from "@/lib/format/money";
 import { AGENT_PATH } from "@/lib/shell/site-gate";
-import { TSI_ZONE } from "@/lib/time/zone";
 import { CopyText, NewKeyForm, RevokeButton } from "./key-forms";
 
 export const metadata = { title: "Agents · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE }) : "Never");
+const day = (iso: string | null) => (iso ? monthDay(iso) : "Never");
 const STATE_WORD = { active: "Live", expired: "Expired", revoked: "Revoked" } as const;
 
 /**
@@ -110,7 +111,7 @@ export default async function AgentsPage() {
                         </TableCell>
                         <TableCell>{k.lanes.join(", ")}</TableCell>
                         <TableCell className="text-right whitespace-nowrap tabular-nums">
-                          ${agentSpendToday(db, k.name).toFixed(2)} of ${k.daily_cap_usd.toFixed(2)}
+                          {usd(agentSpendToday(db, k.name))} of {usd(k.daily_cap_usd)}
                         </TableCell>
                         <TableCell>{state === "active" ? day(k.expires_at) : STATE_WORD[state]}</TableCell>
                         <TableCell>{day(k.last_used_at)}</TableCell>

@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/format/count";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -15,9 +16,6 @@ export interface OwnerPerson {
   name: string;
   department: string | null;
 }
-
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Write › Answers, list header. Who writes what: the owner count, and a sheet with the two
@@ -91,7 +89,7 @@ export function OwnerSheet({
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Question owners</SheetTitle>
             <SheetDescription className="text-table">
-              Who writes each answer. {plural(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no owner. Each change goes on the record with your name.
+              Who writes each answer. {count(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no owner. Each change goes on the record with your name.
             </SheetDescription>
           </SheetHeader>
 
@@ -122,7 +120,7 @@ export function OwnerSheet({
                 }
               >
                 {filling && <LoaderCircle aria-hidden className="animate-spin" />}
-                Fill {plural(unassigned, "question")} from domain owners
+                Fill {count(unassigned, "question")} from domain owners
               </Button>
               <span className="text-meta text-muted-foreground">
                 Records as <b className="font-medium text-foreground">{actorName}</b>
@@ -158,7 +156,7 @@ export function OwnerSheet({
                 placeholder="Choose which questions"
                 options={[
                   ...(unassigned > 0 ? [{ value: "unassigned", label: `Every question without an owner (${unassigned})` }] : []),
-                  ...sections.map((s) => ({ value: `section:${s.section}`, label: `${s.section} (${plural(s.count, "question")})` })),
+                  ...sections.map((s) => ({ value: `section:${s.section}`, label: `${s.section} (${count(s.count, "question")})` })),
                 ]}
               />
               {group.startsWith("section:") && <p className={HELP}>Every question in the section, including ones that already have an owner.</p>}
@@ -181,7 +179,7 @@ export function OwnerSheet({
               </label>
               <Textarea id={`${ids}-reason`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-14" />
             </div>
-            <ActFooter act={size > 0 ? `Assign ${plural(size, "question")}` : "Assign questions"} actorName={actorName} pending={pending} missing={missing} error={error} />
+            <ActFooter act={size > 0 ? `Assign ${count(size, "question")}` : "Assign questions"} actorName={actorName} pending={pending} missing={missing} error={error} />
           </form>
         </SheetContent>
       </Sheet>

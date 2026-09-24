@@ -1,3 +1,5 @@
+import { weekdayMonthDay } from "@/lib/format/date";
+import { usd } from "@/lib/format/money";
 import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
@@ -66,7 +68,6 @@ import {
   sendAnswerBack,
   writeAnswer,
 } from "../review/actions";
-import { TSI_ZONE } from "@/lib/time/zone";
 
 const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
@@ -79,8 +80,6 @@ const EMPTY_FILTER: Record<AnswerFilter, string> = {
 
 export const metadata = { title: "Write · TSI RFX" };
 export const dynamic = "force-dynamic";
-
-const usd = (n: number) => `$${n.toFixed(2)}`;
 
 /**
  * docs/ui/pages/write-answers.md. Draft, check, edit and approve each answer on one
@@ -170,7 +169,7 @@ export default async function WriteAnswersPage({
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
-  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TSI_ZONE }) : "");
+  const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
   // Audit W-05: a question drafting already declined says so, with the saved reason.
   const decline = item ? undefined : declines.get(r.requirement_id);
   const declinedLine = decline

@@ -7,6 +7,7 @@ import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, mark
 import { CitationList } from "@/components/package/dock";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
+import { plural } from "@/lib/format/count";
 import type { ArtifactFileView, ArtifactView } from "@/lib/extract/requirements-view";
 import type { PersonnelFile, PersonnelState } from "@/lib/library/key-personnel";
 
@@ -84,7 +85,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
     line = (
       <>
         <span>
-          {plural(team!.kind, teamAttached.length)}: {teamAttached.map((f) => f.person).join(", ")}
+          {fileWord(team!.kind, teamAttached.length)}: {teamAttached.map((f) => f.person).join(", ")}
         </span>
         {choose("Change")}
         {remove}
@@ -96,8 +97,8 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
       <>
         <span>
           {covering
-            ? `${covering} ${covering === 1 ? "person who covers" : "people who cover"} this RFP ${covering === 1 ? "has a" : "have"} current ${plural(team.kind, covering).toLowerCase()}`
-            : `${team.proposals.length} current ${plural(team.kind, team.proposals.length).toLowerCase()} on the People shelf`}
+            ? `${covering} ${covering === 1 ? "person who covers" : "people who cover"} this RFP ${covering === 1 ? "has a" : "have"} current ${fileWord(team.kind, covering).toLowerCase()}`
+            : `${team.proposals.length} current ${fileWord(team.kind, team.proposals.length).toLowerCase()} on the People shelf`}
         </span>
         {choose("Choose")}
       </>
@@ -167,7 +168,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   );
 }
 
-const plural = (kind: PersonnelState["kind"], n: number) => (kind === "resume" ? (n === 1 ? "Resume" : "Resumes") : n === 1 ? "Bio" : "Bios");
+const fileWord = (kind: PersonnelState["kind"], n: number) => plural(n, kind === "resume" ? "Resume" : "Bio");
 
 function staleNote(f: PersonnelFile, kind: PersonnelState["kind"]): string {
   return f.state === "left" ? `${f.person} has left TSI.` : `${f.person}'s ${kind} has a newer version.`;
@@ -202,7 +203,7 @@ function PersonnelPicker({ team, pending, onAttach, onCancel }: { team: Personne
       </span>
       <span className="flex items-center gap-2">
         <Button size="xs" variant="outline" disabled={pending || picked.size === 0} onClick={() => onAttach([...picked])}>
-          Attach {picked.size || ""} {plural(team.kind, picked.size || 2).toLowerCase()}
+          Attach {picked.size || ""} {fileWord(team.kind, picked.size || 2).toLowerCase()}
         </Button>
         <Button size="xs" variant="ghost" disabled={pending} onClick={onCancel}>
           Cancel

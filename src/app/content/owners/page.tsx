@@ -1,5 +1,6 @@
 import { OwnerSuggestionList } from "@/components/library/owner-suggestions";
-import { fmt, plural, topicLabel } from "@/components/library/labels";
+import { countGrouped } from "@/lib/format/count";
+import { fmt, topicLabel } from "@/components/library/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
@@ -21,7 +22,7 @@ export default function SuggestedOwnersPage() {
     <PageFrame width="pane">
       <PageHeader
         title="Suggested owners"
-        meta={s.groups.length ? `${plural(s.suggested, "entry", "entries")} matched to ${plural(s.groups.length, "SME")} by topic and line of business` : undefined}
+        meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "SME")} by topic and line of business` : undefined}
       />
       {s.groups.length ? (
         <>
@@ -43,7 +44,7 @@ export default function SuggestedOwnersPage() {
       )}
       {(uncovered.length > 0 || s.no_topic > 0) && (
         <section className="flex flex-col gap-2">
-          <SectionHeading as="h2" title="Not on the SME map" meta={s.no_topic > 0 ? `${plural(s.no_topic, "entry", "entries")} with no topic yet` : undefined} />
+          <SectionHeading as="h2" title="Not on the SME map" meta={s.no_topic > 0 ? `${countGrouped(s.no_topic, "entry", "entries")} with no topic yet` : undefined} />
           {uncovered.length > 0 && (
             <>
               <ul className="flex flex-wrap gap-x-4 gap-y-1 text-table">

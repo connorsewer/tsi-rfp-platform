@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/format/count";
 import { ChevronDown, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -19,8 +20,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { OwnerSheet, type OwnerPerson } from "./owner-sheet";
 
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Audit W-12. The list's whole-RFP acts in one place: the next act as a button (Draft all, Stop,
@@ -105,12 +104,12 @@ export function ListActs({
           <DropdownMenuContent align="start" className="min-w-56">
             {lastTime && (
               <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
-                Start {plural(lastTime.ready, "question")} from the {lastTime.year} submission
+                Start {count(lastTime.ready, "question")} from the {lastTime.year} submission
               </DropdownMenuItem>
             )}
             {clean > 0 && (remaining > 0 || running) && (
               <DropdownMenuItem disabled={pending} onClick={() => setConfirmClean(true)}>
-                Approve {plural(clean, "clean answer")}
+                Approve {count(clean, "clean answer")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onClick={() => setOwnersOpen(true)}>Assign owners</DropdownMenuItem>
@@ -124,7 +123,7 @@ export function ListActs({
       <AlertDialog open={confirmClean} onOpenChange={setConfirmClean}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Approve {plural(clean, "clean answer")}?</AlertDialogTitle>
+            <AlertDialogTitle>Approve {count(clean, "clean answer")}?</AlertDialogTitle>
             <AlertDialogDescription>
               Each one had its checks run on this version with every claim supported, clears every confidence line in the policy, has no open question or unsupported inference, cites no library text that changed, and fits its limit. Each is approved on its own record, as you. Flagged answers are never in this set.
             </AlertDialogDescription>

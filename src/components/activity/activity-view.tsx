@@ -1,5 +1,7 @@
 "use client";
 
+import { timeOfDay } from "@/lib/format/date";
+import { usd } from "@/lib/format/money";
 import { ArrowDown, ArrowUp, Cpu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
@@ -23,7 +25,6 @@ const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtl
 const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
 // Days on TSI's clock, so an evening event groups under the same day in every browser.
 const dayKey = (iso: string) => dayInZone(new Date(iso), TSI_ZONE);
 function dayLabel(iso: string): string {
@@ -35,7 +36,6 @@ function dayLabel(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: TSI_ZONE });
 }
 const whenFull = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: TSI_ZONE });
-const usd = (n: number, digits = 2) => `$${n.toFixed(digits)}`;
 
 function toExport(r: ActivityRow): ExportRow {
   return {
@@ -236,7 +236,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     className={cn("cursor-pointer transition-colors duration-(--dur-1)", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
                   >
                     <td className={cn(TD, "pl-6 whitespace-nowrap text-muted-foreground", !ai && "max-md:pl-4", on && "shadow-[inset_2px_0_0_var(--activity)]")} title={whenFull(r.event_at)}>
-                      {time(r.event_at)}
+                      {timeOfDay(r.event_at)}
                     </td>
                     <td className={cn(TD, "max-w-0")}>
                       {r.person ? (

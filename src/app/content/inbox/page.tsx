@@ -1,5 +1,5 @@
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
-import { plural } from "@/components/library/labels";
+import { countGrouped } from "@/lib/format/count";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
@@ -23,8 +23,8 @@ export default function LibraryInboxPage() {
         meta={
           open.length || in_library ? (
             <>
-              {open.length ? `${plural(open.length, "answer")} to decide` : "Nothing to decide"}
-              {in_library > 0 && ` · ${plural(in_library, "approved answer")} already in the library word for word`}
+              {open.length ? `${countGrouped(open.length, "answer")} to decide` : "Nothing to decide"}
+              {in_library > 0 && ` · ${countGrouped(in_library, "approved answer")} already in the library word for word`}
             </>
           ) : undefined
         }

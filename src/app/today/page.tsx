@@ -1,3 +1,4 @@
+import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -276,7 +277,7 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
         <h2 className="text-title font-semibold text-balance">{done.title}</h2>
         <p className="mt-1 text-table text-muted-foreground">
           {done.objectLabel ? `${done.objectLabel} · ` : ""}
-          {actor}, {new Date(done.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE })}
+          {actor}, {monthDayTime(done.at)}
         </p>
         {done.reason && <p className="mt-4 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-table text-muted-foreground">{done.reason}</p>}
       </DetailScroll>
@@ -298,7 +299,7 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
       <p className="text-foreground">{text}</p>
       {view === "needs" && (
         <p className="mt-1 text-muted-foreground">
-          {nextDue ? `Next due across RFPs: ${new Date(nextDue).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TSI_ZONE })}. ` : "No RFP has a date coming up. "}
+          {nextDue ? `Next due across RFPs: ${weekdayMonthDay(nextDue)}. ` : "No RFP has a date coming up. "}
           <Link href="/rfps" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
             Open RFPs
           </Link>

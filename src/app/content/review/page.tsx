@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, TrustChip } from "@/components/library/detail/panels";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
-import { fmt, lobText, plural, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
+import { countGrouped } from "@/lib/format/count";
+import { fmt, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
@@ -58,8 +59,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         typeLabel(item.content_type),
         item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : null,
         item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)} LOB` : null,
-        item.usage_count ? `Used ${plural(item.usage_count, "time")}` : null,
-        detail!.sources.length ? plural(detail!.sources.length, "source") : null,
+        item.usage_count ? `Used ${countGrouped(item.usage_count, "time")}` : null,
+        detail!.sources.length ? countGrouped(detail!.sources.length, "source") : null,
         item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,
         detail!.conditions ? "Conditions apply" : null,
         item.metadata?.superseded_by || item.trust_status === "superseded" ? "Replaced by a newer version" : detail!.refine?.duplicate_of ? "Another entry says the same" : null,

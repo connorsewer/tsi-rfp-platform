@@ -9,7 +9,8 @@ import { encode } from "@/components/tsi/governance-map";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { TextLink } from "@/components/tsi/text-link";
 import type { CompareSide, Comparison, PairAct } from "@/lib/library/compare";
-import { plural, shortDate } from "./labels";
+import { countGrouped } from "@/lib/format/count";
+import { shortDate } from "./labels";
 
 type Resolve = (input: { act: PairAct; merged_text?: string; base_version?: number }) => Promise<{ ok: boolean; message: string }>;
 
@@ -88,7 +89,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
 
 function Side({ side: s, caption, keep, pending }: { side: CompareSide; caption: string; keep?: () => void; pending: boolean }) {
   const chip = encode("trust", s.trust_status);
-  const facts = [`Version ${s.version}`, s.usage_count ? `used ${plural(s.usage_count, "time")}` : null, s.updated ? `updated ${shortDate(s.updated)}` : null].filter(Boolean).join(" · ");
+  const facts = [`Version ${s.version}`, s.usage_count ? `used ${countGrouped(s.usage_count, "time")}` : null, s.updated ? `updated ${shortDate(s.updated)}` : null].filter(Boolean).join(" · ");
   return (
     <section aria-label={caption} className="flex min-w-0 flex-col rounded-md border border-border bg-surface">
       <div className="flex flex-col gap-1.5 border-b border-border px-4 py-3">

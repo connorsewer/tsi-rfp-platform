@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortc
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SCHEDULE_WORD, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { PRIORITY_FORMULA, PRIORITY_LEVELS, RISK_EXPLAIN } from "@/lib/shell/prioritize";
+import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
@@ -233,7 +234,7 @@ function useColumns(nowIso: string, acts: RowActs) {
       helper.accessor("spend_usd", {
         id: "spend",
         header: "AI cost",
-        cell: (c) => (c.getValue() ? `$${c.getValue().toFixed(2)}` : <span className="text-tertiary">$0.00</span>),
+        cell: (c) => (c.getValue() ? usd(c.getValue()) : <span className="text-tertiary">$0.00</span>),
       }),
       helper.display({ id: "menu", header: () => <span className="sr-only">Actions</span>, cell: (c) => <RowMenu row={c.row.original} acts={acts} /> }),
     ]);

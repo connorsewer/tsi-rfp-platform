@@ -96,10 +96,5 @@ export function shortDate(iso: string | null | undefined, now = new Date()): str
   return d.toLocaleDateString("en-US", d.getUTCFullYear() === now.getUTCFullYear() ? SHORT_DATE : LONG_DATE);
 }
 
-export function fmt(n: number): string {
-  return n.toLocaleString("en-US");
-}
-
-export function plural(n: number, one: string, many = `${one}s`): string {
-  return `${fmt(n)} ${n === 1 ? one : many}`;
-}
+/** 12450 reads "12,450" (en-US). */
+export { groupedNumber as fmt } from "@/lib/format/count";

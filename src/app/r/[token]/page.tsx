@@ -1,3 +1,4 @@
+import { weekdayMonthDay } from "@/lib/format/date";
 import type { Metadata } from "next";
 import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
 import { ChevronRight } from "lucide-react";
@@ -16,7 +17,6 @@ import type { ReviewRequestRow } from "@/lib/review/review-links";
 import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
 import { RECHECK_ASK, packetEntries, parseChildToken, type PacketEntry } from "@/lib/library/recheck-packets";
 import { actorName } from "@/lib/shell/people";
-import { TSI_ZONE } from "@/lib/time/zone";
 import { recordExpertAnswerAction, recordReviewAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +53,6 @@ const isPast = (iso: string | null) => !!iso && new Date(iso).getTime() < Date.n
 const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 /** "Thu, Sep 25" on TSI's clock: the day a reviewer plans around. */
-const dueDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 /**
  * docs/ui/pages/sme-packet.md and D-018. One reviewer, one item at one version. The link
@@ -138,7 +137,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
       <header className="flex flex-col gap-1.5">
         <h1 className="text-title font-semibold text-pretty">
           {requester} at TSI asked you to {library ? "check a library answer" : "check an answer"}
-          {request.due_at ? ` by ${dueDay(request.due_at)}` : ""}
+          {request.due_at ? ` by ${weekdayMonthDay(request.due_at)}` : ""}
         </h1>
         <p className="text-body text-muted-foreground">
           {packet.rfp ? packet.rfp.rfp_name : (answer?.title ?? "Library item")}
@@ -303,7 +302,7 @@ function ExpertQuestion({ db, token, request, done }: { db: ReturnType<typeof ge
       )}
       <header className="flex flex-col gap-1.5">
         <h1 className="text-title font-semibold text-pretty">
-          {requester} at TSI has a question for you{request.due_at ? `, by ${dueDay(request.due_at)}` : ""}
+          {requester} at TSI has a question for you{request.due_at ? `, by ${weekdayMonthDay(request.due_at)}` : ""}
         </h1>
         {p.rfp && (
           <p className="text-body text-muted-foreground">

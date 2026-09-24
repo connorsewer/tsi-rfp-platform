@@ -1,3 +1,4 @@
+import { usdGrouped } from "@/lib/format/money";
 import type { PolicyStatus, PolicyValue } from "@/config/policy";
 
 /**
@@ -97,7 +98,6 @@ const words = (s: string) => {
   const w = s.replace(/_/g, " ");
   return w.charAt(0).toUpperCase() + w.slice(1);
 };
-const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
 /** "decision.decision_sla_hours" → "Decision SLA hours" when the path isn't in the map. */
 export function settingName(path: string): string {
@@ -113,7 +113,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   }
   if (value && typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>);
-    if (key.endsWith("_usd")) return { value: entries.map(([k, v]) => `${PROVIDER[k] ?? words(k)} ${usd(Number(v))}`).join(" · "), items: null };
+    if (key.endsWith("_usd")) return { value: entries.map(([k, v]) => `${PROVIDER[k] ?? words(k)} ${usdGrouped(Number(v))}`).join(" · "), items: null };
     const noun = key.includes("weights") ? "weights" : key.endsWith("_months") ? "subject areas" : "values";
     const show = (v: unknown) => (typeof v !== "number" ? String(v) : key.endsWith("_months") ? `${v} ${v === 1 ? "month" : "months"}` : v.toFixed(2));
     return { value: `${entries.length} ${noun}`, items: entries.map(([k, v]) => `${words(k)}: ${show(v)}`) };
@@ -121,7 +121,7 @@ export function formatPolicyValue(path: string, value: unknown): { value: string
   if (typeof value === "number") {
     if (key.endsWith("_hours")) return { value: `${value} ${value === 1 ? "hour" : "hours"}`, items: null };
     if (key.endsWith("_days")) return { value: `${value} ${value === 1 ? "day" : "days"}`, items: null };
-    if (key.endsWith("_usd")) return { value: usd(value), items: null };
+    if (key.endsWith("_usd")) return { value: usdGrouped(value), items: null };
     if (value >= 0 && value <= 1 && !Number.isInteger(value)) return { value: value.toFixed(2), items: null };
     return { value: value.toLocaleString("en-US"), items: null };
   }

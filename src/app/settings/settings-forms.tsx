@@ -1,5 +1,6 @@
 "use client";
 
+import { usd } from "@/lib/format/money";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -22,7 +23,6 @@ const TIER_NOTE: Record<string, string> = {
 };
 
 const OTHER = "__other__";
-const usd = (n: number) => `$${n.toFixed(2)}`;
 const perMillion = (m: CatalogModel) => `${usd(m.input_per_million_usd)} in, ${usd(m.output_per_million_usd)} out per 1M tokens`;
 
 function FormError({ children }: { children: React.ReactNode }) {

@@ -1,3 +1,5 @@
+import { countLocale } from "@/lib/format/count";
+import { usd } from "@/lib/format/money";
 import { randomUUID } from "node:crypto";
 import { desc, eq, isNull, and, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -101,14 +103,12 @@ const live: CleanupDeps = {
   enrich: { judge: (state, questions, opts, d) => judge(state, questions, opts, d), summarize: (input, opts, d) => generate(libraryItemSummarizerTask, input, opts, d) },
 };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
-
 /** The run itself, awaited. Returns the line the job ends on. */
 export async function runCleanup(db: Db, deps: CleanupDeps, correlation_id: string, say: (m: string) => void = () => {}): Promise<string> {
   say("Checking for duplicates and answers that disagree");
   const refine = await refineLibrary(db, deps.refine, { maxJudgeCalls: CLEANUP_CAP.refine_jev, concurrency: 8, correlation_id });
   const waiting = inUse(db).filter(needsTag).length;
-  say(waiting ? `Tagging ${plural(Math.min(waiting, CLEANUP_CAP.entries), "changed entry", "changed entries")}` : "Nothing to tag");
+  say(waiting ? `Tagging ${countLocale(Math.min(waiting, CLEANUP_CAP.entries), "changed entry", "changed entries")}` : "Nothing to tag");
   const tagged = await enrichLibrary(db, deps.enrich, { limit: CLEANUP_CAP.entries, maxUsd: CLEANUP_CAP.usd, maxJudgeCalls: CLEANUP_CAP.tag_jev, concurrency: 8, correlation_id });
   const todo = inUse(db).filter(needsReread).slice(0, CLEANUP_CAP.reread);
   let reread = 0;
@@ -118,11 +118,11 @@ export async function runCleanup(db: Db, deps: CleanupDeps, correlation_id: stri
     const r = await readStaleness(db, { judge: (s, q, o) => judgeFor(s, q, { ...o, rfp_id: null }, db) }, todo.map((t) => ({ source_id: t.content_item_id, text: staleText(t.title, t.content_text_or_reference) })), { rfp_id: null, correlation_id });
     reread = r.reads.length;
   }
-  const spend = tagged.spend_usd ? ` (${tagged.spend_usd < 0.01 ? "under $0.01" : `$${tagged.spend_usd.toFixed(2)}`})` : "";
-  const parts = [`Tagged ${plural(tagged.done, "entry", "entries")}${spend}${reread ? ` and read ${plural(reread, "date flag")} again` : ""}.`];
-  if (tagged.failed.length) parts.push(`${plural(tagged.failed.length, "entry", "entries")} could not be read; run again to retry.`);
+  const spend = tagged.spend_usd ? ` (${tagged.spend_usd < 0.01 ? "under $0.01" : usd(tagged.spend_usd)})` : "";
+  const parts = [`Tagged ${countLocale(tagged.done, "entry", "entries")}${spend}${reread ? ` and read ${countLocale(reread, "date flag")} again` : ""}.`];
+  if (tagged.failed.length) parts.push(`${countLocale(tagged.failed.length, "entry", "entries")} could not be read; run again to retry.`);
   if (refine.folded || refine.conflicts) {
-    parts.push(`The library holds ${[refine.folded ? plural(refine.folded, "folded duplicate") : null, refine.conflicts ? `${plural(refine.conflicts, "pair")} that disagree` : null].filter(Boolean).join(" and ")}.`);
+    parts.push(`The library holds ${[refine.folded ? countLocale(refine.folded, "folded duplicate") : null, refine.conflicts ? `${countLocale(refine.conflicts, "pair")} that disagree` : null].filter(Boolean).join(" and ")}.`);
   }
   if (tagged.stopped === "spend_cap" || tagged.stopped === "spend_ceiling") parts.push("Stopped at the spend cap; run again to continue.");
   else if (tagged.stopped === "limit") parts.push("More remain; run again to continue.");
