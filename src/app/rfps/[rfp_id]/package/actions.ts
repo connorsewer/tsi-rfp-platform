@@ -62,6 +62,8 @@ export interface AddFilesActionResult {
     replaces: string | null;
     identical: boolean;
     text: "read" | "not_readable" | "failed";
+    /** Why the text couldn't be read, in the reader's words ("This PDF unpacks to more than…"). */
+    reason?: string;
   }>;
   /** Who attested the package before these files arrived, and when. */
   attested?: { by: string; at: string } | null;
@@ -95,6 +97,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
         replaces: a.supersedes?.captured_at ?? null,
         identical: a.supersedes?.identical_bytes ?? false,
         text: a.text.status,
+        ...(a.text.status === "failed" ? { reason: a.text.message } : {}),
       })),
       attested: result.attested_before ? { by: result.attested_before.attested_by, at: result.attested_before.attested_at } : null,
     };
