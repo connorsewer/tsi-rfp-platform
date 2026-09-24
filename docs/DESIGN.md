@@ -236,7 +236,7 @@ Contrast is checked by `docs/ui/check-contrast.py`: every text pair passes 4.5:1
 
 ## Themes
 
-Light is the default and ships first. Dark is specified now and built in Wave 2 under `:root[data-theme="dark"]` plus `prefers-color-scheme: dark` when no explicit choice is saved.
+Light is the default. Dark is built under `:root[data-theme="dark"]` in `src/app/globals.css`, with dark values for every token a component can reach (primitives, shadows, chart and data colors, diffs, governance, focus, selection). The theme menu in the rail footer offers System, Light and Dark and saves the choice per browser; an inline script in the root layout sets `data-theme` before first paint and follows `prefers-color-scheme` while the choice is System.
 
 | Token | Light | Dark |
 |---|---|---|

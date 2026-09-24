@@ -5,6 +5,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
 import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/shell/prefs";
+import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,6 +18,13 @@ import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
+
+/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. */
+const themeHead = (
+  <head>
+    <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+  </head>
+);
 
 export const metadata: Metadata = {
   title: "TSI RFX",
@@ -33,7 +41,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const review = isReviewPath(path);
   if (review) {
     return (
-      <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`}>
+      <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
+        {themeHead}
         <body className="min-h-full bg-background">
           <main id="main">{children}</main>
           <Toaster />
@@ -45,7 +54,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const name = actorName(DEMO_ACTOR_ID);
 
   return (
-    <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+      {themeHead}
       <body className="h-full overflow-hidden">
         <a
           href="#main"
