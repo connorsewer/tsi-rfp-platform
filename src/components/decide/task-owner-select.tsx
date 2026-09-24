@@ -40,7 +40,7 @@ export function TaskOwnerSelect({
           router.refresh();
         })
       }
-      className="h-7 max-w-[200px] min-w-0 truncate rounded-sm border border-transparent bg-transparent px-1 text-[13px] hover:border-border focus-visible:border-border focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 data-[role=true]:text-muted-foreground"
+      className="h-7 max-w-[200px] min-w-0 truncate rounded-sm border border-transparent bg-transparent px-1 text-table hover:border-border focus-visible:border-border focus-visible:focus-ring disabled:opacity-60 data-[role=true]:text-muted-foreground"
       data-role={!ownerId}
     >
       <option value="">{roleText}</option>

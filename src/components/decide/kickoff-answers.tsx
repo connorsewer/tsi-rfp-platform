@@ -43,7 +43,7 @@ export function KickoffAnswers({
   if (!editing) {
     return (
       <>
-        <ol className="flex max-w-[80ch] list-decimal flex-col gap-2 pl-5 text-[13px] marker:text-tertiary">
+        <ol className="flex max-w-[80ch] list-decimal flex-col gap-2 pl-5 text-table marker:text-tertiary">
           {questions.map((q, i) => {
             const answer = recorded?.answers[i]?.trim();
             const hint = !recorded ? suggestions[i] : null;
@@ -56,7 +56,7 @@ export function KickoffAnswers({
                   </div>
                 ) : hint ? (
                   <p className="mt-0.5 text-muted-foreground">
-                    <span className="text-tertiary">Suggested:</span> {hint.text} <span className="text-xs text-tertiary">{hint.from}</span>
+                    <span className="text-tertiary">Suggested:</span> {hint.text} <span className="text-meta text-tertiary">{hint.from}</span>
                   </p>
                 ) : null}
               </li>
@@ -75,7 +75,7 @@ export function KickoffAnswers({
           >
             {recorded ? "Edit the answers" : "Record the answers"}
           </Button>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-meta text-muted-foreground">
             {recorded?.line ?? (suggestions.some(Boolean) ? "Suggestions come from extraction, the requirements and the last bid. Nothing is recorded until you save." : "Captured on the call.")}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function KickoffAnswers({
               autoFocus={i === 0}
               value={answers[i]}
               onChange={(md) => setAnswers((prev) => prev.map((a, j) => (j === i ? md : a)))}
-              className="text-[13px] leading-5 sm:text-[13px]"
+              className="text-table sm:text-table"
               contentClassName="min-h-10"
             />
             {suggested && (
@@ -126,7 +126,7 @@ export function KickoffAnswers({
         missing={missing}
         error={error}
         note={
-          <button type="button" onClick={() => setEditing(false)} className="ml-3 text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+          <button type="button" onClick={() => setEditing(false)} className="ml-3 text-link underline-offset-2 hover:underline focus-visible:focus-ring">
             Cancel
           </button>
         }
