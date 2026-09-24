@@ -308,7 +308,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
               return (
                 <li key={i} className="flex flex-wrap items-baseline gap-2">
                   <GovernanceChip family={e.family} label={e.label} icon={e.icon} />
-                  <span className="min-w-0 flex-1 text-pretty">{f.detail || f.claim_text}</span>
+                  <span className="min-w-0 flex-1 text-pretty">{f.kind === "trust_status" ? f.claim_text : f.detail || f.claim_text}</span>
                 </li>
               );
             })}

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
@@ -303,4 +303,20 @@ export function reviewRequestsFor(db: Db, rfp_id: string, now = new Date()) {
       department,
       shownStatus: request.status === "open" && new Date(request.expires_at).getTime() <= now.getTime() ? ("expired" as const) : request.status,
     }));
+}
+
+/**
+ * The review links on one question's answer, any version: the ones still open and the ones
+ * recorded, newest first. Write shows them under the question so a send-back isn't missed.
+ */
+export function answerReviewsFor(db: Db, requirement_id: string, now = new Date()) {
+  return db
+    .select({ request: review_requests, reviewer: people.name })
+    .from(review_requests)
+    .innerJoin(response_items, eq(response_items.response_item_id, review_requests.target_id))
+    .innerJoin(people, eq(people.person_id, review_requests.reviewer_person_id))
+    .where(and(eq(review_requests.target_type, "response_item"), eq(response_items.requirement_id, requirement_id), inArray(review_requests.status, ["open", "completed"])))
+    .orderBy(desc(review_requests.created_at))
+    .all()
+    .filter(({ request }) => request.status === "completed" || new Date(request.expires_at).getTime() > now.getTime());
 }

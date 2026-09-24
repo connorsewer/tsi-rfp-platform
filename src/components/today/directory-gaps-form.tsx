@@ -4,14 +4,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import type { DirectoryGap, LeaverWork } from "@/lib/people/directory";
 import { ActBar, DetailScroll } from "./act-parts";
 
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
-const SELECT =
-  "h-7 min-w-0 max-w-[220px] rounded-sm border border-input bg-surface px-1.5 text-meta outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const areaName = (g: DirectoryGap) => [g.subject ?? label(g.domain), g.line_of_business ? label(g.line_of_business) : null].filter(Boolean).join(" · ");
@@ -26,14 +25,14 @@ function GapRow({ gap, people, name, busy, run }: { gap: DirectoryGap; people: A
       <span className="min-w-0 flex-1">
         {areaName(gap)} <span className="text-muted-foreground">· {detail}</span>
       </span>
-      <select aria-label={`${gap.need === "owner" ? "Owner" : "Backup"} for ${areaName(gap)}`} value={person} onChange={(e) => setPerson(e.target.value)} className={SELECT}>
-        <option value="">Choose a person</option>
-        {people.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
+      <ChoiceSelect
+        aria-label={`${gap.need === "owner" ? "Owner" : "Backup"} for ${areaName(gap)}`}
+        value={person}
+        onValueChange={setPerson}
+        placeholder="Choose a person"
+        className="w-52"
+        options={people.map((p) => ({ value: p.id, label: p.name }))}
+      />
       <Button
         type="button"
         size="xs"
