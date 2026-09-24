@@ -1,0 +1,73 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { randomUUID } from "node:crypto";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { TrustChip } from "@/components/library/detail/panels";
+import { AskForm, ComposeAnswer } from "@/components/library/ask";
+import { getDb } from "@/lib/domain/db";
+import { gateway } from "@/lib/ai-gateway";
+import { askLibrary } from "@/lib/library/ask";
+import { estimatedDraftCostUsd } from "@/lib/draft/batch";
+import { snippetText } from "@/lib/text/rich";
+import { composeLibraryAnswer } from "./actions";
+
+export const metadata = { title: "Search and ask · Library · TSI RFX" };
+export const dynamic = "force-dynamic";
+
+/**
+ * Audit A-01 (D-065), docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
+ * library entries that answer it, read by Jev the way drafting reads them, not only the ones
+ * that share its words. A written answer from them is one more click, with its cost first.
+ */
+export default async function SearchAndAskPage({ searchParams }: PageProps<"/content/search">) {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
+  return (
+    <PageFrame width="split">
+      <PageHeader title="Search and ask" />
+      <AskForm initial={q} />
+      {q ? (
+        <Suspense key={q} fallback={<p className="text-table text-muted-foreground">Reading the closest entries…</p>}>
+          <Answers q={q} />
+        </Suspense>
+      ) : null}
+    </PageFrame>
+  );
+}
+
+async function Answers({ q }: { q: string }) {
+  const db = getDb();
+  const result = await askLibrary(db, gateway, q, `ask-${randomUUID()}`);
+  if (!result.hits.length) {
+    return <EmptyState variant="panel" title="Nothing in the library answers this yet" body="No usable entry shares enough words with the question. Try other words, or ask the topic's owner." action={<Link href="/content" className="text-table text-link hover:underline">Open the Library</Link>} />;
+  }
+  const perAnswer = await estimatedDraftCostUsd(db);
+  return (
+    <section aria-label="Closest entries" className="flex flex-col gap-4">
+      <p className="text-meta text-muted-foreground">
+        {result.ranked_by === "jev"
+          ? `The ${result.hits.length} best of ${result.matched} entries that share its words, ranked by Jev.`
+          : `Ranked by shared words only: Jev couldn't read them just now.`}
+      </p>
+      <ol className="flex flex-col divide-y divide-border rounded-md border border-border">
+        {result.hits.map((h, i) => (
+          <li key={h.content_item_id} className="flex gap-3 px-4 py-3">
+            <span className="w-4 shrink-0 text-meta text-tertiary tabular-nums">{i + 1}</span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <Link href={`/content/${h.content_item_id}`} className="text-table font-medium text-pretty hover:underline">
+                {h.title}
+              </Link>
+              <p className="line-clamp-2 text-table text-muted-foreground">{snippetText(h.snippet)}</p>
+              <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
+                <TrustChip status={h.trust_status} />
+                {h.relevance && <span>{h.relevance.charAt(0).toUpperCase() + h.relevance.slice(1)}</span>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <ComposeAnswer question={q} ids={result.hits.map((h) => h.content_item_id)} titles={result.hits.map((h) => h.title)} estimate={perAnswer} compose={composeLibraryAnswer} />
+    </section>
+  );
+}
