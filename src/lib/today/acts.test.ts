@@ -118,6 +118,8 @@ describe("openActs", () => {
     const feeQ = db.insert(S.requirements).values({ rfp_id: live.rfp_id, requirement_text: "Fees?", normalized_requirement: "fees", category: "pricing", kind: "question", ordinal: 99 }).returning().get();
     db.insert(S.response_items).values({ rfp_id: live.rfp_id, requirement_id: feeQ.requirement_id, response_text: "f", status: "drafted", source_content_item_ids: [fee.content_item_id], created_at: "2026-09-01T00:00:00.000Z" }).run();
     db.insert(S.content_item_versions).values({ content_item_id: fee.content_item_id, version: 2, title: "Fee schedule", body: "g", content_hash: "g", actor_id: NIKKI, via: "app", created_at: "2026-09-10T00:00:00.000Z" }).run();
+    // expert_verdicts needs a review link an expert completed on a library entry (D-071).
+    db.insert(S.review_requests).values({ token_hash: "verdict", target_type: "content_item", target_id: fee.content_item_id, version: 2, reviewer_person_id: neil.person_id, requested_by: NIKKI, expires_at: "2026-12-01T00:00:00Z", status: "completed", completed_at: "2026-09-12T00:00:00.000Z", action: "approve_accurate" }).run();
     // addendum_review needs a file added after the questions were read (D-032).
     const sgiId = db.select().from(S.rfp_opportunities).all().find((r) => r.rfp_name.startsWith("Saskatchewan"))!.rfp_id;
     const addendum = db

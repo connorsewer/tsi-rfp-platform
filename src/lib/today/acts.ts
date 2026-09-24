@@ -30,6 +30,7 @@ import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
+import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
@@ -45,7 +46,7 @@ import { checkedVersions } from "@/lib/governance/run";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "renew_documents", "directory_gaps", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "waiting_sme",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -713,6 +714,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   const changed = sourceChangedAct(db, actorId);
   if (changed) drafts.push(changed);
 
+  // expert_verdicts (D-071): what experts said through review links, waiting for a trust decision.
+  const verdicts = expertVerdictsAct(db, actorId);
+  if (verdicts) drafts.push(verdicts);
+
   // renew_documents (D-021): one act for every file that expires soon or has, never one per file.
   const renewAct = renewDocuments(db, actorId, now);
   if (renewAct) drafts.push(renewAct);
@@ -863,6 +868,35 @@ function sourceChangedAct(db: Db, actorId: string): Draft | null {
       : `Someone changed library text these answers cite after they were written. Read each one against the new version. Approving it after the change, or redrafting it, closes it.`,
     href: `/rfps/${first.rfp_id}/drafting?requirement=${first.requirement_id}`,
     stage: "Write",
+    formKind: "link",
+    priority: "content",
+  };
+}
+
+/**
+ * D-071 (audit L-06). A review link never changes trust: the entry's owner records the decision.
+ * One act for every verdict still waiting on that decision; it opens the oldest one's trust
+ * sheet with the verdict filled in, and recording any decision on the entry closes it.
+ */
+function expertVerdictsAct(db: Db, actorId: string): Draft | null {
+  const all = verdictsToConfirm(db);
+  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((v) => v.owner_id === actorId);
+  if (items.length === 0) return null;
+  const first = items[0];
+  const people = [...new Set(items.map((v) => v.reviewer))];
+  return {
+    id: actorId === DEMO_ACTOR_ID ? "expert_verdicts:library" : `expert_verdicts:${actorId}`,
+    kind: "expert_verdicts",
+    title: items.length === 1 ? `Confirm ${first.reviewer}'s review` : `Confirm ${items.length} expert reviews`,
+    objectLabel: items.length === 1 ? `Library · ${first.title}` : `Library · from ${people.length <= 2 ? people.join(" and ") : `${people.slice(0, 2).join(", ")} and ${people.length - 2} more`}`,
+    rfpId: null,
+    rfpName: null,
+    dueAt: null,
+    dueLabel: null,
+    group: "anytime",
+    evidenceSummary: `${items.length === 1 ? `${first.reviewer} ${VERDICT_WORDS[first.action]}` : `Experts reviewed ${items.length} library entries`} through a review link. A review link doesn't change trust by itself: the entry's owner records the decision, with the expert's verdict filled in.`,
+    href: `/content/${first.content_item_id}?decide=1`,
+    stage: "Library",
     formKind: "link",
     priority: "content",
   };

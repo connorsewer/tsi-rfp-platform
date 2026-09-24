@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   CalendarCheck,
   CalendarClock,
   ClipboardCheck,
@@ -47,6 +48,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   library_review: LibraryBig,
   recheck_library: LibraryBig,
   source_changed: History,
+  expert_verdicts: BadgeCheck,
   renew_documents: CalendarClock,
   directory_gaps: UsersRound,
   waiting_sme: UserRound,

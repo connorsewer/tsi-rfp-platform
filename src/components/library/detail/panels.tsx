@@ -13,6 +13,8 @@ import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
+import type { ExpertVerdict } from "@/lib/library/expert-verdicts";
+import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { fmt, lobText, originLabel, plural, shelfLabel, shortDate } from "../labels";
 
 type Item = ContentDetail["item"];
@@ -338,26 +340,81 @@ export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[];
   );
 }
 
-export function ReviewsPanel({ ledger, roster }: { ledger: LedgerRow[]; roster: Map<string, string> }) {
-  if (!ledger.length) {
+/** D-071 (audit L-06): what the expert said, in one sentence, with their reason or conditions. */
+function verdictLine(v: ExpertVerdict): string {
+  const end = (t: string) => (/[.!?”"]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
+  const detail = v.action === "approve_with_conditions" && v.conditions ? ` Conditions: ${end(v.conditions)}` : v.reason ? ` “${v.reason.trim()}”` : "";
+  const domain = v.action === "ask_other_domain" && v.requested_domain ? ` (${label(v.requested_domain)})` : "";
+  return `${v.reviewer} ${VERDICT_WORDS[v.action]}${domain}${v.version ? `, version ${v.version}` : ""}.${detail}`;
+}
+
+/** An expert's verdict no trust decision has followed yet, with the link that records it. */
+export function VerdictNotice({ verdict: v, version }: { verdict: ExpertVerdict | null; version: number }) {
+  if (!v) return null;
+  return (
+    <p role="note" className="flex flex-wrap items-baseline gap-x-2 rounded-sm border border-border bg-surface-subtle px-3 py-2 text-[13px] text-pretty">
+      <span className="min-w-0">
+        Through a review link, {shortDate(v.at)}: {verdictLine(v)}
+        {v.version && v.version !== version ? ` The entry is now at version ${version}.` : ""} Nothing changes until the owner records a decision.
+      </span>
+      <Link href="?decide=1" scroll={false} className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+        Record it
+      </Link>
+    </p>
+  );
+}
+
+export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: LedgerRow[]; roster: Map<string, string>; verdicts?: ExpertVerdict[] }) {
+  if (!ledger.length && !verdicts.length) {
     return <p className="text-sm text-muted-foreground">No trust decisions yet. Imported items read Unreviewed until a named reviewer records one.</p>;
   }
   return (
-    <ol className="divide-y divide-border rounded-md border border-border bg-surface">
-      {ledger.map((l) => (
-        <li key={l.ledger_id} className="px-3.5 py-3">
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            <TrustChip status={l.from_trust_status} />
-            <ArrowRight aria-label="to" className="size-3.5 text-tertiary" />
-            <TrustChip status={l.to_trust_status} by={actorName(l.actor_id, roster)} />
-            <time dateTime={l.at} className="ml-auto text-xs text-tertiary tabular-nums">
-              {dateTime(l.at)}
-            </time>
-          </div>
-          {l.note && <p className="mt-1.5 text-[13px] whitespace-pre-wrap">{l.note}</p>}
-        </li>
-      ))}
-    </ol>
+    <div className="flex flex-col gap-4">
+      {verdicts.length > 0 && (
+        <section aria-labelledby="verdicts-h">
+          <h2 id="verdicts-h" className="mb-1.5 text-xs text-muted-foreground">
+            From review links
+          </h2>
+          <ol className="divide-y divide-border rounded-md border border-border bg-surface">
+            {verdicts.map((v) => (
+              <li key={v.review_id} className="flex flex-wrap items-baseline gap-x-3 px-3.5 py-3 text-[13px]">
+                <span className="min-w-0 flex-1 whitespace-pre-wrap">{verdictLine(v)}</span>
+                {!v.settled && <span className="text-meta text-gov-unverified">Waiting for the owner</span>}
+                <time dateTime={v.at} className="text-xs text-tertiary tabular-nums">
+                  {dateTime(v.at)}
+                </time>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {ledger.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No trust decisions yet. The owner records one; the expert&apos;s verdict is filled in.</p>
+      ) : (
+        <section aria-labelledby="ledger-h">
+          {verdicts.length > 0 && (
+            <h2 id="ledger-h" className="mb-1.5 text-xs text-muted-foreground">
+              Trust decisions
+            </h2>
+          )}
+          <ol className="divide-y divide-border rounded-md border border-border bg-surface">
+            {ledger.map((l) => (
+              <li key={l.ledger_id} className="px-3.5 py-3">
+                <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                  <TrustChip status={l.from_trust_status} />
+                  <ArrowRight aria-label="to" className="size-3.5 text-tertiary" />
+                  <TrustChip status={l.to_trust_status} by={actorName(l.actor_id, roster)} />
+                  <time dateTime={l.at} className="ml-auto text-xs text-tertiary tabular-nums">
+                    {dateTime(l.at)}
+                  </time>
+                </div>
+                {l.note && <p className="mt-1.5 text-[13px] whitespace-pre-wrap">{l.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
   );
 }
 
