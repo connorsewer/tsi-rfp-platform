@@ -41,6 +41,9 @@ export function DecideKeys({ hasForm }: { hasForm: boolean }) {
       if (key === "j" || key === "k") {
         e.preventDefault();
         const next = at < 0 ? (key === "j" ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + (key === "j" ? 1 : -1)));
+        // The full package is folded while an act waits; walking into it opens it.
+        const fold = list[next].closest("details");
+        if (fold && !fold.open) fold.open = true;
         list[next].focus({ preventScroll: true });
         list[next].scrollIntoView({ block: "nearest", behavior: "smooth" });
       } else if (key === "e" && at >= 0) {

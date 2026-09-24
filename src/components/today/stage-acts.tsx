@@ -13,6 +13,7 @@ import { submitBidDecision, submitTierAssignment } from "@/app/rfps/[rfp_id]/dec
 import { submitPlanApproval } from "@/app/rfps/[rfp_id]/plan/actions";
 import { approveQuestionDispatch, recordQuestionAnswer } from "@/app/rfps/[rfp_id]/review/actions";
 import { submitAuthorization, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "@/app/rfps/[rfp_id]/submission/actions";
+import { NEXT_ACTION } from "@/lib/decide/decision";
 import { decisionView, factorLines } from "@/lib/decide/decision-view";
 import { planFor } from "@/lib/decide/plan";
 import type { Db } from "@/lib/domain/db";
@@ -107,6 +108,7 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
               systemRecommendation={pkg.recommended_decision}
               decisionPackageId={pkg.decision_package_id}
               executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
+              nextActions={NEXT_ACTION}
               submit={submitBidDecision}
             />
           </section>

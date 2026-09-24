@@ -73,6 +73,8 @@ export interface SearchOptions {
    */
   usableOnly?: boolean;
   limit?: number;
+  /** False skips building snippets (the Library asks for them only for the rows it shows). */
+  snippets?: boolean;
   /** For tests: "now" for the recent-use lift. */
   now?: Date;
 }
@@ -143,7 +145,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
            c.line_of_business_tags, c.domain_tags,
            ${BM25} AS bm25,
            ${standing} AS standing,
-           snippet(content_fts, 2, '', '', ' … ', 24) AS snippet
+           ${opts.snippets === false ? "''" : "snippet(content_fts, 2, '', '', ' … ', 24)"} AS snippet
     FROM content_fts f
     JOIN content_items c ON c.content_item_id = f.content_item_id
     WHERE content_fts MATCH ? ${filter}

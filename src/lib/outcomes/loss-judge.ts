@@ -3,7 +3,9 @@ import type { AiGateway, JudgeAnswer, JudgeQuestion } from "@/lib/ai-gateway/con
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { mapLimit } from "@/lib/concurrency";
 import { policy } from "@/config/policy";
-import { LOSS_THEMES, type LossTheme } from "./lessons";
+import { LOSS_THEMES, lossText, type LossTheme } from "./lessons";
+import { latestDebrief, trackRecord } from "./outcomes";
+import { latestOutcomes } from "./signals";
 
 /**
  * D-040. Jev reads why each similar bid was lost, one yes/no question per theme, instead of
@@ -11,6 +13,10 @@ import { LOSS_THEMES, type LossTheme } from "./lessons";
  * prompt hash, so a loss is read once, not on every page view. Without a stored read (or with
  * no TypeSafe key, where a read would be a paid fallback call on a page view) the keyword
  * rules stand for that loss.
+ *
+ * Audit D-06: the Decision page only reads stored themes. A new read happens when a loss is
+ * recorded or its debrief is (`readLossOnRecord`), in the background, so opening a page never
+ * spends money.
  *
  * Checked live on 12 loss reasons: Jev put all 12 in the right themes at 0.7; the keyword rules
  * got 7. They missed a late submission ("after the deadline"), a rival's contract history and
@@ -61,4 +67,32 @@ export async function readLossThemes(
     }
   });
   return out;
+}
+
+/**
+ * Audit D-06. When an RFP's outcome or debrief is recorded as a loss, Jev reads its text once, in
+ * the background (callers don't wait), and the read is stored for every later Decision page.
+ * Needs the TypeSafe key: without it a read would be a paid fallback call, and the keyword
+ * themes stand.
+ */
+export async function readLossOnRecord(db: Db, gateway: Pick<AiGateway, "judge">, rfp_id: string): Promise<void> {
+  if (!process.env.TYPESAFE_API_KEY) return;
+  const outcome = latestOutcomes(db).get(rfp_id);
+  if (outcome?.final_outcome !== "lost") return;
+  const text = lossText({ reason: outcome.outcome_reason, what_to_change: latestDebrief(db, rfp_id)?.what_to_change ?? null });
+  if (!text.trim()) return;
+  await readLossThemes(db, gateway, [text], { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: true }).catch(() => undefined);
+}
+
+/**
+ * Losses recorded before reads moved off the page view: generating a decision package (a paid
+ * act a person starts) reads the similar losses that have no stored read yet, in the background.
+ */
+export async function readSimilarLosses(db: Db, gateway: Pick<AiGateway, "judge">, rfp_id: string): Promise<void> {
+  if (!process.env.TYPESAFE_API_KEY) return;
+  const texts = trackRecord(db, rfp_id, Infinity)
+    .lines.filter((l) => l.final_outcome === "lost")
+    .map(lossText);
+  if (texts.length === 0) return;
+  await readLossThemes(db, gateway, texts, { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: true }).catch(() => undefined);
 }
