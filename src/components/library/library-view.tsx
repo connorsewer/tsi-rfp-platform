@@ -11,7 +11,7 @@ import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
 import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
-import type { LibraryHit } from "@/lib/library/search";
+import type { LibrarySearch } from "@/lib/library/search";
 import { cn } from "@/lib/utils";
 import { FacetColumn } from "./facet-column";
 import { HealthStrip } from "./health-strip";
@@ -21,6 +21,9 @@ import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
 import { ColumnsMenu, SortMenu } from "./table-menus";
 import { typingIn } from "./keys";
+
+/** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
+const SNIPPET_BATCH = 200;
 
 const MENU_POPUP = "min-w-[200px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none origin-(--transform-origin) transition-opacity duration-(--dur-1) data-ending-style:opacity-0 data-starting-style:opacity-0";
 const MENU_ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm px-2 outline-none select-none data-highlighted:bg-surface-hover data-disabled:opacity-50";
@@ -63,7 +66,7 @@ export interface LibraryViewProps {
   roster: Record<string, string>;
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
-  initialSearch: { q: string; hits: LibraryHit[]; limit: number } | null;
+  initialSearch: LibrarySearch | null;
   /** The New entry button, rendered by the page with its server action bound. */
   newEntry?: React.ReactNode;
 }
@@ -99,17 +102,31 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     }, 150);
     return () => clearTimeout(t);
   }, [text, p.q, setP]);
+  // L-21: a failed search says so and offers Retry instead of spinning.
+  const [failedQ, setFailedQ] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!p.q || search?.q === p.q) return;
+    const q = p.q;
     const ctl = new AbortController();
-    fetch(`/content/hits?q=${encodeURIComponent(p.q)}`, { signal: ctl.signal })
-      .then((r) => r.json() as Promise<{ q: string; hits: LibraryHit[]; limit: number }>)
-      .then((data) => setSearch(data))
-      .catch(() => {});
+    fetch(`/content/hits?q=${encodeURIComponent(q)}`, { signal: ctl.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<LibrarySearch>) : Promise.reject(new Error(String(r.status)))))
+      .then((data) => {
+        setFailedQ(null);
+        setSearch(data);
+      })
+      .catch(() => {
+        if (!ctl.signal.aborted) setFailedQ(q);
+      });
     return () => ctl.abort();
-  }, [p.q, search?.q]);
+  }, [p.q, search?.q, attempt]);
+  const failed = !!p.q && failedQ === p.q && search?.q !== p.q;
+  const retrySearch = () => {
+    setFailedQ(null);
+    setAttempt((n) => n + 1);
+  };
   // While a new query loads, the last results stay on screen.
-  const searching = !!p.q && search?.q !== p.q;
+  const searching = !!p.q && search?.q !== p.q && !failed;
 
   // ---------------------------------------------------------------- filter, count, sort
   const filters: LibraryFilters = useMemo(
@@ -117,6 +134,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     [p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.type, p.origin, p.queue, p.all],
   );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
+  const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
   const base = useMemo(() => (hitMap ? rows.filter((r) => hitMap.has(r.id)) : rows), [rows, hitMap]);
   const counts = useMemo(() => facetCounts(base, filters, now), [base, filters, now]);
   const baseSort = defaultSort(p.queue);
@@ -124,8 +142,30 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
-    return hitMap ? sorted.map((r) => ({ ...r, snippet: hitMap.get(r.id)?.snippet })) : sorted;
-  }, [base, filters, now, sort, hitMap, baseSort]);
+    return hitMap ? sorted.map((r) => ({ ...r, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
+  }, [base, filters, now, sort, hitMap, baseSort, more, search?.q]);
+
+  // L-09: every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
+  const [range, setRange] = useState<[number, number]>([0, 60]);
+  const onRangeChange = useCallback((start: number, end: number) => setRange((r) => (r[0] === start && r[1] === end ? r : [start, end])), []);
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    if (!hitMap || !search) return;
+    const q = search.q;
+    const need = view
+      .slice(Math.max(0, range[0] - 20), range[1] + 40)
+      .filter((r) => r.snippet === undefined && !asked.current.has(`${q}\u0000${r.id}`))
+      .map((r) => r.id)
+      .slice(0, SNIPPET_BATCH);
+    if (need.length === 0) return;
+    for (const id of need) asked.current.add(`${q}\u0000${id}`);
+    fetch("/content/hits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q, ids: need }) })
+      .then((r) => (r.ok ? (r.json() as Promise<{ q: string; snippets: Record<string, string> }>) : Promise.reject(new Error(String(r.status)))))
+      .then((d) => setMore((m) => ({ q: d.q, map: m.q === d.q ? { ...m.map, ...d.snippets } : d.snippets })))
+      .catch(() => {
+        for (const id of need) asked.current.delete(`${q}\u0000${id}`);
+      });
+  }, [view, range, hitMap, search]);
   // D-049: retired entries and folded copies stay out of the list until asked for.
   const retiredHidden = useMemo(() => (filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - view.length), [base, filters, now, view.length]);
   const firstReview = useMemo(() => rows.filter(awaitsFirstReview).length, [rows]);
@@ -430,7 +470,14 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             ) : (
             <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-[13px] text-muted-foreground">
               <span aria-live="polite" className="truncate">
-                {searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "item")}
+                {failed ? (
+                  <>
+                    Search didn&rsquo;t load.{" "}
+                    <button type="button" onClick={retrySearch} className="rounded-sm px-1 text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                      Retry
+                    </button>
+                  </>
+                ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "item")}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               {anyFilter && (
@@ -492,6 +539,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 picked={picked}
                 onPick={pick}
                 onPickAll={pickAll}
+                onRangeChange={onRangeChange}
               />
             )}
           </div>
