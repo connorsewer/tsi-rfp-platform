@@ -10,6 +10,7 @@ import { SubNav } from "@/components/tsi/sub-nav";
 export const SETTINGS_VIEWS = [
   { href: "/settings", label: "Workspace" },
   { href: "/policy", label: "Policy" },
+  { href: "/settings/agents", label: "Agents" },
 ];
 
 export function SettingsNav() {
