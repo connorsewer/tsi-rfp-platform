@@ -1,4 +1,4 @@
-import { BookOpen, ChartColumn, CircleDashed, FileInput, Inbox, Layers, ListChecks, Scale, Settings, Users, type LucideIcon } from "./icons";
+import { BookOpen, ChartColumn, CircleDashed, FileInput, Inbox, Layers, ListChecks, MessageSquareText, Scale, Settings, Users, type LucideIcon } from "./icons";
 
 export type RailCountKey = "today" | "rfps" | "intake" | "review" | "inbox";
 
@@ -28,7 +28,9 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
     label: "Library",
     items: [
       // Audit T-10: the group is Library, so the item names what it opens.
-      { href: "/content", label: "All entries", icon: BookOpen, match: (p) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !p.startsWith("/content/review") },
+      { href: "/content", label: "All entries", icon: BookOpen, match: (p) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !p.startsWith("/content/review") && !p.startsWith("/content/search") },
+      // Audit A-01: ask the library a question in the buyer's words.
+      { href: "/content/search", label: "Search and ask", icon: MessageSquareText },
       // D-049: the review page, sent-back entries first and then the first review.
       { href: "/content/review", label: "Review", icon: CircleDashed, count: "review", match: (p) => p.startsWith("/content/review") },
       { href: "/content/inbox", label: "Inbox", icon: FileInput, count: "inbox" },

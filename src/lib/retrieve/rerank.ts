@@ -79,6 +79,8 @@ export async function rerankWithJudge(
     const result = await gateway.judge({ requirement: requirementText, candidates }, questions, {
       rfp_id: opts.rfp_id,
       correlation_id: opts.correlation_id,
+      // The same question over the same candidates reads the same: a repeat (a page refresh, a redraft) costs nothing.
+      cache: true,
     });
     scores = new Map(candidates.flatMap((c) => {
       const score = readScore(result, c.candidate);

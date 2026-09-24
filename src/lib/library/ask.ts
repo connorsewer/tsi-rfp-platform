@@ -1,0 +1,91 @@
+import { inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { content_items } from "@/lib/domain/schema";
+import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
+import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
+import { searchContent } from "@/lib/retrieve/search";
+import { frozenSlice } from "@/lib/draft/sources";
+
+/**
+ * Audit A-01 (D-064). Search and ask: a question in plain words, answered from the library the
+ * way drafting would. Words find the usable entries, Jev reads the top 20 against the question
+ * and the best five show with how well each answers it. A composed answer is optional, costs a
+ * reasoning-tier call, cites only those five, and is marked suggested: nothing is saved.
+ */
+
+/** Entries Jev reads; the same depth drafting's retrieval reads. */
+const READ = 20;
+/** Entries shown. */
+export const ASK_SHOWN = 5;
+
+export interface AskHit {
+  content_item_id: string;
+  title: string;
+  trust_status: string;
+  snippet: string;
+  /** Jev's score on SCORE_SCALE, or null when only the words ranked it. */
+  score: number | null;
+  /** SCORE_SCALE's words for the score. */
+  relevance: string | null;
+}
+
+export interface AskResult {
+  hits: AskHit[];
+  /** "jev": Jev read the matches; "words": the judge was unavailable and the word match stands. */
+  ranked_by: "jev" | "words";
+  /** Matches the words found before reading. */
+  matched: number;
+}
+
+export async function askLibrary(db: Db, gateway: Pick<AiGateway, "judge"> | undefined, question: string, correlation_id: string): Promise<AskResult> {
+  const found = searchContent(db, { query: question, usableOnly: true, limit: READ });
+  const ranked = await rerankWithJudge(gateway, question, found, { rfp_id: null, correlation_id, db, topN: READ });
+  const hits = ranked.slice(0, ASK_SHOWN).map((h) => ({
+    content_item_id: h.content_item_id,
+    title: h.title,
+    trust_status: h.trust_status,
+    snippet: h.snippet,
+    score: h.score,
+    relevance: h.score === null ? null : (SCORE_SCALE.labels[Math.round(h.score) - SCORE_SCALE.min] ?? null),
+  }));
+  return { hits, ranked_by: ranked.some((h) => h.score !== null) ? "jev" : "words", matched: found.length };
+}
+
+export interface ComposedAnswer {
+  text: string;
+  /** The entries it could cite, with their place in the list; the text cites them by id in brackets. */
+  sources: Array<{ content_item_id: string; rank: number }>;
+  /** What the sources didn't answer. */
+  open_questions: string[];
+  cost_usd: number;
+  ai_run_id: string;
+}
+
+/** A suggested answer from the entries shown, citing them. Throws what the gateway throws. */
+export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">, question: string, ids: string[], correlation_id: string): Promise<ComposedAnswer | { refused: string }> {
+  const rows = ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : [];
+  const ordered = ids.map((id) => rows.find((r) => r.content_item_id === id)).filter((r): r is (typeof rows)[number] => !!r);
+  if (!ordered.length) return { refused: "Nothing in the library matched, so there is nothing to write from." };
+  const run = await gateway.generate(
+    contentRetrievalAndResponseDraftTask,
+    {
+      requirement_id: "library-question",
+      requirement_text: question,
+      parent_context: null,
+      retrieved_sources: ordered.map((r) => ({ source_object_type: "content_item", source_object_id: r.content_item_id, text: frozenSlice({ title: r.title, body: r.content_text_or_reference }) })),
+      format_constraints: "A short answer a writer can adapt: plain sentences, no headings.",
+    },
+    { rfp_id: null, correlation_id, source_reference_ids: ordered.map((r) => r.content_item_id) },
+  );
+  const cost_usd = run.usage.cost_usd ?? 0;
+  if (run.output.status !== "ok" || !run.output.result) return { refused: run.output.failure?.summary ?? "The library doesn't answer this safely. Ask the entry's owner." };
+  const out = run.output.result;
+  return {
+    text: out.response_text,
+    sources: ordered.map((r, i) => ({ content_item_id: r.content_item_id, rank: i + 1 })),
+    open_questions: out.open_questions,
+    cost_usd,
+    ai_run_id: run.ai_run_id,
+  };
+}
