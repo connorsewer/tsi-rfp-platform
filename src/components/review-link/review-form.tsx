@@ -43,6 +43,8 @@ export function ReviewLinkForm({
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [action, setAction] = useState<Action | "">("");
+  // Audit E-04: "looks right" is one large button; the other outcomes wait under "Something's wrong".
+  const [wrong, setWrong] = useState(false);
   const [reason, setReason] = useState("");
   const [conditions, setConditions] = useState("");
   // Audit T-02: the editor shows markers as [1], never ids, and restores them on save.
@@ -54,7 +56,8 @@ export function ReviewLinkForm({
   const router = useRouter();
   const ids = { reason: useId(), cond: useId(), edit: useId(), domain: useId() };
 
-  const order = unsupportedFirst ? [ACTIONS[4], ...ACTIONS.filter((a) => a[0] !== "mark_unsupported")] : [...ACTIONS];
+  const others = ACTIONS.filter((a) => a[0] !== "approve_accurate");
+  const order = unsupportedFirst ? [ACTIONS[4], ...others.filter((a) => a[0] !== "mark_unsupported")] : others;
   const reasonRequired = action !== "" && action !== "approve_accurate";
   const missing =
     action === ""
@@ -71,17 +74,30 @@ export function ReviewLinkForm({
               ? "Change the text, or pick a different action."
               : null;
 
-  const submit = () => {
-    if (missing || pending) return;
+  const submit = (chosen: Action | "" = action) => {
+    if (pending || chosen === "") return;
+    if (chosen === action && missing) return;
     setError(null);
     start(async () => {
-      const r = await record({ action, reason, conditions, edited_text: action === "edit_and_approve" ? editable.restore(edited) : undefined, requested_domain: domain || undefined });
+      const r =
+        chosen === "approve_accurate"
+          ? await record({ action: chosen, reason: wrong ? "" : reason })
+          : await record({ action: chosen, reason, conditions, edited_text: chosen === "edit_and_approve" ? editable.restore(edited) : undefined, requested_domain: domain || undefined });
       if (!r.ok) setError(r.message);
-      else router.refresh();
+      else {
+        // E-05: the thank-you and the next entry land at the top of the page.
+        router.refresh();
+        window.scrollTo({ top: 0 });
+      }
     });
   };
 
-  // 1 to 6 pick an action, E jumps to the editor, ⌘↵ records (desktop).
+  const pick = (a: Action) => {
+    setWrong(true);
+    setAction(a);
+  };
+
+  // 1 to 5 pick one of the other outcomes, E jumps to the editor, ⌘↵ records (desktop).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
@@ -92,10 +108,10 @@ export function ReviewLinkForm({
         return;
       }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^[1-6]$/.test(e.key)) setAction(order[Number(e.key) - 1][0]);
+      if (/^[1-5]$/.test(e.key)) pick(order[Number(e.key) - 1][0]);
       else if (e.key.toLowerCase() === "e") {
         e.preventDefault();
-        setAction("edit_and_approve");
+        pick("edit_and_approve");
         setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
       }
     }
@@ -111,22 +127,45 @@ export function ReviewLinkForm({
         submit();
       }}
     >
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-2 text-[15px] font-semibold">Your decision</legend>
-        {order.map(([value, text], i) => (
-          <label
-            key={value}
-            className={cn(
-              "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 text-[14px]",
-              action === value ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
-            )}
+      {!wrong ? (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-[15px] font-semibold">Does this answer hold up?</h2>
+          <Button type="button" className="h-12 w-full text-[15px] sm:w-auto sm:self-start sm:px-6" disabled={pending} aria-busy={pending} onClick={() => submit("approve_accurate")}>
+            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            Approve as written
+          </Button>
+          <button type="button" onClick={() => setWrong(true)} className="inline-flex min-h-11 items-center self-start text-[14px] text-link underline underline-offset-2">
+            Something&rsquo;s wrong
+          </button>
+        </div>
+      ) : (
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-2 text-[15px] font-semibold">What&rsquo;s wrong?</legend>
+          {order.map(([value, text], i) => (
+            <label
+              key={value}
+              className={cn(
+                "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 text-[14px]",
+                action === value ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
+              )}
+            >
+              <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className="size-4 accent-[var(--activity)]" />
+              <span className="flex-1">{text}</span>
+              <kbd className="kbd hidden sm:inline-flex">{i + 1}</kbd>
+            </label>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setWrong(false);
+              setAction("");
+            }}
+            className="mt-1 inline-flex min-h-11 items-center self-start text-[14px] text-link underline underline-offset-2"
           >
-            <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className="size-4 accent-[var(--activity)]" />
-            <span className="flex-1">{text}</span>
-            <kbd className="kbd hidden sm:inline-flex">{i + 1}</kbd>
-          </label>
-        ))}
-      </fieldset>
+            Back: it looks right
+          </button>
+        </fieldset>
+      )}
 
       {action === "edit_and_approve" && (
         <div className="flex flex-col gap-1.5">
@@ -166,7 +205,7 @@ export function ReviewLinkForm({
           </select>
         </div>
       )}
-      {action !== "" && (
+      {wrong && action !== "" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.reason} className="text-[13px] font-medium">
             {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
@@ -183,16 +222,18 @@ export function ReviewLinkForm({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" className="h-11 px-4 text-[14px] sm:h-(--control-h)" disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-          Record your review
-          <KbdHint onDark className="hidden sm:inline-flex">
-            ⌘↵
-          </KbdHint>
-        </Button>
-        {missing && <span className="text-xs text-tertiary">{missing}</span>}
-      </div>
+      {wrong && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" className="h-11 px-4 text-[14px] sm:h-(--control-h)" disabled={!!missing || pending} aria-busy={pending}>
+            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            Record your review
+            <KbdHint onDark className="hidden sm:inline-flex">
+              ⌘↵
+            </KbdHint>
+          </Button>
+          {missing && <span className="text-xs text-tertiary">{missing}</span>}
+        </div>
+      )}
     </form>
   );
 }

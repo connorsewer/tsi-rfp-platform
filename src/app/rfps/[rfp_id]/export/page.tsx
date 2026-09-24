@@ -1,59 +1,48 @@
 import Link from "next/link";
-import { and, eq, like, or } from "drizzle-orm";
-import { ActionButton } from "@/components/decide/action-button";
+import { and, desc, eq, like, or } from "drizzle-orm";
 import { Quiet, Section } from "@/components/decide/section";
-import { FillForm } from "@/components/export/fill-form";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
-import { package_items } from "@/lib/domain/schema";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { zohoPreview } from "@/lib/export/zoho";
-import { runQuestionnaireFill, runZohoCsv, uploadEditedCopy } from "./actions";
+import { uploadEditedCopy } from "./actions";
 
 export const metadata = { title: "Export · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const FOLDER = (rfp_id: string) => `data/exports/${rfp_id}/`;
 const TH = "border-b border-border py-1.5 pr-3 text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border py-1.5 pr-3 align-top";
+const LINK = "text-link underline decoration-link/40 underline-offset-2 hover:decoration-link";
 
-/** What was written, when, and where. Nothing here opens a file for you. */
+/** When a file was last written, and the event that says so (S-03: the file name, never a server path). */
 function FileLine({ event, counts }: { event: ExportEventRow; counts: string }) {
+  const name = String(event.metadata.path ?? "").split("/").pop();
   return (
-    <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
-      <dt className="text-xs text-muted-foreground">Last file</dt>
-      <dd className="min-w-0 font-mono text-xs break-all">{String(event.metadata.path ?? "Not recorded")}</dd>
-      <dt className="text-xs text-muted-foreground">Written</dt>
-      <dd>
-        {formatDateTime(event.event_at)} · {counts} ·{" "}
-        <Link href={`?ev=event:${event.sequence}`} scroll={false} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
-          Open event
-        </Link>
-      </dd>
-    </dl>
-  );
-}
-
-function CellList({ title, items, empty }: { title: string; items: string[]; empty: string }) {
-  return (
-    <div className="flex flex-col gap-1 text-[13px]">
-      <p className="text-xs text-muted-foreground">{title}</p>
-      {items.length === 0 ? <Quiet>{empty}</Quiet> : <p className="font-mono text-xs text-pretty">{items.join(", ")}</p>}
-    </div>
+    <p className="text-xs text-pretty text-muted-foreground">
+      Last written {formatDateTime(event.event_at)}
+      {name ? <> as <span className="text-foreground">{name}</span></> : null} · {counts} ·{" "}
+      <Link href={`?ev=event:${event.sequence}`} scroll={false} className={LINK}>
+        Open event
+      </Link>
+    </p>
   );
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
 
 /**
- * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: the Word document, the working copy
- * that comes back from Word, the questionnaire fill and the Zoho preview, one column. Every export is a new file; nothing leaves this
- * laptop and nothing is written to Zoho (rule 8).
+ * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files
+ * (the Word document and each questionnaire, filled as it downloads), the working copy that comes
+ * back from Word, and the Zoho CSV. Every export is a new file, reused while its inputs are
+ * unchanged; nothing is written to Zoho (rule 8).
  */
 export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
   const { rfp_id } = await params;
@@ -63,10 +52,21 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
     .select()
     .from(package_items)
     .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
-    .all();
+    .all()
+    .filter((q) => q.version_status !== "superseded");
+
+  // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
+  const latest = latestResponses(db, rfp_id);
+  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const questions = reqs.filter((r) => r.kind === "question");
+  const approved = (id: string) => latest.get(id)?.status === "approved";
+  const open = questions.filter((q) => !approved(q.id));
+  const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
+  const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
+  const openHref = `/rfps/${rfp_id}/drafting${open.length > undrafted ? "?filter=review" : undrafted > 0 ? "?filter=todraft" : ""}`;
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
-  const filled = lastEvent(db, rfp_id, "export.xlsx_filled");
+  const filled = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
   const csv = lastEvent(db, rfp_id, "export.zoho_csv_created");
   const preview = zohoPreview(db, rfp_id);
   const uploads = documentImportsFor(db, rfp_id);
@@ -79,17 +79,66 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           { key: "w", label: "Download a working copy to edit in Word", target: "#export-working" },
         ]}
       />
-      <p className="text-[13px] text-pretty text-muted-foreground">Every export is a new file, and the Word document and questionnaire are also kept in {FOLDER(rfp_id)}; the originals are never edited. Nothing is sent anywhere.</p>
+      <p className="text-[13px] text-pretty">
+        {questions.length === 0 ? (
+          <span className="font-medium">No questions have been extracted yet.</span>
+        ) : (
+          <>
+            <span className="font-medium">
+              {(questions.length - open.length).toLocaleString()} of {plural(questions.length, "question")} approved
+            </span>
+            {emptySlots > 0 && <>, {plural(emptySlots, "questionnaire cell")} would go out empty</>}.{" "}
+            {open.length > 0 && (
+              <Link href={openHref} className={LINK}>
+                Open the {open.length.toLocaleString()} still to approve
+              </Link>
+            )}
+          </>
+        )}
+      </p>
+      <p className="text-[13px] text-pretty text-muted-foreground">Every export is a new file and is kept on the RFP&rsquo;s Activity. The buyer&rsquo;s originals are never edited, and nothing is sent anywhere.</p>
 
       <div className="rounded-md border border-border bg-surface px-3">
-        <Section n={1} id="s-docx" title="Word document" ev={docx ? `event:${docx.sequence}` : undefined}>
-          <Quiet>Approved answers only, in requirement order, with sources and checks. Everything still open is listed at the end under &ldquo;Not yet approved&rdquo;.</Quiet>
-          <div>
-            <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: docx ? "outline" : "default" })}>
+        <Section n={1} id="s-docx" title="Response files" ev={docx ? `event:${docx.sequence}` : undefined}>
+          <Quiet>
+            Approved answers only. The Word document follows requirement order with sources and checks, and lists everything still open at the end under &ldquo;Not yet approved&rdquo;.
+            {questionnaires.length > 0 && " Each questionnaire comes back with every approved answer in the cell its requirement names; the buyer's formatting is kept."}
+          </Quiet>
+          <div className="flex flex-wrap items-center gap-2">
+            <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default" })}>
               Download the Word document
             </a>
+            {questionnaires.map((q) => (
+              <a key={q.package_item_id} href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline" })}>
+                Download {q.original_filename ?? q.normalized_display_name}
+              </a>
+            ))}
           </div>
           {docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
+          {[...filled.values()].map(
+            (f) =>
+              f && (
+                <FileLine
+                  key={f.sequence}
+                  event={f}
+                  counts={[
+                    plural(n(f.metadata.cells_written), "cell") + " filled",
+                    Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} approved ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                />
+              ),
+          )}
+          {questionnaires.length === 0 && (
+            <Quiet>
+              No questionnaire in the package. If the buyer sent a response workbook, add it on{" "}
+              <Link href={`/rfps/${rfp_id}/package`} className={LINK}>
+                Package › Files
+              </Link>
+              .
+            </Quiet>
+          )}
         </Section>
 
         <Section n={2} id="s-word" title="Edit in Word">
@@ -111,7 +160,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   {u.summary.changed === 0 ? (
                     <span className="text-xs text-muted-foreground">no changes</span>
                   ) : (
-                    <Link href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className="text-xs text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+                    <Link href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className={`text-xs ${LINK}`}>
                       {u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
                     </Link>
                   )}
@@ -121,76 +170,63 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           )}
         </Section>
 
-        <Section n={3} id="s-fill" title="Questionnaire" ev={filled ? `event:${filled.sequence}` : undefined}>
-          <Quiet>Each approved answer goes into the cell its requirement names, as a value. The client&rsquo;s formatting is kept and no other cell is touched.</Quiet>
-          {questionnaires.length === 0 ? (
-            <Quiet>
-              No questionnaire in the package. Upload the response workbook on{" "}
-              <Link href={`/rfps/${rfp_id}/package`} className="text-link underline underline-offset-2">
-                Package › Files
-              </Link>
-              .
-            </Quiet>
-          ) : (
-            <FillForm
-              rfpId={rfp_id}
-              items={questionnaires.map((q) => ({ package_item_id: q.package_item_id, name: q.original_filename ?? q.normalized_display_name }))}
-              submit={runQuestionnaireFill}
-              hint={filled ? undefined : "Nothing has been filled yet."}
-            />
-          )}
-          {filled && (
-            <>
-              <FileLine event={filled} counts={`${n(filled.metadata.cells_written)} cells written`} />
-              <CellList title="Cells written" items={(filled.metadata.cells as string[]) ?? []} empty="No cell was written." />
-              <CellList title="Approved answers with no slot" items={(filled.metadata.unslotted as string[]) ?? []} empty="Every approved answer had a slot in the workbook." />
-            </>
-          )}
-        </Section>
-
-        <Section n={4} id="s-zoho" title="Zoho preview" ev={csv ? `event:${csv.sequence}` : undefined}>
-          <Quiet>{preview.note}</Quiet>
-          <div className="overflow-x-auto" role="region" aria-label="Zoho field preview" tabIndex={0}>
-            <table className="w-full min-w-[34rem] border-separate border-spacing-0 text-[13px]">
-              <thead>
-                <tr>
-                  <th scope="col" className={TH}>
-                    Field
-                  </th>
-                  <th scope="col" className={TH}>
-                    App value
-                  </th>
-                  <th scope="col" className={TH}>
-                    Zoho field
-                  </th>
-                  <th scope="col" className={TH}>
-                    On conflict
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {preview.rows.map((row) => (
-                  <tr key={row.field}>
-                    <th scope="row" className={`${TD} text-left font-medium`}>
-                      {row.field}
+        <Section n={3} id="s-zoho" title="Zoho" ev={csv ? `event:${csv.sequence}` : undefined}>
+          <Quiet>What this RFP would send to Zoho&rsquo;s RFP record. {preview.note} Zoho isn&rsquo;t connected, so its current values aren&rsquo;t shown.</Quiet>
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={`/rfps/${rfp_id}/export/zoho`} download className={buttonVariants({ variant: "outline" })}>
+              Download the CSV
+            </a>
+          </div>
+          {csv && <FileLine event={csv} counts={plural(n(csv.metadata.row_count), "row")} />}
+          <details className="group/zoho">
+            <summary className={`cursor-pointer text-[13px] select-none ${LINK}`}>Show the {preview.rows.length} fields</summary>
+            <div className="mt-2 overflow-x-auto" role="region" aria-label="Zoho field preview" tabIndex={0}>
+              <table className="w-full min-w-[34rem] border-separate border-spacing-0 text-[13px]">
+                <thead>
+                  <tr>
+                    <th scope="col" className={TH}>
+                      Field
                     </th>
-                    <td className={`${TD} text-pretty`}>{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? formatDateTime(row.app_value) : label(row.app_value)}</td>
-                    <td className={`${TD} text-muted-foreground`}>
-                      {row.zoho_module === "unmapped" ? "Unmapped" : row.zoho_field === "unmapped" ? `${row.zoho_module}, field not confirmed` : `${row.zoho_module} · ${row.zoho_field}`}
-                    </td>
-                    <td className={`${TD} text-muted-foreground`}>{row.conflict_policy.replace(/_/g, " ")}</td>
+                    <th scope="col" className={TH}>
+                      Value here
+                    </th>
+                    <th scope="col" className={TH}>
+                      Zoho field
+                    </th>
+                    <th scope="col" className={TH}>
+                      On conflict
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <Quiet>Zoho value: unknown, no connection in the demo.</Quiet>
-          <div>
-            <ActionButton rfpId={rfp_id} run={runZohoCsv} label="Write the CSV" busyLabel="Writing the CSV" failure="The export didn’t run" variant="outline" hint={csv ? undefined : "Preview and CSV only. Nothing is written to Zoho."} />
-          </div>
-          {csv && <FileLine event={csv} counts={`${n(csv.metadata.row_count)} rows`} />}
+                </thead>
+                <tbody>
+                  {preview.rows.map((row) => (
+                    <tr key={row.field}>
+                      <th scope="row" className={`${TD} text-left font-medium`}>
+                        {row.field}
+                      </th>
+                      <td className={`${TD} text-pretty`}>{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? formatDateTime(row.app_value) : label(row.app_value)}</td>
+                      <td className={`${TD} text-muted-foreground`}>
+                        {row.zoho_module === "unmapped" ? "Unmapped" : row.zoho_field === "unmapped" ? `${row.zoho_module}, field not confirmed` : `${row.zoho_module} · ${row.zoho_field}`}
+                      </td>
+                      <td className={`${TD} text-muted-foreground`}>{row.conflict_policy.replace(/_/g, " ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </Section>
       </div>
     </div>
   );
+}
+
+/** The last fill of one questionnaire. */
+function lastFill(db: ReturnType<typeof getDb>, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
+  return db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "export.xlsx_filled"), eq(workflow_events.related_object_id, package_item_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
 }

@@ -79,6 +79,10 @@ describe("similarity helpers", () => {
     expect(qualityFlags("N/A")).toEqual(["pointer_only"]);
     expect(qualityFlags("[Client Name] gets a dedicated team.")).toEqual(["placeholder"]);
     expect(qualityFlags("Yes. TSI encrypts data at rest with AES-256.")).toEqual([]);
+    // D-055: the import's own markers are not placeholders; an attachment's file name alone is not an answer.
+    expect(qualityFlags("[ClientName] receives the org chart below.\n[image 2]")).toEqual([]);
+    expect(qualityFlags("TSI COI 2025.pdf;")).toEqual(["pointer_only"]);
+    expect(qualityFlags("TSI_2025_W-9 (FT. WASHINGTON ADDRESS).pdf;")).toEqual(["pointer_only"]);
   });
 });
 

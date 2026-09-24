@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { AuthorizationForm, OutcomeForm, ReceiptForm, ResolveMismatchForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
+import { AuthorizationForm, NoArtifactsForm, OutcomeForm, ReceiptForm, ResolveMismatchForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { confirmInstructionAction, submitAuthorization, submitMismatchResolution, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
+import { confirmInstructionAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -98,11 +98,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         <Section n={1} id="s-ready" title="Readiness">
           <ul className="flex flex-col">
             {checklist.map((item) => (
-              <li key={item.key} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-border py-1.5 text-[13px] first:border-t-0">
+              <li key={item.key} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-border py-1.5 text-[13px] first:border-t-0">
                 <span>
                   <span className={cn("inline-flex h-5 items-center gap-1 rounded-full bg-gray-100 px-[7px] text-xs font-medium whitespace-nowrap", item.ok ? "text-gray-900" : "text-gray-700")}>
-                    {item.ok ? <Check aria-hidden className="size-3" /> : item.blocking ? <X aria-hidden className="size-3" /> : <Minus aria-hidden className="size-3" />}
-                    {item.ok ? "Met" : item.blocking ? "Not met" : "Not yet"}
+                    {item.ok ? <Check aria-hidden className="size-3" /> : item.blocking && !item.unchecked ? <X aria-hidden className="size-3" /> : <Minus aria-hidden className="size-3" />}
+                    {item.ok ? "Met" : item.unchecked ? "Not checked" : item.blocking ? "Not met" : "Not yet"}
                   </span>
                 </span>
                 <span className="min-w-0">
@@ -117,8 +117,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                           ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
                           : item.key === "receipt" && receipt
                         ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
-                        : item.detail}
+                        : item.confirmed
+                          ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
+                          : item.detail}
                   </span>
+                  {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
                 </span>
               </li>
             ))}

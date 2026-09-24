@@ -221,12 +221,17 @@ export function candidatePairs(sets: Map<string, Set<string>>): Array<[string, s
 const POINTER = /^(please\s+)?(see|refer to|reference|as per)\b|\bsee (the )?(attached|attachment|exhibit|appendix|response to)\b|^(n\/?a|not applicable|none)\.?$/i;
 const PLACEHOLDER = /\[[^\]\n]{2,40}\]|<<[^>\n]+>>|\{\{[^}\n]+\}\}|\bX{3,}\b|\bTBD\b/;
 
+/** An answer that is only an attachment's file name ("TSI COI 2025.pdf;"): the file is not in the library. */
+const ATTACHMENT_ONLY = /^(?:[^\n;]{1,150}\.(?:pdf|docx?|xlsx?|pptx?|csv|zip|msg|txt)\s*[;,]?\s*)+$/i;
+/** Markers the import writes on purpose (D-045): a picture's place and the client's name. Not placeholders. */
+const IMPORT_MARKERS = /\[image(?: \d+)?\]|\[ClientName\]/gi;
+
 export function qualityFlags(body: string): QualityFlag[] {
   const t = body.trim();
   if (!t) return ["empty"];
   const out: QualityFlag[] = [];
-  if (t.length < 160 && POINTER.test(t)) out.push("pointer_only");
-  if (PLACEHOLDER.test(t)) out.push("placeholder");
+  if (t.length < 160 && (POINTER.test(t) || ATTACHMENT_ONLY.test(t))) out.push("pointer_only");
+  if (PLACEHOLDER.test(t.replace(IMPORT_MARKERS, ""))) out.push("placeholder");
   return out;
 }
 
