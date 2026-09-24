@@ -14,6 +14,8 @@ import { isOpen, smeView } from "@/lib/review/sme-view";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { approveQuestionDispatch, draftQuestion, recordQuestionAnswer } from "./actions";
+import { RichBlocks } from "@/components/tsi/rich-text";
+import { readableCitations } from "@/components/write/citations";
 
 export const metadata = { title: "SME questions · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -152,7 +154,9 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                       ))}
                     </ul>
                     <h3 className={H3}>The answer as it stands, version {entry.response_item.version}</h3>
-                    <p className="text-[15px] leading-6 text-pretty">{entry.response_item.response_text}</p>
+                    <div className="text-[15px] leading-6 text-pretty">
+                      <RichBlocks text={readableCitations(entry.response_item.response_text)} blockClassName="mb-3 last:mb-0" />
+                    </div>
                     <h3 className={H3}>Evidence behind it</h3>
                     <ul className="flex flex-col gap-0.5 text-muted-foreground">
                       {entry.evidence.map((line, i) => (

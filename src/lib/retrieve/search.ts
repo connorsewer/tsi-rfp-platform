@@ -2,6 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
 import { outcomePrior, outcomeSignals } from "@/lib/outcomes/signals";
 import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
+import { snippetText } from "@/lib/text/rich";
 
 /**
  * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,
@@ -176,7 +177,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     domain_tags: jsonArray(r.domain_tags),
     lexical_rank: i + 1,
     score: r.bm25,
-    snippet: r.snippet.replace(/\s+/g, " ").trim(),
+    snippet: snippetText(r.snippet),
   }));
 }
 

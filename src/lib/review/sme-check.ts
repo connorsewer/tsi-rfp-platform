@@ -5,6 +5,7 @@ import { response_items } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import type { SmeQuestionRow } from "./sme";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * D-037. When a person records what an SME said, Jev reads the reply against the question
@@ -46,7 +47,7 @@ export async function readSmeReply(
   const state = {
     question: `${question.subject}\n\n${question.body}`.slice(0, QUESTION_CHARS),
     reply: reply.slice(0, TEXT_CHARS),
-    ...(draft ? { draft_answer: draft.slice(0, TEXT_CHARS) } : {}),
+    ...(draft ? { draft_answer: plainText(draft).slice(0, TEXT_CHARS) } : {}),
   };
   try {
     const result = await gateway.judge(state, questions, { rfp_id: question.rfp_id, correlation_id, cache: true });

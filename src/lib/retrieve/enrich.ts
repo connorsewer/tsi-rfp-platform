@@ -14,6 +14,7 @@ import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "./domains";
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "./fts";
 import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
 import { contentHash } from "./import";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
@@ -246,7 +247,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
     const meta = (item.metadata ?? {}) as Record<string, unknown>;
     const shelf = shelfOf(item);
     const isDoc = item.content_type === "attachment";
-    const text = item.content_text_or_reference.slice(0, TEXT_CHARS);
+    const text = plainText(item.content_text_or_reference).slice(0, TEXT_CHARS);
     const e: Enrichment = {
       content_hash: item.content_hash,
       at: new Date().toISOString(),

@@ -2,6 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
 import { SCORE_SCALE } from "@/lib/retrieve/rerank";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * WO-draft item 1. The only door from a frozen retrieval snapshot into the
@@ -31,7 +32,7 @@ export interface FrozenSources {
 export const RELEVANCE_FLOOR = 2;
 
 /** Exactly what the drafter reads of one source. The citation judge reads the same slice. */
-export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">) => `${s.title}\n${s.body}`.slice(0, MAX_CHARS_PER_SOURCE);
+export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">) => `${s.title}\n${plainText(s.body)}`.slice(0, MAX_CHARS_PER_SOURCE);
 
 export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenSources {
   const all = loadSnapshotSources(db, retrieval_snapshot_id);

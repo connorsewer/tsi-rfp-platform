@@ -1,5 +1,6 @@
 import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { policy } from "@/config/policy";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * Audit A-05 (D-062). One out-of-date question, asked with this month's date, for the library,
@@ -16,8 +17,8 @@ import { policy } from "@/config/policy";
 /** Characters of an entry the judge reads: the same slice drafting cites from. */
 export const STALE_TEXT_CHARS = 2_000;
 
-/** What the judge reads of an entry. Drafting's frozen slice starts with the same characters. */
-export const staleText = (title: string, body: string) => `${title}\n${body}`.slice(0, STALE_TEXT_CHARS);
+/** What the judge reads of an entry, without formatting marks. Drafting's frozen slice starts with the same characters. */
+export const staleText = (title: string, body: string) => `${title}\n${plainText(body)}`.slice(0, STALE_TEXT_CHARS);
 
 /** "September 2026". The question changes each month, so a read is never older than its month. */
 export function staleMonth(now = new Date()): string {

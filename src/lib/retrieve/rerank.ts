@@ -2,6 +2,7 @@ import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { readScore } from "@/lib/ai-gateway/judge-read";
 import { contentBody, type SearchHit } from "./search";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * Judge reranking (WO-retrieve item 9, plan §5d). One `judge` call carrying the
@@ -64,7 +65,7 @@ export async function rerankWithJudge(
   // below; told them here too, a popular answer would count twice.
   const candidates = judged.map((h, i) => ({
     candidate: `c${i + 1}`,
-    answer: `${h.title}\n${opts.db ? contentBody(opts.db, h.content_item_id) : h.snippet}`.slice(0, CANDIDATE_CHARS),
+    answer: `${h.title}\n${opts.db ? plainText(contentBody(opts.db, h.content_item_id)) : h.snippet}`.slice(0, CANDIDATE_CHARS),
   }));
   const questions: JudgeQuestion[] = candidates.map((c) => ({
     kind: "score",

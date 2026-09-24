@@ -1,5 +1,6 @@
 import type { AiGateway, JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/contracts";
 import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * Requirement coverage read back by the judge (Jev), not self-graded by the drafter.
@@ -29,7 +30,7 @@ export async function coverageCheck(
 ): Promise<CoverageRead | null> {
   return (
     (await advisory(async () => {
-      const result = await gateway.judge({ requirement: requirement_text, draft: response_text }, [question], { ...opts, cache: true });
+      const result = await gateway.judge({ requirement: requirement_text, draft: plainText(response_text) }, [question], { ...opts, cache: true });
       const probability = readNoul(result, "coverage");
       return probability === null ? null : { probability, calibrated: result.calibrated, usage: result.usage };
     })) ?? null

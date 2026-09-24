@@ -4,6 +4,7 @@ import { content_items, people, requirements, response_items, rfp_opportunities 
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { ownedDomains } from "./sme";
 import type { ReviewRequestRow } from "./review-links";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * What one review link may show: its own target at its own version, the question it
@@ -41,7 +42,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
     domains,
     requirement: requirement && { label: requirement.source_label, text: requirement.requirement_text },
     answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags } : null,
-    sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: s.body.slice(0, 2000) })),
+    sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: plainText(s.body).slice(0, 2000) })),
     characterLimit: requirement?.character_limit ?? null,
   };
 }
