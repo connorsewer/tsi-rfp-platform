@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { recordTrustDecisionCore } from "@/lib/library/trust-decision";
+import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { libraryReviewQueue } from "@/lib/today/detail";
 import { openActs } from "@/lib/today/acts";

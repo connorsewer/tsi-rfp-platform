@@ -1,0 +1,30 @@
+import fs from "node:fs";
+import path from "node:path";
+import { getDb } from "@/lib/domain/db";
+import { fileResponse, XLSX_TYPE } from "@/lib/export/download";
+import { exportDir } from "@/lib/export/paths";
+import { fillQuestionnaire } from "@/lib/export/xlsx-fill";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * S-02. The buyer's questionnaire with every approved answer filled in, as a download. Filling is
+ * part of the download: the same answers again serve the file already written (S-04), so nobody
+ * needs a server folder to get the file.
+ */
+export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/export/questionnaire/[package_item_id]">) {
+  const { rfp_id, package_item_id } = await ctx.params;
+  try {
+    const result = await fillQuestionnaire(getDb(), rfp_id, package_item_id, DEMO_ACTOR_ID, { reuse: true });
+    const file = path.resolve(result.path);
+    if (!file.startsWith(exportDir(rfp_id) + path.sep)) return new Response("That file isn't one of this RFP's exports.", { status: 404 });
+    return fileResponse(fs.readFileSync(file), path.basename(file), XLSX_TYPE);
+  } catch (err) {
+    const missing = (err as NodeJS.ErrnoException).code === "ENOENT";
+    return new Response(missing ? "The buyer's workbook isn't stored on this site any more, so it can't be filled. Add it again on Package › Files." : (err as Error).message, {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+}

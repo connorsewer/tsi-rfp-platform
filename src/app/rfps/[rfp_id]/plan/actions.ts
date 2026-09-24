@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { approvePlan, generatePlan } from "@/lib/decide/plan";
 import type { DecideActionResult } from "../decision/actions";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 const correlation = (rfp_id: string) => `decide-${rfp_id}-${Date.now()}`;
 
@@ -21,7 +22,7 @@ export async function runPlanGeneration(rfp_id: string): Promise<DecideActionRes
     const added = result.submission_milestone_added ? " A submission milestone was added at the deadline." : "";
     return { ok: true, message: `${result.milestones.length} milestones, ${result.tasks.length} tasks.${pulled}${added}` };
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
 }
 
@@ -39,6 +40,6 @@ export async function submitPlanApproval(rfp_id: string, formData: FormData): Pr
     refresh(rfp_id);
     return { ok: true, message: `Plan approved. The RFP moves to drafting and the kick-off waiver is on the record.` };
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
 }

@@ -30,6 +30,9 @@ export const CITATION_DESCRIPTIONS: Record<string, string> = {
 /** Review labels `routingFor` derives from the confidence profile. */
 const PROFILE_REVIEWS = new Set<string>(Object.values(REVIEWS));
 
+/** A claim whose read failed. Run checks again to read it. */
+export const NOT_CHECKED = "Not checked: the read of this claim against its source didn't come back. Run the checks again to read it.";
+
 /** Judge calls in flight at once for one draft. */
 const JUDGE_CONCURRENCY = 4;
 
@@ -109,7 +112,13 @@ export async function checkCitations(
         return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail };
       }
       // One state, one question (spike: `noul` added nothing next to the choice).
-      const result = await gateway.judge({ claim: claim.claim_text, source_passage: passage }, [question], opts);
+      let result;
+      try {
+        result = await gateway.judge({ claim: claim.claim_text, source_passage: passage }, [question], opts);
+      } catch {
+        // Audit A-04: one failed read marks that claim, never the whole draft (which is already saved).
+        return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: NOT_CHECKED };
+      }
       add(result.usage);
 
       const answer = result.answers.find((a) => a.id === "citation");

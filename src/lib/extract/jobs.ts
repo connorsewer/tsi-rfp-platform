@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs } from "@/lib/domain/schema";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 /**
  * The `jobs` row is the only record of a long run. A run dies with the server
@@ -33,7 +34,8 @@ export function startJob(db: Db, values: { kind: string; rfp_id: string; correla
 export function failJobIfOpen(db: Db, job_id: string, error: unknown): void {
   const job = db.select().from(jobs).where(eq(jobs.job_id, job_id)).get();
   if (!job || !isJobLive(job)) return;
-  const message = error instanceof Error ? error.message : String(error ?? "Stopped without finishing.");
+  // A-03: the job line is read by people; plainError logs the technical message.
+  const message = typeof error === "string" ? error : plainError(error);
   db.update(jobs)
     .set({ status: "failed", progress_message: message, error: message, finished_at: new Date().toISOString() })
     .where(eq(jobs.job_id, job_id))

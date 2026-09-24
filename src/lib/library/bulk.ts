@@ -8,7 +8,8 @@ import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/ret
 import { assignContentOwner } from "./owner";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, TAG_VALUES, isApproval, type BulkTrustChoice, type TagField } from "./bulk-choices";
 import { approvalHoldFrom, cleanupFlags, type CleanupSource } from "./cleanup";
-import { CONDITIONS_PREFIX } from "./trust-decision";
+import { beforeApproveMany } from "./before-approve";
+import { APPROVE_OVER_FLAGS, CONDITIONS_PREFIX } from "./trust-decision";
 
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
 
@@ -202,10 +203,13 @@ export function bulkTrustDecision(
   }
 
   const rows = load(db, unique);
+  // Audit A-02: an approval over a blocked claim or a contradicted figure needs a note, one entry or many.
+  const checks = isApproval(choice) && !note ? beforeApproveMany(db, rows) : new Map();
+  if (input.hold === false && rows.some((r) => checks.get(r.content_item_id)?.blocking)) return { ok: false, message: APPROVE_OVER_FLAGS };
   const held: Array<{ id: string; title: string; why: string }> = [];
   const todo = rows.filter((item) => {
     if (item.trust_status === spec.to) return false;
-    const why = isApproval(choice) && input.hold !== false ? approvalHold(item) : null;
+    const why = isApproval(choice) && input.hold !== false ? (approvalHold(item) ?? (checks.get(item.content_item_id)?.blocking ? "makes a claim the checks flag" : null)) : null;
     if (why) held.push({ id: item.content_item_id, title: item.title, why });
     return !why;
   });

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/library/trust-decision";
 import type { LibraryReviewItem } from "@/lib/today/detail";
+import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
 
 /**
@@ -47,11 +48,13 @@ export function LibraryReviewForm({
   const index = Math.max(0, items.findIndex((i) => i.id === currentId));
   const item = items[index] ?? null;
   const spec = choice ? TRUST_CHOICE_SPEC[choice] : null;
+  // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
+  const noteNeeded = spec?.needs === "note" || (!!item?.checks.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
   const missing = !spec
     ? "Pick a decision"
     : spec.needs === "conditions" && !conditions.trim()
       ? "Write the conditions"
-      : spec.needs === "note" && !note.trim()
+      : noteNeeded && !note.trim()
         ? "Write why"
         : null;
 
@@ -116,6 +119,7 @@ export function LibraryReviewForm({
               </div>
             ))}
           </dl>
+          <BeforeApproveBlock checks={item.checks} quiet />
 
           <fieldset className="border-t border-border pt-4">
             <legend className={LEGEND}>Decision</legend>
@@ -139,7 +143,7 @@ export function LibraryReviewForm({
           )}
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${ids}-note`} className={FIELD_LABEL}>
-              Why <span className="font-normal text-muted-foreground">{spec?.needs === "note" ? "(required)" : "(optional)"}</span>
+              Why <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
             </label>
             <Textarea id={`${ids}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14" rows={2} placeholder="Saved with your name" />
           </div>

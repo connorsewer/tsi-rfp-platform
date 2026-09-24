@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
-import { authorizeSubmission, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
+import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
 import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
 import { confirmInstruction } from "@/lib/export/compliance-matrix";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -124,4 +124,9 @@ export async function confirmInstructionAction(rfp_id: string, requirement_id: s
     revalidatePath("/today");
   }
   return r;
+}
+
+/** S-01. A person says the solicitation asks for no separate artifacts, and what they checked. */
+export async function submitNoArtifacts(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
+  return finish(rfp_id, confirmNoArtifacts(getDb(), { rfp_id, actor_id: DEMO_ACTOR_ID, note: text(formData, "note") }), () => "Recorded: no required artifacts.");
 }

@@ -8,6 +8,7 @@ import { generateDecisionPackage } from "@/lib/decide/package";
 import { recordBidDecision, type DecisionSource, type PursuitDecision } from "@/lib/decide/decision";
 import { authorizePreDecisionWork } from "@/lib/decide/predecision";
 import { assignTier, recommendTier, type SupportTier } from "@/lib/decide/tier";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface DecideActionResult {
   ok: boolean;
@@ -28,7 +29,7 @@ async function attempt(rfp_id: string, run: () => Promise<string> | string): Pro
     refresh(rfp_id);
     return { ok: true, message };
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
 }
 

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq } from "drizzle-orm";
@@ -71,4 +72,26 @@ export function lastEvent(db: Db, rfp_id: string, event_type: WorkflowEventType)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, event_type)))
     .orderBy(desc(workflow_events.sequence))
     .get();
+}
+
+/**
+ * S-04. What an export was built from (answer ids and versions, the source file), as one hash.
+ * A repeat download of the same inputs serves the file already written and records nothing new,
+ * so a refresh or a second click doesn't fill the audit trail.
+ */
+export function exportKey(parts: readonly string[]): string {
+  return crypto.createHash("sha256").update(parts.join("\n")).digest("hex");
+}
+
+/** The last export of this kind (and object) when it was built from the same inputs and its file is still on disk. */
+export function reusableExport(db: Db, rfp_id: string, event_type: WorkflowEventType, key: string, related_object_id?: string): { event: ExportEventRow; file: string } | undefined {
+  const last = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, event_type), ...(related_object_id ? [eq(workflow_events.related_object_id, related_object_id)] : [])))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  if (!last || last.metadata.key !== key || typeof last.metadata.path !== "string") return undefined;
+  const file = path.resolve(process.cwd(), last.metadata.path);
+  return fs.existsSync(file) ? { event: last, file } : undefined;
 }
