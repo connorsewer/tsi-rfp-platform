@@ -9,7 +9,14 @@ fi
 # A snapshot from scripts/pack-hosted-data.ts, uploaded to the volume, replaces the hosted data.
 if [ -f data/hosted-data.tar.gz ]; then
   echo "Restoring data/hosted-data.tar.gz."
-  rm -f "$DATABASE_PATH" "$DATABASE_PATH-wal" "$DATABASE_PATH-shm"
+  # The database the site had is set aside, never deleted: approvals and edits made on the
+  # site since the last snapshot would otherwise be gone for good (D-048).
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  mkdir -p data/backups
+  for f in "$DATABASE_PATH" "$DATABASE_PATH-wal" "$DATABASE_PATH-shm"; do
+    if [ -f "$f" ]; then mv "$f" "data/backups/$(basename "$f").pre-restore-$stamp"; fi
+  done
+  echo "The previous database is in data/backups with the suffix .pre-restore-$stamp."
   tar xzf data/hosted-data.tar.gz -C data
   mv data/hosted-data.tar.gz "data/hosted-data.restored-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
 fi

@@ -176,6 +176,40 @@ describe("certificationCheck", () => {
     expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
   });
 
+  it("catches the claims the adversarial review got past it (D-048)", () => {
+    const worst = (text: string) => certificationCheck(text).map((f) => f.verdict);
+    // HITRUST however it is spelled, and ISO 27001 certified beside an unrelated "aligned".
+    expect(worst("TSI is Hi Trust certified.")).toContain("blocked");
+    expect(worst("TSI holds H-I-T-R-U-S-T.")).toContain("blocked");
+    expect(worst("Our controls are aligned with NIST, and TSI is ISO 27001 certified.")).toContain("blocked");
+    // Held standards claimed the wrong way, and standards the row doesn't name.
+    for (const text of [
+      "TSI is HIPAA certified.",
+      "TSI is SOC 2 certified.",
+      "TSI holds SOC 2 Type II certification.",
+      "TSI holds PCI DSS Level 1 certification.",
+      "TSI is NIST CSF certified.",
+      "TSI is FedRAMP authorized.",
+      "TSI is StateRAMP certified.",
+      "TSI holds ISO 9001 and ISO/IEC 27701.",
+      "TSI meets CMMC Level 2.",
+    ]) {
+      expect(worst(text), text).toContain("amber");
+    }
+  });
+
+  it("leaves the allowed phrasings alone", () => {
+    for (const text of [
+      "TSI's controls are aligned with ISO 27001.",
+      "TSI is ISO 27001 aligned.",
+      "TSI is HIPAA compliant and holds a SOC 2 Type II report.",
+      "TSI complies with PCI DSS 4.0 and FISMA.",
+    ]) {
+      expect(certificationCheck(text), text).toEqual([]);
+    }
+    expect(certificationCheck("TSI is PCI DSS Level 1.", "PCI DSS 4.0 Level 1")).toEqual([]);
+  });
+
   it("is amber for a certification the registry row does not list", () => {
     const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", "FISMA, NIST CSF 2.0, HIPAA");
     const soc = flags.find((f) => /SOC/i.test(f.claim_text));

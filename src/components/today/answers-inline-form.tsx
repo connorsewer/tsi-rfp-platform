@@ -12,11 +12,12 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
+import { isClean } from "@/lib/governance/clean";
 import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 
 /**
- * review_answers inline. One answer at a time, the ones with no flags first and, within each,
+ * review_answers inline. One answer at a time, the checked ones with no flags first and, within each,
  * the ones that commit TSI (D-044). A clean answer approves here through Write's own
  * `approveAnswer`; a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
@@ -52,7 +53,7 @@ export function AnswersInlineForm({
 
   const index = Math.max(0, answers.findIndex((a) => a.id === currentId));
   const item = answers[index] ?? null;
-  const clean = answers.filter((a) => a.flags.length === 0).length;
+  const clean = answers.filter(isClean).length;
 
   function pick(id: string) {
     setCurrentId(id);
@@ -85,7 +86,8 @@ export function AnswersInlineForm({
   }
 
   if (!item) return null;
-  const flagged = item.flags.length > 0;
+  // Flagged, or never checked: both are read in Write, where Run checks and the evidence are (D-048).
+  const flagged = !isClean(item);
   const openHref = `${writeHref}?requirement=${item.requirementId}`;
 
   return (
@@ -113,7 +115,11 @@ export function AnswersInlineForm({
           </div>
           {item.question && <p className="text-[13px] text-pretty text-muted-foreground">{item.question}</p>}
           <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{item.answer}</div>
-          {flagged ? (
+          {!item.checked && item.flags.length === 0 ? (
+            <p className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px] font-medium text-pretty">
+              Not checked yet. Numbers, certifications and promises haven&rsquo;t been read on this version, so run checks in Write before approving.
+            </p>
+          ) : flagged ? (
             <div className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
               <p className="font-medium">
                 {item.flags.length} {item.flags.length === 1 ? "flag" : "flags"} on this answer. Approve it in Write, with the evidence beside each claim.

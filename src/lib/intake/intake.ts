@@ -11,6 +11,7 @@ import { intakeClassifierTask, type IntakeClassifierInput } from "@/lib/ai-gatew
 import { policy } from "@/config/policy";
 import { applyTriage, triageRead } from "./triage-judge";
 import { addPackageItems, type AddPackageItemFile } from "@/lib/ingest/store";
+import { pathInside, safeFileName } from "@/lib/ingest/file-name";
 
 /**
  * WO-command-center item 1. Intake is the stage before an RFP exists: something
@@ -71,8 +72,9 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
   const correlation_id = input.correlation_id ?? `intake-${intake_event_id}`;
   const staged: StagedFile[] = [];
 
-  for (const file of input.files ?? []) {
-    const dest = path.join(stageDir(), intake_event_id, file.original_filename);
+  for (const given of input.files ?? []) {
+    const file = { ...given, original_filename: safeFileName(given.original_filename) };
+    const dest = pathInside(path.join(stageDir(), intake_event_id), file.original_filename);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, file.buffer);
     staged.push({
