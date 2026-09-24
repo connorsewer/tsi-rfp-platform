@@ -1,29 +1,55 @@
 import Link from "next/link";
-import { Panel } from "@/components/rfp/page-header";
+import { Figure } from "@/components/tsi/figure";
+import type { Format } from "@number-flow/react";
 import { cn } from "@/lib/utils";
 
-/** The pieces every Insights view is built from: a row of four numbers, cards, quiet empty states. */
+/**
+ * The pieces every Insights view is built from: one strip of headline figures, titled
+ * sections without boxes, and one-line empty states that never keep a chart's height.
+ */
 
 export const Tiles = ({ children }: { children: React.ReactNode }) => (
-  <section aria-label="Headline numbers" className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-4">
+  <section aria-label="Headline numbers" className="grid grid-cols-2 gap-x-6 gap-y-5 @3xl:gap-x-0 border-y border-border py-5 @3xl:grid-cols-4 @3xl:divide-x @3xl:divide-border">
     {children}
   </section>
 );
 
-export function Tile({ label, value, unit, sub, href, muted }: { label: string; value: string; unit?: string; sub: React.ReactNode; href?: string; muted?: boolean }) {
+export function Tile({
+  label,
+  value,
+  format,
+  unit,
+  sub,
+  href,
+}: {
+  label: string;
+  /** null when there is nothing to measure yet; the sub line says why. */
+  value: number | null;
+  format?: Format;
+  unit?: string;
+  sub: React.ReactNode;
+  href?: string;
+}) {
   const body = (
     <>
-      <span className="text-[13px] text-muted-foreground">{label}</span>
-      <span className={cn("text-[26px] leading-8 font-semibold tracking-tight", muted && "text-lg leading-8 font-medium text-muted-foreground")}>
-        {value}
-        {unit && <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span>}
-      </span>
-      <span className="text-xs text-muted-foreground">{sub}</span>
+      <span className="text-meta text-muted-foreground">{label}</span>
+      {value === null ? (
+        <span className="text-figure-lg font-medium text-tertiary">
+          <span aria-hidden>–</span>
+          <span className="sr-only">None yet</span>
+        </span>
+      ) : (
+        <span className="flex items-baseline gap-1 text-figure-lg font-semibold tabular-nums">
+          <Figure value={value} format={format} />
+          {unit && <span className="text-body font-medium text-muted-foreground">{unit}</span>}
+        </span>
+      )}
+      <span className="text-meta text-pretty text-muted-foreground">{sub}</span>
     </>
   );
-  const cls = "flex flex-col gap-0.5 bg-card px-4 py-3";
+  const cls = "flex min-w-0 flex-col gap-1 @3xl:px-5 @3xl:first:pl-0";
   return href ? (
-    <Link href={href} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus")}>
+    <Link href={href} className={cn(cls, "group rounded-xs outline-none focus-visible:focus-ring [&>span:first-child]:group-hover:text-foreground")}>
       {body}
     </Link>
   ) : (
@@ -31,26 +57,27 @@ export function Tile({ label, value, unit, sub, href, muted }: { label: string; 
   );
 }
 
-export function Card({ title, note, legend, children }: { title: string; note: string; legend?: React.ReactNode; children: React.ReactNode }) {
+/** A titled block: 16/22 title, one line on what it counts, an optional legend, then the chart or table. */
+export function Card({ title, note, legend, children, className }: { title: string; note: string; legend?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <Panel className="flex min-w-0 flex-col gap-3 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+    <section className={cn("flex min-w-0 flex-col gap-4", className)}>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-balance">{title}</h2>
-          <p className="text-xs text-muted-foreground">{note}</p>
+          <h2 className="text-title-sm font-semibold text-balance">{title}</h2>
+          <p className="text-meta text-muted-foreground">{note}</p>
         </div>
         {legend}
       </div>
       {children}
-    </Panel>
+    </section>
   );
 }
 
-export const Quiet = ({ children }: { children: React.ReactNode }) => <p className="py-6 text-[13px] text-pretty text-muted-foreground">{children}</p>;
+export const Quiet = ({ children }: { children: React.ReactNode }) => <p className="text-table text-pretty text-muted-foreground">{children}</p>;
 
 export const Key = ({ color, children }: { color: string; children: React.ReactNode }) => (
   <span className="flex items-center gap-1.5">
-    <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: color }} />
+    <span aria-hidden className="size-2 rounded-[2px]" style={{ background: color }} />
     {children}
   </span>
 );

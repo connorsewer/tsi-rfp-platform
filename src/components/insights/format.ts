@@ -4,3 +4,7 @@ export function money(usd: number): string {
   if (usd >= 10_000) return `$${Math.round(usd / 1_000)}K`;
   return `$${Math.round(usd).toLocaleString("en-US")}`;
 }
+
+/** The neutral data ramp: ink for the series that matters, the gray that recedes for the rest. */
+export const SERIES = "var(--data-1)";
+export const RECEDE = "var(--data-3)";
