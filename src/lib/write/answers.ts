@@ -6,14 +6,19 @@ import { frozenSourcesFor } from "@/lib/draft/sources";
 import { routingFor } from "@/lib/draft/confidence";
 import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
+import { encodeFlag } from "@/components/tsi/governance-map";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
  * and the selected answer with everything the column and the acts need.
  */
 
-export type AnswerFilter = "all" | "mine" | "todraft" | "review" | "approved";
-export const ANSWER_FILTERS: readonly AnswerFilter[] = ["all", "mine", "todraft", "review", "approved"];
+/**
+ * Audit W-09. "mine" reads as Needs me: questions I own that aren't approved yet. "flagged" is an
+ * answer with a blocked or contradicting claim. Every filter always shows, so the bar never shifts.
+ */
+export type AnswerFilter = "all" | "mine" | "todraft" | "review" | "flagged" | "approved";
+export const ANSWER_FILTERS: readonly AnswerFilter[] = ["all", "mine", "todraft", "review", "flagged", "approved"];
 
 export interface AnswerRow {
   requirement_id: string;
@@ -28,13 +33,43 @@ export interface AnswerRow {
   owner_id: string | null;
   owner_name: string | null;
   mine: boolean;
+  /** A blocked or contradicting claim on the latest version. */
+  flagged: boolean;
 }
 
 const APPROVED = new Set(["approved", "final"]);
 
-export function filterOf(row: Pick<AnswerRow, "status" | "mine">): Exclude<AnswerFilter, "all" | "mine"> {
+export function filterOf(row: Pick<AnswerRow, "status" | "mine">): "todraft" | "review" | "approved" {
   if (!row.status || row.status === "not_started") return "todraft";
   return APPROVED.has(row.status) ? "approved" : "review";
+}
+
+export function matchesFilter(row: Pick<AnswerRow, "status" | "mine" | "flagged" | "label" | "text">, filter: AnswerFilter, q = ""): boolean {
+  const state = filterOf(row);
+  if (filter === "mine" && !(row.mine && state !== "approved")) return false;
+  if (filter === "flagged" && !row.flagged) return false;
+  if ((filter === "todraft" || filter === "review" || filter === "approved") && state !== filter) return false;
+  if (!q) return true;
+  const needle = q.toLowerCase();
+  return row.label.toLowerCase().includes(needle) || row.text.toLowerCase().includes(needle);
+}
+
+/**
+ * Audit W-09. Where Write opens: the first answer waiting for a read, then the first question with
+ * no draft, then the first question, inside the filter when one is set.
+ */
+export function landingRow(rows: AnswerRow[], filter: AnswerFilter, q = ""): AnswerRow | undefined {
+  const pool = rows.filter((r) => matchesFilter(r, filter, q));
+  const from = pool.length ? pool : rows;
+  return from.find((r) => filterOf(r) === "review") ?? from.find((r) => filterOf(r) === "todraft") ?? from[0];
+}
+
+/** The next answer after `id` in the filter that still needs someone, wrapping once; null when none. */
+export function nextOpenRow(rows: AnswerRow[], id: string, filter: AnswerFilter, q = ""): AnswerRow | null {
+  const pool = rows.filter((r) => matchesFilter(r, filter, q));
+  const at = pool.findIndex((r) => r.requirement_id === id);
+  const ordered = [...pool.slice(at + 1), ...pool.slice(0, Math.max(at, 0))];
+  return ordered.find((r) => r.requirement_id !== id && filterOf(r) === "review") ?? null;
 }
 
 /** "4.01" → "Section 4". A label with no dot, or none, groups under "Other". */
@@ -68,6 +103,10 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
       owner_id: q.proposed_domain_owner_id ?? null,
       owner_name: q.proposed_domain_owner_id ? actorName(q.proposed_domain_owner_id, roster) : null,
       mine: q.proposed_domain_owner_id === actorId || d?.edited_by === actorId || d?.owner_approved_by === actorId,
+      flagged: (d?.governance_flags ?? []).some((f) => {
+        const family = encodeFlag(f).family;
+        return family === "blocked" || family === "contradicts";
+      }),
     };
   });
 }
@@ -140,3 +179,14 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
 }
 
 export type AnswerDetail = NonNullable<ReturnType<typeof answerDetail>>;
+
+/** Audit W-09. Why an answer is back with the writer: the latest send-back, as recorded. */
+export function sentBackNote(db: Db, response_item_id: string): { actor_id: string; at: string; reason: string | null } | null {
+  const e = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "response_item.sent_back"), eq(workflow_events.related_object_id, response_item_id)))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return e ? { actor_id: e.actor_id, at: e.event_at, reason: e.reason } : null;
+}

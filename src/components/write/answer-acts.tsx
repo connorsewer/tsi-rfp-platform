@@ -153,7 +153,7 @@ function useAct(onDone?: () => void) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = useCallback(
-    (act: Act, fields: Record<string, string>, onFail?: (message: string) => void) => {
+    (act: Act, fields: Record<string, string>, onFail?: (message: string) => void, onOk?: () => void) => {
       setError(null);
       const fd = new FormData();
       for (const [k, v] of Object.entries(fields)) fd.set(k, v);
@@ -172,7 +172,8 @@ function useAct(onDone?: () => void) {
           url.searchParams.delete("version");
           router.replace(`${url.pathname}?${url.searchParams}`, { scroll: false });
         }
-        router.refresh();
+        if (onOk) onOk();
+        else router.refresh();
         onDone?.();
       });
     },
@@ -199,6 +200,8 @@ export interface ActionBarProps {
   domains: string[];
   /** Who a question in each subject area goes to today. */
   askTo?: Record<string, string>;
+  /** Audit W-09: where approving moves on to, the next answer in the filter that needs a read. */
+  nextHref?: string | null;
   approve: Act;
   save: Act;
   sendBack: Act;
@@ -215,7 +218,7 @@ export interface ActionBarProps {
  * for the person: flags inform, the override reason says why it ships anyway.
  */
 export function ActionBar(props: ActionBarProps) {
-  const { rfpId, responseItemId, version, latestVersion, status, overrides } = props;
+  const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
   const { mode, setMode, text, original, asking, ask, closeAsk } = useActs();
   const [reason, setReason] = useState("");
   const idle = useCallback(() => {
@@ -254,8 +257,13 @@ export function ActionBar(props: ActionBarProps) {
       return;
     }
     // The server reads the text for blocked claims too; a refusal opens the reason field.
-    act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("approve"));
-  }, [canApprove, overrides.length, mode, reason, act, props.approve, responseItemId, setMode]);
+    act.run(
+      props.approve,
+      { response_item_id: responseItemId, override_reason: reason.trim() },
+      (m) => /blocked/i.test(m) && setMode("approve"),
+      nextHref ? () => router.push(nextHref, { scroll: false }) : undefined,
+    );
+  }, [canApprove, overrides.length, mode, reason, act, props.approve, responseItemId, setMode, nextHref, router]);
 
   const save = useCallback(() => {
     if (!dirty) return idle();
