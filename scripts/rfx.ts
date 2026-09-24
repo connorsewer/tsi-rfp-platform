@@ -1,21 +1,31 @@
 /**
- * `npx tsx scripts/rfx.ts <op> [--name value ...]`
+ * `npx tsx scripts/rfx.ts <op> [--name value ...] [--write]`
  *
- * The same read-only ops as the MCP server (src/lib/agent/ops.ts), from a terminal. Prints JSON,
- * so a script or an agent can pipe it into jq. `npx tsx scripts/rfx.ts` alone lists the ops.
+ * The same ops as the MCP server (src/lib/agent/registry.ts), from a terminal. Prints JSON, so a
+ * script or an agent can pipe it into jq. `npx tsx scripts/rfx.ts` alone lists the ops.
+ * Read ops run on a read-only database; work and propose ops need --write.
  *
  *   npx tsx scripts/rfx.ts whats_on_my_plate
  *   npx tsx scripts/rfx.ts list_questions --rfp_id <id> --only no_draft
- *   npx tsx scripts/rfx.ts search_library --query "data retention" --usable_only true
+ *   npx tsx scripts/rfx.ts draft_all --rfp_id <id> --dry_run true --write
  *
- * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
+ * Arrays take JSON: --requirement_ids '["a","b"]'. Env as in scripts/rfx-mcp.ts.
  */
-import { OPS, runOp } from "@/lib/agent/ops";
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // No .env: keys, if any, are already in the environment.
+}
+import { gateway } from "@/lib/ai-gateway/index";
+import { openDb } from "@/lib/domain/db";
 import { openReadOnly } from "@/lib/agent/open";
+import { OPS, localAgent, runOp } from "@/lib/agent/registry";
 
-const [name, ...rest] = process.argv.slice(2);
+const argv = process.argv.slice(2).filter((a) => a !== "--write");
+const write = process.argv.includes("--write");
+const [name, ...rest] = argv;
 if (!name || name === "--help") {
-  for (const op of OPS) console.log(`${op.name.padEnd(20)} ${op.description}`);
+  for (const op of OPS) console.log(`${op.name.padEnd(20)} ${op.kind.padEnd(8)} ${op.description}`);
   process.exit(0);
 }
 
@@ -24,12 +34,19 @@ for (let i = 0; i < rest.length; i += 2) {
   const key = rest[i]?.replace(/^--/, "");
   const raw = rest[i + 1] ?? "true";
   if (!key) continue;
-  args[key] = raw === "true" ? true : raw === "false" ? false : /^\d+$/.test(raw) ? Number(raw) : raw;
+  args[key] = raw === "true" ? true : raw === "false" ? false : raw === "null" ? null : /^-?\d+$/.test(raw) ? Number(raw) : /^[[{]/.test(raw) ? JSON.parse(raw) : raw;
 }
 
-try {
-  console.log(JSON.stringify(runOp(openReadOnly(), name, args), null, 2));
-} catch (err) {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
-}
+const agent = localAgent({ write });
+const db = write ? openDb() : openReadOnly();
+runOp({ db, gateway, agent }, name, args)
+  .then((result) => {
+    console.log(JSON.stringify(result, null, 2));
+    // A background job (draft_all) keeps running while this process lives; say so and wait for it.
+    if (result && typeof result === "object" && "job_id" in result) console.error("Job started. It runs while this process runs; Ctrl-C stops it.");
+    else process.exit(0);
+  })
+  .catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });

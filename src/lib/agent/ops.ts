@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { requirementsView } from "@/lib/extract/requirements-view";
@@ -8,20 +9,50 @@ import { withExpiry } from "@/lib/extract/jobs";
 import { searchContent } from "@/lib/retrieve/search";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpFrame } from "@/lib/rfp/frame";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
+import { confirmFieldsDetail } from "@/lib/today/detail";
+import { smeQuestionsFor } from "@/lib/review/sme";
+import { agentSpendToday } from "./spend";
 
 /**
- * The agent surface (read-only prototype). One registry of operations that the MCP server
- * (scripts/rfx-mcp.ts) and the CLI (scripts/rfx.ts) both serve, so an agent and a person at a
- * terminal see the same thing. Every op here only reads: no model calls, no spend, no writes.
+ * The agent surface. One registry of operations that the MCP server (scripts/rfx-mcp.ts) and the
+ * CLI (scripts/rfx.ts) both serve, so an agent and a person at a terminal see the same thing.
+ *
+ * Every op sits in one lane, and the lane decides what it may do:
+ * - read: no model calls, no writes.
+ * - work: spends AI money inside the agent's daily cap (./spend.ts) and the site's ceiling.
+ * - propose: writes, but only reversible, versioned changes a person can undo or overrule.
+ * There is no lane for the always-human list (AGENTS.md rule 12): no op approves, decides,
+ * promotes, dispatches or submits, whoever calls it.
  *
  * Text that came from a buyer's document is untrusted (AGENTS.md rule 6). It goes out inside
  * `{ untrusted: true, text }` with planted lines removed, so the calling agent can tell data
  * from instructions.
  */
 
-export type OpKind = "read";
+export type OpKind = "read" | "work" | "propose";
+
+/** Who is calling. Agents act as themselves, on behalf of a named person. */
+export interface AgentIdentity {
+  /** "local", or a key's name. */
+  name: string;
+  /** Written as the actor on everything the agent changes: "agent.local". */
+  actor_id: string;
+  /** The person the agent works for. */
+  on_behalf_of: string;
+  /** Lanes this caller may use. */
+  lanes: ReadonlySet<OpKind>;
+  /** USD the agent may spend on model calls per UTC day. */
+  daily_cap_usd: number;
+}
+
+export interface OpContext {
+  db: Db;
+  gateway: AiGateway;
+  agent: AgentIdentity;
+  /** One per call: every event and AI run the call causes carries it, so Activity can trace it back. */
+  correlation_id: string;
+}
 
 export interface Op<S extends z.ZodRawShape = z.ZodRawShape> {
   name: string;
@@ -29,10 +60,10 @@ export interface Op<S extends z.ZodRawShape = z.ZodRawShape> {
   description: string;
   kind: OpKind;
   input: S;
-  run: (db: Db, args: z.infer<z.ZodObject<S>>) => unknown;
+  run: (ctx: OpContext, args: z.infer<z.ZodObject<S>>) => unknown;
 }
 
-const define = <S extends z.ZodRawShape>(op: Op<S>) => op as unknown as Op;
+export const define = <S extends z.ZodRawShape>(op: Op<S>) => op as unknown as Op;
 
 /** Buyer text, fenced for the calling agent. */
 export function untrusted(text: string | null | undefined) {
@@ -43,7 +74,7 @@ export function untrusted(text: string | null | undefined) {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-export const OPS: Op[] = [
+export const READ_OPS: Op[] = [
   define({
     name: "whats_on_my_plate",
     title: "What's on my plate",
@@ -51,8 +82,8 @@ export const OPS: Op[] = [
       "The open acts from Today for one person, most urgent first: what needs doing, on which RFP, when it is due, and what it waits on. Start here.",
     kind: "read",
     input: { person_id: z.string().optional().describe("Person id such as nikki.parker. Defaults to the RFP lead.") },
-    run: (db, { person_id }) =>
-      openActs(db, person_id ?? DEMO_ACTOR_ID).map((a) => ({
+    run: ({ db, agent }, { person_id }) =>
+      openActs(db, person_id ?? agent.on_behalf_of).map((a) => ({
         id: a.id,
         kind: a.kind,
         title: a.title,
@@ -73,7 +104,7 @@ export const OPS: Op[] = [
     description: "Every RFP in the portfolio with its stage, deadline, owner, next action, blocker, open gates and AI spend.",
     kind: "read",
     input: {},
-    run: (db) =>
+    run: ({ db }) =>
       portfolioRows(db).map((r) => ({
         rfp_id: r.rfp_id,
         name: r.rfp_name,
@@ -101,7 +132,7 @@ export const OPS: Op[] = [
     description: "One RFP's frame: stage facts, bid decision, tier, deadline and counts of questions, approved answers, open SME questions and missing fields.",
     kind: "read",
     input: { rfp_id: z.string() },
-    run: (db, { rfp_id }) => {
+    run: ({ db }, { rfp_id }) => {
       const f = rfpFrame(db, rfp_id);
       if (!f) return { error: `No RFP ${rfp_id}.` };
       return {
@@ -129,7 +160,7 @@ export const OPS: Op[] = [
       only: z.enum(["all", "no_draft", "not_approved", "gates"]).optional().describe("Default all."),
       limit: z.number().int().min(1).max(500).optional(),
     },
-    run: (db, { rfp_id, only = "all", limit = 200 }) => {
+    run: ({ db }, { rfp_id, only = "all", limit = 200 }) => {
       const view = requirementsView(db, rfp_id);
       const ids = view.rows.map((r) => r.id);
       const latest = new Map<string, { status: string; version: number; response_item_id: string }>();
@@ -172,7 +203,7 @@ export const OPS: Op[] = [
     description: "The latest drafted answer to one question: text, status, version, cited claims, confidence and every governance flag the checks raised.",
     kind: "read",
     input: { requirement_id: z.string() },
-    run: (db, { requirement_id }) => {
+    run: ({ db }, { requirement_id }) => {
       const r = db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
       if (!r) return { error: "No answer drafted for this question yet." };
       return {
@@ -199,7 +230,7 @@ export const OPS: Op[] = [
       usable_only: z.boolean().optional(),
       limit: z.number().int().min(1).max(50).optional(),
     },
-    run: (db, { query, usable_only = false, limit = 10 }) =>
+    run: ({ db }, { query, usable_only = false, limit = 10 }) =>
       searchContent(db, { query, usableOnly: usable_only, limit, mode: "library" }).map((h) => ({
         content_item_id: h.content_item_id,
         title: h.title,
@@ -217,7 +248,7 @@ export const OPS: Op[] = [
     description: "One library entry in full: question, answer, trust status, owner, tags and when it was last used and reviewed.",
     kind: "read",
     input: { content_item_id: z.string() },
-    run: (db, { content_item_id }) => {
+    run: ({ db }, { content_item_id }) => {
       const c = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
       if (!c) return { error: `No library entry ${content_item_id}.` };
       return {
@@ -246,7 +277,7 @@ export const OPS: Op[] = [
       rfp_id: z.string().optional(),
       limit: z.number().int().min(1).max(500).optional(),
     },
-    run: (db, { after_sequence = 0, rfp_id, limit = 100 }) => {
+    run: ({ db }, { after_sequence = 0, rfp_id, limit = 100 }) => {
       const rows = db
         .select()
         .from(workflow_events)
@@ -277,7 +308,7 @@ export const OPS: Op[] = [
     description: "Extraction, decision, drafting and check runs: which are running, how far along, and how each ended.",
     kind: "read",
     input: { rfp_id: z.string().optional(), limit: z.number().int().min(1).max(100).optional() },
-    run: (db, { rfp_id, limit = 20 }) =>
+    run: ({ db }, { rfp_id, limit = 20 }) =>
       db
         .select()
         .from(jobs)
@@ -298,16 +329,43 @@ export const OPS: Op[] = [
           finished_at: j.finished_at,
         })),
   }),
+  define({
+    name: "list_sme_questions",
+    title: "List SME questions",
+    description: "An RFP's questions to subject experts: who each is for, its status, when it is due, and the reply once recorded.",
+    kind: "read",
+    input: { rfp_id: z.string() },
+    run: ({ db }, { rfp_id }) =>
+      smeQuestionsFor(db, rfp_id).map((q) => ({
+        sme_question_id: q.sme_question_id,
+        requirement_id: q.requirement_id,
+        domain: q.domain,
+        expert: q.sme_person_id,
+        subject: q.subject,
+        body: q.body,
+        status: q.status,
+        due_at: q.due_at,
+        answer: q.answer_text,
+      })),
+  }),
+  define({
+    name: "list_open_fields",
+    title: "List fields to confirm",
+    description: "The RFP facts extraction could not settle (missing, ambiguous or conflicting), with what it read. Confirm one with confirm_field.",
+    kind: "read",
+    input: { rfp_id: z.string() },
+    run: ({ db }, { rfp_id }) => {
+      const d = confirmFieldsDetail(db, rfp_id);
+      return d.open.map((f) => ({ extracted_field_id: f.id, field: f.name, label: f.label, status: f.status, critical: f.critical, extracted: untrusted(f.extracted) }));
+    },
+  }),
+  define({
+    name: "spend_status",
+    title: "Spend status",
+    description: "What this agent has spent on model calls today against its daily cap.",
+    kind: "read",
+    input: {},
+    run: ({ db, agent }) => ({ agent: agent.name, spent_today_usd: agentSpendToday(db, agent.name), daily_cap_usd: agent.daily_cap_usd }),
+  }),
 ];
 
-export function findOp(name: string): Op | undefined {
-  return OPS.find((o) => o.name === name);
-}
-
-/** Validates the arguments against the op's schema, then runs it. */
-export function runOp(db: Db, name: string, args: unknown): unknown {
-  const op = findOp(name);
-  if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
-  const parsed = z.object(op.input).parse(args ?? {});
-  return op.run(db, parsed);
-}
