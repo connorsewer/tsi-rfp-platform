@@ -2,7 +2,7 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Command } from "cmdk";
-import { ArrowRight, BookOpen, CornerDownLeft, FileText, History, Layers, Search, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, CornerDownLeft, FileText, History, Layers, MessageSquareText, Search, Zap } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -98,7 +98,9 @@ export function CommandPalette() {
   ];
   const highlighted = values.includes(selected) ? selected : (values[0] ?? "");
 
-  const nothing = !shownRecent.length && !goTo.length && !shownActs.length && !results.rfps.length && !results.requirements.length && !results.library.length;
+  // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
+  const ask: PaletteEntry | null = query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
+  const nothing = !ask && !shownRecent.length && !goTo.length && !shownActs.length && !results.rfps.length && !results.requirements.length && !results.library.length;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -166,6 +168,11 @@ export function CommandPalette() {
                   {results.library.map((e) => (
                     <Entry key={e.id} value={e.id} icon={BookOpen} entry={e} onSelect={() => go(e)} />
                   ))}
+                </Command.Group>
+              )}
+              {ask && (
+                <Command.Group heading="Search and ask">
+                  <Entry value="ask" icon={MessageSquareText} entry={ask} onSelect={() => go(ask)} />
                 </Command.Group>
               )}
             </Command.List>
