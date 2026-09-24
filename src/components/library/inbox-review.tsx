@@ -30,6 +30,8 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(c.question);
   const [text, setText] = useState(c.text);
+  // Once editing, the words are checked again when they're added; before that, the flags hold.
+  const held = c.flags.length > 0 && !editing;
 
   const act = (as: "new" | "update" | "dismiss") => {
     setBusy(as);
@@ -121,7 +123,12 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {c.kind === "revise" && c.match ? (
+        {/* L-08: the library refuses a flagged claim, so while one holds the first act is the edit. */}
+        {held ? (
+          <Button size="sm" variant="outline" disabled={pending} onClick={() => setEditing(true)}>
+            Edit to add
+          </Button>
+        ) : c.kind === "revise" && c.match ? (
           <>
             <Button size="sm" variant="outline" disabled={pending} onClick={() => act("update")}>
               Update the entry
@@ -135,7 +142,7 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
             Add to library
           </Button>
         )}
-        {!editing && (
+        {!editing && !held && (
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing(true)}>
             Edit
           </Button>

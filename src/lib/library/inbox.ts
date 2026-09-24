@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -8,6 +9,8 @@ import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { FOLD_LEXICAL, JUDGE_BAND_MIN, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
 import { searchContent } from "@/lib/retrieve/search";
+import { rawClient } from "@/lib/retrieve/fts";
+import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { actorName } from "@/lib/shell/people";
 import { createContentItem, editContentItem } from "./edit";
 
@@ -183,9 +186,9 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
 }
 
 /** The closest usable entry: the answer's own sources first, then what the question finds. */
-function closest(db: Db, raw: Raw): InboxMatch | null {
+function closestNow(db: Db, raw: Raw, signals: Map<string, OutcomeSignal>): InboxMatch | null {
   const ids = new Set(raw.cited);
-  for (const hit of searchContent(db, { query: raw.question, usableOnly: true, limit: 5 })) ids.add(hit.content_item_id);
+  for (const hit of searchContent(db, { query: raw.question, usableOnly: true, limit: 5, snippets: false, signals })) ids.add(hit.content_item_id);
   if (ids.size === 0) return null;
   const rows = db.select().from(content_items).where(inArray(content_items.content_item_id, [...ids])).all();
   // A folded duplicate stands for its canonical entry.
@@ -201,6 +204,44 @@ function closest(db: Db, raw: Raw): InboxMatch | null {
   return best;
 }
 
+/**
+ * Audit L-20. What the library looks like, cheaply: its entries, their versions and the trust
+ * ledger, and the last library event (tags, folds, imports). Drafting and RFP events don't move it.
+ */
+function libraryStamp(db: Db): string {
+  const r = rawClient(db)
+    .prepare(
+      `SELECT count(*) AS n, total(version) AS v,
+        (SELECT count(*) FROM verification_ledger) AS l,
+        (SELECT coalesce(max(sequence), 0) FROM workflow_events WHERE related_object_type = 'content_item' OR event_type LIKE 'content.%') AS e
+      FROM content_items`,
+    )
+    .get() as Record<string, number>;
+  return `${r.n}:${r.v}:${r.l}:${r.e}`;
+}
+
+const matches = new WeakMap<Db, { stamp: string; byKey: Map<string, InboxMatch | null> }>();
+
+/** Each candidate's closest entry, worked out once while neither the candidate nor the library changes (audit L-20). */
+function closestFor(db: Db): (raw: Raw) => InboxMatch | null {
+  const stamp = libraryStamp(db);
+  let memo = matches.get(db);
+  if (!memo || memo.stamp !== stamp) {
+    memo = { stamp, byKey: new Map() };
+    matches.set(db, memo);
+  }
+  const byKey = memo.byKey;
+  let signals: Map<string, OutcomeSignal> | null = null;
+  return (raw) => {
+    const key = createHash("sha1").update(JSON.stringify([raw.id, raw.question, raw.text, raw.cited])).digest("hex");
+    if (byKey.has(key)) return byKey.get(key)!;
+    signals ??= outcomeSignals(db);
+    const m = closestNow(db, raw, signals);
+    byKey.set(key, m);
+    return m;
+  };
+}
+
 function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
@@ -214,8 +255,9 @@ export function libraryInbox(db: Db): Inbox {
   let in_library = 0;
   const open: InboxCandidate[] = [];
   const certifications = certificationsRow(db);
+  const closest = closestFor(db);
   for (const raw of raws) {
-    const match = closest(db, raw);
+    const match = closest(raw);
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
       in_library++;
       continue;

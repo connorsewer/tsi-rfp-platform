@@ -11,6 +11,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { policy } from "@/config/policy";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
@@ -18,18 +19,20 @@ import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const trustWord = (t: string) => encode("trust", t).label;
 
 const OWNERS = "__owners";
+const LEAVE_OUT = "__none";
 
 /** "Cited in 4.01 and 4.03. Confirm it's still accurate, or edit it." from the selected entries' citing questions. */
 function defaultNote(items: LibraryUsedRow[]): string {
@@ -145,7 +148,7 @@ function SendSheet({
           <SheetDescription>Reviewers get a link to the item. Nothing is emailed, and trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
         </SheetHeader>
         {links ? (
-          <div className="flex flex-col gap-2 px-4 text-[13px]">
+          <div className="flex flex-col gap-2 px-4 text-table">
             <p className="font-medium">Copy each link and send it yourself. They&rsquo;re shown once.</p>
             <ul className="flex flex-col gap-1.5">
               {packets?.map((l) => (
@@ -199,7 +202,7 @@ function SendSheet({
               submit();
             }}
           >
-            <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto rounded-sm bg-surface-subtle px-2 py-1.5 text-[13px]">
+            <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
               {items.map((i) => (
                 <li key={i.id} className="truncate" title={i.title}>
                   {i.title}
@@ -208,17 +211,12 @@ function SendSheet({
             </ul>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               Reviewer
-              <select value={reviewer} onChange={(e) => setReviewer(e.target.value)} className="h-8 rounded-sm border border-input bg-surface px-2 text-[13px] font-normal outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
-                <option value={OWNERS}>Each entry&rsquo;s owner</option>
-                <option value="" disabled>
-                  Or one person
-                </option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title ? `${p.name}, ${p.title}` : p.name}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect
+                value={reviewer}
+                onValueChange={setReviewer}
+                className="font-normal"
+                options={[{ value: OWNERS, label: "Each entry’s owner" }, ...people.map((p) => ({ value: p.id, label: p.title ? `${p.name}, ${p.title}` : p.name }))]}
+              />
             </label>
             {toOwners && (
               <p className={HELP}>
@@ -227,26 +225,19 @@ function SendSheet({
               </p>
             )}
             {toOwners && ownerless > 0 && (
-              <select
+              <ChoiceSelect
                 aria-label="Who gets the entries with no owner"
-                value={fallback}
-                onChange={(e) => setFallback(e.target.value)}
-                className="h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
-              >
-                <option value="">Leave them out</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    Send them to {p.name}
-                  </option>
-                ))}
-              </select>
+                value={fallback || LEAVE_OUT}
+                onValueChange={(v) => setFallback(v === LEAVE_OUT ? "" : v)}
+                options={[{ value: LEAVE_OUT, label: "Leave them out" }, ...people.map((p) => ({ value: p.id, label: `Send them to ${p.name}` }))]}
+              />
             )}
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               <span>
                 Due <span className="font-normal text-muted-foreground">(optional)</span>
               </span>
-              <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-8 w-44 rounded-sm border border-input bg-surface px-2 text-[13px] font-normal" />
-              <span className="text-xs font-normal text-muted-foreground">Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
+              <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
+              <span className="text-meta font-normal text-muted-foreground">Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
             </label>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               What should they check?
@@ -254,7 +245,7 @@ function SendSheet({
             </label>
             <p className={HELP}>Records as Nikki Parker. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
             {error && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
+              <p role="alert" className="text-table text-gov-contradicts">
                 {error}
               </p>
             )}
@@ -271,7 +262,7 @@ function SendSheet({
                 Send {n} for review
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
-              {missing && <span className="text-xs text-muted-foreground">{missing}</span>}
+              {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
             </>
           )}
         </SheetFooter>
@@ -376,9 +367,9 @@ export function LibraryUsedView({
 
   if (rows.length === 0) {
     return (
-      <p className="py-8 text-[13px] text-muted-foreground">
+      <p className="px-6 py-8 text-body text-muted-foreground">
         No answer cites a library item yet. Draft answers in{" "}
-        <Link href={`/rfps/${rfpId}/drafting`} className="text-link underline underline-offset-2">
+        <Link href={`/rfps/${rfpId}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
           Answers
         </Link>
         .
@@ -389,7 +380,7 @@ export function LibraryUsedView({
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-table text-muted-foreground">
           {rows.length} {rows.length === 1 ? "item" : "items"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
           {changed > 0 && ` · ${changed} changed since cited`}
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
@@ -407,7 +398,7 @@ export function LibraryUsedView({
               value={p.q ?? ""}
               onChange={(e) => void setP({ q: e.target.value || null })}
               placeholder="Find"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
             />
           </label>
           <div className="ml-auto">
@@ -417,17 +408,17 @@ export function LibraryUsedView({
                   Send {chosen.length} for review <KbdHint onDark>S</KbdHint>
                 </Button>
               ) : (
-                <span className="text-[13px] text-muted-foreground">Select items to send (X, or Shift+X for all)</span>
+                <span className="text-meta text-tertiary" title="X picks the row, Shift+X picks every row that needs review">Select items to send</span>
               ))}
           </div>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Library items this RFP cites">
+        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-table" aria-label="Library items this RFP cites">
           <thead>
             <tr>
               <th scope="col" className={cn(TH, "w-[44px] pl-6")}>
-                <input type="checkbox" aria-label="Select every item that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onChange={selectAll} className="size-3.5 accent-[var(--activity)]" />
+                <Checkbox aria-label="Select every item that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
               </th>
               <th scope="col" className={cn(TH, "w-auto")}>
                 Item
@@ -451,7 +442,7 @@ export function LibraryUsedView({
               <tr>
                 <td colSpan={6} className="px-6 py-6 text-muted-foreground">
                   Nothing matches.{" "}
-                  <button type="button" className="text-link underline underline-offset-2" onClick={() => void setP({ trust: null, topic: null, q: null })}>
+                  <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ trust: null, topic: null, q: null })}>
                     Clear filters
                   </button>
                 </td>
@@ -465,26 +456,20 @@ export function LibraryUsedView({
                   key={r.id}
                   data-row={r.id}
                   onClick={(e) => {
-                    if ((e.target as HTMLElement).closest("a,button,input")) return;
+                    if ((e.target as HTMLElement).closest("a,button,input,[role=checkbox]")) return;
                     openItem(r.id);
                   }}
-                  className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                  className={cn("cursor-pointer hover:bg-surface-hover", on && "row-selected hover:bg-surface-selected")}
                 >
-                  <td className={cn(TD, "pl-6", on && "shadow-[inset_2px_0_0_var(--activity)]")}>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${r.title}`}
-                      disabled={!canPick}
-                      checked={selected.has(r.id)}
-                      onChange={() => toggle(r.id)}
-                      className="size-3.5 accent-[var(--activity)] disabled:opacity-40"
-                    />
+                  <td className={cn(TD, "pl-6")}>
+                    {/* Only an entry that needs review can go out; the others show no box at all. */}
+                    {canPick && <Checkbox aria-label={`Select ${r.title}`} checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} />}
                   </td>
                   <td className={cn(TD, "max-w-0")}>
                     <span className="block truncate font-medium" title={`${r.title}\n${r.id}`}>
                       {r.title}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">
+                    <span className="block truncate text-meta text-muted-foreground">
                       {label(r.content_type)} · version {r.version}
                       {r.usage_count ? ` · used in ${r.usage_count} RFPs` : ""}
                     </span>
@@ -492,13 +477,13 @@ export function LibraryUsedView({
                   <td className={cn(TD, "max-w-0")}>
                     <GovernanceChip {...encode("trust", r.trust_status)} />
                     {r.changed_since_cited && (
-                      <span className="mt-0.5 flex items-center gap-1 text-xs text-gov-unverified">
+                      <span className="mt-0.5 flex items-center gap-1 text-meta text-gov-unverified">
                         <RotateCcw aria-hidden className="size-3" />
                         Changed since cited
                       </span>
                     )}
                     {r.losses_only && (
-                      <span className="mt-0.5 block text-xs text-gov-unverified" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
+                      <span className="mt-0.5 block text-meta text-gov-unverified" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
                         In {r.losses_only} lost bids, no wins
                       </span>
                     )}
@@ -509,9 +494,9 @@ export function LibraryUsedView({
                     )}
                   </td>
                   <td className={cn(TD, "max-w-0")}>
-                    <span className="flex flex-wrap gap-x-1.5 font-mono text-xs">
+                    <span className="flex flex-wrap gap-x-2 tabular-nums">
                       {r.cited_by.map((c) => (
-                        <Link key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+                        <Link key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
                           {c.label}
                         </Link>
                       ))}

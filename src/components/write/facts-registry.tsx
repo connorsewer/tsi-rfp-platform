@@ -7,12 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import type { FactUse, Proof, ProofKind, RegistryViewRow } from "@/lib/governance/registry";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
 export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[] };
@@ -91,7 +90,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
   });
 
   if (rows.length === 0) {
-    return <p className="px-6 py-8 text-[13px] text-muted-foreground">The registry is empty. Rebuild it from the KB with the import script in the README.</p>;
+    return <p className="px-6 py-8 text-table text-muted-foreground">The registry is empty. Rebuild it from the KB with the import script in the README.</p>;
   }
 
   const facts = [
@@ -105,10 +104,9 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
-        <div>
-          <p className="text-[13px]">{facts.join(" · ")}</p>
-          <p className="text-xs text-muted-foreground">The only place a reusable number comes from. A number that isn&rsquo;t here comes back amber: not wrong, not verified.</p>
-        </div>
+        <p className="text-table text-muted-foreground" title="The only place a reusable number comes from. A number that isn't here comes back amber: not wrong, not verified.">
+          {facts.join(" · ")}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />
           <label className="relative">
@@ -119,25 +117,26 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
               value={p.q ?? ""}
               onChange={(e) => void setP({ q: e.target.value || null })}
               placeholder="Find"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
             />
           </label>
           <button
             type="button"
             aria-pressed={usedHere}
+            aria-keyshortcuts="U"
+            title="Used in this RFP (U)"
             onClick={() => void setP({ used: usedHere ? "all" : null })}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] outline-offset-1 focus-visible:outline-2 focus-visible:outline-focus",
+              "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-table outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
               usedHere ? "border-activity bg-surface-selected font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
             )}
           >
-            Used in this RFP <span className="tabular-nums">{usedCount}</span>
-            <KbdHint>U</KbdHint>
+            Used in this RFP <span className="text-muted-foreground tabular-nums">{usedCount}</span>
           </button>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Facts registry">
+        <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-table" aria-label="Facts registry">
           <thead>
             <tr>
               <th scope="col" className={cn(TH, "w-[220px] pl-6")}>
@@ -169,7 +168,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                   ) : (
                     <>
                       Nothing matches.{" "}
-                      <button type="button" className="text-link underline underline-offset-2" onClick={() => void setP({ proof: null, q: null, used: "all" })}>
+                      <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ proof: null, q: null, used: "all" })}>
                         Clear filters
                       </button>
                     </>
@@ -187,13 +186,13 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                     if ((e.target as HTMLElement).closest("a,button,input")) return;
                     openFact(r.fact_id);
                   }}
-                  className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                  className={cn("cursor-pointer hover:bg-surface-hover", on && "row-selected hover:bg-surface-selected")}
                 >
-                  <th scope="row" className={cn(TD, "max-w-0 pl-6 text-left font-medium", on && "shadow-[inset_2px_0_0_var(--activity)]")}>
+                  <th scope="row" className={cn(TD, "max-w-0 pl-6 text-left font-medium")}>
                     <span className="block truncate" title={r.label}>
                       {r.label}
                     </span>
-                    {r.unit && <span className="block truncate text-xs font-normal text-muted-foreground">{r.unit}</span>}
+                    {r.unit && <span className="block truncate text-meta font-normal text-muted-foreground">{r.unit}</span>}
                   </th>
                   <td className={cn(TD, "max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
                     <span className="block truncate" title={r.value_text}>
@@ -203,7 +202,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                   <td className={cn(TD, "max-w-0")}>
                     {sourceWord(r.source)}
                     {r.note && (
-                      <span className="block truncate text-xs text-muted-foreground" title={r.note}>
+                      <span className="block truncate text-meta text-muted-foreground" title={r.note}>
                         {r.note}
                       </span>
                     )}
@@ -219,13 +218,13 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                     )}
                   </td>
                   <td className={cn(TD, "max-w-0 pr-6")}>
-                    <span className="flex flex-wrap gap-x-1.5 font-mono text-xs">
+                    <span className="flex flex-wrap gap-x-2 tabular-nums">
                       {r.used.map((u) => (
                         <Link
                           key={u.requirement_id}
                           href={`/rfps/${rfpId}/drafting?requirement=${u.requirement_id}`}
                           title={`Number check ${u.verdict}`}
-                          className={cn("underline underline-offset-2", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
+                          className={cn("rounded-xs underline underline-offset-2 outline-none focus-visible:focus-ring", u.verdict === "red" || u.verdict === "blocked" ? "text-gov-contradicts decoration-gov-contradicts/40" : u.verdict === "amber" ? "text-gov-unverified decoration-gov-unverified/40" : "text-link decoration-link/40")}
                         >
                           {u.label}
                         </Link>

@@ -412,7 +412,7 @@ const QUALITY_WORDS: Record<string, string> = {
 };
 
 /** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
-function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }) {
+function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: React.ReactNode }) {
   // L-14: no heading over nothing, e.g. a quality mark the page has no words for.
   if (!r.duplicate_of && !r.variants.length && !r.conflicts.length && !r.facts.length && !r.family && !r.quality.some((q) => QUALITY_WORDS[q])) return null;
   const link = (x: { id: string; title: string }) => (
@@ -428,7 +428,7 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
       <ul className="flex flex-col gap-1.5">
         {r.duplicate_of && (
           <li>
-            Says the same as {link(r.duplicate_of)}. Drafting uses that one. {unfold}
+            Says the same as {link(r.duplicate_of)}. Drafting uses that one. <TextLink href={`/content/${id}/compare/${r.duplicate_of.id}`}>Compare</TextLink> {unfold}
           </li>
         )}
         {r.variants.length > 0 && (
@@ -445,7 +445,8 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
         )}
         {r.conflicts.map((c) => (
           <li key={c.id}>
-            <span className="text-destructive">Gives different facts</span> from {link(c)} for the same question ({pct(c.probability)}). Keep the current one and reject the other.
+            <span className="text-destructive">Gives different facts</span> from {link(c)} for the same question ({pct(c.probability)}).{" "}
+            <TextLink href={`/content/${id}/compare/${c.id}`}>Compare side by side</TextLink>
           </li>
         ))}
         {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
@@ -681,7 +682,7 @@ export function SideFacts({
           </Fact>
         </dl>
       </section>
-      {refine && <RefineFacts r={refine} unfold={unfold} />}
+      {refine && <RefineFacts id={item.content_item_id} r={refine} unfold={unfold} />}
       {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
       {fields.length > 0 && (
         <section aria-labelledby="meta-h">

@@ -64,6 +64,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   decision: "Decide",
   plan: "Plan",
   drafting: "Write",
+  library: "Library used",
   registry: "Facts registry",
   review: "SME questions",
   export: "Submit",
@@ -76,5 +77,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
 export const CONTENT_SEGMENT_LABELS: Record<string, string> = {
   review: "Review",
   owners: "Suggested owners",
+  search: "Search and ask",
   changes: "Changes from Word",
+  compare: "Compare",
 };

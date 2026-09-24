@@ -44,6 +44,8 @@ const PARAMS = {
   all: parseAsStringLiteral(["1"] as const),
 };
 
+const IN_APP = new Set(["manual", "rfp_answer", "sme_answer"]);
+
 const ORIGIN_WORDS: Record<string, string> = {
   responsive_export: "Responsive",
   kb_wiki: "the KB",
@@ -301,7 +303,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  const originText = joinAnd(origins.filter((o) => o !== "manual").map((o) => ORIGIN_WORDS[o] ?? o));
+  // Entries written here, or added from an approved RFP answer or an SME reply, weren't imported.
+  const originText = joinAnd(origins.filter((o) => !IN_APP.has(o)).map((o) => ORIGIN_WORDS[o] ?? o));
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
 
