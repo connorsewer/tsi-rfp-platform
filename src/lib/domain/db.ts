@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import fs from "node:fs";
 import path from "node:path";
+import { instantOrNull } from "../time/zone";
 import * as schema from "./schema";
 
 /**
@@ -17,7 +18,32 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   sqlite.pragma("foreign_keys = ON");
   const db = drizzle(sqlite, { schema });
   migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  storeDatesAsInstants(sqlite);
   return db;
+}
+
+const RFP_DATE_COLUMNS = ["release_datetime", "questions_deadline", "q_and_a_release_datetime", "pre_bid_datetime", "submission_deadline"] as const;
+
+/**
+ * D-052. RFP dates once stored a wall clock with no offset, which every reader then took in
+ * the server's zone. Each is rewritten once as an instant read in the RFP's own zone (TSI's
+ * when it names none). Idempotent: an instant already carries its "Z".
+ */
+function storeDatesAsInstants(sqlite: Database.Database) {
+  const zoneless = RFP_DATE_COLUMNS.map((c) => `(${c} IS NOT NULL AND ${c} NOT LIKE '%Z' AND ${c} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9][0-9]:[0-9][0-9]*')`).join(" OR ");
+  const rows = sqlite.prepare(`SELECT rfp_id, submission_timezone, ${RFP_DATE_COLUMNS.join(", ")} FROM rfp_opportunities WHERE ${zoneless}`).all() as Record<string, string | null>[];
+  if (!rows.length) return;
+  const update = sqlite.transaction(() => {
+    for (const row of rows) {
+      for (const column of RFP_DATE_COLUMNS) {
+        const value = row[column];
+        if (!value || value.endsWith("Z")) continue;
+        const instant = instantOrNull(value, row.submission_timezone);
+        if (instant && instant !== value) sqlite.prepare(`UPDATE rfp_opportunities SET ${column} = ? WHERE rfp_id = ?`).run(instant, row.rfp_id);
+      }
+    }
+  });
+  update();
 }
 export type Db = ReturnType<typeof openDb>;
 

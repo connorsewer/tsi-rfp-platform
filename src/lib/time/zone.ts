@@ -1,0 +1,145 @@
+/**
+ * Time zones for deadlines (D-052). Pure Intl, so client components can use it too.
+ *
+ * A deadline is an instant. Its wall clock belongs to the RFP's zone (`submission_timezone`),
+ * and when an RFP names none, to TSI's own zone: the company works from Fort Washington, PA,
+ * and the hosted server runs on the same zone (Dockerfile `TZ`).
+ */
+
+export const TSI_ZONE = "America/New_York";
+
+/** Words buyers write for a zone, mapped to the IANA zone that keeps daylight time right. */
+const LABELS: [RegExp, string][] = [
+  [/^(e[sd]?t|eastern( (standard|daylight))?( time)?|us\/eastern)$/i, "America/New_York"],
+  [/^(c[sd]?t|central( (standard|daylight))?( time)?|us\/central)$/i, "America/Chicago"],
+  [/^(m[sd]?t|mountain( (standard|daylight))?( time)?|us\/mountain)$/i, "America/Denver"],
+  [/^(p[sd]?t|pacific( (standard|daylight))?( time)?|us\/pacific)$/i, "America/Los_Angeles"],
+  [/^(a[sd]?t|atlantic( (standard|daylight))?( time)?)$/i, "America/Halifax"],
+  [/^(utc|gmt|z)$/i, "UTC"],
+];
+
+/** The IANA zone a label names, or null when it names none this code can trust. */
+export function validZone(zone: string | null | undefined): string | null {
+  const label = zone?.trim().replace(/\s+/g, " ");
+  if (!label) return null;
+  for (const [re, iana] of LABELS) if (re.test(label)) return iana;
+  // Only names with a slash: bare abbreviations such as "IST" or "CST6CDT" mean different things to different readers.
+  if (!label.includes("/")) return null;
+  try {
+    return new Intl.DateTimeFormat("en-US", { timeZone: label }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
+/** The zone a deadline is read in: the RFP's own when it names one, else TSI's. */
+export const zoneOr = (zone: string | null | undefined): string => validZone(zone) ?? TSI_ZONE;
+
+export interface WallParts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+}
+
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatter(zone: string): Intl.DateTimeFormat {
+  let f = formatters.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    formatters.set(zone, f);
+  }
+  return f;
+}
+
+/** What a clock on the wall in `zone` reads at `at`. */
+export function wallParts(at: Date, zone: string): WallParts {
+  const p = Object.fromEntries(formatter(zone).formatToParts(at).map((x) => [x.type, x.value]));
+  return { year: +p.year, month: +p.month, day: +p.day, hour: +p.hour % 24, minute: +p.minute, second: +p.second };
+}
+
+const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+
+/** The calendar day ("2026-10-15") in `zone` at `at`. */
+export function dayInZone(at: Date, zone: string): string {
+  const p = wallParts(at, zone);
+  return `${pad(p.year, 4)}-${pad(p.month)}-${pad(p.day)}`;
+}
+
+/** The time of day ("23:59:00") in `zone` at `at`. */
+export function timeInZone(at: Date, zone: string): string {
+  const p = wallParts(at, zone);
+  return `${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}`;
+}
+
+function offsetAt(ms: number, zone: string): number {
+  const p = wallParts(new Date(ms), zone);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+}
+
+/**
+ * The instant a wall clock names in `zone`: "2026-10-15" at "23:59" in Chicago. Two passes
+ * settle the offset across a daylight change. A time the spring change skips lands an hour
+ * off; a time the fall change repeats takes the first (daylight) reading.
+ */
+export function zonedWallToUtc(date: string, time: string, zone: string): Date {
+  const [y, m, d] = date.split("-").map(Number);
+  const [hh, mm, ss = 0] = time.split(":").map(Number);
+  const wall = Date.UTC(y, m - 1, d, hh, mm, ss);
+  const first = wall - offsetAt(wall, zone);
+  const second = wall - offsetAt(first, zone);
+  if (second === first) {
+    // The fall repeat: an hour earlier may read the same wall clock, and that reading comes first.
+    const earlier = first - 3_600_000;
+    if (earlier + offsetAt(earlier, zone) === wall) return new Date(earlier);
+  }
+  return new Date(second);
+}
+
+/** Whole calendar days from `from` to `to`, both read in `zone`. */
+export function calendarDaysBetween(from: Date, to: Date, zone: string): number {
+  const a = dayInZone(from, zone);
+  const b = dayInZone(to, zone);
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/** End of a calendar day in a zone, for "due by" dates a person picks without a time. */
+export const endOfDayIn = (date: string, zone = TSI_ZONE): string => zonedWallToUtc(date, "23:59:00", zone).toISOString();
+
+/**
+ * A date and time as an ISO instant, or null when the text is not a whole, real one.
+ * A wall clock with no offset is read in `zone` (TSI's when it names none).
+ */
+export function instantOrNull(value: string, zone?: string | null): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(value.trim());
+  if (!m) return null;
+  const [, y, mo, d, h, mi, s = "00", offset] = m;
+  // Every part must name a real moment: no Feb 30, no 25:99, no text trailing after the time.
+  const real = new Date(Date.UTC(+y, +mo - 1, +d));
+  if (real.getUTCMonth() !== +mo - 1 || real.getUTCDate() !== +d || +h > 23 || +mi > 59 || +s > 59) return null;
+  if (offset) {
+    const parsed = new Date(`${y}-${mo}-${d}T${h}:${mi}:${s}${offset.toUpperCase() === "Z" ? "Z" : offset.length === 5 ? `${offset.slice(0, 3)}:${offset.slice(3)}` : offset}`);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  }
+  // A wall clock with no offset is read in the RFP's zone (TSI's when it names none) and stored as an instant.
+  return zonedWallToUtc(`${y}-${mo}-${d}`, `${h}:${mi}:${s}`, zoneOr(zone)).toISOString();
+}
+
+/**
+ * An instant from what a row stores: an ISO instant, a wall clock with no offset (read in
+ * `zone`), or a bare day (noon in `zone`, so the day never slips). Null when unreadable.
+ */
+export function readInstant(value: string | null | undefined, zone?: string | null): Date | null {
+  if (!value) return null;
+  const iso = instantOrNull(value, zone);
+  if (iso) return new Date(iso);
+  const text = value.trim();
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(text) ? zonedWallToUtc(text, "12:00", zoneOr(zone)) : new Date(text);
+  return Number.isNaN(at.getTime()) ? null : at;
+}
+
+/** A picked day ("2026-10-01") as the end of that day on TSI's clock; null for anything else. */
+export const endOfDayOrNull = (date: string | null | undefined): string | null =>
+  date && /^\d{4}-\d{2}-\d{2}$/.test(date.trim()) && instantOrNull(`${date.trim()}T23:59`) ? endOfDayIn(date.trim()) : null;

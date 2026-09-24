@@ -5,6 +5,7 @@ import { document_chunks, package_items, requirements, rfp_opportunities, workfl
 import { recordEvent } from "@/lib/export/paths";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
+import { dayInZone, timeInZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
 
 /**
  * D-032. What an addendum changed. A file added after the requirements were read is checked
@@ -121,12 +122,14 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
   }
 
   const dates: AddendumDate[] = [];
+  // D-052: "the same day" is the RFP's calendar day, not UTC's (11:59 PM Eastern is the next day in UTC).
+  const zone = zoneOr(rfp.submission_timezone);
   const found = (re: RegExp, field: AddendumDate["field"], current: string | null) => {
     for (const m of text.matchAll(re)) {
       // "The questions deadline is..." is not the submission date.
       if (field === "submission_deadline" && /questions?\b[^.]*$/i.test(text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0) + m[0].slice(0, m[0].length - m[1].length))) continue;
       const day = parseLooseDate(m[1]);
-      if (!day || (current && current.slice(0, 10) === day)) continue;
+      if (!day || (current && sameDay(current, day, zone))) continue;
       if (dates.some((d) => d.field === field)) break;
       dates.push({ field, current, proposed: day, excerpt: excerptAt(text, m.index ?? 0, m[0].length) });
     }
@@ -142,6 +145,11 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     dates,
     drafted: mentions.filter((m) => m.response_item_id).length,
   };
+}
+
+function sameDay(current: string, day: string, zone: string): boolean {
+  const at = new Date(current);
+  return Number.isNaN(at.getTime()) ? current.slice(0, 10) === day : dayInZone(at, zone) === day;
 }
 
 /** Files added after the requirements were read, not yet checked by a person, with what each changed. */
@@ -191,8 +199,11 @@ export function checkAddendum(
   const moved: Array<{ field: string; from: string | null; to: string }> = [];
   for (const d of impact.dates.filter((x) => input.apply_dates.includes(x.field))) {
     const current = rfp[d.field];
-    // Keep the time of day the RFP already had; a new date alone moves the day.
-    const to = current ? `${d.proposed}${current.slice(10)}` : `${d.proposed}T17:00:00.000Z`;
+    // Keep the time of day the RFP already had, on its own clock (D-052); a new date alone moves the day.
+    const zone = zoneOr(rfp.submission_timezone);
+    const at = current ? new Date(current) : null;
+    const time = at && !Number.isNaN(at.getTime()) ? timeInZone(at, zone) : "17:00:00";
+    const to = zonedWallToUtc(d.proposed, time, zone).toISOString();
     db.update(rfp_opportunities).set({ [d.field]: to, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
     moved.push({ field: d.field, from: current, to });
   }

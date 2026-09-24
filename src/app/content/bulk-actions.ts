@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { endOfDayOrNull } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, type TagField } from "@/lib/library/bulk";
 import { createReviewPacket } from "@/lib/library/recheck-packets";
@@ -61,7 +62,7 @@ export async function bulkSendForReview(input: { ids: string[]; reviewer_person_
     reviewer_person_id: input.reviewer_person_id,
     requested_by: DEMO_ACTOR_ID,
     ask: (i, n) => `${note} It is ${i} of ${n} in this review.`,
-    due_at: input.due_at ? new Date(`${input.due_at}T23:59:00`).toISOString() : null,
+    due_at: endOfDayOrNull(input.due_at),
   });
   if (!r.ok) return r;
   revalidatePath("/content", "layout");

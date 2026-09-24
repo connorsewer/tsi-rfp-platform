@@ -8,11 +8,11 @@ const NIKKI = "nikki.parker";
 const EARLY = "2026-09-01T12:00:00.000Z";
 const LATE = "2026-09-20T12:00:00.000Z";
 
-function seed(text: string) {
+function seed(text: string, dates: Partial<typeof S.rfp_opportunities.$inferInsert> = {}) {
   const db = openDb(":memory:");
   const rfp = db
     .insert(S.rfp_opportunities)
-    .values({ rfp_name: "SGI", issuer_name: "SGI", submission_deadline: "2026-10-09T21:00:00.000Z", questions_deadline: "2026-09-25T21:00:00.000Z" })
+    .values({ rfp_name: "SGI", issuer_name: "SGI", submission_deadline: "2026-10-09T21:00:00.000Z", questions_deadline: "2026-09-25T21:00:00.000Z", ...dates })
     .returning()
     .get();
   const file = (name: string, at: string, body: string) => {
@@ -91,6 +91,25 @@ describe("addendaToCheck and checkAddendum", () => {
     const ev = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "package_item.addendum_checked")).get()!;
     expect(ev).toMatchObject({ actor_id: NIKKI, related_object_id: addendum.package_item_id });
     expect(ev.metadata).toMatchObject({ mentioned: ["4.01"], sent_back: 1 });
+  });
+
+  it("keeps a late-evening deadline's own clock when the day moves (D-052)", () => {
+    // 11:59 PM Eastern on October 9 is 03:59 UTC on October 10.
+    const { db, rfp, addendum } = seed("The closing date is extended to October 16, 2026.", { submission_deadline: "2026-10-10T03:59:00.000Z" });
+    expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.dates).toEqual([expect.objectContaining({ field: "submission_deadline", proposed: "2026-10-16" })]);
+    checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: ["submission_deadline"], send_back: [] });
+    const after = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
+    expect(after.submission_deadline).toBe("2026-10-17T03:59:00.000Z");
+  });
+
+  it("reads 'the same day' on the RFP's clock, and keeps the wall time across a daylight change", () => {
+    const late = seed("Proposals are due October 9, 2026.", { submission_deadline: "2026-10-10T03:59:00.000Z" });
+    expect(impactOf(late.db, late.rfp.rfp_id, late.addendum.package_item_id)!.dates).toEqual([]);
+
+    // 2:00 PM Central in October (CDT) moves to 2:00 PM Central in November (CST).
+    const { db, rfp, addendum } = seed("The closing date is extended to November 6, 2026.", { submission_deadline: "2026-10-09T19:00:00.000Z", submission_timezone: "America/Chicago" });
+    checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: ["submission_deadline"], send_back: [] });
+    expect(db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.submission_deadline).toBe("2026-11-06T20:00:00.000Z");
   });
 
   it("needs a named person", () => {

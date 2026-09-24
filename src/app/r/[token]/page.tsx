@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { formatDateTime, formatDeadline } from "@/components/rfp/dates";
+import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { countVerdicts, encode } from "@/components/tsi/governance-map";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
@@ -97,7 +97,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
         <h1 className="text-[20px] leading-7 font-semibold text-pretty">{packet.rfp?.rfp_name ?? answer?.title ?? "Library item"}</h1>
         <p className="text-[14px] text-muted-foreground">
           {due ? `Your review is due ${due}` : "No due date set"}
-          {packet.rfp?.submission_deadline ? ` · the RFP is due ${formatDeadline(packet.rfp.submission_deadline, null)}` : ""}
+          {packet.rfp?.submission_deadline ? ` · the RFP is due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}` : ""}
         </p>
         <p className="text-[14px] text-muted-foreground">
           For {reviewer}

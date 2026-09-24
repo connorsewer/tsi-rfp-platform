@@ -133,9 +133,14 @@ describe("handoffCard", () => {
     expect(card.text.split("\n")).toHaveLength(4);
   });
 
-  it("falls back to UTC when the deadline zone is a label it cannot convert", () => {
+  it("falls back to TSI's clock when the deadline zone is a label it cannot convert", () => {
     const card = handoffCard(subject({ submission_timezone: "Eastern-ish" }), NOW);
-    expect(card.where).toContain("UTC, given as Eastern-ish");
+    expect(card.where).toMatch(/E[DS]T, given as Eastern-ish/);
+  });
+
+  it("reads a buyer's zone label as the zone it names", () => {
+    const card = handoffCard(subject({ submission_deadline: "2026-10-15T19:00:00.000Z", submission_timezone: "CST" }), NOW);
+    expect(card.where).toContain("2:00 PM CDT (CST)");
   });
 
   it("names the blocker when there is one", () => {

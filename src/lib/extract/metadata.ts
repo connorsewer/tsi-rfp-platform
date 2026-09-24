@@ -9,6 +9,7 @@ import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { policy } from "@/config/policy";
 import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
 import { checkFields, type FieldRead } from "./field-check";
+import { instantOrNull, validZone } from "@/lib/time/zone";
 
 /**
  * WO-extract item 2. AI-TASK-003 over the package, one `extracted_fields` row
@@ -108,6 +109,14 @@ export async function extractMetadata(
   const reads = await checkFields(db, gateway, rfp_id, toCheck, correlation_id);
   const accept = policy.drafting.citation_check_accept.value;
 
+  // The zone a zone-less deadline is read in: this run's own confident read, else the RFP's (D-052).
+  const zoneRaw = run.output.result.fields.find((f) => f.field_name === "submission_timezone");
+  const zoneRead = zoneRaw && applyFieldRead(zoneRaw, reads.get(zoneRaw.field_name), accept);
+  const zone =
+    (zoneRead && !confirmed.has(zoneRead.field_name) && zoneRead.status === "found" && zoneRead.confidence >= AUTO_COPY_MIN_CONFIDENCE
+      ? validZone(zoneRead.normalized_value ?? zoneRead.extracted_value)
+      : null) ?? validZone(rfpRow?.submission_timezone);
+
   for (const raw of run.output.result.fields) {
     if (confirmed.has(raw.field_name)) continue;
     const field = applyFieldRead(raw, reads.get(raw.field_name), accept);
@@ -129,7 +138,7 @@ export async function extractMetadata(
     fields_written++;
     if (field.status === "conflicting") conflicting++;
 
-    const patch = autoCopyPatch(field.field_name, field.normalized_value ?? field.extracted_value, field.status, field.confidence, rfpRow);
+    const patch = autoCopyPatch(field.field_name, field.normalized_value ?? field.extracted_value, field.status, field.confidence, rfpRow, zone);
     if (patch) {
       db.update(rfp_opportunities).set({ ...patch, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
       copied_to_rfp.push(field.field_name);
@@ -177,13 +186,14 @@ function autoCopyPatch(
   status: string,
   confidence: number,
   rfpRow: { issuer_name: string } | undefined,
+  zone: string | null,
 ): Partial<{ submission_deadline: string; submission_timezone: string; solicitation_number: string; issuer_name: string }> | null {
   if (status !== "found" || confidence < AUTO_COPY_MIN_CONFIDENCE) return null;
   if (!value || !value.trim()) return null;
   if (!(AUTO_COPY_FIELDS as readonly string[]).includes(field_name)) return null;
 
   if (field_name === "submission_deadline") {
-    const iso = isoOrNull(value);
+    const iso = isoOrNull(value, zone);
     return iso ? { submission_deadline: iso } : null;
   }
   if (field_name === "submission_timezone") return { submission_timezone: value.trim() };
@@ -197,15 +207,10 @@ function autoCopyPatch(
 }
 
 /**
- * Normalized deadline must already be an ISO datetime. A wall-clock string with
- * no zone is not converted here (day review C1: the zone lives beside it in
- * `submission_timezone`), so it is left for a human instead of guessed.
+ * A deadline as an ISO instant, or null when the text is not a whole, real date and time.
+ * A wall clock with no offset is read in `zone` (D-052; day review C1 kept the zone beside
+ * it in `submission_timezone`, but every reader then read it in the server's zone).
  */
-export function isoOrNull(value: string): string | null {
-  const trimmed = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(trimmed)) return null;
-  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(trimmed);
-  if (!hasZone) return trimmed.replace(" ", "T");
-  const parsed = new Date(trimmed);
-  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+export function isoOrNull(value: string, zone?: string | null): string | null {
+  return instantOrNull(value, zone);
 }

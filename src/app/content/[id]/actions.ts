@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { endOfDayOrNull } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { editContentItem } from "@/lib/library/edit";
 import { assignContentOwner } from "@/lib/library/owner";
@@ -69,7 +70,7 @@ export async function createItemReviewLink(
     reviewer_person_id: input.reviewer_person_id,
     requested_by: DEMO_ACTOR_ID,
     requested_action: input.requested_action,
-    due_at: input.due_at ? new Date(`${input.due_at}T23:59:00`).toISOString() : null,
+    due_at: endOfDayOrNull(input.due_at),
   });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/content/${content_item_id}`);

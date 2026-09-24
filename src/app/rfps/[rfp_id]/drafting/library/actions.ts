@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { endOfDayOrNull } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -23,7 +24,7 @@ export async function sendForReview(rfp_id: string, input: { content_item_ids: s
   if (!input.content_item_ids.length) return { ok: false, message: "Select items to send." };
   if (!input.reviewer_person_id) return { ok: false, message: "Choose a reviewer." };
   if (!note) return { ok: false, message: "Say what the reviewer should check." };
-  const due = input.due_at ? new Date(`${input.due_at}T23:59:00`).toISOString() : null;
+  const due = endOfDayOrNull(input.due_at);
   const db = getDb();
   const links: NonNullable<SendForReviewResult["links"]> = [];
   const failed: NonNullable<SendForReviewResult["failed"]> = [];
