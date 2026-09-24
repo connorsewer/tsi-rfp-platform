@@ -14,7 +14,10 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 
-type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
+type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
+
+/** Audit L-19: why an answer stays out, in one click. The reason is kept with the dismissal. */
+const DISMISS_REASONS = ["Written for this client only", "Already in the library", "Not worth reusing"] as const;
 
 function TrustChip({ status }: { status: string }) {
   const e = encode("trust", status);
@@ -33,11 +36,13 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
   // Once editing, the words are checked again when they're added; before that, the flags hold.
   const held = c.flags.length > 0 && !editing;
 
-  const act = (as: "new" | "update" | "dismiss") => {
+  const [dismissing, setDismissing] = useState(false);
+  const [other, setOther] = useState<string | null>(null);
+  const act = (as: "new" | "update" | "dismiss", note?: string) => {
     setBusy(as);
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
-      const r = await decide({ candidate_id: c.id, as, ...edited });
+      const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}) });
       if (r.ok) toast(r.message, r.id ? { action: { label: "Open", onClick: () => router.push(`/content/${r.id}`) } } : undefined);
       else toast.error(r.message);
       setBusy(null);
@@ -58,8 +63,7 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
         <p className="text-meta text-muted-foreground">
           {from} ·{" "}
           <Link href={where} className="hover:underline">
-            {c.label ? `${c.label}, ` : ""}
-            {c.rfp_name}
+            {c.label ?? "Open the question"}
           </Link>
         </p>
       </div>
@@ -75,6 +79,16 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
           </Link>
           <p>Below, its words with this answer&rsquo;s changes marked.</p>
         </div>
+      )}
+
+      {c.kind === "create" && c.match && !editing && (
+        <p className="text-meta text-pretty text-muted-foreground">
+          Close in wording to{" "}
+          <Link href={`/content/${c.match.content_item_id}`} className="text-foreground hover:underline">
+            {c.match.title}
+          </Link>
+          , but Jev reads it as a different answer, so it goes in as new.
+        </p>
       )}
 
       {editing ? (
@@ -147,35 +161,136 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
             Edit
           </Button>
         )}
-        <Button size="sm" variant="ghost" disabled={pending} onClick={() => act("dismiss")}>
-          Dismiss
-        </Button>
+        {!dismissing && (
+          <Button size="sm" variant="ghost" disabled={pending} onClick={() => setDismissing(true)}>
+            Dismiss
+          </Button>
+        )}
         {busy && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}
       </div>
+      {dismissing && (
+        <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
+          <span>Why?</span>
+          {DISMISS_REASONS.map((r) => (
+            <Button key={r} size="sm" variant="outline" disabled={pending} onClick={() => act("dismiss", r)}>
+              {r}
+            </Button>
+          ))}
+          {other === null ? (
+            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOther("")}>
+              Something else
+            </Button>
+          ) : (
+            <form
+              className="flex items-center gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (other.trim()) act("dismiss", other.trim());
+              }}
+            >
+              <input
+                aria-label="Why dismiss it"
+                autoFocus
+                value={other}
+                onChange={(e) => setOther(e.target.value)}
+                className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
+              />
+              <Button size="sm" type="submit" variant="outline" disabled={pending || !other.trim()}>
+                Dismiss
+              </Button>
+            </form>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={pending}
+            onClick={() => {
+              setDismissing(false);
+              setOther(null);
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      )}
     </li>
   );
 }
 
-/** Approved answers and SME answers offered to the library, each decided on its own (D-028). */
+/**
+ * Answers offered to the library, each decided on its own (D-028). Audit L-19: grouped by RFP,
+ * newest RFP first, and within each the updates to existing entries before the new answers.
+ */
 export function InboxReview({ candidates, decide }: { candidates: InboxCandidate[]; decide: Decide }) {
-  const groups = [
-    { key: "approved_answer", title: "Approved answers", items: candidates.filter((c) => c.source === "approved_answer") },
-    { key: "sme_answer", title: "SME answers", items: candidates.filter((c) => c.source === "sme_answer") },
-  ].filter((g) => g.items.length);
+  const byRfp = new Map<string, { rfp_id: string; rfp_name: string; items: InboxCandidate[] }>();
+  for (const c of candidates) {
+    const g = byRfp.get(c.rfp_id) ?? { rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] };
+    g.items.push(c);
+    byRfp.set(c.rfp_id, g);
+  }
+  const groups = [...byRfp.values()];
   return (
-    <div className="flex flex-col gap-5">
-      {groups.map((g) => (
-        <section key={g.key} className="flex flex-col gap-2">
-          <h2 className="text-table font-semibold">
-            {g.title} <span className="font-normal text-muted-foreground">{g.items.length}</span>
-          </h2>
-          <ul className="rounded-md border border-border bg-surface px-4">
-            {g.items.map((c) => (
-              <Candidate key={c.id} c={c} decide={decide} />
+    <div className="flex flex-col gap-6">
+      {groups.map((g) => {
+        const parts = [
+          { key: "revise", title: "Updates to library entries", items: g.items.filter((c) => c.kind === "revise") },
+          { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
+        ].filter((p) => p.items.length);
+        return (
+          <section key={g.rfp_id} aria-labelledby={`rfp-${g.rfp_id}`} className="flex flex-col gap-2">
+            <h2 id={`rfp-${g.rfp_id}`} className="text-table font-semibold">
+              <Link href={`/rfps/${g.rfp_id}`} className="hover:underline">
+                {g.rfp_name}
+              </Link>{" "}
+              <span className="font-normal text-muted-foreground tabular-nums">{g.items.length}</span>
+            </h2>
+            {parts.map((p) => (
+              <div key={p.key} className="flex flex-col gap-1.5">
+                {parts.length > 1 && (
+                  <h3 className="text-meta text-muted-foreground">
+                    {p.title} <span className="tabular-nums">{p.items.length}</span>
+                  </h3>
+                )}
+                <ul className="rounded-md border border-border bg-surface px-4">
+                  {p.items.map((c) => (
+                    <Candidate key={c.id} c={c} decide={decide} />
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-        </section>
-      ))}
+          </section>
+        );
+      })}
     </div>
+  );
+}
+
+/** Audit L-19. Close matches only word overlap has read, with the one act that reads them (Jev only, capped). */
+export function InboxRead({ unread, read }: { unread: number; read: () => Promise<{ ok: boolean; message: string }> }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  if (!unread) return null;
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
+      <span>
+        {unread === 1 ? "One close match is" : `${unread} close matches are`} marked as an update on shared words alone.
+      </span>
+      <button
+        type="button"
+        disabled={pending}
+        aria-busy={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await read();
+            if (r.ok) toast(r.message);
+            else toast.error(r.message);
+            router.refresh();
+          })
+        }
+        className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60"
+      >
+        {pending ? "Reading…" : "Ask Jev which are the same answer"}
+      </button>
+    </p>
   );
 }

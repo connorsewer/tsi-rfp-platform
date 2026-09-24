@@ -7,7 +7,11 @@ import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { domainTagsFor } from "@/lib/retrieve/domains";
-import { FOLD_LEXICAL, JUDGE_BAND_MIN, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
+import { FOLD_JEV, FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
+import { readNoul } from "@/lib/ai-gateway/judge-read";
+import { storedJudgeRead } from "@/lib/ai-gateway/judge";
+import type { JudgeResult } from "@/lib/ai-gateway/contracts";
+import { plainText } from "@/lib/text/rich";
 import { searchContent } from "@/lib/retrieve/search";
 import { rawClient } from "@/lib/retrieve/fts";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
@@ -34,6 +38,12 @@ export interface InboxMatch {
   version: number;
   trust_status: string;
   similarity: number;
+  /**
+   * Audit L-19. Between the judge band and the fold line, word overlap can't tell an update
+   * from a different answer, so Jev's read of the pair decides (the refine pass's own question).
+   * `null` when the pair is in that band and hasn't been read; absent outside it.
+   */
+  same?: number | null;
 }
 
 export interface InboxCandidate {
@@ -67,6 +77,8 @@ export interface InboxCandidate {
 
 export interface Inbox {
   open: InboxCandidate[];
+  /** Close matches in the middle band that only word overlap has read (audit L-19). */
+  unread: number;
   /** Approved answers already in the library word for word (at the fold line). Not shown. */
   in_library: number;
 }
@@ -201,7 +213,24 @@ function closestNow(db: Db, raw: Raw, signals: Map<string, OutcomeSignal>): Inbo
     const similarity = Math.round(jaccard(mine, shingles(e.content_text_or_reference)) * 100) / 100;
     if (!best || similarity > best.similarity) best = { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity };
   }
+  if (best && best.similarity >= JUDGE_BAND_MIN && best.similarity < FOLD_LEXICAL) {
+    // Only a stored read: the page never calls a model. "Read with Jev" fills these in.
+    const stored = storedJudgeRead(db, pairState(best, raw), [interchangeableQuestion()]);
+    best.same = stored ? readNoul(stored, "interchangeable") : null;
+  }
   return best;
+}
+
+const PAIR_CHARS = 3_000;
+
+/** The refine pass's pair shape (A the entry, B the candidate), so a read is the same question it asks. */
+function pairState(entry: Pick<InboxMatch, "title" | "body">, raw: Pick<Raw, "question" | "text">): Record<string, unknown> {
+  return {
+    question_a: entry.title.slice(0, 500),
+    answer_a: plainText(entry.body).slice(0, PAIR_CHARS),
+    question_b: raw.question.slice(0, 500),
+    answer_b: plainText(raw.text).slice(0, PAIR_CHARS),
+  };
 }
 
 /**
@@ -253,6 +282,7 @@ export function libraryInbox(db: Db): Inbox {
   const approvedReqs = new Set(answers.map((a) => a.requirement_id!));
   const raws = [...answers, ...smeAnswers(db, approvedReqs)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
   let in_library = 0;
+  let unread = 0;
   const open: InboxCandidate[] = [];
   const certifications = certificationsRow(db);
   const closest = closestFor(db);
@@ -262,7 +292,9 @@ export function libraryInbox(db: Db): Inbox {
       in_library++;
       continue;
     }
-    const revise = match !== null && match.similarity >= JUDGE_BAND_MIN;
+    // In the middle band Jev's read, when there is one, says whether it is the same answer (L-19).
+    const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= FOLD_JEV);
+    if (match?.same === null) unread++;
     open.push({
       id: raw.id,
       source: raw.source,
@@ -276,7 +308,7 @@ export function libraryInbox(db: Db): Inbox {
       at: raw.at,
       lob: raw.lob,
       kind: revise ? "revise" : "create",
-      match: revise ? match : null,
+      match: match && match.similarity >= JUDGE_BAND_MIN ? match : null,
       parts: revise ? diffParts(match.body, raw.text) : null,
       names_client: issuerNamedIn(raw.issuer, raw.text),
       domains: domainTagsFor("", `${raw.question} ${raw.text}`),
@@ -284,7 +316,45 @@ export function libraryInbox(db: Db): Inbox {
     });
   }
   open.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "") || a.question.localeCompare(b.question));
-  return { open, in_library };
+  return { open, unread, in_library };
+}
+
+/** At most this many close matches are read in one go (Jev only). */
+export const INBOX_READ_CAP = 100;
+
+export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<typeof interchangeableQuestion>[], opts: { rfp_id: null; correlation_id: string; cache: true }) => Promise<JudgeResult>;
+
+/**
+ * Audit L-19. Jev reads each close match in the middle band once (stored, so a read is never
+ * paid for twice): the same answer stays an update, a different one becomes a new entry. The
+ * Inbox reads the stored verdicts from then on.
+ */
+export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {
+  const decided = decidedIds(db);
+  const answers = approvedAnswers(db);
+  const raws = [...answers, ...smeAnswers(db, new Set(answers.map((a) => a.requirement_id!)))].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
+  const closest = closestFor(db);
+  const todo = raws.map((raw) => ({ raw, match: closest(raw) })).filter((x) => x.match?.same === null);
+  let read = 0;
+  let failed = 0;
+  let next = 0;
+  const slice = todo.slice(0, INBOX_READ_CAP);
+  const worker = async () => {
+    while (next < slice.length) {
+      const { raw, match } = slice[next++];
+      try {
+        const r = await judge(pairState(match!, raw), [interchangeableQuestion()], { rfp_id: null, correlation_id, cache: true });
+        if (readNoul(r, "interchangeable") === null) failed++;
+        else read++;
+      } catch {
+        failed++;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, slice.length) }, worker));
+  // The stored reads change what each match says, so the next render works them out again.
+  matches.delete(db);
+  return { read, failed, left: Math.max(0, todo.length - slice.length) + failed };
 }
 
 const counted = new WeakMap<Db, { sequence: number; n: number }>();
