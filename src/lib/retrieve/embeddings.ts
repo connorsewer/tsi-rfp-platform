@@ -1,0 +1,175 @@
+import type { Db } from "@/lib/domain/db";
+import { EMBEDDING, MAX_EMBED_CHARS, type Embedder } from "@/lib/ai-gateway/embed";
+import { plainText } from "@/lib/text/rich";
+import { rawClient } from "./fts";
+import { allowedIds } from "./search";
+import type { CandidateFilters, MeaningSearch } from "./candidates";
+
+/**
+ * D-081. Meaning search over the library. Each entry gets one vector for its question and answer
+ * (`content_embeddings`, owner_type "item"), made from the text drafting reads and tagged with that
+ * text's hash and the model. A vector whose hash no longer matches its entry is never searched and
+ * is redone by the next refresh, so an edit can't leave a stale meaning behind. The search is a
+ * dot product over unit vectors in memory: about 3,200 x 512 floats, a few milliseconds, no index.
+ */
+
+/** Refresh reads at most this many entries per run; the next run carries on. */
+export const REFRESH_MAX = 5_000;
+/** How long an in-memory copy of the vectors serves before it is read again. */
+const INDEX_TTL_MS = 30_000;
+
+/** The words a vector is made from: the question and the answer, as drafting reads them. */
+export function embeddingText(title: string, body: string): string {
+  return `${title}\n${plainText(body)}`.slice(0, MAX_EMBED_CHARS);
+}
+
+export function toBlob(v: Float32Array): Buffer {
+  return Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+}
+
+export function fromBlob(b: Buffer): Float32Array {
+  const copy = new Uint8Array(b.byteLength);
+  copy.set(b);
+  return new Float32Array(copy.buffer);
+}
+
+export function unit(v: Float32Array): Float32Array {
+  let n = 0;
+  for (let i = 0; i < v.length; i++) n += v[i] * v[i];
+  const s = n > 0 ? 1 / Math.sqrt(n) : 0;
+  const out = new Float32Array(v.length);
+  for (let i = 0; i < v.length; i++) out[i] = v[i] * s;
+  return out;
+}
+
+export interface EmbeddingCoverage {
+  /** Entries with a body. */
+  entries: number;
+  /** Of those, with a vector made from their current text by the current model. */
+  current: number;
+}
+
+const PENDING_SQL = `
+  FROM content_items c
+  LEFT JOIN content_embeddings e ON e.owner_type = 'item' AND e.owner_id = c.content_item_id AND e.model = ?
+  WHERE length(trim(c.content_text_or_reference)) > 0
+    AND (e.owner_id IS NULL OR e.content_hash <> c.content_hash OR e.dimensions <> ?)`;
+
+export function embeddingCoverage(db: Db): EmbeddingCoverage {
+  const client = rawClient(db);
+  const entries = (client.prepare(`SELECT count(*) AS n FROM content_items WHERE length(trim(content_text_or_reference)) > 0`).get() as { n: number }).n;
+  const pending = (client.prepare(`SELECT count(*) AS n ${PENDING_SQL}`).get(EMBEDDING.model_id, EMBEDDING.dimensions) as { n: number }).n;
+  return { entries, current: entries - pending };
+}
+
+export interface RefreshReport {
+  embedded: number;
+  pending_before: number;
+  cost_note: string;
+}
+
+/** Embeds every entry whose vector is missing or made from older text. Resumable: it only reads what is pending. */
+export async function refreshEmbeddings(db: Db, embed: Embedder, opts: { max?: number; correlation_id: string; onProgress?: (done: number, total: number) => void }): Promise<RefreshReport> {
+  const client = rawClient(db);
+  const rows = client
+    .prepare(`SELECT c.content_item_id AS id, c.title, c.content_text_or_reference AS body, c.content_hash AS hash ${PENDING_SQL} LIMIT ?`)
+    .all(EMBEDDING.model_id, EMBEDDING.dimensions, opts.max ?? REFRESH_MAX) as Array<{ id: string; title: string; body: string; hash: string }>;
+  const upsert = client.prepare(
+    `INSERT INTO content_embeddings (owner_type, owner_id, content_item_id, content_hash, model, dimensions, vector, created_at)
+     VALUES ('item', ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (owner_type, owner_id, model) DO UPDATE SET content_hash = excluded.content_hash, dimensions = excluded.dimensions, vector = excluded.vector, created_at = excluded.created_at`,
+  );
+  let embedded = 0;
+  const STEP = 192;
+  for (let i = 0; i < rows.length; i += STEP) {
+    const chunk = rows.slice(i, i + STEP);
+    const vectors = await embed(chunk.map((r) => embeddingText(r.title, r.body)), { rfp_id: null, correlation_id: opts.correlation_id });
+    const at = new Date().toISOString();
+    client.transaction(() => {
+      chunk.forEach((r, j) => upsert.run(r.id, r.id, r.hash, EMBEDDING.model_id, EMBEDDING.dimensions, toBlob(unit(vectors[j])), at));
+    })();
+    embedded += chunk.length;
+    opts.onProgress?.(embedded, rows.length);
+    invalidateIndex(db);
+  }
+  return { embedded, pending_before: rows.length, cost_note: `${rows.length} entries at ${EMBEDDING.model_id}` };
+}
+
+interface VectorIndex {
+  at: number;
+  ids: string[];
+  matrix: Float32Array;
+  dims: number;
+}
+
+const indexes = new WeakMap<object, VectorIndex>();
+
+function clientKey(db: Db): object {
+  return rawClient(db) as unknown as object;
+}
+
+export function invalidateIndex(db: Db): void {
+  indexes.delete(clientKey(db));
+}
+
+/** Current vectors only: made by today's model from the entry's current text. */
+function vectorIndex(db: Db): VectorIndex {
+  const key = clientKey(db);
+  const cached = indexes.get(key);
+  if (cached && Date.now() - cached.at < INDEX_TTL_MS) return cached;
+  const rows = rawClient(db)
+    .prepare(
+      `SELECT e.owner_id AS id, e.vector FROM content_embeddings e
+       JOIN content_items c ON c.content_item_id = e.owner_id AND c.content_hash = e.content_hash
+       WHERE e.owner_type = 'item' AND e.model = ? AND e.dimensions = ?`,
+    )
+    .all(EMBEDDING.model_id, EMBEDDING.dimensions) as Array<{ id: string; vector: Buffer }>;
+  const dims = EMBEDDING.dimensions;
+  const matrix = new Float32Array(rows.length * dims);
+  rows.forEach((r, i) => matrix.set(fromBlob(r.vector).subarray(0, dims), i * dims));
+  const index = { at: Date.now(), ids: rows.map((r) => r.id), matrix, dims };
+  indexes.set(key, index);
+  return index;
+}
+
+/** Ids of the closest entries to a unit query vector, among `allowed`, best first. */
+export function nearest(db: Db, query: Float32Array, allowed: Set<string> | null, limit: number): Array<{ id: string; similarity: number }> {
+  const { ids, matrix, dims } = vectorIndex(db);
+  const scored: Array<{ id: string; similarity: number }> = [];
+  for (let i = 0; i < ids.length; i++) {
+    if (allowed && !allowed.has(ids[i])) continue;
+    let s = 0;
+    const off = i * dims;
+    for (let d = 0; d < dims; d++) s += matrix[off + d] * query[d];
+    scored.push({ id: ids[i], similarity: s });
+  }
+  return scored.sort((a, b) => b.similarity - a.similarity).slice(0, limit);
+}
+
+/** The number of current vectors in memory; zero means the meaning search is off. */
+export function indexedCount(db: Db): number {
+  return vectorIndex(db).ids.length;
+}
+
+const queryCache = new Map<string, Float32Array>();
+const QUERY_CACHE_MAX = 500;
+
+/**
+ * The meaning search drafting, the library read and Search and ask use. With no vectors yet it
+ * returns nothing and spends nothing. One embedding call per new question (about $0.000002).
+ */
+export function libraryMeaningSearch(db: Db, embed: Embedder): MeaningSearch {
+  return async (question: string, filters: CandidateFilters, limit: number) => {
+    if (indexedCount(db) === 0) return [];
+    const key = question.trim();
+    let q = queryCache.get(key);
+    if (!q) {
+      const [v] = await embed([key], { rfp_id: null, correlation_id: "meaning-search" });
+      q = unit(v);
+      if (queryCache.size >= QUERY_CACHE_MAX) queryCache.delete(queryCache.keys().next().value as string);
+      queryCache.set(key, q);
+    }
+    const hasFilter = !!(filters.lob?.length || filters.domains?.length || filters.trust?.length || filters.usableOnly);
+    return nearest(db, q, hasFilter ? allowedIds(db, filters) : null, limit).map((n) => n.id);
+  };
+}

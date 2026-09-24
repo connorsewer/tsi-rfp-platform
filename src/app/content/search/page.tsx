@@ -62,6 +62,7 @@ async function Answers({ q }: { q: string }) {
               <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
                 <TrustChip status={h.trust_status} />
                 {h.relevance && <span>{h.relevance.charAt(0).toUpperCase() + h.relevance.slice(1)}</span>}
+                {h.found_only && <span className="text-tertiary">{h.found_only === "meaning" ? "Found by meaning" : "Found by related words"}</span>}
               </div>
             </div>
           </li>
