@@ -6,15 +6,15 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
 import { PREF_COOKIES, setPref, type Density } from "@/components/shell/prefs";
-import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter } from "@/components/tsi/human-act";
+import { submitOnModEnter } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Segmented } from "@/components/tsi/sub-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
-
-const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -27,7 +27,7 @@ const perMillion = (m: CatalogModel) => `${usd(m.input_per_million_usd)} in, ${u
 
 function FormError({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="text-[13px] text-gov-contradicts">
+    <p role="alert" className="text-table text-gov-contradicts">
       {children}
     </p>
   );
@@ -69,90 +69,90 @@ export function ModelForm({
   }
 
   return (
-    <form id="models-form" onSubmit={onSubmit} onKeyDown={submitOnModEnter} className="flex flex-col gap-4">
+    <form id="models-form" onSubmit={onSubmit} onKeyDown={submitOnModEnter} className="flex flex-col gap-6">
       {MODEL_TIER.map((tier) => {
         const options = catalog[providers[tier]];
         const showTyped = typed[tier] || options.length === 0;
         const picked = options.find((m) => m.model_id === models[tier]);
         const isDefault = models[tier] === defaults[providers[tier]][tier];
         return (
-          <fieldset key={tier} className="grid gap-x-3 gap-y-1.5 @md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1.4fr)]">
-            <legend className="sr-only">{label(tier)} tier</legend>
-            <div className="flex flex-col pt-1.5">
-              <span className={FIELD_LABEL}>{label(tier)} tier</span>
-              <span className={HELP}>{TIER_NOTE[tier]}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor={`${tier}_provider`} className="text-xs text-muted-foreground">
-                Provider
-              </label>
-              <select
-                id={`${tier}_provider`}
+          <fieldset key={tier} className="flex flex-col gap-2">
+            <legend className="mb-2 flex flex-wrap items-baseline gap-x-2 text-table">
+              <span className="font-medium">{label(tier)} tier</span>
+              <span className="text-meta text-muted-foreground">{TIER_NOTE[tier]}</span>
+            </legend>
+            <div className="grid gap-2 @xl:grid-cols-[11rem_minmax(0,1fr)]">
+              <Select
                 name={`${tier}_provider`}
                 value={providers[tier]}
-                className={SELECT}
-                onChange={(e) => {
-                  const provider = e.target.value as AiProvider;
+                items={AI_PROVIDER.map((p) => ({ value: p, label: label(p) }))}
+                onValueChange={(value) => {
+                  if (!value) return;
+                  const provider = value as AiProvider;
                   setProviders((p) => ({ ...p, [tier]: provider }));
                   setModels((m) => ({ ...m, [tier]: defaults[provider][tier] }));
                   setTyped((t) => ({ ...t, [tier]: false }));
                 }}
               >
-                {AI_PROVIDER.map((p) => (
-                  <option key={p} value={p}>
-                    {label(p)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor={showTyped ? `${tier}_model_id` : `${tier}_model_pick`} className="text-xs text-muted-foreground">
-                Model
-              </label>
+                <SelectTrigger id={`${tier}_provider`} aria-label={`${label(tier)} tier provider`} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AI_PROVIDER.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {label(p)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               {options.length > 0 && (
-                <select
-                  id={`${tier}_model_pick`}
+                <Select
                   value={typed[tier] ? OTHER : models[tier]}
-                  className={SELECT}
-                  aria-describedby={`${tier}_model_price`}
-                  onChange={(e) => {
-                    const value = e.target.value;
+                  items={[...options.map((m) => ({ value: m.model_id, label: m.label })), { value: OTHER, label: "Other model id…" }]}
+                  onValueChange={(value) => {
+                    if (!value) return;
                     setTyped((t) => ({ ...t, [tier]: value === OTHER }));
                     if (value !== OTHER) setModels((m) => ({ ...m, [tier]: value }));
                   }}
                 >
-                  {options.map((m) => (
-                    <option key={m.model_id} value={m.model_id}>
-                      {m.label}
-                    </option>
-                  ))}
-                  <option value={OTHER}>Other model id…</option>
-                </select>
+                  <SelectTrigger id={`${tier}_model_pick`} aria-label={`${label(tier)} tier model`} aria-describedby={`${tier}_model_price`} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {options.map((m) => (
+                      <SelectItem key={m.model_id} value={m.model_id}>
+                        {m.label}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={OTHER}>Other model id…</SelectItem>
+                  </SelectContent>
+                </Select>
               )}
-              {showTyped ? (
-                <Input
-                  id={`${tier}_model_id`}
-                  name={`${tier}_model_id`}
-                  value={models[tier]}
-                  onChange={(e) => setModels((m) => ({ ...m, [tier]: e.target.value }))}
-                  placeholder={defaults[providers[tier]][tier] || (providers[tier] === "azure" ? "Deployment name" : "Model id")}
-                  className="h-8 font-mono text-[13px]"
-                  autoComplete="off"
-                />
-              ) : (
-                <input type="hidden" name={`${tier}_model_id`} value={models[tier]} />
-              )}
-              <p id={`${tier}_model_price`} className={HELP}>
-                {picked && !typed[tier] ? (
-                  <>
-                    <span className="font-mono">{picked.model_id}</span> · {perMillion(picked)}
-                  </>
-                ) : (
-                  "Not in the price list. The gateway refuses a model it can't price."
-                )}
-                {isDefault && " · Using default"}
-              </p>
             </div>
+            {showTyped ? (
+              <Input
+                id={`${tier}_model_id`}
+                name={`${tier}_model_id`}
+                aria-label={`${label(tier)} tier model id`}
+                value={models[tier]}
+                onChange={(e) => setModels((m) => ({ ...m, [tier]: e.target.value }))}
+                placeholder={defaults[providers[tier]][tier] || (providers[tier] === "azure" ? "Deployment name" : "Model id")}
+                className="font-mono"
+                autoComplete="off"
+              />
+            ) : (
+              <input type="hidden" name={`${tier}_model_id`} value={models[tier]} />
+            )}
+            <p id={`${tier}_model_price`} className="text-meta text-pretty text-muted-foreground">
+              {picked && !typed[tier] ? (
+                <>
+                  <span className="font-mono">{picked.model_id}</span> · {perMillion(picked)}
+                </>
+              ) : (
+                "Not in the price list. The gateway refuses a model it can't price."
+              )}
+              {isDefault && " · Default"}
+            </p>
           </fieldset>
         );
       })}
@@ -175,11 +175,11 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px]">{packages.join(", ")}</p>
+      <p className="text-table">{packages.join(", ")}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           disabled={pending}
           aria-busy={pending}
           aria-describedby="demo-load-status"
@@ -196,7 +196,7 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
           {pending ? "Loading packages" : "Load demo packages"}
         </Button>
-        <p id="demo-load-status" role="status" aria-live="polite" className="text-[13px]">
+        <p id="demo-load-status" role="status" aria-live="polite" className="text-table">
           {pending ? (
             <span className="text-muted-foreground">Reading the three packages. This takes about a minute.</span>
           ) : result && !result.ok ? (
@@ -239,20 +239,12 @@ export function DisplayForm() {
 
 
   return (
-    <div className="flex flex-col gap-4">
-      <fieldset>
-        <legend className={LEGEND}>
-          Density <KbdHint className="ml-1">⌘⇧D</KbdHint>
-        </legend>
-        <div className="grid max-w-md gap-1.5 sm:grid-cols-2">
-          {DENSITY.map((d) => (
-            <label key={d.value} className={choiceClass(density === d.value)}>
-              <input type="radio" name="density" value={d.value} checked={density === d.value} onChange={() => applyDensity(d.value)} className={RADIO} />
-              {d.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="text-table font-medium">
+        Row density
+      </span>
+      <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />
+      <KbdHint>⌘⇧D</KbdHint>
     </div>
   );
 }
