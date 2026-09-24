@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
-
+import { usd } from "@/lib/format/money";
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
 
@@ -23,7 +23,7 @@ export function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplic
   return `${r.imported} imported, ${r.duplicates} skipped as ${r.duplicates === 1 ? "a duplicate" : "duplicates"}, ${r.failed} failed`;
 }
 
-const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About $${n.toFixed(2)}`);
+const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About ${usd(n)}`);
 
 /**
  * The mailbox feed on /intake, in one "Mailbox" menu beside New intake (audit SH-16): Import
