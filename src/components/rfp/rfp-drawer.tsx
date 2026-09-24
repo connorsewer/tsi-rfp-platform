@@ -51,7 +51,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
         {brief.confirm.length > 0 && (
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             ·<span aria-hidden className="size-1.5 rounded-full bg-activity" />
-            {brief.confirm.length} to confirm
+            {brief.confirm.length} need{brief.confirm.length === 1 ? "s" : ""} you
           </span>
         )}
       </button>
@@ -69,7 +69,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
             {brief.confirm.length === 0 ? (
               <p className="flex items-center gap-1.5 text-table text-muted-foreground">
                 <CircleCheck aria-hidden className="size-3.5" />
-                Nothing to confirm.
+                Nothing needs you.
               </p>
             ) : (
               <ul className="flex flex-col gap-1.5">
