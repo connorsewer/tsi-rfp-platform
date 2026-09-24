@@ -439,7 +439,7 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
         {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
         {r.facts.map((f, i) => (
           <li key={`f${i}`}>
-            <span className="text-destructive">{f.verdict === "amber" ? "Check this claim" : "Doesn't match the facts list"}</span>: {f.detail}
+            <span className="text-destructive">{f.verdict === "blocked" ? "May not be claimed" : f.verdict === "red" ? "Check this figure" : "Check this claim"}</span>: {f.detail}
           </li>
         ))}
         {r.family &&

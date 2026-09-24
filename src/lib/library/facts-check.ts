@@ -25,6 +25,8 @@ export interface FactsCheckMark {
   flags: GovernanceFlag[];
   /** Numbers the registry doesn't hold, or that no registry fact's words sit next to. Counted only. */
   unregistered: number;
+  /** FACTS_CHECK_RULES when this was read. */
+  rules?: number;
 }
 
 export interface FactsCheckReport {
@@ -32,6 +34,8 @@ export interface FactsCheckReport {
   considered: number;
   checked: number;
   already: number;
+  /** Unchanged text read again under newer rules, without Jev. */
+  refiltered: number;
   flagged: number;
   red: number;
   blocked: number;
@@ -89,9 +93,27 @@ function certificationsRow(db: Db): string | undefined {
   return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
-/** The flags a person has to look at. */
+/** Bumped when the rules below change, so a rerun re-filters without asking Jev again. */
+export const FACTS_CHECK_RULES = 2;
+/** Jev's match between a number and a registry fact has to be this sure before a figure is flagged. */
+export const RED_MIN = 0.85;
+/** The number a flag is about: the detail opens with it in quotes. */
+const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
+/** "2020", "2023, TSI": a year is when something happened, never a count. */
+const isYear = (m: string) => /^(?:19|20)\d{2}\b(?![,.]\d)/.test(m);
+
+/**
+ * The flags a person has to look at. A figure the registry disagrees with counts only when Jev
+ * was sure which fact it states and it isn't a year: a trial over the library found most
+ * low-confidence reds were years or one office's headcount read as the company's.
+ */
 export function keptFlags(flags: GovernanceFlag[]): GovernanceFlag[] {
-  return flags.filter((f) => f.verdict === "red" || f.verdict === "blocked" || (f.kind === "d3_certification" && f.verdict === "amber"));
+  return flags.filter(
+    (f) =>
+      (f.verdict === "red" && !isYear(mentionOf(f)) && (f.probability === undefined || f.probability >= RED_MIN)) ||
+      f.verdict === "blocked" ||
+      (f.kind === "d3_certification" && f.verdict === "amber"),
+  );
 }
 
 export async function checkLibraryFacts(
@@ -102,7 +124,7 @@ export async function checkLibraryFacts(
   const correlation_id = randomUUID();
   const now = (opts.now ?? new Date()).toISOString();
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
-  const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
+  const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
   const row = certificationsRow(db);
   const keywords = factKeywords(effectiveFacts(db.select().from(facts_registry).all()));
 
@@ -123,6 +145,16 @@ export async function checkLibraryFacts(
   };
   const update = rawClient(db).prepare("UPDATE content_items SET metadata = ? WHERE content_item_id = ?");
 
+  const record = (id: string, meta: Record<string, unknown>, mark: FactsCheckMark) => {
+    update.run(JSON.stringify({ ...meta, facts_check: mark }), id);
+    if (mark.flags.length) report.flagged++;
+    for (const f of mark.flags) {
+      if (f.verdict === "red") report.red++;
+      else if (f.verdict === "blocked") report.blocked++;
+      else report.amber++;
+    }
+  };
+
   let next = 0;
   const worker = async () => {
     while (next < rows.length) {
@@ -130,8 +162,17 @@ export async function checkLibraryFacts(
       const meta = (parse(r.meta) ?? {}) as Record<string, unknown>;
       const body = r.body ?? "";
       const hash = textHash(body);
-      if ((meta.facts_check as FactsCheckMark | undefined)?.text_hash === hash) {
+      const prev = meta.facts_check as FactsCheckMark | undefined;
+      if (prev?.text_hash === hash && prev.rules === FACTS_CHECK_RULES) {
         report.already++;
+        continue;
+      }
+      if (prev?.text_hash === hash) {
+        // Same text, older rules: the certification check is free to rerun, and the stored number
+        // flags are filtered again. No Jev call.
+        const flags = keptFlags([...certificationCheck(body, row), ...prev.flags.filter((f) => f.kind === "number_check")]);
+        record(r.id, meta, { ...prev, flags, rules: FACTS_CHECK_RULES });
+        report.refiltered++;
         continue;
       }
       if (gateway && report.judge_calls >= maxJudge) {
@@ -144,15 +185,15 @@ export async function checkLibraryFacts(
       if (numbers.fallback && gateway) report.fallback = true;
       const all = [...certs, ...numbers.flags];
       const flags = keptFlags(all);
-      const mark: FactsCheckMark = { text_hash: hash, at: now, flags, unregistered: extractNumbers(body).length - numbers.flags.filter((f) => f.verdict !== "amber").length };
-      update.run(JSON.stringify({ ...meta, facts_check: mark }), r.id);
+      const mark: FactsCheckMark = {
+        text_hash: hash,
+        at: now,
+        flags,
+        unregistered: extractNumbers(body).length - numbers.flags.filter((f) => f.verdict !== "amber").length,
+        rules: FACTS_CHECK_RULES,
+      };
+      record(r.id, meta, mark);
       report.checked++;
-      if (flags.length) report.flagged++;
-      for (const f of flags) {
-        if (f.verdict === "red") report.red++;
-        else if (f.verdict === "blocked") report.blocked++;
-        else report.amber++;
-      }
       if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} Jev calls`);
     }
   };

@@ -116,7 +116,9 @@ export function certificationCheck(text: string, certifications_row: string = D3
     if (seen.has(key)) continue;
     seen.add(key);
     // The registry's certifications row is the only list that counts.
-    if (new RegExp(`\\b${claim.replace(/\s+/g, "\\s?")}`, "i").test(certifications_row)) continue;
+    // Spacing and hyphens don't count: "SOC2" and "SOC-2" are the row's "SOC 2".
+    const squash = (t: string) => t.toLowerCase().replace(/[\s-]+/g, "");
+    if (squash(certifications_row).includes(squash(claim))) continue;
     flags.push({
       kind: "d3_certification",
       verdict: "amber",
