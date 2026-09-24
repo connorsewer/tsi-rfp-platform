@@ -11,8 +11,9 @@ import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from 
 import { mustAlsoReview } from "@/lib/library/detail";
 import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
+import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
-import { fmt, lobText, originLabel, plural, shelfLabel, shortDate, topicLabel } from "../labels";
+import { fmt, lobText, originLabel, plural, shelfLabel, shortDate } from "../labels";
 
 type Item = ContentDetail["item"];
 
@@ -57,11 +58,11 @@ function canIUse(item: Item, conditions: string | null): string {
 }
 
 /** content-detail.md: seven questions, each answered in a sentence. */
-export function SevenQuestions({ detail }: { detail: ContentDetail }) {
+export function SevenQuestions({ detail, replacedBy }: { detail: ContentDetail; replacedBy?: { id: string; title: string } | null }) {
   const { item, sources, roster, conditions } = detail;
   const reviewer = actorName(item.approver_id, roster);
   const review = mustAlsoReview(item.domain_tags);
-  const cells: Array<[string, string]> = [
+  const cells: Array<[string, string, React.ReactNode?]> = [
     ["Can I use it?", canIUse(item, conditions)],
     ["For whom", item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)}${item.line_of_business_tags.length <= 3 ? " LOB" : ""}` : "Any line of business"],
     ["Approved by", APPROVED.has(item.trust_status) && item.approver_id ? `${reviewer}${item.last_reviewed_at ? `, ${shortDate(item.last_reviewed_at)}` : ""}` : "Nobody yet"],
@@ -69,23 +70,30 @@ export function SevenQuestions({ detail }: { detail: ContentDetail }) {
     ["Checked", item.last_reviewed_at ? `${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${reviewer}` : ""}` : "Never"],
     [
       "Replaced by",
-      item.metadata?.superseded_by
+      replacedBy
+        ? replacedBy.title
+        : item.metadata?.superseded_by
         ? "A newer version of this document"
         : item.trust_status === "superseded"
           ? "Replaced; the newer item isn't linked yet"
           : detail.refine?.duplicate_of
             ? "An answer that says the same"
             : "Nothing",
+      replacedBy ? (
+        <Link href={`/content/${replacedBy.id}`} className="text-link underline-offset-2 hover:underline">
+          {replacedBy.title}
+        </Link>
+      ) : undefined,
     ],
     ["Must also review", review.length ? `${review.join(", ")} (by topic)` : "Nobody by rule"],
   ];
   return (
     <dl className="grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] overflow-hidden rounded-md border border-border bg-surface">
-      {cells.map(([k, v]) => (
+      {cells.map(([k, v, node]) => (
         <div key={k} className="min-w-0 border-r border-b border-border px-3 py-2.5 -mr-px -mb-px">
           <dt className="text-xs text-muted-foreground">{k}</dt>
           <dd className="mt-0.5 line-clamp-2 text-[13px] leading-[18px]" title={v}>
-            {v}
+            {node ?? v}
           </dd>
         </div>
       ))}
@@ -189,7 +197,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
 
 export function ContentPanel({ item }: { item: Item }) {
   const body = item.content_text_or_reference;
-  const images: Leaf = (t, key) => <Fragment key={key}>{withImages(t, item)}</Fragment>;
+  const images: Leaf = (t, key) => <Fragment key={key}>{withImages(t, item).map((part, i) => (typeof part === "string" ? <Fragment key={i}>{markFillIns(part)}</Fragment> : part))}</Fragment>;
   return (
     <div className="reading">
       <DocumentCard item={item} />
@@ -231,10 +239,23 @@ export function ContentPanel({ item }: { item: Item }) {
   );
 }
 
+/** L-12: merge fields and blanks read as places to fill in. */
+function markFillIns(text: string) {
+  return splitFillIns(text).map((p, i) =>
+    typeof p === "string" ? (
+      p
+    ) : (
+      <mark key={i} title="Fill this in before the answer goes out" className="rounded-xs bg-gov-unverified-bg px-0.5 text-inherit">
+        {p.fill}
+      </mark>
+    ),
+  );
+}
+
 /** D-045: `[image N]` in an imported answer shows the picture the export carried, when there is one. */
-function withImages(text: string, item: Item) {
+function withImages(text: string, item: Item): React.ReactNode[] {
   const images = (item.metadata as { images?: ({ mime?: string } | null)[] }).images;
-  if (!images?.length) return text;
+  if (!images?.length) return [text];
   return text.split(/(\[image \d{1,4}\])/).map((part, i) => {
     const n = /^\[image (\d{1,4})\]$/.exec(part)?.[1];
     const img = n ? images[Number(n) - 1] : null;
@@ -367,41 +388,30 @@ interface EnrichmentMeta {
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 /**
- * D-020 tagging pass: what the models proposed, labeled as suggestions. Only topics at 0.8+ were
- * applied. The out-of-date line is the one read of the current text (A-05), whoever asked it.
+ * D-020 tagging pass: what the models read in the text. Topic and line of business suggestions
+ * sit with the tags (L-13). One-client and out-of-date show only when true (L-14); the
+ * out-of-date line is the one read of the current text (A-05), whoever asked it.
  */
 function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | null }) {
-  const odds = (p: number | null) => (p !== null ? ` (${pct(p)})` : "");
+  const oneClient = !!e?.client_specific;
+  const outOfDate = !!stale?.stale;
+  if (!e?.summary && !e?.doc_type_suggestion && !e?.issuer && !oneClient && !outOfDate) return null;
   return (
     <section aria-labelledby="ai-h">
       <h2 id="ai-h" className="mb-1.5 text-xs text-muted-foreground">
-        {e ? "Suggested by the tagging pass" : "Read by Jev"}, {shortDate(e?.at ?? stale?.at)}
+        {e ? "Read by the tagging pass" : "Read by Jev"}, {shortDate(e?.at ?? stale?.at)}
       </h2>
       <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
         {e?.summary && <Fact k="Summary">{e.summary}</Fact>}
-        {e?.topic_suggestion && e.topic_suggestion.value !== "none" && (
-          <Fact k="Topic">
-            {topicLabel(e.topic_suggestion.value)} ({pct(e.topic_suggestion.probability)}){e.topics_added.length ? ", added to the tags" : ""}
-          </Fact>
-        )}
-        {e?.lob_suggestion && (
-          <Fact k="Line of business">
-            {lobText([e.lob_suggestion.value])} ({pct(e.lob_suggestion.probability)})
-          </Fact>
-        )}
         {e?.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
         {e?.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
-        {e?.client_specific_probability != null && (
-          <Fact k="One client">
-            {e.client_specific ? `Likely written for one client (${pct(e.client_specific_probability)}); drafting ranks it lower` : `No (${pct(e.client_specific_probability)})`}
-          </Fact>
-        )}
-        {stale && (
-          <Fact k="Out of date">
-            {stale.stale ? <span className="text-destructive">Likely{odds(stale.probability)}; check the dates and figures</span> : `Unlikely${odds(stale.probability)}`}
-          </Fact>
-        )}
       </dl>
+      {(oneClient || outOfDate) && (
+        <ul className="mt-1.5 flex flex-col gap-1">
+          {oneClient && <li>Reads as written for one client, so drafting ranks it lower.</li>}
+          {outOfDate && <li className="text-destructive">May be out of date. Check its dates and figures.</li>}
+        </ul>
+      )}
     </section>
   );
 }
@@ -413,6 +423,8 @@ const QUALITY_WORDS: Record<string, string> = {
 
 /** D-027 refine pass: duplicates folded into one answer, answers that disagree, and thin answers. */
 function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }) {
+  // L-14: no heading over nothing, e.g. a quality mark the page has no words for.
+  if (!r.duplicate_of && !r.variants.length && !r.conflicts.length && !r.facts.length && !r.family && !r.quality.some((q) => QUALITY_WORDS[q])) return null;
   const link = (x: { id: string; title: string }) => (
     <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2">
       {x.title.trim().replace(/[.?!:;]+$/, "")}
@@ -480,12 +492,123 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
   );
 }
 
-export function SideFacts({ item, roster, owner, refine, unfold }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode; refine?: RefineNotes | null; unfold?: React.ReactNode }) {
+/** Metadata the page shows elsewhere, or that is bookkeeping for a pass rather than a fact about the entry. */
+const HIDDEN = new Set([
+  "enrichment",
+  "stale_read",
+  "edited_in_app",
+  "refine",
+  "refine_judged",
+  "refine_keep_separate",
+  "refine_before_edit",
+  "family",
+  "family_judged",
+  "facts_check",
+  "images",
+  "set_in_app",
+  "heavy_use",
+  "not_in_export",
+  "replaced_by",
+  "superseded_by",
+  "labels",
+  "retitled",
+  "alternate_questions",
+  "export_file",
+  "older_reference",
+  "blanks",
+  "alert",
+]);
+
+const FIELD_NAMES: Record<string, string> = {
+  collections: "Collection",
+  status: "Status there",
+  star_rating: "Rating",
+  created_date: "Created",
+  responsive_updated: "Last updated",
+  written_for: "Written for",
+  library_tags: "Library tags",
+  tags: "Tags",
+  project_name: "Project",
+  section_name: "Section",
+};
+
+function fieldValue(k: string, v: unknown): React.ReactNode {
+  if (k === "star_rating" && /^\d$/.test(String(v))) return `${v} of 5`;
+  if (k === "status" && typeof v === "string") return v.charAt(0) + v.slice(1).toLowerCase();
+  if ((k === "created_date" || k === "responsive_updated") && typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) return dayMonthYear(v);
+  return Array.isArray(v) ? v.join(", ") : String(v);
+}
+
+/** Source fields a person reads, in words: objects are the passes' bookkeeping and stay out. */
+function sourceFields(metadata: Record<string, unknown>): Array<[string, React.ReactNode]> {
+  const out: Array<[string, React.ReactNode]> = [];
+  const labels = metadata.labels as Record<string, string> | undefined;
+  if (labels && typeof labels === "object") for (const [k, v] of Object.entries(labels)) if (v) out.push([label(k), v]);
+  for (const [k, v] of Object.entries(metadata)) {
+    if (HIDDEN.has(k) || v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
+    if (typeof v === "object" && !(Array.isArray(v) && v.every((x) => typeof x !== "object"))) continue;
+    out.push([FIELD_NAMES[k] ?? label(k), fieldValue(k, v)]);
+  }
+  const retitled = metadata.retitled as { from?: string } | undefined;
+  if (retitled?.from) out.push(["Asked as", retitled.from]);
+  const blanks = metadata.blanks as string[] | undefined;
+  if (blanks?.length) out.push(["Blanks to fill", blanks.join(", ")]);
+  if (metadata.older_reference) out.push(["Reference", "An older client reference"]);
+  return out;
+}
+
+/** Plain lines above the tabs for what a writer must know before using the entry (L-14). */
+export function EntryNotices({ item }: { item: Item }) {
+  const gone = (item.metadata as { not_in_export?: { at?: string } } | null)?.not_in_export;
+  const alert = (item.metadata as { alert?: string } | null)?.alert;
+  if (!gone && !alert) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      {gone && (
+        <p role="note" className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-[13px] text-pretty">
+          Not in the latest Responsive export{gone.at ? ` (${shortDate(gone.at)})` : ""}: it was deleted or replaced there. Check it before using it.
+        </p>
+      )}
+      {alert && (
+        <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2 text-[13px] text-pretty">
+          Note for reuse: {alert}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Where the use count comes from, said once: the header and the side column read the same (L-14). */
+export function usageWords(item: { usage_count: number | null; origin: string }, lead = "Used "): string | null {
+  if (!item.usage_count) return null;
+  return `${lead}${plural(item.usage_count, "time")}${item.origin === "responsive_export" ? " in Responsive" : ""}`;
+}
+
+export function SideFacts({
+  item,
+  roster,
+  owner,
+  tags,
+  cadence,
+  refine,
+  unfold,
+}: {
+  item: Item;
+  roster: Map<string, string>;
+  owner?: React.ReactNode;
+  /** The tag editor (L-13). */
+  tags?: React.ReactNode;
+  /** The policy's recheck cadence for the entry's topics, and its next date. */
+  cadence?: { months: number; due: string | null; overdue: boolean };
+  refine?: RefineNotes | null;
+  unfold?: React.ReactNode;
+}) {
   // A SharePoint document's fields are on its document card.
-  const HIDDEN = new Set(["enrichment", "stale_read", "edited_in_app", "refine", "refine_judged", "refine_keep_separate"]);
-  const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== undefined && v !== "");
+  const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
+  const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
   const stale = stalenessOf(item);
+  const used = usageWords(item, "");
   return (
     <div className="flex flex-col gap-5 text-[13px]">
       <section aria-labelledby="owner-h">
@@ -494,23 +617,69 @@ export function SideFacts({ item, roster, owner, refine, unfold }: { item: Item;
         </h2>
         {owner ?? <p>{item.owner_id ? actorName(item.owner_id, roster) : "No owner yet"}</p>}
       </section>
+      {tags && (
+        <section aria-labelledby="tags-h">
+          <h2 id="tags-h" className="mb-1.5 text-xs text-muted-foreground">
+            Tags
+          </h2>
+          {tags}
+        </section>
+      )}
       <section aria-labelledby="gov-h">
         <h2 id="gov-h" className="mb-1.5 text-xs text-muted-foreground">
-          Governance
+          Review and use
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-          <Fact k="Review cadence">{item.review_cadence ? label(item.review_cadence) : missing("Not set")}</Fact>
-          <Fact k="Next review">{shortDate(item.next_review_due_at) ?? missing("Not set")}</Fact>
-          <Fact k="Origin">{originLabel(item.origin)}</Fact>
-          <Fact k="Origin ref">{item.origin_ref ? <span className="font-mono text-xs">{item.origin_ref}</span> : missing("None")}</Fact>
-          <Fact k="Used">{item.usage_count ? `${plural(item.usage_count, "time")}${item.last_used_at ? ` · last ${shortDate(item.last_used_at)}` : ""}` : missing("Not used yet")}</Fact>
-          <Fact k="Topic">{item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : missing("No topic")}</Fact>
+          <Fact k="Rechecked">{item.review_cadence ? label(item.review_cadence) : cadence ? `Every ${plural(cadence.months, "month")}, ${item.domain_tags.length ? "by policy for its topic" : "the policy default"}` : missing("Not set")}</Fact>
+          <Fact k="Next recheck">
+            {cadence?.due ? (
+              <span className={cadence.overdue ? "text-destructive" : undefined}>
+                {shortDate(cadence.due)}
+                {cadence.overdue ? ", overdue" : ""}
+              </span>
+            ) : (
+              missing(APPROVED.has(item.trust_status) ? "Not set" : "Set when it's approved")
+            )}
+          </Fact>
+          <Fact k="From">{originLabel(item.origin)}</Fact>
+          <Fact k="Used">
+            {used ?? missing("No use recorded")}
+            {used && item.last_used_at ? `, last ${shortDate(item.last_used_at)}` : ""}
+            {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
+          </Fact>
+        </dl>
+      </section>
+      {refine && <RefineFacts r={refine} unfold={unfold} />}
+      {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
+      {fields.length > 0 && (
+        <section aria-labelledby="meta-h">
+          <h2 id="meta-h" className="mb-1.5 text-xs text-muted-foreground">
+            {item.origin === "responsive_export" ? "From Responsive" : "Source fields"}
+          </h2>
+          <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+            {fields.map(([k, v]) => (
+              <Fact key={k} k={k}>
+                {v}
+              </Fact>
+            ))}
+          </dl>
+        </section>
+      )}
+      <details className="group">
+        <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus">Technical</summary>
+        <dl className="mt-1.5 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
           <Fact k="Version">
             <span className="tabular-nums">{item.version}</span>
           </Fact>
           <Fact k="Length">
             <span className="tabular-nums">{fmt(item.content_text_or_reference.length)} characters</span>
           </Fact>
+          {item.origin_ref && (
+            <Fact k="Origin ref">
+              <span className="font-mono text-xs">{item.origin_ref}</span>
+            </Fact>
+          )}
+          {typeof (item.metadata as { export_file?: unknown } | null)?.export_file === "string" && <Fact k="Export file">{String((item.metadata as { export_file: string }).export_file)}</Fact>}
           <Fact k="Content hash">
             <span className="block truncate font-mono text-xs" title={item.content_hash}>
               {item.content_hash}
@@ -522,23 +691,7 @@ export function SideFacts({ item, roster, owner, refine, unfold }: { item: Item;
             </span>
           </Fact>
         </dl>
-      </section>
-      {refine && <RefineFacts r={refine} unfold={unfold} />}
-      {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
-      {meta.length > 0 && (
-        <section aria-labelledby="meta-h">
-          <h2 id="meta-h" className="mb-1.5 text-xs text-muted-foreground">
-            {item.origin === "responsive_export" ? "Responsive fields" : "Source fields"}
-          </h2>
-          <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-            {meta.map(([k, v]) => (
-              <Fact key={k} k={label(k)}>
-                {Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)}
-              </Fact>
-            ))}
-          </dl>
-        </section>
-      )}
+      </details>
     </div>
   );
 }

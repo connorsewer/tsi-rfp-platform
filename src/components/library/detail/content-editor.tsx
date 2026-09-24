@@ -13,6 +13,7 @@ import { ReviewLinkForm } from "@/components/write/review-link-form";
 import { plainText } from "@/lib/text/rich";
 import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { typingIn } from "../keys";
+import { CopyAnswerButton } from "../copy-answer";
 
 export interface VersionLine {
   version: number;
@@ -40,6 +41,8 @@ export function ContentEditor({
   editable,
   history,
   save,
+  saveAndApprove,
+  copy,
   wordHref,
   children,
 }: {
@@ -50,6 +53,10 @@ export function ContentEditor({
   editable: boolean;
   history: VersionLine[];
   save: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
+  /** L-17: on an approved entry, the new words approved in the same act by the person saving. */
+  saveAndApprove?: (input: { title: string; body: string; note?: string; base_version: number }) => Promise<Result>;
+  /** L-12: what the Copy answer toast says the entry may be used for. */
+  copy?: { trustStatus: string; conditions: string | null };
   /** A Word copy of this entry that can be edited and uploaded back to the Library. */
   wordHref?: string;
   children: React.ReactNode;
@@ -79,10 +86,10 @@ export function ContentEditor({
     setError(null);
   }, [dirty]);
 
-  const submit = useCallback(() => {
+  const submit = useCallback((approve = false) => {
     if (!dirty || pending) return;
     start(async () => {
-      const r = await save({ title: draftTitle, body: draftBody, note: note.trim() || undefined, base_version: version });
+      const r = await (approve && saveAndApprove ? saveAndApprove : save)({ title: draftTitle, body: draftBody, note: note.trim() || undefined, base_version: version });
       if (!r.ok) {
         setError(r.message);
         return;
@@ -91,7 +98,7 @@ export function ContentEditor({
       setEditing(false);
       router.refresh();
     });
-  }, [dirty, pending, save, draftTitle, draftBody, note, version, router]);
+  }, [dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -100,7 +107,7 @@ export function ContentEditor({
       if (editing) {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
-          submit();
+          submit(false);
         } else if (e.key === "Escape") {
           e.preventDefault();
           cancel();
@@ -121,7 +128,7 @@ export function ContentEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      {(editable || history.length > 1) && !editing && (
+      {(editable || history.length > 1 || copy) && !editing && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
           <span className="tabular-nums">
             Version {version}
@@ -138,6 +145,7 @@ export function ContentEditor({
             </button>
           )}
           <span className="flex-1" />
+          {copy && <CopyAnswerButton body={body} trustStatus={copy.trustStatus} conditions={copy.conditions} />}
           {editable && wordHref && (
             <a href={wordHref} download className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
               Word copy
@@ -160,7 +168,7 @@ export function ContentEditor({
           className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            submit();
+            submit(false);
           }}
         >
           <div className="flex flex-col gap-1.5">
@@ -201,16 +209,29 @@ export function ContentEditor({
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
             <p className="min-w-0 flex-1 text-[13px] text-muted-foreground">
               Saving writes version {version + 1}
-              {approved ? " and sends it back to review" : ""}. The old version stays in History.
+              {approved ? (saveAndApprove ? ". Save for review sends it back to review; Save and approve approves the new words under your name" : " and sends it back to review") : ""}. The old version stays in History.
             </p>
             <Button type="button" variant="ghost" onClick={cancel}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!dirty || pending} aria-busy={pending}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-              Save as version {version + 1}
-              <KbdHint onDark>⌘↵</KbdHint>
-            </Button>
+            {approved && saveAndApprove ? (
+              <>
+                <Button type="submit" variant="outline" disabled={!dirty || pending} aria-busy={pending}>
+                  Save for review
+                  <KbdHint>⌘↵</KbdHint>
+                </Button>
+                <Button type="button" disabled={!dirty || pending} aria-busy={pending} onClick={() => submit(true)}>
+                  {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  Save and approve
+                </Button>
+              </>
+            ) : (
+              <Button type="submit" disabled={!dirty || pending} aria-busy={pending}>
+                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                Save as version {version + 1}
+                <KbdHint onDark>⌘↵</KbdHint>
+              </Button>
+            )}
           </div>
         </form>
       ) : (
