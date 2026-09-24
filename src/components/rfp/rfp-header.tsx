@@ -28,7 +28,11 @@ function countdown(iso: string | null, timezone: string | null): string | null {
  * Owner "Unassigned" is plain text plus Assign, never amber. The decision keeps the
  * system's suggestion beside the person's choice.
  */
-export function RfpHeader({ frame, costUsd, actorId, lastBid }: { frame: RfpFrame; costUsd: number; actorId: string; lastBid?: LastBid | null }) {
+/** "Danielle (Dani) Smathers" goes by Dani. */
+const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
+
+/** Audit W-17: AI cost lives on Activity and Settings, not in every stage header. */
+export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorId: string; lastBid?: LastBid | null }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
@@ -67,9 +71,14 @@ export function RfpHeader({ frame, costUsd, actorId, lastBid }: { frame: RfpFram
         </Fact>
         <Fact term="Decision">
           {decision ? (
-            <span className="min-w-0 truncate">
-              <span className="font-medium text-foreground">{label(decision.decision)}</span>, {actorName(decision.decision_owner_id, names)}
-              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground"> (suggested: {label(decision.system_recommendation).toLowerCase()})</span>}
+            // Audit W-17: short enough never to truncate; the rest on hover.
+            <span
+              className="min-w-0 truncate"
+              title={`${label(decision.decision)}, recorded by ${actorName(decision.decision_owner_id, names)}${decision.system_recommendation !== decision.decision ? `. The system suggested ${label(decision.system_recommendation).toLowerCase()}.` : ""}`}
+            >
+              <span className="font-medium text-foreground">{label(decision.decision)}</span>
+              <span className="text-muted-foreground"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
+              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground"> · over suggestion</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not yet recorded</span>
@@ -87,9 +96,6 @@ export function RfpHeader({ frame, costUsd, actorId, lastBid }: { frame: RfpFram
             {lastBid.reason && <span className="max-w-48 truncate text-muted-foreground">{lastBid.reason}</span>}
           </Fact>
         )}
-        <Fact term="AI cost">
-          <span className="font-medium text-foreground tabular-nums">${costUsd.toFixed(2)}</span>
-        </Fact>
       </div>
     </div>
   );

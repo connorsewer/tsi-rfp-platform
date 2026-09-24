@@ -21,6 +21,7 @@ export interface LibraryUsedRow {
   trust_status: string;
   domain_tags: string[];
   owner: string | null;
+  owner_id: string | null;
   last_reviewed_at: string | null;
   usage_count: number | null;
   cited_by: Array<{ requirement_id: string; label: string }>;
@@ -88,6 +89,7 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
       trust_status: c.trust_status,
       domain_tags: c.domain_tags,
       owner: c.owner_id ? (names.get(c.owner_id) ?? c.owner_id) : null,
+      owner_id: c.owner_id,
       last_reviewed_at: c.last_reviewed_at,
       usage_count: c.usage_count,
       cited_by: (citedBy.get(c.content_item_id) ?? []).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })),

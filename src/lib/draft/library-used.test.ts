@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { needsReview, type LibraryUsedRow } from "./library-used";
 
 const row = (over: Partial<LibraryUsedRow>): LibraryUsedRow => ({
-  id: "c", title: "t", content_type: "atomic_answer", version: 1, trust_status: "unreviewed", domain_tags: [], owner: null,
+  id: "c", title: "t", content_type: "atomic_answer", version: 1, trust_status: "unreviewed", domain_tags: [], owner: null, owner_id: null,
   last_reviewed_at: null, usage_count: null, cited_by: [], changed_since_cited: false, review: null, losses_only: null, ...over,
 });
 

@@ -9,14 +9,14 @@ const FILLED = { low: 1, medium: 2, high: 3 } as const;
  * the number. Never a governance hue (DESIGN.md "Confidence meter").
  */
 export function ConfidenceMeter({ value, name = "Confidence", className, showName = false }: { value: number | null | undefined; name?: string; className?: string; showName?: boolean }) {
-  if (value === null || value === undefined) return <span className={cn("text-xs text-muted-foreground", className)}>Not scored</span>;
+  if (value === null || value === undefined) return <span className={cn("text-meta text-muted-foreground", className)}>Not scored</span>;
   const band = bandFor(value);
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums", className)} data-band={band}>
+    <span className={cn("inline-flex items-center gap-1.5 text-meta whitespace-nowrap text-muted-foreground tabular-nums", className)} data-band={band}>
       {showName && <span>{name}</span>}
       <span aria-hidden className="inline-flex items-end gap-0.5">
         {[0, 1, 2].map((i) => (
-          <i key={i} className={cn("h-2.5 w-[3px] rounded-[1px]", i < FILLED[band] ? "bg-gray-700" : "bg-gray-300")} />
+          <i key={i} className={cn("h-2.5 w-[3px] rounded-[1px]", i < FILLED[band] ? "bg-fill-strong" : "bg-data-3")} />
         ))}
       </span>
       <b className="font-medium text-foreground">{BAND_WORD[band]}</b>

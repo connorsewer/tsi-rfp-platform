@@ -2,7 +2,7 @@ import { LibraryUsedView } from "@/components/write/library-used";
 import { getDb } from "@/lib/domain/db";
 import { libraryUsed } from "@/lib/draft/library-used";
 import { people } from "@/lib/domain/schema";
-import { sendForReview } from "./actions";
+import { sendForReview, sendToOwners } from "./actions";
 
 export const metadata = { title: "Library used · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,5 +16,5 @@ export default async function LibraryUsedPage({ params }: PageProps<"/rfps/[rfp_
   const db = getDb();
   const { rows, answers } = libraryUsed(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, title: people.title }).from(people).all();
-  return <LibraryUsedView rfpId={rfp_id} rows={rows} answers={answers} people={roster} send={sendForReview} />;
+  return <LibraryUsedView rfpId={rfp_id} rows={rows} answers={answers} people={roster} send={sendForReview} sendOwners={sendToOwners} />;
 }
