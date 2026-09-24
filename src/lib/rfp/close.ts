@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { transition } from "@/lib/decide/context";
-import { CLOSED_STATES } from "./portfolio-views";
+import { isClosed } from "./lifecycle";
 
 /**
  * Closing an RFP by hand, and undoing it. Three reasons, each a closed state the rest of
@@ -22,7 +22,6 @@ export type CloseReason = keyof typeof CLOSE_REASONS;
 
 export type CloseResult = { ok: true; message: string } | { ok: false; message: string };
 
-const isClosed = (s: string) => CLOSED_STATES.has(s);
 
 export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: string; actor_id: string }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
