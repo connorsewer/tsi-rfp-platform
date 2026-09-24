@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { OwnerForm } from "@/components/work/owner-form";
-import { saveRfpDetails } from "@/app/work/actions";
+import { saveRfpDetails, setRfpClosed } from "@/app/work/actions";
 import { ENTITY } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
@@ -46,7 +46,22 @@ export interface ZohoLine {
   disposition: string | null;
 }
 
-export function RfpHeader({ frame, actorId, lastBid, theRfp, zoho }: { frame: RfpFrame; actorId: string; lastBid?: LastBid | null; theRfp?: React.ReactNode; zoho?: ZohoLine | null }) {
+export function RfpHeader({
+  frame,
+  actorId,
+  lastBid,
+  theRfp,
+  zoho,
+  closeState = "open",
+}: {
+  frame: RfpFrame;
+  actorId: string;
+  lastBid?: LastBid | null;
+  theRfp?: React.ReactNode;
+  zoho?: ZohoLine | null;
+  /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
+  closeState?: "open" | "by_hand" | "outcome";
+}) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
@@ -73,6 +88,8 @@ export function RfpHeader({ frame, actorId, lastBid, theRfp, zoho }: { frame: Rf
           lines={rfp.line_of_business === "TSI_CANADA" ? [...RFP_LINES, "TSI_CANADA"] : RFP_LINES}
           entities={ENTITY}
           save={saveRfpDetails}
+          close={setRfpClosed}
+          closeState={closeState}
         />
         {/* Audit C-01: the lifecycle is a state, not the viewer's move, so the pill stays neutral. */}
         <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />

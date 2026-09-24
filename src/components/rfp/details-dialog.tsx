@@ -7,6 +7,9 @@ import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { label } from "./labels";
@@ -29,12 +32,48 @@ export interface RfpDetailsValues {
  * that moved, the wrong line or entity. Extraction and Zoho fill them first; a person
  * corrects them here, and the change is recorded under their name.
  */
-export function RfpDetailsDialog({ values, lines, entities, save }: { values: RfpDetailsValues; lines: readonly string[]; entities: readonly string[]; save: (fd: FormData) => Promise<{ ok: boolean; message: string }> }) {
+type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
+
+const REASONS = [
+  { value: "withdrawn", label: "We withdrew" },
+  { value: "cancelled", label: "The issuer cancelled it" },
+  { value: "duplicate", label: "It's a duplicate", hint: "It won't count as a bid." },
+] as const;
+
+export function RfpDetailsDialog({
+  values,
+  lines,
+  entities,
+  save,
+  close,
+  closeState,
+}: {
+  values: RfpDetailsValues;
+  lines: readonly string[];
+  entities: readonly string[];
+  save: Act;
+  close: Act;
+  /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
+  closeState: "open" | "by_hand" | "outcome";
+}) {
+  const [closing, setClosing] = useState(false);
+  const [why, setWhy] = useState<string>("withdrawn");
+  const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
   const [v, setV] = useState(values);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const act = (fn: Act, fd: FormData, done: () => void) => {
+    setError(null);
+    start(async () => {
+      const r = await fn(fd);
+      if (!r.ok) return setError(r.message);
+      toast(r.message);
+      done();
+      router.refresh();
+    });
+  };
   const text = (k: keyof RfpDetailsValues) => ({ value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });
   const set = (k: keyof RfpDetailsValues) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const zones: Array<{ value: string; label: string }> = TIMEZONES.map(([z, t]) => ({ value: z, label: t }));
@@ -65,14 +104,7 @@ export function RfpDetailsDialog({ values, lines, entities, save }: { values: Rf
               e.preventDefault();
               const fd = new FormData();
               for (const [k, x] of Object.entries(v)) fd.set(k, x);
-              setError(null);
-              start(async () => {
-                const r = await save(fd);
-                if (!r.ok) return setError(r.message);
-                toast(r.message);
-                setOpen(false);
-                router.refresh();
-              });
+              act(save, fd, () => setOpen(false));
             }}
           >
             <DialogHeader>
@@ -111,6 +143,27 @@ export function RfpDetailsDialog({ values, lines, entities, save }: { values: Rf
               </p>
             )}
             <DialogFooter>
+              {closeState !== "outcome" && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-muted-foreground sm:mr-auto"
+                  disabled={pending}
+                  onClick={() => {
+                    if (closeState === "open") {
+                      setWhy("withdrawn");
+                      setNote("");
+                      return setClosing(true);
+                    }
+                    const fd = new FormData();
+                    fd.set("rfp_id", values.rfp_id);
+                    fd.set("reopen", "1");
+                    act(close, fd, () => setOpen(false));
+                  }}
+                >
+                  {closeState === "open" ? "Close this RFP" : "Reopen"}
+                </Button>
+              )}
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
@@ -122,6 +175,50 @@ export function RfpDetailsDialog({ values, lines, entities, save }: { values: Rf
           </form>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={closing} onOpenChange={setClosing}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Close {values.rfp_name}?</AlertDialogTitle>
+            <AlertDialogDescription>It leaves the live list and Today. Nothing is deleted, and you can reopen it from here.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <RadioGroup value={why} onValueChange={(x) => setWhy(String(x))} className="gap-2">
+            {REASONS.map((r) => (
+              <Label key={r.value} className="flex items-center gap-2 font-normal">
+                <RadioGroupItem value={r.value} />
+                {r.label}
+                {"hint" in r && <span className="text-muted-foreground">· {r.hint}</span>}
+              </Label>
+            ))}
+          </RadioGroup>
+          <FormField label={why === "duplicate" ? "Duplicate of (optional)" : "Why, for the record"}>
+            <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
+          </FormField>
+          {error && closing && (
+            <p role="alert" className="text-table text-gov-contradicts">
+              {error}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it open</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={pending || (why !== "duplicate" && !note.trim())}
+              onClick={() => {
+                const fd = new FormData();
+                fd.set("rfp_id", values.rfp_id);
+                fd.set("reason", why);
+                fd.set("note", note);
+                act(close, fd, () => {
+                  setClosing(false);
+                  setOpen(false);
+                });
+              }}
+            >
+              Close RFP
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

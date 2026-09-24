@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { handClose } from "@/lib/rfp/close";
+import { CLOSED_STATES } from "@/lib/rfp/portfolio-views";
 import { RfpHeader } from "@/components/rfp/rfp-header";
 import { ChainLine } from "@/components/rfp/chain-line";
 import { StageBar } from "@/components/rfp/stage-bar";
@@ -31,7 +33,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={DEMO_ACTOR_ID} lastBid={lastBid(db, rfp_id)} zoho={zohoLine(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
+        <RfpHeader frame={frame} actorId={DEMO_ACTOR_ID} lastBid={lastBid(db, rfp_id)} zoho={zohoLine(db, rfp_id)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} />} />
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 sm:px-6 has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
