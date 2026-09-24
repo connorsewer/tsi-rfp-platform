@@ -41,7 +41,7 @@ const reindex = (db: Db, item: ContentItemRow) => {
  */
 export function editContentItem(
   db: Db,
-  input: { content_item_id: string; title?: string; body: string; actor_id: string; via?: Exclude<Via, "import">; note?: string; related_object_id?: string; base_version?: number; candidate?: string },
+  input: { content_item_id: string; title?: string; body: string; actor_id: string; via?: Exclude<Via, "import">; note?: string; related_object_id?: string; base_version?: number; candidate?: string; batch_id?: string },
 ): EditContentResult {
   const actor = input.actor_id.trim();
   if (!actor) return { ok: false, message: "A person has to make this change." };
@@ -120,7 +120,7 @@ export function editContentItem(
         reason: input.note?.trim() || null,
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
-        metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null, ...(input.candidate ? { candidate: input.candidate } : {}) },
+        metadata: { from_version: item.version, version, via: input.via ?? "app", title_changed: title !== item.title, characters: body.length, related_object_id: input.related_object_id ?? null, ...(input.candidate ? { candidate: input.candidate } : {}), ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
       })
       .run();
 

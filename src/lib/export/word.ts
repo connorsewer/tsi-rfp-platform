@@ -31,7 +31,7 @@ function logoRun(file: string, width: number): ImageRun {
 /**
  * Word refuses a whole file over one character XML can't hold, and the docx package writes them
  * as given. A vertical tab (Word's own line break, pasted from Word or Excel) becomes a new line;
- * other control characters are dropped and a broken emoji half becomes �. Whole emoji are kept (D-048).
+ * other control characters are dropped and a broken emoji half becomes �. Whole emoji are kept (D-052).
  */
 export function xmlSafe(t: string): string {
   return t

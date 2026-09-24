@@ -6,7 +6,7 @@ import { clientAddress, counters, formRefusal, rateRefusal, sizeRefusal, type Re
  * The top bar is rendered by the root layout, which cannot see a nested route's params.
  * This hands it the current path so it can name the RFP the person is inside.
  * On a hosted copy it also enforces the SITE_PASSWORD gate (src/lib/shell/site-gate.ts),
- * and on every copy the request limits (src/lib/shell/request-guard.ts, D-048).
+ * and on every copy the request limits (src/lib/shell/request-guard.ts, D-052).
  * Next 16 renamed the middleware convention to proxy.
  */
 export default async function proxy(request: NextRequest) {

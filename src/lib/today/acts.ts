@@ -32,6 +32,7 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
+import { checkedVersions } from "@/lib/governance/run";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -394,6 +395,11 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     const inReview = [...latestAnswer.values()].filter((v) => v.status === "drafted" || v.status === "needs_domain_review" || v.status === "owner_review");
     if (inReview.length > 0) {
       const flagged = inReview.filter((v) => v.governance_flags.some((f) => f.verdict !== "green")).length;
+      // An edit leaves a version with no flags and no checks: it is not clean until Run checks reads it (D-050).
+      const checked = checkedVersions(db, inReview.map((v) => v.response_item_id));
+      const unchecked = inReview.filter((v) => !checked.has(v.response_item_id) && !v.governance_flags.some((f) => f.verdict !== "green")).length;
+      const clean = inReview.length - flagged - unchecked;
+      const tally = `${clean} with no flags, ${flagged} flagged${unchecked ? `, ${unchecked} not checked yet` : ""}`;
       const totals = countVerdicts(inReview.flatMap((v) => v.governance_flags));
       const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
       drafts.push({
@@ -401,10 +407,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         id: `review_answers:${rfp.rfp_id}`,
         kind: "review_answers",
         title: `Review ${plural(inReview.length, "answer")}`,
-        objectLabel: `${short} · ${inReview.length - flagged} with no flags, ${flagged} flagged`,
+        objectLabel: `${short} · ${tally}`,
         dueAt: draftMilestone?.planned_at ?? null,
         dueLabel: null,
-        evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${inReview.length - flagged} with no flags, ${flagged} flagged. Nothing is approved until someone approves it by name.`,
+        evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${tally}. Nothing is approved until someone approves it by name.`,
         href: `${root}/drafting?filter=review`,
         stage: "Write › Answers",
         formKind: "review_answers",
@@ -759,7 +765,7 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
         dueAt: target,
         dueLabel: null,
         evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
-        href: "/content?queue=review",
+        href: "/content/review",
         stage: "Library › Review",
         formKind: "library_review",
         priority: "content",
@@ -778,7 +784,7 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
     dueAt: target,
     dueLabel: null,
     evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
-    href: "/content?queue=review",
+    href: "/content/review",
     stage: "Library › Review",
     formKind: "library_review",
     priority: "content",

@@ -1,5 +1,5 @@
 /**
- * One-line names people type: RFP names, issuers, intake subjects, senders (D-048). Emoji and
+ * One-line names people type: RFP names, issuers, intake subjects, senders (D-052). Emoji and
  * accents are kept. What goes is what can't be seen or can disguise a name: control characters,
  * zero-width characters and the right-to-left overrides that make "gpj.exe" read "exe.jpg".
  * Tabs and line breaks become spaces, and the text is capped so a name stays a name.

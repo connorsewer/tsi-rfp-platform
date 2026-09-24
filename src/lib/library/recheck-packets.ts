@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, review_requests, workflow_events } from "@/lib/domain/schema";
 import { createReviewRequest, hashToken, resolveReviewLink, reviewPath, type LinkState, type ReviewRequestRow } from "@/lib/review/review-links";
+import { REVIEW_LINK_MAX } from "./bulk-choices";
 import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadence";
 
 /**
@@ -17,8 +18,10 @@ import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadenc
 
 /** Marks a review link as a recheck, so recording it can restamp the date. */
 export const RECHECK_ASK = "Recheck:";
-/** A packet never holds more than this many entries; the rest wait for next week's. */
-export const PACKET_MAX = 25;
+/** A recheck packet never holds more than this many entries; the rest wait for next week's. */
+export const RECHECK_MAX = 25;
+/** Most entries one packet link can carry (D-048: a bulk send from the Library uses the same link). */
+export const PACKET_MAX = REVIEW_LINK_MAX;
 
 export const packetChildToken = (packet: string, i: number) => `${packet}.${i}`;
 
@@ -69,27 +72,51 @@ export function createRecheckPacket(db: Db, input: { owner_id: string; requested
   const now = input.now ?? new Date();
   const packet = packetsToSend(db, now).find((p) => p.owner_id === input.owner_id);
   if (!packet) return { ok: false, message: "Nothing of theirs is due for a recheck, or it's already out on a link." };
-  const items = packet.items.slice(0, PACKET_MAX);
-  const token = randomBytes(32).toString("base64url");
-  const due_at = new Date(now.getTime() + 7 * 86_400_000).toISOString();
-  const made = db.transaction(() => {
-    items.forEach((item, i) => {
-      const r = createReviewRequest(db, {
-        target_type: "content_item",
-        target_id: item.content_item_id,
-        reviewer_person_id: input.owner_id,
-        requested_by: input.requested_by,
-        requested_action: `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it still holds; edit it if something changed. It is ${i + 1} of ${items.length} in your recheck packet.`,
-        due_at,
-        now,
-      });
-      if (!r.ok) throw new Error(r.message);
-      // Re-key the link to the packet's derived token, so one packet link reaches every entry.
-      db.update(review_requests).set({ token_hash: hashToken(packetChildToken(token, i + 1)) }).where(eq(review_requests.review_id, r.request.review_id)).run();
-    });
-    return items.length;
+  const items = packet.items.slice(0, RECHECK_MAX);
+  return createReviewPacket(db, {
+    content_item_ids: items.map((i) => i.content_item_id),
+    reviewer_person_id: input.owner_id,
+    requested_by: input.requested_by,
+    ask: (i, n) => `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it still holds; edit it if something changed. It is ${i} of ${n} in your recheck packet.`,
+    due_at: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
+    now,
   });
-  return { ok: true, token, path: reviewPath(token), count: made };
+}
+
+/**
+ * One packet link for one reviewer over several entries, each its own D-018 review link at
+ * its current version. D-048: the Library's bulk "Send for review" makes one of these.
+ */
+export function createReviewPacket(
+  db: Db,
+  input: { content_item_ids: string[]; reviewer_person_id: string; requested_by: string; ask: (index: number, count: number) => string; due_at?: string | null; now?: Date },
+): PacketResult {
+  const ids = [...new Set(input.content_item_ids)];
+  if (!ids.length) return { ok: false, message: "Pick the entries to send." };
+  if (ids.length > PACKET_MAX) return { ok: false, message: `One link carries up to ${PACKET_MAX} entries. ${ids.length} are picked.` };
+  const token = randomBytes(32).toString("base64url");
+  try {
+    const made = db.transaction(() => {
+      ids.forEach((id, i) => {
+        const r = createReviewRequest(db, {
+          target_type: "content_item",
+          target_id: id,
+          reviewer_person_id: input.reviewer_person_id,
+          requested_by: input.requested_by,
+          requested_action: input.ask(i + 1, ids.length),
+          due_at: input.due_at ?? null,
+          now: input.now,
+        });
+        if (!r.ok) throw new Error(r.message);
+        // Re-key the link to the packet's derived token, so one packet link reaches every entry.
+        db.update(review_requests).set({ token_hash: hashToken(packetChildToken(token, i + 1)) }).where(eq(review_requests.review_id, r.request.review_id)).run();
+      });
+      return ids.length;
+    });
+    return { ok: true, token, path: reviewPath(token), count: made };
+  } catch (err) {
+    return { ok: false, message: (err as Error).message };
+  }
 }
 
 export interface PacketEntry {

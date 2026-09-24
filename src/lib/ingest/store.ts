@@ -5,6 +5,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items, workflow_events } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
+import { pathInside, safeFileName } from "./file-name";
 
 export interface AddPackageItemFile {
   /** Provide one of `path` or `buffer`. */
@@ -87,9 +88,10 @@ export async function addPackageItems(
   const actor_type = opts.actor_type ?? "user";
   const inserted: PackageItemRow[] = [];
 
-  for (const file of files) {
+  for (const given of files) {
+    const file = { ...given, original_filename: safeFileName(given.original_filename) };
     const package_item_id = crypto.randomUUID();
-    const destPath = path.join("data", "packages", rfp_id, package_item_id, file.original_filename);
+    const destPath = pathInside(path.join("data", "packages", rfp_id, package_item_id), file.original_filename);
     const { checksum, size_bytes } = await copyAndHash(file, destPath);
     const mime_type = mimeFor(file.original_filename);
 

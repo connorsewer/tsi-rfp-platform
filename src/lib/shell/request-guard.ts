@@ -1,5 +1,5 @@
 /**
- * Request limits the proxy applies before any page or server action runs (D-048). The app has
+ * Request limits the proxy applies before any page or server action runs (D-052). The app has
  * no per-field limits of its own, and every server action accepts a 50 MB body, so without this
  * one oversized paste, a flood of posts or endless password guesses reach the database and the
  * checks. Real data sits far below every number here: the longest library answer is about 51,000
