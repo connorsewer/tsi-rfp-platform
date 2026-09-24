@@ -28,25 +28,35 @@ const subscribe = (fn: () => void) => (listeners.add(fn), () => void listeners.d
 function useEvidence(ev: string | null) {
   const gen = useSyncExternalStore(subscribe, () => generation, () => 0);
   const [state, setState] = useState<{ ev: string | null; gen: number; data: Evidence | null; error: string | null }>({ ev: null, gen: 0, data: null, error: null });
+  // IX-06: Retry bumps this so the same ref fetches again.
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!ev || cache.has(ev)) return;
     const ctrl = new AbortController();
     fetch(`/api/evidence?ev=${encodeURIComponent(ev)}`, { signal: ctrl.signal })
-      .then((r) => r.json() as Promise<Evidence>)
+      .then((r) => {
+        // A 400 carries a "missing" body the panel shows; a server failure is never cached as evidence.
+        if (r.status >= 500) throw new Error(`evidence ${r.status}`);
+        return r.json() as Promise<Evidence>;
+      })
       .then((data) => {
         cache.set(ev, data);
         setState({ ev, gen, data, error: null });
       })
       .catch((e: unknown) => {
-        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence didn't load. Try again." });
+        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence didn't load." });
       });
     return () => ctrl.abort();
-  }, [ev, gen]);
+  }, [ev, gen, attempt]);
+  const retry = () => {
+    setState({ ev: null, gen: 0, data: null, error: null });
+    setAttempt((n) => n + 1);
+  };
   // A cached ref renders straight from the cache; only a miss waits on the fetch.
   const hit = ev ? cache.get(ev) : undefined;
-  if (hit) return { data: hit, error: null, loading: false };
+  if (hit) return { data: hit, error: null, loading: false, retry };
   const current = state.ev === ev && state.gen === gen;
-  return { data: current ? state.data : null, error: current ? state.error : null, loading: !!ev && !current };
+  return { data: current ? state.data : null, error: current ? state.error : null, loading: !!ev && !current, retry };
 }
 
 /** Called after a write so the panel doesn't show a stale trust status. */
@@ -57,7 +67,7 @@ export function clearEvidenceCache() {
 }
 
 export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; onClose: () => void; onSelect: (ev: string) => void }) {
-  const { data, error, loading } = useEvidence(ev);
+  const { data, error, loading, retry } = useEvidence(ev);
   const title = data?.kind === "item" && !data.answer ? "Preview" : "Evidence";
   return (
     <aside aria-label="Evidence" className="flex h-full min-w-0 flex-col bg-surface">
@@ -76,12 +86,21 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!ev && <p className="p-4 text-sm text-muted-foreground">Select a citation, a claim or a source to see its evidence here.</p>}
-        {loading && (
-          <p className="flex items-center gap-2 p-4 text-xs text-activity">
-            <Spinner className="size-4" /> Loading evidence
-          </p>
-        )}
-        {error && <p className="p-4 text-sm text-gov-contradicts">{error}</p>}
+        <div role="status">
+          {loading && (
+            <p className="flex items-center gap-2 p-4 text-xs text-activity">
+              <Spinner className="size-4" /> Loading evidence
+            </p>
+          )}
+          {error && (
+            <p className="p-4 text-sm text-gov-contradicts">
+              {error}{" "}
+              <button type="button" onClick={retry} className="rounded-sm text-link hover:underline focus-visible:focus-ring">
+                Retry
+              </button>
+            </p>
+          )}
+        </div>
         {data && <EvidenceBody data={data} onSelect={onSelect} />}
       </div>
     </aside>
@@ -308,7 +327,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <TrustChipFor status={i.trust_status} />
-                <Tag>Library item</Tag>
+                <Tag>Library entry</Tag>
               </div>
               <p className="text-title-sm font-semibold break-words">{i.title}</p>
               <Facts

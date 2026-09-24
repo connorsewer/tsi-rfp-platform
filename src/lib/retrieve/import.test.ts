@@ -524,6 +524,15 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       expect(after.next_review_due_at).toBe("2027-01-01");
       expect(after.metadata.set_in_app).toEqual(set_in_app);
       expect(after.usage_conditions).toBe("Specific for Current Client Only");
+
+      // H6: an approval in the app sets the review and recheck dates; a re-import of the older source row keeps them.
+      db.update(content_items)
+        .set({ last_reviewed_at: "2026-09-24T15:00:00.000Z", next_review_due_at: "2027-03-24", metadata: { ...after.metadata, set_in_app: undefined } })
+        .where(eq(content_items.origin_ref, "ccc333"))
+        .run();
+      await importAll(db, opts);
+      expect(row().last_reviewed_at).toBe("2026-09-24T15:00:00.000Z");
+      expect(row().next_review_due_at).toBe("2027-03-24");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

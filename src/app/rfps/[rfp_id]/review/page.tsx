@@ -93,7 +93,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       .all()
       .map((r) => [r.id, fix(r.label) ?? "Answer"] as const),
   );
-  const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library item") }));
+  const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library entry") }));
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
