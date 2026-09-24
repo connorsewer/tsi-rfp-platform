@@ -14,9 +14,24 @@ export type GateResult = "open" | "allowed" | "challenge";
 
 export function checkSiteGate(pathname: string, authorization: string | null, password = process.env.SITE_PASSWORD): GateResult {
   if (!password) return "open";
-  if (OPEN_PREFIXES.some((p) => pathname.startsWith(p))) return "open";
+  if (isReviewPath(pathname)) return "open";
+  return hasSiteAccess(authorization, password) ? "allowed" : "challenge";
+}
+
+/** The paths an outside reviewer opens without the site password. */
+export function isReviewPath(pathname: string): boolean {
+  return OPEN_PREFIXES.some((p) => pathname.startsWith(p));
+}
+
+/**
+ * Whether a request carries the site password, whatever path it came in on (D-045). A server
+ * action runs under the path it is posted to, so one the shell bundles (⌘K search) can be
+ * posted to an open review path. Anything that reads workspace data checks this itself.
+ */
+export function hasSiteAccess(authorization: string | null, password = process.env.SITE_PASSWORD): boolean {
+  if (!password) return true;
   const given = basicPassword(authorization);
-  return given !== null && sameSecret(given, password) ? "allowed" : "challenge";
+  return given !== null && sameSecret(given, password);
 }
 
 function basicPassword(header: string | null): string | null {
