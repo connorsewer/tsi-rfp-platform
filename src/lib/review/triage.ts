@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items, sme_questions, type GovernanceFlag } from "@/lib/domain/schema";
 import type { ResponseItemRow } from "./states";
+import { weakestCheck } from "@/lib/draft/confidence";
 
 /**
  * WO-review item 2. What a reviewer reads first, and why. The order is the whole
@@ -69,7 +70,7 @@ export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
         risk_score: response_item.risk_score,
         derived_risk: riskFromFlags(response_item.governance_flags),
         counts: countFlags(response_item.governance_flags),
-        confidence_overall: response_item.confidence_profile?.overall ?? null,
+        confidence_overall: response_item.confidence_profile ? weakestCheck(response_item.confidence_profile, { claims: response_item.claims.length }) : null,
         required_reviews: response_item.required_domain_reviews,
         sme_statuses: questions.filter((q) => q.response_item_id === response_item.response_item_id).map((q) => q.status),
       },

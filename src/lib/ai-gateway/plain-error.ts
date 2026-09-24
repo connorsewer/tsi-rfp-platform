@@ -1,6 +1,7 @@
 import { SpendCeilingError } from "./contracts";
 import { GenerateError } from "./gateway";
 import { ProviderNotConfiguredError } from "./providers";
+import { JudgeCallLimitError } from "./spend";
 
 /**
  * Audit A-03. What a person reads when an AI step fails: what happened and what they can do,
@@ -13,6 +14,10 @@ export function plainError(err: unknown): string {
   if (err instanceof SpendCeilingError) {
     log();
     return "The AI spend limit for this site has been reached, so nothing was run. An admin can raise it in Settings. You can still write this yourself.";
+  }
+  if (err instanceof JudgeCallLimitError) {
+    log();
+    return "Today's limit on AI checks has been reached, so these weren't checked. They'll run again tomorrow, or an admin can raise the limit in Settings.";
   }
   if (err instanceof ProviderNotConfiguredError) {
     log();

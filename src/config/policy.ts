@@ -123,6 +123,8 @@ export const policy = {
       "Connor Laughlin",
       "OpenAI restricted until IT approval. Env vars OPENAI_SPEND_CEILING_USD / ANTHROPIC_SPEND_CEILING_USD override.",
     ),
+    /** AI plan phase 1: Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
+    jev_daily_calls: pending(20000, "Connor Laughlin", "About five 150-question RFPs of drafting and checks a day. Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
   },
 } as const;
 
