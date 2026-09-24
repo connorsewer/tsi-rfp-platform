@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
@@ -12,8 +13,7 @@ import type { IntakeDecisionItem } from "@/lib/intake/intake-view";
 import { ADD_TO_RFP_OUTCOME, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 
-const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] font-normal whitespace-nowrap text-muted-foreground";
-const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
+const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs font-normal whitespace-nowrap text-muted-foreground";
 
 export interface IntakeDecisionActions {
   review: (formData: FormData) => Promise<ActionResult>;
@@ -126,16 +126,7 @@ export function IntakeDecisionFields({ id, state: d, item, rfps, keys = false }:
       {d.adding && (
         <label className="flex flex-col gap-1.5">
           <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP {tag(!!d.rfp && d.rfp === item.addendumFor?.rfp_id)}</span>
-          <select value={d.rfp} onChange={(e) => d.setRfp(e.target.value)} className={SELECT}>
-            <option value="" disabled>
-              Choose one
-            </option>
-            {rfps.map((r) => (
-              <option key={r.rfp_id} value={r.rfp_id}>
-                {r.rfp_name}
-              </option>
-            ))}
-          </select>
+          <ChoiceSelect value={d.rfp} onValueChange={d.setRfp} options={rfps.map((r) => ({ value: r.rfp_id, label: r.rfp_name }))} />
           <span className={HELP}>The files join that RFP&rsquo;s package, where the addenda check reads them.</span>
         </label>
       )}
@@ -144,40 +135,25 @@ export function IntakeDecisionFields({ id, state: d, item, rfps, keys = false }:
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP name {tag(!!d.name && d.name === item.convert.rfp_name)}</span>
-            <Input value={d.name} onChange={(e) => d.setName(e.target.value)} className="h-8" autoComplete="off" />
+            <Input value={d.name} onChange={(e) => d.setName(e.target.value)} autoComplete="off" />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>Issuer {tag(!!d.issuer && d.issuer === item.convert.issuer_name)}</span>
-            <Input value={d.issuer} onChange={(e) => d.setIssuer(e.target.value)} className="h-8" autoComplete="off" />
+            <Input value={d.issuer} onChange={(e) => d.setIssuer(e.target.value)} autoComplete="off" />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>Line of business {tag(!!d.lob && d.lob === item.suggestedLob)}</span>
-            <select value={d.lob} onChange={(e) => d.setLob(e.target.value)} className={SELECT}>
-              <option value="" disabled>
-                Choose one
-              </option>
-              {RFP_LINES.map((l) => (
-                <option key={l} value={l}>
-                  {label(l)}
-                </option>
-              ))}
-            </select>
+            <ChoiceSelect value={d.lob} onValueChange={d.setLob} options={RFP_LINES.map((l) => ({ value: l, label: label(l) }))} />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={FIELD_LABEL}>Entity</span>
-            <select value={d.entity} onChange={(e) => d.setEntity(e.target.value)} className={SELECT}>
-              {ENTITY.map((x) => (
-                <option key={x} value={x}>
-                  {label(x)}
-                </option>
-              ))}
-            </select>
+            <ChoiceSelect value={d.entity} onValueChange={d.setEntity} options={ENTITY.map((x) => ({ value: x, label: label(x) }))} />
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={FIELD_LABEL}>
               Solicitation number <span className="font-normal text-muted-foreground">(optional)</span>
             </span>
-            <Input value={d.solicitation} onChange={(e) => d.setSolicitation(e.target.value)} className="h-8 font-mono" autoComplete="off" />
+            <Input value={d.solicitation} onChange={(e) => d.setSolicitation(e.target.value)} className="font-mono" autoComplete="off" />
           </label>
         </div>
       )}

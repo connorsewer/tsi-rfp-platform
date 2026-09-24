@@ -1,5 +1,6 @@
 "use client";
 
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Inbox, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,6 @@ import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/u
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import type { MailboxActionResult } from "@/app/intake/actions";
 
-const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
 
@@ -106,12 +106,12 @@ export function MailboxActions({
           </DialogHeader>
 
           {mode === "result" && result ? (
-            <div className="grid gap-4 text-[13px]" role="status">
+            <div className="grid gap-4 text-table" role="status">
               <p className="font-medium">{mailboxSummary(result)}.</p>
               <ul className="grid gap-2">
                 {result.lines.map((line, i) => (
                   <li key={`${line.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">
-                    <span className="text-xs break-all text-muted-foreground">{line.name}</span>
+                    <span className="text-meta break-all text-muted-foreground">{line.name}</span>
                     <span>
                       <span className={line.status === "failed" ? "text-gov-contradicts" : undefined}>{STATUS_WORD[line.status]}: </span>
                       {line.intake_event_id ? (
@@ -169,24 +169,18 @@ export function MailboxActions({
                   aria-describedby="emails-help"
                   aria-invalid={tooBig || undefined}
                   onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))}
-                  className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold"
+                  className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium"
                 />
-                <p id="emails-help" className={tooBig ? "text-xs text-gov-contradicts" : "text-xs text-muted-foreground"}>
+                <p id="emails-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
                   {tooBig ? `${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch.` : `.eml files, up to ${UPLOAD_LIMIT_MB} MB together.`}
                 </p>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="mail-channel">Where they came from</Label>
-                <select id="mail-channel" name="source_channel" defaultValue="shared_mailbox" className={SELECT}>
-                  {MAILBOX_CHANNELS.map((c) => (
-                    <option key={c} value={c}>
-                      {MAILBOX_CHANNEL_LABELS[c]}
-                    </option>
-                  ))}
-                </select>
+                <ChoiceSelect id="mail-channel" name="source_channel" defaultValue="shared_mailbox" options={MAILBOX_CHANNELS.map((c) => ({ value: c, label: MAILBOX_CHANNEL_LABELS[c] }))} />
               </div>
               {result && !result.ok && (
-                <p role="alert" className="text-[13px] text-gov-contradicts">
+                <p role="alert" className="text-table text-gov-contradicts">
                   {result.error}
                 </p>
               )}
