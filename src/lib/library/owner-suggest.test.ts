@@ -51,6 +51,17 @@ describe("owner suggestions (D-042)", () => {
     expect(suggestOwner(db, s.training)).toBeNull();
   });
 
+  it("uses the subject area the tagging pass read, when it is sure enough (D-045)", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const read = (p: number) => ({ enrichment: { subject_suggestion: { value: "Finance: healthcare billing", probability: p } } });
+    // No line of business says healthcare, but the subject does.
+    expect(suggestOwner(db, { ...s.audited, metadata: read(0.9) })).toMatchObject({ name: "Grace Jordan", subject: "Finance: healthcare billing" });
+    expect(suggestOwner(db, { ...s.audited, metadata: read(0.4) })?.name).toBe("Ernest Samuel");
+    // An untagged entry with a subject still gets a suggestion.
+    expect(suggestOwner(db, { ...s.untagged, metadata: { enrichment: { subject_suggestion: { value: "Information security: policies", probability: 0.8 } } } })?.name).toBe("Dani Smathers");
+  });
+
   it("groups by person and counts what the map can't cover", () => {
     const db = openDb(":memory:");
     seed(db);

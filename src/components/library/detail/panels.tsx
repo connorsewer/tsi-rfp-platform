@@ -191,11 +191,26 @@ export function ContentPanel({ item }: { item: Item }) {
       {item.origin === "document_library" && paragraphs.length > 0 && <h2 className="mb-2 text-xs text-muted-foreground">Text from the file</h2>}
       {paragraphs.map((p, i) => (
         <p key={i} className="mb-4 whitespace-pre-wrap last:mb-0">
-          {p}
+          {withImages(p, item)}
         </p>
       ))}
     </div>
   );
+}
+
+/** D-045: `[image N]` in an imported answer shows the picture the export carried, when there is one. */
+function withImages(text: string, item: Item) {
+  const images = (item.metadata as { images?: ({ mime?: string } | null)[] }).images;
+  if (!images?.length) return text;
+  return text.split(/(\[image \d{1,4}\])/).map((part, i) => {
+    const n = /^\[image (\d{1,4})\]$/.exec(part)?.[1];
+    const img = n ? images[Number(n) - 1] : null;
+    if (!n || !img || !/^image\/(png|jpeg|gif|bmp)$/.test(img.mime ?? "")) return part;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- a stored file behind the site password, not a static asset
+      <img key={i} src={`/content/${item.content_item_id}/image/${n}`} alt={`Image ${n} from the Responsive answer`} loading="lazy" className="my-2 block h-auto max-w-full rounded-sm border border-border" />
+    );
+  });
 }
 
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
