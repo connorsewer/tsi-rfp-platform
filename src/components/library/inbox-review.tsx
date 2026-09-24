@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+import { CircleX, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -116,19 +116,19 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
 
       {c.flags.length > 0 && (
         <div className="flex flex-col gap-1.5 text-table">
+          {/* LI-15: plain words, and one style for every claim that holds the answer back. */}
           <p>
-            Approved over {c.flags.length === 1 ? "a flag" : `${c.flags.length} flags`}. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} before this goes into the library:
+            {c.flags.length === 1 ? "One claim" : `${c.flags.length} claims`} in this answer can&rsquo;t go into the library. Take {c.flags.length === 1 ? "it" : "them"} out{editing ? "" : " with Edit"} first:
           </p>
           <ul className="flex flex-col gap-1.5">
-            {c.flags.map((f, i) => {
-              const e = encodeFlag(f);
-              return (
-                <li key={i} className="flex items-start gap-2">
-                  <GovernanceChip family={e.family} label={e.label} icon={e.icon} className="mt-px shrink-0" />
-                  <span className="min-w-0 text-pretty">{flagWords(f.detail)}</span>
-                </li>
-              );
-            })}
+            {c.flags.map((f, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+                <span className="min-w-0 text-pretty">
+                  <span className="font-medium">{encodeFlag(f).label}.</span> {flagWords(f.detail)}
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
       )}

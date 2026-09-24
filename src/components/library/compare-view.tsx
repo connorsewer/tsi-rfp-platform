@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
@@ -35,11 +35,19 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
     });
 
   const open = !c.retired;
+  // LI-16: when most words differ, marking the differences marks nearly everything and says
+  // nothing. Then mark the words the two share instead, and say which it is.
+  const shared = mostlyDifferent(c.a) || mostlyDifferent(c.b);
   return (
     <div className="flex flex-col gap-4">
+      {!c.too_long && (
+        <p className="-mt-1 text-meta text-muted-foreground">
+          <span className={MARK}>Underlined</span>: {shared ? "the words both answers share. Most of the wording differs." : "words only that answer has."}
+        </p>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
-        <Side side={c.a} caption="This entry" keep={open && !merging ? () => act("keep_a") : undefined} pending={pending} />
-        <Side side={c.b} caption="The other entry" keep={open && !merging ? () => act("keep_b") : undefined} pending={pending} />
+        <Side side={c.a} caption="This entry" shared={shared} keep={open && !merging ? () => act("keep_a") : undefined} pending={pending} />
+        <Side side={c.b} caption="The other entry" shared={shared} keep={open && !merging ? () => act("keep_b") : undefined} pending={pending} />
       </div>
       {open && !merging && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -47,7 +55,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
             Keep both
           </Button>
           <Button variant="outline" size="sm" disabled={pending} onClick={() => setMerging(true)}>
-            Merge into this entry
+            Write a merged version
           </Button>
           <p className="min-w-0 flex-1 text-meta text-pretty text-muted-foreground">
             Keeping one retires the other as replaced by it. Keeping both stops the cleanup pass pairing them. Nothing is deleted.
@@ -86,7 +94,16 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   );
 }
 
-function Side({ side: s, caption, keep, pending }: { side: CompareSide; caption: string; keep?: () => void; pending: boolean }) {
+/** A neutral mark: approval green read as "these words are approved" (LI-16). */
+const MARK = "bg-transparent text-inherit underline decoration-tertiary decoration-1 underline-offset-4";
+
+function mostlyDifferent(s: CompareSide): boolean {
+  const total = s.segments.reduce((n, g) => n + g.text.trim().length, 0);
+  const changed = s.segments.reduce((n, g) => n + (g.changed ? g.text.trim().length : 0), 0);
+  return total > 0 && changed / total > 0.6;
+}
+
+function Side({ side: s, caption, shared, keep, pending }: { side: CompareSide; caption: string; shared: boolean; keep?: () => void; pending: boolean }) {
   const chip = encode("trust", s.trust_status);
   const facts = [`Version ${s.version}`, s.usage_count ? `used ${plural(s.usage_count, "time")}` : null, s.updated ? `updated ${shortDate(s.updated)}` : null].filter(Boolean).join(" · ");
   return (
@@ -105,10 +122,13 @@ function Side({ side: s, caption, keep, pending }: { side: CompareSide; caption:
       </div>
       <p className="flex-1 px-4 py-3 text-table leading-6 break-words whitespace-pre-wrap">
         {s.segments.map((g, i) =>
-          g.changed ? (
-            <mark key={i} className="rounded-bar bg-diff-add text-inherit">
-              {g.text}
-            </mark>
+          g.changed !== shared && g.text.trim() ? (
+            // The spaces around a run stay outside the underline.
+            <Fragment key={i}>
+              {/^\s*/.exec(g.text)![0]}
+              <mark className={MARK}>{g.text.trim()}</mark>
+              {/\s*$/.exec(g.text)![0]}
+            </Fragment>
           ) : (
             <span key={i}>{g.text}</span>
           ),
