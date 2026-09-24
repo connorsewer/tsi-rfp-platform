@@ -106,7 +106,7 @@ export function LibraryDetail({ library }: { library: NonNullable<RequirementVie
   const chip = b ? encode("trust", b.trust_status) : null;
   return (
     <div>
-      <h3 className="mb-1 text-meta font-medium text-muted-foreground">In the library</h3>
+      <h3 className="mb-1 text-meta font-semibold text-muted-foreground">In the library</h3>
       <p className="max-w-measure text-table text-pretty">
         {LEAD[library.level]}
         {b && library.level !== "none" && (

@@ -90,9 +90,9 @@ export function ConfirmFieldsForm({
           <table className="w-full border-separate border-spacing-0 text-table" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
             <thead>
               <tr className="text-left text-meta text-muted-foreground">
-                <th className="h-row-head border-b border-border bg-surface-subtle px-3 font-medium">Field</th>
-                {!uniform && <th className="h-row-head w-[120px] border-b border-border bg-surface-subtle px-3 font-medium">Status</th>}
-                <th className="h-row-head w-[46%] border-b border-border bg-surface-subtle px-3 font-medium">Your value</th>
+                <th className="h-row-head border-b border-border bg-surface-subtle px-3 font-normal">Field</th>
+                {!uniform && <th className="h-row-head w-[120px] border-b border-border bg-surface-subtle px-3 font-normal">Status</th>}
+                <th className="h-row-head w-[46%] border-b border-border bg-surface-subtle px-3 font-normal">Your value</th>
               </tr>
             </thead>
             <tbody>

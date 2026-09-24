@@ -80,7 +80,7 @@ export function AddFilesDialog({
             <ul className="grid gap-2">
               {result.added?.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">
-                  <span className="font-medium break-all">{f.name}</span>
+                  <span className="font-semibold break-all">{f.name}</span>
                   <span className="text-muted-foreground">
                     {f.replaces
                       ? f.identical

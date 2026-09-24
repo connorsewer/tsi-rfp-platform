@@ -86,7 +86,7 @@ export function ConfirmForm({
         submit();
       }}
     >
-      <label htmlFor={inputId} className="text-table font-medium">
+      <label htmlFor={inputId} className="text-table">
         Confirmed value <span className="sr-only">for {fieldName}</span>
       </label>
       <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +125,7 @@ export function ConfirmForm({
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
         </span>
       </div>
     </form>

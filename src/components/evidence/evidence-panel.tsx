@@ -76,7 +76,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!ev && <p className="p-4 text-sm text-muted-foreground">Select a citation, a claim or a source to see its evidence here.</p>}
         {loading && (
-          <p className="flex items-center gap-2 p-4 text-xs font-medium text-activity">
+          <p className="flex items-center gap-2 p-4 text-xs text-activity">
             <LoaderCircle aria-hidden className="size-4 animate-[tsi-spin_900ms_linear_infinite]" /> Loading evidence
           </p>
         )}

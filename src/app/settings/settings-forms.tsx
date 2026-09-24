@@ -91,7 +91,7 @@ export function ModelForm({
         return (
           <fieldset key={tier} className="flex flex-col gap-2">
             <legend className="mb-2 flex flex-wrap items-baseline gap-x-2 text-table">
-              <span className="font-medium">{label(tier)} tier</span>
+              <span className="font-semibold">{label(tier)} tier</span>
               <span className="text-meta text-muted-foreground">{TIER_NOTE[tier]}</span>
             </legend>
             <div className="grid gap-2 @xl:grid-cols-[11rem_minmax(0,1fr)]">
@@ -258,7 +258,7 @@ export function DisplayForm() {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-table font-medium">
+      <span className="text-table">
         Row density
       </span>
       <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />

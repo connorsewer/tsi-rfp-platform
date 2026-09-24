@@ -142,7 +142,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
                   <span className="pt-px text-meta text-muted-foreground tabular-nums">{a.label}</span>
                   <div className="flex min-w-0 flex-col gap-1.5">
                     <div className="flex items-baseline gap-3">
-                      <span className="min-w-0 flex-1 truncate text-table font-medium" title={a.question}>
+                      <span className="min-w-0 flex-1 truncate text-table font-semibold" title={a.question}>
                         {a.question}
                       </span>
                       {/* Exceptions only: a mark is a verdict and shows; an unmarked answer says nothing, the heading counts them. */}

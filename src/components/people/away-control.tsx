@@ -67,7 +67,7 @@ export function AwayControl({
   }
   return away ? (
     <span className="flex items-center justify-end gap-2">
-      <span className="font-medium whitespace-nowrap text-foreground tabular-nums">Away through {day(away)}</span>
+      <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">Away through {day(away)}</span>
       <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => send(null)}>
         Back now
       </Button>

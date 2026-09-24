@@ -60,15 +60,15 @@ export function DraftSmeSheet({
               run(fd, setError);
             }}
           >
-            <label className="flex flex-col gap-1.5 text-table font-medium">
+            <label className="flex flex-col gap-1.5 text-table">
               Question
               <ChoiceSelect value={requirement} onValueChange={setRequirement} className="font-normal" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
             </label>
-            <label className="flex flex-col gap-1.5 text-table font-medium">
+            <label className="flex flex-col gap-1.5 text-table">
               Subject area
               <ChoiceSelect value={domain} onValueChange={setDomain} className="font-normal" options={domains.map((d) => ({ value: d, label: label(d) }))} />
             </label>
-            <label className="flex flex-col gap-1.5 text-table font-medium">
+            <label className="flex flex-col gap-1.5 text-table">
               What do you need to know?
               <Textarea value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-20 font-normal" placeholder="Does MFA cover every administrative account?" />
             </label>

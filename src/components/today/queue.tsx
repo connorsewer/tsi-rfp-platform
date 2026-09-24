@@ -88,7 +88,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
       <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} tabIndex={selected ? 0 : -1} className={cn(ROW, selected && SELECTED)}>
         {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="xs" decorative className="mt-px" /> : <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />}
         <span className="min-w-0">
-          <span className={cn("block text-table", waiting ? "text-muted-foreground" : "font-medium text-foreground")}>{act.title}</span>
+          <span className={cn("block text-table", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
           <span className="mt-px block truncate text-meta leading-4 text-muted-foreground" title={act.objectLabel}>
             {act.objectLabel}
           </span>

@@ -60,7 +60,7 @@ export function ReviewLinkForm({
   if (result?.ok && url) {
     return (
       <div className="flex flex-col gap-2">
-        <label htmlFor={ids.url} className="text-table font-medium">
+        <label htmlFor={ids.url} className="text-table">
           Review link for version {version}
         </label>
         <div className="flex gap-2">
@@ -102,19 +102,19 @@ export function ReviewLinkForm({
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.who} className="text-table font-medium">
+        <label htmlFor={ids.who} className="text-table">
           Reviewer
         </label>
         <ChoiceSelect id={ids.who} value={reviewer} onValueChange={(v) => (setReviewer(v), setMissing(false))} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.ask} className="text-table font-medium">
+        <label htmlFor={ids.ask} className="text-table">
           What you need from them
         </label>
         <Textarea id={ids.ask} value={ask} onChange={(e) => setAsk(e.target.value)} className="min-h-16" placeholder="Confirm MFA coverage and service-account exceptions." />
       </div>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-table font-medium">Due</legend>
+        <legend className="mb-1.5 text-table">Due</legend>
         {/* Audit RF-24: a few named days instead of a month-first date field. */}
         <div role="radiogroup" aria-label="Due" className="flex flex-wrap gap-1.5">
           {DUE_CHOICES.map((c) => {

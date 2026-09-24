@@ -142,7 +142,7 @@ export function MailboxActions({
 
           {mode === "result" && result ? (
             <div className="grid gap-4 text-table" role="status">
-              <p className="font-medium">{mailboxSummary(result)}.</p>
+              <p className="font-semibold">{mailboxSummary(result)}.</p>
               <ul className="grid gap-2">
                 {result.lines.map((line, i) => (
                   <li key={`${line.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">

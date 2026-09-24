@@ -173,7 +173,7 @@ export function ReviewLinkForm({
 
       {action === "edit_and_approve" && (
         <div className="flex flex-col gap-1.5">
-          <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-table font-medium">
+          <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-table">
             {isLibraryItem ? "Your wording (saved as a new version of the entry; its owner approves it for use)" : "Your wording (saved as a new version of the answer)"}
           </label>
           <RichTextEditor id={ids.edit} ariaLabelledBy={`${ids.edit}-label`} value={edited} onChange={setEdited} contentClassName="min-h-48" />
@@ -181,7 +181,7 @@ export function ReviewLinkForm({
       )}
       {action === "approve_with_conditions" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.cond} className="text-table font-medium">
+          <label htmlFor={ids.cond} className="text-table">
             Conditions
           </label>
           <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20 text-base pointer-fine:text-body" placeholder="Canada only. Not for healthcare RFPs." />
@@ -189,7 +189,7 @@ export function ReviewLinkForm({
       )}
       {action === "ask_other_domain" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.domain} className="text-table font-medium">
+          <label htmlFor={ids.domain} className="text-table">
             Which subject area should also review it
           </label>
           <select
@@ -211,7 +211,7 @@ export function ReviewLinkForm({
       )}
       {wrong && action !== "" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.reason} className="text-table font-medium">
+          <label htmlFor={ids.reason} className="text-table">
             {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
           </label>
           <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20 text-base pointer-fine:text-body" />
@@ -219,7 +219,7 @@ export function ReviewLinkForm({
       )}
 
       <p className="text-table text-muted-foreground">
-        Records as <b className="font-medium text-foreground">{reviewerName}</b>. Not you? Tell the person who sent the link.
+        Records as <b className="font-semibold text-foreground">{reviewerName}</b>. Not you? Tell the person who sent the link.
       </p>
       {error && (
         <p role="alert" className="text-table text-gov-contradicts">

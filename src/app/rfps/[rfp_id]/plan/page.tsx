@@ -117,16 +117,16 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       <dl className="grid gap-x-8 gap-y-3 text-table @min-[720px]:grid-cols-4 @min-[480px]:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Client</dt>
-          <dd className="font-medium">{rfp.issuer_name}</dd>
+          <dd>{rfp.issuer_name}</dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Due date</dt>
-          <dd className="font-medium tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
+          <dd className="font-semibold tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
           <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Clarifying question deadline</dt>
-          <dd className={cn("font-medium", !rfp.questions_deadline && !questionsFound && "font-normal text-muted-foreground")}>
+          <dd className={cn(!rfp.questions_deadline && !questionsFound && "text-muted-foreground")}>
             {rfp.questions_deadline
               ? formatDeadlineTime(rfp.questions_deadline, rfp.submission_timezone)
               : questionsFound
@@ -187,7 +187,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               <TableBody>
                 {tasks.map((t) => (
                   <TableRow key={t.task_id}>
-                    <TableCell className="max-w-[10rem] truncate font-medium @min-[40rem]:max-w-[360px]" title={t.title}>
+                    <TableCell className="max-w-[10rem] truncate font-semibold @min-[40rem]:max-w-[360px]" title={t.title}>
                       {t.title}
                     </TableCell>
                     <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{label(t.task_type)}</TableCell>
@@ -243,7 +243,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
                       {m.title}
-                      {m.source_deadline && <span className="text-meta font-medium">Deadline</span>}
+                      {m.source_deadline && <span className="text-meta">Deadline</span>}
                       {m.owner_role && <span className="text-meta font-normal text-muted-foreground">{roleLabel(m.owner_role)}</span>}
                       {late && (
                         <span className="inline-flex items-center gap-1 text-meta font-normal text-muted-foreground">

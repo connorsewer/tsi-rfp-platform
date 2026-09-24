@@ -263,7 +263,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <ol className="flex flex-col gap-2.5 text-table">
                 {events.map((e) => (
                   <li key={e.sequence} className="border-l-2 border-border pl-3">
-                    <span className="font-medium" title={e.event_type}>
+                    <span className="font-semibold" title={e.event_type}>
                       {eventLabel(e.event_type)}
                     </span>
                     <span className="block text-meta text-muted-foreground tabular-nums">
