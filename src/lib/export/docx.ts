@@ -3,7 +3,7 @@ import path from "node:path";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { HeadingLevel, Paragraph } from "docx";
 import type { Db } from "@/lib/domain/db";
-import { bandFor } from "@/lib/draft/confidence";
+import { bandFor, weakestCheck } from "@/lib/draft/confidence";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
@@ -71,10 +71,11 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
 
     const counts = { green: 0, amber: 0, red: 0 };
     for (const f of answer.governance_flags) if (f.verdict in counts) counts[f.verdict as keyof typeof counts] += 1;
-    const overall = answer.confidence_profile?.overall;
+    // The weakest checked dimension, not the drafter's grade of its own draft (AI plan phase 1).
+    const weakest = answer.confidence_profile ? weakestCheck(answer.confidence_profile, { claims: answer.claims.length }) : undefined;
     children.push(
       para(
-        `Confidence: ${overall === undefined ? "not scored" : bandFor(overall)}; checks: ${counts.green} green, ${counts.amber} amber, ${counts.red} red.`,
+        `Weakest check: ${weakest === undefined ? "not checked" : bandFor(weakest)}; checks: ${counts.green} green, ${counts.amber} amber, ${counts.red} red.`,
         { size: 17, color: GREY, italics: true, after: 60 },
       ),
     );

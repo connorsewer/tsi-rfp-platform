@@ -6,6 +6,7 @@ import { countVerdicts, encodeFlag } from "@/components/tsi/governance-map";
 import { Tag } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import type { GovernanceFlag } from "@/lib/domain/schema";
+import { weakestCheck } from "@/lib/draft/confidence";
 import type { AnswerDetail } from "@/lib/write/answers";
 import { actorName, initials } from "@/lib/shell/people";
 import { CitationRef, EvButton } from "./answer-body";
@@ -152,7 +153,7 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
         <h2 id="conf-h" className={H}>
           Confidence
         </h2>
-        <ConfidenceMeter value={c.overall} name="Overall confidence" />
+        <ConfidenceMeter value={weakestCheck(c, { claims: item.claims.length })} name="Weakest check" />
       </div>
       <dl className="grid gap-x-6 gap-y-2 text-table sm:grid-cols-3">
         {(
