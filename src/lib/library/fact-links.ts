@@ -130,6 +130,17 @@ export function refreshFactLinks(db: Db): { changed: number } {
   return { changed };
 }
 
+const REFRESH_EVERY_MS = 60_000;
+const lastRefresh = new WeakMap<object, number>();
+
+/** refreshFactLinks at most once a minute per database, for a page that shows the counts. */
+export function maybeRefreshFactLinks(db: Db): void {
+  const key = rawClient(db) as unknown as object;
+  if (Date.now() - (lastRefresh.get(key) ?? 0) < REFRESH_EVERY_MS) return;
+  lastRefresh.set(key, Date.now());
+  refreshFactLinks(db);
+}
+
 export interface FactLinkCount {
   /** Answers that state the fact. */
   answers: number;
