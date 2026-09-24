@@ -11,6 +11,13 @@ describe("zones (D-052)", () => {
     expect(validZone("IST")).toBeNull();
     expect(validZone("Mars/Olympus")).toBeNull();
     expect(validZone("")).toBeNull();
+    // A place outranks the zone word; asides and "local time" don't hide the zone word.
+    expect(validZone("Central Standard Time (Regina local time)")).toBe("America/Regina");
+    expect(validZone("Mountain Time (Calgary)")).toBe("America/Edmonton");
+    expect(validZone("Central Time (CT)")).toBe("America/Chicago");
+    expect(validZone("Eastern Time, local time")).toBe("America/New_York");
+    expect(validZone("local time")).toBeNull();
+    expect(validZone("America/Chicago")).toBe("America/Chicago");
   });
 
   it("turns a wall clock into the right instant on either side of a daylight change", () => {

@@ -2,8 +2,10 @@ import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { LineOfBusiness } from "@/lib/domain/enums";
-import { workflow_events } from "@/lib/domain/schema";
-import { searchContent, type TrustStatus } from "./search";
+import { content_items, workflow_events } from "@/lib/domain/schema";
+import { inArray } from "drizzle-orm";
+import { UNUSABLE_TRUST, searchContent, type SearchHit, type TrustStatus } from "./search";
+import { ownAnswerIds } from "./own-answers";
 import { rerankWithJudge } from "./rerank";
 import { createRetrievalSnapshot, loadSnapshotSources, type SnapshotRow, type SnapshotSource } from "./snapshot";
 
@@ -47,12 +49,38 @@ export async function retrieveForRequirement(
     usableOnly,
     limit,
   });
+  // D-077: an answer written for this very requirement is always among the candidates, first when nothing reranks.
+  const own = ownAnswerIds(db, input.requirement_id);
+  const missing = [...own].filter((id) => !hits.some((h) => h.content_item_id === id));
+  const extra: SearchHit[] = missing.length
+    ? db
+        .select()
+        .from(content_items)
+        .where(inArray(content_items.content_item_id, missing))
+        .all()
+        .filter((c) => !usableOnly || (!(UNUSABLE_TRUST as readonly string[]).includes(c.trust_status) && !(c.metadata as { refine?: { duplicate_of?: string } } | null)?.refine?.duplicate_of))
+        .map((c) => ({
+          content_item_id: c.content_item_id,
+          title: c.title,
+          content_hash: c.content_hash,
+          trust_status: c.trust_status,
+          usage_count: c.usage_count,
+          origin: c.origin,
+          line_of_business_tags: c.line_of_business_tags ?? [],
+          domain_tags: c.domain_tags ?? [],
+          lexical_rank: 0,
+          score: null,
+          snippet: "",
+        }))
+    : [];
+  const candidates = [...hits.filter((h) => own.has(h.content_item_id)), ...extra, ...hits.filter((h) => !own.has(h.content_item_id))].slice(0, Math.max(limit, own.size));
   const correlation_id = input.correlation_id ?? randomUUID();
-  const ranked = await rerankWithJudge(gateway, input.requirement_text, hits, {
+  const ranked = await rerankWithJudge(gateway, input.requirement_text, candidates, {
     rfp_id: input.rfp_id,
     correlation_id,
     db,
-    topN: limit,
+    topN: Math.max(limit, own.size),
+    own,
   });
   const snapshot = createRetrievalSnapshot(db, {
     rfp_id: input.rfp_id,

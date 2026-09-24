@@ -26,6 +26,16 @@ export const SCORE_SCALE = {
   ],
 } as const;
 
+/**
+ * D-077. What a person's approval is worth in the reranked order, on the judge's 1 to 5 scale: a
+ * trusted answer that "answers it; needs light editing" (4) ties an unreviewed one read at 4.5.
+ * An answer written for this very requirement (an SME's, or its approved answer, added from the
+ * Inbox) gets the same again. The judge still reads the words only (audit A-09); the bonus is added
+ * to its score here, and the stored score stays the judge's.
+ */
+export const TRUST_BONUS: Record<string, number> = { approved_trusted: 0.5, approved_with_conditions: 0.25 };
+export const OWN_ANSWER_BONUS = 0.5;
+
 /** Characters of each candidate answer shown to the judge. */
 const CANDIDATE_CHARS = 1200;
 
@@ -36,6 +46,8 @@ export interface RerankOptions {
   db?: Db;
   /** How many lexical hits to judge. The rest keep their lexical order. */
   topN?: number;
+  /** D-077: entries written as an answer to this very requirement. */
+  own?: Set<string>;
 }
 
 export interface RerankedHit extends SearchHit {
@@ -92,15 +104,18 @@ export async function rerankWithJudge(
   }
   if (scores.size === 0) return lexicalOrder(hits);
 
+  const trust = (h: SearchHit) => TRUST_BONUS[h.trust_status] ?? 0;
+  const standing = (h: SearchHit) => trust(h) + (opts.own?.has(h.content_item_id) ? OWN_ANSWER_BONUS : 0);
   const scored = judged.map((h, i) => ({ ...h, score: scores.get(`c${i + 1}`) ?? null }));
   scored.sort((a, b) => {
-    if (a.score !== b.score) {
-      if (a.score === null) return 1;
-      if (b.score === null) return -1;
-      return b.score - a.score;
+    if (a.score === null || b.score === null) {
+      if (a.score !== b.score) return a.score === null ? 1 : -1;
+    } else {
+      const key = b.score + standing(b) - (a.score + standing(a));
+      if (key !== 0) return key;
     }
-    const usage = (b.usage_count ?? 0) - (a.usage_count ?? 0);
-    return usage !== 0 ? usage : a.lexical_rank - b.lexical_rank;
+    // Ties: an approved answer, then the more used, then the better lexical match.
+    return trust(b) - trust(a) || (b.usage_count ?? 0) - (a.usage_count ?? 0) || a.lexical_rank - b.lexical_rank;
   });
   return [...scored, ...tail.map((h) => ({ ...h, score: null }))].map((h, i) => ({ ...h, rank: i + 1 }));
 }

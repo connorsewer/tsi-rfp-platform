@@ -307,4 +307,12 @@ describe("isoOrNull with a zone in parentheses (end-to-end run)", () => {
     expect(isoOrNull("2026-10-30 14:00 (somewhere)", "America/New_York")).toBeNull();
     expect(isoOrNull("2026-10-30 14:00", "Pacific Time")).toBe("2026-10-30T21:00:00.000Z");
   });
+
+  it("reads text after the clock only when it names a place, and the place over the zone word", () => {
+    // Regina keeps Central Standard Time all year: 14:00 is 20:00 UTC, where Chicago's would be 19:00 in October.
+    expect(isoOrNull("2026-10-21 14:00 Central Standard Time (Regina local time)")).toBe("2026-10-21T20:00:00.000Z");
+    expect(isoOrNull("2026-10-21 14:00 Central Time")).toBeNull();
+    expect(isoOrNull("2026-10-21 14:00", "Central Standard Time (Regina local time)")).toBe("2026-10-21T20:00:00.000Z");
+    expect(isoOrNull("2026-10-21 14:00 at the front desk", "America/New_York")).toBeNull();
+  });
 });
