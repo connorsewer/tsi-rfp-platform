@@ -269,7 +269,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
         answer: v.response_text,
         version: v.version,
         status: v.status,
-        flags: v.governance_flags.filter((f) => f.verdict !== "green").map((f) => ({ ...encodeFlag(f), claim: f.claim_text, detail: f.detail })),
+        flags: v.governance_flags.filter((f) => f.verdict !== "green").map((f) => ({ ...encodeFlag(f), claim: f.claim_text, detail: f.kind === "trust_status" ? f.claim_text : f.detail })),
         binding: (binding.get(v.response_item_id) ?? 0) >= accept,
         checked: checked.has(v.response_item_id),
       };

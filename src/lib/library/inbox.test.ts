@@ -1,11 +1,25 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_item_versions, content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, content_item_versions, content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
-import { decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags } from "./inbox";
+import { judgePromptHash } from "@/lib/ai-gateway/judge";
+import type { JudgeResult } from "@/lib/ai-gateway/contracts";
+import { decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags, readInboxMatches, type InboxJudge } from "./inbox";
+
+/** A Jev stand-in that stores its read the way the real adapter does, so the Inbox finds it. */
+function storingJudge(db: Db, p: number, calls: { n: number }): InboxJudge {
+  return async (state, questions): Promise<JudgeResult> => {
+    calls.n++;
+    const answers = questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: p }));
+    db.insert(ai_runs)
+      .values({ correlation_id: "c", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers } })
+      .run();
+    return { adapter: "typesafe", calibrated: true, ai_run_id: "r", usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 1 }, answers };
+  };
+}
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 // Same answer, with a newer detail: reads as the entry's next version.
@@ -110,6 +124,36 @@ describe("libraryInbox", () => {
 
     expect(libraryInbox(db).open.filter((c) => ids.includes(c.id))).toEqual([]);
     expect(decideCandidate(db, { candidate_id: ids[0], decision: { as: "dismiss" }, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("L-19: Jev's read settles the close matches word overlap can't, once, and a dismissal keeps its reason", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const id = `response_item:${s.newer.response_item_id}`;
+    const before = libraryInbox(db);
+    expect(before.unread).toBe(1);
+    expect(before.open.find((c) => c.id === id)).toMatchObject({ kind: "revise", match: { same: null } });
+
+    // A different answer: it goes in as new, with the close entry still named.
+    const calls = { n: 0 };
+    expect(await readInboxMatches(db, storingJudge(db, 0.2, calls), "c")).toEqual({ read: 1, failed: 0, left: 0 });
+    const after = libraryInbox(db);
+    expect(after.unread).toBe(0);
+    expect(after.open.find((c) => c.id === id)).toMatchObject({ kind: "create", parts: null, match: { content_item_id: s.entry.content_item_id, same: 0.2 } });
+    // Read once: nothing is left to read.
+    await readInboxMatches(db, storingJudge(db, 0.2, calls), "c");
+    expect(calls.n).toBe(1);
+
+    const why = "Written for this client only";
+    expect(decideCandidate(db, { candidate_id: id, decision: { as: "dismiss", note: why }, actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "content.candidate_dismissed")).get()?.reason).toBe(why);
+  });
+
+  it("L-19: the same answer stays an update", async () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    await readInboxMatches(db, storingJudge(db, 0.95, { n: 0 }), "c");
+    expect(libraryInbox(db).open.find((c) => c.id === `response_item:${s.newer.response_item_id}`)).toMatchObject({ kind: "revise", match: { same: 0.95 } });
   });
 
   it("L-08: shows the claims an answer was approved over and keeps them out of the library", () => {

@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { decideChange, importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
-import { decideCandidate } from "@/lib/library/inbox";
-import { acceptOwnerSuggestions } from "@/lib/library/owner-suggest";
+import { decideCandidate, readInboxMatches } from "@/lib/library/inbox";
+import { judge } from "@/lib/ai-gateway/judge";
+import { randomUUID } from "node:crypto";
+import { acceptOwnerSuggestions, suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { startCleanup } from "@/lib/library/cleanup-run";
@@ -46,16 +48,26 @@ export async function decideInboxCandidate(input: {
   as: "new" | "update" | "dismiss";
   text?: string;
   title?: string;
+  /** Why it was dismissed (audit L-19). */
+  note?: string;
 }): Promise<{ ok: boolean; message: string; id?: string }> {
-  const decision = input.as === "dismiss" ? ({ as: "dismiss" } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
+  const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
   const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: DEMO_ACTOR_ID, text: input.text, title: input.title });
   revalidatePath("/content", "layout");
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
 }
 
-/** D-042: every current SME-map suggestion for one person becomes an owner assignment under the actor. */
-export async function acceptSuggestedOwners(person_id: string): Promise<{ ok: boolean; message: string }> {
-  const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: DEMO_ACTOR_ID });
+/** L-18: the entries behind one person's suggestion, read when a person opens the group. */
+export async function suggestedEntriesFor(person_id: string): Promise<SuggestedEntry[]> {
+  return suggestedEntries(getDb(), person_id);
+}
+
+/**
+ * D-042: one person's current SME-map suggestions become owner assignments under the actor;
+ * with ids (L-18), only the entries left ticked.
+ */
+export async function acceptSuggestedOwners(person_id: string, content_item_ids?: string[]): Promise<{ ok: boolean; message: string }> {
+  const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: DEMO_ACTOR_ID, content_item_ids });
   if (!r.ok) return { ok: false, message: r.message };
   revalidatePath("/content");
   revalidatePath("/content/owners");
@@ -67,4 +79,17 @@ export async function runLibraryCleanup(): Promise<{ ok: boolean; message: strin
   const r = startCleanup(getDb());
   revalidatePath("/content");
   return r;
+}
+
+/** Audit L-19: Jev reads the close matches word overlap can't settle (capped, stored reads reused). */
+export async function readInboxWithJev(): Promise<{ ok: boolean; message: string }> {
+  const db = getDb();
+  try {
+    const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);
+    revalidatePath("/content/inbox");
+    if (!r.read && r.failed) return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
+    return { ok: true, message: `Jev read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
+  } catch {
+    return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
+  }
 }

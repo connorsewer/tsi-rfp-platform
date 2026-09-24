@@ -97,7 +97,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               >
                 <span className="line-clamp-2">{r.title}</span>
                 <span className="mt-0.5 block text-meta text-muted-foreground">
-                  {r.trust === "review_needed" ? "Sent back" : r.trust === "stale" ? "Stale" : "Not reviewed yet"}
+                  {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
                   {r.used ? ` · used ${fmt(r.used)}` : ""}
                   {r.heavy ? " · on the used-3x list" : ""}
                 </span>

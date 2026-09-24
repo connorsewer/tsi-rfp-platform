@@ -30,7 +30,7 @@ export function GET(request: NextRequest) {
   }
   rows = filterRows(rows, filters, now);
   if (sort || !q) rows = sortRows(rows, sort ?? "used");
-  if (q) snippets = new Map(Object.entries(librarySnippets(db, q, rows.map((r) => r.id))));
+  if (q) snippets = new Map(Object.entries(librarySnippets(db, q, rows.map((r) => r.id), { marks: false })));
 
   const full = new Map(
     db

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, domain_owners, people, workflow_events } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { acceptOwnerSuggestions, ownerSuggestions, suggestOwner } from "./owner-suggest";
+import { acceptOwnerSuggestions, ownerSuggestions, suggestedEntries, suggestOwner } from "./owner-suggest";
 
 function seed(db: Db) {
   const person = (name: string, department: string) => db.insert(people).values({ name, department }).returning().get();
@@ -87,5 +87,29 @@ describe("owner suggestions (D-042)", () => {
     expect(events).toHaveLength(2);
     expect(events.every((e) => e.actor_id === "nikki.parker" && e.reason === "Suggested from the SME map: Information security: policies")).toBe(true);
     expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("lists a group's entries with what each matched on, and assigns only the ticked ones (L-18)", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    db.update(content_items)
+      .set({ metadata: { enrichment: { subject_suggestion: { value: "Information security: policies", probability: 0.8 } } } })
+      .where(eq(content_items.content_item_id, s.mfa.content_item_id))
+      .run();
+    const list = suggestedEntries(db, s.dani.person_id);
+    expect(list.map((e) => [e.title, e.basis])).toEqual([
+      ["Do you require MFA?", "subject"],
+      ["Provide your SOC 2 report", "topic"],
+    ]);
+    expect(list.every((e) => e.subject === "Information security: policies")).toBe(true);
+
+    // An id outside the person's suggestions is ignored, not assigned to them.
+    const r = acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker", content_item_ids: [s.mfa.content_item_id, s.audited.content_item_id] });
+    expect(r).toEqual({ ok: true, assigned: 1 });
+    const ownerOf = (id: string) => db.select().from(content_items).where(eq(content_items.content_item_id, id)).get()!.owner_id;
+    expect(ownerOf(s.mfa.content_item_id)).toBe(s.dani.person_id);
+    expect(ownerOf(s.soc.content_item_id)).toBeNull();
+    expect(ownerOf(s.audited.content_item_id)).toBeNull();
+    expect(acceptOwnerSuggestions(db, { person_id: s.dani.person_id, actor_id: "nikki.parker", content_item_ids: [] })).toEqual({ ok: false, message: "Pick at least one entry." });
   });
 });

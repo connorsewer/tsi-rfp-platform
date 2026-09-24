@@ -23,7 +23,7 @@ export function splitFillIns(text: string): Array<string | { fill: string }> {
 const USE: Record<string, string> = {
   approved_trusted: "Approved",
   approved_with_conditions: "Approved with conditions",
-  imported_unreviewed: "Not reviewed yet: check it before it goes out",
+  imported_unreviewed: "Unreviewed: check it before it goes out",
   review_needed: "In review: check it before it goes out",
   stale: "Stale: check it before it goes out",
   reference_only: "For background only, not for an answer",

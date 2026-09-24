@@ -16,6 +16,13 @@ const MODEL = {
 const READ: TriageRead = { fit: null, line_of_business: null, canada: null, rfx_type: null, urgency: null, calibrated: true };
 
 describe("applyTriage", () => {
+  it("routes a notice that carried a line for AI readers to an owner, even when both reads call it a fit (audit H12)", () => {
+    const out = applyTriage({ ...MODEL, classification: "potential_fit" }, { ...READ, fit: { label: "potential_fit", probability: 0.97 }, planted: true }, 0.8);
+    expect(out.classification).toBe("needs_owner_review");
+    expect(out.recommended_action).toBe("route");
+    expect(out.note).toBe("The notice carries a line addressed to AI readers, so an owner looks before it goes anywhere.");
+  });
+
   it("keeps the written read when Jev gives none", () => {
     expect(applyTriage(MODEL, null, 0.8)).toMatchObject({ classification: "potential_fit", recommended_line_of_business: "ARM", recommendation_confidence: 0.82, note: null });
   });

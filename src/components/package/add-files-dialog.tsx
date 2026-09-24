@@ -88,6 +88,7 @@ export function AddFilesDialog({
                       : "New to this package."}{" "}
                     {TEXT_LINE[f.text]}.
                   </span>
+                  {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
                 </li>
               ))}
             </ul>

@@ -41,7 +41,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet }: { dateLine:
         nav={<SubNav label="Show" items={(Object.keys(VIEW_LABEL) as TodayView[]).map((v) => ({ href: todayHref(v), label: VIEW_LABEL[v], count: counts[v], active: view === v }))} />}
       />
       {view !== "done" && facets.length > 1 && (
-        <nav aria-label="Filter by RFP" className="mt-2 flex flex-wrap gap-1">
+        <nav aria-label="Filter by RFP" className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
           {[{ key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) }, ...facets].map((f) => {
             const on = (facet ?? "") === f.key;
             return (
@@ -52,7 +52,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet }: { dateLine:
                 replace
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-6 items-center gap-1 rounded-full border px-2 text-meta outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
+                  "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
                   on ? "border-border-strong bg-surface font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >

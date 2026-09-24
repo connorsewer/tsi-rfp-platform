@@ -1,7 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
 import { outcomePrior, outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
-import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
+import { BM25, allTermsQuery, ensureFts, rawClient, toFtsQuery } from "./fts";
 import { snippetText } from "@/lib/text/rich";
 
 /**
@@ -60,6 +60,8 @@ export interface SearchHit {
   /** bm25 score (negative, lower is a better match). Reranking overwrites this. */
   score: number | null;
   snippet: string;
+  /** Library mode: holds some of the query's words, not all (audit L-10). */
+  near?: boolean;
 }
 
 export interface SearchOptions {
@@ -77,6 +79,12 @@ export interface SearchOptions {
   snippets?: boolean;
   /** For tests: "now" for the recent-use lift. */
   now?: Date;
+  /**
+   * Audit L-10. `library` (the Library and the palette): the last word matches as a prefix while
+   * it's typed, and entries holding every word rank above those holding some, which are marked
+   * `near`. `retrieve` (default, drafting): any word, for recall.
+   */
+  mode?: "retrieve" | "library";
   /** Outcome signals already read for this request, so a caller searching many times reads them once (audit L-20). */
   signals?: Map<string, OutcomeSignal>;
 }
@@ -109,7 +117,8 @@ const placeholders = (n: number) => Array.from({ length: n }, () => "?").join(",
 
 export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   ensureFts(db);
-  const match = toFtsQuery(opts.query);
+  const library = opts.mode === "library";
+  const match = toFtsQuery(opts.query, { prefixLast: library });
   if (!match) return [];
 
   const where: string[] = [];
@@ -154,20 +163,32 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     LIMIT ?`;
 
   const limit = opts.limit ?? 20;
+  // Library mode reorders by "every word" after the fetch, so a short list reads deeper first.
+  const keep = library ? Math.max(limit * 5, 100) : limit;
   const signals = opts.signals ?? outcomeSignals(db);
   // With outcomes on record, over-fetch and re-blend so a nudged item from just past the cut can surface.
   let rows = rawClient(db)
     .prepare(sql)
-    .all(recentSince, match, ...params, signals.size ? limit * 3 : limit) as Row[];
+    .all(recentSince, match, ...params, signals.size ? keep * 3 : keep) as Row[];
   if (signals.size) {
     const blend = (r: Row) =>
       r.bm25 - USAGE_PRIOR_WEIGHT * Math.log((r.usage_count ?? 0) + 1) - STANDING_WEIGHT * r.standing - OUTCOME_PRIOR_WEIGHT * outcomePrior(signals.get(r.content_item_id));
     rows = rows
       .map((r, i) => ({ r, i, key: blend(r) }))
       .sort((a, b) => a.key - b.key || (b.r.usage_count ?? 0) - (a.r.usage_count ?? 0) || a.i - b.i)
-      .slice(0, limit)
+      .slice(0, keep)
       .map((x) => x.r);
   }
+
+  // Library mode: every word first, in their own order, then the rest.
+  let near: Set<string> | null = null;
+  const every = library ? allTermsQuery(opts.query, { prefixLast: true }) : null;
+  if (every && rows.length) {
+    const all = new Set((rawClient(db).prepare(`SELECT content_item_id AS id FROM content_fts WHERE content_fts MATCH ?`).all(every) as Array<{ id: string }>).map((r) => r.id));
+    near = new Set(rows.filter((r) => !all.has(r.content_item_id)).map((r) => r.content_item_id));
+    rows = [...rows.filter((r) => all.has(r.content_item_id)), ...rows.filter((r) => !all.has(r.content_item_id))];
+  }
+  rows = rows.slice(0, limit);
 
   return rows.map((r, i) => ({
     content_item_id: r.content_item_id,
@@ -181,6 +202,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     lexical_rank: i + 1,
     score: r.bm25,
     snippet: snippetText(r.snippet),
+    ...(near ? { near: near.has(r.content_item_id) } : {}),
   }));
 }
 

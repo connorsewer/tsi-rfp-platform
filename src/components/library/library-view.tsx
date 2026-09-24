@@ -146,7 +146,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const view: LibraryTableRow[] = useMemo(() => {
     const filtered = filterRows(base, filters, now);
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
-    return hitMap ? sorted.map((r) => ({ ...r, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
+    return hitMap ? sorted.map((r) => ({ ...r, near: hitMap.get(r.id)?.near, snippet: hitMap.get(r.id)?.snippet ?? (more.q === search?.q ? more.map[r.id] : undefined) })) : sorted;
   }, [base, filters, now, sort, hitMap, baseSort, more, search?.q]);
 
   // L-09: every match comes back, snippets only for the first rows. The rest are fetched as they scroll into view.
@@ -310,8 +310,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
   const queueOptions: SegmentedOption<Queue | "all">[] = [
     { value: "all", label: "All" },
-    { value: "review", label: "Needs review", count: health.reviewNeeded },
-    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Not reviewed yet", count: firstReview }] : []),
+    { value: "review", label: "In review", count: health.reviewNeeded },
+    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Unreviewed", count: firstReview }] : []),
     // No review dates anywhere means nothing can expire; the choice would always be empty.
     ...(health.withReviewDates > 0 ? [{ value: "expiring" as const, label: "Expiring in 30 days", count: health.expiring }] : []),
   ];

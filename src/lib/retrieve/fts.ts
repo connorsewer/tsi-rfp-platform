@@ -135,25 +135,46 @@ export const STOPWORDS = new Set(
   "the a an and or of to in for with on at by is are be as that this it its we our you your from not all any each per".split(" "),
 );
 
-/**
- * Text -> FTS5 MATCH expression. Quoted phrases in the input stay phrases;
- * stopwords outside them are dropped; every other token is quoted individually (so `RBAC/MFA`, `24x7` and stray
- * punctuation cannot break the query syntax) and the terms are OR'd for recall.
- */
-export function toFtsQuery(text: string): string {
+export interface FtsQueryOptions {
+  /**
+   * Audit L-10. The Library and the palette search as you type: the last word matches as a
+   * prefix, so "custo" finds "customer". Input that ends in a space or punctuation doesn't.
+   */
+  prefixLast?: boolean;
+}
+
+/** The query's terms, each quoted: phrases first, then the words, the last as a prefix when asked. */
+export function ftsTerms(text: string, opts: FtsQueryOptions = {}): string[] {
   const phrases: string[] = [];
   const rest = text.replace(/"([^"]+)"/g, (_, phrase: string) => {
     const cleaned = phrase.replace(/["]/g, " ").trim();
     if (cleaned) phrases.push(`"${cleaned}"`);
     return " ";
   });
+  const tokens = rest.toLowerCase().split(/[^a-z0-9]+/i).filter(Boolean);
   const seen = new Set<string>();
-  for (const token of rest.toLowerCase().split(/[^a-z0-9]+/i)) {
+  for (const token of tokens) {
     if (token.length < 2 || STOPWORDS.has(token)) continue;
     if (seen.has(token)) continue;
     seen.add(token);
     if (seen.size > MAX_TERMS) break;
   }
-  const terms = [...phrases, ...[...seen].map((t) => `"${t}"`)];
-  return terms.join(" OR ");
+  // Still typing: the input ends in a word character, and that word is one of the terms.
+  const typing = opts.prefixLast && /[a-z0-9]$/i.test(text) ? tokens.at(-1) : undefined;
+  return [...phrases, ...[...seen].map((t) => (t === typing ? `"${t}"*` : `"${t}"`))];
+}
+
+/**
+ * Text -> FTS5 MATCH expression. Quoted phrases in the input stay phrases;
+ * stopwords outside them are dropped; every other token is quoted individually (so `RBAC/MFA`, `24x7` and stray
+ * punctuation cannot break the query syntax) and the terms are OR'd for recall.
+ */
+export function toFtsQuery(text: string, opts: FtsQueryOptions = {}): string {
+  return ftsTerms(text, opts).join(" OR ");
+}
+
+/** Audit L-10. Every term, for ranking the entries that hold all of them first. Null for one term or none. */
+export function allTermsQuery(text: string, opts: FtsQueryOptions = {}): string | null {
+  const terms = ftsTerms(text, opts);
+  return terms.length > 1 ? terms.join(" AND ") : null;
 }
