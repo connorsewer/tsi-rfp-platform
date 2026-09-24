@@ -1,10 +1,13 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ListFilter } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
-import { FACET_TITLES, facetLabel, fmt } from "./labels";
+import { FACET_TITLES, facetLabel, fmt, plural } from "./labels";
 
 const TOP = 8;
 
@@ -69,23 +72,53 @@ function FacetGroup({
   );
 }
 
-/** content-home.md FacetFilter column: checkbox lists with counts, top 8 then "Show all N". State lives in the URL. */
-export function FacetColumn({
-  counts,
-  selected,
-  onToggle,
-  onClear,
-}: {
+type FacetProps = {
   counts: Record<FacetKey, FacetOption[]>;
   selected: Partial<Record<FacetKey, string[]>>;
   onToggle: (facet: FacetKey, value: string) => void;
   onClear: (facet: FacetKey) => void;
-}) {
+};
+
+function FacetGroups({ counts, selected, onToggle, onClear }: FacetProps) {
+  return FACET_KEYS.map((k) => <FacetGroup key={k} facet={k} options={counts[k]} selected={selected[k] ?? []} onToggle={(v) => onToggle(k, v)} onClear={() => onClear(k)} />);
+}
+
+/** content-home.md FacetFilter column: checkbox lists with counts, top 8 then "Show all N". State lives in the URL. */
+export function FacetColumn(props: FacetProps) {
   return (
     <aside id="library-facets" aria-label="Filters" className="sticky top-0 max-h-[calc(100dvh-44px)] self-start overflow-y-auto py-3 pr-2.5 pl-5 max-md:hidden">
-      {FACET_KEYS.map((k) => (
-        <FacetGroup key={k} facet={k} options={counts[k]} selected={selected[k] ?? []} onToggle={(v) => onToggle(k, v)} onClear={() => onClear(k)} />
-      ))}
+      <FacetGroups {...props} />
     </aside>
+  );
+}
+
+/**
+ * Below md the column has no room, so the same filters open in a sheet from a Filters button.
+ * Each tick applies at once, as in the column; the footer says how many entries are left.
+ */
+export function FacetSheet({ shown, ...props }: FacetProps & { shown: number }) {
+  const [open, setOpen] = useState(false);
+  const active = FACET_KEYS.reduce((n, k) => n + (props.selected[k]?.length ?? 0), 0);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger className={buttonVariants({ variant: "ghost", size: "sm", className: "md:hidden" })}>
+        <ListFilter aria-hidden />
+        Filters
+        {active > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">{active}</span>}
+      </SheetTrigger>
+      <SheetContent side="left" className="w-[300px] max-w-[85vw] gap-0 p-0">
+        <SheetHeader className="border-b border-border px-5 py-4">
+          <SheetTitle>Filters</SheetTitle>
+        </SheetHeader>
+        <div aria-label="Filters" role="group" className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <FacetGroups {...props} />
+        </div>
+        <div className="border-t border-border px-4 py-3">
+          <Button className="w-full" onClick={() => setOpen(false)}>
+            Show {plural(shown, "entry", "entries")}
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
