@@ -8,7 +8,7 @@ import { searchContent } from "@/lib/retrieve/search";
 import { frozenSlice } from "@/lib/draft/sources";
 
 /**
- * Audit A-01 (D-064). Search and ask: a question in plain words, answered from the library the
+ * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
  * way drafting would. Words find the usable entries, Jev reads the top 20 against the question
  * and the best five show with how well each answers it. A composed answer is optional, costs a
  * reasoning-tier call, cites only those five, and is marked suggested: nothing is saved.

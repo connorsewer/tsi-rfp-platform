@@ -16,7 +16,7 @@ export const metadata = { title: "Search and ask · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * Audit A-01 (D-064), docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
+ * Audit A-01 (D-065), docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
  * library entries that answer it, read by Jev the way drafting reads them, not only the ones
  * that share its words. A written answer from them is one more click, with its cost first.
  */

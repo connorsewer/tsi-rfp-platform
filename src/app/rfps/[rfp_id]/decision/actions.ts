@@ -9,6 +9,7 @@ import { recordBidDecision, type DecisionSource, type PursuitDecision } from "@/
 import { authorizePreDecisionWork } from "@/lib/decide/predecision";
 import { assignTier, recommendTier, type SupportTier } from "@/lib/decide/tier";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
 
 export interface DecideActionResult {
   ok: boolean;
@@ -35,8 +36,10 @@ async function attempt(rfp_id: string, run: () => Promise<string> | string): Pro
 
 export async function runDecisionPackage(rfp_id: string): Promise<DecideActionResult> {
   return attempt(rfp_id, async () => {
-    const result = await generateDecisionPackage(getDb(), gateway, rfp_id, correlation(rfp_id));
+    const db = getDb();
+    const result = await generateDecisionPackage(db, gateway, rfp_id, correlation(rfp_id));
     if (result.status !== "ok" || !result.decision_package) throw new Error(result.reason ?? "no detail recorded");
+    void readSimilarLosses(db, gateway, rfp_id);
     const judged = Object.keys(result.dimension_scores).length;
     return `Version ${result.decision_package.version} is ready. ${judged ? `The judge scored ${judged} dimensions.` : `No dimension scores: ${result.judge_blocked_reason ?? "the judge was unavailable"}.`}`;
   });

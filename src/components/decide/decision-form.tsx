@@ -29,8 +29,10 @@ export interface PersonOption {
 /**
  * decide.md "Record the pursue decision", in the HumanActForm shape. Nothing is
  * preselected (DESIGN.md "Don't preselect the human choice"): the recommendation is a
- * dashed "suggested" mark beside its option, and the override reason appears, required,
- * once the pick differs from it. The only path to a `bid_decisions` row.
+ * dashed "suggested" mark beside its option. Audit D-05: one reason field; when the pick
+ * differs from the suggestion it asks for that too and is recorded as the override reason.
+ * The next action is prefilled from the decision until the person edits it. The only path
+ * to a `bid_decisions` row.
  */
 export function DecisionForm({
   rfpId,
@@ -40,6 +42,7 @@ export function DecisionForm({
   decisionPackageId,
   executives = [],
   evidence = [],
+  nextActions = {},
   submit,
 }: {
   rfpId: string;
@@ -51,6 +54,8 @@ export function DecisionForm({
   executives?: PersonOption[];
   /** Sections 3 to 8, offered as "Evidence considered". */
   evidence?: Array<{ value: string; label: string }>;
+  /** What happens after each decision, prefilled into Next action. */
+  nextActions?: Partial<Record<string, string>>;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
 }) {
   const [lane, setLane] = useState("");
@@ -59,15 +64,20 @@ export function DecisionForm({
   const [rationale, setRationale] = useState("");
   const [passReason, setPassReason] = useState("");
   const [nextAction, setNextAction] = useState("");
-  const [override, setOverride] = useState("");
+  const [nextEdited, setNextEdited] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
   const { pending, run } = useActSubmit(rfpId, submit, () => {
     setDecision("");
     setRationale("");
     setNextAction("");
-    setOverride("");
+    setNextEdited(false);
   });
+
+  const choose = (d: string) => {
+    setDecision(d);
+    if (!nextEdited) setNextAction(nextActions[d] ?? "");
+  };
 
   const exec = lane === "executive_override";
   const differs = decision !== "" && decision !== systemRecommendation;
@@ -78,12 +88,12 @@ export function DecisionForm({
       : exec && !executive
         ? "Name the executive."
         : !rationale.trim()
-          ? "Say why."
+          ? differs
+            ? "Say why, and why it differs from the suggestion."
+            : "Say why."
           : !nextAction.trim()
             ? "Say what happens next."
-            : differs && !override.trim()
-              ? "Say why this differs from the suggestion."
-              : null;
+            : null;
 
   return (
     <form
@@ -102,7 +112,7 @@ export function DecisionForm({
           return;
         }
         e.preventDefault();
-        setDecision(PURSUIT_DECISION[Number(n) - 1]);
+        choose(PURSUIT_DECISION[Number(n) - 1]);
       }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -112,6 +122,8 @@ export function DecisionForm({
         fd.set("decision", decision);
         fd.set("decision_owner_id", exec ? executive : actorId);
         if (decision === "no_pursue" && passReason) fd.set("rationale", `Reason for pass: ${passReason}. ${rationale.trim()}`);
+        // One reason field: when the pick differs from the suggestion, the rationale is the override reason too.
+        if (differs) fd.set("override_reason", String(fd.get("rationale") ?? "").trim());
         run(fd, setError);
       }}
     >
@@ -158,7 +170,7 @@ export function DecisionForm({
         <div className="grid gap-1.5 sm:grid-cols-2">
           {PURSUIT_DECISION.map((d, i) => (
             <label key={d} className={choiceClass(decision === d)}>
-              <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => setDecision(d)} className={RADIO} />
+              <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => choose(d)} className={RADIO} />
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
                 <span className="truncate">{label(d)}</span>
                 {d === systemRecommendation && (
@@ -170,18 +182,6 @@ export function DecisionForm({
           ))}
         </div>
       </fieldset>
-
-      {differs && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-override`} className={FIELD_LABEL}>
-            Why this differs from the suggestion
-          </label>
-          <p className={HELP}>
-            The package suggests {label(systemRecommendation).toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
-          </p>
-          <Textarea id={`${ids}-override`} name="override_reason" value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What the package missed, or what outweighs it" />
-        </div>
-      )}
 
       {decision === "no_pursue" && (
         <div className="flex flex-col gap-1.5">
@@ -206,9 +206,21 @@ export function DecisionForm({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-rationale`} className={FIELD_LABEL}>
-          Rationale
+          {differs ? "Why, and why it differs from the suggestion" : "Rationale"}
         </label>
-        <Textarea id={`${ids}-rationale`} name="rationale" value={rationale} onChange={(e) => setRationale(e.target.value)} className="min-h-16" placeholder="Why this call, in the words you'd use in the debrief" />
+        {differs && (
+          <p className={HELP}>
+            The package suggests {label(systemRecommendation).toLowerCase()}. You&rsquo;re recording {label(decision).toLowerCase()}. Both stay on the record.
+          </p>
+        )}
+        <Textarea
+          id={`${ids}-rationale`}
+          name="rationale"
+          value={rationale}
+          onChange={(e) => setRationale(e.target.value)}
+          className="min-h-16"
+          placeholder={differs ? "What the package missed, or what outweighs it" : "Why this call, in the words you'd use in the debrief"}
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -219,7 +231,10 @@ export function DecisionForm({
           id={`${ids}-next`}
           name="next_action"
           value={nextAction}
-          onChange={(e) => setNextAction(e.target.value)}
+          onChange={(e) => {
+            setNextAction(e.target.value);
+            setNextEdited(true);
+          }}
           autoComplete="off"
           placeholder="Assign the support tier"
           className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
