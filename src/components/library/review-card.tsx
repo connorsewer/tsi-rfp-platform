@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { undoBulk } from "@/app/content/bulk-actions";
 import { FIELD_LABEL } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { overlayOpen } from "@/components/tsi/unsaved-guard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
@@ -51,6 +52,8 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Audit IX-09: keys typed in a sheet or the palette stay there.
+      if (e.defaultPrevented || overlayOpen(formRef.current)) return;
       // ⌘↵ records from anywhere on the page, the note included.
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
         // ⌘↵ inside another form (the entry's editor) saves that form, not the decision.
@@ -186,7 +189,7 @@ export function ReviewKeys({ prevHref, nextHref }: { prevHref: string | null; ne
   const router = useRouter();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (typing(e) || !plain(e)) return;
+      if (typing(e) || !plain(e) || overlayOpen()) return;
       const to = e.key === "j" ? nextHref : e.key === "k" ? prevHref : null;
       if (!to) return;
       e.preventDefault();

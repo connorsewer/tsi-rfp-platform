@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docToMd, hasFormatting, mdToDoc, parseBlocks, parseInline, plainText, spansToMd } from "./rich";
+import { docToMd, hasFormatting, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd } from "./rich";
 
 const roundTrip = (md: string) => docToMd(mdToDoc(md));
 
@@ -67,5 +67,13 @@ describe("plainText", () => {
     expect(plainText("**4,900** employees\n• *Onshore*")).toBe("4,900 employees\n• Onshore");
     expect(hasFormatting("Nothing here")).toBe(false);
     expect(hasFormatting("• A bullet")).toBe(true);
+  });
+});
+
+describe("snippetText", () => {
+  it("drops whole and half-cut marks and list bullets, and keeps real stars", () => {
+    expect(snippetText("TSI has **4,900** staff\n• *Onshore* teams")).toBe("TSI has 4,900 staff Onshore teams");
+    expect(snippetText("certified yearly** and *audited")).toBe("certified yearly and audited");
+    expect(snippetText("5 * 3 = 15, rate*s, * required")).toBe("5 * 3 = 15, rate*s, * required");
   });
 });

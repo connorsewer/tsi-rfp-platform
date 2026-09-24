@@ -29,6 +29,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import type { Act, ActKind } from "@/lib/today/acts";
 import { CopyText } from "./copy-text";
 import { DetailScroll } from "./act-parts";
+import { RichBlocks } from "@/components/tsi/rich-text";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -295,7 +296,9 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     return (
       <Context>
         {req?.text && <p className="text-[13px] text-pretty text-muted-foreground">{req.text}</p>}
-        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{readableCitations(item.response_text)}</div>
+        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 text-pretty">
+          <RichBlocks text={readableCitations(item.response_text)} blockClassName="mb-3 last:mb-0" />
+        </div>
         {flags.length > 0 && (
           <ul className="flex flex-col gap-1.5 text-[13px]">
             {flags.map((f, i) => {
