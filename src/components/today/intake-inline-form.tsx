@@ -1,5 +1,6 @@
 "use client";
 
+import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -127,7 +128,7 @@ export function IntakeInlineForm({
               {item.rationale ? (
                 <>
                   {item.rationale}
-                  {item.classification && <span className="text-muted-foreground"> ({label(item.classification).toLowerCase()}{item.confidence != null ? `, confidence ${item.confidence.toFixed(2)}` : ""})</span>}
+                  {item.classification && <span className="text-muted-foreground"> ({label(item.classification).toLowerCase()}{item.confidence != null ? `, ${bandFor(item.confidence)} confidence` : ""})</span>}
                 </>
               ) : (
                 <span className="text-muted-foreground">Not read. Route it by hand; nothing waits on the classifier.</span>

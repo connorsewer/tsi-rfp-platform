@@ -19,6 +19,8 @@ import { searchContent, type SearchHit, type SearchOptions } from "./search";
 export const ARM_DEPTH = 20;
 /** Jev reads at most this many (was 20 before D-080). */
 export const POOL_SIZE = 30;
+/** Places a one-client entry drops in the meaning list, the meaning search's share of the standing prior's one-client penalty. */
+export const ONE_CLIENT_DEMOTION = 5;
 /** Reciprocal rank fusion constant (Cormack et al. 2009). Only orders the pool when Jev can't read. */
 const RRF_K = 60;
 
@@ -83,7 +85,14 @@ export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {
   // Leading lists first, so the buyer's words alone only fill in behind them.
   add("expanded", expanded.map((h) => h.content_item_id), hitIn(expanded));
   if (input.meaning?.length) {
-    const meaningIds = input.meaning.slice(0, depth);
+    // Audit R4: the meaning search orders by closeness alone, so a one-client entry takes the same
+    // one-client demotion the word searches give it (search.ts standing prior) before it is pooled.
+    const oneClient = oneClientIds(db, input.meaning.slice(0, depth));
+    const meaningIds = input.meaning
+      .slice(0, depth)
+      .map((id, i) => ({ id, key: i + (oneClient.has(id) ? ONE_CLIENT_DEMOTION : 0) }))
+      .sort((a, b) => a.key - b.key)
+      .map((x) => x.id);
     const known = new Map([...words, ...expanded].map((h) => [h.content_item_id, h] as const));
     const missing = meaningIds.filter((id) => !known.has(id));
     const rows = missing.length ? meaningRows(db, missing) : new Map<string, SearchHit>();
@@ -125,6 +134,21 @@ export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): 
     meaningSearch ? meaningSearch(input.question, input.filters, depth).catch(() => [] as string[]) : Promise.resolve([] as string[]),
   ]);
   return poolCandidates(db, { question: input.question, filters: input.filters, expansion, meaning, depth, pool: input.pool, signals: input.signals });
+}
+
+/** Of these ids, the entries the tagging pass marked as about one client, on their current text (as search.ts reads it). */
+function oneClientIds(db: Db, ids: string[]): Set<string> {
+  if (!ids.length) return new Set();
+  const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+  const rows = client
+    .prepare(
+      `SELECT content_item_id FROM content_items
+       WHERE content_item_id IN (${ids.map(() => "?").join(", ")})
+         AND json_extract(metadata, '$.enrichment.client_specific') = 1
+         AND json_extract(metadata, '$.enrichment.content_hash') = content_hash`,
+    )
+    .all(...ids) as Array<{ content_item_id: string }>;
+  return new Set(rows.map((r) => r.content_item_id));
 }
 
 /** SearchHit fields for entries only the meaning search found. */

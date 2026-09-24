@@ -10,7 +10,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { openActs } from "@/lib/today/acts";
+import { requestActs } from "@/lib/shell/state";
 import { lastBid } from "@/lib/write/last-time";
 import { zohoLine } from "@/lib/rfp/zoho-tracked";
 
@@ -26,7 +26,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const db = getDb();
   const frame = rfpFrame(db, rfp_id);
   if (!frame) notFound();
-  const acts = openActs(db, DEMO_ACTOR_ID).filter((a) => a.rfpId === rfp_id);
+  const acts = requestActs(DEMO_ACTOR_ID).filter((a) => a.rfpId === rfp_id);
   const status = chainStatus(db, rfp_id, DEMO_ACTOR_ID, new Date(), acts);
 
   return (

@@ -107,7 +107,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   } else if (a.attached && !outdated) {
     line = (
       <>
-        <span className={a.attached.state === "expiring" ? "text-gov-unverified" : undefined}>
+        <span className={a.attached.state === "expiring" ? "text-attention" : undefined}>
           From the library: {a.attached.title}, {validity(a.attached)}
         </span>
         {remove}
@@ -116,7 +116,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   } else if (outdated && a.attached) {
     line = (
       <>
-        <span className="text-gov-contradicts">
+        <span className="text-attention">
           {a.attached.title} {a.attached.state === "replaced" ? "has a newer version" : `has ${validity(a.attached)}`}.
           {usable ? ` Attach ${usable.title} instead.` : " Load the renewed file into the library."}
         </span>

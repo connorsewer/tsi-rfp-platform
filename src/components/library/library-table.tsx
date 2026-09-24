@@ -45,7 +45,7 @@ const COL: Record<string, { th: string; td?: string }> = {
   trust: { th: "w-[128px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
   // Container queries: a narrower table (the preview open) drops LOB, then topic, so the
   // fixed-width columns never squeeze the title to nothing.
-  topic: { th: "w-[118px] @max-[44rem]:hidden", td: "@max-[44rem]:hidden" },
+  topic: { th: "w-[118px] @min-[80rem]:w-[180px] @max-[44rem]:hidden", td: "@max-[44rem]:hidden" },
   lob: { th: "w-[84px] @max-[52rem]:hidden", td: "@max-[52rem]:hidden" },
   used: { th: "w-[56px] text-right", td: "text-right tabular-nums" },
   // The optional columns have no room on a stacked row; the Columns menu hides there too.

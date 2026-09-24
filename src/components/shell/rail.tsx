@@ -41,7 +41,7 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
       <Link
         href="/today"
         onClick={onNavigate}
-        className={cn("mb-2 flex h-7 items-center gap-2 rounded-sm px-2 outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus", narrow && "justify-center px-0")}
+        className={cn("mb-2 flex h-7 items-center gap-2 rounded-sm px-2 focus-visible:focus-ring", narrow && "justify-center px-0")}
       >
         {narrow ? (
           <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
@@ -72,7 +72,7 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
                     aria-current={active ? "page" : undefined}
                     aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
                     className={cn(
-                      "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground outline-offset-1 transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus",
+                      "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring",
                       active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
                       narrow && "justify-center px-0",
                     )}
@@ -119,7 +119,7 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
                     type="button"
                     onClick={onToggleDensity}
                     aria-label={density === "compact" ? "Use comfortable rows" : "Use compact rows"}
-                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
               >
@@ -139,7 +139,7 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
                     onClick={onToggleCollapsed}
                     aria-label={collapsed ? "Expand the rail" : "Collapse the rail"}
                     aria-expanded={!collapsed}
-                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                    className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring"
                   />
                 }
               >

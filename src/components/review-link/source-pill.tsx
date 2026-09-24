@@ -30,7 +30,7 @@ export function SourcePill({ source }: { source: PillSource }) {
         {source.rank}
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[80dvh] gap-3 overflow-y-auto px-5 pt-5 pb-8 sm:mx-auto sm:max-w-[68ch] sm:rounded-t-md">
+        <SheetContent side="bottom" className="max-h-[80dvh] gap-3 overflow-y-auto px-5 pt-5 pb-8 sm:mx-auto sm:max-w-measure sm:rounded-t-md">
           <div className="flex items-center gap-2 pr-10">
             <span className="text-table text-tertiary tabular-nums">Source {source.rank}</span>
             <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />

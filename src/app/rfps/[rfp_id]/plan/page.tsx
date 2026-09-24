@@ -216,7 +216,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </Table>
           </section>
 
-          <section aria-labelledby="forms-h" className="flex max-w-[68ch] flex-col gap-3">
+          <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
             <SectionHeading id="forms-h" title="Required forms" meta={artifacts.length || undefined} />
             {artifacts.length === 0 ? (
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
@@ -232,7 +232,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             )}
           </section>
 
-          <section aria-labelledby="timeline-h" className="flex max-w-[68ch] flex-col gap-3">
+          <section aria-labelledby="timeline-h" className="flex max-w-measure flex-col gap-3">
             <SectionHeading id="timeline-h" title="Timeline" />
             <ol className="flex flex-col text-table">
               {milestones.map((m) => {
@@ -259,7 +259,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </ol>
           </section>
 
-          <section aria-labelledby="approve-h" className="flex max-w-[68ch] flex-col gap-3 border-t border-border pt-5">
+          <section aria-labelledby="approve-h" className="flex max-w-measure flex-col gap-3 border-t border-border pt-5">
             <SectionHeading id="approve-h" title="Approve the plan" />
             {canApprove ? (
               <ApprovePlanForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} actorName={actorName(DEMO_ACTOR_ID)} held={!!kickoff} submit={submitPlanApproval} />

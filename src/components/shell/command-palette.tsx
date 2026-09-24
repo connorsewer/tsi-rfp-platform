@@ -198,7 +198,7 @@ export function CommandPalette() {
                 </Command.Group>
               )}
             </Command.List>
-            <div className="flex items-center gap-3 border-t border-border px-3 py-2 text-meta text-tertiary">
+            <div className="flex items-center gap-3 border-t border-border px-3 py-2 text-meta text-tertiary max-md:hidden pointer-coarse:hidden">
               <span className="flex items-center gap-1">
                 <KbdHint>↑</KbdHint>
                 <KbdHint>↓</KbdHint> to move

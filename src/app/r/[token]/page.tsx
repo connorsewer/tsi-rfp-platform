@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Review request · TSI", description:
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-[68ch] flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
+    <div className="mx-auto flex max-w-measure flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
       <p className="flex items-center gap-2 text-body">
         <span className="font-semibold tracking-wide text-foreground">TSI</span>
         <span aria-hidden className="h-3.5 w-px bg-border-strong" />
@@ -382,7 +382,7 @@ function PacketIndex({ db, entries }: { db: ReturnType<typeof getDb>; entries: P
             <a href={`/r/${e.token}`} className="min-w-0 flex-1 truncate rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               {e.title}
             </a>
-            <span className={state(e) === "Done" ? "text-gov-supports" : "text-muted-foreground"}>{state(e)}</span>
+            <span className={state(e) === "Done" ? "text-foreground" : "text-muted-foreground"}>{state(e)}</span>
           </li>
         ))}
       </ol>
