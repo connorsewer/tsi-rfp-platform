@@ -37,11 +37,13 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       initialSearch={q ? librarySearch(db, q) : null}
       newEntry={[
         ...pending.slice(0, 1).map((u) => (
-          <Link key="pending" href={`/content/changes/${u.document_import_id}`} className="text-[13px] text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+          <Link key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center rounded-xs text-table text-link underline-offset-2 hover:underline focus-visible:focus-ring">
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
           </Link>
         )),
-        <UploadCopy key="upload" upload={uploadLibraryCopy} label="Upload from Word" />,
+        <span key="upload" className="max-sm:hidden">
+          <UploadCopy upload={uploadLibraryCopy} label="Upload from Word" />
+        </span>,
         <NewEntry key="new-entry" create={createEntry} />,
       ]}
     />

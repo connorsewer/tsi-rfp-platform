@@ -1,18 +1,20 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
-import { ChevronDown, CircleDashed, FileOutput, History, ListChecks, Replace, Search } from "lucide-react";
-import Link from "next/link";
+import { ChevronDown, FileOutput, Replace, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PageHeader } from "@/components/tsi/page-header";
+import { Segmented, type SegmentedOption } from "@/components/tsi/sub-nav";
+import { TextLink } from "@/components/tsi/text-link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
-import { cn } from "@/lib/utils";
 import { FacetColumn } from "./facet-column";
 import { HealthStrip } from "./health-strip";
 import { fmt, plural, shortDate } from "./labels";
@@ -25,8 +27,6 @@ import { typingIn } from "./keys";
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
 const SNIPPET_BATCH = 200;
 
-const MENU_POPUP = "min-w-[200px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none origin-(--transform-origin) transition-opacity duration-(--dur-1) data-ending-style:opacity-0 data-starting-style:opacity-0";
-const MENU_ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm px-2 outline-none select-none data-highlighted:bg-surface-hover data-disabled:opacity-50";
 
 const list = parseAsArrayOf(parseAsString).withDefault([]);
 const PARAMS = {
@@ -303,159 +303,116 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
 
+  const queueOptions: SegmentedOption<Queue | "all">[] = [
+    { value: "all", label: "All" },
+    { value: "review", label: "Needs review", count: health.reviewNeeded },
+    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Not reviewed yet", count: firstReview }] : []),
+    // No review dates anywhere means nothing can expire; the choice would always be empty.
+    ...(health.withReviewDates > 0 ? [{ value: "expiring" as const, label: "Expiring in 30 days", count: health.expiring }] : []),
+  ];
+
   return (
     <div data-bleed className="flex min-h-full flex-col">
-      <div className="px-6 pt-4">
-        <div className="mb-3 flex items-end gap-4">
-          <div className="min-w-0">
-            <h1 className="text-lg leading-6 font-semibold tracking-[-0.005em]">Library</h1>
-            <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
-              {plural(total, "item")}
+      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4">
+        <PageHeader
+          title="Library"
+          meta={
+            <>
+              {plural(total, "entry", "entries")}
               {originText && ` · imported from ${originText}`}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
-            </p>
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            {newEntry}
-            <a href={exportHref} download className={buttonVariants({ variant: "outline" })}>
-              <FileOutput aria-hidden className="size-3.5" />
-              Export CSV
-            </a>
-          </div>
-        </div>
+            </>
+          }
+          actions={
+            <>
+              {newEntry}
+              <a href={exportHref} download className={buttonVariants({ variant: "outline", className: "max-sm:hidden" })}>
+                <FileOutput aria-hidden className="size-3.5" />
+                Export CSV
+              </a>
+            </>
+          }
+        />
 
         {total > 0 && (
           <>
-            <div role="search" className="relative">
-              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-tertiary" />
-              <Input
-                ref={searchRef}
-                type="search"
-                aria-label="Search the library"
-                placeholder={`Search ${fmt(total)} answers and documents`}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") {
-                    if (text) setText("");
-                    else e.currentTarget.blur();
-                  }
-                }}
-                className="h-10 pr-10 pl-9 text-[14px] [&::-webkit-search-cancel-button]:hidden"
+            <HealthStrip health={health} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <div role="search" className="relative min-w-64 flex-1">
+                <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
+                <Input
+                  ref={searchRef}
+                  type="search"
+                  aria-label="Search the library"
+                  placeholder={`Search ${plural(total, "entry", "entries")}`}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      if (text) setText("");
+                      else e.currentTarget.blur();
+                    }
+                  }}
+                  className="h-9 pr-9 pl-8 text-body [&::-webkit-search-cancel-button]:hidden"
+                />
+                <kbd aria-hidden className="kbd absolute top-1/2 right-2.5 -translate-y-1/2">
+                  /
+                </kbd>
+              </div>
+              <Segmented
+                label="Queues"
+                options={queueOptions}
+                value={p.queue && queueOptions.some((o) => o.value === p.queue) ? (p.queue as Queue) : "all"}
+                onValueChange={(v) => void setP(v === "all" ? { queue: null } : v === "unreviewed" ? { queue: v, sort: null } : { queue: v })}
               />
-              <kbd aria-hidden className="kbd absolute top-1/2 right-3 -translate-y-1/2">
-                /
-              </kbd>
-            </div>
-
-            <div className="mt-3.5">
-              <HealthStrip health={health} />
-            </div>
-
-            <div role="group" aria-label="Queues" className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                aria-pressed={p.queue === "review"}
-                onClick={() => void setP({ queue: p.queue === "review" ? null : "review" })}
-                className={cn(
-                  "inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                  p.queue === "review" && "border-foreground shadow-[inset_0_0_0_1px_var(--text)]",
-                )}
-              >
-                <CircleDashed aria-hidden className="size-3.5 text-muted-foreground" />
-                Needs review <span className="font-semibold tabular-nums">{fmt(health.reviewNeeded)}</span>
-              </button>
-              {firstReview > 0 && (
-                <button
-                  type="button"
-                  aria-pressed={p.queue === "unreviewed"}
-                  onClick={() => void setP({ queue: p.queue === "unreviewed" ? null : "unreviewed", sort: null })}
-                  className={cn(
-                    "inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                    p.queue === "unreviewed" && "border-foreground shadow-[inset_0_0_0_1px_var(--text)]",
-                  )}
-                >
-                  <ListChecks aria-hidden className="size-3.5 text-muted-foreground" />
-                  Not reviewed yet <span className="font-semibold tabular-nums">{fmt(firstReview)}</span>
-                </button>
-              )}
-              {health.withReviewDates > 0 ? (
-                <button
-                  type="button"
-                  aria-pressed={p.queue === "expiring"}
-                  onClick={() => void setP({ queue: p.queue === "expiring" ? null : "expiring" })}
-                  className={cn(
-                    "inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                    p.queue === "expiring" && "border-foreground shadow-[inset_0_0_0_1px_var(--text)]",
-                  )}
-                >
-                  <History aria-hidden className="size-3.5 text-muted-foreground" />
-                  Expiring in 30 days <span className="font-semibold tabular-nums">{fmt(health.expiring)}</span>
-                </button>
-              ) : (
-                <span className="inline-flex h-8 items-center gap-2 rounded-sm border border-border bg-surface px-2.5 text-[13px]">
-                  <History aria-hidden className="size-3.5 text-muted-foreground" />
-                  Expiring in 30 days <span className="font-semibold tabular-nums">0</span>
-                  <span className="text-xs text-muted-foreground">no review dates set</span>
-                </span>
-              )}
             </div>
           </>
         )}
       </div>
 
       {total === 0 ? (
-        <div className="mx-6 mt-4 rounded-md border border-dashed border-border-strong bg-surface px-6 py-10 text-center">
-          <p className="text-sm">The library is empty. Import the Responsive export from Settings.</p>
-          <Link href="/settings" className="mt-2 inline-block text-[13px] text-link hover:underline">
-            Open Settings
-          </Link>
+        <div className="px-6">
+          <EmptyState variant="panel" title="The library is empty" body="Import the Responsive export, or add entries one at a time." action={<TextLink href="/settings">Open Settings</TextLink>} />
         </div>
       ) : (
-        <div className="mt-3.5 grid flex-1 grid-cols-[184px_minmax(0,1fr)] border-t border-border">
+        <div className="grid flex-1 border-t border-border md:grid-cols-[184px_minmax(0,1fr)]">
           <FacetColumn counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
-          <div className="@container min-w-0 border-l border-border">
+          <div className="@container min-w-0 md:border-l md:border-border">
             {picked.size > 0 ? (
-              <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-[13px]">
+              <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
                 <span aria-live="polite" className="truncate font-medium">
                   {plural(picked.size, "entry", "entries")} picked
                   {pickedHidden > 0 && <span className="font-normal text-muted-foreground"> · {fmt(pickedHidden)} not in this view</span>}
                 </span>
-                <button type="button" onClick={clearPicks} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                <button type="button" onClick={clearPicks} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                   Clear
                 </button>
                 <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                  <Menu.Root>
-                    <Menu.Trigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Change
-                      <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
-                    </Menu.Trigger>
-                    <Menu.Portal>
-                      <Menu.Positioner sideOffset={4} align="end" className="z-50">
-                        <Menu.Popup className={MENU_POPUP}>
-                          {(
-                            [
-                              ["owner", "Owner"],
-                              ["topic", "Topics"],
-                              ["lob", "Line of business"],
-                              ["date", "Next review date"],
-                            ] as const
-                          ).map(([m, label]) => (
-                            <Menu.Item key={m} onClick={() => setBulk(m)} className={MENU_ITEM}>
-                              {label}
-                            </Menu.Item>
-                          ))}
-                          <Menu.Item onClick={() => setReplacing(true)} className={MENU_ITEM}>
-                            Find and replace in these
-                          </Menu.Item>
-                          <Menu.Separator className="my-1 h-px bg-border" />
-                          <Menu.Item disabled={picked.size > WORD_MAX} onClick={() => wordForm.current?.requestSubmit()} className={MENU_ITEM}>
-                            Download for Word{picked.size > WORD_MAX ? ` (up to ${WORD_MAX})` : ""}
-                          </Menu.Item>
-                        </Menu.Popup>
-                      </Menu.Positioner>
-                    </Menu.Portal>
-                  </Menu.Root>
+                      <ChevronDown aria-hidden className="text-muted-foreground" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-auto min-w-52">
+                      {(
+                        [
+                          ["owner", "Owner"],
+                          ["topic", "Topics"],
+                          ["lob", "Line of business"],
+                          ["date", "Next review date"],
+                        ] as const
+                      ).map(([m, label]) => (
+                        <DropdownMenuItem key={m} onClick={() => setBulk(m)}>
+                          {label}
+                        </DropdownMenuItem>
+                      ))}
+                      <DropdownMenuItem onClick={() => setReplacing(true)}>Find and replace in these</DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem disabled={picked.size > WORD_MAX} onClick={() => wordForm.current?.requestSubmit()}>
+                        Download for Word{picked.size > WORD_MAX ? ` (up to ${WORD_MAX})` : ""}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button size="sm" variant="outline" onClick={() => setBulk("review")}>
                     Send for review
                   </Button>
@@ -468,20 +425,20 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 </form>
               </div>
             ) : (
-            <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-[13px] text-muted-foreground">
+            <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground">
               <span aria-live="polite" className="truncate">
                 {failed ? (
                   <>
                     Search didn&rsquo;t load.{" "}
-                    <button type="button" onClick={retrySearch} className="rounded-sm px-1 text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                    <button type="button" onClick={retrySearch} className="rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                       Retry
                     </button>
                   </>
-                ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "item")}
+                ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "entry", "entries")}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               {anyFilter && (
-                <button type="button" onClick={clearFilters} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                <button type="button" onClick={clearFilters} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                   Clear filters
                 </button>
               )}
@@ -490,41 +447,39 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   type="button"
                   onClick={() => void setP({ all: filters.all ? null : "1" })}
                   title="Archived, replaced and rejected entries, and copies folded into another entry"
-                  className="shrink-0 truncate rounded-sm px-1 text-muted-foreground hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                  className="shrink-0 truncate rounded-sm px-1 text-muted-foreground hover:text-foreground hover:underline focus-visible:focus-ring"
                 >
                   {filters.all ? "Hide retired copies" : `${fmt(retiredHidden)} retired or folded hidden`}
                 </button>
               )}
-              <span className="ml-auto shrink-0">Sort</span>
+              <span className="ml-auto" />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
-              <button
-                type="button"
-                onClick={() => setReplacing(true)}
-                disabled={view.length === 0}
-                className="inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-[13px] font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
-              >
-                <Replace aria-hidden className="size-3.5" />
-                Find and replace
-              </button>
+              <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-[36rem]:px-1.5">
+                <Replace aria-hidden />
+                <span className="@max-[36rem]:hidden">Find and replace</span>
+              </Button>
             </div>
             )}
             {view.length === 0 ? (
-              <div className="px-6 py-12 text-center">
-                <p className="text-sm">{hitMap ? `No items match “${p.q}”${anyFilter ? " with these filters" : ""}.` : "No items match these filters."}</p>
-                <div className="mt-2 flex justify-center gap-3 text-[13px]">
-                  {anyFilter && (
-                    <button type="button" onClick={clearFilters} className="text-link hover:underline">
-                      Clear filters
-                    </button>
-                  )}
-                  {hitMap && (
-                    <button type="button" onClick={() => setText("")} className="text-link hover:underline">
-                      Clear search
-                    </button>
-                  )}
-                </div>
-              </div>
+              <EmptyState
+                className="px-4 py-6"
+                title={hitMap ? `No entries match “${p.q}”${anyFilter ? " with these filters" : ""}.` : "No entries match these filters."}
+                action={
+                  <span className="flex gap-3">
+                    {anyFilter && (
+                      <button type="button" onClick={clearFilters} className="text-link hover:underline focus-visible:focus-ring">
+                        Clear filters
+                      </button>
+                    )}
+                    {hitMap && (
+                      <button type="button" onClick={() => setText("")} className="text-link hover:underline focus-visible:focus-ring">
+                        Clear search
+                      </button>
+                    )}
+                  </span>
+                }
+              />
             ) : (
               <LibraryTable
                 ref={tableRef}
