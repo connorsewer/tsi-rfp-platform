@@ -16,6 +16,17 @@ export function bandFor(value: number): Band {
   return "high";
 }
 
+/**
+ * AI plan phase 1. The one number shown for an answer is its weakest checked dimension, never the
+ * drafter's own `overall`: a model grading its own draft read as "Confidence: high" to reviewers.
+ * Source support is left out when the draft cites nothing (routing says so in words instead).
+ */
+export function weakestCheck(profile: ConfidenceProfile, opts: { claims?: number } = {}): number {
+  const dims = [profile.requirement_coverage, profile.freshness, profile.promise_risk];
+  if (opts.claims !== 0) dims.push(profile.source_support);
+  return Math.min(...dims);
+}
+
 /** Review names are enum-ish strings; the UI runs them through `label()`. */
 export const REVIEWS = {
   domain: "domain_review",

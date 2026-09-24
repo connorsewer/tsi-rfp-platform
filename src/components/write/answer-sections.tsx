@@ -6,6 +6,7 @@ import { countVerdicts, encodeFlag } from "@/components/tsi/governance-map";
 import { Tag } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import type { GovernanceFlag } from "@/lib/domain/schema";
+import { weakestCheck } from "@/lib/draft/confidence";
 import type { AnswerDetail } from "@/lib/write/answers";
 import { actorName, initials } from "@/lib/shell/people";
 import { CitationRef, EvButton } from "./answer-body";
@@ -52,6 +53,10 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
   const counts = countVerdicts(flags);
   const trustAmber = flags.filter((f) => f.kind === "trust_status" && f.verdict !== "green");
   const rows = flags.filter((f) => f.verdict !== "green" && !(f.kind === "trust_status" && f.verdict !== "blocked")).sort((a, b) => WORST[a.verdict] - WORST[b.verdict]);
+  // AI plan phase 1: say so when checks ran without Jev, instead of showing stand-in reads as calibrated ones.
+  const standIn = flags.filter((f) => f.calibrated === false).length;
+  const unread = flags.filter((f) => f.detail.startsWith("Not checked")).length;
+  const reduced = [standIn && `${standIn} read by a stand-in model instead of Jev`, unread && `${unread} didn’t come back`].filter(Boolean);
   return (
     <section aria-labelledby="checks-h" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -64,6 +69,9 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
       </div>
       {!checked && (
         <p className="text-table text-muted-foreground">Checks haven&rsquo;t run on this version yet. Run checks reads every number, certification, promise and citation before anyone approves it.</p>
+      )}
+      {reduced.length > 0 && (
+        <p className="text-table text-muted-foreground">Some checks ran in reduced mode: {reduced.join(", and ")}. Treat those verdicts as a first look.</p>
       )}
       {flags.length === 0 ? (
         checked && <p className="text-table text-muted-foreground">Checks ran on this version and found nothing to flag.</p>
@@ -152,7 +160,7 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
         <h2 id="conf-h" className={H}>
           Confidence
         </h2>
-        <ConfidenceMeter value={c.overall} name="Overall confidence" />
+        <ConfidenceMeter value={weakestCheck(c, { claims: item.claims.length })} name="Weakest check" />
       </div>
       <dl className="grid gap-x-6 gap-y-2 text-table sm:grid-cols-3">
         {(
