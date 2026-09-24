@@ -88,7 +88,7 @@ function TagToggles({ field, items, value, onChange }: { field: TagField; items:
                 checked={now === "all"}
                 indeterminate={now === "some"}
                 onCheckedChange={cycle}
-                className="grid size-4 shrink-0 place-items-center rounded-[3px] border border-border-strong bg-surface outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary"
+                className="grid size-4 shrink-0 place-items-center rounded-[3px] border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary"
               >
                 <Checkbox.Indicator className="text-primary-foreground">{now === "some" ? <Minus aria-hidden strokeWidth={3} className="size-3" /> : <Check aria-hidden strokeWidth={3} className="size-3" />}</Checkbox.Indicator>
               </Checkbox.Root>
@@ -411,7 +411,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
                 <label key={c} className={cn("flex cursor-pointer gap-2.5 rounded-sm border px-3 py-2 hover:bg-surface-hover", choice === c ? "border-foreground bg-surface" : "border-border")}>
                   <Radio.Root
                     value={c}
-                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:border-primary"
+                    className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
                   >
                     <Radio.Indicator className="size-2 rounded-full bg-primary" />
                   </Radio.Root>

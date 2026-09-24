@@ -77,7 +77,7 @@ export const Quiet = ({ children }: { children: React.ReactNode }) => <p classNa
 
 export const Key = ({ color, children }: { color: string; children: React.ReactNode }) => (
   <span className="flex items-center gap-1.5">
-    <span aria-hidden className="size-2 rounded-[2px]" style={{ background: color }} />
+    <span aria-hidden className="size-2 rounded-bar" style={{ background: color }} />
     {children}
   </span>
 );

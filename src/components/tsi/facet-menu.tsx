@@ -24,7 +24,7 @@ export function FacetMenu({
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          "inline-flex h-7 items-center gap-1 rounded-sm border px-2 text-[13px] outline-none hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus data-popup-open:bg-surface-hover",
+          "inline-flex h-7 items-center gap-1 rounded-sm border px-2 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring data-popup-open:bg-surface-hover",
           value ? "border-activity bg-selection font-medium" : "border-border-strong bg-surface",
         )}
       >

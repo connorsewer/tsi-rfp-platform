@@ -157,13 +157,20 @@ export function RequirementsView({
   const f = data.facts;
   const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
   const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
+  // Audit RF-36: a column where every row says the same thing is left out.
+  const varies = {
+    kind: data.rows.some((r) => r.kind !== usual.kind),
+    mandatory: data.rows.some((r) => r.mandatory !== usual.mandatory),
+    response: data.rows.some((r) => r.response !== usual.response),
+  };
 
   return (
     <div data-page-bleed data-owns-number-keys={open?.gate ? "" : undefined} className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 sm:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
-          {f.requirements} requirements · {f.questions} questions · {f.slots} answer slots · {f.gates} gates
-          {f.unresolved > 0 && <span className="font-medium text-foreground">, {f.unresolved} open</span>}
+          {/* Audit RF-36: counts a reader acts on, in plain words. */}
+          {f.requirements} requirements · {f.questions} to answer ·{" "}
+          {f.unresolved === 0 ? `${f.gates} gates` : <span className="font-medium text-foreground">{f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}</span>}
         </p>
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -219,9 +226,9 @@ export function RequirementsView({
                   {[
                     ["Label", "w-[68px] pl-4 sm:pl-6 @min-[40rem]:w-[76px]"],
                     ["Requirement", "w-auto"],
-                    ["Kind", "w-[92px] @max-[44rem]:hidden"],
-                    ["How required", "w-[104px] @max-[40rem]:hidden"],
-                    ["Response", "w-[112px] @max-[52rem]:hidden"],
+                    ...(varies.kind ? [["Kind", "w-[92px] @max-[44rem]:hidden"]] : []),
+                    ...(varies.mandatory ? [["How required", "w-[104px] @max-[40rem]:hidden"]] : []),
+                    ...(varies.response ? [["Response", "w-[112px] @max-[52rem]:hidden"]] : []),
                     ["Gate", "w-[6.5rem] pr-4 sm:pr-6 @min-[40rem]:w-[236px]"],
                   ].map(([h, c]) => (
                     <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", c)}>
@@ -239,8 +246,18 @@ export function RequirementsView({
                       data-row={r.id}
                       aria-current={r.id === p.req || undefined}
                       data-selected={on || undefined}
+                      tabIndex={0}
                       onClick={() => openRow(r.id)}
-                      className={cn("cursor-pointer transition-colors duration-(--dur-1)", on ? "row-selected" : "hover:bg-surface-hover")}
+                      // CS-13: a row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
+                      onFocus={() => setCursor(r.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          openRow(r.id);
+                        }
+                      }}
+                      className={cn("cursor-pointer outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring focus-visible:-outline-offset-2", on ? "row-selected" : "hover:bg-surface-hover")}
                     >
                       <td className="h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-4 font-mono text-meta whitespace-nowrap tabular-nums sm:pl-6">{r.label}</td>
                       <td className="max-w-0 border-b border-border px-(--cell-px) whitespace-nowrap" title={r.text}>
@@ -249,9 +266,9 @@ export function RequirementsView({
                           <LibraryMark library={r.library} />
                         </span>
                       </td>
-                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind ? "text-tertiary" : "font-medium")}>{label(r.kind)}</td>
-                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[40rem]:hidden", r.mandatory === usual.mandatory ? "text-tertiary" : "font-medium")}>{label(r.mandatory)}</td>
-                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response ? "text-tertiary" : "font-medium")}>{label(r.response)}</td>
+                      {varies.kind && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind ? "text-tertiary" : "font-medium")}>{label(r.kind)}</td>}
+                      {varies.mandatory && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[40rem]:hidden", r.mandatory === usual.mandatory ? "text-tertiary" : "font-medium")}>{label(r.mandatory)}</td>}
+                      {varies.response && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response ? "text-tertiary" : "font-medium")}>{label(r.response)}</td>}
                       <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) pr-4 whitespace-nowrap sm:pr-6">
                         <GateCell gate={r.gate} />
                       </td>

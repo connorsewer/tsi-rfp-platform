@@ -89,7 +89,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
             )
           }
         >
-          {anyOutcome ? <QuarterChart quarters={d.quarters} /> : <Quiet>No outcome in the last four quarters. Record one under Submit › Checklist when an award is announced.</Quiet>}
+          {anyOutcome ? <QuarterChart quarters={d.quarters} /> : <Quiet>No outcome in the last four quarters. Record one on the RFP&rsquo;s Debrief when an award is announced.</Quiet>}
         </Card>
       </div>
 

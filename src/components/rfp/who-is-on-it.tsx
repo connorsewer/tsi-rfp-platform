@@ -2,8 +2,9 @@ import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import Link from "next/link";
 import type { PersonLoad } from "@/lib/rfp/assignments";
+import { TSI_ZONE } from "@/lib/time/zone";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 /**
  * Flow review Phase 2 (FX-03). Nikki's assignment stage in one place: the owner and lead, then
@@ -44,7 +45,12 @@ export function WhoIsOnIt({
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">RFP lead</dt>
-          <dd className={leadId ? "font-medium" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</dd>
+          <dd className="flex items-baseline gap-2">
+            <span className={leadId ? "font-medium" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
+            <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              {leadId ? "Change" : "Assign"}
+            </Link>
+          </dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Questions with no writer</dt>

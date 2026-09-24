@@ -31,7 +31,8 @@ import {
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
 import { addendumMentionsFor } from "@/lib/ingest/addendum-impact";
-import { people } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
 import {
   estimatedDraftCostUsd,
   latestDraftingJob,
@@ -65,6 +66,7 @@ import {
   sendAnswerBack,
   writeAnswer,
 } from "../review/actions";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 export const metadata = { title: "Write · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -86,6 +88,8 @@ export default async function WriteAnswersPage({
 
   const rows = answerRows(db, rfp_id, DEMO_ACTOR_ID);
   if (rows.length === 0) {
+    // Audit RF-16: the link goes where the next step is. Questions come from Requirements, which wait on the attestation.
+    const attested = db.select({ s: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s === "complete_attested";
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="text-reading font-semibold">No questions yet</p>
@@ -94,10 +98,10 @@ export default async function WriteAnswersPage({
           question.
         </p>
         <Link
-          href={`/rfps/${rfp_id}/package`}
+          href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}
           className="mt-3 inline-block text-table text-link underline underline-offset-2"
         >
-          Open The RFP › Requirements
+          {attested ? "Open Requirements" : "Attest the package to extract questions"}
         </Link>
       </div>
     );
@@ -154,7 +158,7 @@ export default async function WriteAnswersPage({
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
-  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "");
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TSI_ZONE }) : "");
   // Audit W-05: a question drafting already declined says so, with the saved reason.
   const decline = item ? undefined : declines.get(r.requirement_id);
   const declinedLine = decline

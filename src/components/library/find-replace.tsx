@@ -177,8 +177,8 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                         <span className="text-xs leading-5 text-muted-foreground">
                           {m.context.where === "title" && <span className="text-tertiary">Question: </span>}
                           {m.context.pre}
-                          <del className="bg-gov-contradicts-bg text-foreground decoration-1">{m.context.hit}</del>
-                          {replace && <ins className="bg-gov-supports-bg text-foreground no-underline">{replace}</ins>}
+                          <del className="bg-diff-del text-foreground decoration-1">{m.context.hit}</del>
+                          {replace && <ins className="bg-diff-add text-foreground no-underline">{replace}</ins>}
                           {m.context.post}
                         </span>
                       </span>

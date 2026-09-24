@@ -25,10 +25,11 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 const trustWord = (t: string) => encode("trust", t).label;
 
 const OWNERS = "__owners";

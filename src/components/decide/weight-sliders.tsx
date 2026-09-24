@@ -32,7 +32,7 @@ export function WeightSliders({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-x-4 gap-y-2 text-[13px] sm:grid-cols-[10rem_minmax(0,1fr)_3rem]">
+      <div className="grid gap-x-4 gap-y-2 text-[13px] sm:w-fit sm:grid-cols-[10rem_16rem_3rem]">
         {DIMENSIONS.map((dimension) => {
           const score = scores[dimension];
           const id = `weight_${dimension}`;
@@ -51,9 +51,9 @@ export function WeightSliders({
                 value={weights[dimension]}
                 disabled={typeof score !== "number"}
                 onChange={(e) => setWeights({ ...weights, [dimension]: Number(e.target.value) })}
-                className="h-4 w-full cursor-pointer accent-[var(--activity)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="h-4 w-full cursor-pointer accent-foreground outline-none focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50"
               />
-              <output htmlFor={id} className="text-right tabular-nums text-muted-foreground">
+              <output htmlFor={id} className="tabular-nums text-muted-foreground">
                 ×{weights[dimension].toFixed(2)}
               </output>
             </div>
@@ -68,7 +68,7 @@ export function WeightSliders({
         </span>
       </p>
       <p className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        {judgeAdapter ? `Scored by ${label(judgeAdapter)}.` : "No judge adapter recorded."}
+        {judgeAdapter && `Scored by ${label(judgeAdapter)}.`}
         {moved && (
           <button type="button" onClick={() => setWeights(initialWeights)} className="text-link underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
             Back to the policy weights

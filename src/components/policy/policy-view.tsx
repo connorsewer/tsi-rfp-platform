@@ -87,7 +87,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (rows.length === 0) return <EmptyState variant="panel" title="No policy values" body="The app found nothing in src/config/policy.ts." />;
+  if (rows.length === 0) return <EmptyState variant="panel" title="No policy values" body="The app found no policy values to show." />;
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
@@ -99,7 +99,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
             <>
               {rows.length} values · {approvers.length} approvers ·{" "}
               {allPending ? (
-                <PendingApproval className="align-baseline text-table" title="Every value is a proposal until its approver signs off. Approval is a code change in src/config/policy.ts." />
+                <PendingApproval className="align-baseline text-table" title="Every value is a proposal until its approver signs off." />
               ) : (
                 `${pending} pending approval`
               )}
@@ -204,7 +204,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                                     </ul>
                                   )}
                                   <p className="text-meta text-muted-foreground">
-                                    <span className="font-mono">{r.path}</span> in src/config/policy.ts. Approval is a code change, signed off by {r.approvers.join(" and ")}.
+                                    Approver: {r.approvers.join(" and ")}. <span className="font-mono text-tertiary" title="Where the value is kept">{r.path}</span>
                                   </p>
                                 </div>
                               </td>

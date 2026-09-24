@@ -128,6 +128,10 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const risk = (pkg.risk_summary ?? {}) as Summary;
   const scores = pkg.dimension_scores as Partial<Record<DimensionName, number>>;
   const final = decisions[0] ?? null;
+  // Audit RF-02: the rail, section 2 and section 10 read one clock. The recorded event is what the
+  // audit trail and Activity show, so each decision's time comes from it (newest first, like decisions).
+  const decisionEvents = events.filter((e) => e.event_type === "bid_decision.recorded");
+  const decidedAt = (i: number) => (decisionEvents.length === decisions.length ? decisionEvents[i]!.event_at : decisions[i]!.decided_at);
   const runEv = pkgRun ? `run:${pkgRun.id}` : undefined;
   const firstCite = (...groups: ReturnType<typeof factorLines>[]) => groups.flat().find((l) => l.cites.length)?.cites[0]?.ev ?? runEv;
 
@@ -164,24 +168,23 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <>
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
             <p className="text-meta text-muted-foreground">
-              {who(final.decision_owner_id)} · {formatDateTime(final.decided_at)}
+              {who(final.decision_owner_id)} · {formatDateTime(decidedAt(0))}
               {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
             </p>
             <p className="text-table text-pretty">{final.rationale}</p>
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
             {final.conditions.length > 0 && <Quiet>Conditions: {final.conditions.join("; ")}</Quiet>}
-            {final.next_action && <Quiet>Next: {final.next_action}</Quiet>}
-            <p className="text-meta text-tertiary">{label(final.decision_source)} lane</p>
+            {final.next_action && tiers.length === 0 && <Quiet>Next: {final.next_action}</Quiet>}
             {decisions.length > 1 && (
               <details className="text-table">
                 <summary className="w-fit cursor-pointer rounded-xs text-meta text-muted-foreground outline-none focus-visible:focus-ring">Earlier decisions ({decisions.length - 1})</summary>
                 <ul className="mt-1.5 flex flex-col gap-1 text-meta">
-                  {decisions.slice(1).map((d) => (
+                  {decisions.slice(1).map((d, i) => (
                     <li key={d.bid_decision_id}>
                       <span className="font-medium">{label(d.decision)}</span>
                       <span className="text-muted-foreground">
                         {" "}
-                        · {who(d.decision_owner_id)} · {formatDateTime(d.decided_at)}
+                        · {who(d.decision_owner_id)} · {formatDateTime(decidedAt(i + 1))}
                         {d.override_flag && " · override"}
                       </span>
                     </li>
@@ -228,7 +231,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         </section>
       )}
       {!canDecide && !final && (
-        <Quiet className="border-t border-border pt-5">A decision is recorded only while one is pending. This RFP reads {lower(rfp.lifecycle_state)}.</Quiet>
+        <Quiet className="border-t border-border pt-5">
+          {rfp.lifecycle_state.endsWith("_closed") ? "This RFP closed without a pursue decision." : "No pursue decision is open on this RFP yet."}
+        </Quiet>
       )}
 
       {canAuthorize && (
@@ -286,12 +291,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
             </Section>
 
-            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
+            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
               <p className="text-table">
                 {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
-              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final?.decided_at ?? null, now, fmt: day })}</Quiet>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: day })}</Quiet>
               {auth && (
                 <p className="text-table">
                   Pre-decision work: <span className="font-medium">{auth.effort_cap_hours} hours</span>
@@ -438,7 +443,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     </TextLink>
                     <span className="text-muted-foreground">
                       {" "}
-                      · {r.tier} tier · {formatDateTime(r.generated_at)}
+                      · {formatDateTime(r.generated_at)}
                     </span>
                   </li>
                 ))}

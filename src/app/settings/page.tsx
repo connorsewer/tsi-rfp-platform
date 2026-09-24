@@ -1,11 +1,13 @@
 import { CircleCheck, OctagonX } from "lucide-react";
 import Link from "next/link";
 import { label } from "@/components/rfp/labels";
+import { rfpShortName } from "@/components/rfp/short-name";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
 import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
+import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { policy } from "@/config/policy";
@@ -17,6 +19,7 @@ import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
 import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -31,7 +34,7 @@ const KEY_ENV_VAR: Record<string, string> = {
 
 
 const money = (n: number) => `$${n.toFixed(2)}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 /**
  * docs/ui/pages/settings.md (WO-UI-29), redrawn in the design audit: one frame, a group per
@@ -73,7 +76,7 @@ export default async function SettingsPage() {
           <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />
         </SettingsGroup>
 
-        <SettingsGroup id="library-search" title="Library search" description="How drafting, the library read and Search and ask find entries. Jev reads what they find.">
+        <SettingsGroup id="library-search" title="Library search" description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Related words</span>
@@ -95,10 +98,11 @@ export default async function SettingsPage() {
               )}
             </li>
           </ul>
-          <p className="mt-2 text-meta text-muted-foreground">Meaning vectors from {EMBEDDING.model_id}. An entry is read again after its text changes.</p>
+          <p className="mt-2 text-meta text-muted-foreground">An entry is read again after its text changes.</p>
+          <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="keys" title="Keys" description="Presence only. Keys live in .env and never show, log or send.">
+        <SettingsGroup id="keys" title="Keys" description="Whether each provider has a key. Keys stay on the server and are never shown.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             {AI_PROVIDER.map((provider) => {
               const present = Boolean(process.env[KEY_ENV_VAR[provider]]);
@@ -140,7 +144,7 @@ export default async function SettingsPage() {
                 <TableRow key={s.provider} className="hover:bg-transparent">
                   <TableHead scope="row" className="h-auto bg-transparent text-table font-normal text-foreground">
                     {label(s.provider)}
-                    {s.ceiling_source === "env" && <span className="ml-1.5 text-meta text-muted-foreground">ceiling from .env</span>}
+                    {s.ceiling_source === "env" && <span className="ml-1.5 text-meta text-muted-foreground">ceiling set on the server</span>}
                   </TableHead>
                   <TableCell>
                     {s.ceiling_usd > 0 ? (
@@ -196,7 +200,7 @@ export default async function SettingsPage() {
             </TableFooter>
           </Table>
           {view.spend.some((s) => s.reached) && (
-            <p className="text-meta text-muted-foreground">A provider at its ceiling refuses new calls until the ceiling is raised in .env or policy.</p>
+            <p className="text-meta text-muted-foreground">A provider at its ceiling refuses new calls until its ceiling is raised.</p>
           )}
 
           <SectionHeading as="h3" title="By RFP" meta={view.by_rfp.length > 0 ? view.by_rfp.length : undefined} className="mt-2" />
@@ -219,8 +223,8 @@ export default async function SettingsPage() {
                 {view.by_rfp.map((r) => (
                   <TableRow key={r.rfp_id}>
                     <TableCell className="max-w-0">
-                      <Link href={`/rfps/${r.rfp_id}/timeline?ai=1`} className="block truncate rounded-xs text-link outline-none hover:underline focus-visible:focus-ring">
-                        {r.rfp_name}
+                      <Link href={`/rfps/${r.rfp_id}/timeline?ai=1`} title={r.rfp_name} className="block truncate rounded-xs text-link outline-none hover:underline focus-visible:focus-ring">
+                        {rfpShortName(r)}
                       </Link>
                     </TableCell>
                     <TableCell className="text-right">{r.runs}</TableCell>

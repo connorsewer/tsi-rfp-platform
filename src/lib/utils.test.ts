@@ -13,4 +13,11 @@ describe("cn", () => {
   it("keeps design shadows apart from shadow colors", () => {
     expect(cn("shadow-raised", "shadow-overlay")).toBe("shadow-overlay")
   })
+  it("merges radius, spacing and container tokens with the built-in scale", () => {
+    expect(cn("rounded-sm", "rounded-bar")).toBe("rounded-bar")
+    expect(cn("h-row", "h-8")).toBe("h-8")
+    expect(cn("max-w-pane", "max-w-full")).toBe("max-w-full")
+    expect(cn("w-sheet", "w-sheet-wide")).toBe("w-sheet-wide")
+    expect(cn("h-row", "w-row")).toBe("h-row w-row")
+  })
 })

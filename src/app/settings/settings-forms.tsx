@@ -52,9 +52,22 @@ export function ModelForm({
   });
   const [pending, start] = useTransition();
   const router = useRouter();
+  // Audit SH-24: Save shows only once a provider or model differs from what is saved.
+  const dirty = MODEL_TIER.some((t) => providers[t] !== tiers[t].provider || models[t] !== tiers[t].model_id);
+
+  function reset() {
+    setProviders({ fast: tiers.fast.provider, reasoning: tiers.reasoning.provider });
+    setModels({ fast: tiers.fast.model_id, reasoning: tiers.reasoning.model_id });
+    setTyped({
+      fast: !catalog[tiers.fast.provider].some((m) => m.model_id === tiers.fast.model_id),
+      reasoning: !catalog[tiers.reasoning.provider].some((m) => m.model_id === tiers.reasoning.model_id),
+    });
+    setError(null);
+  }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!dirty) return;
     const formData = new FormData(event.currentTarget);
     setError(null);
     start(async () => {
@@ -156,14 +169,19 @@ export function ModelForm({
           </fieldset>
         );
       })}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-          Save models
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
-        {error && <FormError>{error}</FormError>}
-      </div>
+      {(dirty || error) && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={pending || !dirty} aria-busy={pending}>
+            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            Save models
+            <KbdHint onDark>⌘↵</KbdHint>
+          </Button>
+          <Button type="button" variant="ghost" disabled={pending} onClick={reset}>
+            Discard
+          </Button>
+          {error && <FormError>{error}</FormError>}
+        </div>
+      )}
     </form>
   );
 }

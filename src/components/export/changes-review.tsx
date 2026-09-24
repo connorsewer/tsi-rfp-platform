@@ -17,11 +17,11 @@ export function Diff({ parts }: { parts: DiffPart[] }) {
     <p className="text-[15px] leading-6 whitespace-pre-wrap text-pretty">
       {parts.map((p, i) =>
         p.kind === "add" ? (
-          <ins key={i} className="rounded-[2px] bg-gov-supports-bg text-gov-supports no-underline">
+          <ins key={i} className="rounded-bar bg-diff-add text-foreground no-underline">
             {p.text}
           </ins>
         ) : p.kind === "del" ? (
-          <del key={i} className="rounded-[2px] bg-gov-contradicts-bg text-gov-contradicts line-through decoration-gov-contradicts/60">
+          <del key={i} className="rounded-bar bg-diff-del text-foreground line-through decoration-foreground/40">
             {p.text}
           </del>
         ) : (

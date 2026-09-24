@@ -101,7 +101,8 @@ export function RfpHeader({
           <span className="text-meta text-muted-foreground">Tier not assigned</span>
         )}
       </div>
-      <div className="flex min-w-0 items-center gap-x-6 overflow-hidden text-table max-sm:flex-wrap max-sm:gap-x-4 max-sm:gap-y-1 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+      {/* Audit RF-27: the facts wrap rather than clip, and `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table max-sm:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">

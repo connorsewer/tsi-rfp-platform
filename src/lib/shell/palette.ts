@@ -45,21 +45,19 @@ export function searchPalette(db: Db, input: { query: string; rfpId?: string | n
     return { rfps: recent.map(rfpEntry), requirements: [], library: [], acts };
   }
 
-  const pattern = likeAny(q);
-  const esc = sql`'\\'`;
+  // Every word against the stored name, issuer and number, and the short name the app shows ("SGI RFP 26-26").
+  // A name that starts with the query ranks first (audit 2 SH-02).
+  const lower = q.toLowerCase();
   const rfps = db
     .select()
     .from(rfp_opportunities)
-    .where(
-      or(
-        sql`${rfp_opportunities.rfp_name} like ${pattern} escape ${esc}`,
-        sql`${rfp_opportunities.issuer_name} like ${pattern} escape ${esc}`,
-        sql`${rfp_opportunities.solicitation_number} like ${pattern} escape ${esc}`,
-      ),
-    )
     .orderBy(desc(rfp_opportunities.created_at))
-    .limit(6)
-    .all();
+    .all()
+    .map((r) => ({ r, short: rfpShortName(r) }))
+    .filter(({ r, short }) => matchesQuery(q, r.rfp_name, r.issuer_name, r.solicitation_number, short))
+    .sort((a, b) => Number(startsWith(b, lower)) - Number(startsWith(a, lower)))
+    .slice(0, 6)
+    .map(({ r }) => r);
 
   const { requirements: reqs, scope } = findRequirements(db, q, input.rfpId ?? null);
   // A question whose own text matched is listed once, under Requirements.
@@ -74,6 +72,9 @@ export function searchPalette(db: Db, input: { query: string; rfpId?: string | n
     acts,
   };
 }
+
+const startsWith = ({ r, short }: { r: RfpRow; short: string }, lower: string) =>
+  short.toLowerCase().startsWith(lower) || r.rfp_name.toLowerCase().startsWith(lower) || r.issuer_name.toLowerCase().startsWith(lower);
 
 /** Your open acts in Today's order, filtered by every word of the query; waiting-on-others stays on Today. Five with no query, eight with one. */
 function actEntries(db: Db, acts: Act[], q: string): PaletteEntry[] {

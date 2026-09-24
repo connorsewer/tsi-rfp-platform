@@ -68,7 +68,7 @@ describe("leadershipInsights", () => {
     rfp(db, "D", "lost_closed", { estimated_total_value_usd: 9_000_000 });
     const r = leadershipInsights(db, NOW);
     expect(r.active).toEqual({ count: 3, value_usd: 3_000_000, valued: 2 });
-    expect(r.stages.find((s) => s.key === "writing")).toMatchObject({ count: 2, value_usd: 2_000_000, valued: 1 });
+    expect(r.stages.find((s) => s.key === "draft")).toMatchObject({ count: 2, value_usd: 2_000_000, valued: 1 });
     expect(r.stages.find((s) => s.key === "review")).toMatchObject({ count: 1 });
   });
 

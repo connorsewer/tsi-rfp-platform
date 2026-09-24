@@ -106,7 +106,7 @@ function Side({ side: s, caption, keep, pending }: { side: CompareSide; caption:
       <p className="flex-1 px-4 py-3 text-table leading-6 break-words whitespace-pre-wrap">
         {s.segments.map((g, i) =>
           g.changed ? (
-            <mark key={i} className="rounded-[2px] bg-diff-add text-inherit">
+            <mark key={i} className="rounded-bar bg-diff-add text-inherit">
               {g.text}
             </mark>
           ) : (

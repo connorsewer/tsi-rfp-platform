@@ -99,7 +99,7 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </div>
           </div>
           {error && (
-            <p id="add-rfp-error" role="alert" className="text-sm font-semibold text-gov-red">
+            <p id="add-rfp-error" role="alert" className="text-table text-gov-contradicts">
               {error}
             </p>
           )}

@@ -17,6 +17,8 @@ export interface SpendRow {
 export interface RfpSpendRow {
   rfp_id: string;
   rfp_name: string;
+  issuer_name: string;
+  solicitation_number: string | null;
   total_usd: number;
   runs: number;
 }
@@ -57,6 +59,8 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     .select({
       rfp_id: rfp_opportunities.rfp_id,
       rfp_name: rfp_opportunities.rfp_name,
+      issuer_name: rfp_opportunities.issuer_name,
+      solicitation_number: rfp_opportunities.solicitation_number,
       total_usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)`,
       runs: sql<number>`count(${ai_runs.ai_run_id})`,
     })
