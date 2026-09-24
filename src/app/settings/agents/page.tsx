@@ -1,3 +1,4 @@
+import { count } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
 import { Bot } from "lucide-react";
 import { headers } from "next/headers";
@@ -44,7 +45,7 @@ export default async function AgentsPage() {
         nav={<SettingsNav />}
         meta={
           <>
-            {on ? "Agent access is on" : "Agent access is off"} · {live} live {live === 1 ? "key" : "keys"}
+            {on ? "Agent access is on" : "Agent access is off"} · {count(live, "live key")}
             {requests.length > 0 && ` · ${requests.length} waiting on you`}
           </>
         }

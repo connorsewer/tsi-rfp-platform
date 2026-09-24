@@ -88,7 +88,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
                 {brief.confirm.map((c) => (
                   <li key={c.href + c.title}>
                     <Link href={c.href} onClick={close} className="group flex flex-col rounded-sm px-2 py-1.5 -mx-2 outline-none hover:bg-muted focus-visible:focus-ring">
-                      <span className="flex items-center gap-1.5 text-table font-medium">
+                      <span className="flex items-center gap-1.5 text-table font-semibold">
                         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity" />
                         {c.title}
                       </span>

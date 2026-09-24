@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { parseTour, TOUR_PARAM, TOUR_STEPS, tourHref } from "@/lib/tour/steps";
@@ -173,11 +174,11 @@ export function TourCard() {
             <span />
           )}
           {last ? (
-            <Link href="/today" onClick={markSeen} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-table font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
+            <Link href="/today" onClick={markSeen} className={buttonVariants()}>
               Finish
             </Link>
           ) : (
-            <Link href={tourHref(tour.step + 1, rfpId)} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-table font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
+            <Link href={tourHref(tour.step + 1, rfpId)} className={buttonVariants()}>
               Next: {TOUR_STEPS[tour.step + 1].title}
               <ArrowRight aria-hidden className="size-3.5" />
             </Link>
