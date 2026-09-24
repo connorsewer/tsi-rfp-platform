@@ -6,6 +6,7 @@ import { editContentItem } from "@/lib/library/edit";
 import { assignContentOwner } from "@/lib/library/owner";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision";
+import { keepSeparate } from "@/lib/retrieve/refine";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export interface TrustDecisionActionResult {
@@ -73,4 +74,12 @@ export async function createItemReviewLink(
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/content/${content_item_id}`);
   return { ok: true, message: "Link made. Nothing was sent.", path: result.path, expires_at: result.request.expires_at };
+}
+
+/** D-047: a folded answer is not a duplicate. It goes back into drafting on its own. */
+export async function keepSeparateEntry(content_item_id: string): Promise<{ ok: boolean; message: string }> {
+  const r = await keepSeparate(getDb(), { content_item_id, actor_id: DEMO_ACTOR_ID });
+  if (!r.ok) return r;
+  revalidatePath("/content", "layout");
+  return { ok: true, message: "Kept separate. Drafting can use this answer again." };
 }
