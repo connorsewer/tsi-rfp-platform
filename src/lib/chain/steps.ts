@@ -1,0 +1,194 @@
+import { and, desc, eq, isNull } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { isJobLive, runDetached, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { extractionRefusal, runExtraction } from "@/lib/extract/run";
+import { runInventory } from "@/lib/ingest/inventory";
+import { generateDecisionPackage } from "@/lib/decide/package";
+import { latestPackage } from "@/lib/decide/context";
+import { latestTierRecommendation, recommendTier } from "@/lib/decide/tier";
+import { generatePlan } from "@/lib/decide/plan";
+import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
+import { judgeSubjects } from "@/lib/write/subject-judge";
+import { fillDefaultOwners } from "@/lib/write/owners";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+
+/**
+ * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
+ * step is a `jobs` row: it runs without the request, survives leaving the page, and says
+ * what it is doing. A human act that opens the next step starts it (attesting starts
+ * extraction, extraction starts the decision package, the pursue decision starts the tier
+ * suggestion, assigning the tier starts the plan, approving the plan fills question owners,
+ * adding files re-runs the inventory). The chain stops at every always-human act, and before
+ * drafting, which has its own cost estimate and a person's start.
+ */
+
+export const STEP_KINDS = ["inventory", "extraction", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
+export type StepKind = (typeof STEP_KINDS)[number];
+
+/** What the status line says while a step runs. */
+export const STEP_WORKING: Record<StepKind, string> = {
+  inventory: "Classifying the package files",
+  extraction: "Extracting fields, questions and gates",
+  decision_package: "Writing the decision package",
+  tier_recommendation: "Suggesting a support tier",
+  plan: "Back-planning from the deadline",
+  owner_fill: "Matching questions to their owners",
+};
+
+/** The step as a noun, for "The decision package stopped: …". */
+export const STEP_NAME: Record<StepKind, string> = {
+  inventory: "The inventory",
+  extraction: "Extraction",
+  decision_package: "The decision package",
+  tier_recommendation: "The tier suggestion",
+  plan: "The plan",
+  owner_fill: "The owner fill",
+};
+
+/** Where the step's result is read. */
+export const STEP_PATH: Record<StepKind, string> = {
+  inventory: "package",
+  extraction: "extraction",
+  decision_package: "decision",
+  tier_recommendation: "decision",
+  plan: "plan",
+  owner_fill: "drafting",
+};
+
+export function latestStepJob(db: Db, rfp_id: string, kind: StepKind): JobRow | undefined {
+  return withExpiry(
+    db
+      .select()
+      .from(jobs)
+      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, kind)))
+      .orderBy(desc(jobs.created_at))
+      .get(),
+  );
+}
+
+/** The latest job of every step kind, newest first. */
+export function stepJobs(db: Db, rfp_id: string): JobRow[] {
+  return STEP_KINDS.map((k) => latestStepJob(db, rfp_id, k))
+    .filter((j): j is JobRow => !!j)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+type Work = (db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string) => Promise<string>;
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
+  inventory: async (db, gateway, rfp_id, correlation_id) => {
+    const r = await runInventory(gateway, db, rfp_id, correlation_id);
+    return `Inventory done: ${plural(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}.`;
+  },
+  decision_package: async (db, gateway, rfp_id, correlation_id) => {
+    const r = await generateDecisionPackage(db, gateway, rfp_id, correlation_id);
+    if (r.status !== "ok" || !r.decision_package) throw new Error(r.reason ?? "no detail recorded");
+    void readSimilarLosses(db, gateway, rfp_id);
+    return `Decision package version ${r.decision_package.version} is ready.`;
+  },
+  tier_recommendation: async (db, gateway, rfp_id, correlation_id) => {
+    const r = await recommendTier(db, gateway, rfp_id, correlation_id);
+    if (r.status !== "ok" || !r.recommendation) throw new Error(r.reason ?? "The tier suggestion did not run.");
+    return `Tier suggested: ${r.recommendation.recommended_tier.replace(/_/g, " ")}. A person still assigns it.`;
+  },
+  plan: async (db, gateway, rfp_id, correlation_id) => {
+    const r = await generatePlan(db, gateway, rfp_id, correlation_id);
+    if (r.status !== "ok") throw new Error(r.reason ?? "no detail recorded");
+    const pulled = r.clamped > 0 ? ` ${plural(r.clamped, "date")} past the deadline pulled back to it.` : "";
+    return `Plan ready: ${plural(r.milestones.length, "milestone")}, ${plural(r.tasks.length, "task")}.${pulled}`;
+  },
+  owner_fill: async (db, gateway, rfp_id, correlation_id) => {
+    const judged = await judgeSubjects(db, gateway, rfp_id, correlation_id);
+    const r = fillDefaultOwners(db, { rfp_id, actor_id: DEMO_ACTOR_ID, judged });
+    if (!r.ok) throw new Error(r.error);
+    if (r.assigned === 0) return r.no_owner ? `No domain owner on file for the ${plural(r.no_owner, "question")} without one.` : "Every question already has an owner.";
+    return `${plural(r.assigned, "question")} matched to ${r.assigned === 1 ? "its owner" : "their owners"}${r.no_owner ? `; ${r.no_owner} ${r.no_owner === 1 ? "has" : "have"} no owner on file` : ""}.`;
+  },
+};
+
+export type StartResult = { ok: true; job_id: string; message: string } | { ok: false; message: string };
+
+/**
+ * Starts one step as a background job and returns at once. A step already running is not
+ * started twice. `after` names the step or act that started it, for the record.
+ */
+export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: StepKind, opts: { after?: string } = {}): StartResult {
+  if (kind === "extraction") {
+    const refusal = extractionRefusal(db, rfp_id);
+    if (refusal) return { ok: false, message: refusal };
+  }
+  if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
+
+  const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
+  const job = startJob(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind] });
+  if (opts.after) db.update(jobs).set({ payload: { after: opts.after } }).where(eq(jobs.job_id, job.job_id)).run();
+
+  runDetached(db, job.job_id, async () => {
+    if (kind === "extraction") {
+      await runExtraction(db, gateway, rfp_id, correlation_id, { job_id: job.job_id });
+    } else {
+      const message = await WORK[kind](db, gateway, rfp_id, correlation_id);
+      db.update(jobs)
+        .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
+        .where(eq(jobs.job_id, job.job_id))
+        .run();
+    }
+    const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
+    if (done?.status === "succeeded") continueChain(db, gateway, rfp_id, kind);
+  });
+  return { ok: true, job_id: job.job_id, message: `${STEP_WORKING[kind]}. You can leave this page; the result stays.` };
+}
+
+const stateOf = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
+
+/**
+ * Whether the step a finished step or act opens should start on its own: the RFP is in the
+ * state the step runs from and the step's output isn't there yet. Never re-runs paid work
+ * a person already has.
+ */
+export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
+  const state = stateOf(db, rfp_id);
+  if (!state) return false;
+  switch (kind) {
+    case "inventory":
+      return true;
+    case "extraction":
+      return extractionRefusal(db, rfp_id) === null && !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).get();
+    case "decision_package":
+      return ["analysis_in_progress", "decision_package_ready", "decision_pending"].includes(state) && !latestPackage(db, rfp_id);
+    case "tier_recommendation":
+      return state === "pursue_approved" && !latestTierRecommendation(db, rfp_id);
+    case "plan":
+      return state === "tier_assigned" && !db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).get();
+    case "owner_fill":
+      return (
+        state === "drafting" &&
+        !!db
+          .select({ id: requirements.requirement_id })
+          .from(requirements)
+          .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), isNull(requirements.proposed_domain_owner_id)))
+          .get()
+      );
+  }
+}
+
+/** What each step or human act opens next. Acts: attest, pursue, tier, plan approval, files added. */
+export const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "plan_approved" | "files_added", StepKind>> = {
+  attested: "extraction",
+  extraction: "decision_package",
+  pursued: "tier_recommendation",
+  tier_assigned: "plan",
+  plan_approved: "owner_fill",
+  files_added: "inventory",
+};
+
+/** Starts the step that `after` opens, when it's ready. Returns the step started, if any. */
+export function continueChain(db: Db, gateway: AiGateway, rfp_id: string, after: keyof typeof NEXT_STEP): StepKind | null {
+  const next = NEXT_STEP[after];
+  if (!next || !readyToStart(db, rfp_id, next)) return null;
+  return startStep(db, gateway, rfp_id, next, { after }).ok ? next : null;
+}

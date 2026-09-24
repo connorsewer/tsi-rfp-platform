@@ -71,7 +71,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         toolbar={
           <>
             <ViewToggle rfpId={rfp_id} packets={false} open={open} />
-            <p className="text-[13px] text-muted-foreground">Nothing here sends. Approve, copy the body, send it yourself, and record what comes back.</p>
+            <p className="text-[13px] text-muted-foreground">Nothing here sends. Approving makes a link the expert answers from, and their answer comes back here.</p>
             <div className="ml-auto">
               <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={ownedDomains(db)} draft={draftQuestion} />
             </div>
@@ -93,7 +93,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       .all()
       .map((r) => [r.id, r.label ?? "Answer"] as const),
   );
-  const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: answerLabels.get(r.target_id) ?? "Library item" }));
+  const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library item") }));
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">

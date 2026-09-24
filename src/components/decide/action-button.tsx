@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 
 /**
- * Runs one Decide job with no form fields (JobStatus shape): the busy line while it
- * runs, a toast when it lands, the error under the button when it doesn't.
+ * Starts one Decide job with no form fields (JobStatus shape). D-067: the job runs in the
+ * background, so the button reads busy while `running` says the job row is live, and the
+ * stage bar's status line carries its progress and the toast when it lands.
  */
 export function ActionButton({
   rfpId,
@@ -20,6 +21,7 @@ export function ActionButton({
   failure,
   variant = "outline",
   hint,
+  running = false,
 }: {
   rfpId: string;
   run: (rfp_id: string) => Promise<DecideActionResult>;
@@ -32,10 +34,13 @@ export function ActionButton({
   variant?: "default" | "outline";
   /** A quiet line beside the button while nothing is running. */
   hint?: string;
+  /** The job this button starts is running now. */
+  running?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [starting, start] = useTransition();
   const router = useRouter();
+  const pending = starting || running;
 
   return (
     <span className="inline-flex flex-wrap items-center gap-3">

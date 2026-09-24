@@ -4,7 +4,7 @@ import { ClockAlert, Copy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { typingIn } from "@/components/library/keys";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-view";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
+import { LinkBox } from "./link-box";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -38,11 +39,31 @@ async function copyQuestion(r: SmeRow) {
   }
 }
 
-export function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRef }: { rfpId: string; row: SmeRow; actorName: string; approve: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef?: React.RefObject<HTMLFormElement | null> }) {
+/** "Danielle (Dani) Smathers" goes by Dani. */
+const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
+
+export type MadeLink = { id: string; path: string; expires_at?: string };
+
+export function ApproveDispatch({
+  rfpId,
+  row,
+  actorName: actor,
+  approve,
+  focusRef,
+  onLink,
+}: {
+  rfpId: string;
+  row: SmeRow;
+  actorName: string;
+  approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  focusRef?: React.RefObject<HTMLFormElement | null>;
+  /** Audit E-01: approving makes the expert's link, shown once. */
+  onLink?: (link: MadeLink) => void;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [who, setWho] = useState("");
   const pickId = useId();
-  const { pending, run } = useActSubmit(rfpId, approve);
+  const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at }));
   // Audit E-06: nobody on file for this subject area, so the approver picks who to ask right here.
   const missing = row.person || who ? null : "Choose who to ask.";
   return (
@@ -84,9 +105,9 @@ export function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRe
       )}
       <p className={HELP}>
         Approving starts the 3-day clock (<PendingApproval approver="Nikki Parker" href="/policy#sme.default_question_due_days" className="align-baseline" />
-        ). It doesn&rsquo;t send anything.
+        ) and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device. It doesn&rsquo;t send anything: you paste the link.
       </p>
-      <ActFooter act="Approve dispatch" actorName={actor} pending={pending} missing={missing} error={error} />
+      <ActFooter act="Approve and make link" actorName={actor} pending={pending} missing={missing} error={error} />
     </form>
   );
 }
@@ -111,7 +132,7 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
       }}
     >
       <label htmlFor={id} className={FIELD_LABEL}>
-        What did they say?
+        Or paste what they said
       </label>
       <Textarea ref={focusRef} id={id} value={text} onChange={(e) => setText(e.target.value)} className="min-h-20" placeholder="Their answer, as they gave it" />
       <p className={HELP}>Recording an answer doesn&rsquo;t approve the linked answer. Approval stays in Answers.</p>
@@ -153,6 +174,8 @@ export function SmeQuestions({
   const approveRef = useRef<HTMLFormElement>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);
   const names = new Map(Object.entries(roster));
+  const [made, setMade] = useState<MadeLink | null>(null);
+  const [relinking, startRelink] = useTransition();
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
@@ -344,12 +367,42 @@ export function SmeQuestions({
 
                 <section aria-label="Dispatch" className="flex flex-col gap-2 border-t border-border pt-4">
                   {open.dispatch ? (
-                    <p className="flex flex-wrap items-center gap-2 text-[13px]">
-                      <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
-                      <span className="text-muted-foreground">{formatDateTime(open.dispatch.at)}. Nothing was sent from this app.</span>
-                    </p>
+                    <>
+                      <p className="flex flex-wrap items-center gap-2 text-[13px]">
+                        <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
+                        <span className="text-muted-foreground">{formatDateTime(open.dispatch.at)}. Nothing was sent from this app.</span>
+                      </p>
+                      {made?.id === open.id ? (
+                        <LinkBox path={made.path} expiresAt={made.expires_at} who={open.person ? firstName(open.person.name) : "them"} />
+                      ) : (
+                        !open.answer &&
+                        open.person && (
+                          <div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={relinking}
+                              aria-busy={relinking}
+                              onClick={() =>
+                                startRelink(async () => {
+                                  const fd = new FormData();
+                                  fd.set("sme_question_id", open.id);
+                                  const r = await approve(rfpId, fd);
+                                  if (!r.ok || !r.path) return void toast.error(r.message);
+                                  setMade({ id: open.id, path: r.path, expires_at: r.expires_at });
+                                  router.refresh();
+                                })
+                              }
+                            >
+                              Make a link for {firstName(open.person.name)}
+                            </Button>
+                          </div>
+                        )
+                      )}
+                    </>
                   ) : open.status === "pending_dispatch_approval" ? (
-                    <ApproveDispatch key={open.id} rfpId={rfpId} row={open} actorName={actor} approve={approve} focusRef={approveRef} />
+                    <ApproveDispatch key={open.id} rfpId={rfpId} row={open} actorName={actor} approve={approve} focusRef={approveRef} onLink={setMade} />
                   ) : (
                     <p className="text-[13px] text-muted-foreground">No dispatch approval on the record.</p>
                   )}

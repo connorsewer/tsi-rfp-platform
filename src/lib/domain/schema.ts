@@ -652,7 +652,7 @@ export const review_requests = sqliteTable(
   {
     review_id: uuid().primaryKey(),
     token_hash: text().notNull().unique(),
-    target_type: text({ enum: E.REVIEW_TARGET_TYPE }).notNull(),
+    target_type: text({ enum: E.REVIEW_LINK_TARGET_TYPE }).notNull(),
     target_id: text().notNull(),
     rfp_id: text(),
     /** The answer version and frozen set the reviewer is asked about; a later version invalidates the ask. */

@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button";
 export interface ActResult {
   ok: boolean;
   message: string;
+  /** A review link the act made, shown once (audit E-01). */
+  path?: string;
+  expires_at?: string;
 }
 
 export const LEGEND = "mb-1.5 text-[13px] font-medium";
@@ -35,7 +38,7 @@ export function AfterAct({ href, children }: { href: string; children: React.Rea
 }
 
 /** Runs an act's server action: a toast on success, the guard's message inline on failure. */
-export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: FormData) => Promise<ActResult>, onDone?: () => void) {
+export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: FormData) => Promise<ActResult>, onDone?: (result: ActResult) => void) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const after = useContext(AfterActContext);
@@ -48,7 +51,7 @@ export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: F
         return;
       }
       toast(r.message);
-      onDone?.();
+      onDone?.(r);
       if (after) router.replace(after, { scroll: false });
       else router.refresh();
     });
