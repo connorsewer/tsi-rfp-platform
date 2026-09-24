@@ -21,8 +21,8 @@ export function CitationRef({ target, responseItemId, className }: { target: Cit
       aria-label={`${name}. Open in the evidence panel`}
       aria-pressed={active}
       className={cn(
-        "mx-px inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-[11px] leading-none font-medium tabular-nums",
-        "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:outline-2 focus-visible:outline-focus",
+        "mx-px inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums",
+        "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:focus-ring",
         target.rank === null && "text-tertiary italic",
         active && "border-link bg-selection text-link",
         className,
@@ -55,10 +55,12 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
   const order = useMemo(() => citationOrder(mapCitationMarkers(text, sourceSet)), [text, sourceSet]);
   const opened = useRef<string | null>(null);
 
-  // Evidence panel open by default on this page: the first cited source, once per answer.
+  // Evidence panel open by default on this page when it docks: the first cited source, once per answer.
   useEffect(() => {
     if (opened.current === responseItemId) return;
     opened.current = responseItemId;
+    // Below 1280 px the panel overlays the page, so it waits for a citation click (design audit UI-03).
+    if (!window.matchMedia("(min-width: 1280px)").matches) return;
     const first = order.find((t) => t.rank !== null) ?? order[0] ?? (citedIds(text)[0] ? { content_item_id: citedIds(text)[0] } : null);
     if (!ev || (ev.startsWith("item:") && !ev.endsWith(`:${responseItemId}`))) {
       if (first) void setEv(itemRef(first.content_item_id, responseItemId), { history: "replace" });
@@ -104,7 +106,7 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
     );
 
   return (
-    <div className="reading flex flex-col gap-4 text-[15px] leading-6 text-pretty">
+    <div className="reading flex flex-col gap-4 text-reading text-pretty">
       <RichBlocks text={text} leaf={leaf} blockClassName="" />
     </div>
   );
@@ -118,7 +120,7 @@ export function EvButton({ ev: target, children, className }: { ev: string; chil
       type="button"
       onClick={() => void setEv(target)}
       aria-pressed={ev === target}
-      className={cn("text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus", className)}
+      className={cn("text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:focus-ring", className)}
     >
       {children}
     </button>

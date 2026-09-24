@@ -117,7 +117,7 @@ export function ListActs({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <p className="truncate text-xs text-tertiary" title={status}>
+      <p className="truncate text-meta text-tertiary" title={status}>
         {status}
       </p>
       <OwnerSheet rfpId={rfpId} {...owners} open={ownersOpen} onOpenChange={setOwnersOpen} />

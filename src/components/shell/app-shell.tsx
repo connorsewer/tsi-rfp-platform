@@ -16,6 +16,9 @@ import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import type { ShellState } from "@/lib/shell/state";
 
+/** Pages that want the width: the rail folds to icons there until someone opens it (design audit UI-03). */
+const FOCUS_PAGE = /^\/rfps\/[^/]+\/drafting(\/|$)/;
+
 /** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
 const STAGE_SEGMENTS = ["package", "decision", "drafting", "export", "timeline"];
 
@@ -75,19 +78,29 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const lastEv = useRef<string | null>(ev);
   const [width, setWidth] = useState(initialEvidenceWidth);
   const wide = useMediaQuery("(min-width: 1024px)", true);
+  // Below 1280 px the evidence panel overlays the page instead of squeezing it (design audit UI-03).
+  const roomy = useMediaQuery("(min-width: 1280px)", true);
   const pathname = usePathname();
   const router = useRouter();
+  const focusPage = FOCUS_PAGE.test(pathname);
+  // On Write the rail starts folded; opening it there lasts for the visit and leaves the saved preference alone.
+  const [openOnFocus, setOpenOnFocus] = useState(false);
+  const railCollapsed = focusPage ? !openOnFocus : collapsed;
 
   useEffect(() => {
     if (ev) lastEv.current = ev;
   }, [ev]);
 
   const toggleCollapsed = useCallback(() => {
+    if (focusPage) {
+      setOpenOnFocus((o) => !o);
+      return;
+    }
     setCollapsed((c) => {
       setPref(PREF_COOKIES.rail, c ? "expanded" : "collapsed");
       return !c;
     });
-  }, []);
+  }, [focusPage]);
 
   const toggleDensity = useCallback(() => {
     setDensity((d) => {
@@ -164,7 +177,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   return (
     <div className="flex h-dvh overflow-hidden">
       <div className="hidden shrink-0 lg:block">
-        <Rail {...rail} collapsed={collapsed} density={density} onToggleCollapsed={toggleCollapsed} onToggleDensity={toggleDensity} />
+        <Rail {...rail} collapsed={railCollapsed} density={density} onToggleCollapsed={toggleCollapsed} onToggleDensity={toggleDensity} />
       </div>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" showCloseButton={false} className="w-[224px] max-w-[224px] p-0">
@@ -190,7 +203,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
             <Panel id="page" minSize="480px">
               {page}
             </Panel>
-            {ev && wide && (
+            {ev && roomy && (
               <>
                 <Separator className="relative w-px bg-border outline-none after:absolute after:inset-y-0 after:-left-1 after:w-2 hover:bg-activity focus-visible:bg-focus data-[separator=active]:bg-activity" />
                 <Panel
@@ -213,9 +226,13 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           </Group>
         </div>
       </div>
-      {!wide && (
+      {!roomy && (
         <Sheet open={!!ev} onOpenChange={(open) => !open && closePanel()}>
-          <SheetContent side="bottom" showCloseButton={false} className={cn("h-[70dvh] p-0")}>
+          <SheetContent
+            side={wide ? "right" : "bottom"}
+            showCloseButton={false}
+            className={cn("p-0", wide ? "data-[side=right]:w-[min(420px,90vw)] data-[side=right]:sm:max-w-none" : "h-[70dvh]")}
+          >
             <SheetTitle className="sr-only">Evidence</SheetTitle>
             {panel}
           </SheetContent>

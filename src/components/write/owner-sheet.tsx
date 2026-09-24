@@ -15,7 +15,7 @@ export interface OwnerPerson {
   department: string | null;
 }
 
-const SELECT = "h-(--control-h) w-full rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus";
+const SELECT = "h-control w-full rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -85,18 +85,18 @@ export function OwnerSheet({
         }}
       >
         {!controlled && (
-          <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">Assign owners</SheetTrigger>
+          <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:focus-ring">Assign owners</SheetTrigger>
         )}
         <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Question owners</SheetTitle>
-            <SheetDescription className="text-[13px]">
+            <SheetDescription className="text-table">
               Who writes each answer. {plural(unassigned, "question")} of {total} {unassigned === 1 ? "has" : "have"} no owner. Each change goes on the record with your name.
             </SheetDescription>
           </SheetHeader>
 
           <section aria-labelledby={`${ids}-fill`} className="flex flex-col gap-2 border-b border-border px-5 py-4">
-            <h3 id={`${ids}-fill`} className="text-[13px] font-semibold">
+            <h3 id={`${ids}-fill`} className="text-table font-semibold">
               Fill from domain owners
             </h3>
             <p className={HELP}>
@@ -124,7 +124,7 @@ export function OwnerSheet({
                 {filling && <LoaderCircle aria-hidden className="animate-spin" />}
                 Fill {plural(unassigned, "question")} from domain owners
               </Button>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-meta text-muted-foreground">
                 Records as <b className="font-medium text-foreground">{actorName}</b>
               </span>
             </div>
@@ -144,7 +144,7 @@ export function OwnerSheet({
               run(fd, setError);
             }}
           >
-            <h3 id={`${ids}-group-h`} className="text-[13px] font-semibold">
+            <h3 id={`${ids}-group-h`} className="text-table font-semibold">
               Give a group to one person
             </h3>
             <div className="flex flex-col gap-1.5">
@@ -192,7 +192,7 @@ export function OwnerSheet({
   );
   if (controlled) return sheet;
   return (
-    <div className="flex items-center gap-2 text-xs">
+    <div className="flex items-center gap-2 text-meta">
       <span className="min-w-0 flex-1 truncate text-tertiary">
         {unassigned === 0 ? "All have an owner" : `${assignedCount} of ${total} with an owner`}
       </span>
