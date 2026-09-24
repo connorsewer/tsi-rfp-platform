@@ -7,6 +7,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { mustAlsoReview } from "@/lib/library/detail";
+import { withTables } from "@/lib/library/answer-tables";
 import { actorName } from "@/lib/shell/people";
 import { fmt, lobText, originLabel, plural, shelfLabel, shortDate, topicLabel } from "../labels";
 
@@ -189,14 +190,38 @@ export function ContentPanel({ item }: { item: Item }) {
     <div className="reading">
       <DocumentCard item={item} />
       {item.origin === "document_library" && paragraphs.length > 0 && <h2 className="mb-2 text-xs text-muted-foreground">Text from the file</h2>}
-      {paragraphs.map((p, i) => (
-        <p key={i} className="mb-4 whitespace-pre-wrap last:mb-0">
-          {withImages(p, item)}
-        </p>
-      ))}
+      {paragraphs.flatMap((p, i) =>
+        withTables(p).map((part, j) =>
+          typeof part === "string" ? (
+            <p key={`${i}.${j}`} className="mb-4 whitespace-pre-wrap last:mb-0">
+              {withImages(part, item)}
+            </p>
+          ) : (
+            <div key={`${i}.${j}`} className="mb-4 overflow-x-auto last:mb-0">
+              <table className="w-full border-collapse text-sm">
+                <tbody>
+                  {part.map((row, r) => (
+                    <tr key={r} className="border-b border-border align-top">
+                      {row.map((cell, c) => {
+                        const Cell = r === 0 ? "th" : "td";
+                        return (
+                          <Cell key={c} className={`px-2 py-1.5 text-left whitespace-pre-wrap ${r === 0 ? "font-medium text-foreground" : ""}`}>
+                            {withImages(cell, item)}
+                          </Cell>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ),
+        ),
+      )}
     </div>
   );
 }
+
 
 /** D-045: `[image N]` in an imported answer shows the picture the export carried, when there is one. */
 function withImages(text: string, item: Item) {
