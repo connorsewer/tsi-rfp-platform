@@ -97,25 +97,32 @@ export function ListActs({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         {primary}
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
-            {primary ? "More" : "Acts"}
-            <ChevronDown aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="min-w-56">
-            {lastTime && (
-              <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
-                Start {plural(lastTime.ready, "question")} from the {lastTime.year} submission
-              </DropdownMenuItem>
-            )}
-            {clean > 0 && (remaining > 0 || running) && (
-              <DropdownMenuItem disabled={pending} onClick={() => setConfirmClean(true)}>
-                Approve {plural(clean, "clean answer")}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onClick={() => setOwnersOpen(true)}>Assign owners</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* Audit RF-25: a menu of one is a button. */}
+        {!lastTime && !(clean > 0 && (remaining > 0 || running)) ? (
+          <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setOwnersOpen(true)}>
+            Assign owners
+          </Button>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
+              {primary ? "More" : "Acts"}
+              <ChevronDown aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="min-w-56">
+              {lastTime && (
+                <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
+                  Start {plural(lastTime.ready, "question")} from the {lastTime.year} submission
+                </DropdownMenuItem>
+              )}
+              {clean > 0 && (remaining > 0 || running) && (
+                <DropdownMenuItem disabled={pending} onClick={() => setConfirmClean(true)}>
+                  Approve {plural(clean, "clean answer")}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => setOwnersOpen(true)}>Assign owners</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
       <p className="truncate text-meta text-tertiary" title={status}>
         {status}

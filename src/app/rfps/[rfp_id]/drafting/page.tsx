@@ -302,8 +302,10 @@ export default async function WriteAnswersPage({
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
+                id="answer"
+                tabIndex={-1}
                 aria-labelledby="question"
-                className="mx-auto flex max-w-[760px] flex-col gap-6 px-4 pt-5 pb-10 @min-[640px]:px-8"
+                className="mx-auto flex max-w-[760px] flex-col gap-6 px-4 pt-5 pb-10 outline-none @min-[640px]:px-8"
               >
                 <header className="flex flex-col gap-1.5">
                   <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">
