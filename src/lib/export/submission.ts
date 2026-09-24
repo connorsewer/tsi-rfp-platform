@@ -384,7 +384,8 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
 
   // submission_ready -> submitted -> awaiting_outcome, in one write. The event keeps both ends.
   db.update(rfp_opportunities)
-    .set({ lifecycle_state: "awaiting_outcome", submission_state: identifier ? "confirmed" : "submitted_unconfirmed" })
+    // The stored next step and blocker were about getting it out; once it is out they only mislead.
+    .set({ lifecycle_state: "awaiting_outcome", submission_state: identifier ? "confirmed" : "submitted_unconfirmed", next_action: null, blocker: null, updated_at: new Date().toISOString() })
     .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
     .run();
   recordEvent(db, {
@@ -472,7 +473,7 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     .get();
 
   const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
@@ -519,7 +520,7 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
     .returning()
     .get();
   const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
+  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.recorded",
