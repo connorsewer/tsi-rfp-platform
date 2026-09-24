@@ -13,13 +13,13 @@ import { CONDITIONS_PREFIX } from "./trust-decision";
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
 
 /**
- * D-047. The same change across many library entries at once. Every entry still gets its own
+ * D-048. The same change across many library entries at once. Every entry still gets its own
  * row and its own event under the person who made the change, exactly as a one-entry change
  * writes it; the events of one bulk change share a correlation id (the batch), so the change
  * reads as one act in the log and the reversible parts can be undone together.
  *
  * Reversible from the toast: owner, topics, line of business, the next review date, and a
- * trust decision (D-048: a reversing ledger row that puts back what the decision replaced).
+ * trust decision (D-049: a reversing ledger row that puts back what the decision replaced).
  * Text is not undone this way; the version history keeps every word.
  */
 
@@ -261,7 +261,7 @@ export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: stri
         changed += 1;
       };
       if (e.event_type === "content.trust_status_changed") {
-        // D-048: a decision undone straight after is a person's reversing record, with what it replaced put back.
+        // D-049: a decision undone straight after is a person's reversing record, with what it replaced put back.
         const before = (e.metadata as { before?: { last_reviewed_at: string | null; approver_id: string | null; next_review_due_at: string | null } }).before;
         if (!before || item.trust_status !== e.new_state || !e.previous_state) continue;
         const prev = e.previous_state as typeof item.trust_status;

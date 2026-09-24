@@ -20,7 +20,7 @@ import { fmt } from "./labels";
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
 /**
- * D-047. Find and replace across the picked entries, or every entry the Library shows.
+ * D-048. Find and replace across the picked entries, or every entry the Library shows.
  * Preview first: each entry with the first place it changes, ticked, approved ones on top
  * because they go back to review. Apply writes each one's next version.
  */

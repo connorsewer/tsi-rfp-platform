@@ -126,7 +126,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     const sorted = sort === "match" ? (hitMap ? [...filtered].sort((a, b) => hitMap.get(a.id)!.rank - hitMap.get(b.id)!.rank) : sortRows(filtered, baseSort)) : sortRows(filtered, sort);
     return hitMap ? sorted.map((r) => ({ ...r, snippet: hitMap.get(r.id)?.snippet })) : sorted;
   }, [base, filters, now, sort, hitMap, baseSort]);
-  // D-048: retired entries and folded copies stay out of the list until asked for.
+  // D-049: retired entries and folded copies stay out of the list until asked for.
   const retiredHidden = useMemo(() => (filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - view.length), [base, filters, now, view.length]);
   const firstReview = useMemo(() => rows.filter(awaitsFirstReview).length, [rows]);
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
@@ -143,7 +143,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const select = useCallback((id: string) => void setEv(`item:${id}`, { history: ev ? "replace" : "push" }), [ev, setEv]);
   const open = useCallback((id: string) => router.push(`/content/${id}`), [router]);
 
-  // ---------------------------------------------------------------- picking for a bulk change (D-047)
+  // ---------------------------------------------------------------- picking for a bulk change (D-048)
   // Picks survive a new search or filter, so a person can gather entries from several.
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<number | null>(null);

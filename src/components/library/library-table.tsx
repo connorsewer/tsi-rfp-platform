@@ -149,7 +149,7 @@ export interface LibraryTableProps {
   words: string[];
   /** The page's scroll container: `<main>` in the shell. */
   scrollerId?: string;
-  /** D-047: entries picked for a bulk change. The checkbox column shows when this is passed. */
+  /** D-048: entries picked for a bulk change. The checkbox column shows when this is passed. */
   picked?: ReadonlySet<string>;
   /** `range` is a shift-click: pick everything from the last one picked to this one. */
   onPick?: (id: string, index: number, range: boolean) => void;

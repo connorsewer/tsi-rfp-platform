@@ -6,7 +6,7 @@ import { bulkTrustDecision } from "@/lib/library/bulk";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 /**
- * D-048. One decision from the review page, recorded like any trust decision (one ledger row,
+ * D-049. One decision from the review page, recorded like any trust decision (one ledger row,
  * one event, under the person). The batch id comes back for Undo. Nothing is held back: the
  * person is reading the entry itself.
  */

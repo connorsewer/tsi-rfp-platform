@@ -3,7 +3,7 @@ import { awaitsFirstReview, sortRows, type LibraryRow } from "./facets";
 import { loadLibraryRows } from "./load";
 
 /**
- * D-048 (audit L-01, L-02). The library's review queue: entries sent back to review or marked
+ * D-049 (audit L-01, L-02). The library's review queue: entries sent back to review or marked
  * stale come first, then the first review of every usable answer nobody has reviewed yet,
  * each group in review order (the used-three-times list, then use, then recent use).
  */

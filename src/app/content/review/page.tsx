@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const WINDOW = 60;
 
 /**
- * D-048 (audit L-01, L-02), docs/ui/pages/content-review.md. The queue on the left, one entry
+ * D-049 (audit L-01, L-02), docs/ui/pages/content-review.md. The queue on the left, one entry
  * on the right with the decision under it. Record and next opens the following entry; the
  * toast carries Undo. J and K move through the queue; 1 to 6 pick a decision.
  */

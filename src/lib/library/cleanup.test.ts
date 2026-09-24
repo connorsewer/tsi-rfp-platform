@@ -47,7 +47,7 @@ function seed() {
 
 const titles = (rows: { title: string }[]) => rows.map((r) => r.title);
 
-describe("the Library list with cleanup (D-048)", () => {
+describe("the Library list with cleanup (D-049)", () => {
   it("hides retired entries and folded copies unless asked", () => {
     const rows = loadLibraryRows(seed());
     expect(titles(filterRows(rows, {}, NOW))).not.toContain("Folded copy");
