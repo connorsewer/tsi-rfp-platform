@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import type { Act } from "@/lib/today/acts";
 import { goToEntries, matchesQuery, searchPalette } from "./palette";
 
 function seed() {
@@ -8,9 +9,14 @@ function seed() {
   const sgi = db.insert(rfp_opportunities).values({ rfp_name: "Collections Services", issuer_name: "Saskatchewan Government Insurance", solicitation_number: "26-26" }).returning().get();
   const other = db.insert(rfp_opportunities).values({ rfp_name: "Parking citations", issuer_name: "City of Regina" }).returning().get();
   const add = (label: string, text: string, ordinal: number) =>
-    db.insert(requirements).values({ rfp_id: sgi.rfp_id, source_label: label, requirement_text: text, normalized_requirement: text, category: "x", ordinal }).run();
-  add("14.01", "Describe the 100% recovery plan.", 1);
+    db.insert(requirements).values({ rfp_id: sgi.rfp_id, source_label: label, requirement_text: text, normalized_requirement: text, category: "x", ordinal }).returning().get();
+  const plan = add("14.01", "Describe the 100% recovery plan.", 1);
   add("4.01", "Describe MFA for staff.", 2);
+  db.insert(requirements).values({ rfp_id: other.rfp_id, source_label: "4.01", requirement_text: "Describe citation intake.", normalized_requirement: "x", category: "x", ordinal: 1 }).run();
+  const answer = (text: string, version: number) =>
+    db.insert(response_items).values({ rfp_id: sgi.rfp_id, requirement_id: plan.requirement_id, response_text: text, version }).run();
+  answer("Our skip-tracing partners locate debtors.", 1);
+  answer("We recover through a phased contact plan.", 2);
   const item = (title: string, trust: "approved_trusted" | "archived") =>
     db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: "x", content_hash: title, origin: "responsive_export", trust_status: trust }).run();
   item("MFA for remote staff", "approved_trusted");
@@ -26,13 +32,46 @@ describe("command palette search", () => {
     expect(searchPalette(db, { query: "" }).rfps).toHaveLength(2);
   });
 
-  it("finds requirements only in the current RFP, labels that start with the query first", () => {
+  it("inside an RFP finds that RFP's requirements, labels that start with the query first", () => {
     const { db, sgi, other } = seed();
-    const hits = searchPalette(db, { query: "4.01", rfpId: sgi.rfp_id }).requirements;
-    expect(hits.map((h) => h.detail)).toEqual(["4.01", "14.01"]);
-    expect(hits[0].href).toMatch(new RegExp(`^/rfps/${sgi.rfp_id}/drafting\\?requirement=`));
-    expect(searchPalette(db, { query: "4.01", rfpId: other.rfp_id }).requirements).toEqual([]);
-    expect(searchPalette(db, { query: "4.01" }).requirements).toEqual([]);
+    const found = searchPalette(db, { query: "4.01", rfpId: sgi.rfp_id });
+    expect(found.requirementsScope).toBe("rfp");
+    expect(found.requirements.map((h) => h.detail)).toEqual(["4.01", "14.01"]);
+    expect(found.requirements[0].href).toMatch(new RegExp(`^/rfps/${sgi.rfp_id}/drafting\\?requirement=`));
+    expect(searchPalette(db, { query: "4.01", rfpId: other.rfp_id }).requirements.map((h) => h.label)).toEqual(["Describe citation intake."]);
+  });
+
+  it("finds a requirement in any RFP by naming the RFP, or by a bare label outside one", () => {
+    const { db, sgi, other } = seed();
+    const named = searchPalette(db, { query: "saskatchewan 4.01", rfpId: other.rfp_id });
+    expect(named.requirementsScope).toBe("all");
+    expect(named.requirements.map((h) => h.label)).toEqual(["Describe MFA for staff."]);
+    expect(named.requirements[0].href).toContain(`/rfps/${sgi.rfp_id}/`);
+    expect(named.requirements[0].detail).toMatch(/4\.01$/);
+    // A bare label outside an RFP is a label prefix in every RFP: 4.01 twice, never 14.01.
+    expect(searchPalette(db, { query: "4.01" }).requirements.map((h) => h.label).sort()).toEqual(["Describe MFA for staff.", "Describe citation intake."]);
+    expect(searchPalette(db, { query: "mf" }).requirements).toEqual([]);
+  });
+
+  it("finds answers by the text of their latest version only", () => {
+    const { db, sgi } = seed();
+    expect(searchPalette(db, { query: "phased contact" }).answers?.map((a) => a.label)).toEqual(["Describe the 100% recovery plan."]);
+    expect(searchPalette(db, { query: "skip-tracing" }).answers).toEqual([]);
+    expect(searchPalette(db, { query: "phased", rfpId: sgi.rfp_id }).answers?.[0].detail).toBe("14.01");
+    expect(searchPalette(db, { query: "ph" }).answers).toEqual([]);
+    // An answer to a question already listed under Requirements isn't listed twice.
+    const both = searchPalette(db, { query: "plan" });
+    expect(both.requirements.map((r) => r.label)).toEqual(["Describe the 100% recovery plan."]);
+    expect(both.answers).toEqual([]);
+  });
+
+  it("lists your open acts, filtered by the query, without the ones waiting on others", () => {
+    const { db } = seed();
+    const act = (id: string, title: string, group: Act["group"]) =>
+      ({ id, title, group, kind: "draft", priority: "normal", dueAt: null, href: `/x/${id}`, rfpName: "Collections Services", objectLabel: "SGI" }) as unknown as Act;
+    const acts = [act("a", "Assign an owner", "anytime"), act("b", "Chase Dani", "waiting"), act("c", "Review MFA answer", "due_today")];
+    expect(searchPalette(db, { query: "", acts }).acts?.map((a) => a.label)).toEqual(["Review MFA answer", "Assign an owner"]);
+    expect(searchPalette(db, { query: "mfa", acts }).acts?.map((a) => a.href)).toEqual(["/x/c"]);
   });
 
   it("treats % and _ as text and hides archived library items", () => {
