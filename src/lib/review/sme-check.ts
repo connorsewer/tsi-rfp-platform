@@ -4,6 +4,7 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { response_items } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import type { SmeQuestionRow } from "./sme";
+import { readNoul } from "@/lib/ai-gateway/judge-read";
 
 /**
  * D-037. When a person records what an SME said, Jev reads the reply against the question
@@ -48,12 +49,8 @@ export async function readSmeReply(
     ...(draft ? { draft_answer: draft.slice(0, TEXT_CHARS) } : {}),
   };
   try {
-    const result = await gateway.judge(state, questions, { rfp_id: question.rfp_id, correlation_id });
-    const noul = (id: string) => {
-      const a = result.answers.find((x) => x.id === id);
-      return a && a.kind === "noul" ? a.probability : null;
-    };
-    const read = { answers: noul("answers"), contradicts: noul("contradicts"), calibrated: result.calibrated };
+    const result = await gateway.judge(state, questions, { rfp_id: question.rfp_id, correlation_id, cache: true });
+    const read = { answers: readNoul(result, "answers"), contradicts: readNoul(result, "contradicts"), calibrated: result.calibrated };
     return read.answers === null && read.contradicts === null ? null : read;
   } catch {
     // Judge unavailable. The answer is recorded without a read.

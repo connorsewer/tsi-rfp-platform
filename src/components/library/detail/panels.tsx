@@ -7,6 +7,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
 import { mustAlsoReview } from "@/lib/library/detail";
+import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
 import { actorName } from "@/lib/shell/people";
 import { fmt, lobText, originLabel, plural, shelfLabel, shortDate, topicLabel } from "../labels";
@@ -351,8 +352,6 @@ interface EnrichmentMeta {
   topic_suggestion: { value: string; probability: number } | null;
   topics_added: string[];
   lob_suggestion: { value: string; probability: number } | null;
-  out_of_date: boolean;
-  out_of_date_probability: number | null;
   doc_type_suggestion: { value: string; probability: number } | null;
   client_specific?: boolean;
   client_specific_probability?: number | null;
@@ -360,35 +359,39 @@ interface EnrichmentMeta {
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
-/** D-020 tagging pass: what the models proposed, labeled as suggestions. Only topics at 0.8+ were applied. */
-function EnrichmentFacts({ e }: { e: EnrichmentMeta }) {
+/**
+ * D-020 tagging pass: what the models proposed, labeled as suggestions. Only topics at 0.8+ were
+ * applied. The out-of-date line is the one read of the current text (A-05), whoever asked it.
+ */
+function EnrichmentFacts({ e, stale }: { e?: EnrichmentMeta; stale: Staleness | null }) {
+  const odds = (p: number | null) => (p !== null ? ` (${pct(p)})` : "");
   return (
     <section aria-labelledby="ai-h">
       <h2 id="ai-h" className="mb-1.5 text-xs text-muted-foreground">
-        Suggested by the tagging pass, {shortDate(e.at)}
+        {e ? "Suggested by the tagging pass" : "Read by Jev"}, {shortDate(e?.at ?? stale?.at)}
       </h2>
       <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-        {e.summary && <Fact k="Summary">{e.summary}</Fact>}
-        {e.topic_suggestion && e.topic_suggestion.value !== "none" && (
+        {e?.summary && <Fact k="Summary">{e.summary}</Fact>}
+        {e?.topic_suggestion && e.topic_suggestion.value !== "none" && (
           <Fact k="Topic">
             {topicLabel(e.topic_suggestion.value)} ({pct(e.topic_suggestion.probability)}){e.topics_added.length ? ", added to the tags" : ""}
           </Fact>
         )}
-        {e.lob_suggestion && (
+        {e?.lob_suggestion && (
           <Fact k="Line of business">
             {lobText([e.lob_suggestion.value])} ({pct(e.lob_suggestion.probability)})
           </Fact>
         )}
-        {e.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
-        {e.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
-        {e.client_specific_probability != null && (
+        {e?.doc_type_suggestion && <Fact k="Document type">{`${label(e.doc_type_suggestion.value)} (${pct(e.doc_type_suggestion.probability)})`}</Fact>}
+        {e?.issuer && <Fact k="Issuer">{e.issuer}</Fact>}
+        {e?.client_specific_probability != null && (
           <Fact k="One client">
             {e.client_specific ? `Likely written for one client (${pct(e.client_specific_probability)}); drafting ranks it lower` : `No (${pct(e.client_specific_probability)})`}
           </Fact>
         )}
-        {e.out_of_date_probability !== null && (
+        {stale && (
           <Fact k="Out of date">
-            {e.out_of_date ? <span className="text-destructive">Likely ({pct(e.out_of_date_probability)}); check the dates and figures</span> : `Unlikely (${pct(e.out_of_date_probability)})`}
+            {stale.stale ? <span className="text-destructive">Likely{odds(stale.probability)}; check the dates and figures</span> : `Unlikely${odds(stale.probability)}`}
           </Fact>
         )}
       </dl>
@@ -472,9 +475,10 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
 
 export function SideFacts({ item, roster, owner, refine, unfold }: { item: Item; roster: Map<string, string>; owner?: React.ReactNode; refine?: RefineNotes | null; unfold?: React.ReactNode }) {
   // A SharePoint document's fields are on its document card.
-  const HIDDEN = new Set(["enrichment", "edited_in_app", "refine", "refine_judged", "refine_keep_separate"]);
+  const HIDDEN = new Set(["enrichment", "stale_read", "edited_in_app", "refine", "refine_judged", "refine_keep_separate"]);
   const meta = item.origin === "document_library" ? [] : Object.entries(item.metadata ?? {}).filter(([k, v]) => !HIDDEN.has(k) && v !== null && v !== undefined && v !== "");
   const enrichment = (item.metadata as { enrichment?: EnrichmentMeta } | null)?.enrichment;
+  const stale = stalenessOf(item);
   return (
     <div className="flex flex-col gap-5 text-[13px]">
       <section aria-labelledby="owner-h">
@@ -513,7 +517,7 @@ export function SideFacts({ item, roster, owner, refine, unfold }: { item: Item;
         </dl>
       </section>
       {refine && <RefineFacts r={refine} unfold={unfold} />}
-      {enrichment && <EnrichmentFacts e={enrichment} />}
+      {(enrichment || stale) && <EnrichmentFacts e={enrichment} stale={stale} />}
       {meta.length > 0 && (
         <section aria-labelledby="meta-h">
           <h2 id="meta-h" className="mb-1.5 text-xs text-muted-foreground">

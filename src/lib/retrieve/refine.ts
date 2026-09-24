@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
+import { readNoul } from "@/lib/ai-gateway/judge-read";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
@@ -462,9 +463,9 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
             { rfp_id: null, correlation_id },
             db,
           );
-          const ans = r.answers.find((x) => x.id === question.id);
-          if (ans?.kind !== "noul") throw new Error("The judge returned no probability.");
-          const v: Verdict = { p: Math.round(ans.probability * 1000) / 1000, calibrated: r.calibrated };
+          const p = readNoul(r, question.id);
+          if (p === null) throw new Error("The judge returned no probability.");
+          const v: Verdict = { p: Math.round(p * 1000) / 1000, calibrated: r.calibrated };
           cacheOf(job.a).set(pairKey(job.kind, job.a, job.b), v);
           if (job.kind === "same" && v.p >= FOLD_JEV) folds.push({ a: job.a, b: job.b, similarity: job.similarity, how: "jev", probability: v.p });
           if (job.kind === "conflict" && v.p >= CONFLICT_FLAG) conflicts.push({ a: job.a, b: job.b, probability: v.p });

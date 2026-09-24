@@ -1,5 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { readScore } from "@/lib/ai-gateway/judge-read";
 import { contentBody, type SearchHit } from "./search";
 
 /**
@@ -58,17 +59,17 @@ export async function rerankWithJudge(
   const judged = hits.slice(0, topN);
   const tail = hits.slice(topN);
 
+  // Audit A-09: the judge reads only the requirement and each answer's text (its title is the
+  // question it answers). Trust and use already weigh in the lexical blend and the tie-break
+  // below; told them here too, a popular answer would count twice.
   const candidates = judged.map((h, i) => ({
     candidate: `c${i + 1}`,
-    title: h.title,
-    usage_count: h.usage_count,
-    trust_status: h.trust_status,
-    answer: (opts.db ? contentBody(opts.db, h.content_item_id) : h.snippet).slice(0, CANDIDATE_CHARS),
+    answer: `${h.title}\n${opts.db ? contentBody(opts.db, h.content_item_id) : h.snippet}`.slice(0, CANDIDATE_CHARS),
   }));
   const questions: JudgeQuestion[] = candidates.map((c) => ({
     kind: "score",
     id: c.candidate,
-    question: `How well does library answer ${c.candidate} ("${c.title}") address the requirement?`,
+    question: `How well does library answer ${c.candidate} address the requirement?`,
     scale: { min: SCORE_SCALE.min, max: SCORE_SCALE.max, labels: [...SCORE_SCALE.labels] },
   }));
 
@@ -78,9 +79,10 @@ export async function rerankWithJudge(
       rfp_id: opts.rfp_id,
       correlation_id: opts.correlation_id,
     });
-    scores = new Map(
-      result.answers.filter((a): a is Extract<typeof a, { kind: "score" }> => a.kind === "score").map((a) => [a.id, a.score]),
-    );
+    scores = new Map(candidates.flatMap((c) => {
+      const score = readScore(result, c.candidate);
+      return score === null ? [] : [[c.candidate, score] as const];
+    }));
   } catch {
     // Judge unavailable (no key, spend ceiling, provider error). Lexical order stands.
     return lexicalOrder(hits);

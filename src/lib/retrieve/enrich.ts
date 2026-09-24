@@ -3,7 +3,11 @@ import { and, desc, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { ai_runs, content_items, domain_owners, workflow_events } from "@/lib/domain/schema";
-import type { AiRunResult, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, AiRunResult, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
+import { policy } from "@/config/policy";
+import { readStaleness } from "@/lib/library/stale-read";
+import { staleText } from "@/lib/library/staleness";
 import type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "@/lib/ai-gateway/tasks";
 import { shelfOf } from "@/lib/library/shelves";
 import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "./domains";
@@ -13,8 +17,8 @@ import { contentHash } from "./import";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
- * line of business, an out-of-date flag and, for a file the filename rules couldn't place, a
- * document type; one AI-TASK-012 call on the fast tier writes a summary line and reads the
+ * line of business and, for a file the filename rules couldn't place, a document type; a second
+ * asks the library's one out-of-date question (A-05, library/staleness.ts); one AI-TASK-012 call on the fast tier writes a summary line and reads the
  * issuer and dates in a document. Results go to `metadata.enrichment`.
  *
  * What it changes: a topic at `TOPIC_ACCEPT` or above joins the item's tags; a document with
@@ -27,7 +31,6 @@ import { contentHash } from "./import";
  */
 
 export const TOPIC_ACCEPT = 0.8;
-export const OUT_OF_DATE_FLAG = 0.7;
 /** At or above this an answer reads as written for one client: it ranks lower in drafting (D-027). */
 export const CLIENT_SPECIFIC_FLAG = 0.7;
 /** D-045: at or above this, the SME map subject Jev picks routes the owner suggestion. */
@@ -45,8 +48,9 @@ export interface Enrichment {
   topic_suggestion: { value: string; probability: number } | null;
   topics_added: string[];
   lob_suggestion: { value: string; probability: number } | null;
-  out_of_date_probability: number | null;
-  out_of_date: boolean;
+  /** Before D-060 the tagging pass asked its own out-of-date question. Now `metadata.stale_read` holds the read. */
+  out_of_date_probability?: number | null;
+  out_of_date?: boolean;
   /** Answers only (D-027): Jev's probability that the answer is written for one client or contract. */
   client_specific_probability?: number | null;
   client_specific?: boolean;
@@ -61,7 +65,7 @@ export interface Enrichment {
 }
 
 export interface EnrichDeps {
-  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string }, db: Db) => Promise<JudgeResult>;
+  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string; cache?: boolean }, db: Db) => Promise<JudgeResult>;
   summarize: (input: LibraryItemSummarizerInput, opts: { rfp_id: null; correlation_id: string }, db: Db) => Promise<AiRunResult<LibraryItemSummaryOutputT>>;
 }
 
@@ -140,12 +144,6 @@ export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false, extras
       options: [...LINE_OF_BUSINESS],
       descriptions: LOB_WORDS,
     },
-    {
-      kind: "noul",
-      id: "out_of_date",
-      question:
-        "As of September 2026, does this text state something likely out of date: a year, count, figure, named person, certification or report period older than 2025?",
-    },
   ];
   if (isAnswer) {
     const named = extras.writtenFor?.length ? extras.writtenFor.join(" or ") : null;
@@ -179,9 +177,9 @@ export function judgeQuestions(isUnplacedFile: boolean, isAnswer = false, extras
   return qs;
 }
 
-function best(answer: JudgeResult["answers"][number] | undefined): { value: string; probability: number } | null {
-  if (!answer || answer.kind !== "choice") return null;
-  return { value: answer.choice, probability: answer.probabilities?.[answer.choice] ?? 0 };
+function best(r: JudgeResult, id: string): { value: string; probability: number } | null {
+  const a = readChoice(r, id);
+  return a && { value: a.choice, probability: a.probability };
 }
 
 /** The SME map's subject areas, for the subject question. Empty when no map is loaded. */
@@ -259,8 +257,6 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       topic_suggestion: null,
       topics_added: [],
       lob_suggestion: null,
-      out_of_date_probability: null,
-      out_of_date: false,
       doc_type_suggestion: null,
       judge_run_id: null,
       summary_run_id: null,
@@ -272,20 +268,16 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       const isAnswer = item.content_type === "atomic_answer" || item.content_type === "past_response_example";
       const writtenFor = Array.isArray(meta.written_for) ? (meta.written_for as string[]) : [];
       const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents", isAnswer, { writtenFor, subjects }), ctx, db);
-      const byId = new Map(r.answers.map((a) => [a.id, a]));
       e.judge_run_id = r.ai_run_id;
       e.judge_calibrated = r.calibrated;
-      e.topic_suggestion = best(byId.get("topic"));
-      e.lob_suggestion = best(byId.get("lob"));
-      e.doc_type_suggestion = best(byId.get("doc_type"));
-      if (subjects.length) e.subject_suggestion = best(byId.get("subject"));
-      const ood = byId.get("out_of_date");
-      e.out_of_date_probability = ood?.kind === "noul" ? ood.probability : null;
-      e.out_of_date = (e.out_of_date_probability ?? 0) >= OUT_OF_DATE_FLAG;
-      const cs = byId.get("client_specific");
-      if (cs?.kind === "noul") {
-        e.client_specific_probability = cs.probability;
-        e.client_specific = cs.probability >= CLIENT_SPECIFIC_FLAG;
+      e.topic_suggestion = best(r, "topic");
+      e.lob_suggestion = best(r, "lob");
+      e.doc_type_suggestion = best(r, "doc_type");
+      if (subjects.length) e.subject_suggestion = best(r, "subject");
+      const cs = readNoul(r, "client_specific");
+      if (cs !== null) {
+        e.client_specific_probability = cs;
+        e.client_specific = cs >= CLIENT_SPECIFIC_FLAG;
       }
       const t = e.topic_suggestion;
       if (t && t.value !== "none" && t.probability >= TOPIC_ACCEPT && !item.domain_tags.includes(t.value)) e.topics_added = [t.value];
@@ -351,8 +343,14 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
         tags: tagText(metadataTagText(metadata), item.line_of_business_tags, domain_tags),
       });
     }
+    // A-05: after the retitle, so the read is kept against the text the entry now has.
+    if (!opts.skipJudge) {
+      report.judge_calls++;
+      const judge: Pick<AiGateway, "judge"> = { judge: (state, questions, o) => deps.judge(state, questions, { ...ctx, cache: o.cache }, db) };
+      const { reads } = await readStaleness(db, judge, [{ source_id: item.content_item_id, text: staleText(title, item.content_text_or_reference) }], ctx);
+      if (reads.some((r) => r.probability >= policy.drafting.stale_read_accept.value)) report.out_of_date++;
+    }
     report.topics_added += e.topics_added.length;
-    if (e.out_of_date) report.out_of_date++;
     report.done++;
   }
 
