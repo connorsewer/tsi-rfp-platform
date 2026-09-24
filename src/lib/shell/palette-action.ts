@@ -7,7 +7,7 @@ import { searchPalette, type PaletteResults } from "./palette";
 
 /**
  * ⌘K search. Read-only; the palette calls it as the query changes. The root layout bundles it
- * into every page, review links included, so it checks the site password itself (D-045).
+ * into every page, review links included, so it checks the site password itself (D-046).
  */
 export async function searchPaletteAction(query: string, rfpId: string | null): Promise<PaletteResults> {
   if (!hasSiteAccess((await headers()).get("authorization"))) return { rfps: [], requirements: [], library: [] };

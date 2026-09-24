@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, content_items } from "@/lib/domain/schema";
+import { ai_runs, content_items, domain_owners, people } from "@/lib/domain/schema";
 import type { JudgeAnswer } from "@/lib/ai-gateway/contracts";
 import type { EnrichDeps } from "./enrich";
-import { enrichLibrary } from "./enrich";
+import { enrichLibrary, judgeQuestions } from "./enrich";
 import { contentHash } from "./import";
 
 function seed(db: Db) {
@@ -39,6 +39,8 @@ function fakeDeps(db: Db, costPerSummary = 0.001): EnrichDeps & { calls: { judge
         answers: questions.map((q): JudgeAnswer =>
           q.id === "topic"
             ? { kind: "choice", id: q.id, choice: "information_security", probabilities: { information_security: 0.91 } }
+            : q.kind === "choice" && q.id === "subject"
+              ? { kind: "choice", id: q.id, choice: q.options[0], probabilities: { [q.options[0]]: 0.8 } }
             : q.id === "lob"
               ? { kind: "choice", id: q.id, choice: "OTHER", probabilities: { OTHER: 0.6 } }
               : { kind: "noul", id: q.id, probability: opts.correlation_id ? 0.2 : 0 },
@@ -68,7 +70,13 @@ function fakeDeps(db: Db, costPerSummary = 0.001): EnrichDeps & { calls: { judge
         ai_run_id,
         output: {
           status: "ok",
-          result: { summary: `About ${input.title}.`, issuer: doc ? "Acme Insurance" : null, valid_through: doc ? "2027-04-01" : null, effective_date: doc ? "2026-04-01" : null },
+          result: {
+            summary: `About ${input.title}.`,
+            issuer: doc ? "Acme Insurance" : null,
+            valid_through: doc ? "2027-04-01" : null,
+            effective_date: doc ? "2026-04-01" : null,
+            question: input.kind === "answer" ? "Do you require multi-factor authentication?" : null,
+          },
           failure: null,
         },
         provenance: {} as never,
@@ -100,6 +108,34 @@ describe("enrichLibrary", () => {
     expect(again.done).toBe(0);
     expect(again.already_done).toBe(2);
     expect(deps.calls.judge).toBe(2);
+  });
+
+  it("gives an unreviewed answer whose title isn't a question the plain question, reads the SME subject, and asks about the bid it was written for (D-045)", async () => {
+    const db = openDb(":memory:");
+    const items = seed(db);
+    const dani = db.insert(people).values({ name: "Dani Smathers", department: "InfoSec" }).returning().get();
+    db.insert(domain_owners).values({ person_id: dani.person_id, domain: "information_security", subdomain: "Information security: policies", role_type: "primary" }).run();
+    const questions: string[] = [];
+    const deps = fakeDeps(db);
+    const judge = deps.judge;
+    deps.judge = (state, qs, opts, d) => (questions.push(...qs.map((q) => q.question)), judge(state, qs, opts, d));
+    db.update(content_items).set({ metadata: { written_for: ["CarMax"], alternate_questions: "MFA?" } }).where(eq(content_items.content_item_id, items.mfa.content_item_id)).run();
+    const r = await enrichLibrary(db, deps, { concurrency: 1 });
+    expect(r.retitled).toBe(1);
+    const mfa = db.select().from(content_items).where(eq(content_items.content_item_id, items.mfa.content_item_id)).get()!;
+    expect(mfa.title).toBe("Do you require multi-factor authentication?");
+    expect(mfa.content_hash).toBe(contentHash(mfa.title, mfa.content_text_or_reference));
+    expect(mfa.metadata).toMatchObject({
+      retitled: { from: "Describe your MFA", to: "Do you require multi-factor authentication?" },
+      alternate_questions: "MFA?\nDescribe your MFA",
+      enrichment: { subject_suggestion: { value: "Information security: policies", probability: 0.8 }, content_hash: mfa.content_hash },
+    });
+    expect(questions.some((q) => q.includes("first written for a bid to CarMax"))).toBe(true);
+    // Titled, it counts as done: a second run asks nothing.
+    expect((await enrichLibrary(db, deps, { concurrency: 1 })).done).toBe(0);
+    // A document keeps its title, and the subject question only appears with a map.
+    expect(db.select().from(content_items).where(eq(content_items.content_item_id, items.coi.content_item_id)).get()!.title).toBe("Certificate of Insurance - TSI");
+    expect(judgeQuestions(false, true).map((q) => q.id)).not.toContain("subject");
   });
 
   it("stops at the spend cap and the Jev call cap", async () => {

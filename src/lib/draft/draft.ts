@@ -18,6 +18,7 @@ import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
 import { policy } from "@/config/policy";
 import { frozenSourcesFor } from "./sources";
 import { routingFor } from "./confidence";
+import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -188,6 +189,10 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 
   const result = run.output.result;
   const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
+  // D-045: library answers carry a client merge field and, now and then, a blank nobody filled.
+  // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
+  const response_text = fillClientField(result.response_text, rfp.issuer_name);
+  const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
 
   // One source_references row per cited item; the whole library answer is the locator.
@@ -226,13 +231,13 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       rfp_id: input.rfp_id,
       requirement_id: input.requirement_id,
       version: (previous?.version ?? 0) + 1,
-      response_text: result.response_text,
+      response_text,
       status: routing.status,
       source_content_item_ids: cited,
       source_reference_ids: refIds,
       claims,
       confidence_profile: profile,
-      unsupported_inferences: [...result.unsupported_inferences, ...unsupported],
+      unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks],
       required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
       retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
       ai_run_id: run.ai_run_id,

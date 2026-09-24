@@ -211,6 +211,14 @@ describe("draftResponse", () => {
     expect(events).toContain("response_item.drafted");
   });
 
+  it("puts the buyer's name in the client merge field and lists a blank left to fill (D-045)", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const result = await draftResponse(db, stubGateway({ claims: [{ claim_text: "TSI serves [Client Name] with XXX agents.", source_ids: [] }] }), { rfp_id, requirement_id, correlation_id: "c1" });
+    const row = result.response_item!;
+    expect(row.response_text).toBe("TSI serves Province of Testing with XXX agents.");
+    expect(row.unsupported_inferences).toContain("The draft still has a blank to fill before it goes out: XXX");
+  });
+
   it("downgrades a claim that cites outside the frozen set and increments the version", async () => {
     const { db, rfp_id, requirement_id } = seed();
     await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });

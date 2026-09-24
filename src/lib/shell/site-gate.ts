@@ -24,7 +24,7 @@ export function isReviewPath(pathname: string): boolean {
 }
 
 /**
- * Whether a request carries the site password, whatever path it came in on (D-045). A server
+ * Whether a request carries the site password, whatever path it came in on (D-046). A server
  * action runs under the path it is posted to, so one the shell bundles (⌘K search) can be
  * posted to an open review path. Anything that reads workspace data checks this itself.
  */

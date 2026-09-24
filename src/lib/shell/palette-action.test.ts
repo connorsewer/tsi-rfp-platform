@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// ⌘K search is bundled into review-link pages, which the site password leaves open (D-045).
+// ⌘K search is bundled into review-link pages, which the site password leaves open (D-046).
 const auth = vi.hoisted(() => ({ value: null as string | null }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(auth.value ? { authorization: auth.value } : {}) }));
 vi.mock("@/lib/domain/db", () => ({ getDb: () => ({}) }));

@@ -171,9 +171,11 @@ describe("drafting's view of the library (D-027)", () => {
     const it = seed(db);
     await refineLibrary(db, null);
     db.update(content_items).set({ trust_status: "stale" }).where(eq(content_items.content_item_id, it.staff2.content_item_id)).run();
-    const usable = searchContent(db, { query: "employees offices certificate insurance SOC report", usableOnly: true, limit: 20 }).map((h) => h.content_item_id);
-    const all = searchContent(db, { query: "employees offices certificate insurance SOC report", limit: 20 }).map((h) => h.content_item_id);
-    for (const id of [it.staff2.content_item_id, it.pointer.content_item_id, it.soc.content_item_id]) {
+    // Reference only: "readable for background, never pasted into an answer".
+    db.update(content_items).set({ trust_status: "reference_only" }).where(eq(content_items.content_item_id, it.socApproved.content_item_id)).run();
+    const usable = searchContent(db, { query: "employees offices certificate insurance SOC report audit", usableOnly: true, limit: 20 }).map((h) => h.content_item_id);
+    const all = searchContent(db, { query: "employees offices certificate insurance SOC report audit", limit: 20 }).map((h) => h.content_item_id);
+    for (const id of [it.staff2.content_item_id, it.pointer.content_item_id, it.soc.content_item_id, it.socApproved.content_item_id]) {
       expect(usable).not.toContain(id);
       expect(all).toContain(id);
     }

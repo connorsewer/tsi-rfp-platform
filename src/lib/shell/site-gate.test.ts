@@ -38,7 +38,7 @@ describe("hasSiteAccess", () => {
     expect(hasSiteAccess(null, undefined)).toBe(true);
   });
 
-  it("needs the password whatever path the request came in on (D-045)", () => {
+  it("needs the password whatever path the request came in on (D-046)", () => {
     expect(hasSiteAccess(null, "s3cret")).toBe(false);
     expect(hasSiteAccess(basic("x", "wrong"), "s3cret")).toBe(false);
     expect(hasSiteAccess(basic("x", "s3cret"), "s3cret")).toBe(true);
