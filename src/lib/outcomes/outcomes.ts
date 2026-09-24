@@ -6,6 +6,7 @@ import { answer_outcome_marks, debriefs, requirements, rfp_opportunities } from 
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
 import { latestOutcomes } from "./signals";
+import { proseText } from "@/lib/text/rich";
 
 export { outcomePrior, outcomeSignals, type OutcomeSignal } from "./signals";
 
@@ -147,7 +148,7 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
     .flatMap((q) => {
       const a = approved.get(q.requirement_id);
       if (!a) return [];
-      const text = a.response_text.replace(/\s+/g, " ").trim();
+      const text = proseText(a.response_text).replace(/\s+/g, " ").trim();
       return [
         {
           requirement_id: q.requirement_id,

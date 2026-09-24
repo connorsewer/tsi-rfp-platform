@@ -61,6 +61,19 @@ export function proseText(md: string): string {
   return plainText(md).replace(/^( *)(?:[•-]|\d{1,3}[.)])[ \t]+/gm, "$1");
 }
 
+/**
+ * A search snippet, flattened to one line. FTS cuts the body anywhere, so a snippet can hold one
+ * half of a bold or italic pair; those orphan stars go too, but a star between spaces or inside
+ * a word ("5 * 3", "rate*s") stays.
+ */
+export function snippetText(snippet: string): string {
+  return proseText(snippet)
+    .replace(/\*{2,3}/g, "")
+    .replace(/(?<![\p{L}\p{N}])\*(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}.,;:!?)])\*(?![\p{L}\p{N}])/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l));
 
 /** Blocks for rendering: paragraphs keep their single newlines; list lines become (nested) lists. */

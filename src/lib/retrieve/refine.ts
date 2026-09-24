@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
@@ -454,9 +455,9 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
           const r = await deps.judge(
             {
               question_a: job.a.title.slice(0, 500),
-              answer_a: job.a.body.slice(0, JUDGE_CHARS),
+              answer_a: plainText(job.a.body).slice(0, JUDGE_CHARS),
               question_b: job.b.title.slice(0, 500),
-              answer_b: job.b.body.slice(0, JUDGE_CHARS),
+              answer_b: plainText(job.b.body).slice(0, JUDGE_CHARS),
             },
             [question],
             { rfp_id: null, correlation_id },

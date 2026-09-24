@@ -15,6 +15,7 @@ import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/librar
 import type { LibraryReviewItem } from "@/lib/today/detail";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
+import { RichBlocks } from "@/components/tsi/rich-text";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -110,7 +111,9 @@ export function LibraryReviewForm({
               Open the item
             </Link>
           </div>
-          <div className="max-h-64 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[13px] leading-5 whitespace-pre-line text-pretty">{item.body}</div>
+          <div className="max-h-64 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[13px] leading-5 text-pretty">
+            <RichBlocks text={item.body} blockClassName="mb-2 last:mb-0" />
+          </div>
           <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
             {item.facts.map(([k, v]) => (
               <div key={k} className="contents">

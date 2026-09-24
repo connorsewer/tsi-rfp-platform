@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { contentBody, type SearchHit } from "./search";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * Judge reranking (WO-retrieve item 9, plan §5d). One `judge` call carrying the
@@ -63,7 +64,7 @@ export async function rerankWithJudge(
     title: h.title,
     usage_count: h.usage_count,
     trust_status: h.trust_status,
-    answer: (opts.db ? contentBody(opts.db, h.content_item_id) : h.snippet).slice(0, CANDIDATE_CHARS),
+    answer: (opts.db ? plainText(contentBody(opts.db, h.content_item_id)) : h.snippet).slice(0, CANDIDATE_CHARS),
   }));
   const questions: JudgeQuestion[] = candidates.map((c) => ({
     kind: "score",
