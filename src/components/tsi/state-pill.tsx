@@ -11,12 +11,12 @@ export function StatePill({ state, mine, done, className, children }: { state?: 
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-full px-[7px] text-xs font-medium whitespace-nowrap",
-        mine ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-700",
+        "inline-flex h-5 items-center gap-1.5 rounded-full px-[7px] text-meta font-medium whitespace-nowrap",
+        mine ? "bg-surface-selected text-link" : "bg-tag text-tag-foreground",
         className,
       )}
     >
-      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", mine ? "bg-activity" : closed ? "bg-gray-700" : "bg-gray-400")} />
+      <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", mine ? "bg-activity" : closed ? "bg-fill-strong" : "bg-tertiary")} />
       {children ?? label(state)}
     </span>
   );
@@ -25,6 +25,6 @@ export function StatePill({ state, mine, done, className, children }: { state?: 
 /** Tier, LOB and similar facets: flat tags. */
 export function Tag({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex h-[18px] items-center rounded-xs bg-gray-100 px-[5px] text-[11px] font-medium whitespace-nowrap text-gray-700", className)}>{children}</span>
+    <span className={cn("inline-flex h-[18px] items-center rounded-xs bg-tag px-[5px] text-label-xs font-medium whitespace-nowrap text-tag-foreground", className)}>{children}</span>
   );
 }

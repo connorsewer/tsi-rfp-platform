@@ -33,7 +33,7 @@ const ICONS: Record<GovIcon, LucideIcon> = {
 
 export function GovIconGlyph({ icon, className }: { icon: GovIcon; className?: string }) {
   const Icon = ICONS[icon];
-  return <Icon aria-hidden className={cn("size-[13px] shrink-0", className)} strokeWidth={2} />;
+  return <Icon aria-hidden className={cn("size-3.5 shrink-0", className)} strokeWidth={2} />;
 }
 
 export const FAMILY_CLASS: Record<GovFamily, string> = {

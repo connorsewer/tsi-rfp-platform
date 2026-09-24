@@ -4,6 +4,8 @@ Every shared component, where it comes from, and why. Tokens and rules: [`docs/D
 
 **Stack facts (checked 2026-09-22).** shadcn `base-nova` style, `@base-ui/react` 1.8. `npx shadcn view <item>` confirms which Base UI primitive each registry item wraps. Sizes are bundlephobia whole-package min+gzip; tree-shaken cost is lower where noted. Nothing in this file is installed yet; `BUILD-PLAN.md` names the work order that adds each package.
 
+**Installed now (2026-09-24, design audit Wave 0).** `components/ui/`: badge, button, card, dialog, input, label, select, separator, sheet, sonner, table, textarea, tooltip, plus tabs, toggle, toggle-group, dropdown-menu, popover, alert-dialog, checkbox, radio-group, field and skeleton from the registry. All restyled to DESIGN.md tokens: type scale (`text-meta`, `text-table`, `text-body`, `text-title-sm`, `text-title`, `text-figure`), `shadow-overlay` on floating layers, `bg-scrim` behind modals with no blur, 8 px sheet slide over `--dur-3`, `focus-ring` utility. `outline` buttons are an alias of `secondary`. Registry files import `cn` from `@/lib/utils`, never from `cn` (that copy has no config and drops the text-size tokens, audit DS-20). Shared product pieces live in `components/tsi/` (section 3).
+
 **Base UI compatibility key.** *Native*: the base-nova item is built on Base UI. *Headless*: no UI primitive underneath, works with anything. *Radix inside*: the package bundles Radix internally; allowed only where noted, never mixed into our own primitives.
 
 ## 1. Build from shadcn (base-nova, Base UI)
@@ -71,9 +73,9 @@ Every shared component, where it comes from, and why. Tokens and rules: [`docs/D
 | Component | Built on | Used on | Notes |
 |---|---|---|---|
 | `AppShell` | `sidebar`, `breadcrumb`, `resizable`, `scroll-area` | Every page | Rail, top bar, page slot, evidence panel slot. Owns `[` (rail) and `⌘\` (panel) shortcuts |
-| `PageHeader` | plain markup | Every page | Title 18 px, one facts line, actions right. Replaces the 29 intro paragraphs |
+| `PageFrame`, `PageHeader`, `SectionHeading` | plain markup (`tsi/page-header.tsx`) | Every page | Frame widths `pane` 44rem, `split` 54rem, `wide` 64rem. Header: title 18/24, one facts line (`meta`), actions right, view switcher (`nav`) under the title. No intro paragraph. Built |
 | `RfpHeader` + `StageBar` | `tabs` (line) | `/rfps/[id]/*` | One-line facts row and Package · Decide · Write · Submit · Activity; Wave 1 maps existing routes (IA.md migration rule) |
-| `SubNav` | `toggle-group` as links | Stage sub-views, library sections | Segmented control; each segment is a `Link` |
+| `SubNav`, `Segmented` | links / Base UI `toggle-group` (`tsi/sub-nav.tsx`) | Page views, stage sub-views, in-place view toggles | One segmented look: track, raised selected segment, concentric radii, optional count. `SubNav` segments are `Link`s with `aria-current`; `Segmented` is a controlled toggle group with arrow keys. Built |
 | `GovernanceChip` | `badge` | Everywhere a verdict shows | Props: `family`, `label`, `icon?`, `suggested?`, `by?`. Replaces `GovernanceChip`, `TrustChip` and the ad hoc chip spans in 10 files |
 | `VerdictRollup` | `GovernanceChip` | Rows with many claims | Fixed order, zeros hidden, spelled-out accessible name |
 | `ConfidenceMeter` | plain markup | Extraction, decision, drafts, intake | Replaces `ConfidenceBand`; neutral bars, band word, number |
@@ -91,14 +93,19 @@ Every shared component, where it comes from, and why. Tokens and rules: [`docs/D
 | `HealthStrip` | plain markup | Library home | Four figures with meters: approved, with owner, stale, median days since review |
 | `DiffView` | `diff` | Versions, proposals, SME edits | Two-column word diff, additions and removals marked with underline and strike as well as color |
 | `KbdHint`, `ShortcutsDialog` | `kbd`, `dialog` | Everywhere; `?` opens the list | |
-| `EmptyState` | `empty` | Every list | Names what's missing and one next act |
+| `EmptyState` | plain markup (`tsi/empty-state.tsx`) | Every list, chart and pane | `inline`: one quiet line that never keeps the height of what it replaces. `panel`: title, one sentence, one next act. Built |
+| `Meter` | plain markup (`tsi/meter.tsx`) | Spend, coverage, progress against a whole | Neutral `track` and `fill-strong`, `role=meter`, figure beside it. Built |
+| `SubmitButton` | `button` + `useFormStatus` (`tsi/submit-button.tsx`) | Every server-action form | Disabled with a spinner while pending, optional `pendingLabel`. Built |
+| `FormField` | `field` (`tsi/form-field.tsx`) | Forms | Label, one control, hint and error wired with ids and `aria-describedby`. Built |
+| `TextLink` | `next/link` (`tsi/text-link.tsx`) | Links in text and rows | Link color, hover underline, shared focus ring. Built |
+| `Avatar` | plain markup (`tsi/avatar.tsx`) | Owners, actors, SMEs | Initials on the neutral `avatar` token, name as the accessible label. Built |
 
 ## Migration of existing shared UI
 
 | Today | Becomes | Wave |
 |---|---|---|
 | `components/rfp/chips.tsx` (`StateChip`, `TrustChip`, `GovernanceChip`, `PendingApprovalChip`) | `StatePill`, `GovernanceChip`, `PendingApproval` in `components/tsi/` | 1 (new components land; old exports re-export the new ones so pages keep compiling) |
-| `components/rfp/confidence-band.tsx` | `ConfidenceMeter` (same props) | 1 |
+| `components/rfp/confidence-band.tsx` | `ConfidenceMeter` (same props) | Done; the old file is deleted |
 | `components/rfp/citation.tsx` | `CitationRef` (opens the evidence panel) | 1 |
 | `components/rfp/workspace-header.tsx` + `app/rfps/[rfp_id]/active-tab.tsx` | `RfpHeader` + `StageBar` | 1 |
 | `components/shell/*` | `AppShell` | 1 |
