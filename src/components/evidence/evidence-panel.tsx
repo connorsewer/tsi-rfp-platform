@@ -140,7 +140,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           )}
           {data.superseded_by && (
             <p className="text-[13px]">
-              Superseded for the demo by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
+              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
             </p>
           )}
         </div>
@@ -235,7 +235,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
             ["Type", label(i.content_type)],
             ["LOB", lobText(i.line_of_business_tags)],
             ["Topic", i.domain_tags.length ? i.domain_tags.map(label).join(", ") : "No topic"],
-            ["Owner", i.owner_id ?? "No owner yet"],
+            ["Owner", i.owner_name ?? "No owner yet"],
             ["Used", i.usage_count ? `${i.usage_count} times${i.last_used_at ? ` · last ${date(i.last_used_at)}` : ""}` : "Not used yet"],
             ["Reviewed", date(i.last_reviewed_at) ?? "Never"],
             ["Origin", label(i.origin)],
@@ -300,7 +300,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                 rows={[
                   ["Cited by", a.cited_by_claims.length ? `Claim${a.cited_by_claims.length > 1 ? "s" : ""} ${list(a.cited_by_claims)}` : "No claim cites it"],
                   ["LOB", lobText(i.line_of_business_tags)],
-                  ["Owner", i.owner_id ?? "No owner yet"],
+                  ["Owner", i.owner_name ?? "No owner yet"],
                   ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
                   ["Frozen", a.frozen_hash ? <span key="h" className="font-mono text-xs">hash {a.frozen_hash.slice(0, 12)}</span> : "Not in the frozen set"],
                 ]}

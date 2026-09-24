@@ -47,6 +47,7 @@ import { setPersonAway } from "@/app/today/directory-actions";
 import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
+import { checkedVersions } from "@/lib/governance/run";
 import { createReviewLink } from "./review-link-actions";
 import {
   approveAnswer,
@@ -205,7 +206,7 @@ export default async function WriteAnswersPage({
 
         <ActsProvider text={item?.response_text ?? ""}>
           <div className="flex min-h-0 min-w-0 flex-col">
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
                 aria-labelledby="question"
                 className="mx-auto flex max-w-[760px] flex-col gap-6 px-8 pt-5 pb-10"
@@ -245,7 +246,12 @@ export default async function WriteAnswersPage({
                     />
                   </div>
                   {cover && <ExpertLine key={`expert-${r.requirement_id}`} cover={cover} today={today} setAway={setPersonAway} />}
-                  {changed && (
+                  {changed?.kind === "retired" && (
+                    <p className="mt-1 text-[13px] text-pretty text-gov-unverified">
+                      {changed.retired === 1 ? "A library entry this cites has" : `${changed.retired} library entries this cites have`} been archived or replaced since it was written, including {changed.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
+                    </p>
+                  )}
+                  {changed?.kind === "text" && (
                     <p className="mt-1 text-[13px] text-pretty text-gov-unverified">
                       The library text this cites changed after it was {item?.status === "approved" || item?.status === "final" ? "approved" : "written"}: {changed.title.replace(/[.\s]+$/, "")}, version {changed.version}
                       {changed.changed_by ? ` by ${changed.changed_by}` : ""}.{" "}
@@ -358,7 +364,7 @@ export default async function WriteAnswersPage({
                       </EditableBody>
                     </section>
 
-                    <Checks flags={item.flags} riskScore={item.risk_score} />
+                    <Checks flags={item.flags} riskScore={item.risk_score} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} />
                     <Claims detail={detail} />
                     <Confidence detail={detail} />
                     <Gaps

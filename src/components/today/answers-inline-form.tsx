@@ -11,6 +11,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { readableCitations } from "@/components/write/citations";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -18,7 +19,7 @@ import { ActBar, DetailScroll } from "./act-parts";
 /**
  * review_answers inline. One answer at a time, the ones with no flags first and, within each,
  * the ones that commit TSI (D-044). A clean answer approves here through Write's own
- * `approveAnswer`; a flagged one opens in Write, where
+ * `approveAnswer`; one whose checks haven't run gets them run here first (audit W-01); a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
  * go back to drafting here with a reason, through `sendAnswerBack`.
  */
@@ -31,6 +32,7 @@ export function AnswersInlineForm({
   head,
   approve,
   sendBack,
+  runChecks,
 }: {
   rfpId: string;
   answers: AnswerInReview[];
@@ -41,6 +43,7 @@ export function AnswersInlineForm({
   head: React.ReactNode;
   approve: (rfp_id: string, formData: FormData) => Promise<ReviewActionResult>;
   sendBack: (rfp_id: string, formData: FormData) => Promise<ReviewActionResult>;
+  runChecks: (rfp_id: string, response_item_id: string) => Promise<ReviewActionResult>;
 }) {
   const ids = useId();
   const router = useRouter();
@@ -52,13 +55,28 @@ export function AnswersInlineForm({
 
   const index = Math.max(0, answers.findIndex((a) => a.id === currentId));
   const item = answers[index] ?? null;
-  const clean = answers.filter((a) => a.flags.length === 0).length;
+  const clean = answers.filter((a) => a.flags.length === 0 && a.checked).length;
 
   function pick(id: string) {
     setCurrentId(id);
     setReturning(false);
     setReason("");
     setError(null);
+  }
+
+  function check() {
+    if (!item || pending) return;
+    const id = item.id;
+    setError(null);
+    start(async () => {
+      const r = await runChecks(rfpId, id);
+      if (!r.ok) {
+        setError(r.message);
+        return;
+      }
+      toast(`Checked ${item.label}`, { description: r.message });
+      router.refresh();
+    });
   }
 
   function act(kind: "approve" | "send_back") {
@@ -86,6 +104,7 @@ export function AnswersInlineForm({
 
   if (!item) return null;
   const flagged = item.flags.length > 0;
+  const unchecked = !flagged && !item.checked;
   const openHref = `${writeHref}?requirement=${item.requirementId}`;
 
   return (
@@ -96,7 +115,8 @@ export function AnswersInlineForm({
         e.preventDefault();
         if (returning) {
           if (reason.trim()) act("send_back");
-        } else if (!flagged) act("approve");
+        } else if (unchecked) check();
+        else if (!flagged) act("approve");
       }}
     >
       <DetailScroll>
@@ -112,7 +132,7 @@ export function AnswersInlineForm({
             </span>
           </div>
           {item.question && <p className="text-[13px] text-pretty text-muted-foreground">{item.question}</p>}
-          <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{item.answer}</div>
+          <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{readableCitations(item.answer)}</div>
           {flagged ? (
             <div className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
               <p className="font-medium">
@@ -127,6 +147,10 @@ export function AnswersInlineForm({
                 ))}
               </ul>
             </div>
+          ) : unchecked ? (
+            <p className={HELP}>
+              Checks haven&rsquo;t run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
+            </p>
           ) : (
             <p className={HELP}>
               No flags: every number resolves, every citation holds and no claim is blocked.
@@ -170,7 +194,13 @@ export function AnswersInlineForm({
             <Button type="button" variant="ghost" onClick={() => setReturning(true)}>
               Send back
             </Button>
-            {flagged ? (
+            {unchecked ? (
+              <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
+                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                Run checks
+                <KbdHint onDark>⌘↵</KbdHint>
+              </Button>
+            ) : flagged ? (
               <Button data-primary-act render={<Link href={openHref} />} nativeButton={false}>
                 <ArrowUpRight aria-hidden />
                 Review in Write

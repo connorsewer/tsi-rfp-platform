@@ -11,6 +11,7 @@ import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/
 import { settingsView } from "@/lib/settings/settings-view";
 import { cn } from "@/lib/utils";
 import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
+import { isDemoMode } from "@/lib/shell/demo";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -46,7 +47,9 @@ export default async function SettingsPage() {
   const working = (process.env.AI_DEFAULT_PROVIDER as AiProvider | undefined) ?? tiers.reasoning.provider;
   const workingRow = view.spend.find((s) => s.provider === working);
   const ceilings = policy.spend.ceilings_usd;
-  const n = (id: string) => SECTIONS.findIndex((s) => s.id === id) + 1;
+  const demo = isDemoMode();
+  const sections = SECTIONS.filter((s) => demo || s.id !== "demo-data");
+  const n = (id: string) => sections.findIndex((s) => s.id === id) + 1;
 
   return (
     <div className="@container flex max-w-[76ch] flex-col gap-3">
@@ -58,7 +61,7 @@ export default async function SettingsPage() {
         </p>
       </div>
       <nav aria-label="Settings sections" className="flex flex-wrap gap-1 border-b border-border pb-2">
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <a key={s.id} href={`#${s.id}`} className="rounded-sm px-2 py-1 text-[13px] text-muted-foreground outline-offset-1 hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus">
             {s.title}
           </a>
@@ -178,10 +181,12 @@ export default async function SettingsPage() {
           )}
         </Section>
 
-        <Section n={n("demo-data")} id="demo-data" title="Demo data">
-          <Quiet>Reads the three RFP packages from the source folder and writes package items and text chunks. Nothing outside this app is touched.</Quiet>
-          <DemoDataForm packages={["Saskatchewan", "Unity Health", "Denver Health"]} />
-        </Section>
+        {demo && (
+          <Section n={n("demo-data")} id="demo-data" title="Demo data">
+            <Quiet>Reads the three RFP packages from the source folder and writes package items and text chunks. Nothing outside this app is touched.</Quiet>
+            <DemoDataForm packages={["Saskatchewan", "Unity Health", "Denver Health"]} />
+          </Section>
+        )}
 
         <Section n={n("display")} id="display" title="Display">
           <Quiet>Yours only, kept in this browser.</Quiet>

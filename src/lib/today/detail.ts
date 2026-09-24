@@ -9,6 +9,7 @@ import { suggestedOutcome } from "@/lib/intake/outcomes";
 import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { storedBinding } from "@/lib/review/binding";
+import { checkedVersions } from "@/lib/governance/run";
 import { policy } from "@/config/policy";
 import { REVIEWED } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
@@ -224,13 +225,15 @@ export interface AnswerInReview {
   flags: Array<GovEncoding & { claim: string; detail: string }>;
   /** D-044: Jev reads the draft as committing TSI to a price, a deadline, a service level or a legal term. */
   binding: boolean;
+  /** Audit W-01: the checks have run on this version. No flags on an unchecked version means nothing yet. */
+  checked: boolean;
 }
 
 const IN_REVIEW = new Set(["drafted", "needs_domain_review", "owner_review"]);
 
 /**
- * The review_answers act's answers: the latest version per question, in review, clean ones
- * first; within each, the ones that commit TSI first (D-044); then package order.
+ * The review_answers act's answers: the latest version per question, in review, checked clean
+ * ones first, then unchecked, then flagged; within each, the ones that commit TSI first (D-044); then package order.
  */
 export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).orderBy(asc(response_items.version)).all();
@@ -245,6 +248,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   );
   const inReview = [...latest.values()].filter((v) => IN_REVIEW.has(v.status));
   const accept = policy.drafting.binding_accept.value;
+  const checked = checkedVersions(db, inReview.map((v) => v.response_item_id));
   const binding = storedBinding(
     db,
     inReview.map((v) => ({
@@ -267,7 +271,13 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
         status: v.status,
         flags: v.governance_flags.filter((f) => f.verdict !== "green").map((f) => ({ ...encodeFlag(f), claim: f.claim_text, detail: f.detail })),
         binding: (binding.get(v.response_item_id) ?? 0) >= accept,
+        checked: checked.has(v.response_item_id),
       };
     })
-    .sort((a, b) => Number(a.flags.length > 0) - Number(b.flags.length > 0) || Number(b.binding) - Number(a.binding) || a.ordinal - b.ordinal);
+    .sort((a, b) => rank(a) - rank(b) || Number(b.binding) - Number(a.binding) || a.ordinal - b.ordinal);
+}
+
+/** Checked and clean first, then not yet checked, then flagged. */
+function rank(a: AnswerInReview): number {
+  return a.flags.length > 0 ? 2 : a.checked ? 0 : 1;
 }

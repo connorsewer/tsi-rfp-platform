@@ -28,6 +28,7 @@ import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { convert, review } from "@/app/intake/actions";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
+import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner } from "@/app/work/actions";
 import { getDb } from "@/lib/domain/db";
@@ -163,6 +164,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
           head={head}
           approve={approveAnswer}
           sendBack={sendAnswerBack}
+          runChecks={runGovernanceChecks}
         />
       );
     }

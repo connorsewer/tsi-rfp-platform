@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import { getTiers, modelMismatch, setTiers, type Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
+import { isDemoMode } from "@/lib/shell/demo";
 
 export interface ActionResult {
   ok: boolean;
@@ -34,6 +35,7 @@ const DEMO_PACKAGES: DemoPackageName[] = ["saskatchewan", "unity", "denver"];
 
 /** Loads the three demo packages. Takes about a minute; the button shows a spinner. */
 export async function loadDemoPackages(): Promise<ActionResult> {
+  if (!isDemoMode()) return { ok: false, message: "Demo packages load only on the laptop demo, never on the shared site." };
   const db = getDb();
   const correlation_id = `demo-load-${Date.now()}`;
   const loaded: string[] = [];
