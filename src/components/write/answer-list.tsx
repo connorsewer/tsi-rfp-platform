@@ -13,6 +13,7 @@ import { countVerdicts } from "@/components/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
 import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
+import { confirmLeave } from "@/components/tsi/unsaved-guard";
 
 const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Mine", todraft: "To draft", review: "To review", approved: "Approved" };
 const VIRTUAL_AFTER = 200;
@@ -83,6 +84,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
       const next = ids[at < 0 ? 0 : Math.min(ids.length - 1, Math.max(0, at + step))];
       if (next && next !== selectedId) {
         e.preventDefault();
+        if (!confirmLeave()) return;
         router.push(href(next), { scroll: false });
       }
     }

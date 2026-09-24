@@ -7,6 +7,7 @@ import { loadLibraryRows } from "@/lib/library/load";
 import { searchLibrary } from "@/lib/library/search";
 import { actorName } from "@/lib/shell/people";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "@/components/library/labels";
+import { plainText } from "@/lib/text/rich";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export function GET(request: NextRequest) {
     lines.push(
       [
         f?.title ?? r.title,
-        f?.body ?? "",
+        plainText(f?.body ?? ""),
         trustLabel(r.trust),
         r.topic.map(topicLabel).join("; ") || "No topic",
         lobText(r.lob),

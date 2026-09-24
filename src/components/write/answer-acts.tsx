@@ -15,6 +15,7 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { plainText } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { citationAtoms, stripMarkers } from "./citations";
 import { ReviewLinkForm } from "./review-link-form";
 
@@ -56,7 +57,16 @@ const useActs = () => {
   return ctx;
 };
 
-/** Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save). */
+/** Leaving this answer means another question, another version, or another page. */
+function leavesAnswer(to: URL) {
+  const here = new URL(window.location.href);
+  return to.pathname !== here.pathname || ["requirement", "version"].some((k) => to.searchParams.get(k) !== here.searchParams.get(k));
+}
+
+/**
+ * Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save).
+ * The page keys it by answer (audit IX-25), and an unsaved edit asks before the page moves on.
+ */
 export function ActsProvider({ text, children }: { text: string; children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState(text);
@@ -67,6 +77,7 @@ export function ActsProvider({ text, children }: { text: string; children: React
     setDraft(text);
     setMode("idle");
   }
+  useUnsavedGuard(mode === "edit" && draft !== text, "Discard your changes to this answer?", leavesAnswer);
   const value = useMemo(() => ({ mode, setMode, text: draft, setText: setDraft, original: text }), [mode, draft, text]);
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
@@ -222,6 +233,8 @@ export function ActionBar(props: ActionBarProps) {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      // Audit IX-09: ⌘↵ and Esc typed in the Ask an expert sheet or the palette stay there.
+      if (e.defaultPrevented || overlayOpen()) return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key === "Enter") {
         if (mode === "edit") {
@@ -473,6 +486,12 @@ export function AskExpertSheet({
             e.preventDefault();
             act.run(action, { ...fields, open_question: question, domain });
           }}
+          onKeyDown={(e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !act.pending && question.trim() && domain) {
+              e.preventDefault();
+              e.currentTarget.requestSubmit();
+            }
+          }}
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor={qid} className="text-[13px] font-medium">
@@ -575,7 +594,7 @@ export function DraftThisAnswer({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || pending || writing) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || pending || writing || overlayOpen()) return;
       const key = e.key.toLowerCase();
       if (key === "d") {
         e.preventDefault();
@@ -645,6 +664,7 @@ function WriteYourself({ requirementId, characterLimit, write, onCancel }: { req
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || overlayOpen()) return;
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         save();
@@ -656,6 +676,7 @@ function WriteYourself({ requirementId, characterLimit, write, onCancel }: { req
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [save, cancel]);
+  useUnsavedGuard(!!text.trim(), "Discard what you wrote?", leavesAnswer);
 
   const count = plainText(text).length;
   const over = characterLimit !== null && count > characterLimit;

@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import { ai_runs } from "@/lib/domain/schema";
+import { plainText } from "@/lib/text/rich";
 
 /**
  * D-044. Jev reads whether a draft commits TSI to something the buyer could hold it to, so
@@ -26,7 +27,7 @@ export const BINDING_QUESTION: JudgeQuestion = {
 /** Drafts are long; the commitments sit in the text, not its tail. */
 const ANSWER_CHARS = 4000;
 
-const bindingState = (requirement: string, answer: string) => ({ requirement, draft: answer.slice(0, ANSWER_CHARS) });
+const bindingState = (requirement: string, answer: string) => ({ requirement, draft: plainText(answer).slice(0, ANSWER_CHARS) });
 
 /** The `prompt_hash` a TypeSafe read of this pair is logged under. */
 export const bindingPromptHash = (requirement: string, answer: string) => judgePromptHash(bindingState(requirement, answer), [BINDING_QUESTION]);
