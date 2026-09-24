@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
+import { updateRfpDetails } from "@/lib/rfp/details";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { instantOrNull } from "@/lib/time/zone";
 
@@ -70,6 +71,9 @@ function zonedLocalToIso(local: string, timezone: string): string {
   return instantOrNull(local, timezone) ?? local;
 }
 
+/** The owner form's choice: blank keeps what's there, "none" clears it, anything else is a person. */
+const pick = (chosen: string, current: string | null) => (chosen === "none" ? null : chosen || current);
+
 export interface AssignOwnerResult {
   ok: boolean;
   error?: string;
@@ -94,8 +98,8 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
   await db
     .update(rfp_opportunities)
     .set({
-      opportunity_owner_id: owner || before.opportunity_owner_id,
-      rfp_lead_id: lead || before.rfp_lead_id,
+      opportunity_owner_id: pick(owner, before.opportunity_owner_id),
+      rfp_lead_id: pick(lead, before.rfp_lead_id),
       updated_at: new Date().toISOString(),
     })
     .where(eq(rfp_opportunities.rfp_id, rfp_id));
@@ -113,8 +117,8 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
     metadata: {
       previous_owner_id: before.opportunity_owner_id,
       previous_lead_id: before.rfp_lead_id,
-      opportunity_owner_id: owner || before.opportunity_owner_id,
-      rfp_lead_id: lead || before.rfp_lead_id,
+      opportunity_owner_id: pick(owner, before.opportunity_owner_id),
+      rfp_lead_id: pick(lead, before.rfp_lead_id),
     },
   });
 
@@ -122,4 +126,24 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
   revalidatePath("/work");
   revalidatePath("/rfps");
   return { ok: true };
+}
+
+/** The RFP's name, issuer, solicitation number, line, entity and dates, fixed from the header. */
+export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean; message: string }> {
+  const f = (k: string) => String(formData.get(k) ?? "");
+  const rfp_id = f("rfp_id");
+  const r = updateRfpDetails(getDb(), {
+    rfp_id,
+    rfp_name: f("rfp_name"),
+    issuer_name: f("issuer_name"),
+    solicitation_number: f("solicitation_number"),
+    line_of_business: f("line_of_business"),
+    entity: f("entity"),
+    submission_deadline: f("submission_deadline"),
+    submission_timezone: f("submission_timezone"),
+    questions_deadline: f("questions_deadline"),
+    actor_id: DEMO_ACTOR_ID,
+  });
+  if (r.ok && r.changed.length) revalidatePath("/", "layout");
+  return { ok: r.ok, message: r.message };
 }

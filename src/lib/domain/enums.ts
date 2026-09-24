@@ -393,7 +393,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "outcome.debrief_recorded", "response_item.outcome_marked",
-  "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
+  "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited",
   "agent_key.created", "agent_key.revoked", "agent_request.created", "agent_request.decided",
   "zoho.rfps_imported",
 ] as const;
