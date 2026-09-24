@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
-import { countGrouped } from "@/lib/format/count";
 import { fmt } from "./labels";
 
 // LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.

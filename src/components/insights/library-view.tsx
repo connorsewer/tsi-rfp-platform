@@ -10,7 +10,6 @@ import type { GapGroup } from "@/lib/insights/gaps";
 import type { LibraryInsights, MonthDue, TopicTrust, UsedAnswer } from "@/lib/insights/library";
 import { cn } from "@/lib/utils";
 import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
-import { TSI_ZONE } from "@/lib/time/zone";
 
 /**
  * Insights › Library. How much of the library can be used as is, by topic; what comes due for
