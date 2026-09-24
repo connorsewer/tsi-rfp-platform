@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ClockAlert } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
@@ -14,7 +14,11 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { PendingApproval } from "@/components/tsi/pending-approval";
-import { Tag } from "@/components/tsi/state-pill";
+import { Meter } from "@/components/tsi/meter";
+import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { TextLink } from "@/components/tsi/text-link";
+import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
 import { NEXT_ACTION } from "@/lib/decide/decision";
@@ -59,18 +63,10 @@ interface Summary {
   days_remaining?: number | null;
 }
 
-/** A decided value: solid, neutral, with the person's name. Decisions aren't verdicts. */
-function Recorded({ value, by }: { value: string; by: string }) {
-  return <GovernanceChip family="neutral" icon="user-check" label={label(value)} by={by} />;
-}
-
-function Suggested({ value }: { value: string }) {
-  return <GovernanceChip family="neutral" icon="circle-dashed" label={label(value)} suggested />;
-}
-
 /**
- * docs/ui/pages/decide.md Decision (WO-UI-24). The package in the order a decision is
- * made, as one numbered reading column, then the forms in the order they become possible.
+ * docs/ui/pages/decide.md Decision (WO-UI-24). The package in the order a decision is made,
+ * as one numbered reading column; beside it a rail with the suggestion, the verdict and the
+ * act that is open now (design plan: the act never sits below the reading).
  */
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
   const { rfp_id } = await params;
@@ -93,54 +89,35 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const canDecide = rfp.lifecycle_state === "decision_pending" || rfp.lifecycle_state === "work_started_decision_pending";
   const canAuthorize = rfp.lifecycle_state === "decision_pending";
   const canAssignTier = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
-  const actOpen = canDecide || canAuthorize || canAssignTier;
   const pkgRun = runs.find((r) => r.id === pkg?.ai_run_id);
 
-  const toolbar = (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-2">
-      <p className="text-[13px] text-muted-foreground">
-        {pkg ? (
-          <>
-            Decision package version {pkg.version}, generated {formatDateTime(pkg.generated_at)}
-            {pkgRun && (
-              <>
-                {" · "}
-                <Link href={`?ev=run:${pkgRun.id}`} scroll={false} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
-                  Show the run
-                </Link>
-              </>
-            )}
-          </>
-        ) : (
-          "The recommendation is the system's. The decision is a person's, with their name and reasoning on it."
-        )}
-      </p>
-      <div className="ml-auto">
-        <ActionButton
-          rfpId={rfp_id}
-          run={runDecisionPackage}
-          what="package"
-          label={pkg ? "Generate a new version" : "Generate the decision package"}
-          busyLabel="Writing the decision package"
-          variant={pkg ? "outline" : "default"}
-          running={isJobLive(latestStepJob(db, rfp_id, "decision_package"))}
-        />
-      </div>
-    </div>
+  const running = isJobLive(latestStepJob(db, rfp_id, "decision_package"));
+  const generate = (
+    <ActionButton
+      rfpId={rfp_id}
+      run={runDecisionPackage}
+      what="package"
+      label={pkg ? "Generate a new version" : "Generate the decision package"}
+      busyLabel="Writing the decision package"
+      variant={pkg ? "outline" : "default"}
+      running={running}
+    />
   );
 
   if (!pkg) {
     return (
-      <div className="flex max-w-[68ch] flex-col gap-3">
-        {toolbar}
-        <p className="rounded-md border border-border bg-surface px-4 py-8 text-[13px] text-muted-foreground">No decision package yet. Generate one once extraction has run.</p>
-        <section aria-labelledby="track-record-h" className="flex flex-col gap-2 pt-2">
-          <h2 id="track-record-h" className="text-[13px] font-medium">
-            Track record
-          </h2>
+      <PageFrame width="split">
+        <EmptyState
+          variant="panel"
+          title="No decision package yet"
+          body="The package reads the extraction: gates, attractiveness, feasibility, risk and the tier. Generate it once extraction has run."
+          action={generate}
+        />
+        <section aria-labelledby="track-record-h" className="flex flex-col gap-3">
+          <SectionHeading id="track-record-h" title="Track record" />
           <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
         </section>
-      </div>
+      </PageFrame>
     );
   }
 
@@ -159,300 +136,345 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const riskLines = factorLines("Risk", risk.risks);
   const sla = policy.decision.decision_sla_hours;
   const tierSuggested = tierRec?.recommendation.recommended_tier ?? pkg.recommended_support_tier;
+  const now = new Date();
+  const overdue = !final && !!pkg.decision_due_at && Date.parse(pkg.decision_due_at) < now.getTime();
 
-  const score = (d: DimensionName) =>
-    typeof scores[d] === "number" ? (
-      <span className="text-xs text-muted-foreground tabular-nums">judge {scores[d]!.toFixed(2)} of 5</span>
-    ) : (
-      <span className="text-xs text-muted-foreground">not scored</span>
-    );
+  /** The level in words, then the judge's score as a bar out of 5. */
+  const reading = (level: string | undefined, d: DimensionName) => (
+    <span className="inline-flex items-baseline gap-2">
+      {level && <span className="text-meta font-medium text-muted-foreground">{label(level)}</span>}
+      {typeof scores[d] === "number" ? (
+        <Meter value={scores[d]!} max={5} label="Judge score" valueText={`${scores[d]!.toFixed(2)} of 5`} barClassName="w-14 self-center" />
+      ) : (
+        <span className="text-meta text-tertiary">Not scored</span>
+      )}
+    </span>
+  );
 
-  return (
-    <div className="@container flex max-w-[68ch] flex-col">
-      <DecideKeys hasForm={canDecide} />
-      {toolbar}
+  const rail = (
+    <aside
+      aria-label="Recommendation and decision"
+      className="flex min-w-0 flex-col gap-6 @min-[56rem]:sticky @min-[56rem]:top-0 @min-[56rem]:-mr-2 @min-[56rem]:max-h-[calc(100dvh-12rem)] @min-[56rem]:overflow-y-auto @min-[56rem]:pr-2 @min-[56rem]:pb-4"
+    >
+      <section aria-labelledby="rec-h" className="flex flex-col gap-1.5">
+        <h2 id="rec-h" className="text-label-xs font-medium tracking-wide text-tertiary uppercase">
+          Suggested
+        </h2>
+        <p className="text-title-sm font-semibold">{label(pkg.recommended_decision)}</p>
+        <ConfidenceMeter value={pkg.recommendation_confidence} showName />
+      </section>
 
-      <div className="rounded-md border border-border bg-surface px-3">
-        <Section n={1} id="s-recommendation" title="Recommendation" ev={runEv}>
-          <p className="flex flex-wrap items-center gap-2 text-[13px]">
-            System recommendation: <Suggested value={pkg.recommended_decision} />
-            <ConfidenceMeter value={pkg.recommendation_confidence} />
-          </p>
-          {pkg.executive_summary && <p className="text-[13px] text-pretty">{pkg.executive_summary}</p>}
-          <div className="mt-1 flex flex-col gap-1.5 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
-            {final ? (
-              <>
-                <p className="flex flex-wrap items-center gap-2">
-                  Final decision: <Recorded value={final.decision} by={who(final.decision_owner_id)} />
-                  <span className="text-muted-foreground">{formatDateTime(final.decided_at)}</span>
-                  {final.override_flag && <Tag>Override</Tag>}
-                </p>
-                <p className="text-muted-foreground">
-                  Recorded {lower(final.decision)}. The system suggested {lower(final.system_recommendation)}. {label(final.decision_source)} lane.
-                </p>
-                <p className="text-pretty">{final.rationale}</p>
-                {final.override_reason && final.override_reason !== final.rationale && <p className="text-pretty text-muted-foreground">Override reason: {final.override_reason}</p>}
-                {final.conditions.length > 0 && <p className="text-pretty text-muted-foreground">Conditions: {final.conditions.join("; ")}</p>}
-                {final.next_action && <p className="text-muted-foreground">Next action: {final.next_action}</p>}
-              </>
-            ) : (
-              <p className="text-muted-foreground">Final decision: not yet recorded</p>
+      <section aria-labelledby="verdict-h" className="flex flex-col gap-1.5 border-t border-border pt-5">
+        <h2 id="verdict-h" className="text-label-xs font-medium tracking-wide text-tertiary uppercase">
+          Decision
+        </h2>
+        {final ? (
+          <>
+            <p className="text-title-sm font-semibold">{label(final.decision)}</p>
+            <p className="text-meta text-muted-foreground">
+              {who(final.decision_owner_id)} · {formatDateTime(final.decided_at)}
+              {final.override_flag && <> · over the suggestion of {lower(final.system_recommendation)}</>}
+            </p>
+            <p className="text-table text-pretty">{final.rationale}</p>
+            {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
+            {final.conditions.length > 0 && <Quiet>Conditions: {final.conditions.join("; ")}</Quiet>}
+            {final.next_action && <Quiet>Next: {final.next_action}</Quiet>}
+            <p className="text-meta text-tertiary">{label(final.decision_source)} lane</p>
+            {decisions.length > 1 && (
+              <details className="text-table">
+                <summary className="w-fit cursor-pointer rounded-xs text-meta text-muted-foreground outline-none focus-visible:focus-ring">Earlier decisions ({decisions.length - 1})</summary>
+                <ul className="mt-1.5 flex flex-col gap-1 text-meta">
+                  {decisions.slice(1).map((d) => (
+                    <li key={d.bid_decision_id}>
+                      <span className="font-medium">{label(d.decision)}</span>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {who(d.decision_owner_id)} · {formatDateTime(d.decided_at)}
+                        {d.override_flag && " · override"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
-          </div>
-          {decisions.length > 1 && (
-            <details className="text-[13px]">
-              <summary className="cursor-pointer text-muted-foreground">Earlier decisions ({decisions.length - 1})</summary>
-              <ul className="mt-1.5 flex flex-col gap-1">
-                {decisions.slice(1).map((d) => (
-                  <li key={d.bid_decision_id} className="flex flex-wrap items-center gap-2">
-                    <Recorded value={d.decision} by={who(d.decision_owner_id)} />
-                    <span className="text-muted-foreground">{formatDateTime(d.decided_at)}</span>
-                    {d.override_flag && <Tag>Override</Tag>}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </Section>
-      </div>
+          </>
+        ) : (
+          <>
+            <p className="text-title-sm font-semibold text-muted-foreground">Not recorded yet</p>
+            {pkg.decision_due_at && (
+              <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-medium text-foreground" : "text-muted-foreground")}>
+                {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
+                {overdue ? "Was due" : "Decide by"} {formatDateTime(pkg.decision_due_at)}
+              </p>
+            )}
+          </>
+        )}
+      </section>
 
-      {(canDecide || !final) && (
-        <section aria-labelledby="pursue-h" className="mt-6 flex flex-col gap-3">
-          <h2 id="pursue-h" className="text-[13px] font-semibold">
+      {canDecide && (
+        <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-border pt-5">
+          <h2 id="pursue-h" className="text-title-sm font-semibold">
             Record the pursue decision
           </h2>
-          {canDecide ? (
-            <DecisionForm
-              rfpId={rfp_id}
-              actorId={DEMO_ACTOR_ID}
-              systemRecommendation={pkg.recommended_decision}
-              decisionPackageId={pkg.decision_package_id}
-              executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
-              evidence={[
-                { value: `package:${pkg.decision_package_id}:gates`, label: "Blockers and conditions" },
-                { value: `package:${pkg.decision_package_id}:attractiveness`, label: "Attractiveness" },
-                { value: `package:${pkg.decision_package_id}:feasibility`, label: "Feasibility" },
-                { value: `package:${pkg.decision_package_id}:risk`, label: "Risk" },
-                { value: `package:${pkg.decision_package_id}:tier`, label: "Support tier" },
-                { value: `package:${pkg.decision_package_id}:missing`, label: "Missing information" },
-              ]}
-              nextActions={NEXT_ACTION}
-              submit={submitBidDecision}
-            />
-          ) : (
-            <Quiet>
-              {final ? "The decision above is the record. " : ""}A decision is recorded only while one is pending. This RFP reads {lower(rfp.lifecycle_state)}.
-            </Quiet>
-          )}
-        </section>
-      )}
-
-      {canAuthorize && (
-        <section aria-labelledby="pre-h" className="mt-6 flex flex-col gap-3 border-t border-border pt-5">
-          <h2 id="pre-h" className="text-[13px] font-semibold">
-            Or authorize work before the decision
-          </h2>
-          <PreDecisionForm
+          <DecisionForm
             rfpId={rfp_id}
             actorId={DEMO_ACTOR_ID}
-            defaultCapHours={policy.decision.pre_decision_effort_cap_hours.value}
-            capApprover={policy.decision.pre_decision_effort_cap_hours.approver}
-            permitted={policy.decision.pre_decision_permitted_task_types.value}
-            prohibited={policy.decision.pre_decision_prohibited_task_types.value}
-            submit={submitPreDecisionAuthorization}
+            systemRecommendation={pkg.recommended_decision}
+            decisionPackageId={pkg.decision_package_id}
+            executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
+            evidence={[
+              { value: `package:${pkg.decision_package_id}:gates`, label: "Blockers and conditions" },
+              { value: `package:${pkg.decision_package_id}:attractiveness`, label: "Attractiveness" },
+              { value: `package:${pkg.decision_package_id}:feasibility`, label: "Feasibility" },
+              { value: `package:${pkg.decision_package_id}:risk`, label: "Risk" },
+              { value: `package:${pkg.decision_package_id}:tier`, label: "Support tier" },
+              { value: `package:${pkg.decision_package_id}:missing`, label: "Missing information" },
+            ]}
+            nextActions={NEXT_ACTION}
+            submit={submitBidDecision}
           />
         </section>
       )}
+      {!canDecide && !final && (
+        <Quiet className="border-t border-border pt-5">A decision is recorded only while one is pending. This RFP reads {lower(rfp.lifecycle_state)}.</Quiet>
+      )}
+
+      {canAuthorize && (
+        <details className="group/pre border-t border-border pt-5">
+          <summary className="w-fit cursor-pointer rounded-xs text-table font-medium outline-none select-none focus-visible:focus-ring">Or authorize work before the decision</summary>
+          <div className="mt-3">
+            <PreDecisionForm
+              rfpId={rfp_id}
+              actorId={DEMO_ACTOR_ID}
+              defaultCapHours={policy.decision.pre_decision_effort_cap_hours.value}
+              capApprover={policy.decision.pre_decision_effort_cap_hours.approver}
+              permitted={policy.decision.pre_decision_permitted_task_types.value}
+              prohibited={policy.decision.pre_decision_prohibited_task_types.value}
+              submit={submitPreDecisionAuthorization}
+            />
+          </div>
+        </details>
+      )}
 
       {canAssignTier && (
-        <section aria-labelledby="tier-h" className="mt-6 flex flex-col gap-3 border-t border-border pt-5">
-          <h2 id="tier-h" className="text-[13px] font-semibold">
+        <section aria-labelledby="tier-h" className="flex flex-col gap-3 border-t border-border pt-5">
+          <h2 id="tier-h" className="text-title-sm font-semibold">
             Assign the support tier
           </h2>
           <TierForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} recommendedTier={tierSuggested} submit={submitTierAssignment} />
-          <details className="text-[13px]">
-            <summary className="cursor-pointer text-muted-foreground">What each tier covers</summary>
-            <div className="mt-2 grid gap-3 @min-[560px]:grid-cols-3">
-              {(Object.keys(TIER_DELIVERABLES) as Array<keyof typeof TIER_DELIVERABLES>).map((t) => (
-                <div key={t} className="flex flex-col gap-1">
-                  <h3 className="text-xs font-medium">{label(t)}</h3>
-                  <Plain items={TIER_DELIVERABLES[t]} empty="" />
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              Service packages are the vault&rsquo;s proposed set. <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />
-            </p>
-          </details>
         </section>
       )}
-      {/* Audit D-05: the summary and the open act lead; the full package is reading, folded while an act waits. */}
-      <details open={!actOpen} className="mt-6">
-        <summary className="w-fit cursor-pointer rounded-xs text-[13px] font-semibold outline-none select-none focus-visible:outline-2 focus-visible:outline-focus">
-          The full package
-          <span className="ml-2 font-normal text-muted-foreground">Deadline, gates, attractiveness, feasibility, risk, tier, missing information, track record and audit</span>
-        </summary>
-        <div className="mt-3 rounded-md border border-border bg-surface px-3">
-          <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
-            <p className="text-[13px]">
-              {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
-              {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
-            </p>
-            <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final?.decided_at ?? null, now: new Date(), fmt: day })}</Quiet>
-            {auth && (
-              <p className="flex flex-wrap items-center gap-2 text-[13px]">
-                Pre-decision work: <Recorded value={`${auth.effort_cap_hours} hours`} by={who(auth.authorized_by)} />
-                <span className="text-muted-foreground">
-                  {formatDateTime(auth.authorized_at)} · {lower(auth.status)}
-                </span>
-              </p>
-            )}
-          </Section>
+    </aside>
+  );
 
-          <Section
-            n={3}
-            id="s-gates"
-            title="Candidate blockers and conditions"
-            ev={firstCite(gateLines)}
-            aside={
-              <Link href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-xs text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
-                {gateCount} gates
-              </Link>
-            }
-          >
-            {gate.classification && (
-              <p className="flex flex-wrap items-center gap-2 text-[13px]">
-                Across the gates: <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />
-              </p>
-            )}
-            <Lines lines={gateLines} empty="No candidate blocker and no condition came back. A gate never closes an RFP on its own; a person reads it." />
-          </Section>
-
-          <Section n={4} id="s-attractiveness" title="Attractiveness" ev={firstCite(attrLines)} aside={<>{attr.level && <Tag>{label(attr.level)}</Tag>}{score("attractiveness")}</>}>
-            <Lines lines={attrLines} empty="No factors came back. That isn't the same as no factors." />
-          </Section>
-
-          <Section
-            n={5}
-            id="s-feasibility"
-            title="Delivery feasibility"
-            ev={firstCite(feasLines)}
-            aside={
+  return (
+    <PageFrame width="wide">
+      <DecideKeys hasForm={canDecide} />
+      <SectionHeading
+        title="Decision package"
+        meta={
+          <>
+            Version {pkg.version} · {formatDateTime(pkg.generated_at)}
+            {pkgRun && (
               <>
-                {feas.level && <Tag>{label(feas.level)}</Tag>}
-                {score("delivery_feasibility")}
-                {typeof feas.days_remaining === "number" && <span className="text-xs text-muted-foreground">{feas.days_remaining} days to the deadline</span>}
+                {" · "}
+                <TextLink href={`?ev=run:${pkgRun.id}`} scroll={false}>
+                  Show the run
+                </TextLink>
               </>
-            }
-          >
-            <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
-          </Section>
-
-          <Section n={6} id="s-risk" title="Risk" ev={firstCite(riskLines)} aside={risk.level && <Tag>{label(risk.level)}</Tag>}>
-            <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
-            <ContractTermsList rfpId={rfp_id} terms={terms} />
-          </Section>
-
-          <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
-            {tierRec ? (
-              <>
-                <p className="flex flex-wrap items-center gap-2 text-[13px]">
-                  Suggested tier: <Suggested value={tierRec.recommendation.recommended_tier} />
-                  <ConfidenceMeter value={tierRec.recommendation.confidence} />
-                </p>
-                <Quiet className="text-foreground">{tierRec.recommendation.rationale}</Quiet>
-                {tierRec.recommendation.capacity_impact && <Quiet>Capacity: {tierRec.recommendation.capacity_impact}</Quiet>}
-              </>
-            ) : (
-              <p className="flex flex-wrap items-center gap-2 text-[13px]">
-                From the package: <Suggested value={pkg.recommended_support_tier} />
-              </p>
             )}
-            {tiers.map((t) => (
-              <div key={t.support_tier_assignment_id} className="flex flex-col gap-1 text-[13px]">
-                <p className="flex flex-wrap items-center gap-2">
-                  Assigned: <Recorded value={t.assigned_tier} by={who(t.assigned_by)} />
-                  <span className="text-muted-foreground">{formatDateTime(t.assigned_at)}</span>
-                  {t.override_flag && <Tag>Override</Tag>}
+          </>
+        }
+        actions={generate}
+      />
+
+      <div className="grid gap-x-10 gap-y-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-8 @min-[56rem]:order-first">
+          <div className="border-t border-border">
+            <Section n={1} id="s-recommendation" title="Summary" ev={runEv}>
+              {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
+            </Section>
+
+            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
+              <p className="text-table">
+                {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
+                {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
+              </p>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final?.decided_at ?? null, now, fmt: day })}</Quiet>
+              {auth && (
+                <p className="text-table">
+                  Pre-decision work: <span className="font-medium">{auth.effort_cap_hours} hours</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · authorized by {who(auth.authorized_by)} · {formatDateTime(auth.authorized_at)} · {lower(auth.status)}
+                  </span>
                 </p>
-                {t.override_flag && <Quiet>The suggestion was {lower(t.recommended_tier)}. {t.override_reason}</Quiet>}
-                {t.deliverables.length > 0 && (
-                  <details>
-                    <summary className="cursor-pointer text-muted-foreground">What this tier covers ({t.deliverables.length})</summary>
-                    <div className="mt-1.5">
-                      <Plain items={t.deliverables} empty="" />
+              )}
+            </Section>
+
+            <Section
+              n={3}
+              id="s-gates"
+              title="Candidate blockers and conditions"
+              ev={firstCite(gateLines)}
+              aside={
+                <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-meta">
+                  {gateCount} gates
+                </TextLink>
+              }
+            >
+              {gate.classification && (
+                <p className="flex flex-wrap items-center gap-2 text-table">
+                  Across the gates: <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />
+                </p>
+              )}
+              <Lines lines={gateLines} empty="No candidate blocker and no condition came back. A gate never closes an RFP on its own; a person reads it." />
+            </Section>
+
+            <Section n={4} id="s-attractiveness" title="Attractiveness" ev={firstCite(attrLines)} aside={reading(attr.level, "attractiveness")}>
+              <Lines lines={attrLines} empty="No factors came back. That isn't the same as no factors." />
+            </Section>
+
+            <Section
+              n={5}
+              id="s-feasibility"
+              title="Delivery feasibility"
+              ev={firstCite(feasLines)}
+              aside={
+                <>
+                  {reading(feas.level, "delivery_feasibility")}
+                  {typeof feas.days_remaining === "number" && <span className="text-meta text-muted-foreground tabular-nums">{feas.days_remaining} days to the deadline</span>}
+                </>
+              }
+            >
+              <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
+            </Section>
+
+            <Section n={6} id="s-risk" title="Risk" ev={firstCite(riskLines)} aside={risk.level && <span className="text-meta font-medium text-muted-foreground">{label(risk.level)}</span>}>
+              <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
+              <ContractTermsList rfpId={rfp_id} terms={terms} />
+            </Section>
+
+            <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
+              {tierRec ? (
+                <>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
+                    <span>
+                      Suggested: <span className="font-medium">{label(tierRec.recommendation.recommended_tier)}</span>
+                    </span>
+                    <ConfidenceMeter value={tierRec.recommendation.confidence} />
+                  </p>
+                  <Quiet className="text-foreground">{tierRec.recommendation.rationale}</Quiet>
+                  {tierRec.recommendation.capacity_impact && <Quiet>Capacity: {tierRec.recommendation.capacity_impact}</Quiet>}
+                </>
+              ) : (
+                <p className="text-table">
+                  From the package: <span className="font-medium">{label(pkg.recommended_support_tier)}</span>
+                </p>
+              )}
+              {tiers.map((t) => (
+                <div key={t.support_tier_assignment_id} className="flex flex-col gap-1 text-table">
+                  <p>
+                    Assigned: <span className="font-medium">{label(t.assigned_tier)}</span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {who(t.assigned_by)} · {formatDateTime(t.assigned_at)}
+                      {t.override_flag && " · over the suggestion"}
+                    </span>
+                  </p>
+                  {t.override_flag && <Quiet>The suggestion was {lower(t.recommended_tier)}. {t.override_reason}</Quiet>}
+                  {t.deliverables.length > 0 && (
+                    <details>
+                      <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none focus-visible:focus-ring">What this tier covers ({t.deliverables.length})</summary>
+                      <div className="mt-1.5">
+                        <Plain items={t.deliverables} empty="" />
+                      </div>
+                    </details>
+                  )}
+                </div>
+              ))}
+              {!tierRec && tiers.length === 0 && canAssignTier && (
+                <div>
+                  <ActionButton
+                    rfpId={rfp_id}
+                    run={runTierRecommendation}
+                    what="tier recommendation"
+                    label="Run the tier recommendation"
+                    busyLabel="Suggesting a support tier"
+                    running={isJobLive(latestStepJob(db, rfp_id, "tier_recommendation"))}
+                  />
+                </div>
+              )}
+              <details className="text-table">
+                <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none focus-visible:focus-ring">What each tier covers</summary>
+                <div className="mt-2 grid gap-3 @min-[40rem]:grid-cols-3">
+                  {(Object.keys(TIER_DELIVERABLES) as Array<keyof typeof TIER_DELIVERABLES>).map((t) => (
+                    <div key={t} className="flex flex-col gap-1">
+                      <h3 className="text-meta font-medium">{label(t)}</h3>
+                      <Plain items={TIER_DELIVERABLES[t]} empty="" />
                     </div>
-                  </details>
-                )}
-              </div>
-            ))}
-            {!tierRec && tiers.length === 0 && canAssignTier && (
-              <div>
-                <ActionButton
-                  rfpId={rfp_id}
-                  run={runTierRecommendation}
-                  what="tier recommendation"
-                  label="Run the tier recommendation"
-                  busyLabel="Suggesting a support tier"
-                  running={isJobLive(latestStepJob(db, rfp_id, "tier_recommendation"))}
-                />
-              </div>
-            )}
-          </Section>
+                  ))}
+                </div>
+                <p className="mt-2 flex items-center gap-2 text-meta text-muted-foreground">
+                  Service packages are the vault&rsquo;s proposed set. <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />
+                </p>
+              </details>
+            </Section>
 
-          <Section n={8} id="s-missing" title="Missing information and assumptions">
-            <div className="grid gap-3 @min-[560px]:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-xs font-medium text-muted-foreground">Missing information</h3>
-                <Plain items={pkg.missing_information} empty="Nothing was flagged as missing." />
+            <Section n={8} id="s-missing" title="Missing information and assumptions">
+              <div className="grid gap-3 @min-[40rem]:grid-cols-2">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-meta font-medium text-muted-foreground">Missing information</h3>
+                  <Plain items={pkg.missing_information} empty="Nothing was flagged as missing." />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-meta font-medium text-muted-foreground">Assumptions this rests on</h3>
+                  <Plain items={pkg.material_assumptions} empty="No assumptions were declared." />
+                </div>
               </div>
-              <div className="flex flex-col gap-1">
-                <h3 className="text-xs font-medium text-muted-foreground">Assumptions this rests on</h3>
-                <Plain items={pkg.material_assumptions} empty="No assumptions were declared." />
-              </div>
-            </div>
-          </Section>
+            </Section>
 
-          <Section n={9} id="s-track-record" title="Track record">
-            <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
-          </Section>
+            <Section n={9} id="s-track-record" title="Track record">
+              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
+            </Section>
 
-          <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>
-            <ul className="flex flex-col gap-1 text-[13px]">
-              {runs.map((r) => (
-                <li key={r.id}>
-                  <Link href={`?ev=run:${r.id}`} scroll={false} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
-                    {TASK_WORDS[r.task_id] ?? r.task_id} run
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {" "}
-                    · {r.tier} tier · {formatDateTime(r.generated_at)}
-                  </span>
-                </li>
-              ))}
-              {events.map((e) => (
-                <li key={e.sequence}>
-                  <Link href={`?ev=event:${e.sequence}`} scroll={false} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
-                    {EVENT_WORDS[e.event_type] ?? label(e.event_type)}
-                  </Link>
-                  <span className="text-muted-foreground">
-                    {" "}
-                    · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {formatDateTime(e.event_at)}
-                  </span>
-                </li>
-              ))}
-              {runs.length === 0 && events.length === 0 && <li className="text-muted-foreground">No runs or events recorded for this decision yet.</li>}
-            </ul>
-          </Section>
+            <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>
+              <ul className="flex flex-col gap-1 text-table">
+                {runs.map((r) => (
+                  <li key={r.id}>
+                    <TextLink href={`?ev=run:${r.id}`} scroll={false}>
+                      {TASK_WORDS[r.task_id] ?? r.task_id} run
+                    </TextLink>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {r.tier} tier · {formatDateTime(r.generated_at)}
+                    </span>
+                  </li>
+                ))}
+                {events.map((e) => (
+                  <li key={e.sequence}>
+                    <TextLink href={`?ev=event:${e.sequence}`} scroll={false}>
+                      {EVENT_WORDS[e.event_type] ?? label(e.event_type)}
+                    </TextLink>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {formatDateTime(e.event_at)}
+                    </span>
+                  </li>
+                ))}
+                {runs.length === 0 && events.length === 0 && <li className="text-muted-foreground">No runs or events recorded for this decision yet.</li>}
+              </ul>
+            </Section>
+          </div>
+
+          <section aria-labelledby="whatif-h" className="flex flex-col gap-3">
+            <SectionHeading id="whatif-h" title="What-if weights" meta="Nothing is saved and no model runs" />
+            <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
+          </section>
         </div>
 
-        <section aria-labelledby="whatif-h" className="mt-6 flex flex-col gap-2">
-          <h2 id="whatif-h" className="text-[13px] font-semibold">
-            What-if weights. Nothing is saved and no model runs.
-          </h2>
-          <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
-        </section>
-      </details>
-    </div>
+        <div className="order-first min-w-0 @min-[56rem]:order-none">{rail}</div>
+      </div>
+    </PageFrame>
   );
 }
