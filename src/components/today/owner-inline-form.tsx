@@ -9,7 +9,7 @@ import type { AssignOwnerResult } from "@/app/work/actions";
 import { ActBar, DetailScroll } from "./act-parts";
 
 const SELECT =
-  "h-(--control-h) w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-control w-full rounded-sm border border-input bg-surface px-2 text-table outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /**
  * assign_owner inline (WO-UI-06). The RFP header's OwnerForm is a dialog, so
@@ -64,7 +64,7 @@ export function OwnerInlineForm({
       <input type="hidden" name="actor_id" value={actorId} />
       <DetailScroll>
         {head}
-        <div className="mt-[18px] grid max-w-xl gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid max-w-xl gap-4 sm:grid-cols-2">
           {(
             [
               ["opportunity_owner_id", "Opportunity owner", "Accountable for the pursuit", owner, setOwner],
@@ -72,7 +72,7 @@ export function OwnerInlineForm({
             ] as const
           ).map(([name, text, help, value, set]) => (
             <div key={name} className="grid gap-1.5">
-              <label htmlFor={`today_${name}`} className="text-[13px] font-medium">
+              <label htmlFor={`today_${name}`} className="text-table font-medium">
                 {text}
               </label>
               <select id={`today_${name}`} name={name} value={value} onChange={(e) => set(e.target.value)} className={SELECT} aria-describedby={`today_${name}_help`}>
@@ -83,20 +83,20 @@ export function OwnerInlineForm({
                   </option>
                 ))}
               </select>
-              <p id={`today_${name}_help`} className="text-xs text-muted-foreground">
+              <p id={`today_${name}_help`} className="text-meta text-muted-foreground">
                 {help}
               </p>
             </div>
           ))}
         </div>
         {error && (
-          <p role="alert" className="mt-3 text-[13px] text-gov-contradicts">
+          <p role="alert" className="mt-3 text-table text-gov-contradicts">
             {error}
           </p>
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        {!ready && <span className="text-xs text-muted-foreground">Choose an owner, a lead, or both</span>}
+        {!ready && <span className="text-meta text-muted-foreground">Choose an owner, a lead, or both</span>}
         <Button type="submit" data-primary-act disabled={pending || !ready} aria-busy={pending}>
           {pending ? "Assigning…" : "Assign"}
           <KbdHint onDark>⌘↵</KbdHint>

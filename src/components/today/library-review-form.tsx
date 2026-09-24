@@ -98,26 +98,26 @@ export function LibraryReviewForm({
     >
       <DetailScroll>
         {head}
-        <section aria-labelledby={`${ids}-title`} className="mt-[18px] flex max-w-2xl flex-col gap-3">
+        <section aria-labelledby={`${ids}-title`} className="mt-5 flex flex-col gap-3">
           <div className="flex items-baseline gap-2">
-            <h3 id={`${ids}-title`} className="min-w-0 text-[15px] leading-6 font-semibold text-pretty">
+            <h3 id={`${ids}-title`} className="min-w-0 text-reading font-semibold text-pretty">
               {item.title}
             </h3>
-            <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">{total} to go</span>
+            <span className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums">{total} to go</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
             Now <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
             <Link href={`/content/${item.id}`} className="text-link underline-offset-2 hover:underline">
               Open the item
             </Link>
           </div>
-          <div className="max-h-64 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[13px] leading-5 text-pretty">
+          <div className="max-h-64 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-table leading-5 text-pretty">
             <RichBlocks text={item.body} blockClassName="mb-2 last:mb-0" />
           </div>
-          <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+          <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
             {item.facts.map(([k, v]) => (
               <div key={k} className="contents">
-                <dt className="text-xs text-muted-foreground">{k}</dt>
+                <dt className="text-meta text-muted-foreground">{k}</dt>
                 <dd className="min-w-0 break-words">{v}</dd>
               </div>
             ))}
@@ -151,14 +151,14 @@ export function LibraryReviewForm({
             <Textarea id={`${ids}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14" rows={2} placeholder="Saved with your name" />
           </div>
           {error && (
-            <p role="alert" className="text-[13px] text-gov-contradicts">
+            <p role="alert" className="text-table text-gov-contradicts">
               {error}
             </p>
           )}
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
-        {missing && <span className="text-xs text-muted-foreground">{missing}</span>}
+        {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
         {items.length > 1 && (
           <Button type="button" variant="ghost" disabled={pending} onClick={() => pick(items[(index + 1) % items.length].id)}>
             Skip for now

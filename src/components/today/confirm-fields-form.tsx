@@ -75,21 +75,24 @@ export function ConfirmFieldsForm({
     });
   }
 
+  // Exceptions only (design audit UI-02): when every field is in the same state, the heading says it once.
+  const uniform = new Set(fields.map((f) => f.status)).size <= 1;
+
   return (
     <form data-act-form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
       <DetailScroll>
         {head}
-        <div className="mt-[18px] mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="text-[13px] font-semibold text-foreground">{missingOnly ? "Missing" : "Open"}</span>
+        <div className="mt-5 mb-2 flex items-center gap-2 text-meta text-muted-foreground">
+          <span className="text-table font-semibold text-foreground">{missingOnly ? "Missing" : "Open"}</span>
           {fields.length} {fields.length === 1 ? "field" : "fields"}
         </div>
-        <div className="overflow-hidden rounded-md border border-border bg-surface">
-          <table className="w-full border-separate border-spacing-0 text-[13px]" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
+        <div className="border-y border-border">
+          <table className="w-full border-separate border-spacing-0 text-table" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
             <thead>
-              <tr className="text-left text-xs text-muted-foreground">
-                <th className="h-[30px] border-b border-border bg-surface-subtle px-3 font-medium">Field</th>
-                <th className="h-[30px] w-[120px] border-b border-border bg-surface-subtle px-3 font-medium">Status</th>
-                <th className="h-[30px] w-[46%] border-b border-border bg-surface-subtle px-3 font-medium">Your value</th>
+              <tr className="text-left text-meta text-muted-foreground">
+                <th className="h-row-head border-b border-border bg-surface-subtle px-3 font-medium">Field</th>
+                {!uniform && <th className="h-row-head w-[120px] border-b border-border bg-surface-subtle px-3 font-medium">Status</th>}
+                <th className="h-row-head w-[46%] border-b border-border bg-surface-subtle px-3 font-medium">Your value</th>
               </tr>
             </thead>
             <tbody>
@@ -105,9 +108,11 @@ export function ConfirmFieldsForm({
                         {f.critical && <Tag>Critical date</Tag>}
                       </label>
                     </td>
-                    <td className={`h-10 px-3 ${last ? "" : "border-b border-border"}`}>
-                      <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
-                    </td>
+                    {!uniform && (
+                      <td className={`h-10 px-3 ${last ? "" : "border-b border-border"}`}>
+                        <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
+                      </td>
+                    )}
                     <td className={`h-10 px-3 py-1.5 ${last ? "" : "border-b border-border"}`}>
                       <FieldValueInput
                         name={f.name}
@@ -119,9 +124,9 @@ export function ConfirmFieldsForm({
                         aria-invalid={errors[f.id] ? true : undefined}
                         aria-describedby={errors[f.id] ? `${id}_error` : undefined}
                       />
-                      {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-xs text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
+                      {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
                       {errors[f.id] && (
-                        <p id={`${id}_error`} role="alert" className="mt-1 text-xs text-gov-contradicts">
+                        <p id={`${id}_error`} role="alert" className="mt-1 text-meta text-gov-contradicts">
                           {errors[f.id]}
                         </p>
                       )}
@@ -133,10 +138,10 @@ export function ConfirmFieldsForm({
           </table>
         </div>
         {settledLine && (
-          <p className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground">
+          <p className="mt-3 flex items-center gap-2 text-table text-muted-foreground">
             <CircleCheck aria-hidden className="size-4" />
             {settledLine}
-            <Link href={fieldsHref} className="text-link underline-offset-2 hover:underline">
+            <Link href={fieldsHref} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               Show
             </Link>
           </p>
