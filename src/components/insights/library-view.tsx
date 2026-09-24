@@ -126,9 +126,11 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
                 })}
               </span>
             </span>
-            <span className="shrink-0 text-right text-meta text-muted-foreground tabular-nums sm:w-28">
+            <span className="shrink-0 text-right text-meta text-muted-foreground tabular-nums sm:w-40">
               {fmt(t.counts.approved)} of {fmt(live)}
               <span className="max-sm:hidden"> approved</span>
+              {/* Audit 2 IN-07: green and amber are close for color-blind readers, so in review is printed too. */}
+              {t.counts.review > 0 && <span className="max-sm:hidden"> · {fmt(t.counts.review)} in review</span>}
             </span>
           </>
         );

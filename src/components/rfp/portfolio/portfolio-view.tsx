@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns3, Download, Layers, Plus, Search } from "lucide-react";
+import { Columns3, Download, Layers, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -19,6 +19,7 @@ import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMe
 import { Input } from "@/components/ui/input";
 import { OwnerForm } from "@/components/work/owner-form";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, orderForView, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
+import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
@@ -27,6 +28,8 @@ const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
   q: parseAsString.withDefault(""),
   cols: parseAsArrayOf(parseAsStringLiteral(OPTIONAL_COLUMNS)).withDefault([]),
+  // Insights › Leadership links a stage row here (audit 2 IN-01).
+  stage: parseAsStringLiteral(STAGES.map((s) => s.key)),
 };
 
 export interface PortfolioViewProps {
@@ -52,7 +55,11 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
   const counts = useMemo(() => Object.fromEntries(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length])), [rows, now]);
   // Audit P-02: a view with nothing in it isn't offered. All stays, and so does the view you're on.
   const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || counts[v.key] > 0), [counts, p.view]);
-  const shown = useMemo(() => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q)), p.view), [rows, p.view, p.q, now]);
+  const stage = STAGES.find((s) => s.key === p.stage) ?? null;
+  const shown = useMemo(
+    () => orderForView(rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q) && (!stage || stageOfState(r.lifecycle_state) === stage.key)), p.view),
+    [rows, p.view, p.q, now, stage],
+  );
   const visible = useMemo(() => Object.fromEntries(OPTIONAL_COLUMNS.map((c) => [c, p.cols.includes(c)])), [p.cols]);
   const selected = shown.find((r) => r.rfp_id === selectedId) ?? null;
   const byId = useCallback((id: string | null) => rows.find((r) => r.rfp_id === id) ?? null, [rows]);
@@ -182,6 +189,17 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           />
           <KbdHint className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">/</KbdHint>
         </label>
+        {stage && (
+          <button
+            type="button"
+            onClick={() => void setP({ stage: null })}
+            aria-label={`Showing ${stage.label} only. Show every stage`}
+            className="inline-flex h-7 items-center gap-1 rounded-sm border border-border bg-surface px-2 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring"
+          >
+            {stage.label}
+            <X aria-hidden className="size-3.5 text-muted-foreground" />
+          </button>
+        )}
         <span className="ml-auto flex items-center gap-1">
           <span className="contents max-md:hidden">
             <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
@@ -213,9 +231,9 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
       ) : shown.length === 0 ? (
         <EmptyState
           className="border-t border-border pt-3"
-          title={p.q ? `No RFP matches “${p.q}” in ${activeView.label}.` : activeView.empty}
+          title={p.q ? `No RFP matches “${p.q}” in ${activeView.label}.` : stage ? `No ${activeView.label.toLowerCase()} RFP is at ${stage.label}.` : activeView.empty}
           action={
-            <button type="button" onClick={() => void setP({ view: null, q: null })} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            <button type="button" onClick={() => void setP({ view: null, q: null, stage: null })} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               Show all
             </button>
           }
