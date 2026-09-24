@@ -8,7 +8,9 @@
  * doesn't zero the other LOB options.
  */
 
-export const FACET_KEYS = ["shelf", "trust", "lob", "topic", "type", "origin"] as const;
+import { RETIRED_TRUST } from "./cleanup";
+
+export const FACET_KEYS = ["shelf", "trust", "cleanup", "lob", "topic", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -32,16 +34,22 @@ export interface LibraryRow {
   shelf: string;
   /** One line from the tagging pass (D-020), when it has run. */
   summary: string | null;
+  /** D-049: what the refine and tagging passes found (cleanup.ts). */
+  cleanup: string[];
+  /** On Responsive's used-three-times list (D-039). */
+  heavy: boolean;
 }
 
-export const QUEUES = ["review", "expiring"] as const;
+export const QUEUES = ["review", "unreviewed", "expiring"] as const;
 export type Queue = (typeof QUEUES)[number];
 
-export type LibraryFilters = Partial<Record<FacetKey, string[]>> & { queue?: Queue | null };
+/** `all` shows retired entries and folded copies, which the list leaves out by default (D-049). */
+export type LibraryFilters = Partial<Record<FacetKey, string[]>> & { queue?: Queue | null; all?: boolean };
 
-export const SORTS = ["used", "recent", "title", "reviewed"] as const;
+export const SORTS = ["priority", "used", "recent", "title", "reviewed"] as const;
 export type LibrarySort = (typeof SORTS)[number];
 export const SORT_LABELS: Record<LibrarySort, string> = {
+  priority: "Review order",
   used: "Most used",
   recent: "Recently used",
   title: "Title",
@@ -57,6 +65,8 @@ export function facetValues(row: LibraryRow, key: FacetKey): string[] {
       return [row.shelf];
     case "trust":
       return [row.trust];
+    case "cleanup":
+      return row.cleanup;
     case "lob":
       return row.lob.length ? row.lob : [NONE];
     case "topic":
@@ -75,13 +85,41 @@ export function isExpiring(row: LibraryRow, now: Date): boolean {
   return !Number.isNaN(due) && due <= now.getTime() + EXPIRING_DAYS * DAY;
 }
 
+/**
+ * D-049 (audit L-01). The first review: unreviewed answers that are worth a person's time,
+ * so not a copy folded into another entry and not an empty or see-attached stub.
+ */
+export function awaitsFirstReview(row: Pick<LibraryRow, "trust" | "cleanup" | "shelf">): boolean {
+  return row.trust === "imported_unreviewed" && row.shelf === "answers" && !row.cleanup.includes("folded") && !row.cleanup.includes("no_answer");
+}
+
 export function inQueue(row: LibraryRow, queue: Queue | null | undefined, now: Date): boolean {
   if (!queue) return true;
   if (queue === "review") return row.trust === "review_needed";
+  if (queue === "unreviewed") return awaitsFirstReview(row);
   return isExpiring(row, now);
 }
 
+const RETIRED = new Set<string>(RETIRED_TRUST);
+
+/** Out of circulation: retired, or a copy folded into another entry. */
+export function isRetired(row: Pick<LibraryRow, "trust" | "cleanup">): boolean {
+  return RETIRED.has(row.trust) || row.cleanup.includes("folded");
+}
+
+/**
+ * Retired rows show when asked for: `all`, or a filter that names what retired them. While
+ * counting a facet, that facet's own values count as asked for, so "Archived" stays findable.
+ */
+function shown(row: LibraryRow, filters: LibraryFilters, except?: FacetKey): boolean {
+  if (filters.all || !isRetired(row)) return true;
+  const trustOk = !RETIRED.has(row.trust) || except === "trust" || !!filters.trust?.includes(row.trust);
+  const foldOk = !row.cleanup.includes("folded") || except === "cleanup" || !!filters.cleanup?.includes("folded");
+  return trustOk && foldOk;
+}
+
 export function matchesFilters(row: LibraryRow, filters: LibraryFilters, now: Date, except?: FacetKey): boolean {
+  if (!shown(row, filters, except)) return false;
   if (!inQueue(row, filters.queue, now)) return false;
   for (const key of FACET_KEYS) {
     if (key === except) continue;
@@ -124,6 +162,9 @@ const time = (iso: string | null) => (iso ? new Date(iso).getTime() || 0 : 0);
 export function sortRows(rows: LibraryRow[], sort: LibrarySort): LibraryRow[] {
   const copy = [...rows];
   switch (sort) {
+    case "priority":
+      // The review order (audit L-01): the used-three-times list, then use, then recent use.
+      return copy.sort((a, b) => Number(b.heavy) - Number(a.heavy) || (b.used ?? -1) - (a.used ?? -1) || time(b.lastUsed) - time(a.lastUsed) || a.title.localeCompare(b.title));
     case "used":
       return copy.sort((a, b) => (b.used ?? -1) - (a.used ?? -1) || a.title.localeCompare(b.title));
     case "recent":
@@ -156,9 +197,13 @@ export function parseLibraryParams(params: ParamSource): { filters: LibraryFilte
   if (queue && (QUEUES as readonly string[]).includes(queue)) filters.queue = queue as Queue;
   const sortRaw = read(params, "sort");
   const sort = sortRaw && (SORTS as readonly string[]).includes(sortRaw) ? (sortRaw as LibrarySort) : null;
+  if (read(params, "all") === "1") filters.all = true;
   return { filters, sort, q: (read(params, "q") ?? "").trim() };
 }
 
 export function hasFilters(filters: LibraryFilters): boolean {
   return !!filters.queue || FACET_KEYS.some((k) => (filters[k]?.length ?? 0) > 0);
 }
+
+/** The sort a list opens on: review order in the first-review queue, else most used. */
+export const defaultSort = (queue: Queue | null | undefined): LibrarySort => (queue === "unreviewed" ? "priority" : "used");

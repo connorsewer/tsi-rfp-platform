@@ -1,6 +1,7 @@
 import { label } from "@/components/rfp/labels";
 import { encode } from "@/components/tsi/governance-map";
 import { NONE, type FacetKey } from "@/lib/library/facets";
+import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { SHELF_LABELS, isShelf } from "@/lib/library/shelves";
 
 /** Words for library enum values (content-home.md prototype). Short topic names fit a 118 px column. */
@@ -51,6 +52,7 @@ export function trustLabel(value: string): string {
 export const FACET_TITLES: Record<FacetKey, string> = {
   shelf: "Shelf",
   trust: "Trust",
+  cleanup: "Cleanup",
   lob: "Line of business",
   topic: "Topic",
   type: "Type",
@@ -63,6 +65,8 @@ export function facetLabel(key: FacetKey, value: string): string {
       return shelfLabel(value);
     case "trust":
       return trustLabel(value);
+    case "cleanup":
+      return CLEANUP_LABELS[value as CleanupFlag] ?? label(value);
     case "lob":
       return lobLabel(value);
     case "topic":
