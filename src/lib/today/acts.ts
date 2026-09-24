@@ -53,9 +53,10 @@ export const ACT_KINDS = [
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
-export type ActGroup = "due_today" | "this_week" | "later" | "anytime" | "waiting";
+export type ActGroup = "overdue" | "due_today" | "this_week" | "later" | "anytime" | "waiting";
 
 export const ACT_GROUPS: ReadonlyArray<{ key: ActGroup; label: string }> = [
+  { key: "overdue", label: "Overdue" },
   { key: "due_today", label: "Due today" },
   { key: "this_week", label: "This week" },
   { key: "later", label: "Later" },
@@ -159,6 +160,8 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
   const t = new Date(dueAt).getTime();
   if (Number.isNaN(t)) return "anytime";
   const today = startOfDay(now).getTime();
+  // Audit SH-17: overdue work is its own group, above today's.
+  if (t < today) return "overdue";
   if (t < today + DAY) return "due_today";
   if (t < today + 8 * DAY) return "this_week";
   return "later";
@@ -171,6 +174,7 @@ function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): {
   const today = startOfDay(now).getTime();
   if (t < today) return { dueText: "Overdue", dueNow: true };
   if (t < today + DAY) return { dueText: "Today", dueNow: true };
+  if (t < today + 2 * DAY) return { dueText: "Tomorrow", dueNow: false };
   return { dueText: weekdayDate(dueAt), dueNow: false };
 }
 
