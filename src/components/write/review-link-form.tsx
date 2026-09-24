@@ -4,6 +4,7 @@ import { Copy, LoaderCircle } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
 import { policy } from "@/config/policy";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -37,11 +38,11 @@ export function ReviewLinkForm({
   if (result?.ok && url) {
     return (
       <div className="flex flex-col gap-2">
-        <label htmlFor={ids.url} className="text-[13px] font-medium">
+        <label htmlFor={ids.url} className="text-table font-medium">
           Review link for version {version}
         </label>
         <div className="flex gap-2">
-          <input id={ids.url} readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-(--control-h) min-w-0 flex-1 rounded-sm border border-border-strong bg-surface-subtle px-2 font-mono text-xs" />
+          <input id={ids.url} readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-control min-w-0 flex-1 rounded-sm border border-border-strong bg-surface-subtle px-2 font-mono text-meta" />
           <Button
             type="button"
             variant="outline"
@@ -58,7 +59,7 @@ export function ReviewLinkForm({
             {copied ? "Copied" : "Copy"}
           </Button>
         </div>
-        <p role="status" className="text-xs text-muted-foreground">
+        <p role="status" className="text-meta text-muted-foreground">
           Nothing was sent. Paste it into your own email. It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
         </p>
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(""), setAsk(""), setDue(""), setCopied(false))}>
@@ -78,40 +79,26 @@ export function ReviewLinkForm({
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.who} className="text-[13px] font-medium">
+        <label htmlFor={ids.who} className="text-table font-medium">
           Reviewer
         </label>
-        <select
-          id={ids.who}
-          value={reviewer}
-          onChange={(e) => setReviewer(e.target.value)}
-          className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
-        >
-          <option value="" disabled>
-            Choose a person
-          </option>
-          {people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.department ? `${p.name}, ${p.department}` : p.name}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect id={ids.who} value={reviewer} onValueChange={setReviewer} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.ask} className="text-[13px] font-medium">
+        <label htmlFor={ids.ask} className="text-table font-medium">
           What you need from them
         </label>
         <Textarea id={ids.ask} value={ask} onChange={(e) => setAsk(e.target.value)} className="min-h-16" placeholder="Confirm MFA coverage and service-account exceptions." />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.due} className="text-[13px] font-medium">
+        <label htmlFor={ids.due} className="text-table font-medium">
           Due (optional)
         </label>
-        <input id={ids.due} type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px]" />
-        <p className="text-xs text-muted-foreground">The link stops working after {policy.sme.review_link_expiry_days.value} days.</p>
+        <input id={ids.due} type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
+        <p className="text-meta text-muted-foreground">The link stops working after {policy.sme.review_link_expiry_days.value} days.</p>
       </div>
       {result && !result.ok && (
-        <p role="alert" className="text-[13px] text-gov-contradicts">
+        <p role="alert" className="text-table text-gov-contradicts">
           {result.message}
         </p>
       )}
@@ -120,7 +107,7 @@ export function ReviewLinkForm({
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
           Make review link
         </Button>
-        {!reviewer && <span className="text-xs text-tertiary">Choose a reviewer first.</span>}
+        {!reviewer && <span className="text-meta text-tertiary">Choose a reviewer first.</span>}
       </div>
     </form>
   );

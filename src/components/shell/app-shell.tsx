@@ -17,7 +17,7 @@ import { ShortcutsDialog } from "./shortcuts-dialog";
 import type { ShellState } from "@/lib/shell/state";
 
 /** Pages that want the width: the rail folds to icons there until someone opens it (design audit UI-03). */
-const FOCUS_PAGE = /^\/rfps\/[^/]+\/drafting(\/|$)/;
+const FOCUS_PAGE = /^\/rfps\/[^/]+\/drafting\/?$/;
 
 /** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
 const STAGE_SEGMENTS = ["package", "decision", "drafting", "export", "timeline"];

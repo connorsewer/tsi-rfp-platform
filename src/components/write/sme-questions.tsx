@@ -10,6 +10,7 @@ import { typingIn } from "@/components/library/keys";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { PendingApproval } from "@/components/tsi/pending-approval";
@@ -37,6 +38,12 @@ async function copyQuestion(r: SmeRow) {
   } catch {
     toast.error("The browser blocked the copy. Select the text and copy it by hand.");
   }
+}
+
+/** Chips only where a row differs (design audit UI-02): waiting on you is a pill, overdue reads in emphasis, the rest are words. */
+function RowState({ row, now }: { row: SmeRow; now: Date }) {
+  if (row.status === "pending_dispatch_approval") return <StatePill mine>{statusWord(row, now)}</StatePill>;
+  return <span className={cn("shrink-0 text-meta", isOverdue(row, now) ? "font-medium text-attention" : "text-muted-foreground")}>{statusWord(row, now)}</span>;
 }
 
 /** "Danielle (Dani) Smathers" goes by Dani. */
@@ -85,22 +92,14 @@ export function ApproveDispatch({
           <label htmlFor={pickId} className={FIELD_LABEL}>
             Who should answer? Nobody owns {label(row.domain).toLowerCase()} yet.
           </label>
-          <select
+          <ChoiceSelect
             id={pickId}
             value={who}
-            onChange={(e) => setWho(e.target.value)}
-            className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
-          >
-            <option value="" disabled>
-              Choose a person
-            </option>
-            {row.candidates.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-                {p.department ? ` · ${p.department}` : ""}
-              </option>
-            ))}
-          </select>
+            onValueChange={setWho}
+            placeholder="Choose a person"
+            className="max-w-sm"
+            options={row.candidates.map((p) => ({ value: p.id, label: `${p.name}${p.department ? ` · ${p.department}` : ""}` }))}
+          />
         </div>
       )}
       <p className={HELP}>
@@ -233,11 +232,11 @@ export function SmeQuestions({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-6 pt-4 pb-3">{toolbar}</div>
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 @min-[640px]:px-6">{toolbar}</div>
       {rows.length === 0 ? (
-        <p className="px-6 py-8 text-[13px] text-muted-foreground">
+        <p className="px-6 py-8 text-body text-muted-foreground">
           No SME questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
-          <Link href={`/rfps/${rfpId}/drafting`} className="text-link underline underline-offset-2">
+          <Link href={`/rfps/${rfpId}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
             Answers
           </Link>
           .
@@ -246,7 +245,7 @@ export function SmeQuestions({
         <div className="flex min-h-0 flex-1 flex-col @min-[860px]:flex-row">
           <div className="flex min-h-0 shrink-0 flex-col border-border @min-[860px]:w-[360px] @min-[860px]:border-r">
             <div role="tablist" aria-label="Status" className="flex shrink-0 gap-0.5 overflow-x-auto px-3 py-2">
-              {SME_FILTERS.map((f) => (
+              {SME_FILTERS.filter((f) => f.key === "all" || f.key === p.status || counts[f.key] > 0).map((f) => (
                 <button
                   key={f.key}
                   type="button"
@@ -254,8 +253,8 @@ export function SmeQuestions({
                   aria-selected={p.status === f.key}
                   onClick={() => void setP({ status: f.key, q: null })}
                   className={cn(
-                    "inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-xs outline-offset-1 focus-visible:outline-2 focus-visible:outline-focus",
-                    p.status === f.key ? "bg-surface-selected font-medium text-foreground" : "text-muted-foreground hover:bg-surface-hover",
+                    "inline-flex h-6 shrink-0 items-center gap-1 rounded-sm px-1.5 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
+                    p.status === f.key ? "bg-surface-selected font-medium text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
                   )}
                 >
                   {f.label}
@@ -265,9 +264,9 @@ export function SmeQuestions({
             </div>
             <ul aria-label="SME questions" className="min-h-0 flex-1 overflow-y-auto border-t border-border">
               {shown.length === 0 && (
-                <li className="px-4 py-6 text-[13px] text-muted-foreground">
+                <li className="px-4 py-6 text-table text-muted-foreground">
                   {empty}{" "}
-                  <button type="button" onClick={() => void setP({ status: "all", q: null })} className="text-link underline underline-offset-2">
+                  <button type="button" onClick={() => void setP({ status: "all", q: null })} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
                     Show all
                   </button>
                 </li>
@@ -281,15 +280,15 @@ export function SmeQuestions({
                       aria-current={on || undefined}
                       onClick={() => void setP({ q: r.id })}
                       className={cn(
-                        "flex w-full flex-col gap-0.5 border-b border-border px-4 py-2 text-left text-[13px] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-                        on ? "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)]" : "hover:bg-surface-hover",
+                        "flex w-full flex-col gap-0.5 border-b border-border px-4 py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+                        on && "row-selected hover:bg-surface-selected",
                       )}
                     >
                       <span className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate font-medium">{r.subject}</span>
-                        <StatePill mine={r.status === "pending_dispatch_approval"}>{statusWord(r, now)}</StatePill>
+                        <RowState row={r} now={now} />
                       </span>
-                      <span className="truncate text-xs text-muted-foreground">
+                      <span className="truncate text-meta text-muted-foreground">
                         {[r.requirement_label, r.person?.name ?? "No owner", r.due_at ? `due ${day(r.due_at)}` : null].filter(Boolean).join(" · ")}
                       </span>
                     </button>
@@ -300,13 +299,13 @@ export function SmeQuestions({
           </div>
 
           {open && (
-            <article id="sme-detail" tabIndex={-1} aria-labelledby="sme-subject" className="min-h-0 flex-1 overflow-y-auto px-6 py-4 outline-none">
-              <div className="flex max-w-[68ch] flex-col gap-4">
+            <article id="sme-detail" tabIndex={-1} aria-labelledby="sme-subject" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 outline-none @min-[640px]:px-6">
+              <div className="flex max-w-3xl flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <h2 id="sme-subject" className="text-[15px] font-semibold text-balance">
+                  <h2 id="sme-subject" className="text-title font-semibold text-balance">
                     {open.subject}
                   </h2>
-                  <p className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+                  <p className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
                     <StatePill mine={open.status === "pending_dispatch_approval"}>{statusWord(open, now)}</StatePill>
                     {isOverdue(open, now) && open.due_at ? (
                       <span className="inline-flex items-center gap-1">
@@ -321,7 +320,7 @@ export function SmeQuestions({
                       <span>No due date yet. The clock starts at dispatch approval.</span>
                     )}
                   </p>
-                  <p className="text-[13px]">
+                  <p className="text-table">
                     {open.person ? (
                       <>
                         To <b className="font-medium">{open.person.name}</b>
@@ -337,14 +336,14 @@ export function SmeQuestions({
                     )}
                   </p>
                   {open.alternate && !open.answer && (isOverdue(open, now) || awayNow(open, now)) && (
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-table text-muted-foreground">
                       {awayNow(open, now) ? `${open.person!.name} is away until ${day(`${open.person!.away_until!}T12:00:00Z`)}. ` : "No answer yet. "}
                       {open.alternate.role === "backup" ? "Their backup" : "The subject owner"} is <span className="text-foreground">{open.alternate.name}</span>
                       {[open.alternate.phone, open.alternate.email].filter(Boolean).length ? `, ${[open.alternate.phone, open.alternate.email].filter(Boolean).join(", ")}` : ""}.
                     </p>
                   )}
                   {open.requirement_id && (
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-table text-muted-foreground">
                       On {open.requirement_label ?? "its requirement"}
                       {open.response_version ? `, version ${open.response_version}` : ""}{" "}
                       <Link href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
@@ -355,7 +354,7 @@ export function SmeQuestions({
                 </div>
 
                 <section aria-label="Question body" className="flex flex-col gap-2 border-t border-border pt-4">
-                  <p className="text-[15px] leading-6 whitespace-pre-wrap text-pretty">{open.body}</p>
+                  <p className="text-reading whitespace-pre-wrap text-pretty">{open.body}</p>
                   <div>
                     <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
                       <Copy aria-hidden />
@@ -368,7 +367,7 @@ export function SmeQuestions({
                 <section aria-label="Dispatch" className="flex flex-col gap-2 border-t border-border pt-4">
                   {open.dispatch ? (
                     <>
-                      <p className="flex flex-wrap items-center gap-2 text-[13px]">
+                      <p className="flex flex-wrap items-center gap-2 text-table">
                         <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
                         <span className="text-muted-foreground">{formatDateTime(open.dispatch.at)}. Nothing was sent from this app.</span>
                       </p>
@@ -404,7 +403,7 @@ export function SmeQuestions({
                   ) : open.status === "pending_dispatch_approval" ? (
                     <ApproveDispatch key={open.id} rfpId={rfpId} row={open} actorName={actor} approve={approve} focusRef={approveRef} onLink={setMade} />
                   ) : (
-                    <p className="text-[13px] text-muted-foreground">No dispatch approval on the record.</p>
+                    <p className="text-table text-muted-foreground">No dispatch approval on the record.</p>
                   )}
                 </section>
 
@@ -412,14 +411,14 @@ export function SmeQuestions({
                   <section aria-label="Their answer" className="flex flex-col gap-2 border-t border-border pt-4">
                     {open.answer ? (
                       <>
-                        <h3 className="text-[13px] font-medium">Their answer</h3>
-                        <p className="text-[15px] leading-6 whitespace-pre-wrap text-pretty">{open.answer.text}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <h3 className="text-table font-medium">Their answer</h3>
+                        <p className="text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
+                        <p className="text-meta text-muted-foreground">
                           Recorded by {actorName(open.answer.by, names)}
                           {open.answer.at ? `, ${formatDateTime(open.answer.at)}` : ""}
                         </p>
                         {open.answer.note && (
-                          <p className={cn("text-[13px] text-pretty", open.answer.note.tone === "contradicts" ? "text-gov-contradicts" : "text-gov-unverified")}>{open.answer.note.text}</p>
+                          <p className={cn("text-table text-pretty", open.answer.note.tone === "contradicts" ? "text-gov-contradicts" : "text-gov-unverified")}>{open.answer.note.text}</p>
                         )}
                       </>
                     ) : (

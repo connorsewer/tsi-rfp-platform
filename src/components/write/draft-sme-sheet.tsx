@@ -3,12 +3,11 @@
 import { LoaderCircle } from "lucide-react";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-
-const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 focus-visible:focus-ring";
 
 /**
  * write-sme.md header act: a question not tied to a drafter's open question. One model
@@ -63,29 +62,11 @@ export function DraftSmeSheet({
           >
             <label className="flex flex-col gap-1.5 text-table font-medium">
               Question
-              <select value={requirement} onChange={(e) => setRequirement(e.target.value)} className={SELECT}>
-                <option value="" disabled>
-                  Choose one
-                </option>
-                {requirements.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect value={requirement} onValueChange={setRequirement} className="font-normal" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
             </label>
             <label className="flex flex-col gap-1.5 text-table font-medium">
               Subject area
-              <select value={domain} onChange={(e) => setDomain(e.target.value)} className={SELECT}>
-                <option value="" disabled>
-                  Choose one
-                </option>
-                {domains.map((d) => (
-                  <option key={d} value={d}>
-                    {label(d)}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect value={domain} onValueChange={setDomain} className="font-normal" options={domains.map((d) => ({ value: d, label: label(d) }))} />
             </label>
             <label className="flex flex-col gap-1.5 text-table font-medium">
               What do you need to know?
