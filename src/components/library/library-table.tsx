@@ -281,7 +281,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
         {table.getHeaderGroups().map((group) => (
           <tr key={group.id} className="group/head">
             {pickable && (
-              <th scope="col" className="sticky top-0 z-10 h-row-head w-8 border-b border-border bg-surface-subtle pl-3 text-left @max-[36rem]:hidden">
+              <th scope="col" className="sticky top-0 z-10 h-row-head w-8 cursor-pointer border-b border-border bg-surface-subtle pl-3 text-left @max-[36rem]:hidden" onClick={(e) => e.target === e.currentTarget && onPickAll?.()}>
                 <Checkbox
                   aria-label={pickedHere === rowModel.length ? "Unpick every entry shown" : `Pick all ${fmt(rowModel.length)} entries shown`}
                   title={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}
@@ -334,7 +334,15 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
               )}
             >
               {pickable && (
-                <td className="h-row w-8 border-b border-border pl-3 @max-[36rem]:hidden" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+                <td
+                  className="h-row w-8 cursor-pointer border-b border-border pl-3 @max-[36rem]:hidden"
+                  // IX-20: the whole cell picks, not just the 14 px box. The box keeps its own handler.
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (e.target === e.currentTarget) onPick!(row.id, index, e.shiftKey);
+                  }}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                >
                   <Checkbox
                     aria-label={`Pick ${row.original.title}`}
                     checked={isPicked}

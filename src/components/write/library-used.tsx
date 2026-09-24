@@ -421,7 +421,7 @@ export function LibraryUsedView({
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-table" aria-label="Library items this RFP cites">
+        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-table" aria-label="Library entries this RFP cites">
           <thead>
             <tr>
               <th scope="col" className={cn(TH, "w-[44px] pl-6")}>

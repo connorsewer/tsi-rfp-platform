@@ -2,7 +2,7 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cn } from "@/lib/utils"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, MinusIcon } from "lucide-react"
 
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
@@ -17,9 +17,11 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+        // "Some picked" shows a dash, not the same tick as "all picked".
+        className="grid place-content-center text-current transition-none [&>svg]:size-3.5 data-indeterminate:[&>svg:first-child]:hidden [&:not([data-indeterminate])>svg:last-child]:hidden"
       >
         <CheckIcon />
+        <MinusIcon />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

@@ -140,7 +140,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           {request.due_at ? ` by ${weekdayMonthDay(request.due_at)}` : ""}
         </h1>
         <p className="text-body text-muted-foreground">
-          {packet.rfp ? packet.rfp.rfp_name : (answer?.title ?? "Library item")}
+          {packet.rfp ? packet.rfp.rfp_name : (answer?.title ?? "Library entry")}
           {packet.rfp?.submission_deadline ? ` · RFP due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}` : ""}
         </p>
         {overdue && <p className="text-body font-medium text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}

@@ -85,6 +85,16 @@ export function ContentEditor({
     setEditing(true);
   }, [title, body]);
 
+  // M11: an older version comes back as the next version, through the same save (and review) as any edit.
+  const restore = useCallback((l: VersionLine) => {
+    setDraftTitle(l.title || title);
+    setDraftBody(l.body);
+    setNote(`Restored version ${l.version}`);
+    setError(null);
+    setShowHistory(false);
+    setEditing(true);
+  }, [title]);
+
   const { ask, dialog } = useDiscardConfirm();
   const cancel = useCallback(async () => {
     if (dirty && !(await ask("Discard your changes to this entry?"))) return;
@@ -172,7 +182,7 @@ export function ContentEditor({
         </div>
       )}
 
-      {showHistory && !editing && <History lines={history} current={version} />}
+      {showHistory && !editing && <History lines={history} current={version} onRestore={editable ? restore : undefined} />}
 
       {editing ? (
         <form
@@ -241,7 +251,7 @@ export function ContentEditor({
   );
 }
 
-function History({ lines, current }: { lines: VersionLine[]; current: number }) {
+function History({ lines, current, onRestore }: { lines: VersionLine[]; current: number; onRestore?: (l: VersionLine) => void }) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <ol className="divide-y divide-border rounded-md border border-border bg-surface text-table">
@@ -266,6 +276,11 @@ function History({ lines, current }: { lines: VersionLine[]; current: number }) 
               <div className="text-muted-foreground">
                 <RichBlocks text={l.body} blockClassName="mb-3 last:mb-0" />
               </div>
+              {onRestore && l.version !== current && (
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => onRestore(l)}>
+                  Restore this version
+                </Button>
+              )}
             </div>
           )}
         </li>

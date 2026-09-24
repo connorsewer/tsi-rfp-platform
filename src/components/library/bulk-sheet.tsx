@@ -202,7 +202,8 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       return;
     }
     announce(r, () => router.refresh());
-    onDone();
+    // M21: owner, topics, LOB and date keep the picks so a second change needs no re-pick; a trust decision ends the batch.
+    if (mode === "decision") onDone();
     if (r.held?.length) return setHeld(r.held);
     onClose();
   };
