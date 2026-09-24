@@ -5,6 +5,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import Link from "next/link";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { Checkbox } from "@/components/ui/checkbox";
 import { encode } from "@/components/tsi/governance-map";
 import type { LibraryRow } from "@/lib/library/facets";
 import { actorName } from "@/lib/shell/people";
@@ -37,7 +38,7 @@ const COL: Record<string, { th: string; td?: string }> = {
   title: { th: "w-auto" },
   match: { th: "w-[36%]", td: "text-muted-foreground" },
   summary: { th: "w-[36%] @max-[40rem]:hidden", td: "text-muted-foreground @max-[40rem]:hidden" },
-  trust: { th: "w-[128px]" },
+  trust: { th: "w-[128px] @max-[28rem]:hidden", td: "@max-[28rem]:hidden" },
   // Container queries: a narrow table (evidence panel open) drops the low-priority columns first.
   topic: { th: "w-[118px] @max-[30rem]:hidden", td: "@max-[30rem]:hidden" },
   lob: { th: "w-[84px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
@@ -93,7 +94,10 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         helper.accessor("trust", {
           header: "Trust",
           cell: (c) => {
+            // Exceptions only: nearly every imported entry is unreviewed, so that state reads as quiet
+            // text and the chip is kept for the entries that differ.
             const e = encode("trust", c.getValue());
+            if (c.getValue() === "imported_unreviewed") return <span className="text-tertiary">{e.label}</span>;
             return <GovernanceChip family={e.family} label={e.label} icon={e.icon} title={e.label} />;
           },
         }),
@@ -101,7 +105,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           header: "Topic",
           cell: (c) => {
             const t = c.getValue();
-            if (!t.length) return <span className="text-tertiary">No topic</span>;
+            if (!t.length) return <span className="text-tertiary">None</span>;
             return <span title={t.map(topicLabel).join(", ")}>{topicLabel(t[0])}{t.length > 1 && <span className="text-muted-foreground"> +{t.length - 1}</span>}</span>;
           },
         }),
@@ -231,24 +235,21 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const pickedHere = pickable ? rowModel.reduce((n, r) => n + (picked!.has(r.id) ? 1 : 0), 0) : 0;
   // Checkboxes stay out of the way until a row is hovered or something is picked.
   const quiet = pickable && picked!.size === 0;
-  const BOX = "size-3.5 cursor-pointer accent-(--primary) align-middle outline-offset-2 focus-visible:opacity-100";
+  const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Library items" aria-rowcount={rowModel.length + 1}>
+    <table className="w-full table-fixed border-separate border-spacing-0 text-table" aria-label="Library entries" aria-rowcount={rowModel.length + 1}>
       <thead>
         {table.getHeaderGroups().map((group) => (
           <tr key={group.id} className="group/head">
             {pickable && (
-              <th scope="col" className="sticky top-0 z-10 h-[30px] w-8 border-b border-border bg-surface-subtle pl-3 text-left">
-                <input
-                  type="checkbox"
+              <th scope="col" className="sticky top-0 z-10 h-row-head w-8 border-b border-border bg-surface-subtle pl-3 text-left">
+                <Checkbox
                   aria-label={pickedHere === rowModel.length ? "Unpick every entry shown" : `Pick all ${fmt(rowModel.length)} entries shown`}
                   title={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}
                   checked={rowModel.length > 0 && pickedHere === rowModel.length}
-                  ref={(el) => {
-                    if (el) el.indeterminate = pickedHere > 0 && pickedHere < rowModel.length;
-                  }}
-                  onChange={() => onPickAll?.()}
+                  indeterminate={pickedHere > 0 && pickedHere < rowModel.length}
+                  onCheckedChange={() => onPickAll?.()}
                   className={cn(BOX, quiet && "opacity-0 group-hover/head:opacity-100")}
                 />
               </th>
@@ -258,7 +259,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                 key={header.id}
                 scope="col"
                 className={cn(
-                  "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground",
+                  "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground",
                   COL[header.column.id]?.th,
                 )}
               >
@@ -290,36 +291,33 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
               onDoubleClick={() => onOpen(row.id)}
               aria-selected={pickable ? isPicked : selected}
               className={cn(
-                "group cursor-default scroll-mt-[30px]",
-                selected ? "bg-surface-selected" : isPicked ? "bg-selection" : "hover:bg-surface-hover focus-within:bg-surface-hover",
+                "group cursor-default scroll-mt-row-head has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus",
+                selected ? "row-selected" : isPicked ? "bg-selection" : "hover:bg-surface-hover",
               )}
             >
               {pickable && (
-                <td className="h-(--row-h) w-8 border-b border-border pl-3" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-                  <input
-                    type="checkbox"
+                <td className="h-row w-8 border-b border-border pl-3" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+                  <Checkbox
                     aria-label={`Pick ${row.original.title}`}
                     checked={isPicked}
-                    onChange={() => {}}
                     onClick={(e) => onPick!(row.id, index, e.shiftKey)}
-                    className={cn(BOX, quiet && "opacity-0 group-hover:opacity-100")}
+                    className={cn(BOX, quiet && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
                   />
                 </td>
               )}
-              {row.getVisibleCells().map((cell, ci) => (
+              {row.getVisibleCells().map((cell) => (
                 <td
                   key={cell.id}
                   className={cn(
-                    "h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap",
+                    "h-row max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap",
                     COL[cell.column.id]?.td,
-                    ci === 0 && selected && "shadow-[inset_2px_0_0_var(--activity)]",
                   )}
                 >
                   {cell.column.id === "title" ? (
                     <Link
                       href={`/content/${row.id}`}
                       title={row.original.title}
-                      className="block truncate text-foreground outline-none focus-visible:underline"
+                      className="block truncate text-foreground outline-none"
                       // L-21: Tab reaches each row through its title, and focus selects it like a click does.
                       onFocus={() => {
                         if (!selected) onSelect(row.id);

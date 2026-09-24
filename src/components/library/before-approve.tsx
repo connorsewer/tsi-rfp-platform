@@ -42,8 +42,8 @@ export function BeforeApproveBlock({ checks, className, quiet = false }: { check
   const figures = checks.flags.filter((f) => f.verdict === "red");
   const confirm = [...new Map(checks.flags.filter((f) => f.verdict === "amber").map((f) => [f.claim_text.toLowerCase(), f] as const)).values()];
   return (
-    <section aria-label="Before you approve" className={cn("flex flex-col gap-1.5 text-[13px]", className)}>
-      <h3 className="text-xs text-muted-foreground">Before you approve</h3>
+    <section aria-label="Before you approve" className={cn("flex flex-col gap-1.5 text-table", className)}>
+      <h3 className="text-meta font-medium text-muted-foreground">Before you approve</h3>
       {clean && !numbers && <p>No blocked claims, and no figures the facts list disagrees with.</p>}
       {(blocked.length > 0 || figures.length > 0) && (
         <ul className="flex flex-col gap-1.5">

@@ -79,7 +79,9 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
   }, []);
 
   const submit = () => {
-    if (missing || pending || !choice) return;
+    if (pending) return;
+    // Audit IX-05: the button stays live and says what's missing, instead of sitting disabled.
+    if (missing || !choice) return setError(missing ?? "Pick a decision.");
     const here = `${window.location.pathname}${window.location.search}`;
     start(async () => {
       const r = await record(id, { choice, note, conditions });
@@ -128,19 +130,19 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
         className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
       >
         {BULK_TRUST_CHOICES.map((c, i) => (
-          <label key={c} className={cn("flex cursor-pointer items-center gap-2 rounded-sm border px-2.5 py-1.5 text-[13px] hover:bg-surface-hover", choice === c ? "border-foreground bg-surface" : "border-border")}>
+          // Keys 1 to 6 pick a decision; the number shows on hover instead of on every tile (audit IX-42).
+          <label key={c} title={`Key ${i + 1}`} className={cn("flex cursor-pointer items-center gap-2 rounded-sm border px-2.5 py-1.5 text-table transition-colors duration-(--dur-1) hover:bg-surface-hover", choice === c ? "border-foreground bg-surface" : "border-border")}>
             <Radio.Root
               value={c}
-              className="grid size-3.5 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:border-primary"
+              className="grid size-3.5 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
             >
               <Radio.Indicator className="size-1.5 rounded-full bg-primary" />
             </Radio.Root>
             <span className="min-w-0 flex-1 truncate">{BULK_TRUST_SPEC[c].label}</span>
-            <KbdHint>{i + 1}</KbdHint>
           </label>
         ))}
       </RadioGroup>
-      {spec && <p className="-mt-1 text-xs text-muted-foreground">{spec.hint}</p>}
+      {spec && <p className="-mt-1 text-meta text-muted-foreground">{spec.hint}</p>}
 
       {choice === "approve_conditions" && (
         <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
@@ -152,31 +154,30 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
       )}
 
       <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-        <span className="flex items-center gap-1.5">
-          Why (saved with your name) <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
-          <KbdHint className="ml-auto">N</KbdHint>
+        <span>
+          Why <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
         </span>
         <Textarea ref={noteRef} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14 font-normal" />
       </label>
 
       {error && (
-        <p role="alert" className="flex items-start gap-1.5 text-[13px] text-gov-contradicts">
+        <p role="alert" className="flex items-start gap-1.5 text-table text-gov-contradicts">
           <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           {error}
         </p>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${formId}-why` : undefined}>
+        <Button type="submit" disabled={pending} aria-describedby={missing ? `${formId}-why` : undefined}>
           {pending ? "Saving" : nextHref ? "Record and next" : "Record"}
           {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         {missing && (
-          <span id={`${formId}-why`} className="text-xs text-muted-foreground">
+          <span id={`${formId}-why`} className="text-meta text-muted-foreground">
             {missing}
           </span>
         )}
-        <span className="ml-auto text-[13px] text-muted-foreground">
+        <span className="ml-auto text-table text-muted-foreground">
           Records as <span className="text-foreground">{actorName}</span>
         </span>
       </div>
