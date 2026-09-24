@@ -29,7 +29,7 @@ export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: 
   ];
   if (rows.length === 0) return null;
   return (
-    <details open={Object.keys(links).length > 0 || undefined} className="group mt-4 rounded-md border border-border text-[13px]">
+    <details open={Object.keys(links).length > 0 || undefined} className="group mt-4 rounded-md border border-border text-table">
       <summary className="flex min-h-9 cursor-pointer items-center px-3 text-muted-foreground">Or ask the owners: one recheck link each</summary>
       <ul className="flex flex-col divide-y divide-border border-t border-border">
         {rows.map((o) => {
@@ -46,7 +46,7 @@ export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: 
               </span>
               {url ? (
                 <span className="flex w-full items-center gap-2">
-                  <input readOnly value={url} aria-label={`Recheck link for ${o.owner_name}`} className="min-w-0 flex-1 rounded-sm border border-border bg-surface px-2 py-1 font-mono text-xs" onFocus={(e) => e.currentTarget.select()} />
+                  <input readOnly value={url} aria-label={`Recheck link for ${o.owner_name}`} className="min-w-0 flex-1 rounded-sm border border-border bg-surface px-2 py-1 font-mono text-meta" onFocus={(e) => e.currentTarget.select()} />
                   <Button
                     size="xs"
                     variant="outline"

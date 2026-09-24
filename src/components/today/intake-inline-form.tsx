@@ -88,7 +88,7 @@ export function IntakeInlineForm({
     >
       <DetailScroll>
         {head}
-        <ol aria-label="Intake items" className="mt-[18px] flex flex-col gap-1.5">
+        <ol aria-label="Intake items" className="mt-5 flex flex-col gap-1.5">
           {items.map((it, i) => {
             const on = it.id === item.id;
             return (
@@ -98,32 +98,32 @@ export function IntakeInlineForm({
                   aria-current={on ? "true" : undefined}
                   onClick={() => pick(it)}
                   className={cn(
-                    "flex w-full items-baseline gap-3 rounded-sm border px-3 py-2 text-left text-[13px]",
+                    "flex w-full items-baseline gap-3 rounded-sm border px-3 py-2 text-left text-table",
                     on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
                   )}
                 >
-                  <span className="w-4 shrink-0 text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+                  <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-medium">{it.subject}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{when(it.received)}</span>
+                  <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{when(it.received)}</span>
                 </button>
               </li>
             );
           })}
         </ol>
 
-        <section aria-labelledby={`${ids}-item`} className="mt-5 flex max-w-2xl flex-col gap-4 border-t border-border pt-4">
+        <section aria-labelledby={`${ids}-item`} className="mt-5 flex flex-col gap-4 border-t border-border pt-4">
           <div className="flex flex-col gap-1">
-            <p id={`${ids}-item`} className="text-[13px] text-muted-foreground">
+            <p id={`${ids}-item`} className="text-table text-muted-foreground">
               {label(item.channel)}
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
               {item.portal ? ` · ${item.portal}` : ""} · received {when(item.received)}
             </p>
-            {item.duplicateOf && <p className="text-[13px] text-gov-unverified">Looks like a duplicate of an earlier item. Check before converting.</p>}
+            {item.duplicateOf && <p className="text-table text-gov-unverified">Looks like a duplicate of an earlier item. Check before converting.</p>}
           </div>
 
-          <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[13px]">
-            <dt className="text-xs text-muted-foreground">System read</dt>
+          <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
+            <dt className="text-meta text-muted-foreground">System read</dt>
             <dd className="min-w-0 text-pretty">
               {item.rationale ? (
                 <>
@@ -134,11 +134,11 @@ export function IntakeInlineForm({
                 <span className="text-muted-foreground">Not read. Route it by hand; nothing waits on the classifier.</span>
               )}
             </dd>
-            <dt className="text-xs text-muted-foreground">Files</dt>
+            <dt className="text-meta text-muted-foreground">Files</dt>
             <dd className="min-w-0 break-words">{item.files.length ? item.files.join(", ") : <span className="text-muted-foreground">None attached</span>}</dd>
             {item.notes && (
               <>
-                <dt className="text-xs text-muted-foreground">Notes</dt>
+                <dt className="text-meta text-muted-foreground">Notes</dt>
                 <dd className="min-w-0 whitespace-pre-line text-pretty">{item.notes}</dd>
               </>
             )}
@@ -146,14 +146,14 @@ export function IntakeInlineForm({
 
           <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} />
           {error && (
-            <p role="alert" className="text-[13px] text-pretty text-gov-contradicts">
+            <p role="alert" className="text-table text-pretty text-gov-contradicts">
               {error}
             </p>
           )}
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
-        {d.missing && <span className="text-xs text-muted-foreground">{d.missing}</span>}
+        {d.missing && <span className="text-meta text-muted-foreground">{d.missing}</span>}
         {items.length > 1 && (
           <Button type="button" variant="ghost" disabled={pending} onClick={() => pick(items[(index + 1) % items.length])}>
             Skip for now
