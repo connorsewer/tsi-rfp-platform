@@ -1,11 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Starts one Decide job with no form fields (JobStatus shape). D-067: the job runs in the
@@ -46,7 +46,7 @@ export function ActionButton({
     <span className="inline-flex flex-wrap items-center gap-3">
       {pending && (
         <span role="status" className="inline-flex items-center gap-1.5 text-table text-activity">
-          <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
+          <Spinner className="size-3.5" />
           {busyLabel}
         </span>
       )}

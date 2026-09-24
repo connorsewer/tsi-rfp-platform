@@ -19,6 +19,7 @@ import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, REVIEW_LINK_MAX, TAG_VALUES, isApp
 import type { LibraryRow } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
 import { fmt, lobLabel, topicLabel } from "./labels";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
@@ -32,7 +33,7 @@ const TITLES: Record<BulkMode, string> = {
 };
 
 const ACTOR = "Nikki Parker";
-const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
+const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-table font-normal focus-visible:focus-ring";
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
 /** Owner, topics, line of business and date come with Undo on the toast, for as long as it shows. */
@@ -342,17 +343,12 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         {mode === "owner" && (
           <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
             Owner
-            <select value={owner} onChange={(e) => setOwner(e.target.value)} className={SELECT}>
-              <option value="" disabled>
-                Choose a person
-              </option>
-              <option value="none">No owner (clear it)</option>
-              {people.map(([pid, name]) => (
-                <option key={pid} value={pid}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <ChoiceSelect
+              value={owner}
+              onValueChange={setOwner}
+              placeholder="Choose a person"
+              options={[{ value: "none", label: "No owner (clear it)" }, ...people.map(([pid, name]) => ({ value: pid, label: name }))]}
+            />
           </label>
         )}
 
@@ -381,16 +377,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           <>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               Reviewer
-              <select value={reviewer} onChange={(e) => setReviewer(e.target.value)} className={SELECT}>
-                <option value="" disabled>
-                  Choose a person
-                </option>
-                {people.map(([pid, name]) => (
-                  <option key={pid} value={pid}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect value={reviewer} onValueChange={setReviewer} placeholder="Choose a person" options={people.map(([pid, name]) => ({ value: pid, label: name }))} />
             </label>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               <span>

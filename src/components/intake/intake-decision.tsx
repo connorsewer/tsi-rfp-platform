@@ -112,7 +112,7 @@ export function IntakeDecisionFields({ id, state: d, item, rfps, keys = false }:
               <input type="radio" name={`${id}-outcome`} value={o.value} checked={d.outcome === o.value} onChange={() => d.setOutcome(o.value)} className={RADIO} />
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {tag(o.value === item.suggestedOutcome)}
-              {keys && <kbd className="kbd">{i + 1}</kbd>}
+              {keys && <kbd aria-hidden className="kbd">{i + 1}</kbd>}
             </label>
           ))}
         </div>

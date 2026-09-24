@@ -49,7 +49,7 @@ export function KickoffAnswers({
             const hint = !recorded ? suggestions[i] : null;
             return (
               <li key={q} className="text-pretty">
-                <span className={answer ? "font-medium" : undefined}>{q}</span>
+                <span className={answer ? "font-semibold" : undefined}>{q}</span>
                 {answer ? (
                   <div className="mt-0.5 text-foreground">
                     <RichBlocks text={answer} blockClassName="mb-1 last:mb-0" />

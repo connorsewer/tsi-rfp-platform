@@ -60,7 +60,7 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
       </BarList>
       {f.awaiting.count > 0 && (
         <p className="text-meta text-pretty text-muted-foreground">
-          <Link href="/rfps?view=awaiting-outcome" className="rounded-xs font-medium text-foreground outline-none hover:underline focus-visible:focus-ring">
+          <Link href="/rfps?view=awaiting-outcome" className="rounded-xs font-semibold text-foreground outline-none hover:underline focus-visible:focus-ring">
             {f.awaiting.count} submitted {f.awaiting.count === 1 ? "bid has" : "bids have"} no outcome yet
           </Link>
           {f.awaiting.over_90_days > 0 && `, ${f.awaiting.over_90_days} of them due more than 90 days ago`}
@@ -102,7 +102,7 @@ export function PassReasons({ funnel: f }: { funnel: Funnel }) {
         })}
       </BarList>
       <p className="text-meta text-muted-foreground">
-        <Link href="/rfps?view=closed" className="rounded-xs font-medium text-foreground outline-none hover:underline focus-visible:focus-ring">
+        <Link href="/rfps?view=closed" className="rounded-xs text-foreground outline-none hover:underline focus-visible:focus-ring">
           Open the closed RFPs
         </Link>{" "}
         to read each decision.
