@@ -7,13 +7,36 @@ import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
+import { plainText } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { citationAtoms, stripMarkers } from "./citations";
 import { ReviewLinkForm } from "./review-link-form";
+
+/**
+ * Audit A-10. A single letter that spends money asks once: the first press says what the second
+ * does, and the second within a few seconds does it. The buttons act on one click.
+ */
+function usePressTwice(ms = 4000) {
+  const [armed, setArmed] = useState<{ key: string; at: number } | null>(null);
+  return useCallback(
+    (key: string, prompt: string, act: () => void) => {
+      if (armed && armed.key === key && Date.now() - armed.at < ms) {
+        setArmed(null);
+        act();
+        return;
+      }
+      setArmed({ key, at: Date.now() });
+      toast(prompt, { id: `press-twice-${key}`, duration: ms });
+    },
+    [armed, ms],
+  );
+}
 
 type Mode = "idle" | "edit" | "sendback" | "approve";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
@@ -48,26 +71,26 @@ export function ActsProvider({ text, children }: { text: string; children: React
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
 
-/** The body, or the Wave 1 editor (a textarea) while editing. */
-export function EditableBody({ children, characterLimit }: { children: React.ReactNode; characterLimit: number | null }) {
+/** The body, or the editor while editing: formatting, and citations as pills that stay whole (D-060). */
+export function EditableBody({
+  children,
+  characterLimit,
+  sourceSet,
+}: {
+  children: React.ReactNode;
+  characterLimit: number | null;
+  sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
+}) {
   const { mode, text, setText } = useActs();
-  const id = useId();
+  const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
   if (mode !== "edit") return <>{children}</>;
+  const count = stripMarkers(plainText(text)).length;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="sr-only">
-        Answer text
-      </label>
-      <Textarea
-        id={id}
-        autoFocus
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        className="min-h-80 font-sans text-[15px] leading-6"
-      />
-      <p className="text-xs text-tertiary tabular-nums">
-        {text.length.toLocaleString()} characters
-        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citation markers in square brackets stay as written.
+      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} />
+      <p className={cn("text-xs tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
+        {count.toLocaleString()} characters
+        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citations move and delete as one piece.
       </p>
     </div>
   );
@@ -160,6 +183,7 @@ export function ActionBar(props: ActionBarProps) {
   const canApprove = !approved && isLatest;
   const dirty = text !== original;
 
+  const twice = usePressTwice();
   const runChecks = useCallback(() => {
     startChecks(async () => {
       const result = await props.runChecks(rfpId, responseItemId);
@@ -223,12 +247,12 @@ export function ActionBar(props: ActionBarProps) {
         setMode("edit");
       } else if (e.key.toLowerCase() === "c" && mode === "idle" && !checking) {
         e.preventDefault();
-        runChecks();
+        twice("c", "Press C again to run the checks on this answer.", runChecks);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, save, approve, canApprove, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason]);
+  }, [mode, save, approve, canApprove, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason, twice]);
 
   const nextVersion = latestVersion + 1;
   const overrideCount = overrides.length;
@@ -529,6 +553,7 @@ export function DraftThisAnswer({
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [writing, setWriting] = useState(false);
+  const twice = usePressTwice();
   const draft = useCallback(() => {
     start(async () => {
       const r = await run(rfpId, requirementId);
@@ -554,7 +579,7 @@ export function DraftThisAnswer({
       const key = e.key.toLowerCase();
       if (key === "d") {
         e.preventDefault();
-        draft();
+        twice("d", `Press D again to draft this answer.${costLine ? ` ${costLine}` : ""}`, draft);
       } else if (key === "w") {
         e.preventDefault();
         setWriting(true);
@@ -562,7 +587,7 @@ export function DraftThisAnswer({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [draft, pending, writing]);
+  }, [draft, pending, writing, twice, costLine]);
 
   if (writing) return <WriteYourself requirementId={requirementId} characterLimit={characterLimit} write={write} onCancel={() => setWriting(false)} />;
 
@@ -632,15 +657,16 @@ function WriteYourself({ requirementId, characterLimit, write, onCancel }: { req
     return () => window.removeEventListener("keydown", onKey);
   }, [save, cancel]);
 
-  const over = characterLimit !== null && text.length > characterLimit;
+  const count = plainText(text).length;
+  const over = characterLimit !== null && count > characterLimit;
   return (
     <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5 shadow-raised">
-      <label htmlFor={id} className="mb-2 block text-[13px] text-muted-foreground">
+      <label id={id} className="mb-2 block text-[13px] text-muted-foreground">
         Your answer, saved as version 1 under your name
       </label>
-      <Textarea id={id} autoFocus value={text} onChange={(e) => setText(e.target.value)} className="min-h-80 font-sans text-[15px] leading-6" />
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={text} onChange={setText} />
       <p className={cn("mt-1.5 text-xs tabular-nums", over ? "text-gov-contradicts" : "text-tertiary")}>
-        {text.length.toLocaleString()} characters
+        {count.toLocaleString()} characters
         {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Checks run on it like any draft; it cites no library source unless you add one later.
       </p>
       {act.error && (
@@ -662,41 +688,44 @@ function WriteYourself({ requirementId, characterLimit, write, onCancel }: { req
   );
 }
 
-/** "Draft all remaining" for the list header: runs detached (D-014), the page refreshes as drafts land. */
+/** "Draft all remaining" for the list header: the whole queue as one background run (W-04), with Stop. */
 export function DraftRemaining({
   rfpId,
   remaining,
   hint,
   running,
   run,
+  stop,
 }: {
   rfpId: string;
   remaining: number;
   hint: string;
   running: boolean;
   run: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  stop: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const call = (fn: (rfp_id: string) => Promise<{ ok: boolean; message: string }>) =>
+    start(async () => {
+      const r = await fn(rfpId);
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      router.refresh();
+    });
   return (
     <div className="flex items-center gap-2">
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={remaining === 0 || running || pending}
-        aria-busy={pending || running}
-        onClick={() =>
-          start(async () => {
-            const r = await run(rfpId);
-            if (r.ok) toast(r.message);
-            else toast.error(r.message);
-            router.refresh();
-          })
-        }
-      >
-        {(pending || running) && <LoaderCircle aria-hidden className="animate-spin" />}
-        {running ? "Drafting" : "Draft all remaining"}
-      </Button>
+      {running ? (
+        <Button size="sm" variant="outline" disabled={pending} aria-busy={pending} onClick={() => call(stop)}>
+          <LoaderCircle aria-hidden className="animate-spin" />
+          Stop drafting
+        </Button>
+      ) : (
+        <Button size="sm" variant="outline" disabled={remaining === 0 || pending} aria-busy={pending} onClick={() => call(run)}>
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {remaining > 0 ? `Draft all ${remaining}` : "Draft all remaining"}
+        </Button>
+      )}
       <span className="min-w-0 truncate text-xs text-tertiary" title={hint}>
         {hint}
       </span>

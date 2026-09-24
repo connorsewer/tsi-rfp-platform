@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { RichBlocks } from "@/components/tsi/rich-text";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
-import { cn } from "@/lib/utils";
+import { plainText } from "@/lib/text/rich";
 import { typingIn } from "../keys";
 
 export interface VersionLine {
@@ -170,11 +171,11 @@ export function ContentEditor({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.body} className="text-[13px] font-medium">
+            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-[13px] font-medium">
               Answer
             </label>
-            <Textarea id={ids.body} autoFocus value={draftBody} onChange={(e) => setDraftBody(e.target.value)} className="min-h-80 font-sans text-[15px] leading-6" />
-            <p className="text-xs text-tertiary tabular-nums">{draftBody.length.toLocaleString()} characters</p>
+            <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={setDraftBody} />
+            <p className="text-xs text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={ids.note} className="text-[13px] font-medium">
@@ -237,7 +238,9 @@ function History({ lines, current }: { lines: VersionLine[]; current: number }) 
           {open === l.version && (
             <div className="border-t border-border bg-surface-subtle px-3.5 py-3">
               {l.title && <p className="mb-2 font-medium">{l.title}</p>}
-              <p className={cn("whitespace-pre-wrap text-muted-foreground")}>{l.body}</p>
+              <div className="text-muted-foreground">
+                <RichBlocks text={l.body} blockClassName="mb-3 last:mb-0" />
+              </div>
             </div>
           )}
         </li>

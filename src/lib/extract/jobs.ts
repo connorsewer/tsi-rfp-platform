@@ -16,7 +16,9 @@ const STALE_MESSAGE = "Stopped without finishing. Nothing reported back for 15 m
 
 export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | undefined {
   if (!job || (job.status !== "running" && job.status !== "queued")) return job;
-  if (now - Date.parse(job.started_at ?? job.created_at) < JOB_STALE_MS) return job;
+  // A long run reports a heartbeat in its payload (W-04: the whole drafting queue runs as one job).
+  const beat = (job.payload as { heartbeat_at?: string } | null)?.heartbeat_at ?? job.started_at ?? job.created_at;
+  if (now - Date.parse(beat) < JOB_STALE_MS) return job;
   return { ...job, status: "failed", error: job.error ?? STALE_MESSAGE, progress_message: job.progress_message ?? STALE_MESSAGE };
 }
 
