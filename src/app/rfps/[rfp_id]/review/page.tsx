@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { approveQuestionDispatch, draftQuestion, recordQuestionAnswer } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { readableCitations } from "@/components/write/citations";
 
 export const metadata = { title: "SME questions · TSI RFX" };
@@ -50,6 +51,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const packets = query.view === "packets";
   const open = rows.filter(isOpen).length;
 
+  const fix = labelFixer(db, rfp_id);
   if (!packets) {
     const reqs = db
       .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
@@ -57,7 +59,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       .where(eq(requirements.rfp_id, rfp_id))
       .orderBy(asc(requirements.ordinal))
       .all()
-      .map((r) => ({ id: r.id, label: `${r.label ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
+      .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
     const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
     return (
       <SmeQuestions
@@ -89,7 +91,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
       .where(eq(response_items.rfp_id, rfp_id))
       .all()
-      .map((r) => [r.id, r.label ?? "Answer"] as const),
+      .map((r) => [r.id, fix(r.label) ?? "Answer"] as const),
   );
   const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library item") }));
 
@@ -143,7 +145,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                 </div>
                 {packet.items.map((entry) => (
                   <article key={entry.response_item.response_item_id} className="flex flex-col gap-2 border-t border-border pt-4 text-table">
-                    <p className="text-meta text-muted-foreground">{entry.requirement.source_label ?? `Requirement ${entry.requirement.ordinal + 1}`}</p>
+                    <p className="text-meta text-muted-foreground">{fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}</p>
                     <p className="text-pretty">{entry.requirement.requirement_text}</p>
                     <h3 className={H3}>What they&rsquo;re asked to confirm</h3>
                     <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-tertiary">

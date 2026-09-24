@@ -19,11 +19,11 @@ export function StageColumns({ rail, railLabel, children }: { rail: React.ReactN
   );
 }
 
-/** One block of the rail: a small caps label, then its content. Blocks after the first sit under a rule. */
+/** One block of the rail: a quiet sentence-case label (audit 2 RF-31), then its content. Blocks after the first sit under a rule. */
 export function RailBlock({ id, label, children, className }: { id: string; label: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-1.5 border-t border-border pt-5 first:border-t-0 first:pt-0", className)}>
-      <h2 id={id} className="text-label-xs font-medium tracking-wide text-tertiary uppercase">
+      <h2 id={id} className="text-meta font-semibold text-muted-foreground">
         {label}
       </h2>
       {children}

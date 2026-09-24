@@ -153,6 +153,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               type="button"
               role="radio"
               aria-checked={filter === f}
+              aria-label={`${FILTER_LABEL[f]}, ${counts[f]}`}
               title={FILTER_LABEL[f]}
               onClick={() => void setFilter(f === "all" ? null : f)}
               className={cn(
@@ -161,9 +162,9 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
               )}
             >
               {f === "approved" ? (
-                <Check aria-label="Approved" className="size-3.5" />
+                <Check aria-hidden className="size-3.5" />
               ) : f === "flagged" ? (
-                <CircleX aria-label="Flagged" className="size-3.5" />
+                <CircleX aria-hidden className="size-3.5" />
               ) : FILTER_SHORT[f] ? (
                 <>
                   <span className="hidden @[20rem]:inline">{FILTER_LABEL[f]}</span>

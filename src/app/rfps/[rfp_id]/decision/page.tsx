@@ -314,9 +314,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               title="Candidate blockers and conditions"
               ev={firstCite(gateLines)}
               aside={
-                <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-meta">
-                  {gateCount} gates
-                </TextLink>
+                // Audit 2 RF-33: the link counts requirements marked as gates; with none, it would read "0 gates" above a condition.
+                gateCount > 0 ? (
+                  <TextLink href={`/rfps/${rfp_id}/requirements?filter=gates`} className="text-meta">
+                    {gateCount === 1 ? "1 gate requirement" : `${gateCount} gate requirements`}
+                  </TextLink>
+                ) : undefined
               }
             >
               {gate.classification && (
