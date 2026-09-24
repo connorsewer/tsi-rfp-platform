@@ -93,6 +93,11 @@ export function editContentItem(
       .run();
 
     const demoted = (APPROVED_TRUST as readonly string[]).includes(item.trust_status);
+    // Audit L-15: the refine pass's marks (folded as a duplicate, conflicts, no real answer) were
+    // read from the old words. They're kept for the record but no longer apply, so drafting can
+    // use the new words, and the next refine run reads the entry again.
+    // Answers folded into this one (`variants`) stay folded into it.
+    const { refine, ...kept } = item.metadata as Record<string, unknown> & { refine?: { variants?: string[] } };
     const updated = tx
       .update(content_items)
       .set({
@@ -102,7 +107,11 @@ export function editContentItem(
         version,
         ...(demoted ? { trust_status: "review_needed" as const } : {}),
         // A re-import must not put the old words back over a person's edit (see writeRow).
-        metadata: { ...item.metadata, edited_in_app: { version, at, by: actor } },
+        metadata: {
+          ...kept,
+          ...(refine ? { refine_before_edit: { ...refine, version: item.version }, ...(refine.variants?.length ? { refine: { variants: refine.variants } } : {}) } : {}),
+          edited_in_app: { version, at, by: actor },
+        },
       })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .returning()
