@@ -3,9 +3,10 @@ import { and, desc, eq } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
-import { content_items, people, response_items, review_requests, workflow_events } from "@/lib/domain/schema";
+import { content_items, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
+import { recordAnswer } from "./sme";
 import { editResponse } from "./states";
 
 /**
@@ -66,7 +67,7 @@ export type CreateResult = { ok: true; request: ReviewRequestRow; token: string;
 export function createReviewRequest(
   db: Db,
   input: {
-    target_type: "response_item" | "content_item";
+    target_type: "response_item" | "content_item" | "sme_question";
     target_id: string;
     reviewer_person_id: string;
     requested_by: string;
@@ -85,6 +86,10 @@ export function createReviewRequest(
     const item = db.select().from(response_items).where(eq(response_items.response_item_id, input.target_id)).get();
     if (!item) return { ok: false, message: "No such answer." };
     frame = { rfp_id: item.rfp_id, version: item.version, retrieval_snapshot_id: item.retrieval_snapshot_id };
+  } else if (input.target_type === "sme_question") {
+    const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.target_id)).get();
+    if (!q) return { ok: false, message: "No such question." };
+    frame = { rfp_id: q.rfp_id, version: null, retrieval_snapshot_id: null };
   } else {
     const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.target_id)).get();
     if (!item) return { ok: false, message: "No such library item." };
@@ -101,7 +106,7 @@ export function createReviewRequest(
       target_type: input.target_type,
       target_id: input.target_id,
       ...frame,
-      sme_question_id: input.sme_question_id ?? null,
+      sme_question_id: input.target_type === "sme_question" ? input.target_id : (input.sme_question_id ?? null),
       requested_action: input.requested_action?.trim() || null,
       reviewer_person_id: reviewer.person_id,
       requested_by: input.requested_by,
@@ -235,6 +240,37 @@ export function recordReview(
         ? `Thanks, ${first}. Your edit is saved as a new version and your review is recorded.`
         : `Thanks, ${first}. Your review is recorded${request.version ? ` for version ${request.version}` : ""}.`,
   };
+}
+
+/**
+ * Audit E-01. The expert answers the drafted question through the link, in their own words. The
+ * answer lands on the SME question under their name, exactly as a pasted reply would, and the
+ * link is spent. Nothing is approved and no model runs on a public link.
+ */
+export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; now?: Date }): RecordResult {
+  const now = input.now ?? new Date();
+  const link = resolveReviewLink(db, input.token, now);
+  if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link doesn't match an open question. Ask the person who sent it." };
+  if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
+  if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
+  if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };
+  const text = input.answer_text.trim();
+  if (!text) return { ok: false, message: "Write your answer first." };
+
+  const request = link.request;
+  const answered = recordAnswer(db, { sme_question_id: request.target_id, answer_text: text, actor_id: request.reviewer_person_id });
+  if (!answered.ok) return { ok: false, message: answered.error };
+  const done = db
+    .update(review_requests)
+    .set({ status: "completed", completed_at: now.toISOString(), edited_text: text })
+    .where(and(eq(review_requests.review_id, request.review_id), eq(review_requests.status, "open")))
+    .returning()
+    .get();
+  if (!done) return { ok: false, message: "Your answer is already recorded." };
+  event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length });
+  const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get()?.name ?? "you";
+  const first = /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
+  return { ok: true, request: done, message: `Thanks, ${first}. Your answer is recorded.` };
 }
 
 /** Withdraws an open link. The row stays; the token stops working. */

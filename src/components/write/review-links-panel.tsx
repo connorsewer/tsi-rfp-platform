@@ -8,6 +8,7 @@ export interface ReviewLinkRow {
   reviewer: string;
   department: string | null;
   answerLabel: string;
+  target_type?: string;
   version: number | null;
   shownStatus: "open" | "completed" | "revoked" | "expired";
   expires_at: string;
@@ -59,7 +60,7 @@ export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; wi
                   </StatePill>
                   <span className="mt-1 block text-xs text-muted-foreground">
                     {r.shownStatus === "completed"
-                      ? `${REVIEWER_ACTION_LABEL[r.action as ReviewerAction] ?? "Reviewed"}, ${formatDateTime(r.completed_at)}`
+                      ? `${r.target_type === "sme_question" ? "Answered" : (REVIEWER_ACTION_LABEL[r.action as ReviewerAction] ?? "Reviewed")}, ${formatDateTime(r.completed_at)}`
                       : r.shownStatus === "open"
                         ? `Stops working ${formatDateTime(r.expires_at)}`
                         : null}
