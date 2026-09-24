@@ -1,7 +1,6 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
-import { Check, Columns3, Download, Plus, Search } from "lucide-react";
+import { Columns3, Download, Layers, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -9,11 +8,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { typingIn } from "@/components/library/keys";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { Segmented } from "@/components/tsi/sub-nav";
+import { TextLink } from "@/components/tsi/text-link";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { OwnerForm } from "@/components/work/owner-form";
 import { PORTFOLIO_VIEWS, PORTFOLIO_VIEW_KEYS, inView, lifecycleFacts, matchesFilter, portfolioCsv, type PortfolioRow } from "@/lib/rfp/portfolio-views";
-import { cn } from "@/lib/utils";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
@@ -129,87 +133,84 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
   const owner = byId(ownerId);
 
   return (
-    <>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-lg leading-6 font-semibold">RFPs</h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground tabular-nums">
+    <PageFrame width="full" className="gap-4">
+      <PageHeader
+        title="RFPs"
+        meta={
+          <>
             {lifecycleFacts(rows)}
             {facts}
-          </p>
-        </div>
-        <Button onClick={() => setAdding(true)}>
-          <Plus aria-hidden />
-          Add RFP
-          <KbdHint onDark>N</KbdHint>
-        </Button>
-      </div>
-      <nav aria-label="Views" className="flex gap-1 overflow-x-auto border-b border-border">
-        {views.map((v, i) => {
-          const on = v.key === p.view;
-          return (
-            <button
-              key={v.key}
-              type="button"
-              aria-current={on ? "page" : undefined}
-              aria-keyshortcuts={String(i + 1)}
-              onClick={() => void setP({ view: v.key })}
-              className={cn(
-                "-mb-px flex h-8 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-[13px] whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-focus",
-                on ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {v.label}
-              <span className={cn("text-xs tabular-nums", counts[v.key] ? "text-muted-foreground" : "text-tertiary")}>{counts[v.key]}</span>
-            </button>
-          );
-        })}
-      </nav>
+          </>
+        }
+        actions={
+          <Button onClick={() => setAdding(true)}>
+            <Plus aria-hidden />
+            Add RFP
+            <KbdHint onDark>N</KbdHint>
+          </Button>
+        }
+      />
 
-      <div className="mt-3 mb-2 flex flex-wrap items-center gap-2">
-        <label className="flex h-7 w-full max-w-[340px] items-center gap-2 rounded-sm border border-border bg-surface px-2 focus-within:outline-2 focus-within:outline-focus">
-          <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Views are 1 to 9 on the keyboard, in the order shown. */}
+        <Segmented
+          label="Views"
+          value={p.view}
+          onValueChange={(v) => void setP({ view: v })}
+          options={views.map((v) => ({ value: v.key, label: v.label, count: counts[v.key] }))}
+          className="max-w-full"
+        />
+        <label className="relative w-full max-w-72 @3xl:ml-2">
           <span className="sr-only">Filter RFPs</span>
-          <input
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
             ref={filterRef}
             value={p.q}
             onChange={(e) => void setP({ q: e.target.value || null })}
             onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-            placeholder="Filter by name, issuer or solicitation number"
-            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-tertiary"
+            placeholder="Name, issuer or solicitation number"
+            className="h-(--control-h) pr-8 pl-7"
           />
-          <KbdHint>/</KbdHint>
+          <KbdHint className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">/</KbdHint>
         </label>
-        <span className="flex-1" />
-        <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
-        <Button variant="outline" size="sm" onClick={exportCsv} disabled={!shown.length}>
-          <Download aria-hidden />
-          Export CSV
-        </Button>
+        <span className="ml-auto flex items-center gap-1">
+          <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
+          <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length}>
+            <Download aria-hidden />
+            Export CSV
+          </Button>
+        </span>
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-md border border-border bg-surface px-6 py-12">
-          <p className="text-[15px] font-semibold">No RFPs yet.</p>
-          <p className="mt-1 text-[13px] text-muted-foreground">Convert an item from intake, or add one by hand.</p>
-          <div className="mt-3 flex items-center gap-3">
-            <Link href="/intake" className={buttonVariants({ size: "sm" })}>
-              Open the intake queue
-            </Link>
-            <Link href="/settings#demo-data" className="text-[13px] text-link underline underline-offset-2">
-              Load demo data
-            </Link>
-          </div>
-        </div>
+        <EmptyState
+          variant="panel"
+          icon={<Layers aria-hidden />}
+          title="No RFPs yet"
+          body="Convert an item from intake, or add one by hand."
+          action={
+            <span className="flex items-center gap-3">
+              <Button size="sm" render={<Link href="/intake" />} nativeButton={false}>
+                Open the intake queue
+              </Button>
+              <TextLink href="/settings#demo-data" className="text-table">
+                Load demo data
+              </TextLink>
+            </span>
+          }
+        />
       ) : shown.length === 0 ? (
-        <div className="rounded-md border border-border bg-surface px-6 py-10">
-          <p className="text-[13px] text-muted-foreground">{p.q ? `No RFP matches “${p.q}” in ${activeView.label}.` : activeView.empty}</p>
-          <button type="button" onClick={() => void setP({ view: null, q: null })} className="mt-2 text-[13px] text-link underline underline-offset-2">
-            Show all
-          </button>
-        </div>
+        <EmptyState
+          className="border-t border-border pt-3"
+          title={p.q ? `No RFP matches “${p.q}” in ${activeView.label}.` : activeView.empty}
+          action={
+            <button type="button" onClick={() => void setP({ view: null, q: null })} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              Show all
+            </button>
+          }
+        />
       ) : (
-        <div className="overflow-x-auto rounded-md border border-border bg-surface">
+        <div className="overflow-x-auto border-t border-border">
           <PortfolioTable rows={shown} visible={visible} selectedId={selectedId} nowIso={nowIso} acts={acts} onOpen={open} />
         </div>
       )}
@@ -228,36 +229,28 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
         />
       )}
       <AddRfpDialog open={adding} onOpenChange={setAdding} />
-    </>
+    </PageFrame>
   );
 }
 
 function ColumnsMenu({ shown, onToggle }: { shown: OptionalColumn[]; onToggle: (col: OptionalColumn, on: boolean) => void }) {
-  const ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm pr-2 pl-1.5 outline-none select-none data-highlighted:bg-surface-hover";
   return (
-    <Menu.Root>
-      <Menu.Trigger className="inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-[13px] font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus data-popup-open:bg-surface-hover">
-        <Columns3 aria-hidden className="size-3.5" />
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
+        <Columns3 aria-hidden />
         Columns
-        {shown.length > 0 && <span className="text-xs text-tertiary tabular-nums">+{shown.length}</span>}
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner sideOffset={4} align="end" className="z-50">
-          <Menu.Popup className="min-w-[200px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none">
-            <div className="px-1.5 pt-1 pb-1.5 text-xs text-muted-foreground">Show columns</div>
-            {OPTIONAL_COLUMNS.map((c) => (
-              <Menu.CheckboxItem key={c} checked={shown.includes(c)} onCheckedChange={(on) => onToggle(c, on)} closeOnClick={false} className={ITEM}>
-                <span className={cn("grid size-3.5 place-items-center rounded-[3px] border", shown.includes(c) ? "border-primary bg-primary text-primary-foreground" : "border-border-strong bg-surface")}>
-                  <Menu.CheckboxItemIndicator>
-                    <Check aria-hidden strokeWidth={3} className="size-2.5" />
-                  </Menu.CheckboxItemIndicator>
-                </span>
-                {OPTIONAL_LABELS[c]}
-              </Menu.CheckboxItem>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+        {shown.length > 0 && <span className="text-meta font-normal text-muted-foreground tabular-nums">+{shown.length}</span>}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-48">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Show columns</DropdownMenuLabel>
+          {OPTIONAL_COLUMNS.map((c) => (
+            <DropdownMenuCheckboxItem key={c} checked={shown.includes(c)} onCheckedChange={(on) => onToggle(c, on)} closeOnClick={false}>
+              {OPTIONAL_LABELS[c]}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
