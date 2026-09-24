@@ -947,6 +947,8 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "support_tier.assigned": "Assigned a support tier",
   "support_tier.overridden": "Assigned a support tier over the suggestion",
   "kickoff.waived": "Waived the kickoff",
+  "kickoff.answers_recorded": "Recorded kick-off answers",
+  "task.owner_assigned": "Assigned a plan task",
   "response_item.edited": "Edited an answer",
   "response_item.approved": "Approved an answer",
   "response_item.sent_back": "Sent an answer back",
