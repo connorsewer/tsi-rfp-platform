@@ -251,9 +251,10 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
                       )}
                     </td>
                     <td className={cn(TD, "max-w-0")}>
-                      <span className="block truncate" title={r.event_type}>
+                      {/* A real control in the row (audit C-09): Tab reaches it, Enter opens the event. */}
+                      <button type="button" onClick={() => open(r.sequence)} title={r.event_type} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                         {r.label}
-                      </span>
+                      </button>
                       {(r.previous_state || r.new_state) && (
                         <span className="block truncate text-meta text-muted-foreground">
                           {r.previous_state ? (
