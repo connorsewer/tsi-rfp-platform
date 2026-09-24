@@ -4,6 +4,7 @@ import { RADIO } from "@/components/tsi/human-act";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
+import { overlayOpen } from "@/components/tsi/unsaved-guard";
 import { toast } from "sonner";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -91,6 +92,7 @@ export function GateForm({
   useEffect(() => {
     if (!keys) return;
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || overlayOpen()) return;
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         submit();

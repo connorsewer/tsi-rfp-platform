@@ -92,8 +92,6 @@
   --color-gov-red: var(--gov-red);
   --color-gov-red-tint: var(--gov-red-tint);
   --color-gov-blocked-foreground: var(--gov-blocked-foreground);
-  --color-lob-green: var(--lob-green);
-  --color-lob-orange: var(--lob-orange);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -270,8 +268,6 @@
   --gov-red: var(--gov-contradicts);
   --gov-red-tint: var(--gov-contradicts-bg);
   --gov-blocked-foreground: var(--on-gov-blocked);
-  --lob-green: #66cc00;
-  --lob-orange: #ff8300;
 
   /* Density (comfortable default; [data-density="compact"] below) */
   --row-h: 36px;

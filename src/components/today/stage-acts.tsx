@@ -262,7 +262,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
           {docs.map((d) => (
             <li key={d.content_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
               <span className="min-w-0 truncate">{d.title}</span>
-              <span className={d.state === "expired" ? "shrink-0 text-gov-contradicts tabular-nums" : "shrink-0 text-muted-foreground tabular-nums"}>
+              <span className={d.state === "expired" ? "shrink-0 font-medium text-attention tabular-nums" : "shrink-0 text-muted-foreground tabular-nums"}>
                 {d.state === "expired" ? "Expired" : "Expires"} {new Date(`${d.valid_through}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
               </span>
             </li>

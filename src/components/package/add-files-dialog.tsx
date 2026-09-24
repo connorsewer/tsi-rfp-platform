@@ -100,7 +100,9 @@ export function AddFilesDialog({
               </p>
             )}
             <p className="text-pretty">
-              Next, run the inventory again from the Files header so the new {result.added?.length === 1 ? "file is" : "files are"} typed. Nothing ran on its own.
+              {result.inventory_started
+                ? `The inventory is running again so the new ${result.added?.length === 1 ? "file is" : "files are"} typed.`
+                : `Next, run the inventory again from the Files header so the new ${result.added?.length === 1 ? "file is" : "files are"} typed.`}
             </p>
             <DialogFooter>
               <Button type="button" onClick={() => onOpenChange(false)}>

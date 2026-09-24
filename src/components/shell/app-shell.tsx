@@ -136,7 +136,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         closePanel();
         return;
       }
-      if (mod || e.altKey || typingIn(e.target)) return;
+      if (e.defaultPrevented || mod || e.altKey || typingIn(e.target)) return;
       if (e.key === "[") {
         e.preventDefault();
         toggleCollapsed();

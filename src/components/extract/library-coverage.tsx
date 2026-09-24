@@ -107,7 +107,7 @@ export function LibraryDetail({ library }: { library: NonNullable<RequirementVie
   return (
     <div>
       <h3 className="mb-1 text-meta font-medium text-muted-foreground">In the library</h3>
-      <p className="max-w-[68ch] text-table text-pretty">
+      <p className="max-w-measure text-table text-pretty">
         {LEAD[library.level]}
         {b && library.level !== "none" && (
           <>

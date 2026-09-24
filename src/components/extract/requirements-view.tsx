@@ -314,7 +314,7 @@ function Detail({
     >
       <div className="grid gap-5 px-4 py-4 sm:px-6 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="max-w-[68ch] text-reading text-pretty">{row.text}</p>
+          <p className="max-w-measure text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           <div>
             <h3 className="mb-1 text-meta font-medium text-muted-foreground">Where the package says it</h3>
@@ -329,7 +329,7 @@ function Detail({
                 Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
                 <ConfidenceMeter value={g.confidence} />
               </h3>
-              <p className="max-w-[68ch] text-table text-pretty">{g.rationale}</p>
+              <p className="max-w-measure text-table text-pretty">{g.rationale}</p>
               {g.citations.length > 0 && (
                 <div className="mt-1.5">
                   <CitationList refs={g.citations} />

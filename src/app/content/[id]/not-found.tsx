@@ -1,12 +1,25 @@
+import { SearchX } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { PageFrame } from "@/components/tsi/page-header";
+import { Button } from "@/components/ui/button";
 
+/** Audit IX-02. A library link that points nowhere, in the same shape as the app's 404. */
 export default function ContentItemNotFound() {
   return (
-    <div className="mx-auto mt-16 max-w-md rounded-md border border-dashed border-border-strong bg-surface px-6 py-10 text-center">
-      <p className="text-sm">No library item with this id.</p>
-      <Link href="/content" className="mt-2 inline-block text-table text-link hover:underline">
-        Back to the Library
-      </Link>
-    </div>
+    <PageFrame width="pane">
+      <EmptyState
+        variant="panel"
+        icon={<SearchX aria-hidden />}
+        as="h1"
+        title="This library entry isn't here"
+        body="It may have been removed, or the link was copied short."
+        action={
+          <Button variant="secondary" render={<Link href="/content" />} nativeButton={false}>
+            Back to the Library
+          </Button>
+        }
+      />
+    </PageFrame>
   );
 }

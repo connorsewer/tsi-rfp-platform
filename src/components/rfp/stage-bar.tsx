@@ -86,11 +86,12 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
                     className={cn(TAB, on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
                   >
                     {p.done ? (
-                      <CircleCheck aria-label="done" className="size-3.5 text-muted-foreground" />
+                      <CircleCheck aria-hidden className="size-3.5 text-muted-foreground" />
                     ) : isHere ? (
                       <span aria-label="current stage" role="img" className="size-1.5 rounded-full bg-activity" />
                     ) : null}
                     {s.label}
+                    {p.done && <span className="sr-only">, done</span>}
                     {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
                   </Link>
                 </li>
