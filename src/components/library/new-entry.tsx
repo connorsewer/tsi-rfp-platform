@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
 export function NewEntry({ create }: { create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }> }) {
@@ -81,10 +81,10 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={ids.body} className="text-[13px] font-medium">
+              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-[13px] font-medium">
                 Answer
               </label>
-              <Textarea id={ids.body} value={body} onChange={(e) => setBody(e.target.value)} className="min-h-64 font-sans text-[15px] leading-6" />
+              <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={setBody} contentClassName="min-h-64" />
               <p className="text-xs text-tertiary">Topics are tagged from the words, the same way the import tags them.</p>
             </div>
             {error && (

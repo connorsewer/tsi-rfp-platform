@@ -6,7 +6,9 @@ import { people, requirement_gates, requirements, rfp_opportunities, workflow_ev
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
+import { plainText } from "@/lib/text/rich";
 import { recordEvent } from "./paths";
+import { textForMode } from "./word-tags";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -72,8 +74,10 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
       const where = r.answer_slot ? `${r.answer_slot.sheet}, cell ${r.answer_slot.cell}` : `Answer ${ref}`;
       if (!a) return { ...base, type: "Question", where, state: "open", note: "Not drafted" };
       if (a.status !== "approved" && a.status !== "final") return { ...base, type: "Question", where, state: "open", note: "Not approved yet" };
-      if (r.character_limit && a.response_text.length > r.character_limit) {
-        return { ...base, type: "Question", where, state: "issue", note: `${n(a.response_text.length - r.character_limit)} characters over the limit` };
+      // D-060: counted as the buyer reads it, without formatting marks or citation markers.
+      const shipped = textForMode(plainText(a.response_text), "s").length;
+      if (r.character_limit && shipped > r.character_limit) {
+        return { ...base, type: "Question", where, state: "issue", note: `${n(shipped - r.character_limit)} characters over the limit` };
       }
       return { ...base, type: "Question", where, state: "met", note: a.owner_approved_by ? `Approved by ${actorName(a.owner_approved_by, roster)}` : "Approved" };
     }

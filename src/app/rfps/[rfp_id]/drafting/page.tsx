@@ -345,7 +345,7 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet}>
                         <AnswerBody
                           text={item.response_text}
                           responseItemId={item.response_item_id}
