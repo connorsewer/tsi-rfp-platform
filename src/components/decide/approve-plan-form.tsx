@@ -54,7 +54,7 @@ export function ApprovePlanForm({
             onChange={(e) => setReason(e.target.value)}
             autoComplete="off"
             placeholder="Held offline with the team"
-            className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+            className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 placeholder:text-tertiary focus-visible:focus-ring"
           />
           <p className={HELP}>No kick-off answers are recorded, so approval notes the kick-off as skipped. It moves the RFP into drafting in one recorded step.</p>
         </div>
