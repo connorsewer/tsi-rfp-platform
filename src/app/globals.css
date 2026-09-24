@@ -312,25 +312,56 @@
   --cell-px: 8px;
 }
 
-/* Dark theme: specified in DESIGN.md Themes, wired in Wave 2 (no toggle yet). */
+/*
+ * Dark theme (DESIGN.md Themes). One source: `data-theme="dark"` on <html>.
+ * The inline script in src/app/layout.tsx (src/components/shell/theme.ts) resolves the saved
+ * choice (system, light, dark) before first paint and follows prefers-color-scheme while the
+ * choice is "system", so this selector and the `dark:` variant cover both routes.
+ * Every token a component can reach has a dark value here: primitives, semantics, governance,
+ * shadows, charts and data, diffs, focus, selection.
+ */
 :root[data-theme="dark"] {
-  --bg: oklch(0.17 0.012 257);
-  --surface: oklch(0.2 0.014 257);
-  --surface-subtle: oklch(0.225 0.014 257);
-  --surface-hover: oklch(0.25 0.016 257);
-  --surface-selected: oklch(0.29 0.05 258);
-  --border: oklch(0.3 0.016 257);
-  --border-strong: oklch(0.37 0.018 257);
-  --text: oklch(0.95 0.005 257);
-  --text-secondary: oklch(0.75 0.012 257);
-  --text-tertiary: oklch(0.64 0.014 257);
-  --primary: oklch(0.93 0.01 257);
-  --primary-hover: oklch(1 0 0);
+  /* Primitives, re-ramped so gray-0 is the card surface and gray-900 the text. Near-black with a
+     slight blue-gray, never pure black. Anything still using a primitive utility stays legible. */
+  --gray-0: oklch(0.2 0.014 257);
+  --gray-25: oklch(0.17 0.012 257);
+  --gray-50: oklch(0.225 0.014 257);
+  --gray-100: oklch(0.25 0.016 257);
+  --gray-200: oklch(0.3 0.016 257);
+  --gray-300: oklch(0.37 0.018 257);
+  --gray-400: oklch(0.5 0.016 257);
+  --gray-500: oklch(0.64 0.014 257);
+  --gray-600: oklch(0.75 0.012 257);
+  --gray-700: oklch(0.8 0.012 257);
+  --gray-800: oklch(0.88 0.008 257);
+  --gray-900: oklch(0.95 0.005 257);
+  --ink: oklch(0.93 0.01 257);
+  --blue-50: oklch(0.29 0.05 258);
+  --blue-100: oklch(0.32 0.07 258);
+  --blue-500: oklch(0.7 0.15 256);
+  --blue-600: oklch(0.74 0.13 255);
+  --blue-700: oklch(0.82 0.1 255);
+
+  /* Semantic */
+  --bg: var(--gray-25);
+  --surface: var(--gray-0);
+  --surface-subtle: var(--gray-50);
+  --surface-hover: var(--gray-100);
+  --surface-selected: var(--blue-50);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --text: var(--gray-900);
+  --text-secondary: var(--gray-600);
+  --text-tertiary: var(--gray-500);
+  --primary: var(--ink);
+  --primary-hover: oklch(0.98 0.005 257);
   --on-primary: oklch(0.2 0.03 257);
-  --link: oklch(0.74 0.13 255);
-  --focus: oklch(0.7 0.15 256);
-  --selection: oklch(0.32 0.07 258);
-  --activity: oklch(0.74 0.13 255);
+  --link: var(--blue-600);
+  --focus: var(--blue-500);
+  --selection: var(--blue-100);
+  --activity: var(--blue-600);
+
+  /* Governance */
   --gov-supports: oklch(0.78 0.14 150);
   --gov-supports-bg: oklch(0.27 0.05 150);
   --gov-supports-border: oklch(0.42 0.08 150);
@@ -342,24 +373,37 @@
   --gov-contradicts-border: oklch(0.45 0.1 27);
   --gov-blocked: oklch(0.62 0.2 27);
   --on-gov-blocked: oklch(0.15 0.02 27);
-  --gov-neutral: oklch(0.75 0.012 257);
+  --gov-neutral: var(--gray-600);
   --gov-neutral-bg: oklch(0.26 0.014 257);
-  --gov-neutral-border: oklch(0.37 0.018 257);
-  --shadow-overlay: 0 0 0 1px oklch(0.37 0.018 257), 0 8px 24px -4px oklch(0 0 0 / 0.5);
+  --gov-neutral-border: var(--gray-300);
+
+  /* Depth: shadows barely read on near-black, so each level also draws a hairline. */
+  --shadow-raised: 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0.1 0.01 257 / 0.5);
+  --shadow-overlay: 0 0 0 1px var(--gray-300), 0 8px 24px -4px oklch(0.1 0.01 257 / 0.6);
+
+  /* Roles that aren't verdicts */
   --track: oklch(0.27 0.014 257);
-  --fill-strong: oklch(0.8 0.012 257);
+  --fill-strong: var(--gray-700);
   --tag: oklch(0.27 0.014 257);
-  --tag-foreground: oklch(0.8 0.012 257);
-  --avatar: oklch(0.32 0.016 257);
+  --tag-foreground: var(--gray-700);
+  --avatar: var(--gray-300);
   --avatar-foreground: oklch(0.9 0.008 257);
-  --attention: oklch(0.95 0.005 257);
-  --diff-add: oklch(0.32 0.06 150 / 0.6);
-  --diff-del: oklch(0.32 0.06 27 / 0.6);
-  --scrim: oklch(0 0 0 / 0.5);
-  --data-1: oklch(0.9 0.01 257);
-  --data-2: oklch(0.64 0.014 257);
-  --data-3: oklch(0.4 0.016 257);
-  --data-grid: oklch(0.3 0.016 257);
+  --attention: var(--gray-900);
+  --diff-add: oklch(0.34 0.07 150 / 0.6);
+  --diff-del: oklch(0.34 0.07 27 / 0.6);
+  --scrim: oklch(0.1 0.01 257 / 0.6);
+
+  /* Charts and data: series in light ink on dark, receding series a mid gray, grid a hairline. */
+  --data-1: oklch(0.88 0.01 257);
+  --data-2: var(--gray-500);
+  --data-3: oklch(0.45 0.016 257);
+  --data-grid: var(--gray-200);
+  --chart-1: var(--data-1);
+  --chart-2: var(--gray-700);
+  --chart-3: var(--blue-600);
+  --chart-4: var(--gray-500);
+  --chart-5: var(--gray-300);
+
   color-scheme: dark;
 }
 
