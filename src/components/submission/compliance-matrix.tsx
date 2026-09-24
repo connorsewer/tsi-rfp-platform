@@ -30,13 +30,13 @@ export function ComplianceMatrix({
   const shown = all ? [...open, ...rows.filter((r) => r.state === "met")] : open;
   if (rows.length === 0) return null;
   return (
-    <details className="mt-2 mb-2 rounded-md border border-border text-[13px]" open={open.length > 0 && open.length <= 10}>
-      <summary className="flex min-h-9 cursor-pointer items-center gap-2 px-3">
+    <details className="group/matrix mt-2 border-t border-border text-table" open={open.length > 0 && open.length <= 10}>
+      <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs outline-none select-none focus-visible:focus-ring">
         <span className="font-medium">Compliance matrix</span>
-        <span className="text-muted-foreground">
+        <span className="text-meta text-muted-foreground tabular-nums">
           {met} of {rows.length} met
         </span>
-        <a href={downloadHref} className="ml-auto text-link underline-offset-2 hover:underline" onClick={(e) => e.stopPropagation()}>
+        <a href={downloadHref} className="ml-auto rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
           Download .xlsx
         </a>
       </summary>
@@ -44,10 +44,10 @@ export function ComplianceMatrix({
         {shown.map((r) => (
           <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={confirm} />
         ))}
-        {shown.length === 0 && <li className="px-3 py-2 text-muted-foreground">Every row is met.</li>}
+        {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
       </ul>
       {open.length < rows.length && (
-        <button type="button" className="w-full border-t border-border px-3 py-1.5 text-left text-link" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="w-full border-t border-border py-1.5 text-left text-link outline-none focus-visible:focus-ring" onClick={() => setAll((v) => !v)}>
           {all ? "Show only open rows" : `Show all ${rows.length}`}
         </button>
       )}
@@ -61,13 +61,13 @@ function MatrixLine({ rfpId, row: r, confirm }: { rfpId: string; row: MatrixRow;
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
   return (
-    <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 border-b border-border px-3 py-1.5 last:border-b-0">
-      <span className="font-mono text-muted-foreground">{r.ref}</span>
+    <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 border-b border-border py-2 last:border-b-0">
+      <span className="font-mono text-meta text-muted-foreground">{r.ref}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="line-clamp-2 text-pretty" title={r.requirement}>
           {r.requirement}
         </span>
-        <span className={cn("text-muted-foreground", r.state === "issue" && "text-gov-contradicts", r.state === "open" && "text-gov-unverified")}>
+        <span className={cn("text-meta text-muted-foreground", r.state === "issue" && "text-gov-contradicts", r.state === "open" && "text-gov-unverified")}>
           {r.state === "met" ? `${r.where} · ${r.note}` : r.note}
           {r.limit ? ` · limit ${r.limit}` : ""}
           {r.type === "Instruction" && r.state === "open" && !editing && (
@@ -90,7 +90,7 @@ function MatrixLine({ rfpId, row: r, confirm }: { rfpId: string; row: MatrixRow;
               });
             }}
           >
-            <Input value={how} onChange={(e) => setHow(e.target.value)} placeholder="Where the response meets it, e.g. Cover letter, page 2" className="h-7 text-[13px]" autoFocus />
+            <Input value={how} onChange={(e) => setHow(e.target.value)} placeholder="Where the response meets it, e.g. Cover letter, page 2" className="h-7" autoFocus />
             <Button size="xs" type="submit" variant="outline" disabled={pending || !how.trim()}>
               Confirm
             </Button>

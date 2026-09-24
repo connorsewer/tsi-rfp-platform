@@ -10,6 +10,7 @@ import { TrackRecordList } from "@/components/decide/track-record";
 import { WeightSliders } from "@/components/decide/weight-sliders";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
+import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
@@ -152,22 +153,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   );
 
   const rail = (
-    <aside
-      aria-label="Recommendation and decision"
-      className="flex min-w-0 flex-col gap-6 @min-[56rem]:sticky @min-[56rem]:top-0 @min-[56rem]:-mr-2 @min-[56rem]:max-h-[calc(100dvh-12rem)] @min-[56rem]:overflow-y-auto @min-[56rem]:pr-2 @min-[56rem]:pb-4"
-    >
-      <section aria-labelledby="rec-h" className="flex flex-col gap-1.5">
-        <h2 id="rec-h" className="text-label-xs font-medium tracking-wide text-tertiary uppercase">
-          Suggested
-        </h2>
+    <>
+      <RailBlock id="rec-h" label="Suggested">
         <p className="text-title-sm font-semibold">{label(pkg.recommended_decision)}</p>
         <ConfidenceMeter value={pkg.recommendation_confidence} showName />
-      </section>
+      </RailBlock>
 
-      <section aria-labelledby="verdict-h" className="flex flex-col gap-1.5 border-t border-border pt-5">
-        <h2 id="verdict-h" className="text-label-xs font-medium tracking-wide text-tertiary uppercase">
-          Decision
-        </h2>
+      <RailBlock id="verdict-h" label="Decision">
         {final ? (
           <>
             <p className="text-title-sm font-semibold">{label(final.decision)}</p>
@@ -209,7 +201,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             )}
           </>
         )}
-      </section>
+      </RailBlock>
 
       {canDecide && (
         <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-border pt-5">
@@ -264,7 +256,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <TierForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} recommendedTier={tierSuggested} submit={submitTierAssignment} />
         </section>
       )}
-    </aside>
+    </>
   );
 
   return (
@@ -288,8 +280,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         actions={generate}
       />
 
-      <div className="grid gap-x-10 gap-y-8 @min-[56rem]:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-8 @min-[56rem]:order-first">
+      <StageColumns rail={rail} railLabel="Recommendation and decision">
           <div className="border-t border-border">
             <Section n={1} id="s-recommendation" title="Summary" ev={runEv}>
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
@@ -471,10 +462,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <SectionHeading id="whatif-h" title="What-if weights" meta="Nothing is saved and no model runs" />
             <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
           </section>
-        </div>
-
-        <div className="order-first min-w-0 @min-[56rem]:order-none">{rail}</div>
-      </div>
+    </StageColumns>
     </PageFrame>
   );
 }
