@@ -8,15 +8,26 @@ import { usePalette } from "./palette-context";
 export function PaletteTrigger() {
   const { setOpen } = usePalette();
   return (
-    <button
-      type="button"
-      onClick={() => setOpen(true)}
-      aria-keyshortcuts="Meta+K Control+K"
-      className="hidden h-7 w-[280px] items-center gap-2 rounded-sm border border-border bg-surface-subtle px-2 text-[13px] text-tertiary hover:border-border-strong md:flex"
-    >
-      <Search aria-hidden className="size-4" />
-      <span>Search RFPs, answers and actions</span>
-      <KbdHint className="ml-auto">⌘K</KbdHint>
-    </button>
+    <>
+      {/* Audit T-11: a phone gets the search too. */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Search or jump to"
+        className="inline-grid size-9 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover md:hidden"
+      >
+        <Search aria-hidden className="size-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-keyshortcuts="Meta+K Control+K"
+        className="hidden h-7 w-[240px] items-center gap-2 rounded-sm border border-border bg-surface-subtle px-2 text-[13px] text-tertiary hover:border-border-strong md:flex"
+      >
+        <Search aria-hidden className="size-4" />
+        <span className="truncate">Search or jump to…</span>
+        <KbdHint className="ml-auto">⌘K</KbdHint>
+      </button>
+    </>
   );
 }

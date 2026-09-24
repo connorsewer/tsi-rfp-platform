@@ -1,21 +1,30 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Panel } from "@/components/rfp/page-header";
 
+/** Audit T-13. Plain words, two ways out, and a reference for whoever reads the server log. Never the framework's message. */
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <Panel className="flex max-w-2xl flex-col items-start gap-3 px-6 py-10">
-      <h1 className="text-xl font-semibold">This page did not load</h1>
-      <p role="alert" className="text-pretty text-sm text-muted-foreground">
-        {error.message || "Something went wrong on the server."} Try again. If it fails the same way, go back a step.
+    <div className="flex max-w-[60ch] flex-col items-start gap-3 py-10">
+      <h1 className="text-lg leading-6 font-semibold">This page didn&rsquo;t load</h1>
+      <p role="alert" className="text-[14px] text-pretty text-muted-foreground">
+        Something went wrong on our side. Nothing you entered was lost. Try again; if it fails the same way, start from Today.
       </p>
-      <Button type="button" onClick={() => retry()}>Try again</Button>
-    </Panel>
+      <div className="flex items-center gap-2">
+        <Button type="button" onClick={() => retry()}>
+          Try again
+        </Button>
+        <Button variant="outline" render={<Link href="/today" />} nativeButton={false}>
+          Go to Today
+        </Button>
+      </div>
+      {error.digest && <p className="text-xs text-tertiary">Reference {error.digest}</p>}
+    </div>
   );
 }

@@ -117,11 +117,11 @@ export function Rail({ counts, actorName, actorInitials, collapsed, density, onT
                   type="button"
                   onClick={onToggleDensity}
                   aria-label={density === "compact" ? "Use comfortable rows" : "Use compact rows"}
-                  className="inline-grid size-6 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                  className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
                 />
               }
             >
-              {density === "compact" ? <Rows3 aria-hidden className="size-3.5" /> : <Rows4 aria-hidden className="size-3.5" />}
+              {density === "compact" ? <Rows3 aria-hidden className="size-4" /> : <Rows4 aria-hidden className="size-4" />}
             </TooltipTrigger>
             <TooltipContent side="top">
               {density === "compact" ? "Comfortable rows" : "Compact rows"} <KbdHint className="ml-1">⌘⇧D</KbdHint>
@@ -137,11 +137,11 @@ export function Rail({ counts, actorName, actorInitials, collapsed, density, onT
                   onClick={onToggleCollapsed}
                   aria-label={collapsed ? "Expand the rail" : "Collapse the rail"}
                   aria-expanded={!collapsed}
-                  className="inline-grid size-6 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
+                  className="inline-grid size-7 place-items-center rounded-sm hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus"
                 />
               }
             >
-              <PanelLeft aria-hidden className="size-3.5" />
+              <PanelLeft aria-hidden className="size-4" />
             </TooltipTrigger>
             <TooltipContent side="top">
               {collapsed ? "Expand" : "Collapse"} <KbdHint className="ml-1">[</KbdHint>

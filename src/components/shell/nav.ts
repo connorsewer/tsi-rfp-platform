@@ -1,4 +1,4 @@
-import { BookOpen, ChartColumn, CircleDashed, FileInput, Inbox, Layers, ListChecks, Scale, Settings, type LucideIcon } from "./icons";
+import { BookOpen, ChartColumn, CircleDashed, FileInput, Inbox, Layers, ListChecks, Scale, Settings, Users, type LucideIcon } from "./icons";
 
 export type RailCountKey = "today" | "rfps" | "intake" | "review" | "inbox";
 
@@ -27,7 +27,8 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
   {
     label: "Library",
     items: [
-      { href: "/content", label: "Library", icon: BookOpen, match: (p) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !p.startsWith("/content/review") },
+      // Audit T-10: the group is Library, so the item names what it opens.
+      { href: "/content", label: "All entries", icon: BookOpen, match: (p) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !p.startsWith("/content/review") },
       // D-049: the review page, sent-back entries first and then the first review.
       { href: "/content/review", label: "Review", icon: CircleDashed, count: "review", match: (p) => p.startsWith("/content/review") },
       { href: "/content/inbox", label: "Inbox", icon: FileInput, count: "inbox" },
@@ -36,7 +37,9 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
   {
     label: "Admin",
     items: [
-      { href: "/settings", label: "Settings", icon: Settings },
+      // Audit T-10: the SME directory, so someone can be marked away ahead of time.
+      { href: "/settings/people", label: "People", icon: Users },
+      { href: "/settings", label: "Settings", icon: Settings, match: (p) => p === "/settings" },
       { href: "/policy", label: "Policy", icon: Scale },
     ],
   },
@@ -51,6 +54,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   content: "Library",
   inbox: "Inbox",
   settings: "Settings",
+  people: "People",
   policy: "Policy",
   package: "Package",
   extraction: "Fields",
@@ -64,4 +68,11 @@ export const SEGMENT_LABELS: Record<string, string> = {
   submission: "Checklist",
   debrief: "Debrief",
   timeline: "Activity",
+};
+
+/** Library pages whose segment means something else under an RFP ("review" is SME questions there). */
+export const CONTENT_SEGMENT_LABELS: Record<string, string> = {
+  review: "Review",
+  owners: "Suggested owners",
+  changes: "Changes from Word",
 };

@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { bandFor } from "@/lib/draft/confidence";
 import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
@@ -343,7 +344,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueAt: pkg.decision_due_at,
         dueLabel: null,
         evidenceSummary:
-          `The decision package is ready. The system suggests ${label(pkg.recommended_decision).toLowerCase()} (confidence ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
+          `The decision package is ready. The system suggests ${label(pkg.recommended_decision).toLowerCase()} (${bandFor(pkg.recommendation_confidence)} confidence, ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
           (rfp.work_started_before_decision ? " Work has already started ahead of it." : ""),
         href: `${root}/decision`,
         stage: "Decide › Decision",
