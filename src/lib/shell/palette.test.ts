@@ -86,7 +86,7 @@ describe("command palette search", () => {
   it("offers the RFP's stages only inside an RFP", () => {
     expect(goToEntries("/today").some((e) => e.id.startsWith("go:stage:"))).toBe(false);
     const inside = goToEntries("/rfps/abc/drafting");
-    expect(inside.find((e) => e.label === "Write")?.href).toBe("/rfps/abc/drafting");
+    expect(inside.find((e) => e.label === "Draft")?.href).toBe("/rfps/abc/drafting");
     expect(matchesQuery("lib rev", "Library review queue")).toBe(true);
     expect(matchesQuery("write x", "Write")).toBe(false);
   });

@@ -16,7 +16,7 @@ const GROUPS: Array<{ title: string; keys: Array<[string, string]> }> = [
       ["Esc", "Close the topmost overlay"],
     ],
   },
-  { title: "Inside an RFP", keys: [["1 to 5", "Package, Decide, Write, Submit, Activity"]] },
+  { title: "Inside an RFP", keys: [["1 to 6", "Triage, Plan & assign, Draft, Review, Submit, Debrief"]] },
   {
     title: "Today",
     keys: [
@@ -27,7 +27,7 @@ const GROUPS: Array<{ title: string; keys: Array<[string, string]> }> = [
     ],
   },
   {
-    title: "Write › Answers",
+    title: "Draft › Answers",
     keys: [
       ["J / K", "Next or previous answer"],
       ["/", "Filter the list"],

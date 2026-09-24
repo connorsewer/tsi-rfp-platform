@@ -34,7 +34,7 @@ const count = (c: { won: number; lost: number; other: number }) => {
 export function TrackRecordList({ record, lineOfBusiness, lessons }: { record: TrackRecord; lineOfBusiness: string; lessons?: Lessons }) {
   const lost = lessons?.lost ?? 0;
   if (record.lines.length === 0) {
-    return <p className="text-[13px] text-pretty text-muted-foreground">No past outcome is on record for this issuer or {lineOfBusiness}. Outcomes and debriefs recorded on Submit show up here for the next bid.</p>;
+    return <p className="text-[13px] text-pretty text-muted-foreground">No past outcome is on record for this issuer or {lineOfBusiness}. Outcomes and debriefs recorded at Debrief show up here for the next bid.</p>;
   }
   return (
     <div className="flex flex-col gap-2">

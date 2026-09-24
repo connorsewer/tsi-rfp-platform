@@ -18,6 +18,8 @@ import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib
 import { TIER_DELIVERABLES, tierHistory } from "@/lib/decide/tier";
 import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "@/lib/rfp/frame";
+import { rfpAssignments } from "@/lib/rfp/assignments";
+import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
@@ -26,7 +28,7 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
 
-export const metadata = { title: "Plan · TSI RFX" };
+export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** On a phone the task table keeps the task, its owner, its due date and its status. */
@@ -64,8 +66,19 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const questionsFound = rfp.questions_deadline ? null : foundField(db, rfp_id, "questions_deadline");
   const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
 
+  const load = rfpAssignments(db, rfp_id);
+  const names = new Map([[DEMO_ACTOR_ID, actorName(DEMO_ACTOR_ID)], ...rosterNames]);
+
   return (
     <PageFrame>
+      <WhoIsOnIt
+        rfpId={rfp_id}
+        ownerId={rfp.opportunity_owner_id}
+        leadId={rfp.rfp_lead_id}
+        names={names}
+        load={load}
+      />
+
       <SectionHeading
         title={<span className="whitespace-nowrap">Project plan</span>}
         meta={

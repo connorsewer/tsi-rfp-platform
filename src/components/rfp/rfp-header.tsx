@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { OwnerForm } from "@/components/work/owner-form";
-import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { Tag } from "@/components/tsi/state-pill";
+import { LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
@@ -46,7 +47,7 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
           {rfp.rfp_name}
         </h1>
         {/* Audit C-01: the lifecycle is a state, not the viewer's move, so the pill stays neutral. */}
-        <StatePill state={rfp.lifecycle_state} className="shrink-0" />
+        <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />
         {rfp.support_tier ? (
           <span className="shrink-0" title={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}>
             <Tag>{label(rfp.support_tier)}</Tag>

@@ -80,7 +80,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
             )
           }
         >
-          {d.topics.length === 0 ? <Quiet>The library is empty. Items arrive through the library Inbox.</Quiet> : <TopicBars topics={d.topics} />}
+          {d.topics.length === 0 ? <Quiet>The library is empty. Items arrive from Upload from Word and from answers approved on RFPs.</Quiet> : <TopicBars topics={d.topics} />}
         </Card>
         <Card title="Reviews coming due" note="Approved items by the month their review date falls in">
           {h.withReviewDates === 0 ? (
@@ -96,7 +96,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
       </Card>
 
       {d.gaps.length > 0 && (
-        <Card title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits in the Inbox.">
+        <Card title="Questions the library couldn't answer" note="Drafting found no usable source, or a reviewer sent the answer back for one. Once approved, the answer waits under Library › From RFPs.">
           <GapList groups={d.gaps} />
         </Card>
       )}

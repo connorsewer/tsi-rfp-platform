@@ -2,7 +2,7 @@ import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { formatDeadline } from "@/components/rfp/dates";
 import { Meter } from "@/components/tsi/meter";
-import { StatePill } from "@/components/tsi/state-pill";
+import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
@@ -122,7 +122,7 @@ function DueTable({ rows }: { rows: DueRow[] }) {
                 </span>
               </TableCell>
               <TableCell>
-                <StatePill state={r.lifecycle_state} />
+                <LifecyclePill state={r.lifecycle_state} />
               </TableCell>
               <TableCell>
                 {r.answers === 0 ? (
