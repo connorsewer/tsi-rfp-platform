@@ -125,5 +125,34 @@ export function certificationCheck(text: string, certifications_row: string = D3
     });
   }
 
+  flags.push(...versionCheck(text, certifications_row));
+  return flags;
+}
+
+/** A standard with its version: "PCI DSS 3.2.1", "NIST CSF v1.1". */
+const VERSIONED = /\b(PCI(?:[\s-]+DSS)?|NIST[\s-]+CSF)[\s-]+(?:v(?:ersion)?\s?)?(\d+(?:\.\d+)*)\b/gi;
+const standardKey = (name: string) => name.toUpperCase().replace(/[\s-]+/g, " ").replace(/^PCI$/, "PCI DSS");
+
+/**
+ * D-051. A standard cited at a version other than the one the certifications row holds ("PCI DSS
+ * 3.2" when the row says 4.0). Amber: the text may be history, and a person decides.
+ */
+export function versionCheck(text: string, certifications_row: string = D3_CERTIFICATIONS): GovernanceFlag[] {
+  const held = new Map<string, string>();
+  for (const m of certifications_row.matchAll(VERSIONED)) held.set(standardKey(m[1]), m[2]);
+  const flags: GovernanceFlag[] = [];
+  const seen = new Set<string>();
+  for (const m of text.matchAll(VERSIONED)) {
+    const name = standardKey(m[1]);
+    const current = held.get(name);
+    if (!current || m[2] === current || m[2].startsWith(`${current}.`) || seen.has(`${name} ${m[2]}`)) continue;
+    seen.add(`${name} ${m[2]}`);
+    flags.push({
+      kind: "d3_certification",
+      verdict: "amber",
+      claim_text: m[0],
+      detail: `"${m[0]}" is not the version the certifications row holds: ${name} ${current}. Update it, or confirm the older version is meant.`,
+    });
+  }
   return flags;
 }

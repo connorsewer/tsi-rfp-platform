@@ -37,14 +37,25 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
           'out_of_date', json_extract(${content_items.metadata}, '$.enrichment.out_of_date'),
           'client_specific', json_extract(${content_items.metadata}, '$.enrichment.client_specific'),
           'at', json_extract(${content_items.metadata}, '$.enrichment.at')),
+        'facts_check', json_object(
+          'flags', json(coalesce(json_extract(${content_items.metadata}, '$.facts_check.flags'), '[]')),
+          'at', json_extract(${content_items.metadata}, '$.facts_check.at')),
+        'family', json_object('probability', json_extract(${content_items.metadata}, '$.family.probability')),
         'not_in_export', json_extract(${content_items.metadata}, '$.not_in_export') IS NOT NULL,
         'heavy_use', json_extract(${content_items.metadata}, '$.heavy_use') IS NOT NULL)`,
     })
     .from(content_items)
     .all()
     .map(({ storedShelf, flagsJson, ...r }) => {
-      const m = JSON.parse(flagsJson) as { refine: Record<string, unknown>; enrichment: Record<string, unknown>; not_in_export: number; heavy_use: number };
-      const metadata = { refine: m.refine, enrichment: m.enrichment, ...(m.not_in_export ? { not_in_export: true } : {}) };
+      const m = JSON.parse(flagsJson) as {
+        refine: Record<string, unknown>;
+        enrichment: Record<string, unknown>;
+        facts_check: Record<string, unknown>;
+        family: Record<string, unknown>;
+        not_in_export: number;
+        heavy_use: number;
+      };
+      const metadata = { refine: m.refine, enrichment: m.enrichment, facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}) };
       return {
         ...r,
         lob: r.lob ?? [],
