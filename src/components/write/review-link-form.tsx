@@ -1,5 +1,6 @@
 "use client";
 
+import { rovingKeys } from "@/components/tsi/roving";
 import { Copy, LoaderCircle } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -116,7 +117,7 @@ export function ReviewLinkForm({
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-table font-medium">Due</legend>
         {/* Audit RF-24: a few named days instead of a month-first date field. */}
-        <div role="radiogroup" aria-label="Due" className="flex flex-wrap gap-1.5">
+        <div role="radiogroup" aria-label="Due" onKeyDown={(e) => rovingKeys(e, "radio")} className="flex flex-wrap gap-1.5">
           {DUE_CHOICES.map((c) => {
             const value = c.days === null ? "" : dayFromNow(c.days);
             const on = due === value;
@@ -126,6 +127,7 @@ export function ReviewLinkForm({
                 type="button"
                 role="radio"
                 aria-checked={on}
+                tabIndex={on ? 0 : -1}
                 onClick={() => setDue(value)}
                 className={cn(
                   "h-8 rounded-sm border px-2.5 text-table outline-none focus-visible:focus-ring",

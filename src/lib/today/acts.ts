@@ -1029,6 +1029,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "kickoff.waived": "Waived the kickoff",
   "kickoff.answers_recorded": "Recorded kick-off answers",
   "task.owner_assigned": "Assigned a plan task",
+  "task.status_changed": "Moved a plan task",
   "response_item.edited": "Edited an answer",
   "response_item.approved": "Approved an answer",
   "response_item.sent_back": "Sent an answer back",

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
-import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, markRecorded } from "@/components/tsi/human-act";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -94,6 +94,7 @@ export function AnswersInlineForm({
       toast(kind === "approve" ? `Approved ${item.label} as ${actorName}` : `Sent ${item.label} back to drafting`, { description: r.message });
       const rest = answers.filter((a) => a.id !== item.id);
       if (rest.length === 0) {
+        markRecorded();
         router.replace(nextHref, { scroll: false });
         return;
       }

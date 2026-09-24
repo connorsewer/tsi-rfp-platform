@@ -1,3 +1,4 @@
+import { plannedDay } from "@/lib/format/date";
 import { eq } from "drizzle-orm";
 import { Flag, TriangleAlert } from "lucide-react";
 import Link from "next/link";
@@ -6,6 +7,7 @@ import { ActionButton } from "@/components/decide/action-button";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
 import { KickoffAnswers } from "@/components/decide/kickoff-answers";
 import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
+import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -28,7 +30,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
+import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner, submitTaskStatus } from "./actions";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -36,7 +38,7 @@ export const dynamic = "force-dynamic";
 /** On a phone the task table keeps the task, its owner, its due date and its status. */
 const PHONE_HIDDEN = new Set(["Type", "Starts", "Effort"]);
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const day = plannedDay;
 const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
 
 /**
@@ -52,6 +54,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) notFound();
   const { milestones, tasks } = planFor(db, rfp_id);
+  const tasksDone = tasks.filter((t) => t.status === "complete").length;
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   const tier = rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier ?? null;
   // The header's reading of the deadline, offset included, so the two never disagree.
@@ -173,7 +176,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </section>
 
           <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
-            <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasks.length} />
+            <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
             <Table className="border-t border-border @min-[40rem]:min-w-[860px]" aria-label="Tasks with owner, dates, effort range and status">
               <TableHeader>
                 <TableRow>
@@ -206,9 +209,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">
                       {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">—</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {/* Exceptions only: the default state reads as plain text. */}
-                      {t.status === "not_started" ? <span className="text-muted-foreground">Not started</span> : <StatePill state={t.status} />}
+                    <TableCell className="py-0 whitespace-nowrap">
+                      <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { markRecorded } from "@/components/tsi/human-act";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -67,8 +68,10 @@ export function ConfirmFieldsForm({
       }
       setErrors(failed);
       if (done > 0) toast(`Confirmed ${done} ${done === 1 ? "field" : "fields"} as ${actorName}`);
-      if (Object.keys(failed).length === 0 && done === fields.length) router.replace(nextHref, { scroll: false });
-      else {
+      if (Object.keys(failed).length === 0 && done === fields.length) {
+        markRecorded();
+        router.replace(nextHref, { scroll: false });
+      } else {
         setValues((v) => Object.fromEntries(Object.entries(v).filter(([id]) => failed[id])));
         router.refresh();
       }

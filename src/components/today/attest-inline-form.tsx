@@ -1,6 +1,6 @@
 "use client";
 
-import { CHECKBOX } from "@/components/tsi/human-act";
+import { CHECKBOX, markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -54,6 +54,7 @@ export function AttestInlineForm({
           setResult(next);
           if (!next.ok) return;
           toast(`Attested the package as ${actorName}`, { description: next.message });
+          markRecorded();
           router.replace(nextHref, { scroll: false });
         });
       }}

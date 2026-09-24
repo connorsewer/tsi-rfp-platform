@@ -174,17 +174,17 @@ export function KeyHints() {
   return (
     <div className="hidden shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-meta text-muted-foreground lg:flex">
       <span className="inline-flex items-center gap-1">
-        <KbdHint>J</KbdHint>
-        <KbdHint>K</KbdHint> move
+        <KbdHint spoken>J</KbdHint>
+        <KbdHint spoken>K</KbdHint> move
       </span>
       <span className="inline-flex items-center gap-1">
-        <KbdHint>↵</KbdHint> open
+        <KbdHint spoken>↵</KbdHint> open
       </span>
       <span className="inline-flex items-center gap-1">
-        <KbdHint>⌘↵</KbdHint> record
+        <KbdHint spoken>⌘↵</KbdHint> record
       </span>
       <span className="inline-flex items-center gap-1">
-        <KbdHint>?</KbdHint> all keys
+        <KbdHint spoken>?</KbdHint> all keys
       </span>
     </div>
   );

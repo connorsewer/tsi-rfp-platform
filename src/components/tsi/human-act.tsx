@@ -36,6 +36,14 @@ export function choiceClass(on: boolean): string {
  */
 const AfterActContext = createContext<string | null>(null);
 
+/** When an act inside AfterAct last recorded, so the next act can settle in (audit 2 P10). */
+let recordedAt = 0;
+export const recordedJustNow = (): boolean => Date.now() - recordedAt < 3_000;
+/** Call just before moving on to the next act after a record. */
+export const markRecorded = (): void => {
+  recordedAt = Date.now();
+};
+
 export function AfterAct({ href, children }: { href: string; children: React.ReactNode }) {
   return <AfterActContext.Provider value={href}>{children}</AfterActContext.Provider>;
 }
@@ -55,8 +63,10 @@ export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: F
       }
       toast(r.message);
       onDone?.(r);
-      if (after) router.replace(after, { scroll: false });
-      else router.refresh();
+      if (after) {
+        markRecorded();
+        router.replace(after, { scroll: false });
+      } else router.refresh();
     });
   };
   return { pending, run };

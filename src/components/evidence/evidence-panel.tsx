@@ -14,6 +14,7 @@ import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
+import { Button } from "@/components/ui/button";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { TSI_ZONE } from "@/lib/time/zone";
@@ -37,7 +38,7 @@ function useEvidence(ev: string | null) {
         setState({ ev, gen, data, error: null });
       })
       .catch((e: unknown) => {
-        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence didn't load. Try again." });
+        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence didn't load." });
       });
     return () => ctrl.abort();
   }, [ev, gen]);
@@ -80,7 +81,15 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
             <LoaderCircle aria-hidden className="size-4 animate-[tsi-spin_900ms_linear_infinite]" /> Loading evidence
           </p>
         )}
-        {error && <p className="p-4 text-sm text-gov-contradicts">{error}</p>}
+        {error && (
+          // Audit IX-06: a failed load says so and offers the retry in place.
+          <div role="alert" className="flex flex-wrap items-center gap-3 p-4 text-sm">
+            <span className="text-gov-contradicts">{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={clearEvidenceCache}>
+              Try again
+            </Button>
+          </div>
+        )}
         {data && <EvidenceBody data={data} onSelect={onSelect} />}
       </div>
     </aside>

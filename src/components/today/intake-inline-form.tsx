@@ -1,5 +1,6 @@
 "use client";
 
+import { markRecorded } from "@/components/tsi/human-act";
 import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
 import { LoaderCircle } from "lucide-react";
@@ -78,6 +79,7 @@ export function IntakeInlineForm({
             toast(`${d.outcomeLabel} recorded as ${actorName}`, { description: item.subject });
           }
           if (rest.length === 0) {
+            markRecorded();
             router.replace(nextHref, { scroll: false });
             return;
           }

@@ -1,5 +1,6 @@
 "use client";
 
+import { markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -55,6 +56,7 @@ export function OwnerInlineForm({
             return;
           }
           toast(`Assigned ${owner && lead ? "an owner and lead" : owner ? "an owner" : "a lead"} as ${actorName}`);
+          markRecorded();
           router.replace(nextHref, { scroll: false });
         });
       }}

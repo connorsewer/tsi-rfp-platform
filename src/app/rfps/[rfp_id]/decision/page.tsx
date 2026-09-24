@@ -1,3 +1,4 @@
+import { plannedDay } from "@/lib/format/date";
 import { ClockAlert } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
@@ -41,7 +42,7 @@ import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPre
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const day = plannedDay;
 const lower = (v: string | null | undefined) => label(v).toLowerCase();
 const EVENT_WORDS: Record<string, string> = {
   "decision_package.generated": "Decision package generated",
@@ -355,6 +356,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
 
             <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
+              {/* Audit FX-04c: what the tier decides, where it is first met. */}
+              {tiers.length === 0 && <Quiet>The tier sets how much of the team this bid gets. White glove has a dedicated lead and custom work, Standard an assigned lead and templates, Automated lead oversight only.</Quiet>}
               {tierRec ? (
                 <>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">

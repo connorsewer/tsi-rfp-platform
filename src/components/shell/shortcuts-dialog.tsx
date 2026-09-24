@@ -57,7 +57,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
                 {g.keys.map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt>
-                      <KbdHint>{k}</KbdHint>
+                      <KbdHint spoken>{k}</KbdHint>
                     </dt>
                     <dd>{v}</dd>
                   </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { GateForm } from "@/components/extract/gate-form";
@@ -48,6 +49,7 @@ export function GatesInlineForm({
   function moveOn(leaving: string) {
     const rest = gates.filter((g) => g.gate.gate_id !== leaving);
     if (rest.length === 0) {
+      markRecorded();
       router.replace(nextHref, { scroll: false });
       return;
     }
@@ -106,6 +108,7 @@ export function GatesInlineForm({
             onRecorded={(done) => {
               const left = gates.filter((g) => !done.includes(g.gate.gate_id));
               if (left.length === 0) {
+                markRecorded();
                 router.replace(nextHref, { scroll: false });
                 return;
               }

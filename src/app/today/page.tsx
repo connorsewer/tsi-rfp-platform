@@ -1,3 +1,4 @@
+import { ActSettle } from "@/components/today/act-settle";
 import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
@@ -409,7 +410,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           </Link>
         )}
         {selectedAct ? (
-          <ActDetail key={selectedAct.id} act={selectedAct} now={now} actor={actor} nextHref={nextHref} />
+          <ActSettle key={selectedAct.id}>
+            <ActDetail act={selectedAct} now={now} actor={actor} nextHref={nextHref} />
+          </ActSettle>
         ) : selectedDone ? (
           <DoneDetail done={selectedDone} actor={actor} />
         ) : (

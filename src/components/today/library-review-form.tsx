@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, markRecorded } from "@/components/tsi/human-act";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -88,6 +88,7 @@ export function LibraryReviewForm({
           const rest = items.filter((i) => i.id !== item.id);
           // The act ends when this was the last item it counted.
           if (total <= 1 || (rest.length === 0 && total <= items.length)) {
+            markRecorded();
             router.replace(nextHref, { scroll: false });
             return;
           }
