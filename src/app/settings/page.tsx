@@ -3,6 +3,7 @@ import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Meter } from "@/components/tsi/meter";
+import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { SettingsGroup } from "@/components/tsi/settings-group";
@@ -49,6 +50,7 @@ export default async function SettingsPage() {
       <SectionKeys acts={[]} />
       <PageHeader
         title="Settings"
+        nav={<SettingsNav />}
         meta={
           <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{label(working)} is the working provider</span>

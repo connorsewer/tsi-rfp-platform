@@ -1,4 +1,4 @@
-import { NAV_GROUPS, SEGMENT_LABELS } from "@/components/shell/nav";
+import { LIBRARY_PAGES, NAV_GROUPS, SEGMENT_LABELS } from "@/components/shell/nav";
 
 /** The client-side half of ⌘K (WO-UI-20): pure, so the palette can import it without the db. */
 
@@ -15,7 +15,7 @@ const RFP_STAGES = ["package", "decision", "drafting", "export", "timeline"] as 
 
 /** Rail pages, plus the current RFP's stages when the path is inside one. */
 export function goToEntries(pathname: string): PaletteEntry[] {
-  const pages = NAV_GROUPS.flatMap((g) => g.items).map((i) => ({ id: `go:${i.href}`, label: i.label === "Review" ? "Library review queue" : i.label === "Inbox" ? "Library inbox" : i.label, href: i.href }));
+  const pages = [...NAV_GROUPS.flatMap((g) => g.items), ...LIBRARY_PAGES, { href: "/policy", label: "Policy" }].map((i) => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
   const rfpId = /^\/rfps\/([^/]+)/.exec(pathname)?.[1];
   const stages = rfpId
     ? [

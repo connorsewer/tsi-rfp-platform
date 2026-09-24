@@ -7,6 +7,7 @@ import { typingIn } from "@/components/library/keys";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
+import { SettingsNav } from "@/components/shell/settings-nav";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Input } from "@/components/ui/input";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
@@ -92,7 +93,8 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
     <div data-bleed className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-3">
         <PageHeader
-          title="Policy"
+          title="Settings"
+          nav={<SettingsNav />}
           meta={
             <>
               {rows.length} values · {approvers.length} approvers ·{" "}

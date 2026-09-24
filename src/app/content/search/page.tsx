@@ -12,7 +12,7 @@ import { askLibrary, estimatedAskCostUsd } from "@/lib/library/ask";
 import { snippetText } from "@/lib/text/rich";
 import { composeLibraryAnswer } from "./actions";
 
-export const metadata = { title: "Search and ask · Library · TSI RFX" };
+export const metadata = { title: "Ask · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -25,7 +25,7 @@ export default async function SearchAndAskPage({ searchParams }: PageProps<"/con
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
   return (
     <PageFrame width="split">
-      <PageHeader title="Search and ask" />
+      <PageHeader title="Ask the library" />
       <AskForm initial={q} />
       {q ? (
         <Suspense key={q} fallback={<p className="text-table text-muted-foreground">Reading the closest entries…</p>}>
