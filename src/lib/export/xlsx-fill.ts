@@ -5,7 +5,9 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements } from "@/lib/domain/schema";
 import { cellText, columnLetter, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { plainText } from "@/lib/text/rich";
 import { exportDir, recordEvent, stamp } from "./paths";
+import { textForMode } from "./word-tags";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 
 /**
@@ -81,20 +83,22 @@ export async function fillQuestionnaire(
       continue;
     }
 
-    writeValue(sheet.getCell(slot.cell), answer.response_text);
+    // D-058: the buyer's cell gets the words: no bold or italic marks, no citation markers.
+    const shipped = textForMode(plainText(answer.response_text), "s");
+    writeValue(sheet.getCell(slot.cell), shipped);
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
       sheet: slot.sheet,
       cell: slot.cell,
-      characters: answer.response_text.length,
+      characters: shipped.length,
       read_back: "",
     });
 
     if (requirement.response_type !== "yes_no") continue;
     if (!yesNoColumn.has(slot.sheet)) yesNoColumn.set(slot.sheet, sheetLayout(sheet)?.yes_no_column ?? null);
     const column = yesNoColumn.get(slot.sheet);
-    const short = shortAnswer(answer.response_text);
+    const short = shortAnswer(shipped);
     if (!column || !short) continue;
     const row = sheet.getCell(slot.cell).row;
     const shortCell = `${columnLetter(column)}${row}`;

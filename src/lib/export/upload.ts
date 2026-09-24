@@ -8,6 +8,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_item_versions, content_items, document_import_changes, document_imports, requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { editResponse, writeResponse } from "@/lib/review/states";
+import { spansToMd, type Span } from "@/lib/text/rich";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 
@@ -34,10 +35,17 @@ const isW = (n: XNode, name: string) => n.nodeType === 1 && n.localName === name
 const attr = (n: XNode, name: string) => n.getAttributeNS?.(W, name) || n.getAttribute?.(`w:${name}`) || "";
 const children = (n: XNode) => Array.from(n.childNodes);
 
-/** Paragraph text with tracked changes accepted: insertions in, deletions and field codes out. */
+/**
+ * Paragraph text with tracked changes accepted: insertions in, deletions and field codes out.
+ * D-058: a run set in bold or italic comes back as **bold** or *italic*, the marks word.ts wrote.
+ */
 function paragraphText(p: XNode, authors: Set<string>): string {
-  let out = "";
-  const walk = (n: XNode) => {
+  const spans: Span[] = [];
+  const on = (rPr: XNode | undefined, name: string) => {
+    const el = rPr && children(rPr).find((c) => isW(c, name));
+    return !!el && !["0", "false", "none"].includes(attr(el, "val"));
+  };
+  const walk = (n: XNode, marks: Omit<Span, "text">) => {
     for (const c of children(n)) {
       if (c.nodeType !== 1) continue;
       if (isW(c, "ins") || isW(c, "del")) {
@@ -45,14 +53,17 @@ function paragraphText(p: XNode, authors: Set<string>): string {
         if (who) authors.add(who);
       }
       if (isW(c, "del") || isW(c, "delText") || isW(c, "instrText") || isW(c, "pPr") || isW(c, "rPr")) continue;
-      if (isW(c, "t")) out += children(c).map((t) => t.data ?? "").join("");
-      else if (isW(c, "tab")) out += "\t";
-      else if (isW(c, "br") || isW(c, "cr")) out += "\n";
-      else walk(c);
+      if (isW(c, "r")) {
+        const rPr = children(c).find((x) => isW(x, "rPr"));
+        walk(c, { bold: on(rPr, "b"), italic: on(rPr, "i") });
+      } else if (isW(c, "t")) spans.push({ text: children(c).map((t) => t.data ?? "").join(""), ...marks });
+      else if (isW(c, "tab")) spans.push({ text: "\t", ...marks });
+      else if (isW(c, "br") || isW(c, "cr")) spans.push({ text: "\n" });
+      else walk(c, marks);
     }
   };
-  walk(p);
-  return out;
+  walk(p, {});
+  return spansToMd(spans);
 }
 
 /** Every `w:p` under a node in order, including those inside a table or a nested control. */

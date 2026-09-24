@@ -147,6 +147,26 @@ describe("Word round trip", () => {
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
   });
 
+  it("carries bold, italic and bullets to Word and back unchanged (D-058)", async () => {
+    const { db } = seed();
+    const body = "We accept **mail**, *phone* and ***online*** payments.\n• ACH\n• Card\n\n1. First\n2. Second";
+    const entry = db
+      .insert(S.content_items)
+      .values({ title: "Formatted", content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash("Formatted", body), origin: "responsive_export" })
+      .returning()
+      .get();
+    const { buffer } = await libraryWorkingCopy(db, [entry.content_item_id]);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain("<w:b/>");
+    expect(xml).not.toContain("**");
+    const { items } = await readTaggedDocx(buffer);
+    expect(items.find((i) => i.tag.target_id === entry.content_item_id)?.text).toBe(body);
+    // Someone bolds a word in Word: it comes back as marks.
+    const edited = await editInWord(buffer, [["<w:t xml:space=\"preserve\">, </w:t>", "<w:t xml:space=\"preserve\">, </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>now</w:t></w:r><w:r><w:t xml:space=\"preserve\"> </w:t>"]]);
+    const back = (await readTaggedDocx(edited)).items.find((i) => i.tag.target_id === entry.content_item_id)?.text;
+    expect(back).toBe(body.replace("**mail**, ", "**mail**, **now** "));
+  });
+
   it("refuses a file with no markers and one that isn't a .docx", async () => {
     const { db, rfp_id } = seed();
     expect(await importEditedDocument(db, { rfp_id, file_name: "x.docx", buffer: Buffer.from("not a zip"), actor_id: "nikki.parker" })).toMatchObject({ ok: false });

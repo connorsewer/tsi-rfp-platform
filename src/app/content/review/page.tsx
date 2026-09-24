@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ContentEditor } from "@/components/library/detail/content-editor";
 import { ContentPanel, SevenQuestions, TrustChip } from "@/components/library/detail/panels";
+import { isEditable, versionLines } from "@/components/library/detail/version-lines";
 import { fmt, lobText, plural, topicLabel, typeLabel } from "@/components/library/labels";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
@@ -9,6 +11,7 @@ import { REVIEW_VIEWS, REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "@/l
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
+import { saveContentEdit } from "../[id]/actions";
 import { recordReview } from "./actions";
 
 export const metadata = { title: "Review · Library · TSI RFX" };
@@ -120,8 +123,21 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               )}
             </header>
             <SevenQuestions detail={detail} />
+            {/* D-058: the words can be edited right here; saving writes the next version, as on the entry's page. */}
             <div className="rounded-md border border-border bg-surface px-5 py-4 text-[14px] leading-6">
-              <ContentPanel item={item} />
+              <ContentEditor
+                key={`${item.content_item_id}:${item.version}`}
+                title={item.title}
+                body={item.content_text_or_reference}
+                version={item.version}
+                approved={item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions"}
+                editable={isEditable(item)}
+                history={versionLines(db, item, detail.roster)}
+                save={saveContentEdit.bind(null, item.content_item_id)}
+                wordHref={`/content/${item.content_item_id}/word`}
+              >
+                <ContentPanel item={item} />
+              </ContentEditor>
             </div>
             <ReviewCard
               key={item.content_item_id}

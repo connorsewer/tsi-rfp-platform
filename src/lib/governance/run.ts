@@ -6,6 +6,7 @@ import { certificationCheck } from "./certifications";
 import { numberCheck } from "./numbers";
 import { promiseCheck, type PromiseSource } from "./promises";
 import { trustFlags } from "./trust";
+import { proseText } from "@/lib/text/rich";
 
 /**
  * WO-governance item 5. The four checks in one pass over one drafted answer.
@@ -60,8 +61,10 @@ export async function runGovernance(
   const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!item) throw new Error(`runGovernance: no response item ${response_item_id}`);
 
-  const numbers = await numberCheck(db, gateway, item.response_text, correlation_id, item.rfp_id);
-  const certifications = certificationCheck(item.response_text, certificationsRow(db));
+  // D-058: the checks read the words, not the bold, italic and list marks.
+  const words = proseText(item.response_text);
+  const numbers = await numberCheck(db, gateway, words, correlation_id, item.rfp_id);
+  const certifications = certificationCheck(words, certificationsRow(db));
   const trust = trustFlags(db, item);
 
   const sources: PromiseSource[] = item.source_content_item_ids.length
@@ -70,9 +73,9 @@ export async function runGovernance(
         .from(content_items)
         .where(inArray(content_items.content_item_id, item.source_content_item_ids))
         .all()
-        .map((s) => ({ content_item_id: s.content_item_id, title: s.title, text: s.content_text_or_reference }))
+        .map((s) => ({ content_item_id: s.content_item_id, title: s.title, text: proseText(s.content_text_or_reference) }))
     : [];
-  const promises = await promiseCheck(gateway, item.response_text, sources, correlation_id, item.rfp_id);
+  const promises = await promiseCheck(gateway, words, sources, correlation_id, item.rfp_id);
 
   const flags = [...numbers.flags, ...certifications, ...trust, ...promises.flags];
   const counts = countVerdicts(flags);

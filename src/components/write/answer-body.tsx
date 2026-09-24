@@ -2,6 +2,7 @@
 
 import { useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef } from "react";
+import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
 import { citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
 
@@ -51,8 +52,7 @@ export interface BodyProps {
  */
 export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyProps) {
   const [ev, setEv] = useQueryState("ev");
-  const paragraphs = useMemo(() => text.split(/\n{2,}/).map((p) => mapCitationMarkers(p, sourceSet)), [text, sourceSet]);
-  const order = useMemo(() => citationOrder(paragraphs.flat()), [paragraphs]);
+  const order = useMemo(() => citationOrder(mapCitationMarkers(text, sourceSet)), [text, sourceSet]);
   const opened = useRef<string | null>(null);
 
   // Evidence panel open by default on this page: the first cited source, once per answer.
@@ -81,31 +81,31 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
     return () => window.removeEventListener("keydown", onKey);
   }, [order, responseItemId, setEv]);
 
+  // D-058: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
+  const leaf: Leaf = (words, key) =>
+    mapCitationMarkers(words, sourceSet).map((s, j) =>
+      s.kind === "text" ? (
+        markPhrases(s.text, flagged).map((piece, k) =>
+          piece.mark ? (
+            <mark key={`${key}-${j}-${k}`} title={piece.detail} className={cn("bg-transparent text-inherit", MARK_CLASS[piece.mark])}>
+              {piece.text}
+            </mark>
+          ) : (
+            <span key={`${key}-${j}-${k}`}>{piece.text}</span>
+          ),
+        )
+      ) : (
+        <span key={`${key}-${j}`} className="whitespace-nowrap">
+          {s.targets.map((t) => (
+            <CitationRef key={t.content_item_id} target={t} responseItemId={responseItemId} />
+          ))}
+        </span>
+      ),
+    );
+
   return (
     <div className="reading flex flex-col gap-4 text-[15px] leading-6 text-pretty">
-      {paragraphs.map((segments, i) => (
-        <p key={i}>
-          {segments.map((s, j) =>
-            s.kind === "text" ? (
-              markPhrases(s.text, flagged).map((piece, k) =>
-                piece.mark ? (
-                  <mark key={`${j}-${k}`} title={piece.detail} className={cn("bg-transparent text-inherit", MARK_CLASS[piece.mark])}>
-                    {piece.text}
-                  </mark>
-                ) : (
-                  <span key={`${j}-${k}`}>{piece.text}</span>
-                ),
-              )
-            ) : (
-              <span key={j} className="whitespace-nowrap">
-                {s.targets.map((t) => (
-                  <CitationRef key={t.content_item_id} target={t} responseItemId={responseItemId} />
-                ))}
-              </span>
-            ),
-          )}
-        </p>
-      ))}
+      <RichBlocks text={text} leaf={leaf} blockClassName="" />
     </div>
   );
 }

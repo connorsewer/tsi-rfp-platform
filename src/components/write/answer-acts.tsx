@@ -7,12 +7,15 @@ import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
+import { plainText } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
+import { citationAtoms, stripMarkers } from "./citations";
 import { ReviewLinkForm } from "./review-link-form";
 
 type Mode = "idle" | "edit" | "sendback" | "approve";
@@ -48,26 +51,26 @@ export function ActsProvider({ text, children }: { text: string; children: React
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
 
-/** The body, or the Wave 1 editor (a textarea) while editing. */
-export function EditableBody({ children, characterLimit }: { children: React.ReactNode; characterLimit: number | null }) {
+/** The body, or the editor while editing: formatting, and citations as pills that stay whole (D-058). */
+export function EditableBody({
+  children,
+  characterLimit,
+  sourceSet,
+}: {
+  children: React.ReactNode;
+  characterLimit: number | null;
+  sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
+}) {
   const { mode, text, setText } = useActs();
-  const id = useId();
+  const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
   if (mode !== "edit") return <>{children}</>;
+  const count = stripMarkers(plainText(text)).length;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="sr-only">
-        Answer text
-      </label>
-      <Textarea
-        id={id}
-        autoFocus
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        className="min-h-80 font-sans text-[15px] leading-6"
-      />
-      <p className="text-xs text-tertiary tabular-nums">
-        {text.length.toLocaleString()} characters
-        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citation markers in square brackets stay as written.
+      <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} />
+      <p className={cn("text-xs tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
+        {count.toLocaleString()} characters
+        {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citations move and delete as one piece.
       </p>
     </div>
   );
@@ -632,15 +635,16 @@ function WriteYourself({ requirementId, characterLimit, write, onCancel }: { req
     return () => window.removeEventListener("keydown", onKey);
   }, [save, cancel]);
 
-  const over = characterLimit !== null && text.length > characterLimit;
+  const count = plainText(text).length;
+  const over = characterLimit !== null && count > characterLimit;
   return (
     <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5 shadow-raised">
-      <label htmlFor={id} className="mb-2 block text-[13px] text-muted-foreground">
+      <label id={id} className="mb-2 block text-[13px] text-muted-foreground">
         Your answer, saved as version 1 under your name
       </label>
-      <Textarea id={id} autoFocus value={text} onChange={(e) => setText(e.target.value)} className="min-h-80 font-sans text-[15px] leading-6" />
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={text} onChange={setText} />
       <p className={cn("mt-1.5 text-xs tabular-nums", over ? "text-gov-contradicts" : "text-tertiary")}>
-        {text.length.toLocaleString()} characters
+        {count.toLocaleString()} characters
         {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Checks run on it like any draft; it cites no library source unless you add one later.
       </p>
       {act.error && (

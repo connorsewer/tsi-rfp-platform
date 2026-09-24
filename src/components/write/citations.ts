@@ -38,6 +38,27 @@ export function mapCitationMarkers(text: string, sourceSet: ReadonlyArray<{ cont
   return out;
 }
 
+/**
+ * D-058 (audit W-11). Splits text for the editor: each marker becomes a pill labelled with its
+ * sources' ranks, and moves and deletes as one piece.
+ */
+export function citationAtoms(sourceSet: ReadonlyArray<{ content_item_id: string; rank: number }> | null | undefined) {
+  const rankById = new Map((sourceSet ?? []).map((s) => [s.content_item_id, s.rank] as const));
+  return (text: string): Array<string | { raw: string; label: string }> => {
+    const out: Array<string | { raw: string; label: string }> = [];
+    let last = 0;
+    for (const m of text.matchAll(MARKER)) {
+      const at = m.index ?? 0;
+      if (at > last) out.push(text.slice(last, at));
+      const ranks = m[1].split(/[;,]/).map((id) => rankById.get(id.trim()));
+      out.push({ raw: m[0], label: ranks.every((r) => r !== undefined) ? ranks.join(", ") : "source" });
+      last = at + m[0].length;
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  };
+}
+
 /** Every content item a body cites, in first-cited order. Used to open the panel on the first source. */
 export function citedIds(text: string): string[] {
   const seen: string[] = [];

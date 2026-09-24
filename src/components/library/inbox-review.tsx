@@ -9,7 +9,8 @@ import { Diff } from "@/components/export/changes-review";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
 
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
@@ -83,12 +84,14 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
               className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
             />
           )}
-          <Textarea aria-label="Answer" value={text} onChange={(e) => setText(e.target.value)} className="min-h-40 font-sans text-[15px] leading-6" />
+          <RichTextEditor ariaLabel="Answer" value={text} onChange={setText} contentClassName="min-h-40" />
         </div>
       ) : c.parts ? (
         <Diff parts={c.parts} />
       ) : (
-        <p className="text-[15px] leading-6 whitespace-pre-wrap text-pretty">{c.text}</p>
+        <div className="text-[15px] leading-6 text-pretty">
+          <RichBlocks text={c.text} blockClassName="mb-3 last:mb-0" />
+        </div>
       )}
 
       {c.names_client && (
