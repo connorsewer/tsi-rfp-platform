@@ -22,7 +22,7 @@ export function Citation({
     <button
       type="button"
       onClick={() => void setEv(`chunk:${packageItemId}:${locator}`)}
-      className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus"
+      className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link focus-visible:focus-ring"
     >
       {children ?? locator}
     </button>

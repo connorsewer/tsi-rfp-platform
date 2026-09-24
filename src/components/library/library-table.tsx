@@ -297,7 +297,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                 key={header.id}
                 scope="col"
                 className={cn(
-                  "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground",
+                  "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground",
                   COL[header.column.id]?.th,
                 )}
               >

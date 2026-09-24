@@ -1,6 +1,5 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { overlayOpen } from "@/components/tsi/unsaved-guard";
@@ -9,6 +8,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { FieldValueInput, fieldKind, pickable } from "./field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * package.md Fields sheet, in the HumanActForm shape: the suggested value sits beside an
@@ -86,7 +86,7 @@ export function ConfirmForm({
         submit();
       }}
     >
-      <label htmlFor={inputId} className="text-table font-medium">
+      <label htmlFor={inputId} className="text-table">
         Confirmed value <span className="sr-only">for {fieldName}</span>
       </label>
       <div className="flex flex-wrap items-center gap-2">
@@ -120,12 +120,12 @@ export function ConfirmForm({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={!value.trim() || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Confirm value
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
         </span>
       </div>
     </form>

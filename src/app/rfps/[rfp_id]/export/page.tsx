@@ -46,7 +46,7 @@ function FileRow({ name, what, line, children }: { name: React.ReactNode; what: 
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0 first:pt-0">
       <span className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-        <span className="text-table font-medium break-words">{name}</span>
+        <span className="text-table font-semibold break-words">{name}</span>
         <span className="text-meta text-pretty text-muted-foreground">{what}</span>
         {line}
       </span>
@@ -200,7 +200,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     {u.summary.changed === 0 ? (
                       <span className="text-meta text-muted-foreground">No changes</span>
                     ) : (
-                      <TextLink href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className={cn("text-meta", u.pending > 0 && "font-medium")}>
+                      <TextLink href={`/rfps/${rfp_id}/export/changes/${u.document_import_id}`} className={cn("text-meta", u.pending > 0 && "font-semibold")}>
                         {u.pending ? `${u.pending} to review` : `${u.accepted} of ${u.summary.changed} accepted`}
                       </TextLink>
                     )}
@@ -239,7 +239,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
             <TableBody>
               {preview.rows.map((row) => (
                 <TableRow key={row.field}>
-                  <th scope="row" className="h-(--row-h) px-(--cell-px) py-1.5 text-left align-middle font-medium whitespace-nowrap">
+                  <th scope="row" className="h-(--row-h) px-(--cell-px) py-1.5 text-left align-middle font-normal whitespace-nowrap">
                     {row.field}
                   </th>
                   <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>

@@ -35,7 +35,7 @@ function FacetGroup({
   if (options.length === 0) return null;
   return (
     <fieldset className="mb-3.5 min-w-0">
-      <legend className="float-left mb-1 flex h-5 w-full items-center text-meta font-medium text-muted-foreground" id={`${id}-legend`}>
+      <legend className="float-left mb-1 flex h-5 w-full items-center text-meta font-semibold text-muted-foreground" id={`${id}-legend`}>
         {FACET_TITLES[facet]}
         {selected.length > 0 ? (
           <button type="button" onClick={onClear} className="ml-auto rounded-xs px-1 text-meta font-normal text-link hover:underline focus-visible:focus-ring">

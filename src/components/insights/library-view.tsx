@@ -47,7 +47,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
             !h.withReviewDates ? (
               "No item has a review date yet"
             ) : d.overdue > 0 ? (
-              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+              <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ClockAlert aria-hidden className="size-3" />
                 Approved answers past their review date
               </span>
@@ -150,10 +150,10 @@ function DueColumns({ months }: { months: MonthDue[] }) {
         return (
           <li key={m.label} className="flex min-w-0 flex-col items-center">
             <span aria-hidden className="flex h-40 w-full flex-col items-center justify-end gap-1 border-b border-border-strong">
-              <span className={cn("text-meta tabular-nums", hot ? "font-medium text-foreground" : "text-muted-foreground")}>{fmt(m.count)}</span>
+              <span className={cn("text-meta tabular-nums", hot ? "font-semibold text-foreground" : "text-muted-foreground")}>{fmt(m.count)}</span>
               {m.count > 0 && <span className="w-3/5 max-w-6 rounded-t-bar" style={{ height: `${Math.max(3, (m.count / max) * 80)}%`, background: m.overdue ? "var(--gov-unverified)" : "var(--data-1)" }} />}
             </span>
-            <span className={cn("flex items-center gap-1 pt-1.5 text-meta", hot ? "font-medium text-foreground" : "text-muted-foreground")}>
+            <span className={cn("flex items-center gap-1 pt-1.5 text-meta", hot ? "text-foreground" : "text-muted-foreground")}>
               {hot && <ClockAlert aria-hidden className="size-3" />}
               {m.label}
             </span>
@@ -212,7 +212,7 @@ function GapList({ groups }: { groups: GapGroup[] }) {
       {groups.map((g) => (
         <li key={g.domain ?? "none"} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:gap-4">
           <div className="shrink-0 sm:w-44">
-            <p className="text-table font-medium">{g.domain ? topicLabel(g.domain) : "No subject area"}</p>
+            <p className="text-table font-semibold">{g.domain ? topicLabel(g.domain) : "No subject area"}</p>
             <p className="text-meta text-muted-foreground">
               {countGrouped(g.count, "question")}
               {g.domain && (g.covered_by ? ` · ${g.covered_by}` : " · nobody covers it")}

@@ -27,7 +27,7 @@ import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/a
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -149,7 +149,7 @@ function SendSheet({
         </SheetHeader>
         {links ? (
           <div className="flex flex-col gap-2 px-4 text-table">
-            <p className="font-medium">Copy each link and send it yourself. They&rsquo;re shown once.</p>
+            <p>Copy each link and send it yourself. They&rsquo;re shown once.</p>
             <ul className="flex flex-col gap-1.5">
               {packets?.map((l) => (
                 <li key={l.path} className="flex items-center gap-2">
@@ -482,7 +482,7 @@ export function LibraryUsedView({
                       type="button"
                       onClick={() => openItem(r.id)}
                       aria-pressed={on}
-                      className="block max-w-full truncate rounded-xs text-left font-medium outline-none hover:underline focus-visible:focus-ring"
+                      className="block max-w-full truncate rounded-xs text-left font-semibold outline-none hover:underline focus-visible:focus-ring"
                       title={`${r.title}\n${r.id}`}
                     >
                       {r.title}

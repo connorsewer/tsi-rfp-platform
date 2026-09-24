@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown, LoaderCircle, Pencil, Send } from "lucide-react";
+import { FileDown, Pencil, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { typingIn } from "../keys";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { Spinner } from "@/components/ui/spinner";
 
 
 /** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -193,20 +194,20 @@ export function ContentEditor({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.title} className="text-table font-medium">
+            <label htmlFor={ids.title} className="text-table">
               Question or heading
             </label>
             <Input id={ids.title} value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table font-medium">
+            <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
               Answer
             </label>
             <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={setDraftBody} />
             <p className="text-meta text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={ids.note} className="text-table font-medium">
+            <label htmlFor={ids.note} className="text-table">
               What changed (optional)
             </label>
             <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
@@ -231,13 +232,13 @@ export function ContentEditor({
                   <KbdHint>⌘↵</KbdHint>
                 </Button>
                 <Button type="button" disabled={!dirty || pending} aria-busy={pending} onClick={() => submit(true)}>
-                  {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  {pending && <Spinner />}
                   Save and approve
                 </Button>
               </>
             ) : (
               <Button type="submit" disabled={!dirty || pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Save as version {version + 1}
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
@@ -272,7 +273,7 @@ function History({ lines, current, onRestore }: { lines: VersionLine[]; current:
           </button>
           {open === l.version && (
             <div className="border-t border-border bg-surface-subtle px-3.5 py-3">
-              {l.title && <p className="mb-2 font-medium">{l.title}</p>}
+              {l.title && <p className="mb-2 font-semibold">{l.title}</p>}
               <div className="text-muted-foreground">
                 <RichBlocks text={l.body} blockClassName="mb-3 last:mb-0" />
               </div>

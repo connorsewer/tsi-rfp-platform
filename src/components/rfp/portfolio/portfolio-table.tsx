@@ -1,7 +1,7 @@
 "use client";
 
 import { columnVisibilityFeature, createColumnHelper, tableFeatures, useTable, type ColumnVisibilityState } from "@tanstack/react-table";
-import { Clock, ClockAlert, Ellipsis, LoaderCircle, OctagonAlert } from "lucide-react";
+import { Clock, ClockAlert, Ellipsis, OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { dueInLabel, formatDeadlineTime } from "@/components/rfp/dates";
@@ -14,6 +14,7 @@ import { SCHEDULE_WORD, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { PRIORITY_FORMULA, PRIORITY_LEVELS, RISK_EXPLAIN } from "@/lib/shell/prioritize";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
@@ -47,7 +48,7 @@ const Count = ({ n, unit }: { n: number; unit: string }) =>
   n === 0 ? (
     <span className="text-tertiary">0</span>
   ) : (
-    <span className="font-medium">
+    <span>
       {n}
       <span className="sr-only"> {unit}</span>
     </span>
@@ -119,7 +120,7 @@ function useColumns(nowIso: string, acts: RowActs) {
           const r = c.row.original;
           return (
             <>
-              <Link href={`/rfps/${r.rfp_id}`} title={r.rfp_name} className="block truncate rounded-xs font-medium text-foreground outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
+              <Link href={`/rfps/${r.rfp_id}`} title={r.rfp_name} className="block truncate rounded-xs text-foreground outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
                 {r.short_name}
               </Link>
               <Second title={r.issuer_name}>{r.issuer_name}</Second>
@@ -157,7 +158,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 <LifecyclePill state={c.getValue()} />
                 {job && (
                   <span title={job} className="text-activity">
-                    <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
+                    <Spinner className="size-3.5" />
                     <span className="sr-only">{job}</span>
                   </span>
                 )}
@@ -269,7 +270,7 @@ export function PortfolioTable({
               <th
                 key={header.id}
                 scope="col"
-                className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", COL[header.column.id]?.th)}
+                className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground", COL[header.column.id]?.th)}
               >
                 <table.FlexRender header={header} />
               </th>
@@ -329,7 +330,7 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               className="flex flex-col gap-1 border-b border-border py-3 text-table outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2"
             >
               <span className="flex items-baseline gap-2">
-                <span className="min-w-0 flex-1 truncate font-medium">{r.short_name}</span>
+                <span className="min-w-0 flex-1 truncate">{r.short_name}</span>
                 <span className="shrink-0 text-meta text-muted-foreground tabular-nums" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
                   <span className="font-semibold text-foreground">{r.priority}</span> {meta?.short}
                 </span>

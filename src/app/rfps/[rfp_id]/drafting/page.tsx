@@ -244,7 +244,7 @@ export default async function WriteAnswersPage({
       urgent: false,
       node: (
         <p key={`addendum-${n.name}`} className="mt-1 text-table text-pretty text-muted-foreground">
-          <Link href={`/rfps/${rfp_id}/package`} className="font-medium text-foreground underline-offset-2 hover:underline">
+          <Link href={`/rfps/${rfp_id}/package`} className="font-semibold text-foreground underline-offset-2 hover:underline">
             {n.name}
           </Link>{" "}
           mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
