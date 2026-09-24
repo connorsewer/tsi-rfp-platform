@@ -18,6 +18,7 @@ import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { libraryHealth, type LibraryHealth } from "../health";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -314,6 +315,8 @@ export interface ImportCounts {
   not_in_export?: { archived: number; flagged: number; restored: number; refused: number | null };
   /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
+  /** Audit R2: the library health check after the import (retrieve/health.ts). */
+  health?: LibraryHealth;
 }
 
 export interface ImportOptions {
@@ -625,6 +628,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     counts.by_trust_status[row.trust_status] = row.n;
   }
 
+  // Audit R2: the derived copies checked against the entries, recorded with the import.
+  counts.health = libraryHealth(db);
   db.insert(workflow_events)
     .values({
       correlation_id,
