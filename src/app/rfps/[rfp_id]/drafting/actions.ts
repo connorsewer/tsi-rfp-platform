@@ -10,6 +10,8 @@ import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { countVerdicts, rollupName } from "@/components/tsi/governance-map";
+import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -75,4 +77,16 @@ export async function startFromLastTimeAction(rfp_id: string, actor_id: string):
   const result = startFromLastTime(getDb(), { rfp_id, actor_id });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;
+}
+
+/** Audit W-10. Approves every clean answer, each on its own record; re-read at the moment of approval. */
+export async function approveCleanAnswersAction(rfp_id: string): Promise<DraftActionResult> {
+  const db = getDb();
+  const ids = cleanAnswerIds(db, rfp_id);
+  if (!ids.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
+  const { approved } = approveCleanAnswers(db, rfp_id, DEMO_ACTOR_ID, ids);
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return approved
+    ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as Nikki Parker, each on its own record.` }
+    : { ok: false, message: "None could be approved. Open them one at a time." };
 }

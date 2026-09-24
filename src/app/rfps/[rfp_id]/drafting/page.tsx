@@ -5,7 +5,6 @@ import { encodeFlag } from "@/components/tsi/governance-map";
 import {
   ActionBar,
   ActsProvider,
-  DraftRemaining,
   DraftThisAnswer,
   EditableBody,
   type OverriddenFlag,
@@ -13,11 +12,12 @@ import {
 import { AnswerBody } from "@/components/write/answer-body";
 import { flagPhrase, stripMarkers } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
-import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
+import { type OwnerPerson } from "@/components/write/owner-sheet";
+import { ListActs } from "@/components/write/list-acts";
+import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
 import { ExpertThread, type ExpertAsk } from "@/components/write/expert-thread";
-import { LastTimeLine } from "@/components/write/last-time-line";
 import { ContractLine } from "@/components/write/contract-line";
 import { VersionSelect } from "@/components/write/version-select";
 import {
@@ -48,7 +48,7 @@ import { questionCover } from "@/lib/write/owners";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction, stopDraftingRun } from "./actions";
+import { approveCleanAnswersAction, draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction, stopDraftingRun } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { checkedVersions } from "@/lib/governance/run";
@@ -110,6 +110,7 @@ export default async function WriteAnswersPage({
 
   // W-04: the queue a run drafts, and the questions the library already couldn't answer.
   const remaining = requirementsNeedingDraft(db, rfp_id).length;
+  const clean = cleanAnswerIds(db, rfp_id).length;
   const declines = draftDeclines(db, rfp_id);
   const declined = declines.size;
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
@@ -136,7 +137,7 @@ export default async function WriteAnswersPage({
     drafting && job
       ? `${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
-        ? `Every question the library can answer has a draft${declinedNote}.`
+        ? `Every question the library can answer has a draft${declinedNote}`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${declinedNote}`;
 
   const last = lastTime(db, rfp_id);
@@ -171,6 +172,53 @@ export default async function WriteAnswersPage({
     });
   const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
   const term = contractTermFor(db, rfp_id, r.requirement_id);
+  // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
+  const approvedNow = item?.status === "approved" || item?.status === "final";
+  const notes: Array<{ key: string; kind: string; urgent: boolean; node: React.ReactNode }> = [
+    ...(changed?.kind === "retired"
+      ? [
+          {
+            key: "changed",
+            kind: "a cited entry was retired",
+            urgent: true,
+            node: (
+              <p key="changed" className="mt-1 text-[13px] text-pretty text-gov-unverified">
+                {changed.retired === 1 ? "A library entry this cites has" : `${changed.retired} library entries this cites have`} been archived or replaced since it was written, including {changed.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
+              </p>
+            ),
+          },
+        ]
+      : changed?.kind === "text"
+        ? [
+            {
+              key: "changed",
+              kind: "a cited entry changed",
+              urgent: true,
+              node: (
+                <p key="changed" className="mt-1 text-[13px] text-pretty text-gov-unverified">
+                  The library text this cites changed after it was {approvedNow ? "approved" : "written"}: {changed.title.replace(/[.\s]+$/, "")}, version {changed.version}
+                  {changed.changed_by ? ` by ${changed.changed_by}` : ""}.{" "}
+                  {approvedNow ? "If it still holds, send it back and approve it again; if not, redraft it." : "Read it against the new version before you approve it."}
+                </p>
+              ),
+            },
+          ]
+        : []),
+    ...addendumNotes.map((n) => ({
+      key: `addendum-${n.name}`,
+      kind: `${n.name} mentions it`,
+      urgent: false,
+      node: (
+        <p key={`addendum-${n.name}`} className="mt-1 text-[13px] text-pretty text-muted-foreground">
+          <Link href={`/rfps/${rfp_id}/package`} className="font-medium text-foreground underline-offset-2 hover:underline">
+            {n.name}
+          </Link>{" "}
+          mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
+        </p>
+      ),
+    })),
+    ...(term?.last ? [{ key: "contract", kind: "a contract term answered before", urgent: false, node: <ContractLine key="contract" term={term} /> }] : []),
+  ];
   const meta = [
     r.label,
     label(r.response_type),
@@ -209,36 +257,20 @@ export default async function WriteAnswersPage({
           selectedId={selectedId}
           basePath={basePath}
           header={
-            <>
-              {last && last.ready > 0 && (
-                <LastTimeLine
-                  rfpId={rfp_id}
-                  actorId={DEMO_ACTOR_ID}
-                  year={last.bid.year}
-                  ready={last.ready}
-                  run={startFromLastTimeAction}
-                />
-              )}
-              <DraftRemaining
-                key="draft-remaining"
-                rfpId={rfp_id}
-                remaining={remaining}
-                hint={remainingHint}
-                running={drafting}
-                run={draftRemainingAnswers}
-                stop={stopDraftingRun}
-              />
-              <OwnerSheet
-                rfpId={rfp_id}
-                actorName={me}
-                total={rows.length}
-                unassigned={unassigned}
-                sections={sections}
-                people={owners}
-                assignGroup={assignOwnerGroup}
-                fill={fillOwnersFromDomains}
-              />
-            </>
+            <ListActs
+              rfpId={rfp_id}
+              actorId={DEMO_ACTOR_ID}
+              status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
+              remaining={remaining}
+              running={drafting}
+              draftAll={draftRemainingAnswers}
+              stop={stopDraftingRun}
+              lastTime={last && last.ready > 0 ? { year: last.bid.year, ready: last.ready } : null}
+              startFromLastTime={startFromLastTimeAction}
+              clean={clean}
+              approveClean={approveCleanAnswersAction}
+              owners={{ actorName: me, total: rows.length, unassigned, sections, people: owners, assignGroup: assignOwnerGroup, fill: fillOwnersFromDomains }}
+            />
           }
         />
 
@@ -268,46 +300,40 @@ export default async function WriteAnswersPage({
                   >
                     {r.text}
                   </h1>
-                  <div className="mt-1 flex items-baseline gap-3 text-[13px]">
-                    <span className="shrink-0 text-muted-foreground">Owner</span>
-                    <OwnerPicker
-                      key={r.requirement_id}
-                      ownerName={
-                        r.owner_id
-                          ? r.owner_id === DEMO_ACTOR_ID
-                            ? `${me} (you)`
-                            : actorName(r.owner_id, rosterNames)
-                          : null
-                      }
-                      people={owners}
-                      assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
-                    />
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-[13px]">
+                    <div className="flex items-baseline gap-2">
+                      <span className="shrink-0 text-muted-foreground">Owner</span>
+                      <OwnerPicker
+                        key={r.requirement_id}
+                        ownerName={
+                          r.owner_id
+                            ? r.owner_id === DEMO_ACTOR_ID
+                              ? `${me} (you)`
+                              : actorName(r.owner_id, rosterNames)
+                            : null
+                        }
+                        people={owners}
+                        assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
+                      />
+                    </div>
+                    {cover && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} today={today} setAway={setPersonAway} />}
                   </div>
-                  {cover && <ExpertLine key={`expert-${r.requirement_id}`} cover={cover} today={today} setAway={setPersonAway} />}
                   <ExpertThread asks={asks} hasDraft={!!item} />
-                  {changed?.kind === "retired" && (
-                    <p className="mt-1 text-[13px] text-pretty text-gov-unverified">
-                      {changed.retired === 1 ? "A library entry this cites has" : `${changed.retired} library entries this cites have`} been archived or replaced since it was written, including {changed.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
-                    </p>
+                  {notes.length === 1 && notes[0].node}
+                  {notes.length > 1 && (
+                    // Audit W-12: the lines that used to push the answer down, folded into one.
+                    <details className="group mt-1 text-[13px]" open={notes.some((n) => n.urgent) && notes.length <= 2}>
+                      <summary
+                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "text-gov-unverified" : "text-muted-foreground"}`}
+                      >
+                        {notes.length} things to know: {notes.map((n) => n.kind).join(", ")}
+                        <span aria-hidden className="ml-1 inline-block transition-transform group-open:rotate-90">
+                          ›
+                        </span>
+                      </summary>
+                      <div className="flex flex-col">{notes.map((n) => n.node)}</div>
+                    </details>
                   )}
-                  {changed?.kind === "text" && (
-                    <p className="mt-1 text-[13px] text-pretty text-gov-unverified">
-                      The library text this cites changed after it was {item?.status === "approved" || item?.status === "final" ? "approved" : "written"}: {changed.title.replace(/[.\s]+$/, "")}, version {changed.version}
-                      {changed.changed_by ? ` by ${changed.changed_by}` : ""}.{" "}
-                      {item?.status === "approved" || item?.status === "final"
-                        ? "If it still holds, send it back and approve it again; if not, redraft it."
-                        : "Read it against the new version before you approve it."}
-                    </p>
-                  )}
-                  {addendumNotes.map((n) => (
-                    <p key={n.name} className="mt-1 text-[13px] text-pretty text-muted-foreground">
-                      <Link href={`/rfps/${rfp_id}/package`} className="font-medium text-foreground underline-offset-2 hover:underline">
-                        {n.name}
-                      </Link>{" "}
-                      mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
-                    </p>
-                  ))}
-                  {term && <ContractLine term={term} />}
                 </header>
 
                 {!item ? (
