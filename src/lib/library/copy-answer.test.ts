@@ -11,7 +11,7 @@ describe("copying an answer (audit L-12)", () => {
 
   it("names the blanks and warns on an entry nobody approved", () => {
     const c = copyAnswer({ body: "Reports go out by [insert month]. We have XXX staff.", trust_status: "imported_unreviewed", conditions: null });
-    expect(c.notice).toContain("Not reviewed yet");
+    expect(c.notice).toContain("Unreviewed");
     expect(c.detail).toBe("Fill in 2 places: [insert month], XXX.");
     expect(copyAnswer({ body: "Plain.", trust_status: "approved_trusted", conditions: null }).detail).toBeNull();
   });

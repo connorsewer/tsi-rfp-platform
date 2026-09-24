@@ -10,7 +10,7 @@ import { loadLibraryRows } from "./load";
 
 export const REVIEW_VIEWS = ["all", "returned", "first"] as const;
 export type ReviewView = (typeof REVIEW_VIEWS)[number];
-export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", returned: "Sent back", first: "Not reviewed yet" };
+export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", returned: "In review", first: "Unreviewed" };
 
 const returned = (r: LibraryRow) => r.trust === "review_needed" || r.trust === "stale";
 

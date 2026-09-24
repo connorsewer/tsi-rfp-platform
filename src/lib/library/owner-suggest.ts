@@ -24,6 +24,8 @@ export interface OwnerSuggestion {
   /** The map's subject area ("Information security: policies"), else the topic. */
   subject: string;
   domain: string;
+  /** L-18: how the match was made, so a person can judge it: the subject area the tagging pass read, or the entry's topic. */
+  basis: "subject" | "topic";
 }
 
 type Item = { id: string; title: string; domains: string[]; lobs: string[]; subject: string | null };
@@ -54,6 +56,7 @@ function suggestFor(item: Pick<Item, "domains" | "lobs" | "subject">, cover: Cov
       backup: c.owner && c.backup ? c.backup.name : null,
       subject: c.subject ?? domain,
       domain,
+      basis: domain === own ? "subject" : "topic",
     };
   }
   return null;
@@ -141,13 +144,42 @@ export function ownerSuggestions(db: Db, now = new Date()): OwnerSuggestions {
   return out;
 }
 
-/** A person accepts every current suggestion for one SME. Each assignment goes on the record under them. */
-export function acceptOwnerSuggestions(db: Db, input: { person_id: string; actor_id: string; now?: Date }): { ok: true; assigned: number } | { ok: false; message: string } {
+export interface SuggestedEntry {
+  id: string;
+  title: string;
+  subject: string;
+  domain: string;
+  basis: OwnerSuggestion["basis"];
+}
+
+/** L-18: the entries behind one person's suggestion, with what each matched on, so a person can check them before assigning. */
+export function suggestedEntries(db: Db, person_id: string, now = new Date()): SuggestedEntry[] {
+  const cover = cachedCover(db, now);
+  const subjects = subjectDomains(db);
+  const out: SuggestedEntry[] = [];
+  for (const item of unowned(db)) {
+    const s = suggestFor(item, cover, subjects);
+    if (s?.person_id === person_id) out.push({ id: item.id, title: item.title, subject: s.subject, domain: s.domain, basis: s.basis });
+  }
+  return out.sort((a, b) => a.subject.localeCompare(b.subject) || a.title.localeCompare(b.title));
+}
+
+/**
+ * A person accepts one SME's current suggestions: all of them, or only the entries they left
+ * ticked (L-18). Each assignment goes on the record under them.
+ */
+export function acceptOwnerSuggestions(
+  db: Db,
+  input: { person_id: string; actor_id: string; content_item_ids?: string[]; now?: Date },
+): { ok: true; assigned: number } | { ok: false; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  if (input.content_item_ids && !input.content_item_ids.length) return { ok: false, message: "Pick at least one entry." };
+  const only = input.content_item_ids ? new Set(input.content_item_ids) : null;
   const cover = cachedCover(db, input.now ?? new Date());
   const subjects = subjectDomains(db);
   let assigned = 0;
   for (const item of unowned(db)) {
+    if (only && !only.has(item.id)) continue;
     const s = suggestFor(item, cover, subjects);
     if (s?.person_id !== input.person_id) continue;
     const r = assignContentOwner(db, { content_item_id: item.id, owner_id: s.person_id, actor_id: input.actor_id, reason: `Suggested from the SME map: ${s.subject}` });
