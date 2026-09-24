@@ -1,6 +1,7 @@
 import { Bot } from "lucide-react";
 import { headers } from "next/headers";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
+import { SettingsNav } from "@/components/shell/settings-nav";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SettingsGroup } from "@/components/tsi/settings-group";
@@ -38,6 +39,7 @@ export default async function AgentsPage() {
     <PageFrame width="pane">
       <PageHeader
         title="Agents"
+        nav={<SettingsNav />}
         meta={
           <>
             {on ? "Agent access is on" : "Agent access is off"} · {live} live {live === 1 ? "key" : "keys"}
