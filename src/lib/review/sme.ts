@@ -161,16 +161,19 @@ export async function draftSmeQuestion(
  * them in this demo, because approving does not send anything. The status says
  * we are waiting; the due date says how long.
  */
-export function approveDispatch(db: Db, input: { sme_question_id: string; approved_by: string }): SmeUpdate {
+export function approveDispatch(db: Db, input: { sme_question_id: string; approved_by: string; sme_person_id?: string | null }): SmeUpdate {
   if (!input.approved_by?.trim()) return { ok: false, error: "Dispatch approval needs the person approving it." };
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (existing.status !== "pending_dispatch_approval") return { ok: false, error: `This question is ${existing.status.replace(/_/g, " ")}, not waiting for approval.` };
+  // Audit E-06: with nobody on file for the subject area, the approver names who to ask.
+  const picked = !existing.sme_person_id && input.sme_person_id ? db.select().from(people).where(eq(people.person_id, input.sme_person_id)).get() : null;
+  if (!existing.sme_person_id && !picked) return { ok: false, error: "Choose who to ask first." };
 
   const at = new Date().toISOString();
   const question = db
     .update(sme_questions)
-    .set({ status: "awaiting_response", dispatch_approved_by: input.approved_by, dispatch_approved_at: at })
+    .set({ status: "awaiting_response", dispatch_approved_by: input.approved_by, dispatch_approved_at: at, ...(picked ? { sme_person_id: picked.person_id } : {}) })
     .where(eq(sme_questions.sme_question_id, input.sme_question_id))
     .returning()
     .get();
@@ -179,6 +182,7 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
     domain: question.domain,
     due_at: question.due_at,
     sent: false,
+    ...(picked ? { sme_person_id: picked.person_id, picked_by_approver: true } : {}),
   });
   return { ok: true, question };
 }

@@ -33,6 +33,8 @@ export interface SmeRow {
   response_item_id: string | null;
   response_version: number | null;
   person: { id: string; name: string; department: string | null; title: string | null; away_until: string | null } | null;
+  /** Audit E-06. Only when nobody is on file: the people Nikki can pick from, directory-listed first. */
+  candidates: Array<{ id: string; name: string; department: string | null }> | null;
   /** D-022. Who else covers the subject area (the backup, or the owner when a backup was asked), for an overdue or away answer. */
   alternate: { name: string; role: "backup" | "owner"; phone: string | null; email: string | null } | null;
   /** The domain's routing today: primary owner, their backup, another owner, or nobody on file. */
@@ -105,6 +107,16 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
     return other ? { name: other.p.name, role: other.role, phone: other.p.phone, email: other.p.email } : null;
   };
 
+  let everyone: NonNullable<SmeRow["candidates"]> | null = null;
+  const candidates = (): NonNullable<SmeRow["candidates"]> => {
+    const today = new Date().toISOString().slice(0, 10);
+    everyone ??= [...roster.values()]
+      .filter((x) => !x.away_until || x.away_until < today)
+      .map((x) => ({ id: x.person_id, name: x.name, department: x.department }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return everyone;
+  };
+
   return rows
     .map((q): SmeRow => {
       const p = q.sme_person_id ? roster.get(q.sme_person_id) : undefined;
@@ -121,6 +133,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         response_item_id: q.response_item_id,
         response_version: q.response_item_id ? (versions.get(q.response_item_id) ?? null) : null,
         person: p ? { id: p.person_id, name: p.name, department: p.department, title: p.title, away_until: p.away_until } : null,
+        candidates: p ? null : candidates(),
         alternate: alternateFor(q.domain, q.sme_person_id),
         routing: p ? route(q.domain).routing : "unassigned",
         dispatch: q.dispatch_approved_by && q.dispatch_approved_at ? { by: q.dispatch_approved_by, at: q.dispatch_approved_at } : null,

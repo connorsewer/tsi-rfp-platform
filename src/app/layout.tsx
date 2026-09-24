@@ -28,10 +28,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
-  // A review link is for an outside reviewer: no workspace counts, names or jobs reach its page (D-046).
+  // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046, audit E-02).
   const review = isReviewPath((await headers()).get("x-pathname") ?? "");
-  const counts = review ? { today: 0, rfps: 0, intake: 0, review: 0, inbox: 0 } : railCounts(getDb(), DEMO_ACTOR_ID);
-  const name = review ? "" : actorName(DEMO_ACTOR_ID);
+  if (review) {
+    return (
+      <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`}>
+        <body className="min-h-full bg-background">
+          <main id="main">{children}</main>
+          <Toaster />
+        </body>
+      </html>
+    );
+  }
+  const counts = railCounts(getDb(), DEMO_ACTOR_ID);
+  const name = actorName(DEMO_ACTOR_ID);
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`}>
@@ -50,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 initialCollapsed={collapsed}
                 initialDensity={density}
                 initialEvidenceWidth={evidenceWidth}
-                topBar={review ? null : <TopBar />}
+                topBar={<TopBar />}
               >
                 {children}
               </AppShell>
