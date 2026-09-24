@@ -18,7 +18,7 @@ import { WriteSplit } from "@/components/write/write-split";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
-import { ExpertThread, type ExpertAsk } from "@/components/write/expert-thread";
+import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { VersionSelect } from "@/components/write/version-select";
 import {
@@ -40,12 +40,14 @@ import { draftDeclines } from "@/lib/draft/draft";
 import { isJobLive } from "@/lib/extract/jobs";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
+import { answerReviewsFor } from "@/lib/review/review-links";
 import { rfpLob } from "@/lib/people/directory";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { ANSWER_FILTERS, answerDetail, answerRows, landingRow, nextOpenRow, sentBackNote, type AnswerFilter } from "@/lib/write/answers";
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
 import { questionCover } from "@/lib/write/owners";
+import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
@@ -172,6 +174,17 @@ export default async function WriteAnswersPage({
             : `waiting${q.due_at ? `, due ${day(q.due_at)}` : ""}`;
       return { id: q.id, person: q.person?.name ?? null, state, overdue, answer: q.answer?.text ?? null, note: q.answer?.note ?? null, href: `/rfps/${rfp_id}/review?q=${q.id}` };
     });
+  // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
+  const reviews: AnswerReview[] = answerReviewsFor(db, r.requirement_id, now).map(({ request: q, reviewer }) => ({
+    id: q.review_id,
+    person: reviewer,
+    state: q.status === "completed" && q.action ? `${VERDICT_WORDS[q.action]}, ${day(q.completed_at)}` : `link open until ${day(q.expires_at)}`,
+    attention: q.status === "completed" && q.action !== "approve_accurate" && q.action !== "approve_with_conditions",
+    reason: q.reason,
+    conditions: q.conditions,
+    older: item && q.version != null && q.version < item.version ? `version ${q.version}` : null,
+    href: `/rfps/${rfp_id}/review?view=packets`,
+  }));
   const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
   const term = contractTermFor(db, rfp_id, r.requirement_id);
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
@@ -322,7 +335,7 @@ export default async function WriteAnswersPage({
                     </div>
                     {cover && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} today={today} setAway={setPersonAway} />}
                   </div>
-                  <ExpertThread asks={asks} hasDraft={!!item} />
+                  <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
                   {notes.length > 1 && (
                     // Audit W-12: the lines that used to push the answer down, folded into one.

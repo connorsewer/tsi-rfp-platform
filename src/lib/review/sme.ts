@@ -108,6 +108,8 @@ export async function draftSmeQuestion(
     smeQuestionDrafterTask,
     {
       requirement_id: requirement.requirement_id,
+      // The label comes from the solicitation, so only a short plain label ("4.01", "C-3(a)") goes in the trusted half.
+      requirement_label: requirement.source_label && /^[\w.()\- ]{1,16}$/.test(requirement.source_label) ? requirement.source_label : null,
       requirement_text: requirement.requirement_text,
       open_question: input.open_question,
       draft_excerpt: item ? plainText(item.response_text).slice(0, 600) || null : null,

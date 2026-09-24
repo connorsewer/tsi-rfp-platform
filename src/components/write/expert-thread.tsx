@@ -19,19 +19,55 @@ export interface ExpertAsk {
   href: string;
 }
 
+/** A review link on this question's answer: still open, or what the reviewer recorded. */
+export interface AnswerReview {
+  id: string;
+  person: string;
+  /** "sent it back with a question, Thu, Sep 24", or "link open until Wed, Oct 7". */
+  state: string;
+  /** The reviewer didn't approve, so the writer has something to act on. */
+  attention: boolean;
+  reason: string | null;
+  conditions: string | null;
+  /** Set when the review was on an earlier version: "version 1". */
+  older: string | null;
+  href: string;
+}
+
 /**
  * Audit W-08. The expert loop, under the question it belongs to: who was asked, where it
  * stands, and the reply with the act that brings it into the answer. The writer shapes the
  * words and saves a new version; nothing is written for them.
  */
-export function ExpertThread({ asks, hasDraft }: { asks: ExpertAsk[]; hasDraft: boolean }) {
-  if (asks.length === 0) return null;
+export function ExpertThread({ asks, reviews = [], hasDraft }: { asks: ExpertAsk[]; reviews?: AnswerReview[]; hasDraft: boolean }) {
+  if (asks.length === 0 && reviews.length === 0) return null;
   return (
-    <ul aria-label="Expert questions" className="mt-1 flex flex-col gap-2 text-table">
+    <ul aria-label="Expert questions and reviews" className="mt-1 flex flex-col gap-2 text-table">
+      {reviews.map((r) => (
+        <ReviewItem key={r.id} review={r} />
+      ))}
       {asks.map((a) => (
         <ExpertItem key={a.id} ask={a} hasDraft={hasDraft} />
       ))}
     </ul>
+  );
+}
+
+function ReviewItem({ review: r }: { review: AnswerReview }) {
+  return (
+    <li className="flex flex-col gap-1">
+      <p className="flex flex-wrap items-baseline gap-x-1.5">
+        <span className="text-muted-foreground">Review</span>
+        <span className="font-medium text-foreground">{r.person}</span>
+        <span className={cn(r.attention ? "text-gov-unverified" : "text-muted-foreground")}>· {r.state}</span>
+        {r.older && <span className="text-muted-foreground">· on {r.older}</span>}
+        <Link href={r.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+          Open
+        </Link>
+      </p>
+      {r.reason && <blockquote className="border-l-2 border-border-strong pl-3 whitespace-pre-line text-pretty text-foreground">{r.reason}</blockquote>}
+      {r.conditions && <p className="text-pretty text-muted-foreground">Conditions: {r.conditions}</p>}
+    </li>
   );
 }
 
