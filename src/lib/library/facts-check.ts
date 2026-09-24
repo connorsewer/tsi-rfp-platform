@@ -93,28 +93,8 @@ function certificationsRow(db: Db): string | undefined {
   return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
-/** Bumped when the rules below change, so a rerun re-filters without asking Jev again. */
-export const FACTS_CHECK_RULES = 2;
-/** Jev's match between a number and a registry fact has to be this sure before a figure is flagged. */
-export const RED_MIN = 0.85;
-/** The number a flag is about: the detail opens with it in quotes. */
-const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
-/** "2020", "2023, TSI": a year is when something happened, never a count. */
-const isYear = (m: string) => /^(?:19|20)\d{2}\b(?![,.]\d)/.test(m);
-
-/**
- * The flags a person has to look at. A figure the registry disagrees with counts only when Jev
- * was sure which fact it states and it isn't a year: a trial over the library found most
- * low-confidence reds were years or one office's headcount read as the company's.
- */
-export function keptFlags(flags: GovernanceFlag[]): GovernanceFlag[] {
-  return flags.filter(
-    (f) =>
-      (f.verdict === "red" && !isYear(mentionOf(f)) && (f.probability === undefined || f.probability >= RED_MIN)) ||
-      f.verdict === "blocked" ||
-      (f.kind === "d3_certification" && f.verdict === "amber"),
-  );
-}
+export { FACTS_CHECK_RULES, keptFlags, RED_MIN } from "./facts-flags";
+import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 
 export async function checkLibraryFacts(
   db: Db,

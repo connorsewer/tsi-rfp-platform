@@ -48,10 +48,13 @@ export function blockedPattern(phrase: string): RegExp {
   return new RegExp(`\\b${parts.join("[\\s-]+")}`, "gi");
 }
 
-/** HITRUST has no allowed phrasing; ISO 27001 may be described as aligned. */
+/**
+ * Connor, 2026-09-24: TSI holds neither HITRUST nor ISO 27001 (certification is under way). Each
+ * may be called "aligned" and nothing more, and even that is best left out.
+ */
 function allowedPhrasing(phrase: string): string {
-  if (/hitrust/i.test(phrase)) return "There is no allowed phrasing: HITRUST is not held and was removed from the certifications row.";
-  if (/iso/i.test(phrase)) return 'The allowed phrasing is "ISO 27001 aligned".';
+  if (/hitrust/i.test(phrase)) return 'HITRUST is not held. The most an answer may say is "HITRUST aligned", and it is better left out.';
+  if (/iso/i.test(phrase)) return 'ISO 27001 is not held. The most an answer may say is "ISO 27001 aligned", and it is better left out.';
   return "Compliance has to supply the allowed phrasing.";
 }
 
@@ -60,9 +63,10 @@ const HITRUST = /\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|
 /** Any ISO 27001 mention: "ISO/IEC 27001", "ISO 27001:2022", with a trailing claim word when there is one. */
 const ISO_27001 = /\bISO(?:\/IEC)?[\s-]*27001(?::\d{4})?(?:[\s-]+(?:certified|certification|compliant|compliance|accredited))?/gi;
 const ALIGNED = /\balign(?:ed|ment)\b/i;
-/** A claim word on the ISO mention itself is never excused by "aligned" elsewhere in the sentence (D-050). */
+/** A claim word on the mention itself is never excused by "aligned" elsewhere in the sentence (D-050). */
 const ISO_CLAIM = /(?:certified|certification|compliant|compliance|accredited)$/i;
-/** "aligned" excuses an ISO 27001 mention only when it sits right beside it: "aligned with ISO 27001", "ISO 27001 aligned". */
+const HITRUST_CLAIM = /(?:r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status)$/i;
+/** "aligned" softens a mention only when it sits right beside it: "aligned with ISO 27001", "HITRUST aligned". */
 const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 30), at + length + 20));
 
 /** Sentences, so "aligned" only excuses the ISO mention it sits next to. */
@@ -82,11 +86,26 @@ export function certificationCheck(text: string, certifications_row: string = D3
     });
   };
 
+  // "aligned" is allowed but best left out, so it is amber rather than blocked.
+  const aligned = (claim: string, at: number, name: string) => {
+    if (taken.some(([a, b]) => at < b && at + claim.length > a)) return;
+    taken.push([at, at + claim.length]);
+    flags.push({
+      kind: "d3_certification",
+      verdict: "amber",
+      claim_text: claim,
+      detail: `"${name} aligned" is allowed, but TSI does not hold ${name} and it is better left out (D3, ${COMPLIANCE_APPROVER}).`,
+    });
+  };
+
   for (const { text: sentence, start } of sentences(text)) {
-    for (const hit of sentence.matchAll(HITRUST)) block(hit[0], start + hit.index, "HITRUST");
+    for (const hit of sentence.matchAll(HITRUST)) {
+      if (!HITRUST_CLAIM.test(hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, "HITRUST");
+      else block(hit[0], start + hit.index, "HITRUST");
+    }
     for (const hit of sentence.matchAll(ISO_27001)) {
-      if (!ISO_CLAIM.test(hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) continue;
-      block(hit[0], start + hit.index, "ISO 27001");
+      if (!ISO_CLAIM.test(hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, "ISO 27001");
+      else block(hit[0], start + hit.index, "ISO 27001");
     }
     // The governed list still counts for anything it names beyond the two rules above.
     for (const phrase of policy.governance.blocked_certification_claims.value) {

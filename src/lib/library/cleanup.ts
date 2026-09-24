@@ -1,3 +1,5 @@
+import type { GovernanceFlag } from "@/lib/domain/schema";
+import { keptFlags } from "./facts-flags";
 import { outOfDateRead } from "./staleness";
 
 /**
@@ -42,8 +44,9 @@ export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   // L-15: a read of older words doesn't count.
   if (enrichment?.client_specific && (!item.content_hash || !enrichment.content_hash || enrichment.content_hash === item.content_hash)) out.push("one_client");
   // D-051: the facts check (a review after it settles it) and answer families.
-  const facts = m.facts_check as { flags?: unknown[]; at?: string } | undefined;
-  if (facts?.flags?.length && (!item.last_reviewed_at || (facts.at ?? "") > item.last_reviewed_at)) out.push("facts");
+  const facts = m.facts_check as { flags?: GovernanceFlag[]; at?: string } | undefined;
+  // Filtered live, so a rules change shows here before the library is re-read.
+  if (facts?.flags?.length && keptFlags(facts.flags).length && (!item.last_reviewed_at || (facts.at ?? "") > item.last_reviewed_at)) out.push("facts");
   // Only a variant carries Jev's probability; the main answer has none.
   if (typeof (m.family as { probability?: unknown } | undefined)?.probability === "number") out.push("variant");
   if (m.not_in_export) out.push("not_in_export");

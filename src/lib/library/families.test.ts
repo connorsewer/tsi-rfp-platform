@@ -70,7 +70,7 @@ describe("library facts check (D-051)", () => {
     const db = openDb(":memory:");
     for (const row of demoOverlayRows()) db.insert(facts_registry).values(row).run();
     const iso = add(db, "Certifications", "TSI is ISO 27001 certified and follows PCI DSS 3.2 for card data. We have 14 trainers on staff.", { usage_count: 5 });
-    const clean = add(db, "Security", "TSI holds a SOC 2 Type II report and is ISO 27001 aligned.", {});
+    const clean = add(db, "Security", "TSI holds a SOC 2 Type II report.", {});
     const r = await checkLibraryFacts(db, null);
     expect(r.checked).toBe(2);
     const flags = meta<FactsCheckMark>(db, iso.content_item_id, "facts_check")!.flags;
@@ -86,6 +86,10 @@ describe("facts check filters (D-051)", () => {
   it("drops a year or an unsure match, and re-filters unchanged text without Jev", async () => {
     const red = (mention: string, probability: number) => ({ kind: "number_check" as const, verdict: "red" as const, claim_text: mention, detail: `"${mention}" is not what the registry says for X.`, probability });
     expect(keptFlags([red("2020 through", 0.95), red("2,600", 0.6), red("2,600", 0.9)]).map((f) => f.detail.slice(0, 7))).toEqual(['"2,600"']);
+
+    // Rule 3: a count that names its part of the workforce is not a claim about the company's headcount.
+    const head = (context: string, mention: string) => ({ kind: "number_check" as const, verdict: "red" as const, claim_text: context, detail: `"${mention}" is not what the registry says for Company headcount: registry says 10,000+.`, probability: 0.95 });
+    expect(keptFlags([head("TSI employs 5,623 US employees and 4,689 abroad", "5,623 US"), head("with 2,277 global collectors on staff", "2,277 global"), head("Number of employees: 2,600", "2,600")]).map((f) => f.detail.slice(0, 7))).toEqual(['"2,600"']);
 
     const db = openDb(":memory:");
     for (const row of demoOverlayRows()) db.insert(facts_registry).values(row).run();
