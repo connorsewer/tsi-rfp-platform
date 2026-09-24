@@ -66,11 +66,19 @@ for (const s of D.answer.sources as Array<Json>) {
 // A few items in the other trust states so every chip family renders.
 const extraStates = ["review_needed", "review_needed", "review_needed", "reference_only", "approved_trusted", "stale"];
 [...items.values()].slice(20, 20 + extraStates.length).forEach((i, n) => (i.trust_status = extraStates[n]));
+// LI-02: the prototype snapshot cut bodies at 420 characters, mid-word. The full text isn't in the
+// snapshot, so end each cut body at its last whole sentence (or word) rather than mid-word.
+function wholeBody(body: string): string {
+  if (body.length < 400 || /[.!?)"”:]\s*$/.test(body)) return body;
+  const sentence = Math.max(body.lastIndexOf(". "), body.lastIndexOf(".\n"), body.lastIndexOf("? "));
+  if (sentence > body.length * 0.4) return body.slice(0, sentence + 1);
+  return `${body.slice(0, body.lastIndexOf(" ")).replace(/[,;:\s]+$/, "")}…`;
+}
 const snapHash = new Map((D.answer.sources as Array<Json>).map((s) => [s.content_item_id as string, s.content_hash as string]));
 db.insert(S.content_items)
   .values(
     [...items.values()].map((i) => ({
-      content_item_id: i.id, title: i.title, content_type: i.content_type as never, content_text_or_reference: i.body || i.title,
+      content_item_id: i.id, title: i.title, content_type: i.content_type as never, content_text_or_reference: wholeBody(i.body) || i.title,
       content_hash: snapHash.get(i.id) ?? hash(i.title + i.body), trust_status: i.trust_status as never,
       line_of_business_tags: i.lob, domain_tags: i.topic, origin: i.origin, origin_ref: `row ${Math.abs(hash(i.id).charCodeAt(0))}`,
       usage_count: i.usage_count, last_used_at: i.last_used_at, last_reviewed_at: i.last_reviewed_at,

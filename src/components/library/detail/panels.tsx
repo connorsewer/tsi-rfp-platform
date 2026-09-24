@@ -6,7 +6,6 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { TextLink } from "@/components/tsi/text-link";
-import { EmptyState } from "@/components/tsi/empty-state";
 import { RichBlocks, RichInline, type Leaf } from "@/components/tsi/rich-text";
 import { encode } from "@/components/tsi/governance-map";
 import type { ContentDetail, LedgerRow, RefineNotes, SourceRow, UsageRow } from "@/lib/library/detail";
@@ -218,15 +217,13 @@ function withImages(text: string, item: Item): React.ReactNode[] {
   });
 }
 
+/** Rendered only when there are sources; the page says "no sources" in its one empty line (P5). */
 export function EvidenceList({ sources }: { sources: SourceRow[] }) {
-  if (!sources.length) {
-    return <EmptyState title="No sources recorded." body="Imported answers carry none until an owner adds them." />;
-  }
   return (
     <ul className="divide-y divide-border rounded-md border border-border bg-surface">
       {sources.map((s) => (
         <li key={s.source_reference_id}>
-          <Link href={`?tab=evidence&ev=ref:${s.source_reference_id}`} scroll={false} className="block px-3.5 py-2.5 hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
+          <Link href={`?ev=ref:${s.source_reference_id}`} scroll={false} className="block px-3.5 py-2.5 hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2">
             <div className="flex items-center gap-2 text-table">
               <span className="text-foreground">{label(s.locator_type)}</span>
               <span className="font-mono text-meta text-muted-foreground">{s.locator_value}</span>
@@ -242,17 +239,12 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
   );
 }
 
-export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[]; usageCount: number | null; lastUsed: string | null }) {
+/**
+ * The RFPs in this tool that drew on the entry. Use before this tool (the Responsive count) is
+ * said once, in the header and the side column (LI-08: it used to appear three times).
+ */
+export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
-    <div>
-      <p className="mb-3 text-body">
-        {usageCount ? `Used ${plural(usageCount, "time")} before this tool` : "No use recorded before this tool"}
-        {usageCount && lastUsed ? <span className="text-muted-foreground">, last on {shortDate(lastUsed)}</span> : null}
-        <span className="text-muted-foreground"> (Responsive export).</span>
-      </p>
-      {usage.length === 0 ? (
-        <EmptyState title="No RFP in this tool has drawn on it yet." />
-      ) : (
         <div className="overflow-hidden rounded-md border border-border">
           <table className="w-full table-fixed border-separate border-spacing-0 text-table">
             <thead>
@@ -284,8 +276,6 @@ export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[];
             </tbody>
           </table>
         </div>
-      )}
-    </div>
   );
 }
 
@@ -298,9 +288,6 @@ function verdictLine(v: ExpertVerdict): string {
 }
 
 export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: LedgerRow[]; roster: Map<string, string>; verdicts?: ExpertVerdict[] }) {
-  if (!ledger.length && !verdicts.length) {
-    return <EmptyState title="No trust decisions yet." body="An entry reads Unreviewed until a named reviewer records one." />;
-  }
   return (
     <div className="flex flex-col gap-4">
       {verdicts.length > 0 && (

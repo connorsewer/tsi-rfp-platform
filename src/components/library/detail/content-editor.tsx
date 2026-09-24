@@ -281,7 +281,8 @@ export function SendEntryForReview({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      {/* LI-09: the same height as "Record trust decision" beside it. */}
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <Send aria-hidden />
         Send for review
       </Button>
