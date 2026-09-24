@@ -9,8 +9,8 @@ type Result = { ok: boolean; message: string };
 type Option = { value: string; label: string };
 type Field = "topic" | "lob" | "type";
 
-const LINK = "text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60";
-const CONTROL = "h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus";
+const LINK = "text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60";
+const CONTROL = "h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring";
 
 /**
  * Audit L-13. An entry's topics, line of business and type, corrected in place. Each change is
@@ -89,7 +89,7 @@ export function EntryTags({
         ))}
       </dl>
       {suggestion && !editing && (
-        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
           <span>Suggested by the tagging pass: {suggestion}</span>
           <button type="button" disabled={pending} onClick={() => run(accept)} className={LINK}>
             Add

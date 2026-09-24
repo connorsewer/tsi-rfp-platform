@@ -12,8 +12,8 @@ import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import type { AttestDefaults } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 
-const LABEL = "text-[13px] font-medium";
-const CHECKBOX = "size-4 shrink-0 accent-primary outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
+const LABEL = "text-table font-medium";
+const CHECKBOX = "size-4 shrink-0 accent-primary outline-offset-2 focus-visible:focus-ring";
 
 /**
  * attest_package inline (WO-UI-06). The Package page's AttestForm carries its own
@@ -61,7 +61,7 @@ export function AttestInlineForm({
       <input type="hidden" name="attested_by" value={actorId} />
       <DetailScroll>
         {head}
-        <div className="mt-[18px] grid max-w-2xl gap-5">
+        <div className="mt-5 grid gap-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="grid gap-1.5">
               <label htmlFor="today_portal_name" className={LABEL}>
@@ -81,7 +81,7 @@ export function AttestInlineForm({
             <legend className={`${LABEL} mb-2`}>What you checked in the portal</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {PORTAL_CHECK_LABELS.map(([name, text]) => (
-                <label key={name} className="flex items-center gap-2 text-[13px]">
+                <label key={name} className="flex items-center gap-2 text-table">
                   <input type="checkbox" name={name} defaultChecked={defaults?.checks[name] ?? false} className={CHECKBOX} />
                   {text}
                 </label>
@@ -89,11 +89,11 @@ export function AttestInlineForm({
             </div>
           </fieldset>
 
-          <label className="flex items-start gap-2 text-[13px] font-medium">
+          <label className="flex items-start gap-2 text-table font-medium">
             <input type="checkbox" name="package_complete" defaultChecked={defaults?.package_complete ?? false} className={`${CHECKBOX} mt-1`} />
             <span className="text-pretty">
               Package complete: every file the response needs is here
-              <span className="block text-xs font-normal text-muted-foreground">Counts only when all nine checks are ticked and nothing blocks access.</span>
+              <span className="block text-meta font-normal text-muted-foreground">Counts only when all nine checks are ticked and nothing blocks access.</span>
             </span>
           </label>
 
@@ -112,7 +112,7 @@ export function AttestInlineForm({
             </div>
           </div>
           {result && !result.ok && (
-            <p role="alert" className="text-[13px] text-gov-contradicts">
+            <p role="alert" className="text-table text-gov-contradicts">
               {result.message}
             </p>
           )}

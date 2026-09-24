@@ -146,11 +146,11 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
         <SheetContent side="right" className="w-[440px] gap-0 p-0 data-[side=right]:sm:max-w-[440px]">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
-              <SheetTitle className="text-base leading-[22px] font-semibold">Record trust decision</SheetTitle>
-              <SheetDescription className="mt-1 line-clamp-2 text-[13px] text-muted-foreground" title={title}>
+              <SheetTitle className="text-title-sm font-semibold">Record trust decision</SheetTitle>
+              <SheetDescription className="mt-1 line-clamp-2 text-table text-muted-foreground" title={title}>
                 {title}
               </SheetDescription>
-              <div className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground">
+              <div className="mt-3 flex items-center gap-2 text-table text-muted-foreground">
                 <span>Now</span>
                 <GovernanceChip family={current.family} label={current.label} icon={current.icon} />
                 <span>· {historyCount === 0 ? "no earlier decisions" : `${historyCount} earlier ${historyCount === 1 ? "decision" : "decisions"}`}</span>
@@ -160,7 +160,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {checks && <BeforeApproveBlock checks={checks} className="mb-4 border-b border-border pb-4" />}
               {suggested && (
-                <p className="mb-4 flex flex-wrap items-baseline gap-x-2 border-b border-border pb-4 text-[13px] text-muted-foreground">
+                <p className="mb-4 flex flex-wrap items-baseline gap-x-2 border-b border-border pb-4 text-table text-muted-foreground">
                   <span>
                     {suggested.from} suggests <span className="text-foreground">{TRUST_CHOICE_SPEC[suggested.choice].label.toLowerCase()}</span>.
                   </span>
@@ -171,7 +171,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                   )}
                 </p>
               )}
-              <div id={`${id}-choice`} className="mb-2 text-[13px] text-muted-foreground">
+              <div id={`${id}-choice`} className="mb-2 text-table text-muted-foreground">
                 Decision
               </div>
               <RadioGroup aria-labelledby={`${id}-choice`} value={choice} onValueChange={(v) => setChoice(v as Choice)} className="flex flex-col gap-1">
@@ -187,13 +187,13 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                     >
                       <Radio.Root
                         value={c}
-                        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:border-primary"
+                        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-border-strong bg-surface outline-none focus-visible:focus-ring data-checked:border-primary"
                       >
                         <Radio.Indicator className="size-2 rounded-full bg-primary" />
                       </Radio.Root>
                       <span className="min-w-0">
-                        <span className="block text-sm">{s.label}</span>
-                        <span className="block text-xs text-muted-foreground">
+                        <span className="block text-body">{s.label}</span>
+                        <span className="block text-meta text-muted-foreground">
                           {s.hint}
                           {s.needs === "note" && " A note is required."}
                         </span>
@@ -205,7 +205,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
               {choice === "approve_conditions" && (
                 <div className="mt-4">
-                  <label htmlFor={`${id}-conditions`} className="mb-1.5 block text-[13px]">
+                  <label htmlFor={`${id}-conditions`} className="mb-1.5 block text-table">
                     Conditions <span className="text-muted-foreground">(required)</span>
                   </label>
                   <Textarea id={`${id}-conditions`} value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16" />
@@ -215,14 +215,14 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               {choice === "replace" && find && <ReplacementPicker find={find} picked={replacement} onPick={setReplacement} />}
 
               <div className="mt-4">
-                <label htmlFor={`${id}-note`} className="mb-1.5 block text-[13px]">
+                <label htmlFor={`${id}-note`} className="mb-1.5 block text-table">
                   Why (saved with your name) <span className="text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
                 </label>
                 <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
               </div>
 
               {error && (
-                <p role="alert" className="mt-3 flex items-start gap-1.5 text-[13px] text-gov-contradicts">
+                <p role="alert" className="mt-3 flex items-start gap-1.5 text-table text-gov-contradicts">
                   <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                   {error}
                 </p>
@@ -230,7 +230,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
             </div>
 
             <div className="border-t border-border px-5 py-3.5">
-              <p className="mb-2.5 text-[13px] text-muted-foreground">
+              <p className="mb-2.5 text-table text-muted-foreground">
                 Records as <span className="text-foreground">{actorName}</span>
               </p>
               <div className="flex items-center gap-3">
@@ -239,7 +239,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                   {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
                 </Button>
                 {missing && (
-                  <span id={`${id}-why`} className="text-xs text-muted-foreground">
+                  <span id={`${id}-why`} className="text-meta text-muted-foreground">
                     {missing}
                   </span>
                 )}
@@ -277,11 +277,11 @@ function ReplacementPicker({
 
   if (picked) {
     return (
-      <div className="mt-4 text-[13px]">
+      <div className="mt-4 text-table">
         <div className="mb-1.5 text-muted-foreground">Replaced by</div>
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="min-w-0 break-words">{picked.title}</span>
-          <button type="button" onClick={() => onPick(null)} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+          <button type="button" onClick={() => onPick(null)} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring">
             Change
           </button>
         </p>
@@ -289,7 +289,7 @@ function ReplacementPicker({
     );
   }
   return (
-    <div className="mt-4 text-[13px]">
+    <div className="mt-4 text-table">
       <label htmlFor={id} className="mb-1.5 block">
         Replaced by <span className="text-muted-foreground">(required)</span>
       </label>
@@ -299,7 +299,7 @@ function ReplacementPicker({
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search the library for the newer entry"
         autoComplete="off"
-        className="h-(--control-h) w-full rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+        className="h-(--control-h) w-full rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
       />
       {query.trim().length >= 2 && hits && (
         <ul className="mt-1.5 flex max-h-56 flex-col overflow-y-auto rounded-sm border border-border">
@@ -309,7 +309,7 @@ function ReplacementPicker({
               <button
                 type="button"
                 onClick={() => onPick({ id: h.id, title: h.title })}
-                className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-surface-hover outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
               >
                 <span className="min-w-0 flex-1 truncate">{h.title}</span>
                 <GovernanceChip {...chip(h.trust_status)} />

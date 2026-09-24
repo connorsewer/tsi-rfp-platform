@@ -1,15 +1,16 @@
 import { notFound } from "next/navigation";
 import { DetailTabs } from "@/components/library/detail/detail-tabs";
-import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SevenQuestions, SideFacts, TrustChip, UsagePanel, usageWords, VerdictNotice } from "@/components/library/detail/panels";
+import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel, usageWords } from "@/components/library/detail/panels";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EntryTags } from "@/components/library/detail/entry-tags";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { NotDuplicate } from "@/components/library/detail/not-duplicate";
 import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
 import { ContentEditor, SendEntryForReview } from "@/components/library/detail/content-editor";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
-import { lobLabel, lobText, topicLabel, typeLabel } from "@/components/library/labels";
+import { lobLabel, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
-import { loadContentDetail } from "@/lib/library/detail";
+import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -78,47 +79,54 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const open = openSuggestions(item);
   const suggestion = [open.topic ? `topic ${topicLabel(open.topic)}` : null, open.lob ? `line of business ${lobLabel(open.lob)}` : null].filter(Boolean).join(", ") || null;
   const typeOptions = (SETTABLE_TYPES as readonly string[]).includes(item.content_type) ? SETTABLE_TYPES.map((t) => ({ value: t, label: typeLabel(t) })) : null;
+  // Audit IX-40 and the design plan: one line of facts, each only when it says something.
+  // "Nobody by rule", "Nothing" and "Never" were cells of the old seven-question grid.
+  const alsoReview = mustAlsoReview(item.domain_tags);
   const facts = [
     typeLabel(item.content_type),
     item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : "No topic",
     item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)}${item.line_of_business_tags.length <= 3 ? " LOB" : ""}` : "Any LOB",
     usageWords(item),
     outcomes ? outcomeFact(outcomes) : null,
+    item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}` : null,
+    alsoReview.length ? `${alsoReview.join(", ")} also review this topic` : null,
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-          <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} />
-          <span>{facts.join(" · ")}</span>
-        </div>
-        <h1 className="line-clamp-2 max-w-[80ch] text-lg leading-6 font-semibold tracking-[-0.005em]" title={item.title}>
-          {item.title}
-        </h1>
-      </header>
-      <EntryNotices item={item} />
-      <VerdictNotice verdict={verdict} version={item.version} />
-      <SevenQuestions detail={detail} replacedBy={replacedBy} />
-      <DetailTabs
-        counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length + verdicts.length }}
+    <PageFrame>
+      <PageHeader
+        title={
+          <span className="line-clamp-2" title={item.title}>
+            {item.title}
+          </span>
+        }
+        meta={
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} />
+            <span>{facts.join(" · ")}</span>
+          </span>
+        }
         actions={
           <>
-          <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
-          <TrustDecisionSheet
-            contentItemId={item.content_item_id}
-            title={item.title}
-            trustStatus={item.trust_status}
-            actorName={actorName(DEMO_ACTOR_ID)}
-            historyCount={ledger.length}
-            checks={beforeApprove(db, item.content_item_id)}
-            action={recordTrustDecision}
-            replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
-            find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
-            suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
-          />
+            <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
+            <TrustDecisionSheet
+              contentItemId={item.content_item_id}
+              title={item.title}
+              trustStatus={item.trust_status}
+              actorName={actorName(DEMO_ACTOR_ID)}
+              historyCount={ledger.length}
+              checks={beforeApprove(db, item.content_item_id)}
+              action={recordTrustDecision}
+              replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
+              find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
+              suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
+            />
           </>
         }
+      />
+      <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
+      <DetailTabs
+        counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length + verdicts.length }}
         panels={{
           content: (
             <ContentEditor
@@ -167,6 +175,6 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
           />
         }
       />
-    </div>
+    </PageFrame>
   );
 }

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { ActBar, DetailScroll } from "./act-parts";
 
-const H3 = "text-[13px] font-semibold";
+const H3 = "text-table font-semibold";
 
 /**
  * decide_gates inline. One gate at a time through the Requirements page's own GateForm
@@ -60,24 +60,24 @@ export function GatesInlineForm({
     <div className="flex min-h-0 flex-1 flex-col">
       <DetailScroll>
         {head}
-        <section aria-labelledby={`${ids}-one`} className="mt-[18px] flex max-w-2xl flex-col gap-3">
+        <section aria-labelledby={`${ids}-one`} className="mt-5 flex flex-col gap-3">
           <div className="flex items-baseline gap-2">
             <h3 id={`${ids}-one`} className={H3}>
               {current.label}
               <span className="font-normal text-muted-foreground"> · {current.gate.category}</span>
             </h3>
-            <span className="ml-auto text-xs text-muted-foreground tabular-nums">
+            <span className="ml-auto text-meta text-muted-foreground tabular-nums">
               {index + 1} of {gates.length}
             </span>
           </div>
-          <p className="text-[15px] leading-6 text-pretty">{current.text}</p>
-          <p className="text-[13px] text-pretty text-muted-foreground">
+          <p className="text-reading text-pretty">{current.text}</p>
+          <p className="text-table text-pretty text-muted-foreground">
             <span className="text-foreground">Why the system suggests {encode("gate_classification", current.gate.classification).label.toLowerCase()}:</span> {current.gate.rationale}
           </p>
           {current.gate.citations.slice(0, 2).map((c) => (
-            <blockquote key={c.id} className="border-l-2 border-border pl-3 text-[13px] text-pretty">
+            <blockquote key={c.id} className="border-l-2 border-border pl-3 text-table text-pretty">
               {c.excerpt && <span>&ldquo;{c.excerpt}&rdquo; </span>}
-              <span className="text-xs text-muted-foreground">{c.label}</span>
+              <span className="text-meta text-muted-foreground">{c.label}</span>
             </blockquote>
           ))}
           <div data-act-form className="pt-1">
@@ -96,8 +96,8 @@ export function GatesInlineForm({
         </section>
 
         {passes.length > 1 && (
-          <details className="mt-6 max-w-2xl border-t border-border pt-4">
-            <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2 select-none hover:decoration-link">
+          <details className="mt-6 border-t border-border pt-4">
+            <summary className="cursor-pointer text-table text-link underline decoration-link/40 underline-offset-2 select-none hover:decoration-link">
               Record the {passes.length} likely passes together
             </summary>
             <div className="mt-3">
