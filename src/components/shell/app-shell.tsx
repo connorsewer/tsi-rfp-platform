@@ -193,7 +193,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation"
-            className="ml-3 inline-grid size-8 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover lg:hidden"
+            className="ml-3 inline-grid size-8 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring lg:hidden"
           >
             <Menu aria-hidden className="size-4" />
           </button>
