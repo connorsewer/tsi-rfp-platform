@@ -26,7 +26,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
   const over = [blocked && `${blocked} blocked`, red && `${red} contradicted`].filter(Boolean).join(" and ");
   const overWords = over ? ` over ${over} ${blocked + red === 1 ? "claim" : "claims"}` : "";
   return (
-    <section aria-label="Decision" className="flex gap-3 rounded-md border border-border-strong bg-surface p-4 shadow-raised">
+    <section aria-label="Decision" className="flex gap-3 rounded-md border border-border-strong bg-surface p-4">
       <Avatar name={name} size="lg" decorative />
       <div className="min-w-0 flex-1 text-table">
         <p>

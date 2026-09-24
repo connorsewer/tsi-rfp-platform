@@ -14,7 +14,7 @@ export function CitationRef({ target, responseItemId, className }: { target: Cit
   const [ev, setEv] = useQueryState("ev");
   const ref = itemRef(target.content_item_id, responseItemId);
   const active = ev === ref;
-  const name = target.rank !== null ? `Source ${target.rank}` : "A source outside the frozen set";
+  const name = target.rank !== null ? `Source ${target.rank}` : "A source added after drafting";
   return (
     <button
       type="button"
