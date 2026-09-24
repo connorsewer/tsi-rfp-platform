@@ -88,7 +88,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
       const key = e.key.toLowerCase();
       const index = selected ? shown.indexOf(selected) : -1;
       if (key === "j" || key === "k") {
@@ -98,7 +98,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
           setSelectedId(next.rfp_id);
           document.querySelector(`tr[data-index="${shown.indexOf(next)}"]`)?.scrollIntoView({ block: "nearest" });
         }
-      } else if (e.key === "Enter" && selected) {
+      } else if (e.key === "Enter" && selected && !(e.target as HTMLElement | null)?.closest?.("a[href], button, summary, [role=button], [role=menuitem]")) {
         e.preventDefault();
         open(selected.rfp_id);
       } else if (key === "h" && selected) {

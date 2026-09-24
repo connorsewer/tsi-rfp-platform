@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
-import { APPROVED_TRUST, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
+import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
 
 const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
@@ -233,7 +233,9 @@ export function LibraryUsedView({
   const lossesOnly = rows.filter((r) => r.losses_only).length;
   const pickable = shown.filter(needsReview);
   const chosen = rows.filter((r) => selected.has(r.id));
-  const allApproved = rows.length > 0 && rows.every((r) => !needsReview(r) && !r.review);
+  // Archived, replaced or rejected entries can't be sent for review, but they aren't approved either (audit W-02).
+  const retired = rows.filter((r) => OUT_OF_CIRCULATION.includes(r.trust_status as never)).length;
+  const allApproved = rows.length > 0 && retired === 0 && rows.every((r) => !needsReview(r) && !r.review);
   const trusts = [...new Set(rows.map((r) => r.trust_status))];
   const topics = [...new Set(rows.flatMap((r) => r.domain_tags))].sort();
 
@@ -303,6 +305,7 @@ export function LibraryUsedView({
           {rows.length} {rows.length === 1 ? "item" : "items"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
           {changed > 0 && ` · ${changed} changed since cited`}
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
+          {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
           {allApproved && ". Every cited item is approved."}
         </p>
         <div className="flex flex-wrap items-center gap-2">

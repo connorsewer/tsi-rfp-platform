@@ -140,7 +140,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           )}
           {data.superseded_by && (
             <p className="text-[13px]">
-              Superseded for the demo by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
+              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
             </p>
           )}
         </div>
@@ -235,7 +235,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
             ["Type", label(i.content_type)],
             ["LOB", lobText(i.line_of_business_tags)],
             ["Topic", i.domain_tags.length ? i.domain_tags.map(label).join(", ") : "No topic"],
-            ["Owner", i.owner_id ?? "No owner yet"],
+            ["Owner", i.owner_name ?? "No owner yet"],
             ["Used", i.usage_count ? `${i.usage_count} times${i.last_used_at ? ` · last ${date(i.last_used_at)}` : ""}` : "Not used yet"],
             ["Reviewed", date(i.last_reviewed_at) ?? "Never"],
             ["Origin", label(i.origin)],
@@ -244,7 +244,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         />
       </div>
       <div className="border-t border-border p-4">
-        <p className="reading text-[14px] leading-6 whitespace-pre-wrap">{i.body.length > 420 ? `${i.body.slice(0, 420)}…` : i.body}</p>
+        <p className="reading text-[14px] leading-6 whitespace-pre-wrap">{i.body}{i.length > i.body.length ? "…" : ""}</p>
       </div>
       <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-surface p-3">
         <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-[13px] font-medium text-primary-foreground hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
@@ -255,7 +255,7 @@ function ItemCard({ data }: { data: ItemEvidence }) {
   );
 }
 
-const TABS = ["Source", "Frozen set", "Registry", "Run"] as const;
+const TABS = ["Source", "Sources seen", "Registry", "Run"] as const;
 
 function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: string) => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Source");
@@ -282,7 +282,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
           >
             {t}
             {t === "Source" && a.rank !== null && <span className="text-xs font-normal text-tertiary">[{a.rank}]</span>}
-            {t === "Frozen set" && a.snapshot && <span className="text-xs font-normal text-tertiary tabular-nums">{a.snapshot.length}</span>}
+            {t === "Sources seen" && a.snapshot && <span className="text-xs font-normal text-tertiary tabular-nums">{a.snapshot.length}</span>}
             {t === "Registry" && a.facts.length > 0 && <span className="text-xs font-normal text-tertiary tabular-nums">{a.facts.length}</span>}
           </button>
         ))}
@@ -300,26 +300,26 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                 rows={[
                   ["Cited by", a.cited_by_claims.length ? `Claim${a.cited_by_claims.length > 1 ? "s" : ""} ${list(a.cited_by_claims)}` : "No claim cites it"],
                   ["LOB", lobText(i.line_of_business_tags)],
-                  ["Owner", i.owner_id ?? "No owner yet"],
+                  ["Owner", i.owner_name ?? "No owner yet"],
                   ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
-                  ["Frozen", a.frozen_hash ? <span key="h" className="font-mono text-xs">hash {a.frozen_hash.slice(0, 12)}</span> : "Not in the frozen set"],
+                  ["Drafter saw it", a.frozen_hash ? "Yes, this version" : "No"],
                 ]}
               />
             </div>
             <div className="border-t border-border p-4">
-              <p className="text-[14px] leading-6 whitespace-pre-wrap">{i.body.length > 900 ? `${i.body.slice(0, 900)}…` : i.body}</p>
+              <p className="text-[14px] leading-6 whitespace-pre-wrap">{i.body}{i.length > i.body.length ? "…" : ""}</p>
             </div>
             {a.snapshot && (
               <div className="border-t border-border p-4">
                 <p className="mb-2 text-[13px]">
-                  <b className="font-semibold">Frozen set</b> <span className="text-muted-foreground">{a.snapshot.length} sources, {cited} cited</span>
+                  <b className="font-semibold">Sources the draft saw</b> <span className="text-muted-foreground">{a.snapshot.length} sources, {cited} cited</span>
                 </p>
                 <FrozenList data={data} onSelect={onSelect} limit={6} />
               </div>
             )}
           </>
         )}
-        {tab === "Frozen set" &&
+        {tab === "Sources seen" &&
           (a.snapshot ? (
             <div className="p-4">
               <p className="mb-2 text-[13px] text-muted-foreground">
@@ -328,7 +328,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               <FrozenList data={data} onSelect={onSelect} />
             </div>
           ) : (
-            <p className="p-4 text-sm text-muted-foreground">Frozen set not recorded for this version.</p>
+            <p className="p-4 text-sm text-muted-foreground">Not recorded for this version.</p>
           ))}
         {tab === "Registry" && (
           <div className="flex flex-col gap-3 p-4">

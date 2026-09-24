@@ -7,6 +7,7 @@ import { rfpShortName } from "@/components/rfp/short-name";
 import { Tag } from "@/components/tsi/state-pill";
 import { Breadcrumb } from "./breadcrumb";
 import { PaletteTrigger } from "./palette-trigger";
+import { isDemoMode } from "@/lib/shell/demo";
 
 /** Names for the ids in the path. The path comes from the proxy (src/proxy.ts). */
 async function crumbNames(): Promise<{ rfpName: string | null; itemTitle: string | null }> {
@@ -37,7 +38,7 @@ export async function TopBar() {
           </span>
         )}
         <PaletteTrigger />
-        <Tag>Demo data</Tag>
+        {isDemoMode() && <Tag>Demo data</Tag>}
       </div>
     </header>
   );

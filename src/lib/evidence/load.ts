@@ -69,6 +69,8 @@ export interface ItemEvidence {
     usage_count: number | null;
     last_used_at: string | null;
     owner_id: string | null;
+    /** The owner's name, never the raw id (audit L-11). */
+    owner_name: string | null;
     last_reviewed_at: string | null;
     content_hash: string;
     body: string;
@@ -268,7 +270,9 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
     item: {
       content_item_id: c.content_item_id, title: c.title, content_type: c.content_type, trust_status: c.trust_status,
       line_of_business_tags: c.line_of_business_tags, domain_tags: c.domain_tags, origin: c.origin, origin_ref: c.origin_ref,
-      usage_count: c.usage_count, last_used_at: c.last_used_at, owner_id: c.owner_id, last_reviewed_at: c.last_reviewed_at,
+      usage_count: c.usage_count, last_used_at: c.last_used_at, owner_id: c.owner_id,
+      owner_name: c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
+      last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: c.content_text_or_reference.slice(0, BODY_LIMIT), length: c.content_text_or_reference.length,
     },
   };

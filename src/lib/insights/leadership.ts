@@ -44,7 +44,7 @@ export interface DueRow {
   submission_timezone: string | null;
   days: number;
   schedule: RiskLevel;
-  /** Latest answers approved, of latest answers drafted. Null before any answer exists. */
+  /** Latest answers approved, of the questions that need one (as Write counts them; audit P-01). */
   approved: number;
   answers: number;
 }
@@ -96,7 +96,7 @@ export function median(values: number[]): number | null {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-/** Latest answer per requirement, counted per RFP: [approved or final, all]. */
+/** Latest answer per requirement, counted per RFP: [approved or final, questions to answer]. */
 function answerProgress(db: Db): Map<string, { approved: number; answers: number }> {
   const rows = db.all<{ rfp_id: string; status: string }>(sql`
     select r.rfp_id, r.status from response_items r
@@ -107,6 +107,15 @@ function answerProgress(db: Db): Map<string, { approved: number; answers: number
     p.answers++;
     if (r.status === "approved" || r.status === "final") p.approved++;
     out.set(r.rfp_id, p);
+  }
+  // Progress is against every question, not only the drafted ones: 1 approved of 83 questions
+  // must not read as "1 of 1".
+  const questions = db.all<{ rfp_id: string; n: number }>(sql`
+    select rfp_id, count(*) as n from requirements where kind = 'question' group by rfp_id`);
+  for (const q of questions) {
+    const p = out.get(q.rfp_id) ?? { approved: 0, answers: 0 };
+    p.answers = Math.max(p.answers, q.n);
+    out.set(q.rfp_id, p);
   }
   return out;
 }
