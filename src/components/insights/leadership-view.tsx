@@ -63,6 +63,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         <Tile
           label="Win rate"
           value={d.win.rate}
+          href={decided > 0 ? "/rfps?view=closed" : undefined}
           format={{ style: "percent", maximumFractionDigits: 0 }}
           sub={decided > 0 ? `${d.win.won} won of ${decided} decided` : "Starts with the first recorded award"}
         />

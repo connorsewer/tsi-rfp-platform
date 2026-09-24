@@ -6,6 +6,9 @@ import { ArrowRight, BookOpen, CircleDot, CornerDownLeft, FileText, History, Lay
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { ACT_ICON } from "@/components/today/act-parts";
+import { NAV_GROUPS } from "./nav";
+import type { ActKind } from "@/lib/today/acts";
 import { goToEntries, matchesQuery, type PaletteEntry } from "@/lib/shell/palette-entries";
 import type { PaletteResults } from "@/lib/shell/palette";
 import { searchPaletteAction } from "@/lib/shell/palette-action";
@@ -139,7 +142,7 @@ export function CommandPalette() {
               {todo.length > 0 && (
                 <Command.Group heading="Today">
                   {todo.map((e) => (
-                    <Entry key={e.id} value={e.id} icon={CircleDot} entry={e} onSelect={() => go(e)} />
+                    <Entry key={e.id} value={e.id} icon={actIcon(e.id)} entry={e} onSelect={() => go(e)} />
                   ))}
                 </Command.Group>
               )}
@@ -157,7 +160,7 @@ export function CommandPalette() {
               {goTo.length > 0 && (
                 <Command.Group heading="Go to">
                   {goTo.map((e) => (
-                    <Entry key={e.id} value={e.id} icon={ArrowRight} entry={e} onSelect={() => go(e)} />
+                    <Entry key={e.id} value={e.id} icon={placeIcon(e.href)} entry={e} onSelect={() => go(e)} />
                   ))}
                 </Command.Group>
               )}
@@ -216,6 +219,18 @@ export function CommandPalette() {
 
 const ITEM =
   "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-sm px-2 text-table data-[selected=true]:bg-surface-hover data-[selected=true]:text-foreground aria-disabled:opacity-50";
+
+/** Audit SH-20: an act shows its kind's icon, as on Today ("todo:<kind>:<rfp>"). */
+function actIcon(id: string): typeof Search {
+  return ACT_ICON[id.split(":")[1] as ActKind] ?? CircleDot;
+}
+
+const RAIL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+/** A rail page shows its rail icon; anything deeper keeps the plain arrow. */
+function placeIcon(href: string): typeof Search {
+  return RAIL_ITEMS.find((i) => i.href === href)?.icon ?? ArrowRight;
+}
 
 function Entry({ entry, icon: Icon, value, onSelect, leadDetail }: { entry: PaletteEntry; icon: typeof Search; value: string; onSelect: () => void; leadDetail?: boolean }) {
   return (

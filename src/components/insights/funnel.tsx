@@ -2,6 +2,7 @@ import { usdCompact } from "@/lib/format/money";
 import Link from "next/link";
 import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
+import { BarList, BarRow } from "./parts";
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "–");
 
@@ -13,8 +14,9 @@ const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%
 export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
   const top = Math.max(1, f.steps[0]?.count ?? 0);
   return (
-    <div className="flex flex-col gap-3">
-      <ul aria-label="RFPs from received to won" className="-mx-2 flex flex-col">
+    // IN-03: a card-level container, so a half-width card drops the money before it crowds.
+    <div className="@container flex flex-col gap-3">
+      <BarList label="RFPs from received to won">
         {f.steps.map((s, i) => {
           const prev = f.steps[i - 1];
           // Audit 2 IN-02: no "– of 0 decided" or "0% of pursued"; a share only when both sides have something.
@@ -26,21 +28,36 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
               : prev && prev.count > 0 && s.count > 0
                 ? `${pct(s.count, prev.count)} of ${prev.label.toLowerCase()}`
                 : null;
+          // IN-03: Won is drawn against the bids decided: the bar is as long as the decided bids, the ink part is the wins.
+          const segments =
+            s.key === "won" ? [{ value: s.count }, { value: Math.max(0, f.decided - s.count), className: "bg-data-3" }] : [{ value: s.count, className: "bg-data-2" }];
           return (
-            <li key={s.key} className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5">
-              <span className={cn("truncate text-table", s.count === 0 && "text-muted-foreground")}>{s.label}</span>
-              <span aria-hidden className="h-2 min-w-0">
-                {s.count > 0 && <span className={cn("block h-full rounded-r-bar", s.key === "won" ? "bg-data-1" : "bg-data-3")} style={{ width: `${(s.count / top) * 100}%` }} />}
-              </span>
-              <span className="min-w-12 text-right text-meta text-muted-foreground tabular-nums">
-                <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
-                {share && <span> · {share}</span>}
-                {s.valued > 0 && <span className="hidden @xl:inline"> · {usdCompact(s.value_usd)}</span>}
-              </span>
-            </li>
+            <BarRow
+              key={s.key}
+              label={s.label}
+              labelWidth="6rem"
+              quiet={s.count === 0}
+              max={top}
+              segments={segments}
+              value={
+                // IN-03: on a narrow card the share drops to a second line instead of crowding the bar.
+                <span className="flex flex-col items-end leading-tight @md:flex-row @md:gap-1">
+                  <span>
+                    <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
+                    {s.valued > 0 && <span className="@max-md:hidden"> · {usdCompact(s.value_usd)}</span>}
+                  </span>
+                  {share && (
+                    <span className="@max-md:text-tertiary">
+                      <span className="@max-md:hidden">· </span>
+                      {share}
+                    </span>
+                  )}
+                </span>
+              }
+            />
           );
         })}
-      </ul>
+      </BarList>
       {f.awaiting.count > 0 && (
         <p className="text-meta text-pretty text-muted-foreground">
           <Link href="/rfps?view=awaiting-outcome" className="rounded-xs font-medium text-foreground outline-none hover:underline focus-visible:focus-ring">
@@ -54,25 +71,42 @@ export function FunnelChart({ funnel: f }: { funnel: Funnel }) {
   );
 }
 
+/** IN-04: past this many reasons the rest fold into "Other". */
+const REASONS_SHOWN = 6;
+
 /** Passed bids by the reason given, largest first; the unexplained ones last. */
 export function PassReasons({ funnel: f }: { funnel: Funnel }) {
-  const max = Math.max(1, ...f.pass_reasons.map((r) => r.count));
+  const unexplained = f.pass_reasons.filter((r) => r.reason === "No reason recorded");
+  const given = f.pass_reasons.filter((r) => r.reason !== "No reason recorded");
+  const shown = given.slice(0, REASONS_SHOWN);
+  const rest = given.slice(REASONS_SHOWN);
+  const rows = [...shown, ...(rest.length ? [{ reason: `Other reasons (${rest.length})`, count: rest.reduce((n, r) => n + r.count, 0), title: rest.map((r) => `${r.reason}: ${r.count}`).join("\n") }] : []), ...unexplained];
+  const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <ul aria-label="Passed bids by reason" className="-mx-2 flex flex-col">
-      {f.pass_reasons.map((r) => {
-        const quiet = r.reason === "No reason recorded";
-        return (
-          <li key={r.reason} className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5">
-            <span className={cn("truncate text-table", quiet && "text-muted-foreground")} title={r.reason}>
-              {r.reason}
-            </span>
-            <span aria-hidden className="h-2 min-w-0">
-              <span className={cn("block h-full rounded-r-bar", quiet ? "bg-data-3" : "bg-data-1")} style={{ width: `${(r.count / max) * 100}%` }} />
-            </span>
-            <span className="min-w-8 text-right text-meta font-medium tabular-nums">{r.count}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <BarList label="Passed bids by reason">
+        {rows.map((r) => {
+          const quiet = r.reason === "No reason recorded";
+          return (
+            <BarRow
+              key={r.reason}
+              label={r.reason}
+              title={"title" in r ? r.title : r.reason}
+              labelWidth="13rem"
+              quiet={quiet}
+              max={max}
+              segments={[{ value: r.count, className: quiet ? "bg-data-3" : undefined }]}
+              value={<span className="font-medium text-foreground">{r.count}</span>}
+            />
+          );
+        })}
+      </BarList>
+      <p className="text-meta text-muted-foreground">
+        <Link href="/rfps?view=closed" className="rounded-xs font-medium text-foreground outline-none hover:underline focus-visible:focus-ring">
+          Open the closed RFPs
+        </Link>{" "}
+        to read each decision.
+      </p>
+    </div>
   );
 }

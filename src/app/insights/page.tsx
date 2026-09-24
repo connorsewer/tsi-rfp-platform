@@ -2,7 +2,7 @@ import { LeadershipView } from "@/components/insights/leadership-view";
 import { LibraryView } from "@/components/insights/library-view";
 import { TeamView } from "@/components/insights/team-view";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
-import { SubNav } from "@/components/tsi/sub-nav";
+import { INSIGHTS_VIEWS as VIEWS } from "@/components/insights/views";
 import { getDb } from "@/lib/domain/db";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
@@ -10,12 +10,6 @@ import { teamInsights } from "@/lib/insights/team";
 
 export const metadata = { title: "Insights · TSI RFX" };
 export const dynamic = "force-dynamic";
-
-const VIEWS = [
-  { key: "leadership", label: "Leadership" },
-  { key: "library", label: "Library" },
-  { key: "team", label: "Team" },
-] as const;
 
 type ViewKey = (typeof VIEWS)[number]["key"];
 
@@ -25,11 +19,10 @@ export default async function InsightsPage({ searchParams }: PageProps<"/insight
   const view = VIEWS.find((v) => v.key === raw) ?? VIEWS[0];
   const db = getDb();
   return (
-    <PageFrame width="wide" className="gap-8">
-      <PageHeader
-        title="Insights"
-        nav={<SubNav label="Views" items={VIEWS.map((v) => ({ href: v.key === "leadership" ? "/insights" : `/insights?view=${v.key}`, label: v.label, active: v.key === view.key }))} />}
-      />
+    // IN-13: dashboards use the room a wide screen has, up to 96rem, instead of stopping at 64rem.
+    // IN-11: the view tabs are in the top bar; the heading names the view.
+    <PageFrame width="full" className="max-w-[96rem] gap-8">
+      <PageHeader title={view.key === "leadership" ? "Insights" : `${view.label} insights`} />
       {render(view.key, db)}
     </PageFrame>
   );
