@@ -137,3 +137,43 @@ export async function ensureSpendAllowed(
 
   throw new SpendCeilingError(provider, spent, ceiling);
 }
+
+// ------------------------------------------------------------ Jev (TypeSafe) meter
+
+/**
+ * AI plan phase 1. Jev reads were neither counted against a ceiling nor capped, and a 150-question
+ * RFP makes a few thousand of them. TypeSafe publishes no per-call price here, so the cap counts
+ * calls: every Jev read in the last 24 hours, cached reads excluded (they make no call).
+ */
+export class JudgeCallLimitError extends Error {
+  constructor(
+    public calls: number,
+    public limit: number,
+  ) {
+    super(`Jev daily read limit: ${calls} of ${limit} reads in the last 24 hours`);
+    this.name = "JudgeCallLimitError";
+  }
+}
+
+export function jevDailyLimit(): number {
+  const env = process.env.TYPESAFE_DAILY_CALL_LIMIT;
+  return env !== undefined && env !== "" ? Number(env) : policy.spend.jev_daily_calls.value;
+}
+
+/** Jev reads made in the last 24 hours. */
+export function jevCallsToday(db: Db, now: Date = new Date()): number {
+  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const row = db
+    .select({ n: sql<number>`count(*)` })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok"), gte(ai_runs.generated_at, since)))
+    .get();
+  return row?.n ?? 0;
+}
+
+/** Throws `JudgeCallLimitError` when the day's Jev reads are used up. */
+export function ensureJevAllowed(db: Db): void {
+  const limit = jevDailyLimit();
+  const calls = jevCallsToday(db);
+  if (calls >= limit) throw new JudgeCallLimitError(calls, limit);
+}

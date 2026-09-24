@@ -8,17 +8,19 @@ import { openQuestionsFor } from "@/lib/draft/draft";
 import { checkedVersions } from "@/lib/governance/run";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { approveResponse } from "@/lib/review/states";
+import { storedBinding } from "@/lib/review/binding";
 import { plainText } from "@/lib/text/rich";
 
 /**
  * Audit W-10. An answer is clean when nothing about it asks for a person's judgement: the checks
  * ran on this version and every claim reads as supported, confidence clears every policy line, the
  * drafter left no open question or unsupported inference, no cited library text changed, and it
- * fits the character limit. Flagged answers never approve in bulk (write-answers.md).
+ * fits the character limit. Flagged answers, and answers Jev reads as committing TSI, never approve
+ * in bulk (write-answers.md, AI plan phase 1).
  */
 export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
   const rows = db
-    .select({ r: response_items, limit: requirements.character_limit })
+    .select({ r: response_items, limit: requirements.character_limit, requirement: requirements.requirement_text })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .where(and(eq(response_items.rfp_id, rfp_id), eq(requirements.kind, "question")))
@@ -29,9 +31,15 @@ export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
   if (!open.length) return [];
   const checked = checkedVersions(db, open.map(({ r }) => r.response_item_id));
   const changed = new Set(sourceChanges(db, { rfp_id }).map((c) => c.response_item_id));
+  // An answer that commits TSI (a price, a service level, a legal term) is read on its own, never in
+  // bulk. It needs a read of these very words: an edit that added a commitment has no read yet.
+  const binding = storedBinding(db, open.map(({ r, requirement }) => ({ key: r.response_item_id, requirement, answers: [r.response_text] })));
+  const commitLine = policy.drafting.binding_accept.value;
   return open
     .filter(({ r, limit }) => {
       if (!checked.has(r.response_item_id) || changed.has(r.response_item_id)) return false;
+      const commits = binding.get(r.response_item_id);
+      if (commits === undefined || commits >= commitLine) return false;
       const v = countVerdicts(r.governance_flags);
       if (v.blocked || v.contradicts || v.unverified || r.claims.length === 0) return false;
       if (!r.confidence_profile || routingFor(r.confidence_profile, policy, { claims: r.claims.length }).required_reviews.length) return false;
