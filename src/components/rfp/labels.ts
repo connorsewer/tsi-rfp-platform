@@ -19,6 +19,12 @@ const OVERRIDES: Record<string, string> = {
   client_or_prospect_direct: "Straight from the client or prospect",
   manual_upload: "Uploaded by hand",
   work_started_decision_pending: "Work started, decision pending",
+  // Check kinds, in the words a reviewer uses (design audit RF-22).
+  d3_certification: "Certification",
+  number_check: "Number",
+  citation_check: "Sentence check",
+  promise_expansion: "Promise",
+  trust_status: "Source review",
   // L-16: the trust words match the chip everywhere (TRUST_ENCODING).
   imported_unreviewed: "Unreviewed",
   review_needed: "In review",

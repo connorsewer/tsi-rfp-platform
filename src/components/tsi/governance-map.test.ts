@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EXTRACTED_FIELD_STATUS, GATE_FINAL_DISPOSITION, GATE_SYSTEM_CLASSIFICATION, NUMBER_CHECK_VERDICT, TRUST_STATUS } from "@/lib/domain/enums";
 import { ConfidenceMeter } from "./confidence-meter";
-import { countVerdicts, encode, encodeFlag, rollupName, type GovDomain } from "./governance-map";
+import { countVerdicts, encode, encodeFlag, plainDetail, rollupName, type GovDomain } from "./governance-map";
 import { VerdictRollup } from "./verdict-rollup";
 
 const FAMILIES = ["supports", "unverified", "contradicts", "blocked", "neutral"];
@@ -60,5 +60,15 @@ describe("VerdictRollup", () => {
     const html = renderToStaticMarkup(createElement(VerdictRollup, { supports: 6, blocked: 1, contradicts: 1, unverified: 0 }));
     expect(html).toContain('aria-label="1 blocked claim, 1 contradicted claim, 6 supported"');
     expect(rollupName({})).toBe("No flags");
+  });
+});
+
+describe("plainDetail", () => {
+  it("says who decides and whether a figure is signed off, without record ids", () => {
+    expect(plainDetail('"HITRUST certified" may not be asserted (D3, Budish (Compliance)). Leave it out.')).toBe('"HITRUST certified" may not be asserted (set by Budish, Compliance). Leave it out.');
+    expect(
+      plainDetail('"4,900 employees" is not what the registry says for Company headcount: registry says 10,000+ (D1 overlay, pending sign-off). It supersedes the registry row, which says 4,900.'),
+    ).toBe('"4,900 employees" is not what the facts registry says for Company headcount: the facts registry says 10,000+ (a newer figure, awaiting sign-off). It replaces the registry’s older figure, 4,900.');
+    expect(plainDetail('"25 years" matches Years in business: registry says 25 (registry).')).toBe('"25 years" matches Years in business: the facts registry says 25.');
   });
 });

@@ -512,3 +512,8 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Seen.** Write › Facts registry shows how many library answers state each fact and how many disagree, with a link to the Library's Facts filter.
 - **Retired standards.** From the cleaned 9/23 export's checklist, the certification check now flags SSAE 16 and SAS 70 (replaced by SSAE 18 in 2017) for Compliance, as amber. PCI DSS 3.x was already caught by the version check (D-051).
 - The registry stays read-only in the app. It changes by import, as before. `lib/library/fact-links.ts`, `lib/library/facts-check.ts`, `lib/retrieve/import/index.ts`, and `flagFor` is now exported from `lib/governance/numbers.ts`. One event type is added: `library.facts_changed`.
+
+## D-086 · 2026-09-24 · A blocked claim can't be approved over (design audit RF-18)
+- **Why.** An approved answer shipped "TSI is HITRUST certified" with a written reason saying the line would come out before submission. Connor: TSI may only say "HITRUST-aligned" or "ISO 27001-aligned", and better not at all; Approve requires checks.
+- **Rule.** `approveResponse` refuses while a blocked claim (the certification check, D3) is in the version's text, with or without a reason. The refusal names the claim. The reviewer edits it out and approves the new version. A reason still rides along with an approval over contradicted claims.
+- **Seen.** Write's action bar swaps Approve for the named claim and Edit answer. Bulk approve, review links and agent requests go through the same function.

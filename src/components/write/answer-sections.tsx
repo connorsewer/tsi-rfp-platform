@@ -1,16 +1,17 @@
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { Info } from "lucide-react";
+import { BAND_LEGEND, ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { countVerdicts, encodeFlag } from "@/components/tsi/governance-map";
-import { Tag } from "@/components/tsi/state-pill";
+import { countVerdicts, encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { weakestCheck } from "@/lib/draft/confidence";
 import type { AnswerDetail } from "@/lib/write/answers";
 import { actorName, initials } from "@/lib/shell/people";
 import { CitationRef, EvButton } from "./answer-body";
-import { stripMarkers } from "./citations";
+import { byRank, stripMarkers } from "./citations";
 import { AskAbout } from "./expert-thread";
 
 const H = "text-table font-semibold";
@@ -46,10 +47,18 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
   );
 }
 
+/** Governance's 1 to 5 triage score as the reviewer's next move (design audit RF-22). */
+function riskWords(score: number): string {
+  if (score >= 4.5) return "Read this one first";
+  if (score >= 3.5) return "Read closely";
+  if (score >= 2.5) return "Worth a careful read";
+  return "Low risk";
+}
+
 const WORST: Record<string, number> = { blocked: 0, red: 1, amber: 2, green: 3 };
 
 /** Blocked and red first, each with its detail. Unreviewed sources collapse to one row. */
-export function Checks({ flags, riskScore, checking, checked = true }: { flags: GovernanceFlag[]; riskScore: number | null; checking?: React.ReactNode; checked?: boolean }) {
+export function Checks({ flags, riskScore, checking, checked = true, approved = false }: { flags: GovernanceFlag[]; riskScore: number | null; checking?: React.ReactNode; checked?: boolean; approved?: boolean }) {
   const counts = countVerdicts(flags);
   const trustAmber = flags.filter((f) => f.kind === "trust_status" && f.verdict !== "green");
   const rows = flags.filter((f) => f.verdict !== "green" && !(f.kind === "trust_status" && f.verdict !== "blocked")).sort((a, b) => WORST[a.verdict] - WORST[b.verdict]);
@@ -64,11 +73,16 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
           Checks
         </h2>
         <VerdictRollup {...counts} />
-        {riskScore !== null && <span className="text-meta text-tertiary tabular-nums">Review triage {riskScore.toFixed(0)} of 5</span>}
+        {riskScore !== null && <span className="text-meta text-tertiary">{riskWords(riskScore)}</span>}
         {checking}
       </div>
       {!checked && (
-        <p className="text-table text-muted-foreground">Checks haven&rsquo;t finished on this version yet. They start by themselves after every draft and edit, and it can&rsquo;t be approved until they have read every sentence, number, certification and promise.</p>
+        // Design audit RF-01: an approved version never says it can't be approved.
+        <p className="text-table text-muted-foreground">
+          {approved
+            ? "This version was approved before the checks read it. Run checks to read it now; the approval stands."
+            : "The checks haven’t read this version yet. They start by themselves after every draft and edit, and approval waits until they have read every sentence, number, certification and promise."}
+        </p>
       )}
       {reduced.length > 0 && (
         <p className="text-table text-muted-foreground">Some checks ran in reduced mode: {reduced.join(", and ")}. Treat those verdicts as a first look.</p>
@@ -91,7 +105,7 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
                   )}
                 </span>
                 <span className="text-pretty">&ldquo;{stripMarkers(f.claim_text)}&rdquo;</span>
-                <span className="text-pretty text-muted-foreground">{f.detail}</span>
+                <span className="text-pretty text-muted-foreground">{plainDetail(f.detail)}</span>
               </li>
             );
           })}
@@ -136,12 +150,13 @@ export function Claims({ detail, checked = true }: { detail: AnswerDetail; check
                 <div className="min-w-0 flex-1">
                   <p className="text-pretty">{claim.claim_text}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <Tag>{label(claim.support_class)}</Tag>
-                    {enc && <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} title={flag.detail} />}
-                    {claim.source_ids.map((id) => (
-                      <CitationRef key={id} target={{ content_item_id: id, rank: rank.get(id) ?? null }} responseItemId={item.response_item_id} />
+                    {enc && <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} />}
+                    {byRank(claim.source_ids.map((id) => ({ content_item_id: id, rank: rank.get(id) ?? null }))).map((t) => (
+                      <CitationRef key={t.content_item_id} target={t} responseItemId={item.response_item_id} />
                     ))}
                   </p>
+                  {/* CS-18: what the sentence check found, in the open rather than a title. */}
+                  {flag && flag.verdict !== "green" && <p className="mt-1 text-pretty text-muted-foreground">{plainDetail(flag.detail)}</p>}
                 </div>
               </li>
             );
@@ -163,6 +178,12 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
           Confidence
         </h2>
         <ConfidenceMeter value={weakestCheck(c, { claims: item.claims.length })} name="Weakest check" />
+        <Tooltip>
+          <TooltipTrigger aria-label={`How the bands read. ${BAND_LEGEND}`} className="grid size-6 place-items-center rounded-xs text-tertiary outline-none hover:text-foreground focus-visible:focus-ring">
+            <Info aria-hidden className="size-3.5" />
+          </TooltipTrigger>
+          <TooltipContent>{BAND_LEGEND}</TooltipContent>
+        </Tooltip>
       </div>
       <dl className="grid gap-x-6 gap-y-2 text-table sm:grid-cols-3">
         {(

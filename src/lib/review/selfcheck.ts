@@ -99,17 +99,13 @@ async function main() {
   const approved = approveResponse(db, { response_item_id: clean.response_item_id, actor_id: DEMO_ACTOR_ID, note: "Sources check out." });
   say(approved.ok, approved.ok ? `v${approved.response_item.version} approved by ${approved.response_item.owner_approved_by}; requirement marked reviewed` : approved.error);
 
-  rule("Approve over a blocked claim");
+  rule("A blocked claim can't be approved, even with a reason");
   const second = queue[1]?.response_item ?? queue[0].response_item;
   withBlockedFlag(db, second.response_item_id, () => {
     const refused = approveResponse(db, { response_item_id: second.response_item_id, actor_id: DEMO_ACTOR_ID });
-    say(refused.ok, refused.ok ? "approved (this should not happen)" : refused.error);
-    const override = approveResponse(db, {
-      response_item_id: second.response_item_id,
-      actor_id: DEMO_ACTOR_ID,
-      override_reason: "Budish (Compliance) cleared the 'aligned with ISO 27001' wording on 2026-09-19; the certified claim was struck.",
-    });
-    say(override.ok, override.ok ? `approved with the override recorded on the event, action ${override.response_item.change_history.at(-1)?.action}` : override.error);
+    say(!refused.ok, refused.ok ? "approved (this should not happen)" : refused.error);
+    const reasoned = approveResponse(db, { response_item_id: second.response_item_id, actor_id: DEMO_ACTOR_ID, override_reason: "Compliance cleared it." });
+    say(!reasoned.ok, reasoned.ok ? "approved over the blocked claim (this should not happen)" : "refused with a reason too: the claim comes out first");
   });
 
   rule("SME question (one model call)");

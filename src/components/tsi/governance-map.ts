@@ -170,3 +170,20 @@ export function countVerdicts(flags: Array<{ kind: string; verdict: string }>): 
   }
   return out;
 }
+
+/**
+ * Design audit RF-22: a check's detail in the reviewer's words. Stored details name
+ * decision records ("D3") and registry sources ("D1 overlay, pending sign-off"); the
+ * reader needs who decides and whether the figure is signed off, not our ids.
+ */
+export function plainDetail(detail: string): string {
+  return detail
+    .replace(/ \(registry\)/g, "")
+    .replace(/ \((?:D\d+|demo) overlay, pending sign-off\)/gi, " (a newer figure, awaiting sign-off)")
+    .replace(/ \((?:D\d+|demo) overlay\)/gi, " (a newer figure)")
+    .replace(/\(D\d+, ([^()]+) \(([^)]+)\)\)/g, "(set by $1, $2)")
+    .replace(/\(D\d+, ([^)]+)\)/g, "(set by $1)")
+    .replace(/It supersedes the registry row, which says ([^.]+)\./g, "It replaces the registry’s older figure, $1.")
+    .replace(/(?<!the )\bregistry says\b/g, "the facts registry says")
+    .replace(/\bthe registry says\b/g, "the facts registry says");
+}

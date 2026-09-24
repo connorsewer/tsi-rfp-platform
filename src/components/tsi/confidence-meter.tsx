@@ -21,10 +21,10 @@ export function ConfidenceMeter({ value, name = "Confidence", className, showNam
       </span>
       <b className="font-medium text-foreground">{BAND_WORD[band]}</b>
       <span>{value.toFixed(2)}</span>
-      <span className="sr-only">
-        {" "}
-        {name.toLowerCase()}, band low under 0.6, medium under 0.8, high at or above 0.8
-      </span>
+      <span className="sr-only"> {name.toLowerCase()}</span>
     </span>
   );
 }
+
+/** The band legend, said once per screen beside the meters it explains (design audit RF-22). */
+export const BAND_LEGEND = "Low is under 0.6, medium under 0.8, high 0.8 and above.";
