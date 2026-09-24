@@ -394,6 +394,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "outcome.debrief_recorded", "response_item.outcome_marked",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned",
   "agent_key.created", "agent_key.revoked", "agent_request.created", "agent_request.decided",
+  "zoho.rfps_imported",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

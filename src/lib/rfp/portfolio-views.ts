@@ -39,19 +39,30 @@ export interface PortfolioRow {
   handoff: HandoffCard;
 }
 
+/** Submitted and waiting to hear: not work, not closed. */
+export const AWAITING_STATES = new Set(["submitted", "awaiting_outcome"]);
+export const CLOSED_STATES = new Set(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
+/** Still being worked: the list opens on these, and every work view reads only these. */
+export const isLive = (row: Pick<PortfolioRow, "lifecycle_state">) => !AWAITING_STATES.has(row.lifecycle_state) && !CLOSED_STATES.has(row.lifecycle_state);
+
 export const PORTFOLIO_VIEWS = [
-  { key: "all", label: "All", empty: "No RFP is open yet." },
+  { key: "all", label: "Live", empty: "No RFP is being worked right now." },
   { key: "due72", label: "Due in 3 days", empty: "Nothing is due in the next 3 days." },
   { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision." },
   { key: "white-glove", label: "White glove", empty: "No pursuit is on the white glove tier." },
   { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting." },
   { key: "awaiting-sme", label: "Awaiting SME", empty: "No SME question is waiting on an answer." },
+  { key: "awaiting-outcome", label: "Awaiting outcome", empty: "No submitted bid is waiting on an outcome." },
+  { key: "closed", label: "Closed", empty: "No RFP is closed yet." },
 ] as const;
 
 export type PortfolioViewKey = (typeof PORTFOLIO_VIEWS)[number]["key"];
 export const PORTFOLIO_VIEW_KEYS = PORTFOLIO_VIEWS.map((v) => v.key) as unknown as readonly PortfolioViewKey[];
 
 export function inView(row: PortfolioRow, view: PortfolioViewKey, now: Date): boolean {
+  if (view === "awaiting-outcome") return AWAITING_STATES.has(row.lifecycle_state);
+  if (view === "closed") return CLOSED_STATES.has(row.lifecycle_state);
+  if (!isLive(row)) return false;
   switch (view) {
     case "due72": {
       const hours = hoursUntil(row.submission_deadline, now);
@@ -78,12 +89,29 @@ export function matchesFilter(row: PortfolioRow, q: string): boolean {
   return words.every((w) => hay.includes(w));
 }
 
-/** "3 RFPs · 1 drafting · 2 package acquisition": the count, then each state by size. */
+/**
+ * "3 RFPs · 1 drafting · 2 package acquisition": the live count, then each live state by size.
+ * Submitted and closed bids are counted once each at the end, so history never buries the work.
+ */
 export function lifecycleFacts(rows: readonly PortfolioRow[]): string {
+  const live = rows.filter(isLive);
   const by = new Map<string, number>();
-  for (const r of rows) by.set(r.lifecycle_state, (by.get(r.lifecycle_state) ?? 0) + 1);
+  for (const r of live) by.set(r.lifecycle_state, (by.get(r.lifecycle_state) ?? 0) + 1);
   const states = [...by.entries()].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${n} ${label(s).toLowerCase()}`);
-  return [`${rows.length} ${rows.length === 1 ? "RFP" : "RFPs"}`, ...states].join(" · ");
+  const awaiting = rows.filter((r) => AWAITING_STATES.has(r.lifecycle_state)).length;
+  const closed = rows.filter((r) => CLOSED_STATES.has(r.lifecycle_state)).length;
+  return [
+    `${live.length} ${live.length === 1 ? "RFP" : "RFPs"}`,
+    ...states,
+    ...(awaiting ? [`${awaiting} awaiting outcome`] : []),
+    ...(closed ? [`${closed} closed`] : []),
+  ].join(" · ");
+}
+
+/** Closed and awaiting views read newest first: the bid you just heard back on is at the top. */
+export function orderForView(rows: readonly PortfolioRow[], view: PortfolioViewKey): PortfolioRow[] {
+  if (view !== "closed" && view !== "awaiting-outcome") return [...rows];
+  return [...rows].sort((a, b) => (b.submission_deadline ?? "").localeCompare(a.submission_deadline ?? ""));
 }
 
 const csvCell = (v: unknown) => {
