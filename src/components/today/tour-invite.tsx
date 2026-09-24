@@ -16,8 +16,8 @@ function readSeen(): boolean {
 }
 
 /**
- * Flow review Phase 3 (FX-05): one quiet line under the queue until the person has taken the
- * tour or waved it off. ⌘K "Take the tour" starts it again any time.
+ * Flow review Phase 3 (FX-05): one quiet line under the queue until the person finishes the
+ * tour or hides the line. ⌘K "Take the tour" starts it again any time.
  */
 export function TourInvite({ href }: { href: string }) {
   // The server and the first paint assume seen, so the line never flashes for people who have.
