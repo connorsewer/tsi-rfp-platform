@@ -10,7 +10,7 @@ import { useId, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { bulkDecision, bulkOwner, bulkReviewDate, bulkSendForReview, bulkTags, undoBulk, type BulkActionResult } from "@/app/content/bulk-actions";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -370,7 +370,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
               <input type="date" value={date} disabled={clearDate} onChange={(e) => setDate(e.target.value)} className={cn(SELECT, "w-44 disabled:opacity-50")} />
             </label>
             <label className="flex items-center gap-2 text-table">
-              <input type="checkbox" checked={clearDate} onChange={(e) => setClearDate(e.target.checked)} className="size-4 accent-(--primary)" />
+              <input type="checkbox" checked={clearDate} onChange={(e) => setClearDate(e.target.checked)} className={CHECKBOX} />
               Clear the date instead
             </label>
             <p className={HELP}>The entry comes round for review on this date. Approving it later sets the next date from its subject area&rsquo;s cadence.</p>

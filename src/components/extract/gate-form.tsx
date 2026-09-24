@@ -1,5 +1,6 @@
 "use client";
 
+import { RADIO } from "@/components/tsi/human-act";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
@@ -133,7 +134,7 @@ export function GateForm({
                   disposition === d ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
                 )}
               >
-                <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className="size-3.5 accent-[var(--activity)]" />
+                <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className={RADIO} />
                 <span className="flex-1 truncate">{e.label}</span>
                 {keys && <kbd className="kbd">{i + 1}</kbd>}
               </label>

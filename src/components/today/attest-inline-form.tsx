@@ -1,5 +1,6 @@
 "use client";
 
+import { CHECKBOX } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -13,7 +14,6 @@ import type { AttestDefaults } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 
 const LABEL = "text-table font-medium";
-const CHECKBOX = "size-4 shrink-0 accent-primary outline-offset-2 focus-visible:focus-ring";
 
 /**
  * attest_package inline (WO-UI-06). The Package page's AttestForm carries its own

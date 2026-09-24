@@ -1,5 +1,6 @@
 "use client";
 
+import { CHECKBOX } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -126,7 +127,7 @@ function ChecksForm({ label, values, options, pending, onSave, onCancel }: { lab
                 else next.delete(o.value);
                 setPicked(next);
               }}
-              className="size-4 accent-(--primary)"
+              className={CHECKBOX}
             />
             {o.label}
           </label>
