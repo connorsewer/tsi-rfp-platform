@@ -30,8 +30,8 @@ export interface RetrieveInput {
   correlation_id?: string;
 }
 
-/** What retrieval may call. `judge` reranks; `generate` expands the question (D-080); `meaning` searches vectors (D-081). */
-export type RetrieveGateway = Pick<AiGateway, "judge"> & Partial<Pick<AiGateway, "generate">>;
+/** What retrieval may call. `judge` reranks; `generate` expands the question (D-080); `embed` searches by meaning (D-083). */
+export type RetrieveGateway = Pick<AiGateway, "judge"> & Partial<Pick<AiGateway, "generate" | "embed">>;
 
 export interface RetrieveResult {
   snapshot: SnapshotRow;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AI_PROVIDER, JUDGE_ADAPTER, MODEL_TIER } from "@/lib/domain/enums";
+import type { Embedder } from "./embedding-model";
 
 /**
  * AI gateway contracts. Plan §5 and §5d. Everything below is provider-neutral.
@@ -23,6 +24,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-011", // sme_question_drafter (demo addition, see DECISIONS.md)
   "AI-TASK-012", // library_item_summarizer (D-020: one line per library item, dates read from certificates)
   "AI-TASK-013", // query_expander (D-080: other words for a question before the word search)
+  "AI-TASK-014", // content_embedder (D-083: meaning vectors; an embedding call, not a prompt)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 
@@ -188,4 +190,6 @@ export interface AiGateway {
     opts: GenerateOptions,
   ): Promise<AiRunResult<TOutput>>;
   judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions): Promise<JudgeResult>;
+  /** D-083. Meaning vectors for library search. Optional: without it the search runs on words. */
+  embed?: Embedder;
 }

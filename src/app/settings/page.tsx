@@ -15,6 +15,8 @@ import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/
 import { settingsView } from "@/lib/settings/settings-view";
 import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
+import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
+import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -44,6 +46,9 @@ export default async function SettingsPage() {
   const workingRow = view.spend.find((s) => s.provider === working);
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
+  // D-083: opening Settings also starts the meaning index's refresh when entries are waiting.
+  const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
+  const meaning = embeddingCoverage(db);
 
   return (
     <PageFrame width="split">
@@ -66,6 +71,31 @@ export default async function SettingsPage() {
       <div className="flex flex-col">
         <SettingsGroup id="models" title="Models" description="Which model runs each kind of work. A change applies to the next call.">
           <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />
+        </SettingsGroup>
+
+        <SettingsGroup id="library-search" title="Library search" description="How drafting, the library read and Search and ask find entries. Jev reads what they find.">
+          <ul className="grid gap-x-8 @xl:grid-cols-2">
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Related words</span>
+              <span className="text-muted-foreground">Fast model, once per question</span>
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Meaning</span>
+              {!meaningOn() ? (
+                <span className="text-muted-foreground">Off</span>
+              ) : meaning.current >= meaning.entries ? (
+                <span className="inline-flex items-center gap-1.5 text-foreground tabular-nums">
+                  <CircleCheck aria-hidden className="size-3.5" />
+                  {meaning.entries.toLocaleString()} entries
+                </span>
+              ) : (
+                <span className="text-muted-foreground tabular-nums">
+                  {refreshing ? "Building" : "Waiting"}: {meaning.current.toLocaleString()} of {meaning.entries.toLocaleString()}
+                </span>
+              )}
+            </li>
+          </ul>
+          <p className="mt-2 text-meta text-muted-foreground">Meaning vectors from {EMBEDDING.model_id}. An entry is read again after its text changes.</p>
         </SettingsGroup>
 
         <SettingsGroup id="keys" title="Keys" description="Presence only. Keys live in .env and never show, log or send.">

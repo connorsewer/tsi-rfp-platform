@@ -3,12 +3,13 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { OutcomeSignal } from "@/lib/outcomes/signals";
 import { outcomeSignals } from "@/lib/outcomes/signals";
 import { expandQuery, expansionText } from "./expand";
+import { appMeaningSearch } from "./embeddings";
 import { searchContent, type SearchHit, type SearchOptions } from "./search";
 
 /**
  * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search
  * finds entries that share the buyer's words; the expanded search finds entries that use other
- * words for the same thing (expand.ts); the meaning search (D-081) finds entries close in meaning.
+ * words for the same thing (expand.ts); the meaning search (D-083, embeddings.ts) finds entries close in meaning.
  * Each finds its own top 20 and the pool is their union, so a list that finds nothing new costs
  * nothing. The pool's order only matters when Jev can't read: then it is a rank fusion with the
  * buyer's own words first on ties.
@@ -108,16 +109,20 @@ export interface FindInput {
 }
 
 export interface FindDeps {
-  gateway?: Partial<Pick<AiGateway, "generate">>;
+  gateway?: Partial<Pick<AiGateway, "generate" | "embed">>;
   meaning?: MeaningSearch;
 }
 
-/** Expands (cached), searches by meaning when vectors exist, and pools. Never throws for a missing AI piece. */
+/**
+ * Expands (cached), searches by meaning when vectors exist, and pools. Never throws for a missing AI
+ * piece. With a gateway that embeds and no meaning search given, the app's own is used (D-083).
+ */
 export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): Promise<PoolHit[]> {
   const depth = input.depth ?? ARM_DEPTH;
+  const meaningSearch = deps.meaning ?? (deps.gateway?.embed ? appMeaningSearch(db, deps.gateway.embed) : undefined);
   const [expansion, meaning] = await Promise.all([
     input.expand === false ? Promise.resolve([] as string[]) : expandQuery(db, deps.gateway, input.question, { rfp_id: input.rfp_id, correlation_id: input.correlation_id }),
-    deps.meaning ? deps.meaning(input.question, input.filters, depth).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+    meaningSearch ? meaningSearch(input.question, input.filters, depth).catch(() => [] as string[]) : Promise.resolve([] as string[]),
   ]);
   return poolCandidates(db, { question: input.question, filters: input.filters, expansion, meaning, depth, pool: input.pool, signals: input.signals });
 }
