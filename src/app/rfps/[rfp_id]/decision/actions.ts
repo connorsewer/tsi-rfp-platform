@@ -4,12 +4,11 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import * as E from "@/lib/domain/enums";
-import { generateDecisionPackage } from "@/lib/decide/package";
 import { recordBidDecision, type DecisionSource, type PursuitDecision } from "@/lib/decide/decision";
 import { authorizePreDecisionWork } from "@/lib/decide/predecision";
-import { assignTier, recommendTier, type SupportTier } from "@/lib/decide/tier";
+import { assignTier, type SupportTier } from "@/lib/decide/tier";
+import { continueChain, startStep } from "@/lib/chain/steps";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
 
 export interface DecideActionResult {
   ok: boolean;
@@ -34,15 +33,11 @@ async function attempt(rfp_id: string, run: () => Promise<string> | string): Pro
   }
 }
 
+/** D-067: the package runs as a background job; the stage bar carries its progress. */
 export async function runDecisionPackage(rfp_id: string): Promise<DecideActionResult> {
-  return attempt(rfp_id, async () => {
-    const db = getDb();
-    const result = await generateDecisionPackage(db, gateway, rfp_id, correlation(rfp_id));
-    if (result.status !== "ok" || !result.decision_package) throw new Error(result.reason ?? "no detail recorded");
-    void readSimilarLosses(db, gateway, rfp_id);
-    const judged = Object.keys(result.dimension_scores).length;
-    return `Version ${result.decision_package.version} is ready. ${judged ? `The judge scored ${judged} dimensions.` : `No dimension scores: ${result.judge_blocked_reason ?? "the judge was unavailable"}.`}`;
-  });
+  const r = startStep(getDb(), gateway, rfp_id, "decision_package");
+  refresh(rfp_id);
+  return { ok: r.ok, message: r.message };
 }
 
 /** The pursue decision. A person, a rationale, and an override reason when it differs. */
@@ -70,7 +65,8 @@ export async function submitBidDecision(rfp_id: string, formData: FormData): Pro
       correlation_id: correlation(rfp_id),
     });
     const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP moves to ${result.new_state.replace(/_/g, " ")}.`;
-    return `Decision recorded${result.override_flag ? " as an override" : ""}. ${moved}`;
+    const next = continueChain(getDb(), gateway, rfp_id, "pursued") ? " A tier suggestion is on its way." : "";
+    return `Decision recorded${result.override_flag ? " as an override" : ""}. ${moved}${next}`;
   });
 }
 
@@ -94,11 +90,9 @@ export async function submitPreDecisionAuthorization(rfp_id: string, formData: F
 }
 
 export async function runTierRecommendation(rfp_id: string): Promise<DecideActionResult> {
-  return attempt(rfp_id, async () => {
-    const result = await recommendTier(getDb(), gateway, rfp_id, correlation(rfp_id));
-    if (result.status !== "ok" || !result.recommendation) throw new Error(result.reason ?? "The tier recommendation did not run.");
-    return `Suggests ${result.recommendation.recommended_tier.replace(/_/g, " ")}. A person still assigns it.`;
-  });
+  const r = startStep(getDb(), gateway, rfp_id, "tier_recommendation");
+  refresh(rfp_id);
+  return { ok: r.ok, message: r.message };
 }
 
 export async function submitTierAssignment(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
@@ -114,7 +108,8 @@ export async function submitTierAssignment(rfp_id: string, formData: FormData): 
       correlation_id: correlation(rfp_id),
     });
     const tier = result.assignment.assigned_tier.replace(/_/g, " ");
-    return `${tier[0].toUpperCase()}${tier.slice(1)} assigned${result.override_flag ? ` over the suggested ${result.assignment.recommended_tier.replace(/_/g, " ")}` : ""}. ${result.assignment.deliverables.length} deliverables.`;
+    const next = continueChain(getDb(), gateway, rfp_id, "tier_assigned") ? " The plan is being drafted." : "";
+    return `${tier[0].toUpperCase()}${tier.slice(1)} assigned${result.override_flag ? ` over the suggested ${result.assignment.recommended_tier.replace(/_/g, " ")}` : ""}. ${result.assignment.deliverables.length} deliverables.${next}`;
   });
 }
 

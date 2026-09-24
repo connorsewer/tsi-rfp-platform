@@ -16,6 +16,8 @@ import { TIER_DELIVERABLES, tierHistory } from "@/lib/decide/tier";
 import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { latestStepJob } from "@/lib/chain/steps";
+import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
 import { instantOrNull } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
@@ -76,6 +78,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             what="plan"
             label={milestones.length ? "Generate the plan again" : "Generate the project plan"}
             busyLabel="Back-planning from the deadline"
+            running={isJobLive(latestStepJob(db, rfp_id, "plan"))}
             variant={milestones.length ? "outline" : "default"}
           />
         </div>

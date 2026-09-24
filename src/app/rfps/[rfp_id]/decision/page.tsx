@@ -28,6 +28,8 @@ import { trackRecord } from "@/lib/outcomes/outcomes";
 import { contractTerms } from "@/lib/write/contract-positions";
 import { ContractTermsList } from "@/components/decide/contract-terms";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { latestStepJob } from "@/lib/chain/steps";
+import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
 import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
 
@@ -119,8 +121,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           run={runDecisionPackage}
           what="package"
           label={pkg ? "Generate a new version" : "Generate the decision package"}
-          busyLabel="Reading the analysis"
+          busyLabel="Writing the decision package"
           variant={pkg ? "outline" : "default"}
+          running={isJobLive(latestStepJob(db, rfp_id, "decision_package"))}
         />
       </div>
     </div>
@@ -385,7 +388,14 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             ))}
             {!tierRec && tiers.length === 0 && canAssignTier && (
               <div>
-                <ActionButton rfpId={rfp_id} run={runTierRecommendation} what="tier recommendation" label="Run the tier recommendation" busyLabel="Weighing the tier" />
+                <ActionButton
+                  rfpId={rfp_id}
+                  run={runTierRecommendation}
+                  what="tier recommendation"
+                  label="Run the tier recommendation"
+                  busyLabel="Suggesting a support tier"
+                  running={isJobLive(latestStepJob(db, rfp_id, "tier_recommendation"))}
+                />
               </div>
             )}
           </Section>

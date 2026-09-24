@@ -55,6 +55,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { createReviewLink } from "./review-link-actions";
 import {
   approveAnswer,
+  approveQuestionDispatch,
   draftQuestion,
   saveEdit,
   sendAnswerBack,
@@ -348,6 +349,7 @@ export default async function WriteAnswersPage({
                     askTo={askTo}
                     declined={declinedLine}
                     askExpert={draftQuestion.bind(null, rfp_id)}
+                    linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}
                     characterLimit={r.character_limit}
                   />
@@ -465,6 +467,7 @@ export default async function WriteAnswersPage({
                 save={saveEdit.bind(null, rfp_id)}
                 sendBack={sendAnswerBack.bind(null, rfp_id)}
                 askExpert={draftQuestion.bind(null, rfp_id)}
+                linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                 runChecks={runGovernanceChecks}
                 people={roster}
                 createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}

@@ -11,7 +11,7 @@ import { conditionsFromNote } from "./trust-decision";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 
 /**
- * D-067 (audit L-12 to L-15, L-17). One entry's own acts beside its words: correct its topics, line of
+ * D-068 (audit L-12 to L-15, L-17). One entry's own acts beside its words: correct its topics, line of
  * business and type; take the tagging pass's suggestions; save words and approve them in one
  * act; and retire it as replaced by a newer entry. Tags and type are recorded as events and
  * never send an entry back to review; the words are what an approval covers.

@@ -10,11 +10,13 @@ import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { getDb } from "@/lib/domain/db";
 import { plainText } from "@/lib/text/rich";
 import { REVIEWER_ACTION_LABEL, resolveReviewLink, type ReviewerAction } from "@/lib/review/review-links";
-import { reviewPacketFor } from "@/lib/review/review-packet";
+import { expertQuestionFor, reviewPacketFor } from "@/lib/review/review-packet";
+import type { ReviewRequestRow } from "@/lib/review/review-links";
+import { ExpertAnswerForm } from "@/components/review-link/expert-answer-form";
 import { RECHECK_ASK, packetEntries, parseChildToken, type PacketEntry } from "@/lib/library/recheck-packets";
 import { actorName } from "@/lib/shell/people";
 import { TSI_ZONE } from "@/lib/time/zone";
-import { recordReviewAction } from "./actions";
+import { recordExpertAnswerAction, recordReviewAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 // The token is the credential: keep it out of search indexes and out of Referer headers.
@@ -69,6 +71,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
   }
 
   const { request } = link;
+  if (request.target_type === "sme_question" && (link.state === "open" || link.state === "completed")) return <ExpertQuestion db={db} token={token} request={request} done={link.state === "completed"} />;
   const packet = reviewPacketFor(db, request);
   const reviewer = packet.reviewer?.name ?? "the named reviewer";
 
@@ -256,6 +259,82 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           />
         </section>
       ) : null}
+    </Frame>
+  );
+}
+
+/**
+ * Audit E-01. An expert's question link: the ask first, then the buyer's question and the answer
+ * so far for context, then one field for their answer. Recording spends the link.
+ */
+function ExpertQuestion({ db, token, request, done }: { db: ReturnType<typeof getDb>; token: string; request: ReviewRequestRow; done: boolean }) {
+  const p = expertQuestionFor(db, request);
+  const requester = actorName(request.requested_by);
+  const who = firstName(p.reviewer?.name ?? "there");
+  const overdue = !done && isPast(request.due_at);
+  if (!p.question) {
+    return (
+      <Frame>
+        <Notice title="The question behind this link is gone.">Ask {firstName(requester)} for a new link.</Notice>
+      </Frame>
+    );
+  }
+  return (
+    <Frame>
+      {done && (
+        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-gov-supports-bg p-5">
+          <h2 className="text-[17px] font-semibold">
+            Thanks, {who}. {firstName(requester)} sees your answer now.
+          </h2>
+          {p.question.answer_text && <p className="text-[14px] whitespace-pre-line text-pretty text-muted-foreground">&ldquo;{p.question.answer_text}&rdquo;</p>}
+          <p className="text-[14px] text-muted-foreground">
+            Recorded {formatDateTime(request.completed_at)}. If you need to add something, ask {firstName(requester)} for a new link.
+          </p>
+        </section>
+      )}
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-[20px] leading-7 font-semibold text-pretty">
+          {requester} at TSI has a question for you{request.due_at ? `, by ${dueDay(request.due_at)}` : ""}
+        </h1>
+        {p.rfp && (
+          <p className="text-[14px] text-muted-foreground">
+            For {p.rfp.rfp_name}
+            {p.rfp.submission_deadline ? ` · the RFP is due ${formatDeadlineTime(p.rfp.submission_deadline, p.rfp.submission_timezone)}` : ""}
+          </p>
+        )}
+        {overdue && <p className="text-[14px] text-gov-contradicts">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+      </header>
+
+      <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">
+        <h2 id="ask-h" className="text-[15px] font-semibold text-pretty">
+          {p.question.subject}
+        </h2>
+        <p className="text-[15px] leading-6 whitespace-pre-line text-pretty">{p.question.body}</p>
+      </section>
+
+      {p.requirement && (
+        <section aria-labelledby="q-h" className="flex flex-col gap-1">
+          <h2 id="q-h" className="text-[15px] font-semibold">
+            The buyer&rsquo;s question{p.requirement.label ? ` · ${p.requirement.label}` : ""}
+          </h2>
+          <p className="text-[15px] leading-6 whitespace-pre-line text-pretty">{p.requirement.text}</p>
+        </section>
+      )}
+
+      {p.draft && (
+        <details className="rounded-md border border-border bg-surface">
+          <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[14px] font-medium">Our answer so far (version {p.draft.version})</summary>
+          <div className="flex flex-col gap-4 border-t border-border p-4 text-[15px] leading-7 text-pretty">
+            <RichBlocks text={stripMarkers(p.draft.text)} blockClassName="" />
+          </div>
+        </details>
+      )}
+
+      {!done && (
+        <section className="rounded-md border border-border bg-surface p-4 sm:p-5">
+          <ExpertAnswerForm firstName={who} record={recordExpertAnswerAction.bind(null, token)} />
+        </section>
+      )}
     </Frame>
   );
 }

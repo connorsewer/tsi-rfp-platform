@@ -367,7 +367,26 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Tasks take a person (D-07).** The Owner column is a picker: the role until someone is named, then the person. Each change is one `task.owner_assigned` event; clearing it returns the task to its role. The static **Required approvals** list, which always read "Not recorded", is gone: nothing in the build records those sign-offs, so the page no longer implies it does. Tying task status to question owners is left for later.
 - Two new event types (`kickoff.answers_recorded`, `task.owner_assigned`). No schema change.
 
-## D-067 · 2026-09-24 · The entry page: copy, correct its tags, plain side column, save and approve, replaced by (audit L-12 to L-15, L-17)
+## D-067 · 2026-09-24 · The AI steps run as a background chain, and the stage bar says where it stands (audit D-01, D-03)
+- **Every long AI step is a job (D-03).** Inventory, the decision package, the tier suggestion, the plan and the owner fill used to run inside the request behind a spinner. If you left the page, the result was lost. Now each is a `jobs` row, like extraction and drafting (`lib/chain/steps.ts`, `startStep`). The button starts the job and returns at once. The page can be left; the result stays. A step already running isn't started twice.
+- **The chain (D-01).** A human act starts the AI step it opens, when that step's output isn't there yet:
+  - Attesting the package starts extraction.
+  - Extraction finishing starts the decision package.
+  - The pursue decision starts the tier suggestion.
+  - Assigning the tier starts the plan.
+  - Approving the plan fills question owners from the SME map.
+  - Adding files re-runs the inventory.
+- **Where the chain stops.** It stops at every always-human act: attesting, the pursue decision, the tier, and plan approval. It also stops before drafting, which has its own cost estimate and a person's start. Paid work that's already there is never re-run on its own (`readyToStart`).
+- **One status line in the stage bar.** The line shows one of three things:
+  - "Working on it: …" while a step runs. The page re-reads itself, and a toast says what came back when the step lands.
+  - "<Step> stopped: …" for a step that failed in the last 30 minutes.
+  - Otherwise, "Waiting on you: …", linked to the RFP's top open act.
+  
+  The top bar's job tray leaves out the current RFP's jobs, so the same job isn't shown twice.
+- **Still in the request.** Drafting a single answer and running checks on one answer still run in the request. They are short and per-answer.
+- No schema change; job kinds are free text.
+
+## D-068 · 2026-09-24 · The entry page: copy, correct its tags, plain side column, save and approve, replaced by (audit L-12 to L-15, L-17)
 - **Copy answer (L-12).** The entry page and the evidence preview copy the words without formatting marks. The toast names the entry's standing ("Approved with conditions", "Not reviewed yet: check it before it goes out"), its conditions, and any merge field or blank still to fill in (`[ClientName]`, "[insert month]", "XXX"). On the page those places are marked in the text. `lib/library/copy-answer.ts`; conditions come from `conditionsForUse` (usage conditions, else the latest approve-with-conditions decision). "Use in this answer" from Write is left to the Write thread.
 - **Tags are corrected in place (L-13).** The side column's Tags section changes topics, line of business and type. Each change is one `content.retagged` event (the bulk change's rules, D-048); none sends the entry back to review, since an approval covers the words. The tagging pass's open suggestions show as one line with **Add**. The recheck line now reads the policy cadence for the entry's topics and its next date, marked overdue when it is.
 - **The side column is for writers (L-14).** Not-in-the-latest-export and Responsive's reuse alert are notices above the tabs. Hash, id, origin ref, version, length and export file sit behind **Technical**. Use is said once with its source ("Used 298 times in Responsive"), with the heavy-use flag as a plain line. One-client and out-of-date show only when true, in words. Responsive fields read as fields (labels, rating, dates, "Asked as" for a retitled question); the passes' bookkeeping objects stay out. No "Library cleanup" heading over nothing.

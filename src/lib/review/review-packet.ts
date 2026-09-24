@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { ownedDomains } from "./sme";
 import type { ReviewRequestRow } from "./review-links";
@@ -48,3 +48,22 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
 }
 
 export type ReviewPacket = ReturnType<typeof reviewPacketFor>;
+
+/**
+ * Audit E-01. What an expert's question link shows: the drafted question, the buyer's question it
+ * serves, and the answer so far when there is one. Nothing else in the RFP or the library.
+ */
+export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
+  const reviewer = db.select().from(people).where(eq(people.person_id, request.reviewer_person_id)).get() ?? null;
+  const question = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() ?? null;
+  const rfp = request.rfp_id ? (db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, request.rfp_id)).get() ?? null) : null;
+  const requirement = question?.requirement_id ? (db.select().from(requirements).where(eq(requirements.requirement_id, question.requirement_id)).get() ?? null) : null;
+  const draft = requirement ? db.select().from(response_items).where(eq(response_items.requirement_id, requirement.requirement_id)).orderBy(desc(response_items.version)).get() : undefined;
+  return {
+    reviewer,
+    rfp: rfp && { rfp_name: rfp.rfp_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
+    question: question && { subject: question.subject, body: question.body, answer_text: question.answer_text, answered_at: question.answered_at },
+    requirement: requirement && { label: requirement.source_label, text: requirement.requirement_text },
+    draft: draft ? { text: draft.response_text, version: draft.version } : null,
+  };
+}
