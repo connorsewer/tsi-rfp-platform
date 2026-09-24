@@ -63,8 +63,8 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
     <>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg leading-6 font-semibold">{act.title}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[13px] text-muted-foreground">
+          <h2 className="text-title font-semibold text-balance">{act.title}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-table text-muted-foreground">
             {rfp ? <span className="min-w-0">{rfp.rfp_name}</span> : <span>{act.stage}</span>}
             {rfp?.submission_deadline && (
               <span className="tabular-nums">
@@ -85,7 +85,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
           </Button>
         )}
       </div>
-      <div className="mt-4 flex gap-2.5 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-[13px] text-muted-foreground">
+      <div className="mt-4 flex gap-2.5 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-table text-muted-foreground">
         <Info aria-hidden className="mt-px size-4 shrink-0" />
         <p className="min-w-0 text-pretty">
           <span className="sr-only">Why this is here: </span>
@@ -106,7 +106,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
       <>
         <DetailScroll>
           {head}
-          <p className="mt-4 text-[13px] text-activity" role="status">
+          <p className="mt-4 text-table text-activity" role="status">
             {act.running}. The form opens when the job finishes.
           </p>
         </DetailScroll>
@@ -221,7 +221,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
       <DetailScroll>
         {head}
         <LinkPreview db={db} act={act} actorId={DEMO_ACTOR_ID} />
-        <p className="mt-4 text-[13px] text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
+        <p className="mt-4 text-table text-muted-foreground">The form for this act lives in {act.stage}. It opens with the evidence beside it.</p>
       </DetailScroll>
       <ActBar
         actor={actor}
@@ -244,12 +244,12 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
   return (
     <>
       <DetailScroll>
-        <h2 className="text-lg leading-6 font-semibold">{done.title}</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <h2 className="text-title font-semibold text-balance">{done.title}</h2>
+        <p className="mt-1 text-table text-muted-foreground">
           {done.objectLabel ? `${done.objectLabel} · ` : ""}
           {actor}, {new Date(done.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
         </p>
-        {done.reason && <p className="mt-4 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-[13px] text-muted-foreground">{done.reason}</p>}
+        {done.reason && <p className="mt-4 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-table text-muted-foreground">{done.reason}</p>}
       </DetailScroll>
       {done.href && (
         <ActBar actor={actor} note={<>Recorded as <span className="text-foreground">{actor}</span></>}>
@@ -265,12 +265,12 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
 function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
   const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You haven't recorded anything today.";
   return (
-    <div className="px-4 py-8 text-[13px]">
+    <div className="px-4 py-8 text-table">
       <p className="text-foreground">{text}</p>
       {view === "needs" && (
         <p className="mt-1 text-muted-foreground">
           {nextDue ? `Next due across RFPs: ${new Date(nextDue).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}. ` : "No RFP has a date coming up. "}
-          <Link href="/rfps" className="text-link underline-offset-2 hover:underline">
+          <Link href="/rfps" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
             Open RFPs
           </Link>
         </p>
@@ -346,7 +346,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       </section>
       <section aria-label={selected?.title ?? "Nothing selected"} className={cn("min-w-0 flex-1 flex-col lg:flex", picked ? "flex" : "hidden")}>
         {picked && (
-          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-[13px] text-link lg:hidden">
+          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table text-link lg:hidden">
             <ChevronLeft aria-hidden className="size-4" />
             All acts
           </Link>

@@ -49,12 +49,12 @@ export function OwnerPicker({
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span>{ownerName ?? "No owner yet"}</span>
-          <button type="button" onClick={() => setOpen(true)} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+          <button type="button" onClick={() => setOpen(true)} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring">
             {ownerName ? "Change" : suggestion ? "Someone else" : "Assign"}
           </button>
         </p>
         {!ownerName && suggestion && (
-          <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+          <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
             <span>
               Suggested: {suggestion.name}
               {suggestion.backup ? `, backup ${suggestion.backup}` : ""} ({suggestion.subject})
@@ -63,14 +63,14 @@ export function OwnerPicker({
               type="button"
               disabled={pending}
               onClick={() => submit(suggestion.person_id, `Suggested from the SME map: ${suggestion.subject}`)}
-              className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60"
+              className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60"
             >
               Make owner
             </button>
           </p>
         )}
         {error && (
-          <p role="alert" className="text-xs text-gov-contradicts">
+          <p role="alert" className="text-meta text-gov-contradicts">
             {error}
           </p>
         )}
@@ -93,7 +93,7 @@ export function OwnerPicker({
         id={sid}
         value={owner}
         onChange={(e) => setOwner(e.target.value)}
-        className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+        className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
       >
         <option value="" disabled>
           Choose a person
@@ -104,17 +104,17 @@ export function OwnerPicker({
           </option>
         ))}
       </select>
-      <label htmlFor={rid} className="text-xs text-muted-foreground">
+      <label htmlFor={rid} className="text-meta text-muted-foreground">
         Why them (optional)
       </label>
       <input
         id={rid}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+        className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
       />
       {error && (
-        <p role="alert" className="text-xs text-gov-contradicts">
+        <p role="alert" className="text-meta text-gov-contradicts">
           {error}
         </p>
       )}
@@ -131,7 +131,7 @@ export function OwnerPicker({
           Cancel
         </Button>
       </div>
-      {!owner && <p className="text-xs text-tertiary">Choose a person to save.</p>}
+      {!owner && <p className="text-meta text-tertiary">Choose a person to save.</p>}
     </form>
   );
 }

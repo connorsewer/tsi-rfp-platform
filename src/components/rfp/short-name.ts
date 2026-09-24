@@ -1,9 +1,15 @@
-/** "Saskatchewan Government Insurance" + "26-26" reads as "SGI RFP 26-26" (shell.md: short name in the breadcrumb). */
+/** "SGI RFP 26-26" from the issuer and number; "Denver Health RFP 1190" when the number sits in the name. */
 export function rfpShortName(rfp: { rfp_name: string; issuer_name: string; solicitation_number: string | null }): string {
-  if (rfp.solicitation_number) {
+  // Audit UI (Today rows): a number written into the name counts, so the row doesn't clip twice.
+  const number = rfp.solicitation_number ?? /\bRF[PQI]\s*(?:No\.?|#)?\s*([A-Z]*\d[\w-]*)/i.exec(rfp.rfp_name)?.[1] ?? null;
+  if (number) {
     const words = rfp.issuer_name.replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w));
-    const issuer = words.length >= 2 ? words.map((w) => w[0]).join("") : rfp.issuer_name;
-    return `${issuer} RFP ${rfp.solicitation_number}`;
+    // Three words or more read as their initials (SGI); two stay whole (Denver Health).
+    const issuer = words.length >= 3 ? words.map((w) => w[0]).join("") : rfp.issuer_name.trim();
+    return `${issuer} RFP ${number}`;
   }
-  return rfp.rfp_name.length > 40 ? `${rfp.rfp_name.slice(0, 38).trimEnd()}…` : rfp.rfp_name;
+  if (rfp.rfp_name.length <= 40) return rfp.rfp_name;
+  // Cut on a word, not mid-word.
+  const cut = rfp.rfp_name.slice(0, 38);
+  return `${cut.slice(0, cut.lastIndexOf(" ") > 20 ? cut.lastIndexOf(" ") : 38).replace(/[\s&,·-]+$/, "")}…`;
 }

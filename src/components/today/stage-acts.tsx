@@ -49,7 +49,7 @@ export const STAGE_FORM_KINDS: ReadonlySet<ActKind> = new Set([
   "record_receipt",
 ]);
 
-const H3 = "text-[13px] font-semibold";
+const H3 = "text-table font-semibold";
 const lower = (v: string | null | undefined) => label(v).toLowerCase();
 
 function Lines({ title, lines }: { title: string; lines: Array<{ kind: string; text: string }> }) {
@@ -57,21 +57,21 @@ function Lines({ title, lines }: { title: string; lines: Array<{ kind: string; t
   const shown = lines.slice(0, 4);
   return (
     <div className="flex flex-col gap-1">
-      <h4 className="text-xs font-medium text-muted-foreground">{title}</h4>
-      <ul className="flex list-disc flex-col gap-0.5 pl-4 text-[13px] marker:text-tertiary">
+      <h4 className="text-meta font-medium text-muted-foreground">{title}</h4>
+      <ul className="flex list-disc flex-col gap-0.5 pl-4 text-table marker:text-tertiary">
         {shown.map((l, i) => (
           <li key={i} className="text-pretty">
             {l.text}
           </li>
         ))}
       </ul>
-      {lines.length > shown.length && <p className="text-xs text-muted-foreground">and {lines.length - shown.length} more in the package</p>}
+      {lines.length > shown.length && <p className="text-meta text-muted-foreground">and {lines.length - shown.length} more in the package</p>}
     </div>
   );
 }
 
 function Context({ children }: { children: React.ReactNode }) {
-  return <div className="mt-[18px] flex max-w-2xl flex-col gap-3">{children}</div>;
+  return <div className="mt-5 flex flex-col gap-3">{children}</div>;
 }
 
 function body(db: Db, act: Act, actor: string): React.ReactNode {
@@ -89,12 +89,12 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
       const risk = s(pkg.risk_summary);
       return (
         <Context>
-          <p className="flex flex-wrap items-center gap-2 text-[13px]">
+          <p className="flex flex-wrap items-center gap-2 text-table">
             System recommendation: <GovernanceChip family="neutral" icon="circle-dashed" label={label(pkg.recommended_decision)} suggested />
             <ConfidenceMeter value={pkg.recommendation_confidence} />
             <span className="text-muted-foreground">Suggested tier: {lower(pkg.recommended_support_tier)}</span>
           </p>
-          {pkg.executive_summary && <p className="text-[15px] leading-6 text-pretty">{pkg.executive_summary}</p>}
+          {pkg.executive_summary && <p className="text-reading text-pretty">{pkg.executive_summary}</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <Lines title="Blockers and conditions" lines={[...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)]} />
             <Lines title="For it" lines={factorLines("Factor", attr.positive_factors)} />
@@ -132,11 +132,11 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
       return (
         <Context>
           <h3 className={H3}>Milestones</h3>
-          <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-[13px]">
+          <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
             {milestones.map((m) => (
               <li key={m.milestone_id} className="flex items-baseline gap-3 px-3 py-1.5">
                 <span className="min-w-0 flex-1 text-pretty">{m.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
+                <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
               </li>
             ))}
           </ol>
@@ -158,12 +158,12 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
               <h3 className={H3}>{row.subject}</h3>
               <CopyText text={`${row.subject}\n\n${row.body}`} className="ml-auto" />
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               To {row.person ? `${row.person.name}${row.person.department ? `, ${row.person.department}` : ""}` : "nobody on file for this domain"}
               {row.requirement_label ? ` · about ${row.requirement_label}` : ""}
               {row.due_at ? ` · due ${formatDateTime(row.due_at)}` : ""}
             </p>
-            <p className="rounded-sm border border-border bg-surface px-3 py-2 text-[13px] whitespace-pre-line text-pretty">{row.body}</p>
+            <p className="rounded-sm border border-border bg-surface px-3 py-2 text-table whitespace-pre-line text-pretty">{row.body}</p>
           </div>
           <div className="border-t border-border pt-4">
             {act.kind === "approve_dispatch" ? (
@@ -258,7 +258,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     const docs = documentsToRenew(db).filter((d) => objectId === "library" || d.owner_id === actorId);
     return (
       <Context>
-        <ul className="flex flex-col text-[13px]">
+        <ul className="flex flex-col text-table">
           {docs.map((d) => (
             <li key={d.content_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
               <span className="min-w-0 truncate">{d.title}</span>
@@ -275,7 +275,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     const changes = sourceChanges(db).filter((c) => objectId === "library" || c.owner_id === actorId);
     return (
       <Context>
-        <ul className="flex flex-col text-[13px]">
+        <ul className="flex flex-col text-table">
           {changes.map((c) => (
             <li key={c.response_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
               <a href={`/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}`} className="min-w-0 truncate text-link underline-offset-2 hover:underline">
@@ -297,12 +297,12 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     const flags = item.governance_flags.filter((f) => f.verdict !== "green");
     return (
       <Context>
-        {req?.text && <p className="text-[13px] text-pretty text-muted-foreground">{req.text}</p>}
-        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 text-pretty">
+        {req?.text && <p className="text-table text-pretty text-muted-foreground">{req.text}</p>}
+        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-reading text-pretty">
           <RichBlocks text={readableCitations(item.response_text)} blockClassName="mb-3 last:mb-0" />
         </div>
         {flags.length > 0 && (
-          <ul className="flex flex-col gap-1.5 text-[13px]">
+          <ul className="flex flex-col gap-1.5 text-table">
             {flags.map((f, i) => {
               const e = encodeFlag(f);
               return (
@@ -337,7 +337,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     if (open.length === 0) return null;
     return (
       <Context>
-        <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-[13px]">
+        <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
           {open.map((q) => (
             <li key={q.id} className="flex gap-3 px-3 py-2">
               <span className="w-12 shrink-0 font-medium tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>

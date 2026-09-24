@@ -13,17 +13,15 @@ const LABELS: Record<DetailTab, string> = { content: "Content", evidence: "Evide
 
 /**
  * content-detail.md tabs, `?tab=` in the URL (shallow: the server already rendered every panel).
- * 1 to 4 switch tabs. `actions` sits at the right end of the tab line.
+ * 1 to 4 switch tabs. The entry's acts sit in the page header, so the tab line is only tabs.
  */
 export function DetailTabs({
   counts,
   panels,
-  actions,
   side,
 }: {
   counts: Partial<Record<DetailTab, number>>;
   panels: Record<DetailTab, React.ReactNode>;
-  actions?: React.ReactNode;
   /** The governance column, beside every tab. */
   side?: React.ReactNode;
 }) {
@@ -41,20 +39,19 @@ export function DetailTabs({
 
   return (
     <Tabs.Root value={tab} onValueChange={(v) => void setTab(v as DetailTab)}>
-      <div className="flex items-center gap-3 border-b border-border">
-        <Tabs.List aria-label="Item views" className="flex gap-1">
+      <div className="overflow-x-auto border-b border-border">
+        <Tabs.List aria-label="Entry views" className="flex gap-1">
           {DETAIL_TABS.map((t) => (
             <Tabs.Tab
               key={t}
               value={t}
-              className="-mb-px flex h-10 items-center gap-1.5 border-b-2 border-transparent px-2 text-[13px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus data-active:border-foreground data-active:text-foreground"
+              className="-mb-px flex h-10 items-center gap-1.5 border-b-2 border-transparent px-2 text-table font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground outline-none focus-visible:focus-ring focus-visible:-outline-offset-2 data-active:border-foreground data-active:text-foreground"
             >
               {LABELS[t]}
-              {counts[t] !== undefined && <span className="text-xs font-normal text-tertiary tabular-nums">{counts[t]}</span>}
+              {!!counts[t] && <span className="text-meta font-normal text-tertiary tabular-nums">{counts[t]}</span>}
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        {actions && <div className="ml-auto flex items-center gap-2 pb-1.5">{actions}</div>}
       </div>
       <div className="@container">
         <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-8 @max-[52rem]:grid-cols-1">
@@ -65,7 +62,7 @@ export function DetailTabs({
               </Tabs.Panel>
             ))}
           </div>
-          {side && <aside aria-label="Governance" className="pt-5">{side}</aside>}
+          {side && <aside aria-label="About this entry" className="pt-5 @max-[52rem]:border-t @max-[52rem]:border-border">{side}</aside>}
         </div>
       </div>
     </Tabs.Root>

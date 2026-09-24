@@ -11,7 +11,7 @@ import { ActBar, DetailScroll } from "./act-parts";
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 
 const SELECT =
-  "h-7 min-w-0 max-w-[220px] rounded-sm border border-input bg-surface px-1.5 text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "h-7 min-w-0 max-w-[220px] rounded-sm border border-input bg-surface px-1.5 text-meta outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const areaName = (g: DirectoryGap) => [g.subject ?? label(g.domain), g.line_of_business ? label(g.line_of_business) : null].filter(Boolean).join(" · ");
@@ -22,7 +22,7 @@ function GapRow({ gap, people, name, busy, run }: { gap: DirectoryGap; people: A
   const role = gap.need === "owner" ? "primary" : "backup";
   const detail = gap.need === "owner" ? (gap.left.length ? `${gap.left.join(" and ")} left` : "no owner") : `owner ${gap.owner}, no backup`;
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border py-2 text-[13px]">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border py-2 text-table">
       <span className="min-w-0 flex-1">
         {areaName(gap)} <span className="text-muted-foreground">· {detail}</span>
       </span>
@@ -98,16 +98,16 @@ export function DirectoryGapsForm({
       <DetailScroll>
         {head}
         {error && (
-          <p role="alert" className="mt-3 text-[13px] text-gov-contradicts">
+          <p role="alert" className="mt-3 text-table text-gov-contradicts">
             {error}
           </p>
         )}
         {leavers.length > 0 && (
           <section aria-label="People who left" className="mt-5">
-            <h3 className="text-[13px] font-semibold">Left with open work</h3>
+            <h3 className="text-table font-semibold">Left with open work</h3>
             <ul className="mt-1">
               {leavers.map((l) => (
-                <li key={l.person_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border py-2 text-[13px]">
+                <li key={l.person_id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border py-2 text-table">
                   <span className="min-w-0 flex-1">
                     {l.name}{" "}
                     <span className="text-muted-foreground">
@@ -129,7 +129,7 @@ export function DirectoryGapsForm({
                       Move to {l.successor.name}
                     </Button>
                   ) : (
-                    <span className="text-xs text-muted-foreground">{l.questions.length ? "Name an owner for their area first" : "Draft the SME questions again for the new owner"}</span>
+                    <span className="text-meta text-muted-foreground">{l.questions.length ? "Name an owner for their area first" : "Draft the SME questions again for the new owner"}</span>
                   )}
                 </li>
               ))}
@@ -138,7 +138,7 @@ export function DirectoryGapsForm({
         )}
         {owners.length > 0 && (
           <section aria-label="Subject areas without an owner" className="mt-5">
-            <h3 className="text-[13px] font-semibold">No owner</h3>
+            <h3 className="text-table font-semibold">No owner</h3>
             <ul className="mt-1">
               {owners.map((g) => (
                 <GapRow key={`${g.domain}|${g.subject}|${g.line_of_business}`} gap={g} people={people} name={name} busy={pending} run={run} />
@@ -148,7 +148,7 @@ export function DirectoryGapsForm({
         )}
         {backups.length > 0 && (
           <section aria-label="Subject areas without a backup" className="mt-5">
-            <h3 className="text-[13px] font-semibold">No backup</h3>
+            <h3 className="text-table font-semibold">No backup</h3>
             <ul className="mt-1">
               {backups.map((g) => (
                 <GapRow key={`${g.domain}|${g.subject}|${g.line_of_business}`} gap={g} people={people} name={name} busy={pending} run={run} />
