@@ -40,15 +40,15 @@ async function Answers({ q }: { q: string }) {
   const db = getDb();
   const result = await askLibrary(db, gateway, q, `ask-${randomUUID()}`);
   if (!result.hits.length) {
-    return <EmptyState variant="panel" title="Nothing in the library answers this yet" body="No usable entry shares enough words with the question. Try other words, or ask the topic's owner." action={<TextLink href="/content">Open the Library</TextLink>} />;
+    return <EmptyState variant="panel" title="Nothing in the library answers this yet" body="No usable entry is close enough to the question. Try other words, or ask the topic's owner." action={<TextLink href="/content">Open the Library</TextLink>} />;
   }
   const perAnswer = await estimatedAskCostUsd(db, q, result.hits.map((h) => h.content_item_id));
   return (
     <section aria-label="Closest entries" className="flex flex-col gap-4">
       <p className="text-meta text-muted-foreground">
         {result.ranked_by === "jev"
-          ? `The ${result.hits.length} best of ${result.matched} entries that share its words, ranked by Jev.`
-          : `Ranked by shared words only: Jev couldn't read them just now.`}
+          ? `The ${result.hits.length} best of ${result.matched} close entries, ranked by Jev.`
+          : `Ranked by search only: Jev couldn't read them just now.`}
       </p>
       <ol className="flex flex-col divide-y divide-border border-y border-border">
         {result.hits.map((h, i) => (

@@ -4,7 +4,8 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { LineOfBusiness } from "@/lib/domain/enums";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { inArray } from "drizzle-orm";
-import { UNUSABLE_TRUST, searchContent, type SearchHit, type TrustStatus } from "./search";
+import { UNUSABLE_TRUST, type SearchHit, type TrustStatus } from "./search";
+import { POOL_SIZE, findCandidates, type MeaningSearch, type PoolHit } from "./candidates";
 import { ownAnswerIds } from "./own-answers";
 import { rerankWithJudge } from "./rerank";
 import { createRetrievalSnapshot, loadSnapshotSources, type SnapshotRow, type SnapshotSource } from "./snapshot";
@@ -24,9 +25,13 @@ export interface RetrieveInput {
   trust?: TrustStatus[];
   /** Defaults to true: drafting never reads rejected, replaced, expired or folded items (D-027). */
   usableOnly?: boolean;
+  /** How many candidates Jev reads (D-080: the pooled 30). */
   limit?: number;
   correlation_id?: string;
 }
+
+/** What retrieval may call. `judge` reranks; `generate` expands the question (D-080); `meaning` searches vectors (D-081). */
+export type RetrieveGateway = Pick<AiGateway, "judge"> & Partial<Pick<AiGateway, "generate">>;
 
 export interface RetrieveResult {
   snapshot: SnapshotRow;
@@ -35,20 +40,25 @@ export interface RetrieveResult {
 
 export async function retrieveForRequirement(
   db: Db,
-  gateway: Pick<AiGateway, "judge"> | undefined,
+  gateway: RetrieveGateway | undefined,
   input: RetrieveInput,
+  deps: { meaning?: MeaningSearch } = {},
 ): Promise<RetrieveResult> {
-  const limit = input.limit ?? 20;
+  const limit = input.limit ?? POOL_SIZE;
   const usableOnly = input.usableOnly ?? true;
   const filters = { lob: input.lob ?? null, domains: input.domains ?? null, trust: input.trust ?? null, usable_only: usableOnly };
-  const hits = searchContent(db, {
-    query: input.requirement_text,
-    lob: input.lob,
-    domains: input.domains,
-    trust: input.trust,
-    usableOnly,
-    limit,
-  });
+  const correlation_id = input.correlation_id ?? randomUUID();
+  const hits: PoolHit[] = await findCandidates(
+    db,
+    { gateway, meaning: deps.meaning },
+    {
+      question: input.requirement_text,
+      filters: { lob: input.lob, domains: input.domains, trust: input.trust, usableOnly },
+      rfp_id: input.rfp_id,
+      correlation_id,
+      pool: limit,
+    },
+  );
   // D-077: an answer written for this very requirement is always among the candidates, first when nothing reranks.
   const own = ownAnswerIds(db, input.requirement_id);
   const missing = [...own].filter((id) => !hits.some((h) => h.content_item_id === id));
@@ -74,7 +84,6 @@ export async function retrieveForRequirement(
         }))
     : [];
   const candidates = [...hits.filter((h) => own.has(h.content_item_id)), ...extra, ...hits.filter((h) => !own.has(h.content_item_id))].slice(0, Math.max(limit, own.size));
-  const correlation_id = input.correlation_id ?? randomUUID();
   const ranked = await rerankWithJudge(gateway, input.requirement_text, candidates, {
     rfp_id: input.rfp_id,
     correlation_id,
@@ -103,8 +112,19 @@ export async function retrieveForRequirement(
         hit_count: ranked.length,
         reranked: ranked.some((h) => h.score !== null),
         filters,
+        // D-080: how many candidates each way of finding contributed that the others missed.
+        found_only_by: foundOnlyBy(hits),
       },
     })
     .run();
   return { snapshot, sources: loadSnapshotSources(db, snapshot.retrieval_snapshot_id) };
+}
+
+function foundOnlyBy(hits: PoolHit[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const h of hits) {
+    const arms = Object.keys(h.found_by);
+    if (arms.length === 1) out[arms[0]] = (out[arms[0]] ?? 0) + 1;
+  }
+  return out;
 }

@@ -94,6 +94,8 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
     generateCalls,
     judgeStates,
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, _input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
+      // D-080: retrieval's question expansion is not a drafting call; it finds nothing extra here.
+      if (task.id === "AI-TASK-013") throw new Error("no expansion in this test");
       generateCalls.push(opts);
       script.onGenerate?.(generateCalls.length);
       if (script.failAfter !== undefined && generateCalls.length > script.failAfter) throw new SpendCeilingError("openai", 10.5, 10);
