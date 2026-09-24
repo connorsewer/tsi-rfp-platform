@@ -14,6 +14,7 @@ import { judgeSubjects } from "@/lib/write/subject-judge";
 import { fillDefaultOwners } from "@/lib/write/owners";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
+import { readAddendumChanges } from "@/lib/ingest/addendum-impact";
 
 /**
  * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
@@ -86,7 +87,9 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
   inventory: async (db, gateway, rfp_id, correlation_id) => {
     const r = await runInventory(gateway, db, rfp_id, correlation_id);
-    return `Inventory done: ${plural(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}.`;
+    // AI plan phase 3: a file added after the questions were read is read for questions it changes without naming them.
+    const read = await readAddendumChanges(db, gateway, rfp_id, correlation_id).catch(() => 0);
+    return `Inventory done: ${plural(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${plural(read, "addendum passage")} against the questions` : ""}.`;
   },
   coverage: async (db, gateway, rfp_id, correlation_id) => coverageSentence(await readCoverage(db, gateway, rfp_id, correlation_id)),
   decision_package: async (db, gateway, rfp_id, correlation_id) => {

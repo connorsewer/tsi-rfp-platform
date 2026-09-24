@@ -85,7 +85,10 @@ export function AddendumCheck({
                             {canSend ? "Send the answer back for another look" : m.response_item_id ? "Already back with its drafter" : "Not drafted yet, so the draft will read it"}
                           </span>
                         </span>
-                        <span className="text-xs text-muted-foreground">{m.excerpt}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {m.by === "jev" && <span className="text-foreground">Doesn&rsquo;t name the question; Jev reads it as changing it. </span>}
+                          {m.excerpt}
+                        </span>
                       </span>
                     </label>
                   </li>

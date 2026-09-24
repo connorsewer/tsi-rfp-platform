@@ -3,6 +3,11 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_chunks, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { storedJudgeRead } from "@/lib/ai-gateway/judge";
+import { readNoul } from "@/lib/ai-gateway/judge-read";
+import { mapLimit } from "@/lib/concurrency";
+import { bestPassage, contentWords } from "@/lib/draft/sentences";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
 import { dayInZone, timeInZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
@@ -21,6 +26,8 @@ export interface AddendumMention {
   /** The latest answer's status, or null when nothing is drafted yet. */
   answer_status: string | null;
   response_item_id: string | null;
+  /** How it was found: the addendum names the question, or Jev read a passage as changing it without naming it. */
+  by?: "label" | "jev";
 }
 
 export interface AddendumDate {
@@ -98,6 +105,81 @@ function fileText(db: Db, package_item_id: string): string {
     .join("\n");
 }
 
+/**
+ * AI plan phase 3. An addendum often changes a question without naming its number ("the
+ * insurance minimum is now $5M"). For each question it doesn't name, the passage that shares
+ * the most of the question's words is a candidate when it shares at least half of them, and Jev
+ * reads whether it changes what the question asks. Reads happen once, in the background when
+ * files are added (`readAddendumChanges`); the page only looks up stored reads, so opening it
+ * never spends anything.
+ */
+export const ADDENDUM_QUESTION: JudgeQuestion = {
+  kind: "noul",
+  id: "changes",
+  question: "Does this addendum passage change, clarify or add to what the question asks, or how it must be answered?",
+};
+/** Jev's read at or above which an unnamed question counts as changed. */
+export const ADDENDUM_CHANGES_ACCEPT = 0.7;
+const CANDIDATE_OVERLAP = 0.5;
+const MAX_CANDIDATES = 30;
+const PASSAGE_CHARS = 700;
+
+export interface AddendumCandidate {
+  requirement_id: string;
+  state: { question: string; addendum_passage: string };
+}
+
+export function addendumCandidates(text: string, reqs: Array<{ requirement_id: string; requirement_text: string }>, named: Set<string>): AddendumCandidate[] {
+  if (!text.trim()) return [];
+  return reqs
+    .filter((r) => !named.has(r.requirement_id) && new Set(contentWords(r.requirement_text)).size >= 4)
+    .map((r) => ({ r, p: bestPassage(r.requirement_text, text, PASSAGE_CHARS) }))
+    .filter(({ p }) => p.overlap >= CANDIDATE_OVERLAP)
+    .sort((a, b) => b.p.overlap - a.p.overlap)
+    .slice(0, MAX_CANDIDATES)
+    .map(({ r, p }) => ({ requirement_id: r.requirement_id, state: { question: r.requirement_text, addendum_passage: p.text.trim() } }));
+}
+
+/** The sentence of a passage that shares the most of the question's words, for the line a person reads. */
+export function closestSentence(question: string, passage: string): string {
+  const want = new Set(contentWords(question));
+  const sentences = passage.split(/(?<=[.!?])\s+|\n+/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const score = (x: string) => contentWords(x).filter((w) => want.has(w)).length;
+  return sentences.reduce((best, x) => (score(x) > score(best) ? x : best), sentences[0] ?? passage.trim());
+}
+
+function questionsOf(db: Db, rfp_id: string) {
+  return db
+    .select()
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
+    .orderBy(asc(requirements.ordinal))
+    .all();
+}
+
+function namedIn(text: string, reqs: Array<typeof requirements.$inferSelect>): Set<string> {
+  return new Set(reqs.filter((r) => (r.source_label ? labelPattern(r.source_label)?.test(text) : false)).map((r) => r.requirement_id));
+}
+
+/** Reads every unchecked addendum's candidates with Jev and stores the reads. Returns how many were read. */
+export async function readAddendumChanges(db: Db, gateway: Pick<AiGateway, "judge">, rfp_id: string, correlation_id: string): Promise<number> {
+  const reqs = questionsOf(db, rfp_id);
+  let read = 0;
+  for (const a of addendaToCheck(db, rfp_id)) {
+    const text = fileText(db, a.package_item_id);
+    const todo = addendumCandidates(text, reqs, namedIn(text, reqs)).filter((c) => !storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]));
+    await mapLimit(todo, 4, async (c) => {
+      try {
+        await gateway.judge(c.state, [ADDENDUM_QUESTION], { rfp_id, correlation_id, cache: true });
+        read++;
+      } catch {
+        // A failed read leaves the question to the label match and the person reading the file.
+      }
+    });
+  }
+  return read;
+}
+
 export function impactOf(db: Db, rfp_id: string, package_item_id: string): AddendumImpact | null {
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -118,7 +200,27 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     if (!hit) continue;
     const found = latest.get(r.requirement_id);
     const a = found && found.status !== "not_started" ? found : undefined;
-    mentions.push({ requirement_id: r.requirement_id, label: r.source_label!, excerpt: excerptAt(text, hit.index, hit[0].length), answer_status: a?.status ?? null, response_item_id: a?.response_item_id ?? null });
+    mentions.push({ requirement_id: r.requirement_id, label: r.source_label!, excerpt: excerptAt(text, hit.index, hit[0].length), answer_status: a?.status ?? null, response_item_id: a?.response_item_id ?? null, by: "label" });
+  }
+  // Questions it changes without naming them, where Jev has already read the passage.
+  const named = new Set(mentions.map((m) => m.requirement_id));
+  const byId = new Map(reqs.map((r) => [r.requirement_id, r] as const));
+  for (const c of addendumCandidates(text, reqs, named)) {
+    const stored = storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]);
+    const p = stored ? readNoul(stored, ADDENDUM_QUESTION.id) : null;
+    if (p === null || p < ADDENDUM_CHANGES_ACCEPT) continue;
+    const r = byId.get(c.requirement_id)!;
+    const found = latest.get(r.requirement_id);
+    const a = found && found.status !== "not_started" ? found : undefined;
+    const passage = closestSentence(r.requirement_text, c.state.addendum_passage);
+    mentions.push({
+      requirement_id: r.requirement_id,
+      label: r.source_label ?? `#${r.ordinal + 1}`,
+      excerpt: passage.length > 280 ? `${passage.slice(0, 280)}…` : passage,
+      answer_status: a?.status ?? null,
+      response_item_id: a?.response_item_id ?? null,
+      by: "jev",
+    });
   }
 
   const dates: AddendumDate[] = [];
@@ -209,9 +311,11 @@ export function checkAddendum(
   }
 
   let sent = 0;
-  const reason = `${impact.name} mentions this question. Read it against the addendum before approving.`;
   for (const m of impact.mentions.filter((x) => x.response_item_id && input.send_back.includes(x.requirement_id))) {
     if (m.answer_status === "needs_source") continue;
+    const reason = m.by === "jev"
+      ? `${impact.name} reads as changing this question without naming it. Read it against the addendum before approving.`
+      : `${impact.name} mentions this question. Read it against the addendum before approving.`;
     if (sendBack(db, { response_item_id: m.response_item_id!, actor_id: input.actor_id, reason }).ok) sent += 1;
   }
 

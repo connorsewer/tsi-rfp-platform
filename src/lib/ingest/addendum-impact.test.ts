@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { addendaToCheck, addendumMentionsFor, checkAddendum, impactOf } from "./addendum-impact";
+import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { judgePromptHash } from "@/lib/ai-gateway/judge";
+import { addendaToCheck, addendumCandidates, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges } from "./addendum-impact";
 
 const NIKKI = "nikki.parker";
 const EARLY = "2026-09-01T12:00:00.000Z";
@@ -115,5 +117,59 @@ describe("addendaToCheck and checkAddendum", () => {
   it("needs a named person", () => {
     const { db, rfp, addendum } = seed(ADDENDUM);
     expect(checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: " ", apply_dates: [], send_back: [] }).ok).toBe(false);
+  });
+});
+
+describe("changes an addendum makes without naming the question (AI plan phase 3)", () => {
+  const INSURANCE = "Describe the commercial general liability insurance coverage limits the vendor will carry.";
+  const TEXT = "Addendum 3. The minimum commercial general liability insurance coverage the vendor must carry is now $5,000,000 per occurrence.";
+
+  function withInsurance() {
+    const s = seed(TEXT);
+    const q = s.db
+      .insert(S.requirements)
+      .values({ rfp_id: s.rfp.rfp_id, ordinal: 9, requirement_text: INSURANCE, normalized_requirement: "x", category: "legal", source_label: "7.03", created_at: "2026-09-02T12:00:00.000Z" })
+      .returning()
+      .get();
+    const answer = s.db.insert(S.response_items).values({ rfp_id: s.rfp.rfp_id, requirement_id: q.requirement_id, response_text: "TSI carries $2M.", status: "drafted" }).returning().get();
+    return { ...s, q, answer };
+  }
+
+  it("offers the passage that shares the question's words as a candidate", () => {
+    const { q } = withInsurance();
+    const c = addendumCandidates(TEXT, [{ requirement_id: q.requirement_id, requirement_text: INSURANCE }], new Set());
+    expect(c).toHaveLength(1);
+    expect(c[0].state.addendum_passage).toContain("$5,000,000");
+    expect(addendumCandidates(TEXT, [{ requirement_id: "x", requirement_text: "Describe your data backup and recovery process in detail." }], new Set())).toEqual([]);
+  });
+
+  it("lists the question once Jev has read the passage as changing it, and sends the answer back with that reason", async () => {
+    const { db, rfp, addendum, q, answer } = withInsurance();
+    // Nothing read yet: the page spends nothing and shows only what the addendum names.
+    expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.mentions.map((m) => m.label)).toEqual([]);
+    const gateway = {
+      judge: async (state: Record<string, unknown>, questions: JudgeQuestion[]) => {
+        db.insert(S.ai_runs)
+          .values({ correlation_id: "t", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev-test", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers: [{ id: "changes", kind: "noul", probability: 0.93 }] } })
+          .run();
+        return {} as never;
+      },
+    };
+    expect(await readAddendumChanges(db, gateway, rfp.rfp_id, "t")).toBe(1);
+    const impact = impactOf(db, rfp.rfp_id, addendum.package_item_id)!;
+    expect(impact.mentions).toEqual([expect.objectContaining({ requirement_id: q.requirement_id, label: "7.03", by: "jev", response_item_id: answer.response_item_id })]);
+    // A second pass reads nothing again.
+    expect(await readAddendumChanges(db, gateway, rfp.rfp_id, "t")).toBe(0);
+    const r = checkAddendum(db, { rfp_id: rfp.rfp_id, package_item_id: addendum.package_item_id, actor_id: NIKKI, apply_dates: [], send_back: [q.requirement_id] });
+    expect(r.message).toContain("1 answer sent back");
+    const sent = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.sent_back")).get()!;
+    expect(sent.reason).toContain("reads as changing this question without naming it");
+  });
+});
+
+describe("closestSentence", () => {
+  it("shows the sentence that matches the question, not the addendum's preamble", () => {
+    const passage = "Addendum No. 3. This addendum forms part of the RFP.\nSGI data may be hosted in Canada or in the United States if encrypted.\nThe meeting room has changed.";
+    expect(closestSentence("The proponent must host their data in Canada.", passage)).toBe("SGI data may be hosted in Canada or in the United States if encrypted.");
   });
 });
