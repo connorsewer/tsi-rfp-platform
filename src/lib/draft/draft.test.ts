@@ -9,11 +9,11 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
-import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftResponse, enforceFrozenCitations, lobFilter } from "./draft";
+import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, lobFilter } from "./draft";
 import { withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
-import { draftAll } from "./batch";
+import { draftAll, requirementsNeedingDraft, stopDrafting } from "./batch";
 
 const SOURCES = [
   { title: "Do you enforce multi-factor authentication?", body: "TSI uses Entrust Identity Guard for two-factor authentication for remote users." },
@@ -79,6 +79,10 @@ interface StubScript {
   stale?: number;
   /** The judge's commits-TSI read (D-044). Without it there is no read. */
   binding?: number;
+  /** The model declines every draft (W-04). */
+  decline?: boolean;
+  /** Called on each generate, e.g. to press Stop mid-run. */
+  onGenerate?: (n: number) => void;
 }
 
 function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
@@ -90,13 +94,16 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
     judgeStates,
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, _input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       generateCalls.push(opts);
+      script.onGenerate?.(generateCalls.length);
       if (script.failAfter !== undefined && generateCalls.length > script.failAfter) throw new SpendCeilingError("openai", 10.5, 10);
       if (script.crashAfter !== undefined && generateCalls.length > script.crashAfter) throw new Error("The OpenAI provider refused the call: 503");
       const claims = (script.claims ?? [{ claim_text: "TSI uses two-factor authentication for remote users.", source_ids: opts.source_reference_ids ?? [] }]).map((c) => ({
         ...c,
         support_class: "direct_source" as const,
       }));
-      const output = {
+      const output = script.decline
+        ? { status: "cannot_complete_safely", failure: { reason_code: "insufficient_sources", summary: "The sources don't say how long records are kept." }, result: null }
+        : {
         status: "ok",
         failure: null,
         result: {
@@ -418,12 +425,34 @@ describe("draftAll", () => {
     const { db, rfp_id } = seedQueue();
     const result = await draftAll(db, stubGateway({ failAfter: 1 }), rfp_id, "c1", { limit: 4 });
     expect(result.drafted).toBe(1);
-    expect(result.stopped_reason).toContain("Spend ceiling");
+    expect(result.stopped_reason).toContain("spend limit");
     expect(result.stopped_reason).toContain("3 of 4");
     expect(result.remaining).toBe(3);
     const job = db.select().from(jobs).where(eq(jobs.job_id, result.job_id)).get()!;
     expect(job.status).toBe("failed");
-    expect(job.error).toContain("Spend ceiling");
+    expect(job.error).toContain("spend limit");
+  });
+
+  it("W-04: keeps each decline and skips it next run, without the reason code", async () => {
+    const { db, rfp_id } = seedQueue();
+    const first = await draftAll(db, stubGateway({ decline: true }), rfp_id, "c1");
+    expect(first.drafted).toBe(0);
+    expect(first.skipped[0].reason).toBe("The sources don't say how long records are kept.");
+    const declines = draftDeclines(db, rfp_id);
+    expect(declines.size).toBe(4);
+    expect(requirementsNeedingDraft(db, rfp_id)).toHaveLength(0);
+    const again = stubGateway();
+    await draftAll(db, again, rfp_id, "c2");
+    expect(again.generateCalls).toHaveLength(0);
+  });
+
+  it("W-04: Stop ends the run between drafts and keeps what it drafted", async () => {
+    const { db, rfp_id } = seedQueue();
+    const job_id = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c1", status: "running", started_at: new Date().toISOString() }).returning().get().job_id;
+    const result = await draftAll(db, stubGateway({ onGenerate: (n) => n === 2 && stopDrafting(db, rfp_id) }), rfp_id, "c1", { job_id });
+    expect(result.drafted).toBe(2);
+    expect(result.remaining).toBe(2);
+    expect(db.select().from(jobs).where(eq(jobs.job_id, job_id)).get()!.status).toBe("cancelled");
   });
 });
 

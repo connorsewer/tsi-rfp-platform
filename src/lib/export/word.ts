@@ -5,6 +5,7 @@ import { AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, P
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { parseInline } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 
 /**
@@ -49,7 +50,12 @@ export const para = (t: string, o: Parameters<typeof text>[1] & { after?: number
 export const heading = (t: string) =>
   new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 360, after: 120 }, children: [text(t, { size: 24, bold: true, color: DARK })] });
 
-/** One paragraph per blank-line block; a single newline inside a block is a line break. */
+/**
+ * One paragraph per blank-line block; a single newline inside a block is a line break.
+ * D-060: **bold** and *italic* become real bold and italic runs, and read back as the same
+ * marks (upload.ts). Bullets and numbers stay as the typed "• " and "1. ", so a copy that
+ * comes back unedited matches its words exactly.
+ */
 function bodyParagraphs(body: string): Paragraph[] {
   const blocks = xmlSafe(body).split(/\n{2,}/).filter((b) => b.trim());
   if (!blocks.length) return [new Paragraph({ spacing: { after: 120 }, children: [text("")] })];
@@ -57,7 +63,12 @@ function bodyParagraphs(body: string): Paragraph[] {
     (block) =>
       new Paragraph({
         spacing: { after: 120 },
-        children: block.split("\n").map((line, i) => new TextRun({ text: line, font: FONT, size: 21, color: INK, break: i > 0 ? 1 : undefined })),
+        children: block.split("\n").flatMap((line, i) => {
+          const spans = parseInline(line);
+          return (spans.length ? spans : [{ text: "" }]).map(
+            (s, j) => new TextRun({ text: s.text, font: FONT, size: 21, color: INK, bold: s.bold || undefined, italics: s.italic || undefined, break: i > 0 && j === 0 ? 1 : undefined }),
+          );
+        }),
       }),
   );
 }

@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, notInArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
-import { SpendCeilingError, type AiGateway } from "@/lib/ai-gateway/contracts";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { ai_runs, jobs, requirements, response_items } from "@/lib/domain/schema";
 import { startJob, withExpiry } from "@/lib/extract/jobs";
-import { draftResponse, draftingRefusal } from "./draft";
+import { plainError } from "@/lib/ai-gateway/plain-error";
+import { draftDeclines, draftResponse, draftingRefusal } from "./draft";
 import { checkCitations } from "./citation-check";
 
 /**
@@ -21,8 +22,10 @@ export interface DraftAllOptions {
   job_id?: string;
 }
 
-/** Drafts one click starts. Small, because each draft is retrieval, a reasoning call and one judge call per claim. */
-export const DRAFTS_PER_CLICK = 3;
+/**
+ * Audit W-04. One click drafts the whole queue as one background run, with its cost said before
+ * the click and a Stop the run checks between drafts. The ceiling still stops it cleanly.
+ */
 
 export interface DraftAllResult {
   job_id: string;
@@ -34,8 +37,17 @@ export interface DraftAllResult {
   cost_usd: number;
 }
 
-/** Question requirements with no response item yet, in the package's own order. */
+/**
+ * Question requirements with no response item yet, in the package's own order. A question the
+ * drafter already declined is left out (W-04): retrying it pays for retrieval again to learn the
+ * same thing. "Draft this answer" on the question itself still tries it.
+ */
 export function requirementsNeedingDraft(db: Db, rfp_id: string) {
+  const declined = draftDeclines(db, rfp_id);
+  return requirementsWithoutAnswer(db, rfp_id).filter((r) => !declined.has(r.requirement_id));
+}
+
+function requirementsWithoutAnswer(db: Db, rfp_id: string) {
   const drafted = db
     .select({ requirement_id: response_items.requirement_id })
     .from(response_items)
@@ -61,6 +73,7 @@ export async function draftAll(
   let cost_usd = 0;
   let stopped_reason: string | null = null;
   let batchSize = 0;
+  let cancelled = false;
 
   try {
     const refusal = draftingRefusal(db, rfp_id);
@@ -69,11 +82,16 @@ export async function draftAll(
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
     db.update(jobs)
-      .set({ payload: { queued: batch.length, outstanding: queue.length }, progress_message: `${batch.length} to draft` })
+      .set({ payload: { queued: batch.length, outstanding: queue.length, heartbeat_at: new Date().toISOString() }, progress_message: `${batch.length} to draft` })
       .where(eq(jobs.job_id, job_id))
       .run();
 
     for (const [i, requirement] of batch.entries()) {
+      // W-04: Stop marks the job cancelled; the run ends between drafts, never mid-draft.
+      if (db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job_id)).get()?.status === "cancelled") {
+        cancelled = true;
+        break;
+      }
       try {
         const result = await draftResponse(db, gateway, { rfp_id, requirement_id: requirement.requirement_id, correlation_id });
         cost_usd += result.cost_usd;
@@ -83,24 +101,23 @@ export async function draftAll(
           cost_usd += (await checkCitations(db, gateway, result.response_item.response_item_id, correlation_id)).cost_usd;
         } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
       } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        stopped_reason = `${err instanceof SpendCeilingError ? message : `Stopped: ${message}`} ${batch.length - i} of ${batch.length} were not drafted.`;
+        stopped_reason = `${plainError(err)} ${batch.length - i} of ${batch.length} were not drafted.`;
         break;
       }
       db.update(jobs)
-        .set({ progress: (i + 1) / batch.length, progress_message: `${drafted} drafted, ${skipped.length} skipped` })
+        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, batch.length), payload: { queued: batch.length, heartbeat_at: new Date().toISOString() } })
         .where(eq(jobs.job_id, job_id))
         .run();
     }
   } catch (err) {
-    stopped_reason = err instanceof Error ? err.message : String(err);
+    stopped_reason = plainError(err);
   } finally {
     const remaining = requirementsNeedingDraft(db, rfp_id).length;
     db.update(jobs)
       .set({
-        status: stopped_reason ? "failed" : "succeeded",
-        progress: stopped_reason ? (drafted + skipped.length) / Math.max(batchSize, 1) : 1,
-        progress_message: stopped_reason ?? `${drafted} drafted, ${skipped.length} skipped, ${remaining} still without a draft`,
+        status: cancelled ? "cancelled" : stopped_reason ? "failed" : "succeeded",
+        progress: stopped_reason || cancelled ? (drafted + skipped.length) / Math.max(batchSize, 1) : 1,
+        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
         error: stopped_reason,
         result: { drafted, skipped: skipped.length, remaining, cost_usd },
         finished_at: new Date().toISOString(),
@@ -110,6 +127,20 @@ export async function draftAll(
   }
 
   return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd };
+}
+
+/** "12 of 40 drafted, 3 the library couldn't answer". */
+function progressLine(drafted: number, declined: number, of?: number): string {
+  const d = of ? `${drafted} of ${of} drafted` : `${drafted} drafted`;
+  return declined ? `${d}, ${declined} the library couldn't answer` : d;
+}
+
+/** Stop a drafting run between drafts. Its drafts so far stay. */
+export function stopDrafting(db: Db, rfp_id: string): boolean {
+  const job = latestDraftingJob(db, rfp_id);
+  if (!job || (job.status !== "running" && job.status !== "queued")) return false;
+  db.update(jobs).set({ status: "cancelled", progress_message: "Stopping after the draft in progress" }).where(eq(jobs.job_id, job.job_id)).run();
+  return true;
 }
 
 /** A stale `running` row reads as failed. */

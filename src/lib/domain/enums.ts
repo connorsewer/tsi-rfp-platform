@@ -89,6 +89,8 @@ export const INTAKE_REVIEW_OUTCOME = [
   "routed",
   "parked",
   "converted_to_rfp_opportunity",
+  /** I-02: an addendum or Q&A for an RFP already on file; its files join that package. */
+  "added_to_rfp",
   "pending",
 ] as const;
 export const INTAKE_STATE = [
@@ -99,6 +101,7 @@ export const INTAKE_STATE = [
   "parked",
   "closed_pre_zoho",
   "converted_to_rfp",
+  "added_to_rfp",
 ] as const;
 
 // RfpOpportunity
@@ -369,14 +372,14 @@ export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelle
 
 /** Workflow event types in use. The column is free text; new modules add here first (day-1 review S3). */
 export const WORKFLOW_EVENT_TYPES = [
-  "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted",
+  "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted", "intake_event.added_to_rfp",
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.text_extracted", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
   "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived",
-  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back",
+  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined",
   "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
   "person.away_set", "domain_owner.named",

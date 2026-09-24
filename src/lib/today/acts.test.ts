@@ -147,7 +147,8 @@ describe("openActs", () => {
     expect(by("waiting_sme").title).toBe("Dani Smathers: MFA coverage");
     expect(by("waiting_sme").objectLabel).toContain("you approved dispatch, nothing was sent");
     expect(by("approve_dispatch").title).toBe("Approve SME question to Dani Smathers");
-    expect(by("classify_intake").title).toBe("Classify 2 intake items");
+    // A read item still waits on a person (audit I-01), so the classified one counts too.
+    expect(by("classify_intake").title).toBe("Decide 3 intake items");
     expect(by("library_review").title).toBe("Continue the top-100 review");
     expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
     expect(by("review_answers").href).toMatch(/\/drafting\?filter=review$/);
@@ -174,6 +175,16 @@ describe("openActs", () => {
     expect(group("waiting_sme")).toBe("waiting");
     expect(acts.find((a) => a.kind === "record_decision")!.dueText).toBe("Overdue");
     expect(acts.find((a) => a.kind === "assign_owner")!.dueText).toBe("Today");
+  });
+
+  it("never ranks the weekly library batch above an RFP act (audit T-05)", () => {
+    const { db } = seed();
+    const acts = openActs(db, NIKKI, NOW);
+    const lib = acts.findIndex((a) => a.kind === "library_review");
+    expect(acts[lib].group).toBe("anytime");
+    expect(acts[lib].dueText).toBe("Weekly");
+    const lastRfp = acts.map((a, i) => (a.rfpId && a.group !== "waiting" ? i : -1)).reduce((m, i) => Math.max(m, i), -1);
+    expect(lib).toBeGreaterThan(lastRfp);
   });
 
   it("orders groups, then due ascending, then the priority rule", () => {

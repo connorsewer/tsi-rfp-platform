@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { beforeApproveMany, type BeforeApprove } from "@/lib/library/before-approve";
 import { content_items, extracted_fields, intake_events, people, portal_checklists, requirements, response_items } from "@/lib/domain/schema";
@@ -6,7 +6,7 @@ import { encodeFlag, type GovEncoding } from "@/components/tsi/governance-map";
 import { lobText, originLabel, topicLabel, typeLabel } from "@/components/library/labels";
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
-import { suggestedOutcome } from "@/lib/intake/outcomes";
+import { decisionItem, type IntakeDecisionItem } from "@/lib/intake/intake-view";
 import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { storedBinding } from "@/lib/review/binding";
@@ -83,9 +83,7 @@ export function attestDefaults(db: Db, rfpId: string): AttestDefaults | null {
   };
 }
 
-export interface IntakeQueueItem {
-  id: string;
-  subject: string;
+export interface IntakeQueueItem extends IntakeDecisionItem {
   received: string;
   channel: string;
   sender: string | null;
@@ -97,23 +95,22 @@ export interface IntakeQueueItem {
   classification: string | null;
   rationale: string | null;
   confidence: number | null;
-  suggestedOutcome: string | null;
-  suggestedLob: string | null;
   duplicateOf: string | null;
-  /** Prefill for Convert to RFP, the Intake page's own defaults. */
-  convert: { rfp_name: string; issuer_name: string };
 }
 
-/** Every unclassified intake row, oldest first: the classify_intake act's queue. */
+/**
+ * Every intake item still waiting on a person, oldest first: the classify_intake act's queue.
+ * Read or not (I-01 reads on arrival), an item stays here until someone records its outcome.
+ */
 export function intakeQueue(db: Db): IntakeQueueItem[] {
-  const rows = db.select().from(intake_events).where(eq(intake_events.state, "received")).orderBy(asc(intake_events.received_datetime)).all();
+  const rows = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
   const failures = classificationFailures(db);
   return rows.map((r) => {
     const detail = intakeDetail(db, r.intake_event_id);
-    const read = r.classification !== "unclassified" && !failures.has(r.intake_event_id);
+    const failed = failures.has(r.intake_event_id);
+    const read = r.classification !== "unclassified" && !failed;
     return {
-      id: r.intake_event_id,
-      subject: r.subject_line ?? "No subject",
+      ...decisionItem(db, r, failed),
       received: r.received_datetime,
       channel: r.source_channel,
       sender: r.sender_name,
@@ -124,10 +121,7 @@ export function intakeQueue(db: Db): IntakeQueueItem[] {
       classification: read ? r.classification : null,
       rationale: read ? r.recommendation_rationale : null,
       confidence: read ? r.recommendation_confidence : null,
-      suggestedOutcome: read ? suggestedOutcome(r.recommended_action) : null,
-      suggestedLob: read ? r.recommended_line_of_business : null,
       duplicateOf: r.duplicate_of_intake_event_id,
-      convert: { rfp_name: r.subject_line ?? "", issuer_name: r.sender_name ?? r.source_name ?? "" },
     };
   });
 }

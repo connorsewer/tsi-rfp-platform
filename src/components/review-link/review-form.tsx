@@ -7,6 +7,7 @@ import { markersForEditing } from "@/components/write/citations";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -169,10 +170,10 @@ export function ReviewLinkForm({
 
       {action === "edit_and_approve" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.edit} className="text-[13px] font-medium">
+          <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-[13px] font-medium">
             {isLibraryItem ? "Your wording (saved as a new version of the entry; its owner approves it for use)" : "Your wording (saved as a new version of the answer)"}
           </label>
-          <Textarea id={ids.edit} value={edited} onChange={(e) => setEdited(e.target.value)} className="min-h-48 text-[15px] leading-6" />
+          <RichTextEditor id={ids.edit} ariaLabelledBy={`${ids.edit}-label`} value={edited} onChange={setEdited} contentClassName="min-h-48" />
         </div>
       )}
       {action === "approve_with_conditions" && (
@@ -180,7 +181,7 @@ export function ReviewLinkForm({
           <label htmlFor={ids.cond} className="text-[13px] font-medium">
             Conditions
           </label>
-          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20" placeholder="Canada only. Not for healthcare RFPs." />
+          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20 text-base sm:text-[13px]" placeholder="Canada only. Not for healthcare RFPs." />
         </div>
       )}
       {action === "ask_other_domain" && (
@@ -192,7 +193,7 @@ export function ReviewLinkForm({
             id={ids.domain}
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-[14px] focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h)"
+            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-base focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h) sm:text-[14px]"
           >
             <option value="" disabled>
               Choose a subject area
@@ -210,7 +211,7 @@ export function ReviewLinkForm({
           <label htmlFor={ids.reason} className="text-[13px] font-medium">
             {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
           </label>
-          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20" />
+          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20 text-base sm:text-[13px]" />
         </div>
       )}
 

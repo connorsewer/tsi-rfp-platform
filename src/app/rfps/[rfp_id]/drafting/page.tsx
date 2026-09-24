@@ -30,10 +30,11 @@ import { getDb } from "@/lib/domain/db";
 import { addendumMentionsFor } from "@/lib/ingest/addendum-impact";
 import { people } from "@/lib/domain/schema";
 import {
-  DRAFTS_PER_CLICK,
   estimatedDraftCostUsd,
   latestDraftingJob,
+  requirementsNeedingDraft,
 } from "@/lib/draft/batch";
+import { draftDeclines } from "@/lib/draft/draft";
 import { isJobLive } from "@/lib/extract/jobs";
 import { ownedDomains } from "@/lib/review/sme";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -44,7 +45,7 @@ import { questionCover } from "@/lib/write/owners";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction } from "./actions";
+import { draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction, stopDraftingRun } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { checkedVersions } from "@/lib/governance/run";
@@ -101,9 +102,9 @@ export default async function WriteAnswersPage({
   const detail = answerDetail(db, rfp_id, selectedId, query.version)!;
   const item = detail.item;
 
-  const remaining = rows.filter(
-    (r) => !r.status || r.status === "not_started",
-  ).length;
+  // W-04: the queue a run drafts, and the questions the library already couldn't answer.
+  const remaining = requirementsNeedingDraft(db, rfp_id).length;
+  const declined = draftDeclines(db, rfp_id).size;
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const job = latestDraftingJob(db, rfp_id);
   const drafting = isJobLive(job);
@@ -116,12 +117,13 @@ export default async function WriteAnswersPage({
   const unassigned = rows.filter((row) => !row.owner_id).length;
   const sections = [...rows.reduce((m, row) => m.set(row.section, (m.get(row.section) ?? 0) + 1), new Map<string, number>())].map(([section, count]) => ({ section, count }));
 
+  const declinedNote = declined ? ` · ${declined} the library couldn't answer` : "";
   const remainingHint =
-    remaining === 0
-      ? "Every question has a draft."
-      : drafting && job
-        ? `${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
-        : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * Math.min(remaining, DRAFTS_PER_CLICK))} for the next ${Math.min(remaining, DRAFTS_PER_CLICK)}` : ""}`;
+    drafting && job
+      ? `${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
+      : remaining === 0
+        ? `Every question the library can answer has a draft${declinedNote}.`
+        : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${declinedNote}`;
 
   const last = lastTime(db, rfp_id);
   const reused = item ? reusedFrom(db, item.response_item_id) : null;
@@ -189,6 +191,7 @@ export default async function WriteAnswersPage({
                 hint={remainingHint}
                 running={drafting}
                 run={draftRemainingAnswers}
+                stop={stopDraftingRun}
               />
               <OwnerSheet
                 rfpId={rfp_id}
@@ -342,7 +345,7 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet}>
                         <AnswerBody
                           text={item.response_text}
                           responseItemId={item.response_item_id}

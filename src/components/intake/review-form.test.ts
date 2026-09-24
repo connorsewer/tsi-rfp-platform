@@ -1,22 +1,31 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { OutcomeForm } from "./review-form";
+import { IntakeDecisionForm } from "./review-form";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {}, push() {}, replace() {} }) }));
-vi.mock("@/app/intake/actions", () => ({ classify: vi.fn(), convert: vi.fn(), review: vi.fn() }));
+vi.mock("@/app/intake/actions", () => ({ classify: vi.fn(), classifyWaiting: vi.fn(), convert: vi.fn(), review: vi.fn(), addToRfp: vi.fn() }));
 
-describe("Intake OutcomeForm (WO-UI-28)", () => {
-  const html = renderToStaticMarkup(createElement(OutcomeForm, { intake_event_id: "i", suggested: "passed_before_zoho" }));
+const item = {
+  id: "i",
+  subject: "Addendum 1",
+  suggestedOutcome: "added_to_rfp",
+  suggestedLob: null,
+  addendumFor: { rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health", why: "It mentions Unity Health." },
+  convert: { rfp_name: "Addendum 1", issuer_name: "Unity Health" },
+};
 
-  it("starts with no outcome checked", () => {
+describe("Intake decision form (WO-UI-28, audit I-02)", () => {
+  const html = renderToStaticMarkup(createElement(IntakeDecisionForm, { item, rfps: [{ rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health" }] }));
+
+  it("offers the same six outcomes as Today, none checked", () => {
     expect(html).not.toMatch(/<input[^>]*type="radio"[^>]*\schecked/);
-    expect(html).toContain("Route to an owner");
-    expect(html).toContain("Close, passed before Zoho");
+    for (const o of ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Close, not tracked", "Close, passed before Zoho"]) expect(html).toContain(o);
   });
 
-  it("marks the suggestion, and says why submit is off", () => {
+  it("marks the RFP an addendum names, and says why submit is off", () => {
     expect(html).toContain("suggested");
+    expect(html).toContain("Reads as an addendum to");
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
     expect(html).toContain("Choose an outcome.");
     expect(html).toContain("Records as");

@@ -10,7 +10,7 @@ const SUGGESTED = "inline-flex h-5 max-w-full items-center gap-1 rounded-xs bord
  */
 export function ClassificationChip({ classification, unavailable }: { classification: string; unavailable?: boolean }) {
   if (unavailable) return <span className="text-xs text-muted-foreground">Not scored</span>;
-  if (classification === "unclassified") return <span className="text-xs text-muted-foreground">Not classified yet</span>;
+  if (classification === "unclassified") return <span className="text-xs text-muted-foreground">Not read yet</span>;
   return (
     <span className={SUGGESTED}>
       <span className="truncate">{label(classification)}</span>

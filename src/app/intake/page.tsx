@@ -2,6 +2,7 @@ import { CircleAlert } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
 import { MailboxActions } from "@/components/intake/mailbox-actions";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
+import { ClassifyWaitingButton } from "@/components/intake/review-form";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import { intakeList } from "@/lib/intake/intake-view";
@@ -23,8 +24,9 @@ export default async function IntakePage() {
   // Never on a hosted copy: sample mail must not land among TSI's real intake (audit T-09).
   if (isDemoMode() && db.select().from(intake_events).limit(1).all().length === 0) seedIntakeQueue(db);
   const rows = intakeList(db);
-  const toClassify = rows.filter((r) => r.state === "received").length;
-  const failed = rows.filter((r) => r.failed).length;
+  const open = rows.filter((r) => r.open);
+  const unread = open.filter((r) => r.classification === "unclassified" && !r.failed).length;
+  const failed = open.filter((r) => r.failed).length;
   const mailbox = configuredMailboxSource().status();
 
   return (
@@ -33,10 +35,12 @@ export default async function IntakePage() {
         <div>
           <h1 className="text-lg font-semibold">Intake</h1>
           <p className="text-[13px] text-muted-foreground">
-            {rows.length} {rows.length === 1 ? "item" : "items"} · {toClassify} to classify · {rows.filter((r) => r.mine).length} waiting on a person
+            {open.length === 0 ? "Nothing waiting on a person" : `${open.length} waiting on a person`}
+            {unread > 0 ? ` · ${unread} not read yet` : ""}
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          {unread + failed > 0 && <ClassifyWaitingButton count={unread + failed} />}
           <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox} />
           <NewIntakeDialog />
         </div>
@@ -45,7 +49,7 @@ export default async function IntakePage() {
         <p role="status" className="mx-6 mb-3 flex items-start gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
           <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           <span>
-            <b className="font-medium">Classification unavailable, review manually.</b> The model provider refused {failed === 1 ? "one item" : `${failed} items`}; routing doesn&rsquo;t need it.
+            The classifier couldn&rsquo;t read {failed === 1 ? "one item" : `${failed} items`}. Route {failed === 1 ? "it" : "them"} by hand; nothing waits on it. Each item&rsquo;s page has the details.
           </span>
         </p>
       )}

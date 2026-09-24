@@ -125,6 +125,51 @@ export function enforceFrozenCitations(
   return { claims: kept, rejected, unsupported };
 }
 
+/**
+ * Audit W-04. A question the drafter declined, kept as an event: the batch run leaves it out of
+ * its queue until a person drafts it by hand or writes it, and Write can say why (W-05).
+ */
+function recordDecline(db: Db, input: DraftInput, d: { reason_code: string; reason: string; retrieval_snapshot_id: string; ai_run_id: string | null }): void {
+  db.insert(workflow_events)
+    .values({
+      correlation_id: input.correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: "response_item.draft_declined",
+      actor_type: "system",
+      actor_id: "draft.draftResponse",
+      reason: d.reason,
+      related_object_type: "requirement",
+      related_object_id: input.requirement_id,
+      metadata: { reason_code: d.reason_code, retrieval_snapshot_id: d.retrieval_snapshot_id, ai_run_id: d.ai_run_id },
+    })
+    .run();
+}
+
+export interface DraftDecline {
+  requirement_id: string;
+  reason: string;
+  reason_code: string;
+  at: string;
+}
+
+/** The latest decline per question that still has no answer, for the RFP. */
+export function draftDeclines(db: Db, rfp_id: string): Map<string, DraftDecline> {
+  const answered = new Set(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
+  const rows = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.draft_declined")))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const out = new Map<string, DraftDecline>();
+  for (const r of rows) {
+    const id = r.related_object_id;
+    if (!id || answered.has(id) || out.has(id)) continue;
+    out.set(id, { requirement_id: id, reason: r.reason ?? NO_RELEVANT_SOURCE, reason_code: String((r.metadata as { reason_code?: string } | null)?.reason_code ?? ""), at: r.event_at });
+  }
+  return out;
+}
+
 export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInput): Promise<DraftResult> {
   const empty = { response_item: null, retrieval_snapshot_id: null, ai_run_id: null, rejected_source_ids: [], stale_source_ids: [], cost_usd: 0, input_tokens: 0, output_tokens: 0 };
   const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
@@ -144,9 +189,11 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {
+    const reason = `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`;
+    recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
     return {
       status: "cannot_complete_safely",
-      reason: `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`,
+      reason,
       ...empty,
       retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
       stale_source_ids,
@@ -176,9 +223,12 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const usage = { cost_usd: run.usage.cost_usd ?? 0, input_tokens: run.usage.input_tokens, output_tokens: run.usage.output_tokens };
   if (run.output.status !== "ok" || !run.output.result) {
     const failure = run.output.failure;
+    // W-04: the decline is kept, so a batch run skips this question instead of paying for it again.
+    const reason = failure?.summary?.trim() || "The model returned no draft.";
+    recordDecline(db, input, { reason_code: failure?.reason_code ?? "no_draft", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id });
     return {
       status: "skipped",
-      reason: failure ? `${failure.reason_code}: ${failure.summary}` : "The model returned no draft.",
+      reason,
       ...empty,
       retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
       ai_run_id: run.ai_run_id,

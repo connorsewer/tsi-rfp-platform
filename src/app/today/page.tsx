@@ -1,4 +1,5 @@
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime } from "@/components/rfp/dates";
@@ -18,7 +19,8 @@ import { makeRecheckPacket } from "./recheck-actions";
 import { OwnerInlineForm } from "@/components/today/owner-inline-form";
 import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
 import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
-import { people } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
 import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
@@ -26,7 +28,8 @@ import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
-import { convert, review } from "@/app/intake/actions";
+import { addToRfp, convert, review } from "@/app/intake/actions";
+import { openRfps } from "@/lib/intake/addenda";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -192,7 +195,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={intakeQueue(db)} actorName={actor} nextHref={nextHref} head={head} review={review} convert={convert} />;
+    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, nextHref, head });
@@ -281,50 +284,73 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const view: TodayView = VIEWS.includes(one(query.view) as TodayView) ? (one(query.view) as TodayView) : "needs";
   const wanted = one(query.act) ?? null;
+  const facet = view === "done" ? null : (one(query.rfp) ?? null);
 
   const db = getDb();
   const now = new Date();
   const actor = actorName(DEMO_ACTOR_ID);
   const acts = requestActs(DEMO_ACTOR_ID);
-  const needs = acts.filter((a) => a.group !== "waiting");
-  const waiting = acts.filter((a) => a.group === "waiting");
+  const allNeeds = acts.filter((a) => a.group !== "waiting");
+  const allWaiting = acts.filter((a) => a.group === "waiting");
+  // Audit T-06: one RFP at a time, or the library's upkeep on its own.
+  const facetKey = (a: Act) => a.rfpId ?? "library";
+  const pool = view === "waiting" ? allWaiting : allNeeds;
+  const shortNames = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, rfpShortName(r)] as const));
+  const facets = [...Map.groupBy(pool, facetKey).entries()].map(([key, xs]) => ({
+    key,
+    label: key === "library" ? "Library" : (shortNames.get(key) ?? xs[0].rfpName ?? "RFP"),
+    count: xs.length,
+  }));
+  const inFacet = (a: Act) => !facet || facetKey(a) === facet;
+  const needs = allNeeds.filter(inFacet);
+  const waiting = allWaiting.filter(inFacet);
   const done = doneToday(db, DEMO_ACTOR_ID, now);
   const counts = { needs: needs.length, waiting: waiting.length, done: done.length };
 
   const list = view === "done" ? done : view === "waiting" ? waiting : needs;
-  const selectedIndex = Math.max(0, list.findIndex((a) => a.id === wanted));
+  const found = list.findIndex((a) => a.id === wanted);
+  const selectedIndex = Math.max(0, found);
   const selected = list[selectedIndex] ?? null;
-  const hrefs = list.map((a) => todayHref(view, a.id));
+  const hrefs = list.map((a) => todayHref(view, a.id, facet));
   // After an act is recorded, selection moves to the next item (or the previous one at the end).
   const nextId = list[selectedIndex + 1]?.id ?? list[selectedIndex - 1]?.id ?? null;
-  const nextHref = todayHref(view, nextId);
+  const nextHref = todayHref(view, nextId, facet);
 
   const dateLine = [
     now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }),
-    `${needs.length} need${needs.length === 1 ? "s" : ""} you`,
-    `${waiting.length} waiting on others`,
+    // Audit T-06: a sense of progress through the day.
+    done.length ? `${done.length} done of ${done.length + allNeeds.length}` : `${allNeeds.length} need${allNeeds.length === 1 ? "s" : ""} you`,
+    `${allWaiting.length} waiting on others`,
   ].join(" · ");
+  // Audit T-16: below 1024 px the list and the open act stack; an act picked from the list takes the screen.
+  const picked = found >= 0;
 
   const selectedAct = view !== "done" ? (selected as Act | null) : null;
   const selectedDone = view === "done" ? (selected as DoneAct | null) : null;
 
   return (
     <div data-bleed className="flex h-full min-h-0">
-      <section aria-label="Acts" className="flex w-[420px] shrink-0 flex-col border-r border-border bg-surface">
-        <QueueHead dateLine={dateLine} view={view} counts={counts} />
+      <section aria-label="Acts" className={cn("w-full min-w-0 shrink-0 flex-col border-border bg-surface lg:flex lg:w-[420px] lg:border-r", picked ? "hidden" : "flex")}>
+        <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {list.length === 0 ? (
             <Empty view={view} nextDue={nextDueDate(db, now)} />
           ) : view === "done" ? (
             <DoneQueue done={done} selectedId={selected?.id ?? null} />
           ) : (
-            <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} />
+            <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
           )}
           {view !== "done" && <OrderRule />}
         </div>
         <KeyHints />
       </section>
-      <section aria-label={selected?.title ?? "Nothing selected"} className="flex min-w-0 flex-1 flex-col">
+      <section aria-label={selected?.title ?? "Nothing selected"} className={cn("min-w-0 flex-1 flex-col lg:flex", picked ? "flex" : "hidden")}>
+        {picked && (
+          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-[13px] text-link lg:hidden">
+            <ChevronLeft aria-hidden className="size-4" />
+            All acts
+          </Link>
+        )}
         {selectedAct ? (
           <ActDetail key={selectedAct.id} act={selectedAct} now={now} actor={actor} nextHref={nextHref} />
         ) : selectedDone ? (
@@ -335,7 +361,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         hrefs={hrefs}
         selectedIndex={selectedIndex}
         openHref={selectedAct?.href ?? selectedDone?.href ?? null}
-        views={[todayHref("needs"), todayHref("waiting"), todayHref("done")]}
+        views={[todayHref("needs", null, facet), todayHref("waiting", null, facet), todayHref("done")]}
       />
     </div>
   );
