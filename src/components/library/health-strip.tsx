@@ -1,57 +1,52 @@
 import Link from "next/link";
-import { Meter } from "@/components/tsi/meter";
 import type { LibraryHealth } from "@/lib/library/load";
-import { fmt, plural } from "./labels";
+import { fmt } from "./labels";
 
-function Stat({ label, figure, of, share, note }: { label: string; figure: React.ReactNode; of?: number; share?: number | null; note?: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-meta text-muted-foreground">{label}</dt>
-      <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-figure font-semibold tabular-nums @max-xl:text-title-sm">{figure}</span>
-        {of !== undefined && <span className="text-table text-muted-foreground tabular-nums @max-xl:text-meta">of {fmt(of)}</span>}
-        {share != null && of ? <Meter value={share} max={1} label={`${label}: ${Math.round(share * 100)}% of the library`} barClassName="w-14 self-center" className="@max-xl:hidden" /> : null}
-        {note && <span className="w-full truncate text-meta text-tertiary @max-xl:hidden">{note}</span>}
-      </dd>
-    </div>
-  );
-}
+const LINK = "rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /**
- * content-home.md HealthStrip. Live counts over the whole library, never a snapshot.
- * A figure the data can't support says "Not computed" and why; it never shows a fake zero.
+ * content-home.md HealthStrip, as one quiet line since audit 2 (LI-06): four tiles and their
+ * meters pushed the table below the fold. Live counts over the whole library. LI-07: the gaps
+ * are framed as Insights frames them ("with no owner", not "with an owner 0 of 78"). A figure
+ * the data can't support is left out rather than shown as a fake zero.
  */
 export function HealthStrip({ health: h }: { health: LibraryHealth }) {
   const staleComputable = h.withReviewDates > 0 || h.stale > 0;
-  const share = (n: number) => (h.total ? n / h.total : 0);
-  return (
-    <dl aria-label="Library health" className="grid grid-cols-4 gap-x-8 gap-y-4 @max-xl:gap-x-3">
-      <Stat label="Approved" figure={fmt(h.approved)} of={h.total} share={share(h.approved)} />
-      <Stat
-        label="With an owner"
-        figure={fmt(h.owned)}
-        of={h.total}
-        share={share(h.owned)}
-        note={
-          h.suggestedOwners ? (
-            <Link href="/content/owners" className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
-              {fmt(h.suggestedOwners)} suggested from the SME map
+  const unowned = h.total - h.owned;
+  const never = h.total - h.reviewed;
+  const parts: React.ReactNode[] = [
+    <Link key="approved" href="/content?trust=approved_trusted,approved_with_conditions" className={LINK}>
+      {fmt(h.approved)} of {fmt(h.total)} approved
+    </Link>,
+    unowned > 0 ? (
+      <span key="owner">
+        {fmt(unowned)} with no owner
+        {h.suggestedOwners ? (
+          <>
+            {" ("}
+            <Link href="/content/owners" className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring">
+              {fmt(h.suggestedOwners)} suggested
             </Link>
-          ) : undefined
-        }
-      />
-      <Stat
-        label="Ever reviewed"
-        figure={fmt(h.reviewed)}
-        of={h.total}
-        share={share(h.reviewed)}
-        note={h.medianDaysSinceReview === null ? undefined : `Median ${plural(h.medianDaysSinceReview, "day")} since review`}
-      />
-      <Stat
-        label="Stale"
-        figure={staleComputable ? fmt(h.stale) : <span className="text-body font-normal text-muted-foreground">Not computed</span>}
-        note={staleComputable ? undefined : "Needs review dates on entries"}
-      />
-    </dl>
+            {")"}
+          </>
+        ) : null}
+      </span>
+    ) : null,
+    never > 0 ? <span key="never">{fmt(never)} never reviewed</span> : null,
+    staleComputable && h.stale > 0 ? (
+      <Link key="stale" href="/content?trust=stale" className={LINK}>
+        {fmt(h.stale)} stale
+      </Link>
+    ) : null,
+  ].filter(Boolean);
+  return (
+    <p aria-label="Library health" className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-table text-muted-foreground tabular-nums">
+      {parts.map((p, i) => (
+        <span key={i} className="contents">
+          {i > 0 && <span aria-hidden>·</span>}
+          {p}
+        </span>
+      ))}
+    </p>
   );
 }

@@ -13,7 +13,20 @@ type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; hr
  * changed anything, the review of those changes opens. Nothing is applied until a person
  * accepts it there.
  */
-export function UploadCopy({ upload, label = "Upload edited copy", variant = "outline", size }: { upload: Upload; label?: string; variant?: "outline" | "default"; size?: "sm" }) {
+export function UploadCopy({
+  upload,
+  label = "Upload edited copy",
+  variant = "outline",
+  size,
+  labelClassName,
+}: {
+  upload: Upload;
+  label?: string;
+  variant?: "outline" | "default";
+  size?: "sm";
+  /** For a header that folds to icons when narrow: the label goes screen-reader-only there. */
+  labelClassName?: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -49,7 +62,7 @@ export function UploadCopy({ upload, label = "Upload edited copy", variant = "ou
       />
       <Button type="button" variant={variant} size={size} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
         {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : <FileUp aria-hidden className="size-3.5" />}
-        {pending ? "Reading the document" : label}
+        <span className={labelClassName}>{pending ? "Reading the document" : label}</span>
       </Button>
       {error && (
         <span role="alert" className="max-w-md text-[13px] text-pretty text-gov-contradicts">

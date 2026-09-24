@@ -17,7 +17,9 @@ function FacetGroup({
   selected,
   onToggle,
   onClear,
+  roomy,
 }: {
+  roomy?: boolean;
   facet: FacetKey;
   options: FacetOption[];
   selected: string[];
@@ -50,12 +52,19 @@ function FacetGroup({
             <li key={o.value}>
               <label
                 className={cn(
-                  "flex h-[26px] cursor-pointer items-center gap-2 rounded-xs px-1 text-table hover:bg-surface-hover",
+                  // LI-11: the ring on the whole row, not the 14 px box. LI-17: finger-sized rows in the phone sheet.
+                  "flex cursor-pointer items-center gap-2 rounded-xs px-1 text-table hover:bg-surface-hover has-[:focus-visible]:focus-ring",
+                  roomy ? "h-10" : "h-[26px]",
                   o.count === 0 && !on && "text-tertiary",
                 )}
                 title={`${text}: ${fmt(o.count)}`}
               >
-                <Checkbox data-facet-input checked={on} onCheckedChange={() => onToggle(o.value)} className="size-3.5 after:hidden [&_svg]:size-3" />
+                <Checkbox
+                  data-facet-input
+                  checked={on}
+                  onCheckedChange={() => onToggle(o.value)}
+                  className={cn("after:hidden focus-visible:outline-none!", roomy ? "size-4" : "size-3.5 [&_svg]:size-3")}
+                />
                 <span className="min-w-0 flex-1 truncate">{text}</span>
                 <span className="text-meta text-tertiary tabular-nums">{fmt(o.count)}</span>
               </label>
@@ -79,14 +88,22 @@ type FacetProps = {
   onClear: (facet: FacetKey) => void;
 };
 
-function FacetGroups({ counts, selected, onToggle, onClear }: FacetProps) {
-  return FACET_KEYS.map((k) => <FacetGroup key={k} facet={k} options={counts[k]} selected={selected[k] ?? []} onToggle={(v) => onToggle(k, v)} onClear={() => onClear(k)} />);
+function FacetGroups({ counts, selected, onToggle, onClear, roomy }: FacetProps & { roomy?: boolean }) {
+  return FACET_KEYS.map((k) => <FacetGroup key={k} roomy={roomy} facet={k} options={counts[k]} selected={selected[k] ?? []} onToggle={(v) => onToggle(k, v)} onClear={() => onClear(k)} />);
 }
 
 /** content-home.md FacetFilter column: checkbox lists with counts, top 8 then "Show all N". State lives in the URL. */
 export function FacetColumn(props: FacetProps) {
   return (
     <aside id="library-facets" aria-label="Filters" className="sticky top-0 max-h-[calc(100dvh-44px)] self-start overflow-y-auto py-3 pr-2.5 pl-5 max-md:hidden">
+      {/* LI-11: about 35 filter boxes sit before the first result in tab order. */}
+      <button
+        type="button"
+        onClick={() => document.querySelector<HTMLElement>('table[aria-label="Library entries"] tbody a')?.focus()}
+        className="sr-only focus-visible:not-sr-only focus-visible:mb-2 focus-visible:block focus-visible:rounded-sm focus-visible:px-1 focus-visible:text-table focus-visible:text-link focus-visible:focus-ring"
+      >
+        Skip to results
+      </button>
       <FacetGroups {...props} />
     </aside>
   );
@@ -111,7 +128,7 @@ export function FacetSheet({ shown, ...props }: FacetProps & { shown: number }) 
           <SheetTitle>Filters</SheetTitle>
         </SheetHeader>
         <div aria-label="Filters" role="group" className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          <FacetGroups {...props} />
+          <FacetGroups {...props} roomy />
         </div>
         <div className="border-t border-border px-4 py-3">
           <Button className="w-full" onClick={() => setOpen(false)}>
