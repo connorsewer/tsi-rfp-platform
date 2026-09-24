@@ -16,6 +16,7 @@ import { AnswerList } from "@/components/write/answer-list";
 import { OwnerSheet, type OwnerPerson } from "@/components/write/owner-sheet";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
+import { ExpertThread, type ExpertAsk } from "@/components/write/expert-thread";
 import { LastTimeLine } from "@/components/write/last-time-line";
 import { ContractLine } from "@/components/write/contract-line";
 import { VersionSelect } from "@/components/write/version-select";
@@ -36,7 +37,9 @@ import {
 } from "@/lib/draft/batch";
 import { draftDeclines } from "@/lib/draft/draft";
 import { isJobLive } from "@/lib/extract/jobs";
-import { ownedDomains } from "@/lib/review/sme";
+import { ownedDomains, routeToOwner } from "@/lib/review/sme";
+import { isOverdue, smeView } from "@/lib/review/sme-view";
+import { rfpLob } from "@/lib/people/directory";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { answerDetail, answerRows } from "@/lib/write/answers";
@@ -104,11 +107,19 @@ export default async function WriteAnswersPage({
 
   // W-04: the queue a run drafts, and the questions the library already couldn't answer.
   const remaining = requirementsNeedingDraft(db, rfp_id).length;
-  const declined = draftDeclines(db, rfp_id).size;
+  const declines = draftDeclines(db, rfp_id);
+  const declined = declines.size;
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const job = latestDraftingJob(db, rfp_id);
   const drafting = isJobLive(job);
   const domains = ownedDomains(db);
+  const lob = rfpLob(db, rfp_id);
+  // Audit W-13: the sheet says who a question goes to before it is drafted.
+  const askTo: Record<string, string> = {};
+  for (const d of domains) {
+    const to = routeToOwner(db, d, { lob });
+    if (to.person_id) askTo[d] = to.name;
+  }
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const me = actorName(DEMO_ACTOR_ID);
   // The actor can take questions themself; that is what the Mine filter matches.
@@ -134,6 +145,26 @@ export default async function WriteAnswersPage({
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "");
+  // Audit W-05: a question drafting already declined says so, with the saved reason.
+  const decline = item ? undefined : declines.get(r.requirement_id);
+  const declinedLine = decline
+    ? `${decline.reason_code === "no_relevant_source" ? "Drafting found no library entry that matches this question, so nothing was written." : `The drafter read the closest library entries and stopped: “${decline.reason.replace(/[.\s]+$/, "")}.”`} Last tried ${day(decline.at)}.`
+    : null;
+  // Audit W-08: the expert questions on this question, and what came back.
+  const asks: ExpertAsk[] = smeView(db, rfp_id)
+    .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
+    .map((q) => {
+      const overdue = isOverdue(q, now);
+      const state = q.answer
+        ? `answered ${day(q.answer.at)}`
+        : overdue
+          ? `overdue${q.due_at ? ` since ${day(q.due_at)}` : ""}`
+          : q.status === "pending_dispatch_approval" || q.status === "draft"
+            ? "drafted, not sent yet"
+            : `waiting${q.due_at ? `, due ${day(q.due_at)}` : ""}`;
+      return { id: q.id, person: q.person?.name ?? null, state, overdue, answer: q.answer?.text ?? null, note: q.answer?.note ?? null, href: `/rfps/${rfp_id}/review?q=${q.id}` };
+    });
   const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
   const term = contractTermFor(db, rfp_id, r.requirement_id);
   const meta = [
@@ -207,7 +238,7 @@ export default async function WriteAnswersPage({
           }
         />
 
-        <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""}>
+        <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
           <div className="flex min-h-0 min-w-0 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
@@ -249,6 +280,7 @@ export default async function WriteAnswersPage({
                     />
                   </div>
                   {cover && <ExpertLine key={`expert-${r.requirement_id}`} cover={cover} today={today} setAway={setPersonAway} />}
+                  <ExpertThread asks={asks} hasDraft={!!item} />
                   {changed?.kind === "retired" && (
                     <p className="mt-1 text-[13px] text-pretty text-gov-unverified">
                       {changed.retired === 1 ? "A library entry this cites has" : `${changed.retired} library entries this cites have`} been archived or replaced since it was written, including {changed.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
@@ -283,6 +315,8 @@ export default async function WriteAnswersPage({
                     }
                     run={draftOneAnswer}
                     domains={domains}
+                    askTo={askTo}
+                    declined={declinedLine}
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}
                     characterLimit={r.character_limit}
@@ -388,6 +422,7 @@ export default async function WriteAnswersPage({
                 latestVersion={detail.latestVersion ?? item.version}
                 status={item.status}
                 overrides={overrides}
+                askTo={askTo}
                 domains={domains}
                 approve={approveAnswer.bind(null, rfp_id)}
                 save={saveEdit.bind(null, rfp_id)}
