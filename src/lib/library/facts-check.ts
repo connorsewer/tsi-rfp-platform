@@ -88,7 +88,7 @@ export function factSentences(text: string, keywords: string[]): string {
   return (text.match(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g) ?? []).filter((s) => /\d/.test(s) && re.test(s)).join("\n");
 }
 
-function certificationsRow(db: Db): string | undefined {
+export function certificationsRow(db: Db): string | undefined {
   const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
   return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
