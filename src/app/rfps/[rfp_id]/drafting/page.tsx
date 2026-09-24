@@ -10,7 +10,7 @@ import {
   type OverriddenFlag,
 } from "@/components/write/answer-acts";
 import { AnswerBody } from "@/components/write/answer-body";
-import { flagPhrase, stripMarkers } from "@/components/write/citations";
+import { flagPhrase, stripMarkers, unbackedSentences } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
@@ -442,25 +442,33 @@ export default async function WriteAnswersPage({
                           text={item.response_text}
                           responseItemId={item.response_item_id}
                           sourceSet={detail.sourceSet}
-                          flagged={item.flags
-                            .filter(
-                              (f) =>
-                                f.verdict === "blocked" || f.verdict === "red",
-                            )
-                            .map((f) => ({
-                              phrase: flagPhrase(f),
-                              tone:
-                                f.verdict === "blocked"
-                                  ? ("blocked" as const)
-                                  : ("contradicts" as const),
+                          flagged={[
+                            ...item.flags
+                              .filter(
+                                (f) =>
+                                  f.verdict === "blocked" || f.verdict === "red",
+                              )
+                              .map((f) => ({
+                                phrase: flagPhrase(f),
+                                tone:
+                                  f.verdict === "blocked"
+                                    ? ("blocked" as const)
+                                    : ("contradicts" as const),
+                                detail: f.detail,
+                              })),
+                            // AI plan phase 1: sentences no source backs, so the reviewer reads those first.
+                            ...unbackedSentences(item.flags).map((f) => ({
+                              phrase: f.phrase,
+                              tone: "unbacked" as const,
                               detail: f.detail,
-                            }))}
+                            })),
+                          ]}
                         />
                       </EditableBody>
                     </section>
 
                     <Checks flags={item.flags} riskScore={item.risk_score} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} />
-                    <Claims detail={detail} />
+                    <Claims detail={detail} checked={checkedVersions(db, [item.response_item_id]).has(item.response_item_id)} />
                     <Confidence detail={detail} />
                     <Gaps
                       inferences={item.unsupported_inferences}

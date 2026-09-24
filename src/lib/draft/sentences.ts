@@ -1,0 +1,73 @@
+import { proseText } from "@/lib/text/rich";
+
+/**
+ * AI plan phase 1. Model-free pieces of the sentence check: split an answer into the sentences a
+ * reviewer signs, find the passage of a source that best matches one, and say whether a sentence
+ * is new text (found in no source). Pure, so the check and the page share one reading.
+ */
+
+/** Citation markers the drafter leaves in the text, e.g. "[3f80…-…]". */
+const MARKER = /\[[0-9a-f]{8}-[0-9a-f-]{27}(?:\s*[;,]\s*[0-9a-f]{8}-[0-9a-f-]{27})*\]/g;
+
+/** Words that carry no claim. */
+const STOP = new Set(
+  "a an and are as at be been by can for from has have in into is it its of on or our over such that the their them these this those to was we were which will with within who whom tsi tsi's".split(" "),
+);
+
+/** A sentence shorter than this carries no checkable claim (a heading, "Yes.", a lead-in). */
+export const MIN_WORDS = 5;
+
+/** Sentences read per answer. Past this the rest are marked not checked rather than paid for. */
+export const MAX_SENTENCES = 40;
+
+export function contentWords(text: string): string[] {
+  return (text.toLowerCase().match(/[a-z0-9][a-z0-9'%$.,-]*[a-z0-9%]|[a-z0-9]/g) ?? []).map((w) => w.replace(/[.,]+$/, "")).filter((w) => w.length > 1 && !STOP.has(w));
+}
+
+/** The sentences of an answer a reviewer is signing, without marks, bullets or citation markers. */
+export function answerSentences(md: string): string[] {
+  return proseText(md)
+    .replace(MARKER, "")
+    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])|\n+/)
+    .map((s) => s.replace(/\s{2,}/g, " ").trim())
+    .filter((s) => s.length > 0 && !/:$/.test(s) && s.split(/\s+/).length >= MIN_WORDS);
+}
+
+export interface Passage {
+  text: string;
+  /** Character offset of the passage in the source text. */
+  start: number;
+  /** Share of the sentence's content words found in the passage, 0 to 1. */
+  overlap: number;
+}
+
+/** Characters of source the judge reads per sentence: a few sentences of context. */
+export const PASSAGE_CHARS = 900;
+
+/**
+ * The window of the source that shares the most content words with the sentence. Windows start at
+ * sentence breaks, so the judge reads whole sentences, and run to PASSAGE_CHARS.
+ */
+export function bestPassage(sentence: string, source: string, size = PASSAGE_CHARS): Passage {
+  const want = new Set(contentWords(sentence));
+  if (want.size === 0 || !source.trim()) return { text: source.slice(0, size), start: 0, overlap: 0 };
+  const starts = [0];
+  for (const m of source.matchAll(/(?<=[.!?\n])\s+/g)) starts.push(m.index! + m[0].length);
+  let best: Passage = { text: source.slice(0, size), start: 0, overlap: -1 };
+  for (const start of starts) {
+    const text = source.slice(start, start + size);
+    const have = new Set(contentWords(text));
+    let hit = 0;
+    for (const w of want) if (have.has(w)) hit++;
+    const overlap = hit / want.size;
+    if (overlap > best.overlap) best = { text, start, overlap };
+    if (overlap === 1) break;
+  }
+  return { ...best, overlap: Math.max(0, best.overlap) };
+}
+
+/** Below this share of words found in any source, a sentence is new text a reviewer should read. */
+export const NEW_TEXT_OVERLAP = 0.4;
+
+export const isNewText = (bestOverlap: number) => bestOverlap < NEW_TEXT_OVERLAP;

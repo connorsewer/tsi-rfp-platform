@@ -88,6 +88,8 @@ export function editResponse(db: Db, input: { response_item_id: string; response
       risk_score: null,
       // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
       confidence_profile: null,
+      // So were its claims: the sentence check fills them from these words (AI plan phase 1).
+      claims: [],
       response_item_id: crypto.randomUUID(),
       created_at: at,
       version: previous.version + 1,

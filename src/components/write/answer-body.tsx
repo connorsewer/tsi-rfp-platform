@@ -36,6 +36,7 @@ export function CitationRef({ target, responseItemId, className }: { target: Cit
 const MARK_CLASS: Record<MarkTone, string> = {
   contradicts: "underline decoration-gov-contradicts decoration-wavy decoration-1 underline-offset-4",
   blocked: "bg-gov-contradicts-bg shadow-[inset_0_-2px_0_var(--gov-blocked)]",
+  unbacked: "underline decoration-gov-unverified decoration-dashed decoration-1 underline-offset-4",
 };
 
 export interface BodyProps {

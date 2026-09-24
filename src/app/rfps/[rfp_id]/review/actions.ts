@@ -11,6 +11,8 @@ import { createReviewRequest } from "@/lib/review/review-links";
 import { readSmeReply } from "@/lib/review/sme-check";
 import { sme_questions } from "@/lib/domain/schema";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
+import { checkedVersions } from "@/lib/governance/run";
 
 export interface ReviewActionResult {
   ok: boolean;
@@ -29,31 +31,49 @@ const field = (formData: FormData, name: string) => String(formData.get(name) ??
 
 /** Edits never overwrite: this writes version n+1. An approved answer goes back to review. */
 export async function saveEdit(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
-  const result = editResponse(getDb(), {
+  const db = getDb();
+  const result = editResponse(db, {
     response_item_id: field(formData, "response_item_id"),
     response_text: String(formData.get("response_text") ?? ""),
     actor_id: DEMO_ACTOR_ID,
   });
   refresh(rfp_id);
-  return result.ok ? { ok: true, message: `Saved as version ${result.response_item.version}.` } : { ok: false, message: result.error };
+  if (!result.ok) return { ok: false, message: result.error };
+  // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence.
+  checkInBackground(db, gateway, result.response_item.response_item_id, () => refresh(rfp_id));
+  return { ok: true, message: `Saved as version ${result.response_item.version}. Checking the new words now.` };
 }
 
 /** No draft yet: the person's own words become version 1. */
 export async function writeAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
-  const result = writeResponse(getDb(), {
+  const db = getDb();
+  const result = writeResponse(db, {
     rfp_id,
     requirement_id: field(formData, "requirement_id"),
     response_text: String(formData.get("response_text") ?? ""),
     actor_id: DEMO_ACTOR_ID,
   });
   refresh(rfp_id);
-  return result.ok ? { ok: true, message: "Saved as version 1." } : { ok: false, message: result.error };
+  if (!result.ok) return { ok: false, message: result.error };
+  checkInBackground(db, gateway, result.response_item.response_item_id, () => refresh(rfp_id));
+  return { ok: true, message: "Saved as version 1. Checking it now." };
 }
 
 /** Refused while a blocked flag stands, unless the reviewer writes down why. */
 export async function approveAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
-  const result = approveResponse(getDb(), {
-    response_item_id: field(formData, "response_item_id"),
+  const db = getDb();
+  const response_item_id = field(formData, "response_item_id");
+  // Connor, 2026-09-24: Approve requires the checks to have run on these exact words.
+  if (!checkedVersions(db, [response_item_id]).has(response_item_id)) {
+    return {
+      ok: false,
+      message: isChecking(response_item_id)
+        ? "The checks are still reading this version. Approve it once they finish."
+        : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.",
+    };
+  }
+  const result = approveResponse(db, {
+    response_item_id,
     actor_id: DEMO_ACTOR_ID,
     override_reason: field(formData, "override_reason") || undefined,
   });
