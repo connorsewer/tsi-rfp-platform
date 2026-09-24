@@ -15,6 +15,26 @@ import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ReviewLinkForm } from "./review-link-form";
 
+/**
+ * Audit A-10. A single letter that spends money asks once: the first press says what the second
+ * does, and the second within a few seconds does it. The buttons act on one click.
+ */
+function usePressTwice(ms = 4000) {
+  const [armed, setArmed] = useState<{ key: string; at: number } | null>(null);
+  return useCallback(
+    (key: string, prompt: string, act: () => void) => {
+      if (armed && armed.key === key && Date.now() - armed.at < ms) {
+        setArmed(null);
+        act();
+        return;
+      }
+      setArmed({ key, at: Date.now() });
+      toast(prompt, { id: `press-twice-${key}`, duration: ms });
+    },
+    [armed, ms],
+  );
+}
+
 type Mode = "idle" | "edit" | "sendback" | "approve";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
@@ -160,6 +180,7 @@ export function ActionBar(props: ActionBarProps) {
   const canApprove = !approved && isLatest;
   const dirty = text !== original;
 
+  const twice = usePressTwice();
   const runChecks = useCallback(() => {
     startChecks(async () => {
       const result = await props.runChecks(rfpId, responseItemId);
@@ -223,12 +244,12 @@ export function ActionBar(props: ActionBarProps) {
         setMode("edit");
       } else if (e.key.toLowerCase() === "c" && mode === "idle" && !checking) {
         e.preventDefault();
-        runChecks();
+        twice("c", "Press C again to run the checks on this answer.", runChecks);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, save, approve, canApprove, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason]);
+  }, [mode, save, approve, canApprove, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason, twice]);
 
   const nextVersion = latestVersion + 1;
   const overrideCount = overrides.length;
@@ -529,6 +550,7 @@ export function DraftThisAnswer({
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [writing, setWriting] = useState(false);
+  const twice = usePressTwice();
   const draft = useCallback(() => {
     start(async () => {
       const r = await run(rfpId, requirementId);
@@ -554,7 +576,7 @@ export function DraftThisAnswer({
       const key = e.key.toLowerCase();
       if (key === "d") {
         e.preventDefault();
-        draft();
+        twice("d", `Press D again to draft this answer.${costLine ? ` ${costLine}` : ""}`, draft);
       } else if (key === "w") {
         e.preventDefault();
         setWriting(true);
@@ -562,7 +584,7 @@ export function DraftThisAnswer({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [draft, pending, writing]);
+  }, [draft, pending, writing, twice, costLine]);
 
   if (writing) return <WriteYourself requirementId={requirementId} characterLimit={characterLimit} write={write} onCancel={() => setWriting(false)} />;
 
@@ -662,41 +684,44 @@ function WriteYourself({ requirementId, characterLimit, write, onCancel }: { req
   );
 }
 
-/** "Draft all remaining" for the list header: runs detached (D-014), the page refreshes as drafts land. */
+/** "Draft all remaining" for the list header: the whole queue as one background run (W-04), with Stop. */
 export function DraftRemaining({
   rfpId,
   remaining,
   hint,
   running,
   run,
+  stop,
 }: {
   rfpId: string;
   remaining: number;
   hint: string;
   running: boolean;
   run: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  stop: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const call = (fn: (rfp_id: string) => Promise<{ ok: boolean; message: string }>) =>
+    start(async () => {
+      const r = await fn(rfpId);
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      router.refresh();
+    });
   return (
     <div className="flex items-center gap-2">
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={remaining === 0 || running || pending}
-        aria-busy={pending || running}
-        onClick={() =>
-          start(async () => {
-            const r = await run(rfpId);
-            if (r.ok) toast(r.message);
-            else toast.error(r.message);
-            router.refresh();
-          })
-        }
-      >
-        {(pending || running) && <LoaderCircle aria-hidden className="animate-spin" />}
-        {running ? "Drafting" : "Draft all remaining"}
-      </Button>
+      {running ? (
+        <Button size="sm" variant="outline" disabled={pending} aria-busy={pending} onClick={() => call(stop)}>
+          <LoaderCircle aria-hidden className="animate-spin" />
+          Stop drafting
+        </Button>
+      ) : (
+        <Button size="sm" variant="outline" disabled={remaining === 0 || pending} aria-busy={pending} onClick={() => call(run)}>
+          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {remaining > 0 ? `Draft all ${remaining}` : "Draft all remaining"}
+        </Button>
+      )}
       <span className="min-w-0 truncate text-xs text-tertiary" title={hint}>
         {hint}
       </span>
