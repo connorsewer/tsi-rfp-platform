@@ -10,7 +10,7 @@ import { docToMd, mdToDoc, type AtomSplit, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 
 /**
- * D-058. A citation marker in the Write editor: one pill that moves and deletes as a whole,
+ * D-059. A citation marker in the Write editor: one pill that moves and deletes as a whole,
  * so a person can't break a marker by editing inside it (audit W-11).
  */
 const Citation = Node.create({

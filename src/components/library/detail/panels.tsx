@@ -193,7 +193,7 @@ export function ContentPanel({ item }: { item: Item }) {
     <div className="reading">
       <DocumentCard item={item} />
       {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-xs text-muted-foreground">Text from the file</h2>}
-      {/* D-058: bold, italic and lists read as formatting; tables and pictures as before. */}
+      {/* D-059: bold, italic and lists read as formatting; tables and pictures as before. */}
       <RichBlocks
         text={body}
         leaf={images}

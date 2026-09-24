@@ -81,7 +81,7 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
     return () => window.removeEventListener("keydown", onKey);
   }, [order, responseItemId, setEv]);
 
-  // D-058: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
+  // D-059: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
   const leaf: Leaf = (words, key) =>
     mapCitationMarkers(words, sourceSet).map((s, j) =>
       s.kind === "text" ? (

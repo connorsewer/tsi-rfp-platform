@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { intake_events, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, JudgeResult } from "@/lib/ai-gateway/contracts";
 import {
   CLASSIFICATION_UNAVAILABLE,
@@ -17,6 +17,8 @@ import {
   reviewIntake,
 } from "./intake";
 import { seedIntakeQueue } from "./seed";
+import { addendumTarget, addIntakeToRfp } from "./addenda";
+import { classifyInBackground } from "./auto-classify";
 
 /**
  * A stub stands in for the gateway: the Anthropic key has no credit, so a live
@@ -280,5 +282,56 @@ describe("seedIntakeQueue", () => {
     const resend = rows.find((r) => r.subject_line?.startsWith("RE: "));
     expect(resend).toBeDefined();
     expect(findDuplicateCandidates(db, resend!.intake_event_id).map((f) => f.reason)).toContain("same_subject");
+  });
+});
+
+describe("classificationFailures", () => {
+  it("clears once a later read succeeds", async () => {
+    const row = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
+    await classifyIntake(db, stubGateway("throw"), row.intake_event_id, "corr-f1");
+    expect(classificationFailures(db).has(row.intake_event_id)).toBe(true);
+    await classifyIntake(db, stubGateway("ok"), row.intake_event_id, "corr-f2");
+    expect(classificationFailures(db).has(row.intake_event_id)).toBe(false);
+  });
+});
+
+describe("classifyInBackground (audit I-01)", () => {
+  it("reads new items without being awaited and leaves decided ones alone", async () => {
+    const fresh = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
+    const decided = notice("Old RFP", "Other", "2026-09-01T10:00:00.000Z");
+    reviewIntake(db, { intake_event_id: decided.intake_event_id, review_outcome: "parked", reviewed_by: "nikki.parker" });
+    await new Promise<void>((resolve) => classifyInBackground(db, stubGateway("ok"), [fresh.intake_event_id, decided.intake_event_id], resolve));
+    const read = (id: string) => db.select().from(intake_events).where(eq(intake_events.intake_event_id, id)).get()!;
+    expect(read(fresh.intake_event_id).classification).toBe("potential_fit");
+    expect(read(fresh.intake_event_id).review_outcome).toBeNull();
+    expect(read(decided.intake_event_id).classification).toBe("unclassified");
+  });
+});
+
+describe("addenda (audit I-02)", () => {
+  function unity() {
+    return db.insert(rfp_opportunities).values({ rfp_name: "Unity Health Primary & Secondary Bad Debt RFP", issuer_name: "Unity Health Toronto", line_of_business: "ARM", solicitation_number: "UHT-2026-044" }).returning().get();
+  }
+
+  it("names the RFP an addendum is for, and leaves ordinary notices alone", () => {
+    const rfp = unity();
+    const addendum = notice("Addendum 1 - Bad Debt RFP", "Unity Health", "2026-09-10T10:00:00.000Z");
+    expect(addendumTarget(db, addendum)).toMatchObject({ rfp_id: rfp.rfp_id });
+    const byNumber = notice("Amendment to UHT-2026-044", "Procurement desk", "2026-09-10T10:00:00.000Z");
+    expect(addendumTarget(db, byNumber)).toMatchObject({ rfp_id: rfp.rfp_id, why: expect.stringContaining("UHT-2026-044") });
+    expect(addendumTarget(db, notice("New Bad Debt RFP", "Unity Health", "2026-09-10T10:00:00.000Z"))).toBeNull();
+    expect(addendumTarget(db, notice("Addendum 3", "Someone Else", "2026-09-10T10:00:00.000Z"))).toBeNull();
+  });
+
+  it("moves the files into that RFP's package and records who did it", async () => {
+    const rfp = unity();
+    const row = notice("Addendum 1 - Bad Debt RFP", "Unity Health", "2026-09-10T10:00:00.000Z", [{ original_filename: "Addendum 1.txt", buffer: Buffer.from("Questions close Friday.") }]);
+    const result = await addIntakeToRfp(db, { intake_event_id: row.intake_event_id, rfp_id: rfp.rfp_id, added_by: "nikki.parker" });
+    expect(result).toEqual({ rfp_id: rfp.rfp_id, files: 1 });
+    const after = db.select().from(intake_events).where(eq(intake_events.intake_event_id, row.intake_event_id)).get()!;
+    expect(after).toMatchObject({ state: "added_to_rfp", review_outcome: "added_to_rfp", converted_rfp_id: rfp.rfp_id, reviewed_by: "nikki.parker" });
+    expect(db.select().from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).all().map((p) => p.original_filename)).toEqual(["Addendum 1.txt"]);
+    expect(db.select().from(workflow_events).all().map((e) => e.event_type)).toContain("intake_event.added_to_rfp");
+    await expect(addIntakeToRfp(db, { intake_event_id: row.intake_event_id, rfp_id: rfp.rfp_id, added_by: "nikki.parker" })).rejects.toThrow(/already/);
   });
 });

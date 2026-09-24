@@ -37,7 +37,7 @@ const children = (n: XNode) => Array.from(n.childNodes);
 
 /**
  * Paragraph text with tracked changes accepted: insertions in, deletions and field codes out.
- * D-058: a run set in bold or italic comes back as **bold** or *italic*, the marks word.ts wrote.
+ * D-059: a run set in bold or italic comes back as **bold** or *italic*, the marks word.ts wrote.
  */
 function paragraphText(p: XNode, authors: Set<string>): string {
   const spans: Span[] = [];

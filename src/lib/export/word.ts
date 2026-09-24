@@ -52,7 +52,7 @@ export const heading = (t: string) =>
 
 /**
  * One paragraph per blank-line block; a single newline inside a block is a line break.
- * D-058: **bold** and *italic* become real bold and italic runs, and read back as the same
+ * D-059: **bold** and *italic* become real bold and italic runs, and read back as the same
  * marks (upload.ts). Bullets and numbers stay as the typed "• " and "1. ", so a copy that
  * comes back unedited matches its words exactly.
  */

@@ -103,7 +103,7 @@ export async function fillQuestionnaire(
       continue;
     }
 
-    // D-058: the buyer's cell gets the words: no bold or italic marks, no citation markers.
+    // D-059: the buyer's cell gets the words: no bold or italic marks, no citation markers.
     const shipped = textForMode(plainText(answer.response_text), "s");
     writeValue(sheet.getCell(slot.cell), shipped);
     written.push({

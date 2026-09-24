@@ -61,7 +61,7 @@ export async function runGovernance(
   const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!item) throw new Error(`runGovernance: no response item ${response_item_id}`);
 
-  // D-058: the checks read the words, not the bold, italic and list marks.
+  // D-059: the checks read the words, not the bold, italic and list marks.
   const words = proseText(item.response_text);
   const numbers = await numberCheck(db, gateway, words, correlation_id, item.rfp_id);
   const certifications = certificationCheck(words, certificationsRow(db));

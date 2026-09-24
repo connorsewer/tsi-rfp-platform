@@ -51,7 +51,7 @@ export function ActsProvider({ text, children }: { text: string; children: React
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
 
-/** The body, or the editor while editing: formatting, and citations as pills that stay whole (D-058). */
+/** The body, or the editor while editing: formatting, and citations as pills that stay whole (D-059). */
 export function EditableBody({
   children,
   characterLimit,

@@ -163,7 +163,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
             {request.target_type === "response_item" ? "Our proposed answer" : "The library answer"}
           </h2>
           <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 text-[15px] leading-7 text-pretty sm:p-5">
-            {/* D-058: bold, italic and lists read as formatting; markers inside each run of words. */}
+            {/* D-059: bold, italic and lists read as formatting; markers inside each run of words. */}
             <RichBlocks
               text={answer.text}
               blockClassName=""

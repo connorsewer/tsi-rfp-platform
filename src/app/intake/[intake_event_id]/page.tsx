@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
 import { IntakeList } from "@/components/intake/intake-list";
-import { ClassifyButton, ConvertSheet, OutcomeForm } from "@/components/intake/review-form";
+import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-form";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
@@ -13,7 +13,9 @@ import { getDb } from "@/lib/domain/db";
 import { intake_events, people, workflow_events } from "@/lib/domain/schema";
 import type { SourceLocator } from "@/lib/domain/source-reference";
 import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail } from "@/lib/intake/intake";
-import { intakeList, outcomeLabel, suggestedOutcome } from "@/lib/intake/intake-view";
+import { CLASSIFIER_FAILED, decisionItem, intakeList, outcomeLabel } from "@/lib/intake/intake-view";
+import { openRfps } from "@/lib/intake/addenda";
+import { isClassifying } from "@/lib/intake/auto-classify";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -65,7 +67,10 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const events = db.select().from(workflow_events).where(eq(workflow_events.intake_event_id, intake_event_id)).orderBy(asc(workflow_events.sequence)).all();
   const citations = (events.findLast((e) => e.event_type === "intake_event.classified")?.metadata as { citations?: SourceLocator[] } | undefined)?.citations ?? [];
   const classified = row.classification !== "unclassified" && !failure;
-  const suggested = { rfp_name: row.subject_line ?? "", issuer_name: row.sender_name ?? row.source_name ?? "", line_of_business: row.recommended_line_of_business };
+  const reading = !classified && !failure && isClassifying(intake_event_id);
+  const item = decisionItem(db, row, Boolean(failure));
+  const rfps = openRfps(db);
+  const decided = row.converted_rfp_id || row.review_outcome;
 
   return (
     <div data-bleed className="flex h-full min-h-0">
@@ -98,10 +103,9 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </Link>
               )}
             </div>
-            {!row.converted_rfp_id && (
+            {!decided && !classified && !reading && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <ClassifyButton intake_event_id={intake_event_id} />
-                <ConvertSheet intake_event_id={intake_event_id} actorName={who(DEMO_ACTOR_ID)} suggested={suggested} />
+                <ClassifyButton intake_event_id={intake_event_id} retry={Boolean(failure)} />
               </div>
             )}
           </header>
@@ -111,13 +115,19 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               What the system read
             </h2>
             {failure ? (
-              <p className="text-[13px] text-pretty">
-                <b className="font-medium">Classification unavailable, review manually.</b> <span className="text-muted-foreground">The provider returned: {failure}</span>
-              </p>
+              <div className="flex flex-col gap-1 text-[13px] text-pretty">
+                <p>{CLASSIFIER_FAILED}</p>
+                <details className="text-muted-foreground">
+                  <summary className="cursor-pointer text-xs select-none">Details</summary>
+                  <p className="mt-1 text-xs break-words">{failure}</p>
+                </details>
+              </div>
             ) : row.recommendation_rationale ? (
               <p className="text-[15px] leading-6 text-pretty">{row.recommendation_rationale}</p>
+            ) : reading ? (
+              <p className="text-[13px] text-muted-foreground">Reading it now. The suggestion shows here when it&rsquo;s done; you can route it by hand meanwhile.</p>
             ) : (
-              <p className="text-[13px] text-muted-foreground">Not classified yet. Run the classifier, or route it by hand.</p>
+              <p className="text-[13px] text-muted-foreground">Not read yet. Read it now, or route it by hand.</p>
             )}
             {citations.length > 0 && (
               <ul className="flex flex-col gap-1 text-[13px]">
@@ -148,7 +158,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             </h2>
             {row.converted_rfp_id ? (
               <p className="text-[13px]">
-                Converted by {who(row.reviewed_by)}
+                {row.review_outcome === "added_to_rfp" ? "Added to the RFP" : "Converted"} by {who(row.reviewed_by)}
                 {row.reviewed_at ? ` on ${formatDateTime(row.reviewed_at)}` : ""}.{" "}
                 <Link href={`/rfps/${row.converted_rfp_id}`} className="text-link underline underline-offset-2">
                   Open {convertedName ?? "the RFP"}
@@ -166,12 +176,12 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 <details>
                   <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2">Change outcome</summary>
                   <div className="pt-3">
-                    <OutcomeForm intake_event_id={intake_event_id} actorName={who(DEMO_ACTOR_ID)} suggested={suggestedOutcome(row.recommended_action)} />
+                    <IntakeDecisionForm item={item} rfps={rfps} actorName={who(DEMO_ACTOR_ID)} />
                   </div>
                 </details>
               </>
             ) : (
-              <OutcomeForm intake_event_id={intake_event_id} actorName={who(DEMO_ACTOR_ID)} suggested={suggestedOutcome(row.recommended_action)} />
+              <IntakeDecisionForm item={item} rfps={rfps} actorName={who(DEMO_ACTOR_ID)} />
             )}
           </section>
 
@@ -216,7 +226,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             )}
             {tab === "files" &&
               (detail.files.length === 0 ? (
-                <p className="text-[13px] text-muted-foreground">No files yet. They move into the package when a person converts this to an RFP.</p>
+                <p className="text-[13px] text-muted-foreground">No files yet. They move into a package when a person converts this to an RFP or adds it to one.</p>
               ) : (
                 <ul className="flex flex-col gap-1.5 text-[13px]">
                   {detail.files.map((f) => (

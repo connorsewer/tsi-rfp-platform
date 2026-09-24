@@ -147,7 +147,7 @@ describe("Word round trip", () => {
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
   });
 
-  it("carries bold, italic and bullets to Word and back unchanged (D-058)", async () => {
+  it("carries bold, italic and bullets to Word and back unchanged (D-059)", async () => {
     const { db } = seed();
     const body = "We accept **mail**, *phone* and ***online*** payments.\n• ACH\n• Card\n\n1. First\n2. Second";
     const entry = db
