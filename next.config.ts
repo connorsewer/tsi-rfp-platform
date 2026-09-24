@@ -1,10 +1,28 @@
 import type { NextConfig } from "next";
 
-// Real packages run to tens of MB. src/proxy.ts matches every route, so its 10 MB cap applies too.
+/**
+ * Sent with every response (D-052). Review links carry their token in the address, so no page
+ * passes its address on to a site it links to, and no other site can frame a page to trick a
+ * click. A full script policy waits until it can be tested against every page.
+ */
+const SECURITY_HEADERS = [
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+];
+
+// Real packages run to tens of MB. src/proxy.ts refuses larger posts, and posts without files
+// far sooner (src/lib/shell/request-guard.ts).
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "50mb" },
     proxyClientMaxBodySize: "50mb",
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
 };
 

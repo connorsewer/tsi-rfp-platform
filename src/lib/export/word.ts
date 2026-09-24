@@ -28,8 +28,20 @@ function logoRun(file: string, width: number): ImageRun {
   return new ImageRun({ type: "png", data: fs.readFileSync(file), transformation: { width, height: width * (h / w) } });
 }
 
+/**
+ * Word refuses a whole file over one character XML can't hold, and the docx package writes them
+ * as given. A vertical tab (Word's own line break, pasted from Word or Excel) becomes a new line;
+ * other control characters are dropped and a broken emoji half becomes �. Whole emoji are kept (D-052).
+ */
+export function xmlSafe(t: string): string {
+  return t
+    .replace(/[\v\f]/g, "\n")
+    .replace(/[\u0000-\u0008\u000E-\u001F\u007F\uFFFE\uFFFF]/g, "")
+    .toWellFormed();
+}
+
 export const text = (t: string, o: { size?: number; color?: string; bold?: boolean; italics?: boolean } = {}) =>
-  new TextRun({ text: t, font: FONT, size: o.size ?? 21, color: o.color ?? INK, bold: o.bold, italics: o.italics });
+  new TextRun({ text: xmlSafe(t), font: FONT, size: o.size ?? 21, color: o.color ?? INK, bold: o.bold, italics: o.italics });
 
 export const para = (t: string, o: Parameters<typeof text>[1] & { after?: number; before?: number } = {}) =>
   new Paragraph({ spacing: { before: o.before ?? 0, after: o.after ?? 120 }, children: [text(t, o)] });
@@ -39,7 +51,7 @@ export const heading = (t: string) =>
 
 /** One paragraph per blank-line block; a single newline inside a block is a line break. */
 function bodyParagraphs(body: string): Paragraph[] {
-  const blocks = body.split(/\n{2,}/).filter((b) => b.trim());
+  const blocks = xmlSafe(body).split(/\n{2,}/).filter((b) => b.trim());
   if (!blocks.length) return [new Paragraph({ spacing: { after: 120 }, children: [text("")] })];
   return blocks.map(
     (block) =>

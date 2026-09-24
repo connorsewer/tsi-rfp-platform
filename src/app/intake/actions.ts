@@ -6,6 +6,7 @@ import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type Li
 import { gateway } from "@/lib/ai-gateway/index";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
+import { cleanLine } from "@/lib/shell/clean-text";
 import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, reviewIntake } from "@/lib/intake/intake";
 import { MAILBOX_CHANNELS, importEmails, type ImportSummary, type MailboxChannel } from "@/lib/intake/mailbox/import";
 import { configuredMailboxSource, pullMailbox } from "@/lib/intake/mailbox/sources";
@@ -33,7 +34,7 @@ export async function createIntake(formData: FormData): Promise<ActionResult> {
   if (!INTAKE_SOURCE_CHANNEL.includes(source_channel as (typeof INTAKE_SOURCE_CHANNEL)[number])) {
     return { ok: false, error: "Pick how this arrived." };
   }
-  const subject = String(formData.get("subject") ?? "").trim();
+  const subject = cleanLine(formData.get("subject"));
   if (!subject) return { ok: false, error: "A subject is required, it is how duplicates are found." };
 
   const files: Array<{ original_filename: string; buffer: Buffer }> = [];
@@ -46,9 +47,9 @@ export async function createIntake(formData: FormData): Promise<ActionResult> {
   const row = createIntakeEvent(db, {
     source_channel: source_channel as (typeof INTAKE_SOURCE_CHANNEL)[number],
     subject,
-    source_name: String(formData.get("source_name") ?? "").trim() || null,
-    sender: { name: String(formData.get("sender_name") ?? "").trim() || null, email: String(formData.get("sender_email") ?? "").trim() || null },
-    portal: { name: String(formData.get("portal_name") ?? "").trim() || null, url: String(formData.get("portal_url") ?? "").trim() || null },
+    source_name: cleanLine(formData.get("source_name")) || null,
+    sender: { name: cleanLine(formData.get("sender_name")) || null, email: cleanLine(formData.get("sender_email"), 320) || null },
+    portal: { name: cleanLine(formData.get("portal_name")) || null, url: cleanLine(formData.get("portal_url"), 2048) || null },
     notes: String(formData.get("notes") ?? "").trim() || null,
     files,
     actor_id: DEMO_ACTOR_ID,
@@ -100,8 +101,8 @@ export async function review(formData: FormData): Promise<ActionResult> {
 /** Review then convert, in that order, both attributed to the person who submitted the form. */
 export async function convert(formData: FormData): Promise<ActionResult> {
   const intake_event_id = String(formData.get("intake_event_id") ?? "");
-  const rfp_name = String(formData.get("rfp_name") ?? "").trim();
-  const issuer_name = String(formData.get("issuer_name") ?? "").trim();
+  const rfp_name = cleanLine(formData.get("rfp_name"));
+  const issuer_name = cleanLine(formData.get("issuer_name"));
   const lob = String(formData.get("line_of_business") ?? "");
   const entity = String(formData.get("entity") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
@@ -122,7 +123,7 @@ export async function convert(formData: FormData): Promise<ActionResult> {
       issuer_name,
       line_of_business: lob as LineOfBusiness,
       entity: isEntity(entity) ? entity : entityForLine(lob),
-      solicitation_number: String(formData.get("solicitation_number") ?? "").trim() || null,
+      solicitation_number: cleanLine(formData.get("solicitation_number")) || null,
     });
     refresh(intake_event_id);
     return { ok: true, intake_event_id, rfp_id: result.rfp_id };
