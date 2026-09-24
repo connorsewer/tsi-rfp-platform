@@ -35,7 +35,7 @@ export function TierForm({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
@@ -48,13 +48,13 @@ export function TierForm({
     >
       <fieldset>
         <legend className={LEGEND}>Tier</legend>
-        <div className="grid gap-1.5 sm:grid-cols-3">
+        <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
           {SUPPORT_TIER.map((t) => (
             <label key={t} className={choiceClass(tier === t)}>
               <input type="radio" name="tier_choice" value={t} checked={tier === t} onChange={() => setTier(t)} className={RADIO} />
               <span className="truncate">{label(t)}</span>
               {t === recommendedTier && (
-                <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] whitespace-nowrap text-muted-foreground">suggested</span>
+                <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground">suggested</span>
               )}
             </label>
           ))}

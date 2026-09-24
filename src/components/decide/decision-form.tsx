@@ -98,7 +98,7 @@ export function DecisionForm({
   return (
     <form
       id="pursue-form"
-      className="flex flex-col gap-4"
+      className="@container flex flex-col gap-4"
       onKeyDown={(e) => {
         if (submitOnModEnter(e) || typingInField(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
         const n = /^Digit([1-5])$/.exec(e.code)?.[1];
@@ -131,7 +131,7 @@ export function DecisionForm({
 
       <fieldset>
         <legend className={LEGEND}>Who decided</legend>
-        <div className="grid gap-1.5 sm:grid-cols-3">
+        <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
           {LANES.map((l, i) => (
             <label key={l.value} className={choiceClass(lane === l.value)} title={l.help}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
@@ -151,7 +151,7 @@ export function DecisionForm({
             id={`${ids}-exec`}
             value={executive}
             onChange={(e) => setExecutive(e.target.value)}
-            className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+            className="h-(--control-h) w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-table focus-visible:focus-ring"
           >
             <option value="" disabled>
               Choose a person
@@ -167,14 +167,14 @@ export function DecisionForm({
 
       <fieldset>
         <legend className={LEGEND}>Decision</legend>
-        <div className="grid gap-1.5 sm:grid-cols-2">
+        <div className="grid gap-1.5 @min-[26rem]:grid-cols-2">
           {PURSUIT_DECISION.map((d, i) => (
             <label key={d} className={choiceClass(decision === d)}>
               <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => choose(d)} className={RADIO} />
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
                 <span className="truncate">{label(d)}</span>
                 {d === systemRecommendation && (
-                  <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-[11px] whitespace-nowrap text-muted-foreground">suggested</span>
+                  <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground">suggested</span>
                 )}
               </span>
               <kbd className="kbd">{i + 1}</kbd>
@@ -192,7 +192,7 @@ export function DecisionForm({
             id={`${ids}-pass`}
             value={passReason}
             onChange={(e) => setPassReason(e.target.value)}
-            className="h-8 w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus"
+            className="h-(--control-h) w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-table focus-visible:focus-ring"
           >
             <option value="">Choose the reason Zoho records</option>
             {PASS_REASONS.map((r) => (
@@ -237,7 +237,7 @@ export function DecisionForm({
           }}
           autoComplete="off"
           placeholder="Assign the support tier"
-          className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
+          className="h-(--control-h) w-full rounded-sm border border-input bg-surface px-2 text-table placeholder:text-tertiary focus-visible:focus-ring"
         />
       </div>
 
@@ -255,7 +255,7 @@ export function DecisionForm({
           </legend>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5">
             {evidence.map((e) => (
-              <label key={e.value} className="flex items-center gap-1.5 text-[13px]">
+              <label key={e.value} className="flex items-center gap-1.5 text-table">
                 <input type="checkbox" name="evidence_reference_ids" value={e.value} className="size-3.5 accent-[var(--activity)]" />
                 {e.label}
               </label>
