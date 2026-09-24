@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { ceilingFor, ceilingSource } from "@/lib/ai-gateway/spend";
+import { ceilingFor, ceilingSource, jevCallsToday, jevDailyLimit } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
 import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
@@ -26,6 +26,8 @@ export interface SettingsView {
   total_usd: number;
   window_start: string | null;
   by_rfp: RfpSpendRow[];
+  /** AI plan phase 1: Jev reads in the last 24 hours against the daily limit. */
+  jev: { calls: number; limit: number };
 }
 
 /**
@@ -64,5 +66,5 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     .orderBy(desc(sql`sum(${ai_runs.cost_usd})`))
     .all();
 
-  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp };
+  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp, jev: { calls: jevCallsToday(db), limit: jevDailyLimit() } };
 }

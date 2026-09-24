@@ -14,7 +14,7 @@ import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { guardJudgeState, wrapUntrusted } from "./trust-boundary";
 import { callLimits } from "./gateway";
-import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
+import { JudgeCallLimitError, ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureJevAllowed, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
 
 /**
  * `AiGateway.judge` (work order item 6). Two adapters:
@@ -35,7 +35,7 @@ export async function judge(state: Record<string, unknown>, questions: JudgeQues
     return guard.removed.length ? { ...result, planted_removed: guard.removed.length } : result;
   } catch (err) {
     // Audit A-04: a failed or timed-out read leaves a row too. The ceiling refusal already wrote its own.
-    if (!(err instanceof SpendCeilingError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
+    if (!(err instanceof SpendCeilingError) && !(err instanceof JudgeCallLimitError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
     throw err;
   }
 }
@@ -85,10 +85,19 @@ export function judgePromptHash(state: Record<string, unknown>, questions: Judge
  * of its own prompt.
  */
 export function storedJudgeRead(db: Db, state: Record<string, unknown>, questions: JudgeQuestion[]): JudgeResult | null {
+  // AI plan phase 1: a read from an older Jev is not reused once a newer Jev has answered.
+  const current = currentJevModel(db);
   const row = db
     .select({ ai_run_id: ai_runs.ai_run_id, output: ai_runs.output })
     .from(ai_runs)
-    .where(and(eq(ai_runs.prompt_hash, judgePromptHash(state, questions)), eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok")))
+    .where(
+      and(
+        eq(ai_runs.prompt_hash, judgePromptHash(state, questions)),
+        eq(ai_runs.judge_adapter, "typesafe"),
+        eq(ai_runs.status, "ok"),
+        ...(current ? [eq(ai_runs.model_id, current)] : []),
+      ),
+    )
     .orderBy(desc(ai_runs.generated_at))
     .get();
   const output = row?.output as { answers?: JudgeAnswer[]; planted_removed?: string[] } | null;
@@ -104,6 +113,28 @@ export function storedJudgeRead(db: Db, state: Record<string, unknown>, question
     cached: true,
     ...(planted ? { planted_removed: planted } : {}),
   };
+}
+
+const jevModelSeen = new WeakMap<Db, { value: string | null; at: number }>();
+
+/** The Jev version that answered most recently (for example jev-1.13.0), or null before any read. Remembered a minute per db. */
+export function currentJevModel(db: Db): string | null {
+  const memo = jevModelSeen.get(db);
+  if (memo && Date.now() - memo.at < 60_000) return memo.value;
+  const row = db
+    .select({ model_id: ai_runs.model_id })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok")))
+    .orderBy(desc(ai_runs.generated_at))
+    .get();
+  const value = row?.model_id ?? null;
+  jevModelSeen.set(db, { value, at: Date.now() });
+  return value;
+}
+
+function rememberJev(db: Db, model: string): string {
+  jevModelSeen.set(db, { value: model, at: Date.now() });
+  return model;
 }
 
 // ------------------------------------------------------------ typesafe adapter
@@ -162,6 +193,8 @@ async function judgeTypesafe(
   opts: JudgeOptions,
   db: Db,
 ): Promise<JudgeResult> {
+  // AI plan phase 1: past the day's limit the read is refused, never sent to the uncalibrated fallback.
+  ensureJevAllowed(db);
   const client = new TypeSafeClient({ timeout: 30_000 }); // apiKey from env TYPESAFE_API_KEY
   const tsQuestions = buildTypesafeQuestions(questions);
 
@@ -196,7 +229,7 @@ async function judgeTypesafe(
     // The enum has no TypeSafe value (work order item 6); record the configured fast-tier provider.
     provider: tiers.fast.provider,
     // The Jev version that answered (e.g. jev-1.13.0), so a model change shows in the run log.
-    model_id: res.model || "jev",
+    model_id: rememberJev(db, res.model || "jev"),
     tier: null,
     judge_adapter: "typesafe",
     prompt_hash: judgePromptHash(state, questions),
