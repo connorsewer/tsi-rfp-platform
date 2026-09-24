@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { answersInReview } from "@/lib/today/detail";
 import { bindingCheck, bindingPromptHash, storedBinding } from "./binding";
@@ -60,9 +60,10 @@ describe("commits-TSI read (D-044)", () => {
   it("puts the answers that commit TSI first on Today, clean ones still ahead of flagged", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
-    const add = (ordinal: number, text: string, answer: string, flagged = false) => {
+    const add = (ordinal: number, text: string, answer: string, flagged = false, checked = true) => {
       const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", source_label: `Q${ordinal + 1}` }).returning().get();
-      db.insert(response_items)
+      const row = db
+        .insert(response_items)
         .values({
           rfp_id: rfp.rfp_id,
           requirement_id: req.requirement_id,
@@ -72,7 +73,13 @@ describe("commits-TSI read (D-044)", () => {
           required_domain_reviews: [],
           source_reference_ids: [],
         })
-        .run();
+        .returning()
+        .get();
+      // Only a version Run checks has read can be clean (D-050).
+      if (checked)
+        db.insert(workflow_events)
+          .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id })
+          .run();
     };
     add(0, HISTORY, "Founded in 1981.");
     add(1, FEE, "14.5% of amounts collected.");
@@ -84,5 +91,22 @@ describe("commits-TSI read (D-044)", () => {
     const order = answersInReview(db, rfp.rfp_id);
     expect(order.map((a) => a.label)).toEqual(["Q2", "Q1", "Q3", "Q4"]);
     expect(order.map((a) => a.binding)).toEqual([true, false, true, false]);
+  });
+
+  it("never counts an unchecked answer with no flags as clean (D-050)", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const req = (ordinal: number) =>
+      db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: `q${ordinal}`, normalized_requirement: `q${ordinal}`, category: "general", source_label: `Q${ordinal + 1}` }).returning().get();
+    const edited = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req(0).requirement_id, response_text: "TSI is HIPAA certified.", status: "needs_domain_review", governance_flags: [], required_domain_reviews: [], source_reference_ids: [] }).returning().get();
+    const checked = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req(1).requirement_id, response_text: "Founded in 1981.", status: "drafted", governance_flags: [], required_domain_reviews: [], source_reference_ids: [] }).returning().get();
+    db.insert(workflow_events)
+      .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: checked.response_item_id })
+      .run();
+    const order = answersInReview(db, rfp.rfp_id);
+    expect(order.map((a) => [a.id, a.checked])).toEqual([
+      [checked.response_item_id, true],
+      [edited.response_item_id, false],
+    ]);
   });
 });
