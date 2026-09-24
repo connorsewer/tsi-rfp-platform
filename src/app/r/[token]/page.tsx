@@ -8,7 +8,7 @@ import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { getDb } from "@/lib/domain/db";
 import { REVIEWER_ACTION_LABEL, resolveReviewLink, type ReviewerAction } from "@/lib/review/review-links";
 import { reviewPacketFor } from "@/lib/review/review-packet";
-import { packetEntries, parseChildToken, type PacketEntry } from "@/lib/library/recheck-packets";
+import { RECHECK_ASK, packetEntries, parseChildToken, type PacketEntry } from "@/lib/library/recheck-packets";
 import { recordReviewAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -90,7 +90,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
     <Frame>
       {siblings.length > 1 && (
         <a href={`/r/${child!.packet}`} className="text-[14px] text-link underline underline-offset-2">
-          Back to your recheck packet ({siblings.filter((e) => e.link.state === "completed").length} of {siblings.length} done)
+          Back to your {request.requested_action?.startsWith(RECHECK_ASK) ? "recheck packet" : "review list"} ({siblings.filter((e) => e.link.state === "completed").length} of {siblings.length} done)
         </a>
       )}
       <header className="flex flex-col gap-1">
@@ -222,6 +222,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           <ReviewLinkForm
             reviewerName={reviewer}
             answerText={answer.text}
+            sources={packet.sources.map((x) => ({ content_item_id: x.content_item_id, rank: x.rank }))}
             domains={packet.domains}
             unsupportedFirst={packet.sources.length === 0 && request.target_type === "response_item"}
             isLibraryItem={request.target_type === "content_item"}
@@ -242,16 +243,21 @@ function PacketIndex({ db, entries }: { db: ReturnType<typeof getDb>; entries: P
   const due = request?.due_at ? formatDeadline(request.due_at, null) : null;
   const state = (e: PacketEntry) =>
     e.link.state === "completed" ? "Done" : e.link.state === "expired" ? "Expired" : e.link.state === "revoked" ? "Withdrawn" : e.link.state !== "unknown" && e.link.superseded ? "Changed since" : "To review";
+  // D-048: a packet sent from the Library in bulk carries the sender's ask instead of the recheck wording.
+  const recheck = !request || request.requested_action?.startsWith(RECHECK_ASK);
+  const ask = request?.requested_action?.replace(/\s*It is \d+ of \d+ in this review\.$/, "");
   return (
     <Frame>
       <header className="flex flex-col gap-1">
-        <h1 className="text-[20px] leading-7 font-semibold text-pretty">Your library recheck</h1>
+        <h1 className="text-[20px] leading-7 font-semibold text-pretty">{recheck ? "Your library recheck" : "Your library review"}</h1>
         <p className="text-[14px] text-muted-foreground">
           For {reviewer} · {done} of {entries.length} done{due ? ` · due ${due}` : ""}
         </p>
       </header>
       <p className="text-[15px] leading-6 text-pretty">
-        These library answers are due for their periodic recheck. Open each one: approve it if it still holds, or edit it if something changed. Each takes a minute.
+        {recheck
+          ? "These library answers are due for their periodic recheck. Open each one: approve it if it still holds, or edit it if something changed. Each takes a minute."
+          : `${ask ? `${ask} ` : ""}Open each one: approve it if it holds, or edit it if something needs to change.`}
       </p>
       <ol className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
         {entries.map((e) => (

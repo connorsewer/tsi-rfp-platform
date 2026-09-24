@@ -47,7 +47,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
 const WORST: Record<string, number> = { blocked: 0, red: 1, amber: 2, green: 3 };
 
 /** Blocked and red first, each with its detail. Unreviewed sources collapse to one row. */
-export function Checks({ flags, riskScore, checking }: { flags: GovernanceFlag[]; riskScore: number | null; checking?: React.ReactNode }) {
+export function Checks({ flags, riskScore, checking, checked = true }: { flags: GovernanceFlag[]; riskScore: number | null; checking?: React.ReactNode; checked?: boolean }) {
   const counts = countVerdicts(flags);
   const trustAmber = flags.filter((f) => f.kind === "trust_status" && f.verdict !== "green");
   const rows = flags.filter((f) => f.verdict !== "green" && !(f.kind === "trust_status" && f.verdict !== "blocked")).sort((a, b) => WORST[a.verdict] - WORST[b.verdict]);
@@ -61,8 +61,11 @@ export function Checks({ flags, riskScore, checking }: { flags: GovernanceFlag[]
         {riskScore !== null && <span className="text-xs text-tertiary tabular-nums">Review triage {riskScore.toFixed(0)} of 5</span>}
         {checking}
       </div>
+      {!checked && (
+        <p className="text-[13px] text-muted-foreground">Checks haven&rsquo;t run on this version yet. Run checks reads every number, certification, promise and citation before anyone approves it.</p>
+      )}
       {flags.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">No checks have run on this version. Run checks reads every number, certification, promise and citation.</p>
+        checked && <p className="text-[13px] text-muted-foreground">Checks ran on this version and found nothing to flag.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
           {rows.map((f, i) => {

@@ -8,6 +8,7 @@ import { intakeList } from "@/lib/intake/intake-view";
 import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
 import { checkMailbox, importEmailFiles } from "./actions";
+import { isDemoMode } from "@/lib/shell/demo";
 
 export const metadata = { title: "Intake · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -18,8 +19,9 @@ export const dynamic = "force-dynamic";
  */
 export default async function IntakePage() {
   const db = getDb();
-  // The queue seeds itself once, so the demo never opens on a blank page. Idempotent.
-  if (db.select().from(intake_events).limit(1).all().length === 0) seedIntakeQueue(db);
+  // On the laptop demo the queue seeds itself once, so it never opens on a blank page. Idempotent.
+  // Never on a hosted copy: sample mail must not land among TSI's real intake (audit T-09).
+  if (isDemoMode() && db.select().from(intake_events).limit(1).all().length === 0) seedIntakeQueue(db);
   const rows = intakeList(db);
   const toClassify = rows.filter((r) => r.state === "received").length;
   const failed = rows.filter((r) => r.failed).length;

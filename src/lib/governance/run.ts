@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { content_items, facts_registry, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
@@ -126,4 +126,21 @@ export async function runGovernance(
     fallback: numbers.fallback,
     cost_usd: numbers.cost_usd + promises.cost_usd,
   };
+}
+
+/**
+ * Audit W-01. Which of these answer versions have had the checks run. An edit writes a new
+ * version with no flags, so an empty flag list alone can't tell "clean" from "never checked".
+ */
+export function checkedVersions(db: Db, response_item_ids: string[]): Set<string> {
+  if (!response_item_ids.length) return new Set();
+  return new Set(
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.event_type, "response_item.governance_checked"), inArray(workflow_events.related_object_id, response_item_ids)))
+      .all()
+      .map((e) => e.id!)
+      .filter(Boolean),
+  );
 }

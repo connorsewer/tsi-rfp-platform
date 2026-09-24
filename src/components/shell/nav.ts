@@ -27,8 +27,9 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
   {
     label: "Library",
     items: [
-      { href: "/content", label: "Library", icon: BookOpen, match: (p, s) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !s.includes("queue=review") },
-      { href: "/content?queue=review", label: "Review", icon: CircleDashed, count: "review", match: (p, s) => p === "/content" && s.includes("queue=review") },
+      { href: "/content", label: "Library", icon: BookOpen, match: (p) => p.startsWith("/content") && !p.startsWith("/content/inbox") && !p.startsWith("/content/review") },
+      // D-049: the review page, sent-back entries first and then the first review.
+      { href: "/content/review", label: "Review", icon: CircleDashed, count: "review", match: (p) => p.startsWith("/content/review") },
       { href: "/content/inbox", label: "Inbox", icon: FileInput, count: "inbox" },
     ],
   },

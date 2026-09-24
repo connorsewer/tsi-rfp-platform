@@ -9,6 +9,12 @@ function typingIn(target: EventTarget | null) {
   return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
 }
 
+/** Enter on a link or button belongs to that control, never to the queue. */
+function onControl(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  return !!el?.closest?.("a[href], button, summary, [role=button], [role=link], [role=menuitem], [role=radio], [role=tab], [role=option]");
+}
+
 /**
  * Today's keys (today.md Keyboard): J/K move, ↵ focuses the form, ⌘↵ runs the
  * primary act, O opens the act in its stage, 1/2/3 switch views. The shell owns
@@ -23,7 +29,7 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (document.querySelector("[role=dialog]")) return;
+      if (e.defaultPrevented || document.querySelector("[role=dialog]")) return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key === "Enter") {
         const primary = document.querySelector<HTMLElement>("[data-primary-act]");
@@ -41,7 +47,7 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
           e.preventDefault();
           router.replace(hrefs[next], { scroll: false });
         }
-      } else if (e.key === "Enter") {
+      } else if (e.key === "Enter" && !onControl(e.target)) {
         const field = document.querySelector<HTMLElement>(
           "[data-act-form] input:not([type=hidden]), [data-act-form] select, [data-act-form] textarea, [data-primary-act]",
         );
