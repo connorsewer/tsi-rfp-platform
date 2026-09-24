@@ -25,7 +25,7 @@ export function VersionSelect({
         const v = Number(e.target.value);
         router.push(`${basePath}?requirement=${requirementId}${v === latest ? "" : `&version=${v}`}`, { scroll: false });
       }}
-      className="h-6 rounded-xs border border-transparent bg-transparent pr-1 text-[13px] text-link hover:border-border-strong focus-visible:outline-2 focus-visible:outline-focus"
+      className="h-6 rounded-xs border border-transparent bg-transparent pr-1 text-table text-link hover:border-border-strong focus-visible:focus-ring"
     >
       {versions.map((v) => (
         <option key={v.version} value={v.version}>

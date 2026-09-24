@@ -12,7 +12,7 @@ import { CitationRef, EvButton } from "./answer-body";
 import { stripMarkers } from "./citations";
 import { AskAbout } from "./expert-thread";
 
-const H = "text-[13px] font-semibold";
+const H = "text-table font-semibold";
 
 /** "Approved version 2 over 1 blocked and 1 contradicted claim · Nikki Parker, Sep 21, 11:54 PM". */
 export function DecisionBanner({ approval, version, flags, nextVersion }: { approval: NonNullable<AnswerDetail["approval"]>; version: number; flags: GovernanceFlag[]; nextVersion: number }) {
@@ -27,7 +27,7 @@ export function DecisionBanner({ approval, version, flags, nextVersion }: { appr
       <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-gray-100 text-[10px] font-semibold text-gray-700">
         {initials(name)}
       </span>
-      <div className="min-w-0 flex-1 text-[13px]">
+      <div className="min-w-0 flex-1 text-table">
         <p>
           <b className="font-semibold">
             Approved version {version}
@@ -59,25 +59,25 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
           Checks
         </h2>
         <VerdictRollup {...counts} />
-        {riskScore !== null && <span className="text-xs text-tertiary tabular-nums">Review triage {riskScore.toFixed(0)} of 5</span>}
+        {riskScore !== null && <span className="text-meta text-tertiary tabular-nums">Review triage {riskScore.toFixed(0)} of 5</span>}
         {checking}
       </div>
       {!checked && (
-        <p className="text-[13px] text-muted-foreground">Checks haven&rsquo;t run on this version yet. Run checks reads every number, certification, promise and citation before anyone approves it.</p>
+        <p className="text-table text-muted-foreground">Checks haven&rsquo;t run on this version yet. Run checks reads every number, certification, promise and citation before anyone approves it.</p>
       )}
       {flags.length === 0 ? (
-        checked && <p className="text-[13px] text-muted-foreground">Checks ran on this version and found nothing to flag.</p>
+        checked && <p className="text-table text-muted-foreground">Checks ran on this version and found nothing to flag.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
           {rows.map((f, i) => {
             const enc = encodeFlag(f);
             return (
-              <li key={i} className="flex flex-col gap-1 px-3 py-2.5 text-[13px]">
+              <li key={i} className="flex flex-col gap-1 px-3 py-2.5 text-table">
                 <span className="flex flex-wrap items-center gap-2">
                   <GovernanceChip family={enc.family} label={enc.label} icon={enc.icon} />
-                  <span className="text-xs text-tertiary">{label(f.kind)}</span>
+                  <span className="text-meta text-tertiary">{label(f.kind)}</span>
                   {f.fact_id && (
-                    <EvButton ev={`fact:${f.fact_id}`} className="text-xs">
+                    <EvButton ev={`fact:${f.fact_id}`} className="text-meta">
                       Registry fact
                     </EvButton>
                   )}
@@ -88,7 +88,7 @@ export function Checks({ flags, riskScore, checking, checked = true }: { flags: 
             );
           })}
           {trustAmber.length > 0 && (
-            <li className="flex flex-wrap items-center gap-2 px-3 py-2.5 text-[13px]">
+            <li className="flex flex-wrap items-center gap-2 px-3 py-2.5 text-table">
               <GovernanceChip family="unverified" label={`${trustAmber.length} unreviewed ${trustAmber.length === 1 ? "source" : "sources"}`} icon="circle-dashed" />
               <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
                 Every cited library item is imported and not yet reviewed. The answer can ship; each source should get an owner review.
@@ -114,15 +114,15 @@ export function Claims({ detail }: { detail: AnswerDetail }) {
         Claims <span className="font-normal text-tertiary tabular-nums">{item.claims.length}</span>
       </h2>
       {item.claims.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">The drafter made no citable claim.</p>
+        <p className="text-table text-muted-foreground">The drafter made no citable claim.</p>
       ) : (
         <ol className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
           {item.claims.map((claim, i) => {
             const flag = citationFlags.filter((f) => f.claim_text === claim.claim_text).sort((a, b) => WORST[a.verdict] - WORST[b.verdict])[0];
             const enc = flag && encodeFlag(flag);
             return (
-              <li key={i} className="flex gap-3 px-3 py-2.5 text-[13px]">
-                <span className="w-4 shrink-0 text-right text-xs text-tertiary tabular-nums">{i + 1}</span>
+              <li key={i} className="flex gap-3 px-3 py-2.5 text-table">
+                <span className="w-4 shrink-0 text-right text-meta text-tertiary tabular-nums">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-pretty">{claim.claim_text}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -154,7 +154,7 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
         </h2>
         <ConfidenceMeter value={c.overall} name="Overall confidence" />
       </div>
-      <dl className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-3">
+      <dl className="grid gap-x-6 gap-y-2 text-table sm:grid-cols-3">
         {(
           [
             ["Source support", item.claims.length === 0 ? null : c.source_support],
@@ -163,12 +163,12 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
           ] as const
         ).map(([name, value]) => (
           <div key={name} className="flex flex-col gap-1">
-            <dt className="text-xs text-muted-foreground">{name}</dt>
-            <dd>{value === null ? <span className="text-xs text-muted-foreground">No claims to check</span> : <ConfidenceMeter value={value} name={name} />}</dd>
+            <dt className="text-meta text-muted-foreground">{name}</dt>
+            <dd>{value === null ? <span className="text-meta text-muted-foreground">No claims to check</span> : <ConfidenceMeter value={value} name={name} />}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-table text-muted-foreground">
         {detail.routing && detail.routing.required_reviews.length > 0
           ? `Needs ${detail.routing.required_reviews.map((r) => label(r).toLowerCase()).join(", ")}: ${detail.routing.reasons.map((r) => r.because).join(" ")}`
           : "No threshold was missed. A person still reads it before it is approved."}
@@ -185,7 +185,7 @@ export function Gaps({ inferences, questions }: { inferences: string[]; question
       <h2 id="gaps-h" className={H}>
         What the sources don&rsquo;t say
       </h2>
-      <ul className="flex flex-col gap-1.5 text-[13px]">
+      <ul className="flex flex-col gap-1.5 text-table">
         {inferences.map((t, i) => (
           <li key={`i${i}`} className="flex gap-2">
             <GovernanceChip family="unverified" label="Unsupported" />

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 
-const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
+const SELECT = "h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 focus-visible:focus-ring";
 
 /**
  * write-sme.md header act: a question not tied to a drafter's open question. One model
@@ -61,7 +61,7 @@ export function DraftSmeSheet({
               run(fd, setError);
             }}
           >
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium">
+            <label className="flex flex-col gap-1.5 text-table font-medium">
               Question
               <select value={requirement} onChange={(e) => setRequirement(e.target.value)} className={SELECT}>
                 <option value="" disabled>
@@ -74,7 +74,7 @@ export function DraftSmeSheet({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium">
+            <label className="flex flex-col gap-1.5 text-table font-medium">
               Subject area
               <select value={domain} onChange={(e) => setDomain(e.target.value)} className={SELECT}>
                 <option value="" disabled>
@@ -87,12 +87,12 @@ export function DraftSmeSheet({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1.5 text-[13px] font-medium">
+            <label className="flex flex-col gap-1.5 text-table font-medium">
               What do you need to know?
               <Textarea value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-20 font-normal" placeholder="Does MFA cover every administrative account?" />
             </label>
             {error && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
+              <p role="alert" className="text-table text-gov-contradicts">
                 {error}
               </p>
             )}
@@ -102,7 +102,7 @@ export function DraftSmeSheet({
               {pending && <LoaderCircle aria-hidden className="animate-spin" />}
               {pending ? "Drafting the question" : "Draft SME question"}
             </Button>
-            {missing && <span className="text-xs text-muted-foreground">{missing}</span>}
+            {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
           </SheetFooter>
         </SheetContent>
       </Sheet>
