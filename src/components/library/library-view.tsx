@@ -1,11 +1,13 @@
 "use client";
 
-import { CircleDashed, FileOutput, History, Search } from "lucide-react";
+import { Menu } from "@base-ui/react/menu";
+import { ChevronDown, CircleDashed, FileOutput, History, Replace, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
 import { FACET_KEYS, QUEUES, SORTS, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
@@ -15,8 +17,13 @@ import { FacetColumn } from "./facet-column";
 import { HealthStrip } from "./health-strip";
 import { fmt, plural, shortDate } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
+import { BulkSheet, type BulkMode } from "./bulk-sheet";
+import { FindReplaceSheet } from "./find-replace";
 import { ColumnsMenu, SortMenu } from "./table-menus";
 import { typingIn } from "./keys";
+
+const MENU_POPUP = "min-w-[200px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none origin-(--transform-origin) transition-opacity duration-(--dur-1) data-ending-style:opacity-0 data-starting-style:opacity-0";
+const MENU_ITEM = "flex h-7 cursor-default items-center gap-2 rounded-sm px-2 outline-none select-none data-highlighted:bg-surface-hover data-disabled:opacity-50";
 
 const list = parseAsArrayOf(parseAsString).withDefault([]);
 const PARAMS = {
@@ -127,10 +134,71 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const select = useCallback((id: string) => void setEv(`item:${id}`, { history: ev ? "replace" : "push" }), [ev, setEv]);
   const open = useCallback((id: string) => router.push(`/content/${id}`), [router]);
 
+  // ---------------------------------------------------------------- picking for a bulk change (D-045)
+  // Picks survive a new search or filter, so a person can gather entries from several.
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [anchor, setAnchor] = useState<number | null>(null);
+  const [bulk, setBulk] = useState<BulkMode | null>(null);
+  const [replacing, setReplacing] = useState(false);
+  const wordForm = useRef<HTMLFormElement>(null);
+  const pick = useCallback(
+    (id: string, index: number, range: boolean) => {
+      setPicked((cur) => {
+        const next = new Set(cur);
+        const on = !cur.has(id);
+        if (range && anchor !== null) {
+          const [a, b] = anchor < index ? [anchor, index] : [index, anchor];
+          for (let i = a; i <= b; i++) if (view[i]) next.add(view[i].id);
+        } else if (on) next.add(id);
+        else next.delete(id);
+        return next;
+      });
+      setAnchor(index);
+    },
+    [anchor, view],
+  );
+  const pickAll = useCallback(() => {
+    setPicked((cur) => {
+      const all = view.every((r) => cur.has(r.id));
+      const next = new Set(cur);
+      for (const r of view) {
+        if (all) next.delete(r.id);
+        else next.add(r.id);
+      }
+      return next;
+    });
+  }, [view]);
+  const clearPicks = useCallback(() => {
+    setPicked(new Set());
+    setAnchor(null);
+  }, []);
+  const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
+  const pickedRows = useMemo(() => [...picked].map((id) => byId.get(id)).filter((r): r is LibraryRow => !!r), [picked, byId]);
+  const pickedHidden = useMemo(() => {
+    const shown = new Set(view.map((r) => r.id));
+    return pickedRows.filter((r) => !shown.has(r.id)).length;
+  }, [view, pickedRows]);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
+      if (bulk || replacing) return;
       const key = e.key;
+      if (key === "x" && selectedId) {
+        e.preventDefault();
+        const at = view.findIndex((r) => r.id === selectedId);
+        if (at >= 0) pick(selectedId, at, false);
+        return;
+      }
+      if (key === "X") {
+        e.preventDefault();
+        pickAll();
+        return;
+      }
+      if (key === "Escape" && picked.size && !(e.target as HTMLElement).closest?.("[role=dialog],aside[aria-label=Evidence]")) {
+        clearPicks();
+        return;
+      }
       if (key === "/") {
         e.preventDefault();
         searchRef.current?.focus();
@@ -154,7 +222,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, selectedId, select, open]);
+  }, [view, selectedId, select, open, pick, pickAll, clearPicks, picked.size, bulk, replacing]);
 
   // ---------------------------------------------------------------- columns
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
@@ -283,6 +351,59 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
         <div className="mt-3.5 grid flex-1 grid-cols-[184px_minmax(0,1fr)] border-t border-border">
           <FacetColumn counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
           <div className="@container min-w-0 border-l border-border">
+            {picked.size > 0 ? (
+              <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-[13px]">
+                <span aria-live="polite" className="truncate font-medium">
+                  {plural(picked.size, "entry", "entries")} picked
+                  {pickedHidden > 0 && <span className="font-normal text-muted-foreground"> · {fmt(pickedHidden)} not in this view</span>}
+                </span>
+                <button type="button" onClick={clearPicks} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                  Clear
+                </button>
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  <Menu.Root>
+                    <Menu.Trigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      Change
+                      <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
+                    </Menu.Trigger>
+                    <Menu.Portal>
+                      <Menu.Positioner sideOffset={4} align="end" className="z-50">
+                        <Menu.Popup className={MENU_POPUP}>
+                          {(
+                            [
+                              ["owner", "Owner"],
+                              ["topic", "Topics"],
+                              ["lob", "Line of business"],
+                              ["date", "Next review date"],
+                            ] as const
+                          ).map(([m, label]) => (
+                            <Menu.Item key={m} onClick={() => setBulk(m)} className={MENU_ITEM}>
+                              {label}
+                            </Menu.Item>
+                          ))}
+                          <Menu.Item onClick={() => setReplacing(true)} className={MENU_ITEM}>
+                            Find and replace in these
+                          </Menu.Item>
+                          <Menu.Separator className="my-1 h-px bg-border" />
+                          <Menu.Item disabled={picked.size > WORD_MAX} onClick={() => wordForm.current?.requestSubmit()} className={MENU_ITEM}>
+                            Download for Word{picked.size > WORD_MAX ? ` (up to ${WORD_MAX})` : ""}
+                          </Menu.Item>
+                        </Menu.Popup>
+                      </Menu.Positioner>
+                    </Menu.Portal>
+                  </Menu.Root>
+                  <Button size="sm" variant="outline" onClick={() => setBulk("review")}>
+                    Send for review
+                  </Button>
+                  <Button size="sm" onClick={() => setBulk("decision")}>
+                    Record decision
+                  </Button>
+                </div>
+                <form ref={wordForm} method="post" action="/content/word" className="hidden">
+                  <input type="hidden" name="ids" value={[...picked].join(",")} />
+                </form>
+              </div>
+            ) : (
             <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-[13px] text-muted-foreground">
               <span aria-live="polite" className="truncate">
                 {searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "item")}
@@ -296,7 +417,17 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               <span className="ml-auto shrink-0">Sort</span>
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : "used") ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
+              <button
+                type="button"
+                onClick={() => setReplacing(true)}
+                disabled={view.length === 0}
+                className="inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-[13px] font-medium text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+              >
+                <Replace aria-hidden className="size-3.5" />
+                Find and replace
+              </button>
             </div>
+            )}
             {view.length === 0 ? (
               <div className="px-6 py-12 text-center">
                 <p className="text-sm">{hitMap ? `No items match “${p.q}”${anyFilter ? " with these filters" : ""}.` : "No items match these filters."}</p>
@@ -324,11 +455,21 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 onOpen={open}
                 roster={roster}
                 words={words}
+                picked={picked}
+                onPick={pick}
+                onPickAll={pickAll}
               />
             )}
           </div>
         </div>
       )}
+      <BulkSheet mode={bulk} items={pickedRows} roster={roster} onClose={() => setBulk(null)} onDone={clearPicks} />
+      <FindReplaceSheet
+        open={replacing}
+        onOpenChange={setReplacing}
+        ids={picked.size ? [...picked] : view.map((r) => r.id)}
+        scope={picked.size ? `the ${plural(picked.size, "picked entry", "picked entries")}` : anyFilter || hitMap ? `the ${plural(view.length, "entry", "entries")} shown` : `all ${plural(view.length, "entry", "entries")}`}
+      />
     </div>
   );
 }

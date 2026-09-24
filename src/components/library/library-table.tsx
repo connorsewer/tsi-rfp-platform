@@ -149,6 +149,11 @@ export interface LibraryTableProps {
   words: string[];
   /** The page's scroll container: `<main>` in the shell. */
   scrollerId?: string;
+  /** D-045: entries picked for a bulk change. The checkbox column shows when this is passed. */
+  picked?: ReadonlySet<string>;
+  /** `range` is a shift-click: pick everything from the last one picked to this one. */
+  onPick?: (id: string, index: number, range: boolean) => void;
+  onPickAll?: () => void;
 }
 
 const HEADER_H = 30;
@@ -159,7 +164,7 @@ const HEADER_H = 30;
  * is sticky to it and the whole page scrolls like the prototype.
  */
 export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(function LibraryTable(
-  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, scrollerId = "main" },
+  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, scrollerId = "main", picked, onPick, onPickAll },
   ref,
 ) {
   const columns = useColumns(roster, words);
@@ -216,13 +221,33 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const indexes = items ? items.map((i) => i.index) : rowModel.map((_, i) => i);
   const padTop = items?.length ? items[0].start - margin : 0;
   const padBottom = items?.length ? virtualizer.getTotalSize() - (items[items.length - 1].end - margin) : 0;
-  const colSpan = table.getVisibleLeafColumns().length;
+  const pickable = !!picked && !!onPick;
+  const colSpan = table.getVisibleLeafColumns().length + (pickable ? 1 : 0);
+  const pickedHere = pickable ? rowModel.reduce((n, r) => n + (picked!.has(r.id) ? 1 : 0), 0) : 0;
+  // Checkboxes stay out of the way until a row is hovered or something is picked.
+  const quiet = pickable && picked!.size === 0;
+  const BOX = "size-3.5 cursor-pointer accent-(--primary) align-middle outline-offset-2 focus-visible:opacity-100";
 
   return (
     <table className="w-full table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Library items" aria-rowcount={rowModel.length + 1}>
       <thead>
         {table.getHeaderGroups().map((group) => (
-          <tr key={group.id}>
+          <tr key={group.id} className="group/head">
+            {pickable && (
+              <th scope="col" className="sticky top-0 z-10 h-[30px] w-8 border-b border-border bg-surface-subtle pl-3 text-left">
+                <input
+                  type="checkbox"
+                  aria-label={pickedHere === rowModel.length ? "Unpick every entry shown" : `Pick all ${fmt(rowModel.length)} entries shown`}
+                  title={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}
+                  checked={rowModel.length > 0 && pickedHere === rowModel.length}
+                  ref={(el) => {
+                    if (el) el.indeterminate = pickedHere > 0 && pickedHere < rowModel.length;
+                  }}
+                  onChange={() => onPickAll?.()}
+                  className={cn(BOX, quiet && "opacity-0 group-hover/head:opacity-100")}
+                />
+              </th>
+            )}
             {group.headers.map((header) => (
               <th
                 key={header.id}
@@ -248,6 +273,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
           const row = rowModel[index];
           if (!row) return null;
           const selected = row.id === selectedId;
+          const isPicked = pickable && picked!.has(row.id);
           return (
             <tr
               key={row.id}
@@ -257,8 +283,21 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
               aria-rowindex={index + 2}
               onClick={() => onSelect(row.id)}
               onDoubleClick={() => onOpen(row.id)}
-              className={cn("group cursor-default scroll-mt-[30px]", selected ? "bg-surface-selected" : "hover:bg-surface-hover")}
+              aria-selected={pickable ? isPicked : undefined}
+              className={cn("group cursor-default scroll-mt-[30px]", selected ? "bg-surface-selected" : isPicked ? "bg-selection" : "hover:bg-surface-hover")}
             >
+              {pickable && (
+                <td className="h-(--row-h) w-8 border-b border-border pl-3" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    aria-label={`Pick ${row.original.title}`}
+                    checked={isPicked}
+                    onChange={() => {}}
+                    onClick={(e) => onPick!(row.id, index, e.shiftKey)}
+                    className={cn(BOX, quiet && "opacity-0 group-hover:opacity-100")}
+                  />
+                </td>
+              )}
               {row.getVisibleCells().map((cell, ci) => (
                 <td
                   key={cell.id}

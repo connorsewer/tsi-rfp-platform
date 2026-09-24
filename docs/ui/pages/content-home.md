@@ -43,7 +43,8 @@ Nikki and writers (daily, looking up answers), custodians (Nikki, Connor, Joanna
 | Facets | FacetFilter groups | `FacetFilter` | custom | counts from `content_items`: trust_status, line_of_business_tags, domain_tags, content_type, owner, origin | Checkbox lists with counts; top 8 then "Show all 14". Facet state in the URL. Library design §4 facets (offering, entity, market) join when the migration lands |
 | Table | DataTable | `DataTable` (TanStack Table + Virtual) | adopted | `content_items` | Columns: Title (flex, truncates, tooltip), Trust (`GovernanceChip`), Topic (first + "+N"), LOB ("All LOBs" when more than three), Used (right, tnum). Hidden by default, in the column menu: Owner, Last used, Last reviewed, Origin, Type, Length |
 | Table | Sort | `dropdown-menu` | shadcn | `?sort=` | Most used (default), Recently used, Title, Least recently reviewed |
-| Table | Row selection | checkbox column (appears on hover or with X) | TanStack | | Bulk act: "Send N for review" (Wave 2). No bulk promote |
+| Table | Row selection | checkbox column (appears on hover or with X) | custom | | D-045. The toolbar row becomes the bulk bar: "N picked", Clear, Change (Owner, Topics, Line of business, Next review date, Find and replace in these, Download for Word), Send for review (one packet link), Record decision. Bulk approval is capped by `policy.library.bulk_approve_max` and leaves flagged entries out |
+| Table | Find and replace | `Sheet` | custom | the picked entries, else the rows shown | Preview with each change in context, untick any, then apply; each change is a new version |
 | Preview | Preview panel | `EvidencePanel` kind `item` | custom | selected row | Trust chip, title, facts list, first 420 characters of the body, actions: Open item (primary), Send for review |
 
 ## States
@@ -66,11 +67,13 @@ Nikki and writers (daily, looking up answers), custodians (Nikki, Connor, Joanna
 | J / K | Move the row selection; the preview follows |
 | ↵ | Open the selected item |
 | X | Toggle the row checkbox |
+| Shift X | Pick every row shown, or unpick them |
+| Esc | Clear the picks |
 | ⌘\ | Toggle the preview panel |
 | F | Focus the facet column |
 
 ## Always-human rule
-Content promotion to trusted (rule 12) is never available here. The list shows trust status on every row (AGENTS.md) and offers only "Send for review", which routes the item to a person. Imported items read "Unreviewed" until a named reviewer acts on the detail page.
+Content promotion to trusted (rule 12) is always a named person's act. D-045 lets that person record one decision over picked entries, with the same form as the detail page (no default choice, the note rules, the actor line), writing one ledger row per entry; entries a check flagged are left for their own page, and `policy.library.bulk_approve_max` set to 0 turns bulk approval off. Imported items read "Unreviewed" until a named reviewer acts.
 
 ## Copy
 Title "Library". Search placeholder "Search 3,520 answers, or ask a question in plain words" (count live). Health labels: "Approved", "With an owner", "Ever reviewed", "Stale". Queue tiles: "Needs review", "Expiring in 30 days", "Conflicting".

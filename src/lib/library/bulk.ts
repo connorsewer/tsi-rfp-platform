@@ -1,0 +1,285 @@
+import { randomUUID } from "node:crypto";
+import { and, eq, inArray } from "drizzle-orm";
+import { policy } from "@/config/policy";
+import type { Db } from "@/lib/domain/db";
+import { content_items, people, workflow_events } from "@/lib/domain/schema";
+import { promoteContentItem } from "@/lib/domain/trust";
+import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
+import { assignContentOwner } from "./owner";
+import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, TAG_VALUES, isApproval, type BulkTrustChoice, type TagField } from "./bulk-choices";
+import { CONDITIONS_PREFIX } from "./trust-decision";
+
+export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
+
+/**
+ * D-045. The same change across many library entries at once. Every entry still gets its own
+ * row and its own event under the person who made the change, exactly as a one-entry change
+ * writes it; the events of one bulk change share a correlation id (the batch), so the change
+ * reads as one act in the log and the reversible parts can be undone together.
+ *
+ * Reversible: owner, topics, line of business and the next review date. Not reversible here:
+ * trust decisions (a person decides again) and text (the version history keeps every word).
+ */
+
+export type BulkResult =
+  | { ok: true; batch_id: string; changed: number; skipped: number; message: string }
+  | { ok: false; message: string };
+
+export const newBatchId = () => `bulk-${randomUUID()}`;
+
+
+/** A person's change to a field an import also writes. The import keeps the column when this is set. */
+export interface SetInApp {
+  at: string;
+  by: string;
+}
+
+const entries = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "entry" : "entries"}`;
+const skippedText = (n: number, why: string) => (n ? ` ${entries(n)} ${why}.` : "");
+
+function load(db: Db, ids: string[]) {
+  const unique = [...new Set(ids)];
+  const rows: Array<typeof content_items.$inferSelect> = [];
+  for (let i = 0; i < unique.length; i += 500) rows.push(...db.select().from(content_items).where(inArray(content_items.content_item_id, unique.slice(i, i + 500))).all());
+  return rows;
+}
+
+function check(ids: string[], actor_id: string): string | null {
+  if (!actor_id.trim()) return "A person has to make this change.";
+  if (!ids.length) return "Pick the entries to change.";
+  return null;
+}
+
+// ------------------------------------------------------------------ owner
+
+export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string | null; actor_id: string; reason?: string }): BulkResult {
+  const refused = check(input.ids, input.actor_id);
+  if (refused) return { ok: false, message: refused };
+  const owner = input.owner_id?.trim() || null;
+  const person = owner ? db.select({ name: people.name }).from(people).where(eq(people.person_id, owner)).get() : null;
+  if (owner && !person) return { ok: false, message: "That person isn't in the roster." };
+  const batch_id = newBatchId();
+  let changed = 0;
+  db.transaction(() => {
+    for (const id of new Set(input.ids)) if (assignContentOwner(db, { content_item_id: id, owner_id: owner, actor_id: input.actor_id, reason: input.reason, batch_id }).ok) changed += 1;
+  });
+  const skipped = new Set(input.ids).size - changed;
+  if (!changed) return { ok: false, message: owner ? `${person!.name} already owns ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an owner to clear." };
+  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} owns` : "Owner cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that owner")}` };
+}
+
+// ------------------------------------------------------------------ topics and line of business
+
+export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?: string[]; remove?: string[]; actor_id: string; reason?: string }): BulkResult {
+  const refused = check(input.ids, input.actor_id);
+  if (refused) return { ok: false, message: refused };
+  const add = [...new Set(input.add ?? [])];
+  const remove = new Set(input.remove ?? []);
+  if (!add.length && !remove.size) return { ok: false, message: "Pick what to add or remove." };
+  const unknown = [...add, ...remove].find((v) => !TAG_VALUES[input.field].includes(v));
+  if (unknown) return { ok: false, message: `"${unknown}" isn't one of the ${input.field === "topic" ? "topics" : "lines of business"}.` };
+  if (add.some((v) => remove.has(v))) return { ok: false, message: "The same value can't be added and removed." };
+
+  const column = TAG_FIELDS[input.field];
+  const batch_id = newBatchId();
+  const at = new Date().toISOString();
+  const rows = load(db, input.ids);
+  const reindex: Array<typeof content_items.$inferSelect> = [];
+  db.transaction((tx) => {
+    for (const item of rows) {
+      const before = item[column] ?? [];
+      const after = [...before.filter((v) => !remove.has(v)), ...add.filter((v) => !before.includes(v))];
+      if (after.length === before.length && after.every((v, i) => v === before[i])) continue;
+      const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), [column]: { at, by: input.actor_id } };
+      const metadata = { ...item.metadata, set_in_app };
+      tx.update(content_items).set({ [column]: after, metadata }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+      tx.insert(workflow_events)
+        .values({
+          correlation_id: batch_id,
+          event_type: "content.retagged",
+          previous_state: before.join(",") || null,
+          new_state: after.join(",") || null,
+          actor_type: "user",
+          actor_id: input.actor_id,
+          reason: input.reason?.trim() || null,
+          related_object_type: "content_item",
+          related_object_id: item.content_item_id,
+          metadata: { batch_id, field: column, before, after },
+        })
+        .run();
+      reindex.push({ ...item, [column]: after, metadata });
+    }
+  });
+  indexTags(db, reindex);
+  const skipped = rows.length - reindex.length;
+  if (!reindex.length) return { ok: false, message: "Nothing changed: every entry already reads that way." };
+  return { ok: true, batch_id, changed: reindex.length, skipped, message: `Changed ${entries(reindex.length)}.${skippedText(skipped, "already read that way")}` };
+}
+
+/** Tags are part of what search matches, so a retagged entry is indexed again. */
+function indexTags(db: Db, rows: Array<typeof content_items.$inferSelect>) {
+  if (!rows.length) return;
+  ensureFts(db);
+  for (const r of rows) indexContentItem(db, { content_item_id: r.content_item_id, title: r.title, body: r.content_text_or_reference, tags: tagText(metadataTagText(r.metadata), r.line_of_business_tags, r.domain_tags) });
+}
+
+// ------------------------------------------------------------------ next review date
+
+/** `YYYY-MM-DD` at noon UTC, so the day reads the same in every US time zone. */
+export const reviewDateIso = (day: string) => `${day}T12:00:00.000Z`;
+
+export function bulkSetReviewDate(db: Db, input: { ids: string[]; date: string | null; actor_id: string; reason?: string }): BulkResult {
+  const refused = check(input.ids, input.actor_id);
+  if (refused) return { ok: false, message: refused };
+  if (input.date !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(new Date(reviewDateIso(input.date)).getTime()))) return { ok: false, message: "Pick a date." };
+  const next = input.date ? reviewDateIso(input.date) : null;
+  const batch_id = newBatchId();
+  const at = new Date().toISOString();
+  const rows = load(db, input.ids);
+  let changed = 0;
+  db.transaction((tx) => {
+    for (const item of rows) {
+      if ((item.next_review_due_at ?? null) === next) continue;
+      const set_in_app = { ...((item.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), next_review_due_at: { at, by: input.actor_id } };
+      tx.update(content_items).set({ next_review_due_at: next, metadata: { ...item.metadata, set_in_app } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+      tx.insert(workflow_events)
+        .values({
+          correlation_id: batch_id,
+          event_type: "content.review_date_set",
+          previous_state: item.next_review_due_at ?? null,
+          new_state: next,
+          actor_type: "user",
+          actor_id: input.actor_id,
+          reason: input.reason?.trim() || null,
+          related_object_type: "content_item",
+          related_object_id: item.content_item_id,
+          metadata: { batch_id },
+        })
+        .run();
+      changed += 1;
+    }
+  });
+  const skipped = rows.length - changed;
+  if (!changed) return { ok: false, message: "Nothing changed: every entry already has that date." };
+  return { ok: true, batch_id, changed, skipped, message: `${next ? "Next review date set" : "Next review date cleared"} on ${entries(changed)}.${skippedText(skipped, "already had it")}` };
+}
+
+// ------------------------------------------------------------------ trust decisions
+
+/**
+ * Why an entry can't be approved in bulk, else null. Each is something a check found that a
+ * person should read on the entry itself before vouching for it.
+ */
+export function approvalHold(item: { metadata: Record<string, unknown>; last_reviewed_at: string | null }): string | null {
+  const refine = item.metadata.refine as { duplicate_of?: string; conflicts_with?: unknown[]; quality?: string[] } | undefined;
+  const enrichment = item.metadata.enrichment as { out_of_date?: boolean; at?: string } | undefined;
+  if (refine?.duplicate_of) return "folded into another entry";
+  if (refine?.conflicts_with?.length) return "may contradict another entry";
+  if (refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) return "has no usable answer";
+  if (enrichment?.out_of_date && (!item.last_reviewed_at || (enrichment.at ?? "") > item.last_reviewed_at)) return "reads as out of date";
+  return null;
+}
+
+export type BulkTrustResult =
+  | { ok: true; batch_id: string; changed: number; skipped: number; held: Array<{ id: string; title: string; why: string }>; message: string }
+  | { ok: false; message: string };
+
+export function bulkTrustDecision(
+  db: Db,
+  input: { ids: string[]; choice: string; note?: string; conditions?: string; actor_id: string },
+): BulkTrustResult {
+  const refused = check(input.ids, input.actor_id);
+  if (refused) return { ok: false, message: refused };
+  if (!(BULK_TRUST_CHOICES as readonly string[]).includes(input.choice)) return { ok: false, message: "Pick a decision." };
+  const choice = input.choice as BulkTrustChoice;
+  const spec = BULK_TRUST_SPEC[choice];
+  const note = input.note?.trim() ?? "";
+  const conditions = input.conditions?.trim() ?? "";
+  if (spec.needs === "note" && !note) return { ok: false, message: `${spec.label} needs a note. ${spec.hint}` };
+  if (spec.needs === "conditions" && !conditions) return { ok: false, message: "Approve with conditions needs the conditions." };
+  const max = policy.library.bulk_approve_max.value;
+  const unique = [...new Set(input.ids)];
+  if (isApproval(choice)) {
+    if (max <= 0) return { ok: false, message: "Approvals are recorded one entry at a time, on the entry's page." };
+    if (unique.length > max) return { ok: false, message: `Approve up to ${max} entries at once. ${unique.length.toLocaleString("en-US")} are picked.` };
+  }
+
+  const rows = load(db, unique);
+  const held: Array<{ id: string; title: string; why: string }> = [];
+  const todo = rows.filter((item) => {
+    if (item.trust_status === spec.to) return false;
+    const why = isApproval(choice) ? approvalHold(item) : null;
+    if (why) held.push({ id: item.content_item_id, title: item.title, why });
+    return !why;
+  });
+  const parts = [note, spec.needs === "conditions" ? `${CONDITIONS_PREFIX}${conditions}` : ""].filter(Boolean);
+  const batch_id = newBatchId();
+  db.transaction(() => {
+    for (const item of todo) promoteContentItem(db, { content_item_id: item.content_item_id, to: spec.to, actor_id: input.actor_id, note: parts.length ? parts.join("\n") : undefined, correlation_id: batch_id });
+  });
+  const already = rows.length - todo.length - held.length;
+  if (!todo.length) return { ok: false, message: held.length ? `All ${entries(held.length)} need a look on their own page first.` : "Nothing changed: every entry already has that status." };
+  return {
+    ok: true,
+    batch_id,
+    changed: todo.length,
+    skipped: already + held.length,
+    held,
+    message: `${spec.past} ${entries(todo.length)}.${skippedText(already, "already had that status")}${held.length ? ` ${entries(held.length)} left for a look on their own page.` : ""}`,
+  };
+}
+
+// ------------------------------------------------------------------ undo
+
+const UNDOABLE = ["content.owner_assigned", "content.retagged", "content.review_date_set"] as const;
+export const undoId = (batch_id: string) => `${batch_id}:undo`;
+
+/**
+ * Puts back what one bulk change moved, entry by entry, as new events (the log stays
+ * append-only). An entry someone changed again since keeps the later change.
+ */
+export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: string }): BulkResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  if (!input.batch_id.startsWith("bulk-")) return { ok: false, message: "That isn't a bulk change." };
+  if (db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.correlation_id, undoId(input.batch_id))).get()) return { ok: false, message: "That change was already undone." };
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, input.batch_id), inArray(workflow_events.event_type, [...UNDOABLE])))
+    .all();
+  if (!events.length) return { ok: false, message: "Nothing in that change can be undone here." };
+  const rows = new Map(load(db, events.map((e) => e.related_object_id!)).map((r) => [r.content_item_id, r]));
+  const batch_id = undoId(input.batch_id);
+  const reindex: Array<typeof content_items.$inferSelect> = [];
+  let changed = 0;
+  db.transaction((tx) => {
+    for (const e of events) {
+      const item = rows.get(e.related_object_id!);
+      if (!item) continue;
+      const write = (set: Partial<typeof content_items.$inferInsert>, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown>) => {
+        tx.update(content_items).set(set).where(eq(content_items.content_item_id, item.content_item_id)).run();
+        tx.insert(workflow_events)
+          .values({ correlation_id: batch_id, event_type: e.event_type, previous_state, new_state, actor_type: "user", actor_id: input.actor_id, reason: "Undid a bulk change", related_object_type: "content_item", related_object_id: item.content_item_id, metadata: { ...metadata, undo_of: input.batch_id } })
+          .run();
+        changed += 1;
+      };
+      if (e.event_type === "content.owner_assigned") {
+        if ((item.owner_id ?? null) !== (e.new_state ?? null)) continue;
+        write({ owner_id: e.previous_state }, item.owner_id ?? null, e.previous_state, { previous_owner_id: item.owner_id ?? null, owner_id: e.previous_state });
+      } else if (e.event_type === "content.review_date_set") {
+        if ((item.next_review_due_at ?? null) !== (e.new_state ?? null)) continue;
+        write({ next_review_due_at: e.previous_state }, item.next_review_due_at ?? null, e.previous_state, {});
+      } else {
+        const m = e.metadata as { field: "domain_tags" | "line_of_business_tags"; before: string[]; after: string[] };
+        const now = item[m.field] ?? [];
+        if (now.join(",") !== m.after.join(",")) continue;
+        write({ [m.field]: m.before }, now.join(",") || null, m.before.join(",") || null, { field: m.field, before: now, after: m.before });
+        reindex.push({ ...item, [m.field]: m.before });
+      }
+    }
+  });
+  indexTags(db, reindex);
+  const kept = events.length - changed;
+  if (!changed) return { ok: false, message: "Every entry was changed again since, so the later changes stay." };
+  return { ok: true, batch_id, changed, skipped: kept, message: `Undone on ${entries(changed)}.${skippedText(kept, "changed again since and kept the later change")}` };
+}

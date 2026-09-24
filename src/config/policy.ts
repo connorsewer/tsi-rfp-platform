@@ -110,6 +110,11 @@ export const policy = {
     ),
     /** Days ahead a recheck shows in Today, so it can be batched before it falls due. */
     review_due_window_days: pending(14, "Nikki Parker", "Two weeks' notice, batched into one Today item."),
+    /**
+     * D-045. Most entries one bulk approval may cover; 0 keeps approval one entry at a time.
+     * Entries a check flags (out of date, in conflict, folded, no usable answer) never go in bulk.
+     */
+    bulk_approve_max: pending(100, "Connor Laughlin", "Each entry still gets its own ledger row under the person who approved it, with their note."),
   },
   spend: {
     /** USD per provider for the week. Enforced by the gateway; only Connor edits (plan §8b). */
