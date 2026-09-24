@@ -121,20 +121,20 @@ export function AnswersInlineForm({
     >
       <DetailScroll>
         {head}
-        <section aria-labelledby={`${ids}-q`} className="mt-[18px] flex max-w-2xl flex-col gap-3">
+        <section aria-labelledby={`${ids}-q`} className="mt-5 flex flex-col gap-3">
           <div className="flex items-baseline gap-2">
-            <h3 id={`${ids}-q`} className="text-[13px] font-semibold">
+            <h3 id={`${ids}-q`} className="text-table font-semibold">
               {item.label} <span className="font-normal text-muted-foreground">· version {item.version} · {label(item.status).toLowerCase()}{item.binding ? " · commits TSI" : ""}</span>
             </h3>
-            <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+            <span className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums">
               {index + 1} of {answers.length}
               {clean > 0 && answers.length > 1 ? ` · ${clean} with no flags` : ""}
             </span>
           </div>
-          {item.question && <p className="text-[13px] text-pretty text-muted-foreground">{item.question}</p>}
-          <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{readableCitations(item.answer)}</div>
+          {item.question && <p className="text-table text-pretty text-muted-foreground">{item.question}</p>}
+          <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-reading whitespace-pre-line text-pretty">{readableCitations(item.answer)}</div>
           {flagged ? (
-            <div className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
+            <div className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-table">
               <p className="font-medium">
                 {item.flags.length} {item.flags.length === 1 ? "flag" : "flags"} on this answer. Approve it in Write, with the evidence beside each claim.
               </p>
@@ -166,7 +166,7 @@ export function AnswersInlineForm({
             </div>
           )}
           {error && (
-            <p role="alert" className="text-[13px] text-gov-contradicts">
+            <p role="alert" className="text-table text-gov-contradicts">
               {error}
             </p>
           )}

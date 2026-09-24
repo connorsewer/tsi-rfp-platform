@@ -1,14 +1,17 @@
 import { eq } from "drizzle-orm";
 import { Check, Minus, X } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { AuthorizationForm, NoArtifactsForm, OutcomeForm, ReceiptForm, ResolveMismatchForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { Meter } from "@/components/tsi/meter";
+import { PageFrame } from "@/components/tsi/page-header";
+import { TextLink } from "@/components/tsi/text-link";
+import { buttonVariants } from "@/components/ui/button";
+import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { SectionKeys } from "@/components/tsi/section-keys";
-import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { StatePill } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
@@ -25,11 +28,11 @@ import { confirmInstructionAction, submitAuthorization, submitMismatchResolution
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const DT = "text-xs text-muted-foreground";
+const DT = "text-meta text-muted-foreground";
 
 function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[13px]">
+    <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className={DT}>{k}</dt>
@@ -44,7 +47,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
 function Later({ open, summary, children }: { open: boolean; summary: string; children: React.ReactNode }) {
   return (
     <details open={open} className="group/later">
-      <summary className="cursor-pointer text-[13px] text-link underline decoration-link/40 underline-offset-2 select-none group-open/later:mb-3 hover:decoration-link">{summary}</summary>
+      <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none group-open/later:mb-3 hover:underline focus-visible:focus-ring">{summary}</summary>
       {children}
     </details>
   );
@@ -52,7 +55,8 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
 
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the three human
- * acts around submission in order. Stays at /submission until the Wave 2 route move.
+ * acts around submission in order, with a rail that holds the verdict, what is on the
+ * record and the next act. Stays at /submission until the Wave 2 route move.
  * This app never submits (rule 8).
  */
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
@@ -80,60 +84,106 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   };
   const fileNames = files.map((f) => f.split("/").pop()!);
 
+  const met = checklist.filter((i) => i.ok).length;
+  const next: { label: string; href: string } | null =
+    qa.state === "ready"
+      ? { label: "Start final QA", href: "#s-final-qa" }
+      : qa.state === "in_qa"
+        ? { label: "Sign off final QA", href: "#s-final-qa" }
+        : !authorization
+          ? { label: "Authorize the submission", href: "#s-authorize" }
+          : !receipt
+            ? { label: "Record the receipt", href: "#s-receipt" }
+            : !outcome
+              ? { label: "Record the outcome", href: "#s-outcome" }
+              : null;
+  const records: Array<[string, string | null]> = [
+    ["Final QA", qa.state === "signed_off" ? `Signed off by ${who(qa.signed_off_by)}` : qa.state === "in_qa" ? "In final QA" : null],
+    ["Authorized", authorization ? `${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}` : null],
+    ["Receipt", receipt ? `${label(receipt.confirmation_type)}, ${formatDateTime(receipt.submitted_at)}` : null],
+    ["Outcome", outcome ? label(outcome.final_outcome) : null],
+  ];
+
+  const rail = (
+    <>
+      <RailBlock id="ready-h" label="Before you submit">
+        <p className={cn("text-title-sm font-semibold", unmet.length > 0 && "text-foreground")}>
+          {unmet.length === 0 ? "Every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}
+        </p>
+        <Meter value={met} max={checklist.length} label="Checks met" valueText={`${met} of ${checklist.length} checks met`} barClassName="w-20" />
+      </RailBlock>
+      <RailBlock id="records-h" label="On the record">
+        <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-table">
+          {records.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className={cn("min-w-0 text-pretty", !v && "text-tertiary")}>{v ?? "Not yet"}</dd>
+            </div>
+          ))}
+        </dl>
+      </RailBlock>
+      <div className="flex flex-col items-start gap-2 border-t border-border pt-5">
+        {next && (
+          <a href={next.href} className={buttonVariants({ variant: "default" })}>
+            {next.label}
+          </a>
+        )}
+        <p className="text-meta text-pretty text-muted-foreground">This app never submits. A person does, and this page is the record of it.</p>
+      </div>
+    </>
+  );
+
   return (
-    <div className="@container flex max-w-[68ch] flex-col gap-3">
+    <PageFrame width="wide">
       <SectionKeys
         acts={[
           ...(qa.state === "ready" || qa.state === "in_qa" ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []),
           { key: "a", label: "Authorize the submission", target: "#authorize-form" },
         ]}
       />
-      <p className="text-[13px] text-pretty">
-        <span className="font-medium">Before you submit:</span>{" "}
-        {unmet.length === 0 ? "every blocking item is met" : `${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}{" "}
-        <span className="text-muted-foreground">({checklist.length} checks). This app never submits; a person does, and this is the record of it.</span>
-      </p>
-
-      <div className="rounded-md border border-border bg-surface px-3">
-        <Section n={1} id="s-ready" title="Readiness">
+      <StageColumns rail={rail} railLabel="Readiness and the next act">
+        <div className="border-t border-border">
+        <Section n={1} id="s-ready" title="Readiness" aside={<span className="text-meta text-muted-foreground tabular-nums">{checklist.length} checks</span>}>
           <ul className="flex flex-col">
-            {checklist.map((item) => (
-              <li key={item.key} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-border py-1.5 text-[13px] first:border-t-0">
-                <span>
-                  <span className={cn("inline-flex h-5 items-center gap-1 rounded-full bg-gray-100 px-[7px] text-xs font-medium whitespace-nowrap", item.ok ? "text-gray-900" : "text-gray-700")}>
-                    {item.ok ? <Check aria-hidden className="size-3" /> : item.blocking && !item.unchecked ? <X aria-hidden className="size-3" /> : <Minus aria-hidden className="size-3" />}
-                    {item.ok ? "Met" : item.unchecked ? "Not checked" : item.blocking ? "Not met" : "Not yet"}
+            {checklist.map((item) => {
+              const open = !item.ok;
+              const blocking = item.blocking && open && !item.unchecked;
+              return (
+                <li key={item.key} className="grid grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2 border-t border-border py-2 text-table first:border-t-0">
+                  <span aria-hidden className={cn("self-start pt-0.5", item.ok ? "text-tertiary" : "text-foreground")}>
+                    {item.ok ? <Check className="size-3.5" /> : blocking ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
                   </span>
-                </span>
-                <span className="min-w-0">
-                  <span className="font-medium">{item.label}</span>
-                  {item.blocking && !item.ok && <Tag className="ml-2 align-[1px]">Blocking</Tag>}
-                  <span className="block text-pretty text-muted-foreground">
-                    {item.key === "authorization" && authorization
-                      ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
-                      : item.key === "final_qa" && qa.state === "signed_off"
-                        ? `Signed off by ${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}.`
-                        : item.key === "final_qa" && qa.state === "in_qa"
-                          ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
-                          : item.key === "receipt" && receipt
-                        ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
-                        : item.confirmed
-                          ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
-                          : item.detail}
+                  <span className="min-w-0">
+                    <span className={cn(open && "font-medium")}>{item.label}</span>
+                    <span className="sr-only">: {item.ok ? "met" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
+                    {open && (
+                      <span aria-hidden className="ml-2 text-meta text-muted-foreground">
+                        {item.unchecked ? "Not checked" : item.blocking ? "Blocking" : "Not yet"}
+                      </span>
+                    )}
+                    <span className="block text-pretty text-muted-foreground">
+                      {item.key === "authorization" && authorization
+                        ? `Authorized by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
+                        : item.key === "final_qa" && qa.state === "signed_off"
+                          ? `Signed off by ${who(qa.signed_off_by)}, ${formatDateTime(qa.signed_off_at)}.`
+                          : item.key === "final_qa" && qa.state === "in_qa"
+                            ? `${qa.started_by ? `Started by ${who(qa.started_by)}. ` : ""}It needs a sign-off.`
+                            : item.key === "receipt" && receipt
+                              ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
+                              : item.confirmed
+                                ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
+                                : item.detail}
+                    </span>
+                    {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
                   </span>
-                  {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
           <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} />
           {checklist.find((i) => i.key === "package_files" && !i.ok) && (
             <Quiet>
-              Export the files first on{" "}
-              <Link href={`/rfps/${rfp_id}/export`} className="text-link underline underline-offset-2">
-                Submit › Export
-              </Link>
-              , so the authorization covers them.
+              Export the files first on <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>, so the authorization covers them.
             </Quiet>
           )}
         </Section>
@@ -143,7 +193,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           id="s-final-qa"
           title="Final QA"
           ev={ev(qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started")}
-          aside={qa.state === "signed_off" ? <StatePill done>Signed off</StatePill> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
+          aside={qa.state === "signed_off" ? <span className="text-meta text-muted-foreground">Signed off</span> : qa.state === "in_qa" ? <StatePill mine>In final QA</StatePill> : null}
         >
           {qa.state === "not_ready" && (
             <Quiet>
@@ -152,9 +202,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                 <>
                   {" "}
                   Final QA starts when every question is approved on{" "}
-                  <Link href={`/rfps/${rfp_id}/drafting?filter=review`} className="text-link underline underline-offset-2">
-                    Write › Answers
-                  </Link>
+                  <TextLink href={`/rfps/${rfp_id}/drafting?filter=review`}>Write › Answers</TextLink>
                   .
                 </>
               )}
@@ -177,14 +225,14 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {qa.state === "in_qa" && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
         </Section>
 
-        <Section n={3} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <StatePill done>Authorized</StatePill> : null}>
+        <Section n={3} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <span className="text-meta text-muted-foreground">Authorized</span> : null}>
           {authorization && (
             <Facts
               rows={[
                 ["Authorized by", `${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}`],
                 ["Method", label(authorization.submission_method)],
                 ["Package", authorization.package_version],
-                ["Checksum", <span key="c" className="font-mono text-xs break-all">{authorization.package_checksum}</span>],
+                ["Checksum", <span key="c" className="font-mono text-meta break-all">{authorization.package_checksum}</span>],
                 ...(authorization.conditions.length ? ([["Conditions", authorization.conditions.join(" · ")]] as Array<[string, string]>) : []),
               ]}
             />
@@ -198,7 +246,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           )}
         </Section>
 
-        <Section n={4} id="s-receipt" title="Record the receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <StatePill done>{label(receipt.delivery_status)}</StatePill> : null}>
+        <Section n={4} id="s-receipt" title="Record the receipt" ev={ev("submission.receipt_recorded")} aside={receipt ? <span className="text-meta text-muted-foreground">{label(receipt.delivery_status)}</span> : null}>
           {receipt && (
             <Facts
               rows={[
@@ -223,11 +271,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           aside={
             outcome ? (
               outcome.reconciliation_status === "aligned" ? (
-                <GovernanceChip family="supports" label="Zoho and this record agree" />
+                <span className="text-meta font-medium text-gov-supports">Zoho and this record agree</span>
               ) : outcome.reconciliation_status === "mismatch" ? (
-                <GovernanceChip family="contradicts" label="Zoho and this record disagree" />
+                <span className="text-meta font-medium text-gov-contradicts">Zoho and this record disagree</span>
               ) : (
-                <GovernanceChip family="unverified" label="Waiting on Zoho's disposition" />
+                <span className="text-meta text-muted-foreground">Waiting on Zoho&rsquo;s disposition</span>
               )
             ) : null
           }
@@ -252,7 +300,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <OutcomeForm rfpId={rfp_id} actorName={me} outcomes={E.FINAL_OUTCOME} submit={submitOutcome} />
           </Later>
         </Section>
-      </div>
-    </div>
+        </div>
+      </StageColumns>
+    </PageFrame>
   );
 }

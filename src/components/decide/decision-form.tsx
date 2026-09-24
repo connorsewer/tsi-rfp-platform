@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
@@ -147,21 +148,14 @@ export function DecisionForm({
           <label htmlFor={`${ids}-exec`} className={FIELD_LABEL}>
             Executive who decided
           </label>
-          <select
+          <ChoiceSelect
             id={`${ids}-exec`}
             value={executive}
-            onChange={(e) => setExecutive(e.target.value)}
-            className="h-(--control-h) w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-table focus-visible:focus-ring"
-          >
-            <option value="" disabled>
-              Choose a person
-            </option>
-            {executives.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title ? `${p.name}, ${p.title}` : p.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setExecutive}
+            placeholder="Choose a person"
+            options={executives.map((p) => ({ value: p.id, label: p.title ? `${p.name}, ${p.title}` : p.name }))}
+            className="max-w-sm"
+          />
         </div>
       )}
 
@@ -188,19 +182,14 @@ export function DecisionForm({
           <label htmlFor={`${ids}-pass`} className={FIELD_LABEL}>
             Reason for pass <span className="font-normal text-muted-foreground">(optional)</span>
           </label>
-          <select
+          <ChoiceSelect
             id={`${ids}-pass`}
             value={passReason}
-            onChange={(e) => setPassReason(e.target.value)}
-            className="h-(--control-h) w-full max-w-sm rounded-sm border border-input bg-surface px-2 text-table focus-visible:focus-ring"
-          >
-            <option value="">Choose the reason Zoho records</option>
-            {PASS_REASONS.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
+            onValueChange={setPassReason}
+            placeholder="Choose the reason Zoho records"
+            options={PASS_REASONS.map((r) => ({ value: r, label: r }))}
+            className="max-w-sm"
+          />
         </div>
       )}
 
