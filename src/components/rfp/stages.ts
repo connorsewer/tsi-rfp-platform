@@ -158,7 +158,8 @@ export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; te
     case "draft":
       return f.questions > 0 ? { done: f.drafted >= f.questions, text: f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null } : { done: false, text: null };
     case "review":
-      return f.questions > 0 && f.drafted > 0 ? { done: f.approved >= f.questions, text: f.approved < f.questions ? `${f.approved} approved` : null } : { done: false, text: null };
+      // The count is what the Review list shows: drafts still waiting on approval (audit 2).
+      return f.questions > 0 && f.drafted > 0 ? { done: f.approved >= f.questions, text: f.drafted > f.approved ? `${f.drafted - f.approved} to approve` : null } : { done: false, text: null };
     case "submit":
       return { done: f.submitted, text: null };
     case "debrief":

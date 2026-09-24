@@ -3,7 +3,9 @@
 import { CircleCheck, History } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
+import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, locate, RFP_VIEWS, stageProgress, STAGES, type StageFacts } from "./stages";
 
@@ -40,74 +42,109 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
   const progress = STAGES.map((s) => stageProgress(s.key, facts));
   const here = progress.findIndex((p) => !p.done);
   const onActivity = rest[0] === ACTIVITY_PATH;
+  // Audit RF-28: on a phone the tabs scroll sideways; the stage on screen is scrolled into view.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
+  // Audit 2 P10: one underline that slides to the stage on screen. Until it is measured, the tab
+  // draws its own, so the first paint never lacks one; the slide starts from the second move.
+  const [line, setLine] = useState<{ left: number; width: number; moved: boolean } | null>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      setLine((prev) => (tab ? { left: tab.offsetLeft, width: tab.offsetWidth, moved: !!prev } : null));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [pathname, search]);
   // The RFP's full views (Files, Fields, Requirements) sit under no stage; their tabs stand in.
   const views = active ? (active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null) : activeSub ? { label: "The RFP", items: RFP_VIEWS } : null;
   return (
-    <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 sm:px-6">
-      <nav aria-label="Stages" className="-mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] max-sm:-mx-4 max-sm:px-2">
-        <ol className="flex items-center gap-0.5">
-          {STAGES.map((s, i) => {
-            const on = s.key === active?.key;
-            const p = progress[i];
-            const isHere = i === here;
-            return (
-              <li key={s.key}>
-                <Link
-                  href={`/rfps/${rfpId}/${s.sub[0].path}`}
-                  aria-current={on ? "page" : undefined}
-                  data-stage={s.key}
-                  title={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}
-                  className={cn(TAB, on ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-                >
-                  {p.done ? (
-                    <CircleCheck aria-label="done" className="size-3.5 text-muted-foreground" />
-                  ) : isHere ? (
-                    <span aria-label="current stage" role="img" className="size-1.5 rounded-full bg-activity" />
-                  ) : null}
-                  {s.label}
-                  {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-        <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
-        <Link
-          href={`/rfps/${rfpId}/${ACTIVITY_PATH}`}
-          aria-current={onActivity ? "page" : undefined}
-          className={cn(TAB, "font-normal", onActivity ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-        >
-          <History aria-hidden className="size-3.5" />
-          Activity
-        </Link>
-      </nav>
-      {/* Phones: the status line takes its own row, left-aligned; desktop keeps the #77 layout. */}
-      {status && <div className="ml-auto flex min-w-64 flex-1 justify-end max-sm:ml-0 max-sm:min-w-0 max-sm:basis-full max-sm:justify-start max-sm:py-1.5">{status}</div>}
+    <>
+      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 sm:px-6">
+        <nav ref={navRef} aria-label="Stages" className="relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] max-sm:-mx-4 max-sm:px-2">
+          <ol className="flex items-center gap-0.5">
+            {STAGES.map((s, i) => {
+              const on = s.key === active?.key;
+              const p = progress[i];
+              const isHere = i === here;
+              return (
+                <li key={s.key}>
+                  <Link
+                    href={`/rfps/${rfpId}/${s.sub[0].path}`}
+                    aria-current={on ? "page" : undefined}
+                    data-stage={s.key}
+                    title={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}
+                    className={cn(TAB, on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+                  >
+                    {p.done ? (
+                      <CircleCheck aria-label="done" className="size-3.5 text-muted-foreground" />
+                    ) : isHere ? (
+                      <span aria-label="current stage" role="img" className="size-1.5 rounded-full bg-activity" />
+                    ) : null}
+                    {s.label}
+                    {p.text && <span className="text-meta font-normal text-tertiary tabular-nums">{p.text}</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+          <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
+          <Link
+            href={`/rfps/${rfpId}/${ACTIVITY_PATH}`}
+            aria-current={onActivity ? "page" : undefined}
+            className={cn(TAB, "font-normal", onActivity ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
+          >
+            <History aria-hidden className="size-3.5" />
+            Activity
+          </Link>
+          {line && (
+            <span
+              aria-hidden
+              className={cn("pointer-events-none absolute bottom-0 left-0 h-0.5 bg-foreground", line.moved && "transition-[translate,width] duration-(--dur-3)", SPRING)}
+              style={{ width: line.width, translate: `${line.left}px 0` }}
+            />
+          )}
+        </nav>
+        {/* "Waiting on you" sits right of the stages; on phones it takes its own row, left-aligned. */}
+        {status && <div className="ml-auto flex min-w-64 flex-1 justify-end max-sm:ml-0 max-sm:min-w-0 max-sm:basis-full max-sm:justify-start max-sm:py-1.5">{status}</div>}
+      </div>
+      {/* Audit 2 RF-12: a stage's views always sit in one place, on their own row under the stages. */}
       {views && (
-        <SubNav
-          label={views.label}
-          className={cn("mb-1 h-7 shrink-0 max-sm:mb-2 max-sm:ml-0 max-sm:max-w-full max-sm:shrink", status ? "ml-4" : "ml-auto")}
-          items={views.items.map((v) => {
-            const key = SUB_COUNT[v.path];
-            const show = key && (key !== "fieldsMissing" || counts[key] > 0);
-            return {
-              href: `/rfps/${rfpId}/${v.path}`,
-              active: activeSub?.path === v.path,
-              label: (
-                <>
-                  {v.label}
-                  {show && (
-                    <span className="text-meta font-normal text-tertiary tabular-nums">
-                      {counts[key]}
-                      {key === "fieldsMissing" && " missing"}
-                    </span>
-                  )}
-                </>
-              ),
-            };
-          })}
-        />
+        <div className="flex min-w-0 border-b border-border px-4 py-1.5 sm:px-6">
+          <SubNav
+            label={views.label}
+            className="h-7"
+            items={views.items.map((v) => {
+              const key = SUB_COUNT[v.path];
+              const show = key && (key !== "fieldsMissing" || counts[key] > 0);
+              return {
+                href: `/rfps/${rfpId}/${v.path}`,
+                active: activeSub?.path === v.path,
+                label: (
+                  <>
+                    {v.label}
+                    {show && (
+                      <span className="text-meta font-normal text-tertiary tabular-nums">
+                        {counts[key]}
+                        {key === "fieldsMissing" && " missing"}
+                      </span>
+                    )}
+                  </>
+                ),
+              };
+            })}
+          />
+        </div>
       )}
-    </div>
+    </>
   );
 }

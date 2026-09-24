@@ -31,7 +31,9 @@ describe("stages", () => {
 
   it("writes progress from data and sends /rfps/[id] to the first open stage", () => {
     expect(stageProgress("draft", F).done).toBe(true);
-    expect(stageProgress("review", F).text).toBe("1 approved");
+    expect(stageProgress("review", F).text).toBe(`${F.drafted - F.approved} to approve`);
+    // One drafted and approved: the Review list is empty, so the tab shows no count.
+    expect(stageProgress("review", { ...F, drafted: 1, approved: 1 }).text).toBeNull();
     expect(stageProgress("draft", { ...F, drafted: 10 }).text).toBe("10 of 83");
     expect(stageProgress("triage", F).done).toBe(true);
     expect(nextStagePath(F)).toBe("drafting?filter=review");
