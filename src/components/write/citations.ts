@@ -75,7 +75,8 @@ export function citationOrder(segments: BodySegment[]): CitationTarget[] {
   return out.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 }
 
-export type MarkTone = "contradicts" | "blocked";
+/** `unbacked`: a sentence no source was read as supporting, marked quietly for the reviewer (AI plan phase 1). */
+export type MarkTone = "contradicts" | "blocked" | "unbacked";
 export type TextPiece = { text: string; mark?: MarkTone; detail?: string };
 
 /**
@@ -158,4 +159,16 @@ export function flagPhrase(flag: { kind: string; claim_text: string; detail: str
     if (quoted) return quoted[1];
   }
   return stripMarkers(flag.claim_text);
+}
+
+/**
+ * AI plan phase 1. The sentences the checks found no support for: new text, or read as saying
+ * nothing about the claim. Matched without end punctuation, since a citation marker often sits
+ * between the last word and the full stop. Reads that failed or sources that changed are left to
+ * the Checks panel: those say nothing about the sentence itself.
+ */
+export function unbackedSentences(flags: ReadonlyArray<{ kind: string; verdict: string; claim_text: string; detail: string }>): Array<{ phrase: string; detail: string }> {
+  return flags
+    .filter((f) => f.kind === "citation_check" && f.verdict === "amber" && !/^Not checked|changed or was removed|out of date/.test(f.detail))
+    .map((f) => ({ phrase: stripMarkers(f.claim_text).replace(/[.!?]+$/, ""), detail: f.detail.startsWith("New text") ? f.detail : `No source was read as backing this sentence. ${f.detail}` }));
 }

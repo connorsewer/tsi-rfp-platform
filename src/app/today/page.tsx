@@ -37,6 +37,8 @@ import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-act
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner } from "@/app/work/actions";
 import { getDb } from "@/lib/domain/db";
+import { openRequestViews } from "@/lib/agent/requests";
+import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -202,6 +204,26 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, nextHref, head });
     if (form) return form;
+  }
+  if (act.formKind === "agent_request") {
+    const request = openRequestViews(db).find((r) => `agent_request:${r.request_id}` === act.id);
+    if (request) {
+      return (
+        <>
+          <DetailScroll>
+            {head}
+            <p className="mt-4 text-table text-muted-foreground">
+              {request.kind === "approve_answers"
+                ? "Each answer is approved as you, with the usual checks. One that can't be approved is named back to the agent."
+                : "Do this on its page, then mark it done here. The agent sees how it ended."}
+            </p>
+          </DetailScroll>
+          <ActBar actor={actor}>
+            <AgentRequestCard r={request} actionsOnly />
+          </ActBar>
+        </>
+      );
+    }
   }
   if (act.formKind === "readonly" || (act.formKind === "stage_form" && act.waitingOn)) {
     return (

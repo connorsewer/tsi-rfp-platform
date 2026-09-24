@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { draftResponse, draftingRefusal } from "@/lib/draft/draft";
-import { checkCitations } from "@/lib/draft/citation-check";
+import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
+import { eq } from "drizzle-orm";
+import { response_items } from "@/lib/domain/schema";
 import { draftAll, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
@@ -29,13 +31,13 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
     revalidatePath(`/rfps/${rfp_id}/requirements`);
     if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No draft." };
 
-    const check = await checkCitations(db, gateway, drafted.response_item.response_item_id, correlation_id);
+    const check = await checkAnswer(db, gateway, drafted.response_item.response_item_id, correlation_id);
     revalidatePath(`/rfps/${rfp_id}/drafting`);
-    const claims = drafted.response_item.claims.length;
+    const sentences = check.citations.flags.length;
     // A-03: the verdicts in words; the cost stays in Activity.
     return {
       ok: true,
-      message: `Drafted version ${drafted.response_item.version}. ${claims} ${claims === 1 ? "claim" : "claims"} read against the sources: ${rollupName(countVerdicts(check.flags)).toLowerCase()}.`,
+      message: `Drafted version ${drafted.response_item.version}. ${sentences} ${sentences === 1 ? "sentence" : "sentences"} read against the sources, then the numbers and promises: ${rollupName(countVerdicts([...check.citations.flags, ...check.governance.flags])).toLowerCase()}.`,
     };
   } catch (err) {
     revalidatePath(`/rfps/${rfp_id}/drafting`);
@@ -74,7 +76,13 @@ export async function stopDraftingRun(rfp_id: string): Promise<DraftActionResult
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export async function startFromLastTimeAction(rfp_id: string, actor_id: string): Promise<DraftActionResult> {
-  const result = startFromLastTime(getDb(), { rfp_id, actor_id });
+  const db = getDb();
+  const before = new Set(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
+  const result = startFromLastTime(db, { rfp_id, actor_id });
+  // Answers carried over from last time are new versions here, so they are checked like any other.
+  for (const { id } of db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
+    if (!before.has(id)) checkInBackground(db, gateway, id, () => revalidatePath(`/rfps/${rfp_id}`, "layout"));
+  }
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;
 }

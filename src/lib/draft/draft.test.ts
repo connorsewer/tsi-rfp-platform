@@ -1,3 +1,4 @@
+import { editResponse } from "@/lib/review/states";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -300,12 +301,13 @@ describe("checkCitations", () => {
     expect(verdictFor("contradicts", 0.5, accept)).toBe("amber");
   });
 
-  it("flags every claim-source pair, carries the calibrated flag and sets source support", async () => {
+  it("reads each sentence against its best-matching source, carries the calibrated flag and sets source support", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const gateway = stubGateway();
     const result = await checkCitations(db, gateway, drafted.response_item!.response_item_id, "c1");
-    expect(result.flags).toHaveLength(2);
+    // One sentence; only the MFA source shares its words, so only that pair is read.
+    expect(result.flags).toHaveLength(1);
     expect(result.flags.every((f) => f.kind === "citation_check" && f.verdict === "green" && f.calibrated === true)).toBe(true);
     expect(result.flags[0].detail).toContain("supports");
     expect(result.source_support).toBe(1);
@@ -323,7 +325,7 @@ describe("checkCitations", () => {
       drafted.response_item!.response_item_id,
       "c1",
     );
-    expect(result.flags.map((f) => f.verdict)).toEqual(["amber", "amber"]);
+    expect(result.flags.map((f) => f.verdict)).toEqual(["amber"]);
     expect(result.flags[0].calibrated).toBe(false);
     expect(result.flags[0].detail).toContain("estimated");
     expect(result.source_support).toBe(0);
@@ -331,9 +333,18 @@ describe("checkCitations", () => {
     expect(row.status).toBe("needs_domain_review");
   });
 
-  it("A-04: one failed read marks that claim Not checked and keeps the rest", async () => {
-    const { db, rfp_id, requirement_id } = seed();
-    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+  it("A-04: one failed read marks that sentence Not checked and keeps the rest", async () => {
+    const { db, rfp_id, requirement_id, content_ids } = seed();
+    const drafted = await draftResponse(
+      db,
+      stubGateway({
+        claims: [
+          { claim_text: "TSI uses two-factor authentication for remote users.", source_ids: [content_ids[0]] },
+          { claim_text: "Access is granted by role on least privilege.", source_ids: [content_ids[1]] },
+        ],
+      }),
+      { rfp_id, requirement_id, correlation_id: "c1" },
+    );
     const ok = stubGateway();
     let n = 0;
     const flaky = {
@@ -365,8 +376,8 @@ describe("checkCitations", () => {
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ coverage: 0.1, binding: 0.9 }), drafted.response_item!.response_item_id, "c1");
     expect(result.requirement_coverage).toBe(0.1);
-    // Two claim-source pairs, one coverage read, one commits-TSI read (D-044), one stale read per cited source.
-    expect(result.calls).toBe(6);
+    // One sentence-source pair, one coverage read, one commits-TSI read (D-044), one stale read per source read.
+    expect(result.calls).toBe(4);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
     expect(row.status).toBe("needs_domain_review");
@@ -394,12 +405,55 @@ describe("checkCitations", () => {
     expect(row.confidence_profile!.requirement_coverage).toBe(PROFILE.requirement_coverage);
   });
 
+  it("reads a sentence the drafter never listed, and replaces the old claims after an edit (AI plan phase 1)", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const edited = editResponse(db, {
+      response_item_id: drafted.response_item!.response_item_id,
+      response_text: `${drafted.response_item!.response_text} We guarantee a 99.99% uptime SLA with service credits for every client.`,
+      actor_id: "nikki.parker",
+    });
+    expect(edited.ok && edited.response_item.claims).toEqual([]);
+    const id = edited.ok ? edited.response_item.response_item_id : "";
+    const result = await checkCitations(db, stubGateway(), id, "c2");
+    const row = db.select().from(response_items).where(eq(response_items.response_item_id, id)).get()!;
+    expect(row.claims.map((c) => c.claim_text)).toEqual(["TSI uses two-factor authentication for remote users.", "We guarantee a 99.99% uptime SLA with service credits for every client."]);
+    const added = result.flags.find((f) => f.claim_text.startsWith("We guarantee"))!;
+    expect(added.verdict).toBe("amber");
+    expect(added.detail).toMatch(/New text/);
+    // An edited version has no drafter profile; one is built from the reads alone.
+    expect(row.confidence_profile!.source_support).toBe(0.5);
+  });
+
+  it("counts a sentence one source supports and another contradicts as contradicted", async () => {
+    const { db, rfp_id, requirement_id, content_ids } = seed();
+    const drafted = await draftResponse(
+      db,
+      stubGateway({ claims: [{ claim_text: "Access is granted by role on least privilege and two-factor authentication.", source_ids: content_ids }] }),
+      { rfp_id, requirement_id, correlation_id: "c1" },
+    );
+    const ok = stubGateway();
+    let n = 0;
+    const split = {
+      ...ok,
+      judge: async (...args: Parameters<typeof ok.judge>) => {
+        if ("claim" in args[0] && n++ === 1) {
+          return { adapter: "typesafe" as const, calibrated: true, answers: [{ kind: "choice" as const, id: "citation", choice: "contradicts", probabilities: { contradicts: 0.95, supports: 0.03, says_nothing: 0.02 } }], usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "x" };
+        }
+        return ok.judge(...args);
+      },
+    };
+    const result = await checkCitations(db, split, drafted.response_item!.response_item_id, "c1");
+    expect(result.flags.filter((f) => f.kind === "citation_check" && !f.detail.includes("out of date")).map((f) => f.verdict)).toEqual(["red"]);
+    expect(result.source_support).toBe(0);
+  });
+
   it("names a source Jev reads as out of date and sends the draft to its content owner", async () => {
     const { db, rfp_id, requirement_id } = seed();
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ stale: 0.99 }), drafted.response_item!.response_item_id, "c1");
     const staleFlags = result.flags.filter((f) => f.detail.includes("out of date"));
-    expect(staleFlags).toHaveLength(2);
+    expect(staleFlags).toHaveLength(1);
     expect(staleFlags.every((f) => f.verdict === "amber" && f.probability === 0.99)).toBe(true);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.freshness).toBeCloseTo(0.01);
@@ -518,7 +572,7 @@ describe("audit fixes", () => {
     const frozen = frozenSourcesFor(db, drafted.retrieval_snapshot_id!);
     const gateway = stubGateway();
     await checkCitations(db, gateway, drafted.response_item!.response_item_id, "c1");
-    expect(gateway.judgeStates.map((st) => st.source_passage)).toEqual(expect.arrayContaining(frozen.used.map((u) => frozenSlice(u))));
+    expect(gateway.judgeStates.map((st) => st.source_passage)).toContain(frozenSlice(frozen.used.find((u) => u.content_item_id === content_ids[0])!));
 
     db.update(content_items).set({ content_hash: "edited-after-the-draft" }).where(eq(content_items.content_item_id, content_ids[0])).run();
     const after = stubGateway();

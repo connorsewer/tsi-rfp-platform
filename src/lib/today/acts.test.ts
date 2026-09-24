@@ -128,6 +128,8 @@ describe("openActs", () => {
       .returning()
       .get();
     db.insert(S.document_chunks).values({ package_item_id: addendum.package_item_id, rfp_id: sgiId, ordinal: 0, locator_type: "page", locator_value: "1", text: "Question 4.02 is clarified.", char_count: 27 }).run();
+    // agent_request needs an agent's open ask on this person's behalf (D-079).
+    db.insert(S.agent_requests).values({ agent_name: "claude", on_behalf_of: NIKKI, kind: "pursue_decision", rfp_id: sgiId, summary: "Record the pursue decision on SGI" }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
