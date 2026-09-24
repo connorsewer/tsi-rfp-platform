@@ -1,6 +1,6 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { project_milestones, tasks } from "@/lib/domain/schema";
+import { project_milestones, tasks, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { kickoffAndProjectPlanGeneratorTask, type KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
@@ -13,8 +13,8 @@ import { TIER_DELIVERABLES, tierHistory } from "./tier";
  * not a plan, so every date is clamped here and the clamping is recorded —
  * the invariant belongs to the app, not to the prompt (plan §5b rule 3).
  *
- * `approvePlan` is the human act. Kickoff is waived for the demo and the waiver
- * is recorded on the state change with its reason.
+ * `approvePlan` is the human act. When kick-off answers are on the record the kick-off
+ * was held; otherwise approval records a waiver, with the person's reason when they gave one.
  */
 
 export const ACTOR_ID = "decide.generatePlan";
@@ -56,9 +56,6 @@ export const KICKOFF_QUESTIONS = [
   "Is an NDA required?",
   "Has the RFx been submitted to the pricing committee and legal?",
 ] as const;
-
-/** The template's approvals table. Roles, not people. */
-export const REQUIRED_APPROVALS = ["Sales", "Pricing committee", "Legal"] as const;
 
 export interface GeneratePlanResult {
   status: "ok" | "skipped";
@@ -247,7 +244,7 @@ export interface ApprovePlanInput {
   rfp_id: string;
   /** A person. Plan approval is the gate into drafting. */
   approved_by: string;
-  /** Why the live kickoff is being waived. Recorded on the state change. */
+  /** Why there was no kick-off, when no answers were recorded. Optional; recorded on the state change. */
   kickoff_waiver_reason?: string;
   correlation_id?: string;
 }
@@ -260,8 +257,9 @@ export interface ApprovePlanResult {
 
 /**
  * tier_assigned -> kickoff_pending -> planning -> drafting, in one approval.
- * Kickoff is waived for the demo: a `kickoff.waived` event carries the reason,
- * and the kickoff_pending -> planning state change repeats it.
+ * D-066: with kick-off answers on the record, kickoff_pending -> planning says the kick-off
+ * was held. Without them a `kickoff.waived` event carries the reason (the person's, or a
+ * plain statement that none was given) and the state change repeats it.
  */
 export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult {
   const approved_by = input.approved_by?.trim();
@@ -274,8 +272,13 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
   if (milestones.length === 0) throw new Error("Generate the project plan before approving it.");
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
-  const waiver = input.kickoff_waiver_reason?.trim() || "Kickoff waived for the demo walkthrough.";
   const actor = { actor_id: approved_by, actor_type: "user" as const };
+  const held = db
+    .select({ n: workflow_events.sequence })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.event_type, "kickoff.answers_recorded")))
+    .get();
+  const waiver = held ? null : input.kickoff_waiver_reason?.trim() || "Approved without a kick-off. No reason given.";
 
   transition(db, {
     rfp_id: input.rfp_id,
@@ -286,24 +289,26 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     reason: `${approved_by} approved the project plan.`,
     metadata: { milestones: milestones.length },
   });
-  emit(db, {
-    rfp_id: input.rfp_id,
-    correlation_id,
-    event_type: "kickoff.waived",
-    ...actor,
-    reason: waiver,
-    related_object_type: "rfp_opportunity",
-    related_object_id: input.rfp_id,
-    metadata: { waived_by: approved_by },
-  });
+  if (waiver) {
+    emit(db, {
+      rfp_id: input.rfp_id,
+      correlation_id,
+      event_type: "kickoff.waived",
+      ...actor,
+      reason: waiver,
+      related_object_type: "rfp_opportunity",
+      related_object_id: input.rfp_id,
+      metadata: { waived_by: approved_by },
+    });
+  }
   transition(db, {
     rfp_id: input.rfp_id,
     from: "kickoff_pending",
     to: "planning",
     correlation_id,
     ...actor,
-    reason: `Kickoff waived: ${waiver}`,
-    metadata: { kickoff_waived: true, kickoff_waiver_reason: waiver, waived_by: approved_by },
+    reason: waiver ? `Kickoff waived: ${waiver}` : "Kick-off held; the answers are on the record.",
+    metadata: waiver ? { kickoff_waived: true, kickoff_waiver_reason: waiver, waived_by: approved_by } : { kickoff_waived: false },
   });
   transition(db, {
     rfp_id: input.rfp_id,
@@ -316,7 +321,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     patch: { next_action: "Draft the responses", next_action_due_at: earliestMilestone(milestones) },
   });
 
-  return { states: ["kickoff_pending", "planning", "drafting"], kickoff_waived: true };
+  return { states: ["kickoff_pending", "planning", "drafting"], kickoff_waived: !!waiver };
 }
 
 export function planFor(db: Db, rfp_id: string): { milestones: MilestoneRow[]; tasks: TaskRow[] } {
