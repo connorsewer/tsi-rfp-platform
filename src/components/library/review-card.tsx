@@ -53,6 +53,9 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
     const onKey = (e: KeyboardEvent) => {
       // ⌘↵ records from anywhere on the page, the note included.
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        // ⌘↵ inside another form (the entry's editor) saves that form, not the decision.
+        const other = (e.target as HTMLElement | null)?.closest?.("form");
+        if (other && other !== formRef.current) return;
         e.preventDefault();
         formRef.current?.requestSubmit();
         return;

@@ -7,6 +7,7 @@ import { markersForEditing } from "@/components/write/citations";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -169,10 +170,10 @@ export function ReviewLinkForm({
 
       {action === "edit_and_approve" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.edit} className="text-[13px] font-medium">
+          <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-[13px] font-medium">
             {isLibraryItem ? "Your wording (saved as a new version of the entry; its owner approves it for use)" : "Your wording (saved as a new version of the answer)"}
           </label>
-          <Textarea id={ids.edit} value={edited} onChange={(e) => setEdited(e.target.value)} className="min-h-48 text-base leading-6 sm:text-[15px]" />
+          <RichTextEditor id={ids.edit} ariaLabelledBy={`${ids.edit}-label`} value={edited} onChange={setEdited} contentClassName="min-h-48" />
         </div>
       )}
       {action === "approve_with_conditions" && (

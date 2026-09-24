@@ -29,12 +29,12 @@ export interface PortfolioViewProps {
   roster: Array<{ person_id: string; name: string }>;
   actorId: string;
   nowIso: string;
-  /** Library health, drawn on the server between the title and the views. */
-  health: React.ReactNode;
+  /** Outcomes and library health, drawn on the server at the end of the facts line (audit P-03). */
+  facts: React.ReactNode;
 }
 
 /** rfps-portfolio.md. View, filter and columns live in the URL; selection is J/K on the page. */
-export function PortfolioView({ rows, roster, actorId, nowIso, health }: PortfolioViewProps) {
+export function PortfolioView({ rows, roster, actorId, nowIso, facts }: PortfolioViewProps) {
   const router = useRouter();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
@@ -45,6 +45,8 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
   const [adding, setAdding] = useState(false);
 
   const counts = useMemo(() => Object.fromEntries(PORTFOLIO_VIEWS.map((v) => [v.key, rows.filter((r) => inView(r, v.key, now)).length])), [rows, now]);
+  // Audit P-02: a view with nothing in it isn't offered. All stays, and so does the view you're on.
+  const views = useMemo(() => PORTFOLIO_VIEWS.filter((v) => v.key === "all" || v.key === p.view || counts[v.key] > 0), [counts, p.view]);
   const shown = useMemo(() => rows.filter((r) => inView(r, p.view, now) && matchesFilter(r, p.q)), [rows, p.view, p.q, now]);
   const visible = useMemo(() => Object.fromEntries(OPTIONAL_COLUMNS.map((c) => [c, p.cols.includes(c)])), [p.cols]);
   const selected = shown.find((r) => r.rfp_id === selectedId) ?? null;
@@ -113,14 +115,14 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
       } else if (e.key === "/") {
         e.preventDefault();
         filterRef.current?.focus();
-      } else if (/^[1-6]$/.test(e.key)) {
+      } else if (/^[1-9]$/.test(e.key) && Number(e.key) <= views.length) {
         e.preventDefault();
-        void setP({ view: PORTFOLIO_VIEWS[Number(e.key) - 1].key });
+        void setP({ view: views[Number(e.key) - 1].key });
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shown, selected, open, setP]);
+  }, [shown, selected, open, setP, views]);
 
   const activeView = PORTFOLIO_VIEWS.find((v) => v.key === p.view)!;
   const handoff = byId(handoffId);
@@ -131,7 +133,10 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-lg leading-6 font-semibold">RFPs</h1>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">{lifecycleFacts(rows)}</p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground tabular-nums">
+            {lifecycleFacts(rows)}
+            {facts}
+          </p>
         </div>
         <Button onClick={() => setAdding(true)}>
           <Plus aria-hidden />
@@ -139,9 +144,8 @@ export function PortfolioView({ rows, roster, actorId, nowIso, health }: Portfol
           <KbdHint onDark>N</KbdHint>
         </Button>
       </div>
-      {health}
       <nav aria-label="Views" className="flex gap-1 overflow-x-auto border-b border-border">
-        {PORTFOLIO_VIEWS.map((v, i) => {
+        {views.map((v, i) => {
           const on = v.key === p.view;
           return (
             <button

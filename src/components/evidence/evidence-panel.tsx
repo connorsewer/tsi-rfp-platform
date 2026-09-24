@@ -6,6 +6,7 @@ import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { RichBlocks } from "@/components/tsi/rich-text";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
@@ -244,7 +245,9 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         />
       </div>
       <div className="border-t border-border p-4">
-        <p className="reading text-[14px] leading-6 whitespace-pre-wrap">{i.body}{i.length > i.body.length ? "…" : ""}</p>
+        <div className="reading text-[14px] leading-6">
+          <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
+        </div>
       </div>
       <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-surface p-3">
         <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-[13px] font-medium text-primary-foreground hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
@@ -307,7 +310,9 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               />
             </div>
             <div className="border-t border-border p-4">
-              <p className="text-[14px] leading-6 whitespace-pre-wrap">{i.body}{i.length > i.body.length ? "…" : ""}</p>
+              <div className="text-[14px] leading-6">
+                <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
+              </div>
             </div>
             {a.snapshot && (
               <div className="border-t border-border p-4">

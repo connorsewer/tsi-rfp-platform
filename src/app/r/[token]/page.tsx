@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
 import { SourcePill } from "@/components/review-link/source-pill";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { RichBlocks } from "@/components/tsi/rich-text";
 import { countVerdicts, encode } from "@/components/tsi/governance-map";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { mapCitationMarkers, stripMarkers } from "@/components/write/citations";
 import { ReviewLinkForm } from "@/components/review-link/review-form";
 import { getDb } from "@/lib/domain/db";
+import { plainText } from "@/lib/text/rich";
 import { REVIEWER_ACTION_LABEL, resolveReviewLink, type ReviewerAction } from "@/lib/review/review-links";
 import { reviewPacketFor } from "@/lib/review/review-packet";
 import { RECHECK_ASK, packetEntries, parseChildToken, type PacketEntry } from "@/lib/library/recheck-packets";
@@ -88,7 +90,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
   const answer = packet.answer;
   const counts = countVerdicts(answer?.flags ?? []);
   const pills = new Map(packet.sources.map((s) => [s.content_item_id, s]));
-  const paragraphs = answer ? answer.text.split(/\n{2,}/).map((p) => mapCitationMarkers(p, packet.sources)) : [];
+  const shownLength = answer ? stripMarkers(plainText(answer.text)).length : 0;
   const overdue = request.status === "open" && isPast(request.due_at);
   const requester = actorName(request.requested_by);
   const library = request.target_type === "content_item";
@@ -161,13 +163,16 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
             {request.target_type === "response_item" ? "Our proposed answer" : "The library answer"}
           </h2>
           <div className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 text-[15px] leading-7 text-pretty sm:p-5">
-            {paragraphs.map((segments, i) => (
-              <p key={i} className="whitespace-pre-line">
-                {segments.map((s, j) =>
+            {/* D-060: bold, italic and lists read as formatting; markers inside each run of words. */}
+            <RichBlocks
+              text={answer.text}
+              blockClassName=""
+              leaf={(words, key) =>
+                mapCitationMarkers(words, packet.sources).map((s, j) =>
                   s.kind === "text" ? (
-                    <span key={j}>{s.text}</span>
+                    <span key={`${key}-${j}`}>{s.text}</span>
                   ) : (
-                    <span key={j} className="whitespace-nowrap">
+                    <span key={`${key}-${j}`} className="whitespace-nowrap">
                       {s.targets.map((t) => {
                         const source = pills.get(t.content_item_id);
                         return t.rank !== null && source ? (
@@ -180,13 +185,13 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
                       })}
                     </span>
                   ),
-                )}
-              </p>
-            ))}
+                )
+              }
+            />
           </div>
           {packet.characterLimit ? (
-            <p className={answer.text.length > packet.characterLimit ? "text-[13px] text-gov-contradicts" : "text-[13px] text-muted-foreground"}>
-              {answer.text.length.toLocaleString()} of {packet.characterLimit.toLocaleString()} characters allowed
+            <p className={shownLength > packet.characterLimit ? "text-[13px] text-gov-contradicts" : "text-[13px] text-muted-foreground"}>
+              {shownLength.toLocaleString()} of {packet.characterLimit.toLocaleString()} characters allowed
             </p>
           ) : null}
           {answer.flags.some((f) => f.verdict === "blocked" || f.verdict === "red") && (
