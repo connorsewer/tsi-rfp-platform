@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { KICKOFF_QUESTIONS, approvePlan } from "@/lib/decide/plan";
 import { continueChain, startStep } from "@/lib/chain/steps";
+import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers } from "@/lib/decide/kickoff";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import type { DecideActionResult } from "../decision/actions";
@@ -34,8 +35,11 @@ export async function submitPlanApproval(rfp_id: string, formData: FormData): Pr
       correlation_id: correlation(rfp_id),
     });
     const next = continueChain(getDb(), gateway, rfp_id, "plan_approved") ? " Question owners are being filled from the SME map." : "";
+    // AI plan phase 3: first drafts of what the library covers start now, checked as they land.
+    const auto = await startAutopilot(getDb(), gateway, rfp_id).catch(() => null);
+    const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
     refresh(rfp_id);
-    return { ok: true, message: (result.kickoff_waived ? "Plan approved. The RFP moves to drafting, and the missing kick-off is on the record." : "Plan approved. The RFP moves to drafting.") + next };
+    return { ok: true, message: (result.kickoff_waived ? "Plan approved. The RFP moves to drafting, and the missing kick-off is on the record." : "Plan approved. The RFP moves to drafting.") + next + drafts };
   } catch (err) {
     return { ok: false, message: plainError(err) };
   }

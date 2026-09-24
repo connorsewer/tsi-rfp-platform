@@ -75,6 +75,8 @@ export const policy = {
     stale_read_accept: pending(0.9, "Nikki Parker", "At or above this a cited source counts as out of date: freshness drops and the content owner reviews."),
     /** D-044: Jev's read that a draft commits TSI; committing drafts read 0.89 to 0.95, the rest at most 0.49. */
     binding_accept: pending(0.8, "Nikki Parker", "At or above this a draft counts as committing TSI (a price, a deadline, a service level, a legal term) and is reviewed first."),
+    /** AI plan phase 3. What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
+    autopilot_cap_usd: pending(3, "Connor Laughlin", "First drafts start on their own once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
   },
   governance: {
     /** flag: amber/green/red shown, nothing blocked. reject is off until the registry is populated. */
