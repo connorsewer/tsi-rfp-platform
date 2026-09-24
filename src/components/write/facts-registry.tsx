@@ -50,7 +50,8 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
   const findRef = useRef<HTMLInputElement>(null);
 
   const q = (p.q ?? "").toLowerCase().trim();
-  const usedHere = p.used === "1";
+  // Audit W-16: inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
+  const usedHere = p.used !== "all" && rows.some((r) => r.used.length > 0);
   const shown = rows.filter((r) => (!p.proof || r.proof.kind === p.proof) && (!usedHere || r.used.length > 0) && (!q || r.label.toLowerCase().includes(q) || r.value_text.toLowerCase().includes(q)));
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
   const usedCount = rows.filter((r) => r.used.length > 0).length;
@@ -79,7 +80,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
         openFact(cursor);
       } else if (k === "u") {
         e.preventDefault();
-        void setP({ used: usedHere ? null : "1" });
+        void setP({ used: usedHere ? "all" : null });
       } else if (e.key === "/") {
         e.preventDefault();
         findRef.current?.focus();
@@ -124,7 +125,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
           <button
             type="button"
             aria-pressed={usedHere}
-            onClick={() => void setP({ used: usedHere ? null : "1" })}
+            onClick={() => void setP({ used: usedHere ? "all" : null })}
             className={cn(
               "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] outline-offset-1 focus-visible:outline-2 focus-visible:outline-focus",
               usedHere ? "border-activity bg-surface-selected font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
@@ -168,7 +169,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                   ) : (
                     <>
                       Nothing matches.{" "}
-                      <button type="button" className="text-link underline underline-offset-2" onClick={() => void setP({ proof: null, q: null, used: null })}>
+                      <button type="button" className="text-link underline underline-offset-2" onClick={() => void setP({ proof: null, q: null, used: "all" })}>
                         Clear filters
                       </button>
                     </>

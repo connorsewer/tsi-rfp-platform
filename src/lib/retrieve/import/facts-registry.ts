@@ -137,7 +137,7 @@ export function demoOverlayRows(): FactRow[] {
       source: "demo_overlay",
       governance,
       as_of: null,
-      note: "supersedes registry 4,900 for the demo; pending sign-off",
+      note: "supersedes registry 4,900; pending sign-off",
     },
     {
       fact_id: "demo-d3-certifications",
