@@ -564,6 +564,15 @@ describe("importAll re-import (A8)", () => {
       ]);
       const events = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, address.content_item_id)).all();
       expect(events.map((e) => `${e.event_type}:${e.new_state}:${e.actor_id}`)).toContain("content.trust_status_changed:review_needed:retrieve.import");
+
+      // D-051's caches ride a re-import; each checks the text it read, so they carry whatever changed.
+      const caches = { family_judged: { "a:b": { p: 0.9, calibrated: true } }, facts_check: { text_hash: "x", at: "", flags: [], unregistered: 0, rules: 2 } };
+      db.update(content_items)
+        .set({ metadata: { ...(mfa.metadata as Record<string, unknown>), ...caches } })
+        .where(eq(content_items.content_item_id, mfa.content_item_id))
+        .run();
+      await importAll(db, await fixtures(dir, "600 Virginia Drive"));
+      expect(byRef("bbb222").metadata).toMatchObject(caches);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

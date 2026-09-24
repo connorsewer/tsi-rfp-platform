@@ -262,7 +262,7 @@ function keepSetInApp(row: ContentRow, current: CurrentRow | null): ContentRow {
  * `metadata.refine_judged`. A re-import rebuilds metadata and tags from the source, so it
  * carries them over while the text is the one those passes read. New text drops the
  * enrichment and the fold, and the passes pick the item up again; cached verdicts are keyed
- * by content hash, so they always carry.
+ * by the text they read, so they always carry.
  */
 function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tags: string }, hash: string): ContentRow {
   const meta = JSON.parse(current.metadata || "{}") as { enrichment?: { content_hash?: string; topics_added?: string[] }; refine?: { content_hash?: string }; refine_judged?: unknown };
@@ -277,6 +277,11 @@ function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tag
   }
   if (meta.refine && meta.refine.content_hash === hash) carried.refine = meta.refine;
   if (meta.refine_judged) carried.refine_judged = meta.refine_judged;
+  // D-051's caches key on the text they read, so they carry too: a family verdict on the pair's
+  // question and answer, the facts check on a hash of the answer it checked.
+  const d051 = meta as { family_judged?: unknown; facts_check?: unknown };
+  if (d051.family_judged) carried.family_judged = d051.family_judged;
+  if (d051.facts_check) carried.facts_check = d051.facts_check;
   if (!Object.keys(carried).length) return row;
   return { ...row, domain_tags, metadata: { ...row.metadata, ...carried } };
 }
