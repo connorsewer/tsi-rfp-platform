@@ -28,6 +28,8 @@ export const OPTIONAL_LABELS: Record<OptionalColumn, string> = {
 
 export interface LibraryTableRow extends LibraryRow {
   snippet?: string;
+  /** Holds some of the search words, not all (audit L-10). */
+  near?: boolean;
 }
 
 const features = tableFeatures({ columnVisibilityFeature });
@@ -55,12 +57,17 @@ const COL: Record<string, { th: string; td?: string }> = {
   length: { th: "w-[76px] text-right @max-[36rem]:hidden", td: "text-right tabular-nums @max-[36rem]:hidden" },
 };
 
+/**
+ * The snippet's matched words. Audit L-10: FTS marks them (\u0002…\u0003), stemmed forms and a
+ * half-typed last word included; typed words are the fallback for an unmarked snippet.
+ */
 function Highlight({ text, words }: { text: string; words: string[] }) {
-  if (!words.length) return <>{text}</>;
-  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  const marked = text.includes("\u0002");
+  if (!marked && !words.length) return <>{text}</>;
+  const parts = marked ? text.split(/\u0002|\u0003/) : text.split(new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi"));
   return (
     <>
-      {text.split(re).map((part, i) =>
+      {parts.map((part, i) =>
         i % 2 ? (
           <span key={i} className="font-semibold text-foreground">
             {part}
@@ -73,6 +80,8 @@ function Highlight({ text, words }: { text: string; words: string[] }) {
   );
 }
 
+const plainSnippet = (s: string) => s.replace(/[\u0002\u0003]/g, "");
+
 /**
  * The second line of a stacked row on a narrow table: the match text while searching,
  * otherwise the trust state when it isn't the usual one, then the topic.
@@ -81,6 +90,7 @@ function StackedFacts({ row, words }: { row: LibraryTableRow; words: string[] })
   if (row.snippet) {
     return (
       <span className="mt-0.5 hidden text-meta text-muted-foreground @max-[36rem]:line-clamp-2">
+        {row.near && <span className="text-tertiary">Some of the words · </span>}
         <Highlight text={row.snippet} words={words} />
       </span>
     );
@@ -108,7 +118,8 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           id: "match",
           header: "Why it matched",
           cell: (c) => (
-            <span title={c.getValue()}>
+            <span title={plainSnippet(c.getValue())}>
+              {c.row.original.near && <span className="text-tertiary">Some of the words · </span>}
               <Highlight text={c.getValue()} words={words} />
             </span>
           ),
