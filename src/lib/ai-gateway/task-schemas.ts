@@ -310,6 +310,8 @@ export const LibraryItemSummarySchema = z.object({
   valid_through: isoDate.nullable(),
   /** Documents only: the issue or effective date, when the text states one. */
   effective_date: isoDate.nullable(),
+  /** D-045, answers only: the question the answer answers, as one plain question (the library's clean title). */
+  question: z.string().max(160).nullable(),
 });
 export const LibraryItemSummaryOutput = taskOutput(LibraryItemSummarySchema);
 

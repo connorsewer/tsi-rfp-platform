@@ -74,9 +74,12 @@ function peopleById(db: Db, ids: string[]): Map<string, PersonRow> {
  * (same subject area first). An owner who is away hands the question to the backup; a domain
  * with only a backup on file goes to the backup.
  */
-export function coverFor(db: Db, domain: string, opts: { lob?: string | null; now?: Date } = {}): SubjectCover {
+export function coverFor(db: Db, domain: string, opts: { lob?: string | null; now?: Date; subject?: string | null } = {}): SubjectCover {
   const today = isoDay(opts.now ?? new Date());
-  const rows = currentRows(db, domain);
+  const all = currentRows(db, domain);
+  // D-045: a subject area known for the item narrows the domain to that subject's people, when the map has any.
+  const inSubject = opts.subject ? all.filter((r) => r.subdomain === opts.subject) : [];
+  const rows = inSubject.some((r) => r.role_type === "primary") ? [...inSubject, ...all.filter((r) => r.role_type === "backup" && !inSubject.includes(r))] : all;
   const roster = peopleById(db, rows.map((r) => r.person_id));
   const primary = byLob(rows.filter((r) => r.role_type === "primary" && roster.has(r.person_id)), opts.lob)[0];
   const backups = byLob(rows.filter((r) => r.role_type === "backup" && roster.has(r.person_id) && r.person_id !== primary?.person_id), opts.lob);
