@@ -315,6 +315,13 @@ export const LibraryItemSummarySchema = z.object({
 });
 export const LibraryItemSummaryOutput = taskOutput(LibraryItemSummarySchema);
 
+// ------------------------------------------ AI-TASK-013 query_expander (D-080)
+export const QueryExpansionSchema = z.object({
+  /** Other words and short phrases an answer library might use for what the question asks. */
+  terms: z.array(z.string().max(60)).max(20),
+});
+export const QueryExpansionOutput = taskOutput(QueryExpansionSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -327,4 +334,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-009": ResponseDraftOutput,
   "AI-TASK-011": SmeQuestionDraftOutput,
   "AI-TASK-012": LibraryItemSummaryOutput,
+  "AI-TASK-013": QueryExpansionOutput,
 } as const;
