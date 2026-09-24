@@ -2,11 +2,11 @@ import { CircleAlert, Inbox } from "lucide-react";
 import { IntakeList } from "@/components/intake/intake-list";
 import { MailboxActions } from "@/components/intake/mailbox-actions";
 import { NewIntakeDialog } from "@/components/intake/new-intake-dialog";
-import { ClassifyWaitingButton } from "@/components/intake/review-form";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
+import { estimatedClassifyCostUsd } from "@/lib/intake/classify-cost";
 import { intakeList } from "@/lib/intake/intake-view";
 import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
@@ -30,6 +30,7 @@ export default async function IntakePage() {
   const unread = open.filter((r) => r.classification === "unclassified" && !r.failed).length;
   const failed = open.filter((r) => r.failed).length;
   const mailbox = configuredMailboxSource().status();
+  const perItemUsd = unread + failed > 0 ? await estimatedClassifyCostUsd(db) : null;
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
@@ -44,8 +45,10 @@ export default async function IntakePage() {
         }
         actions={
           <>
-            {unread + failed > 0 && <ClassifyWaitingButton count={unread + failed} />}
-            <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox} />
+            <MailboxActions source={{ ready: mailbox.ready, detail: mailbox.detail, env: mailbox.env }} importEmails={importEmailFiles} checkMailbox={checkMailbox}
+              unread={unread + failed}
+              perItemUsd={perItemUsd}
+            />
             <NewIntakeDialog />
           </>
         }

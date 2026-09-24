@@ -8,7 +8,8 @@ import type { CleanupStatus } from "@/lib/library/cleanup-run";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, shortDate } from "./labels";
 
-const LINK = "rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
+// LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
+const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
 
 /**
  * D-070 (audit A-08). One line under the health figures: what the AI passes have read at the
@@ -28,18 +29,19 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
   }, [running, router]);
 
   const waiting = s.changed + s.untagged;
+  // LI-06: the line shows only when there is something to run, a run going, or a failure to see.
   const facts = [
-    `AI cleanup: ${fmt(s.tagged)} of ${fmt(s.in_use)} entries tagged at their current words${s.last_tagged_at ? `, last ${shortDate(s.last_tagged_at)}` : ""}`,
-    s.changed ? `${fmt(s.changed)} changed since` : null,
+    s.changed ? `${fmt(s.changed)} changed since tagged` : null,
     s.untagged ? `${fmt(s.untagged)} never tagged` : null,
     s.reread ? `${countGrouped(s.reread, "date flag")} to read again` : null,
   ].filter(Boolean);
   const work = waiting + s.reread > 0;
+  if (!work && !running && s.job?.status !== "failed") return null;
 
   return (
     <div className="flex flex-col gap-2 text-meta text-muted-foreground">
       <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span>{facts.join(" · ")}</span>
+        <span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
         {running ? (
           <span role="status" className="text-activity">
             Running: {s.job?.message || "starting"}

@@ -61,7 +61,9 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
  */
 export function ActBar({ actor, note, children }: { actor: string; note?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border bg-surface px-6 py-2.5 max-sm:px-4 max-sm:[&_kbd]:hidden">
+    // Audit SH-04: the bar runs edge to edge, its row keeps the form's measure so Record sits under the form.
+    <div className="shrink-0 border-t border-border bg-surface px-6 py-2.5 max-sm:px-4 max-sm:[&_kbd]:hidden">
+      <div className="flex max-w-3xl flex-wrap items-center gap-2">
       <div className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
         <Avatar name={actor} size="xs" decorative />
         <span className="min-w-0">
@@ -73,6 +75,7 @@ export function ActBar({ actor, note, children }: { actor: string; note?: React.
         </span>
       </div>
       <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div>
+      </div>
     </div>
   );
 }

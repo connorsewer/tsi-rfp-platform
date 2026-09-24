@@ -1,6 +1,7 @@
 "use client";
 
 import { monthDay } from "@/lib/format/date";
+import { rovingKeys } from "@/components/tsi/roving";
 import { ClockAlert, Copy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -244,16 +245,17 @@ export function SmeQuestions({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col @min-[860px]:flex-row">
           <div className="flex min-h-0 shrink-0 flex-col border-border @min-[860px]:w-[360px] @min-[860px]:border-r">
-            <div role="tablist" aria-label="Status" className="flex shrink-0 gap-0.5 overflow-x-auto px-3 py-2">
+            <div role="tablist" aria-label="Status" onKeyDown={(e) => rovingKeys(e)} className="flex shrink-0 gap-0.5 overflow-x-auto px-3 py-2">
               {SME_FILTERS.filter((f) => f.key === "all" || f.key === p.status || counts[f.key] > 0).map((f) => (
                 <button
                   key={f.key}
                   type="button"
                   role="tab"
                   aria-selected={p.status === f.key}
+                  tabIndex={p.status === f.key ? 0 : -1}
                   onClick={() => void setP({ status: f.key, q: null })}
                   className={cn(
-                    "inline-flex h-6 shrink-0 items-center gap-1 rounded-sm px-1.5 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
+                    "inline-flex h-8 shrink-0 items-center gap-1 rounded-sm px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
                     p.status === f.key ? "bg-surface-selected font-medium text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
                   )}
                 >

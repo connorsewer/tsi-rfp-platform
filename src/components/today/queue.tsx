@@ -44,7 +44,8 @@ export function QueueHead({ dateLine, view, counts, facets, facet }: { dateLine:
         nav={<SubNav label="Show" items={(Object.keys(VIEW_LABEL) as TodayView[]).map((v) => ({ href: todayHref(v), label: VIEW_LABEL[v], count: counts[v], active: view === v }))} />}
       />
       {view !== "done" && facets.length > 1 && (
-        <nav aria-label="Filter by RFP" className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+        // Audit SH-05: the chips wrap, so no RFP hides past the edge.
+        <nav aria-label="Filter by RFP" className="mt-2 flex flex-wrap gap-1">
           {[{ key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) }, ...facets].map((f) => {
             const on = (facet ?? "") === f.key;
             return (
@@ -84,7 +85,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
   const waiting = act.group === "waiting";
   return (
     <li>
-      <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} className={cn(ROW, selected && SELECTED)}>
+      <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} tabIndex={selected ? 0 : -1} className={cn(ROW, selected && SELECTED)}>
         {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="xs" decorative className="mt-px" /> : <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />}
         <span className="min-w-0">
           <span className={cn("block text-table", waiting ? "text-muted-foreground" : "font-medium text-foreground")}>{act.title}</span>

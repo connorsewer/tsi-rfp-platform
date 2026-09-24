@@ -46,7 +46,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
           </Link>
         )),
         <span key="upload" className="max-sm:hidden">
-          <UploadCopy upload={uploadLibraryCopy} label="Upload from Word" />
+          <UploadCopy upload={uploadLibraryCopy} label="Upload from Word" labelClassName="@max-3xl:sr-only" />
         </span>,
         <NewEntry key="new-entry" create={createEntry} />,
       ]}
