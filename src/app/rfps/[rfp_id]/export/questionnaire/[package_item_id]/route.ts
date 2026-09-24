@@ -22,7 +22,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
     return fileResponse(fs.readFileSync(file), path.basename(file), XLSX_TYPE);
   } catch (err) {
     const missing = (err as NodeJS.ErrnoException).code === "ENOENT";
-    return new Response(missing ? "The buyer's workbook isn't stored on this site any more, so it can't be filled. Add it again on Triage › Files." : (err as Error).message, {
+    return new Response(missing ? "The buyer's workbook isn't stored on this site any more, so it can't be filled. Add it again on The RFP › Files." : (err as Error).message, {
       status: 404,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

@@ -109,7 +109,7 @@ export interface Act {
   formKind: ActFormKind;
   /** Verdict counts for the queue row, when the act has them. `suggested` marks system suggestions. */
   counts?: { blocked?: number; contradicts?: number; unverified?: number; supports?: number; suggested?: boolean };
-  /** Where the act lives, for "Open <stage>" ("Triage › Fields"). */
+  /** Where the act lives, for "Open <stage>" ("The RFP › Fields"). */
   stage: string;
   priority: Priority;
   /** The due column as printed: "Today", "Overdue", "Fri, Sep 25", "Before export", "No deadline". */
@@ -305,7 +305,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
           " Leave a field empty to keep it open.",
         href: `${root}/extraction`,
-        stage: "Triage › Fields",
+        stage: "The RFP › Fields",
         formKind: "confirm_fields",
         counts: { unverified: missing + ambiguous, contradicts: conflicting },
         priority: critical.length ? "deadline_risk" : "milestone_delay",
@@ -333,7 +333,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `${plural(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
-        stage: "Triage › Requirements",
+        stage: "The RFP › Requirements",
         formKind: "decide_gates",
         counts: { unverified: gates.length, suggested: true },
         priority: "critical_gate",
@@ -521,7 +521,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `Package completeness is ${label(rfp.package_completeness_state).toLowerCase()}. Extraction stays locked until a person works through the portal checklist and attests the package by name.`,
         href: `${root}/package`,
-        stage: "Triage › Files",
+        stage: "The RFP › Files",
         formKind: "attest_package",
         priority: "package_blocker",
       });
@@ -552,7 +552,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (drafted ? ` ${plural(drafted, "answer")} already drafted may need another look.` : "") +
           " Read it on Files, apply what holds and mark it checked.",
         href: `${root}/package`,
-        stage: "Triage › Files",
+        stage: "The RFP › Files",
         formKind: "link",
         priority: moves.length ? "deadline_risk" : "package_blocker",
       });

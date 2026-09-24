@@ -1,0 +1,141 @@
+"use client";
+
+import { ArrowRight, CircleCheck, FileText } from "lucide-react";
+import Link from "next/link";
+import { useQueryState } from "nuqs";
+import { label } from "@/components/rfp/labels";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { RfpBrief } from "@/lib/rfp/brief";
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function Section({ title, href, more, children }: { title: string; href: string; more: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2 border-b border-border px-5 py-4 last:border-b-0">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-table font-semibold">{title}</h3>
+        <Link href={href} className="inline-flex items-center gap-1 rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+          {more}
+          <ArrowRight aria-hidden className="size-3" />
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Flow review Phase 3 (FX-06). "The RFP": the package, its fields and its requirements, opened
+ * from the header on any stage. What needs a person comes first; the rest is a glance, with the
+ * full views one click away. `?rfp=1` opens it, so any page can link here.
+ */
+export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) {
+  const [param, setParam] = useQueryState("rfp");
+  const open = param === "1";
+  const root = `/rfps/${rfpId}`;
+  const close = () => void setParam(null);
+  const { requirements: r } = brief;
+  const summary = [plural(brief.files.length, "file"), r.questions + r.instructions > 0 && plural(r.questions + r.instructions, "requirement")].filter(Boolean).join(" · ");
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => void setParam("1")}
+        className="inline-flex items-center gap-1.5 rounded-xs text-table outline-none hover:text-foreground focus-visible:focus-ring"
+        title="The package, its fields and its requirements"
+      >
+        <FileText aria-hidden className="size-3.5 text-muted-foreground" />
+        <span className="font-medium text-link">The RFP</span>
+        <span className="text-muted-foreground">{summary}</span>
+        {brief.confirm.length > 0 && (
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
+            ·<span aria-hidden className="size-1.5 rounded-full bg-activity" />
+            {brief.confirm.length} to confirm
+          </span>
+        )}
+      </button>
+      <Sheet open={open} onOpenChange={(o) => (o ? void setParam("1") : close())}>
+        <SheetContent side="right" className="w-[460px] max-w-full gap-0 overflow-y-auto p-0">
+          <SheetHeader className="border-b border-border px-5 py-4">
+            <SheetTitle>The RFP</SheetTitle>
+            <SheetDescription className="text-table">
+              The AI reads the package, its fields and its requirements on its own. Here is what needs you, and the rest at a glance.
+            </SheetDescription>
+          </SheetHeader>
+
+          <section aria-label="Needs confirming" className="flex flex-col gap-2 border-b border-border px-5 py-4">
+            <h3 className="text-table font-semibold">Needs you</h3>
+            {brief.confirm.length === 0 ? (
+              <p className="flex items-center gap-1.5 text-table text-muted-foreground">
+                <CircleCheck aria-hidden className="size-3.5" />
+                Nothing to confirm.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-1.5">
+                {brief.confirm.map((c) => (
+                  <li key={c.href + c.title}>
+                    <Link href={c.href} onClick={close} className="group flex flex-col rounded-sm px-2 py-1.5 -mx-2 outline-none hover:bg-muted focus-visible:focus-ring">
+                      <span className="flex items-center gap-1.5 text-table font-medium">
+                        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-activity" />
+                        {c.title}
+                      </span>
+                      {c.detail && <span className="pl-3 text-meta text-muted-foreground">{c.detail}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
+            {brief.fields.length === 0 ? (
+              <p className="text-table text-muted-foreground">{brief.attested ? "Not read yet." : "Read once the package is attested."}</p>
+            ) : (
+              <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table">
+                {brief.fields.map((f) => (
+                  <div key={f.label} className="contents">
+                    <dt className="text-muted-foreground">{f.label}</dt>
+                    <dd className="min-w-0 break-words" title={f.confirmed ? "Confirmed by a person" : "As the package states it"}>
+                      {f.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </Section>
+
+          <Section title="Requirements" href={`${root}/requirements`} more="All requirements">
+            {r.questions + r.instructions === 0 ? (
+              <p className="text-table text-muted-foreground">None read yet.</p>
+            ) : (
+              <p className="text-table">
+                {plural(r.questions, "question")} to answer, {plural(r.instructions, "instruction")} to follow
+                {r.mandatory > 0 && <span className="text-muted-foreground"> · {r.mandatory} mandatory</span>}
+              </p>
+            )}
+          </Section>
+
+          <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and attestation"}>
+            {brief.files.length === 0 ? (
+              <p className="text-table text-muted-foreground">No files yet.</p>
+            ) : (
+              <ul className="flex flex-col gap-1 text-table">
+                {brief.files.slice(0, 8).map((f, i) => (
+                  <li key={`${f.name}-${i}`} className="flex min-w-0 items-baseline justify-between gap-3">
+                    <span className="min-w-0 truncate" title={f.name}>
+                      {f.name}
+                    </span>
+                    {f.type !== "unknown" && <span className="shrink-0 text-meta text-muted-foreground">{label(f.type)}</span>}
+                  </li>
+                ))}
+                {brief.files.length > 8 && <li className="text-meta text-muted-foreground">and {brief.files.length - 8} more</li>}
+              </ul>
+            )}
+            {!brief.attested && <p className="text-meta text-muted-foreground">Not attested yet.</p>}
+          </Section>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
