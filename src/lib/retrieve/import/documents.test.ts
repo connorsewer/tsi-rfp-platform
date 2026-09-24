@@ -229,7 +229,8 @@ describe("importDocuments", () => {
     expect(db.select().from(content_items).where(eq(content_items.origin, DOCUMENT_ORIGIN)).all()).toHaveLength(8);
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, aoc.content_item_id)).get()!.trust_status).toBe("approved_trusted");
     expect(db.select().from(people).all()).toHaveLength(2);
-  });
+    // Builds real .docx, .pdf and .xlsx files: about 3 s alone, past the 5 s default on a busy CI runner.
+  }, 30_000);
 
   it("keeps the live copy when Archive holds the same file (adversarial H10)", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "library-archive-"));

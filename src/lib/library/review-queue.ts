@@ -10,7 +10,8 @@ import { loadLibraryRows } from "./load";
 
 export const REVIEW_VIEWS = ["all", "returned", "first"] as const;
 export type ReviewView = (typeof REVIEW_VIEWS)[number];
-export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", returned: "In review", first: "Unreviewed" };
+/** LI-05: "returned" counts stale entries too, so it isn't called "In review" (the Library's In review is sent back only). */
+export const REVIEW_VIEW_LABELS: Record<ReviewView, string> = { all: "All", returned: "Sent back or stale", first: "Unreviewed" };
 
 const returned = (r: LibraryRow) => r.trust === "review_needed" || r.trust === "stale";
 

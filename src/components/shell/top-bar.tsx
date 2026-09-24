@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Tag } from "@/components/tsi/state-pill";
 import { LibraryTabs } from "@/components/library/library-tabs";
+import { InsightsTabs } from "@/components/insights/insights-tabs";
 import { Breadcrumb } from "./breadcrumb";
 import { PaletteTrigger } from "./palette-trigger";
 import { useShellState } from "./shell-state";
@@ -17,7 +18,7 @@ export function TopBar() {
   return (
     <header className="flex h-11 min-w-0 flex-1 items-center gap-3 px-3 lg:px-5">
       <Suspense>
-        <LibraryTabs fallback={<Breadcrumb />} />
+        <LibraryTabs fallback={<InsightsTabs fallback={<Breadcrumb />} />} />
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {jobs.length > 0 && (

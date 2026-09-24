@@ -1,5 +1,6 @@
 "use client";
 
+import { rovingKeys } from "@/components/tsi/roving";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, LoaderCircle, PanelRight, X } from "lucide-react";
 import Link from "next/link";
@@ -272,7 +273,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
   const cited = a.snapshot?.filter((s) => s.cited).length ?? 0;
   return (
     <div className="flex min-h-full flex-col">
-      <div role="tablist" aria-label="Evidence views" className="flex gap-1 border-b border-border px-3">
+      <div role="tablist" aria-label="Evidence views" onKeyDown={(e) => rovingKeys(e)} className="flex gap-1 border-b border-border px-3">
         {TABS.map((t) => (
           <button
             key={t}
@@ -281,9 +282,10 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             type="button"
             aria-selected={tab === t}
             aria-controls={`${id}-panel`}
+            tabIndex={tab === t ? 0 : -1}
             onClick={() => setTab(t)}
             className={cn(
-              "-mb-px flex h-9 items-center gap-1 border-b-2 px-2 text-table font-medium whitespace-nowrap",
+              "-mb-px flex h-9 items-center gap-1 border-b-2 px-2 text-table font-medium whitespace-nowrap outline-none focus-visible:focus-ring focus-visible:-outline-offset-2",
               tab === t ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

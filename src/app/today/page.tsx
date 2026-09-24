@@ -291,6 +291,20 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
   );
 }
 
+/** Audit SH-19: with nothing selected the pane says so and offers the one useful move. */
+function NothingOpen({ view, needs }: { view: TodayView; needs: number }) {
+  return (
+    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10 max-lg:hidden">
+      <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here, with who recorded them and why." : "Nothing to open here."}</p>
+      {view !== "needs" && needs > 0 && (
+        <Link href={todayHref("needs")} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+          {needs === 1 ? "1 act needs you" : `${needs} acts need you`}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
   const text = view === "needs" ? "Nothing needs you right now." : view === "waiting" ? "Nothing is waiting on anyone else." : "You haven't recorded anything today.";
   return (
@@ -373,6 +387,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {view === "needs" && <SetupCard steps={setup} />}
+          {/* Audit SH-10: the invitation is the queue's first row while it stands, not below the fold. */}
+          {view === "needs" && sample && <TourInvite href={tourHref(0, sample)} />}
           {list.length === 0 ? (
             <Empty view={view} nextDue={nextDueDate(db, now)} />
           ) : view === "done" ? (
@@ -381,9 +397,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             <ActQueue acts={list as Act[]} view={view} selectedId={selected?.id ?? null} facet={facet} />
           )}
           {view !== "done" && <OrderRule />}
-          {view === "needs" && sample && <TourInvite href={tourHref(0, sample)} />}
         </div>
-        <KeyHints />
+        {list.length > 0 && <KeyHints />}
       </section>
       <section aria-label={selected?.title ?? "Nothing selected"} className={cn("min-w-0 flex-1 flex-col lg:flex", picked ? "flex" : "hidden")}>
         {picked && (
@@ -396,7 +411,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <ActDetail key={selectedAct.id} act={selectedAct} now={now} actor={actor} nextHref={nextHref} />
         ) : selectedDone ? (
           <DoneDetail done={selectedDone} actor={actor} />
-        ) : null}
+        ) : (
+          <NothingOpen view={view} needs={allNeeds.length} />
+        )}
       </section>
       <TodayKeys
         hrefs={hrefs}

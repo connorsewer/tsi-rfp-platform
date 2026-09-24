@@ -9,7 +9,7 @@ const BAR = "flex h-10 shrink-0 items-center gap-1 border-b border-border bg-sur
 /**
  * Write's list and answer side by side, or stacked on a narrow screen (design audit UI-08):
  * under 640 px the answer shows first and the list opens in its place. Picking a question
- * closes the list again.
+ * closes the list again. From 760 px the list grows with the screen, 300 to 420 px (audit RF-11).
  */
 export function WriteSplit({ list, current, children }: { list: React.ReactNode; current: string | null; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -20,7 +20,7 @@ export function WriteSplit({ list, current, children }: { list: React.ReactNode;
   }
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 @min-[640px]:grid-cols-[256px_minmax(0,1fr)] @min-[760px]:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid h-full min-h-0 grid-cols-1 @min-[640px]:grid-cols-[256px_minmax(0,1fr)] @min-[760px]:grid-cols-[clamp(300px,24cqw,420px)_minmax(0,1fr)]">
       <div className={cn("flex min-h-0 flex-col @max-[639px]:hidden", open && "@max-[639px]:flex")}>
         <button type="button" onClick={() => setOpen(false)} className={BAR}>
           <ChevronLeft aria-hidden className="size-4" />

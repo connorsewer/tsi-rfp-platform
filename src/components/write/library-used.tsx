@@ -378,6 +378,12 @@ export function LibraryUsedView({
     );
   }
 
+  // Audit RF-40: a column that reads "None" or "Never" on every row says it once, above the table.
+  const anyOwner = rows.some((r) => r.owner);
+  const anyReviewed = rows.some((r) => r.last_reviewed_at);
+  const cols = 4 + (anyOwner ? 1 : 0) + (anyReviewed ? 1 : 0);
+  const nobody = [!anyOwner && "has an owner", !anyReviewed && "has been reviewed"].filter(Boolean).join(" or ");
+
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
@@ -387,6 +393,7 @@ export function LibraryUsedView({
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
           {allApproved && ". Every cited item is approved."}
+          {nobody && `. None of them ${nobody} yet.`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
@@ -430,18 +437,22 @@ export function LibraryUsedView({
               <th scope="col" className={cn(TH, "w-[120px]")}>
                 Cited by
               </th>
-              <th scope="col" className={cn(TH, "w-[140px]")}>
-                Owner
-              </th>
-              <th scope="col" className={cn(TH, "w-[180px] pr-6")}>
-                Last reviewed
-              </th>
+              {anyOwner && (
+                <th scope="col" className={cn(TH, "w-[140px]", !anyReviewed && "pr-6")}>
+                  Owner
+                </th>
+              )}
+              {anyReviewed && (
+                <th scope="col" className={cn(TH, "w-[180px] pr-6")}>
+                  Last reviewed
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
             {shown.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-6 py-6 text-muted-foreground">
+                <td colSpan={cols} className="px-6 py-6 text-muted-foreground">
                   Nothing matches.{" "}
                   <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ trust: null, topic: null, q: null })}>
                     Clear filters
@@ -467,9 +478,16 @@ export function LibraryUsedView({
                     {canPick && <Checkbox aria-label={`Select ${r.title}`} checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} />}
                   </td>
                   <td className={cn(TD, "max-w-0")}>
-                    <span className="block truncate font-medium" title={`${r.title}\n${r.id}`}>
+                    {/* Audit CS-13: the row opens on click; its title is the keyboard and screen reader way in. */}
+                    <button
+                      type="button"
+                      onClick={() => openItem(r.id)}
+                      aria-pressed={on}
+                      className="block max-w-full truncate rounded-xs text-left font-medium outline-none hover:underline focus-visible:focus-ring"
+                      title={`${r.title}\n${r.id}`}
+                    >
                       {r.title}
-                    </span>
+                    </button>
                     <span className="block truncate text-meta text-muted-foreground">
                       {label(r.content_type)} · version {r.version}
                       {r.usage_count ? ` · used in ${r.usage_count} RFPs` : ""}
@@ -503,8 +521,8 @@ export function LibraryUsedView({
                       ))}
                     </span>
                   </td>
-                  <td className={cn(TD, "max-w-0 truncate", !r.owner && "text-tertiary")}>{r.owner ?? "None"}</td>
-                  <td className={cn(TD, "pr-6 tabular-nums", !r.last_reviewed_at && "text-tertiary")}>{r.last_reviewed_at ? formatDateTime(r.last_reviewed_at) : "Never"}</td>
+                  {anyOwner && <td className={cn(TD, "max-w-0 truncate", !r.owner && "text-tertiary", !anyReviewed && "pr-6")}>{r.owner ?? "No owner"}</td>}
+                  {anyReviewed && <td className={cn(TD, "pr-6 tabular-nums", !r.last_reviewed_at && "text-tertiary")}>{r.last_reviewed_at ? formatDateTime(r.last_reviewed_at) : "Never"}</td>}
                 </tr>
               );
             })}
