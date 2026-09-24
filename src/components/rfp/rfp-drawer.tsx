@@ -3,9 +3,12 @@
 import { ArrowRight, CircleCheck, FileText } from "lucide-react";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
+import { useRef } from "react";
 import { label } from "@/components/rfp/labels";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { RfpBrief } from "@/lib/rfp/brief";
+import { SPRING } from "@/lib/shell/motion";
+import { cn } from "@/lib/utils";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -34,20 +37,26 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
   const open = param === "1";
   const root = `/rfps/${rfpId}`;
   const close = () => void setParam(null);
+  // Audit 2 RF-26: open on the title, not the first link (its ring read as a selection), and
+  // hand focus back to "The RFP" on close so Esc doesn't drop it on the page.
+  const trigger = useRef<HTMLButtonElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const { requirements: r } = brief;
   const summary = [plural(brief.files.length, "file"), r.questions + r.instructions > 0 && plural(r.questions + r.instructions, "requirement")].filter(Boolean).join(" · ");
 
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         onClick={() => void setParam("1")}
+        data-tour="rfp"
         className="inline-flex items-center gap-1.5 rounded-xs text-table outline-none hover:text-foreground focus-visible:focus-ring"
         title="The package, its fields and its requirements"
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>
-        <span className="text-muted-foreground">{summary}</span>
+        <span className="text-muted-foreground max-sm:hidden">{summary}</span>
         {brief.confirm.length > 0 && (
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             ·<span aria-hidden className="size-1.5 rounded-full bg-activity" />
@@ -56,12 +65,16 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
         )}
       </button>
       <Sheet open={open} onOpenChange={(o) => (o ? void setParam("1") : close())}>
-        <SheetContent side="right" className="w-[460px] max-w-full gap-0 overflow-y-auto p-0">
+        <SheetContent
+          side="right"
+          initialFocus={title}
+          finalFocus={trigger}
+          className={cn("w-[460px] max-w-full gap-0 overflow-y-auto p-0 data-[side=right]:data-ending-style:translate-x-8 data-[side=right]:data-starting-style:translate-x-8", SPRING)}
+        >
           <SheetHeader className="border-b border-border px-5 py-4">
-            <SheetTitle>The RFP</SheetTitle>
-            <SheetDescription className="text-table">
-              The AI reads the package, its fields and its requirements on its own. Here is what needs you, and the rest at a glance.
-            </SheetDescription>
+            <SheetTitle ref={title} tabIndex={-1} className="outline-none">
+              The RFP
+            </SheetTitle>
           </SheetHeader>
 
           <section aria-label="Needs confirming" className="flex flex-col gap-2 border-b border-border px-5 py-4">
@@ -92,10 +105,10 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
             {brief.fields.length === 0 ? (
               <p className="text-table text-muted-foreground">{brief.attested ? "Not read yet." : "Read once the package is attested."}</p>
             ) : (
-              <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table">
+              <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
                 {brief.fields.map((f) => (
                   <div key={f.label} className="contents">
-                    <dt className="text-muted-foreground">{f.label}</dt>
+                    <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{f.label}</dt>
                     <dd className="min-w-0 break-words" title={f.confirmed ? "Confirmed by a person" : "As the package states it"}>
                       {f.value}
                     </dd>

@@ -73,7 +73,7 @@ export function Breadcrumb() {
       )}
       <ol className="flex min-w-0 items-center gap-1.5 text-table">
         {crumbs.map((crumb, i) => (
-          <li key={crumb.href} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
+          <li key={`${i}:${crumb.href}`} className={cn("flex min-w-0 items-center gap-1.5", !crumb.last && !(up && i === crumbs.length - 1) && "max-sm:hidden")}>
             {i > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tertiary max-sm:hidden" />}
             {crumb.last ? (
               <span aria-current="page" className="truncate font-medium text-foreground">
