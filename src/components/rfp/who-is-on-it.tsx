@@ -2,8 +2,9 @@ import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import Link from "next/link";
 import type { PersonLoad } from "@/lib/rfp/assignments";
+import { TSI_ZONE } from "@/lib/time/zone";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 /**
  * Flow review Phase 2 (FX-03). Nikki's assignment stage in one place: the owner and lead, then

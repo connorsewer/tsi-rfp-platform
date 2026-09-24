@@ -1,7 +1,8 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
-import { formatDateTime } from "@/components/rfp/dates";
+import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
+import { rfpFrame } from "@/lib/rfp/frame";
 import { label } from "@/components/rfp/labels";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { Meter } from "@/components/tsi/meter";
@@ -50,6 +51,9 @@ const plural = (count: number, one: string, many = `${one}s`) => `${count.toLoca
 export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
   const { rfp_id } = await params;
   const db = getDb();
+  // Dates in the Zoho preview read on the RFP header's clock, zone named (audit 2 RF-03).
+  const frame = rfpFrame(db, rfp_id);
+  const when = (iso: string) => (frame ? formatDeadlineTime(iso, frame.rfp.submission_timezone, frame.deadlineSource) : formatDateTime(iso));
 
   const questionnaires = db
     .select()
@@ -208,7 +212,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 <th scope="row" className="h-(--row-h) px-(--cell-px) py-1.5 text-left align-middle font-medium whitespace-nowrap">
                   {row.field}
                 </th>
-                <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? formatDateTime(row.app_value) : label(row.app_value)}</TableCell>
+                <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {row.zoho_module === "unmapped" ? "Unmapped" : row.zoho_field === "unmapped" ? `${row.zoho_module}, field not confirmed` : `${row.zoho_module} · ${row.zoho_field}`}
                 </TableCell>

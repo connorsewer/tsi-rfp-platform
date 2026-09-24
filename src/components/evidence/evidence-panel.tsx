@@ -13,6 +13,7 @@ import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
 import { cn } from "@/lib/utils";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -96,7 +97,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   );
 }
 
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null);
+const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: TSI_ZONE }) : null);
 const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length > 3 ? "All LOBs" : lob.map(label).join(", "));
 const list = (ns: number[]) => (ns.length <= 1 ? ns.join("") : `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`);
 
@@ -166,7 +167,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           <Facts
             rows={[
               ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-xs">{data.actor}</span>],
-              ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" })],
+              ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: TSI_ZONE })],
               ...(data.event.previous_state || data.event.new_state ? ([["State", `${data.event.previous_state ? label(data.event.previous_state) : "None"} → ${label(data.event.new_state)}`]] as Array<[string, React.ReactNode]>) : []),
               ["Type", <span key="t" className="font-mono text-xs">{data.event.event_type}</span>],
             ]}

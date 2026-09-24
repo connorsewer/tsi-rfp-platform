@@ -49,6 +49,7 @@ import { actorName } from "@/lib/shell/people";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
 import { requestActs } from "@/lib/shell/state";
 import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 export const metadata = { title: "Today · TSI RFX platform" };
 export const dynamic = "force-dynamic";
@@ -275,7 +276,7 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
         <h2 className="text-title font-semibold text-balance">{done.title}</h2>
         <p className="mt-1 text-table text-muted-foreground">
           {done.objectLabel ? `${done.objectLabel} · ` : ""}
-          {actor}, {new Date(done.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+          {actor}, {new Date(done.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE })}
         </p>
         {done.reason && <p className="mt-4 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-table text-muted-foreground">{done.reason}</p>}
       </DetailScroll>
@@ -297,7 +298,7 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
       <p className="text-foreground">{text}</p>
       {view === "needs" && (
         <p className="mt-1 text-muted-foreground">
-          {nextDue ? `Next due across RFPs: ${new Date(nextDue).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}. ` : "No RFP has a date coming up. "}
+          {nextDue ? `Next due across RFPs: ${new Date(nextDue).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: TSI_ZONE })}. ` : "No RFP has a date coming up. "}
           <Link href="/rfps" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
             Open RFPs
           </Link>
@@ -348,7 +349,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const nextHref = todayHref(view, nextId, facet);
 
   const dateLine = [
-    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }),
+    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: TSI_ZONE }),
     // Audit T-06: a sense of progress through the day.
     done.length ? `${done.length} done of ${done.length + allNeeds.length}` : `${allNeeds.length} need${allNeeds.length === 1 ? "s" : ""} you`,
     `${allWaiting.length} waiting on others`,

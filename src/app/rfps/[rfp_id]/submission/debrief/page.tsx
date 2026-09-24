@@ -66,7 +66,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
   return (
     <div className="@container flex w-full max-w-split flex-col gap-4">
       {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
-      <SectionHeading title="Debrief" meta={answers.length ? `${marked} of ${answers.length} ${answers.length === 1 ? "answer" : "answers"} marked` : undefined} />
+      <SectionHeading title="Debrief" meta={answers.length && (outcome || marked > 0) ? `${marked} of ${answers.length} ${answers.length === 1 ? "answer" : "answers"} marked` : undefined} />
 
       <div className="flex flex-col">
         <Section
@@ -92,12 +92,17 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
             ) : (
               <Quiet>
                 No outcome yet. It can be recorded here once the receipt is on the{" "}
-                <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Checklist</TextLink>.
+                <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Checklist</TextLink>. The debrief notes and the reuse or rework marks follow it.
               </Quiet>
             )
           )}
         </Section>
 
+        {/* Audit RF-40: before an outcome the rest of the debrief has nothing to hold, so it waits in one line. */}
+        {!outcome && !debrief && marked === 0 ? (
+          null
+        ) : (
+        <>
         <Section n={2} id="d-notes" title="What worked and what to change" ev={ev("outcome.debrief_recorded")}>
           {debrief && (
             <Facts
@@ -163,6 +168,8 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
             </ul>
           )}
         </Section>
+        </>
+        )}
       </div>
     </div>
   );

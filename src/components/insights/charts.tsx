@@ -1,6 +1,7 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis, type RectangleProps, type TooltipContentProps } from "recharts";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@number-flow/react";
 import type { QuarterResult, StageCount } from "@/lib/insights/leadership";
@@ -29,6 +30,9 @@ function Tip({ active, payload, label }: TooltipContentProps) {
   );
 }
 
+/** Waiting bids have their own view on RFPs; every other stage filters the live list. */
+const stageHref = (key: string) => (key === "awaiting" ? "/rfps?view=awaiting-outcome" : `/rfps?stage=${key}`);
+
 const stageDetail = (s: StageCount) =>
   `${s.label}: ${s.count} ${s.count === 1 ? "RFP" : "RFPs"}${s.valued > 0 ? `, ${money(s.value_usd)} estimated${s.valued < s.count ? ` (${s.valued} of ${s.count} valued)` : ""}` : ""}`;
 
@@ -41,19 +45,34 @@ export function StageChart({ stages }: { stages: StageCount[] }) {
   const max = Math.max(1, ...stages.map((s) => s.count));
   return (
     <ul aria-label="Open RFPs by stage" className="-mx-2 flex flex-col">
-      {stages.map((s) => (
-        <li key={s.label} title={stageDetail(s)} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5 hover:bg-surface-hover">
-          <span className={cn("truncate text-table", s.count === 0 && "text-muted-foreground")}>{s.label}</span>
-          <span aria-hidden className="h-2 min-w-0">
-            {s.count > 0 && <span className="block h-full rounded-r-bar bg-data-1" style={{ width: `${(s.count / max) * 100}%` }} />}
-          </span>
-          <span className="min-w-12 text-right text-meta text-muted-foreground tabular-nums">
-            <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
-            {s.valued > 0 && <span> · {money(s.value_usd)}</span>}
-            <span className="sr-only"> {s.count === 1 ? "RFP" : "RFPs"}</span>
-          </span>
-        </li>
-      ))}
+      {stages.map((s) => {
+        const row = (
+          <>
+            <span className={cn("truncate text-table", s.count === 0 && "text-muted-foreground")}>{s.label}</span>
+            <span aria-hidden className="h-2 min-w-0">
+              {s.count > 0 && <span className="block h-full rounded-r-bar bg-data-1" style={{ width: `${(s.count / max) * 100}%` }} />}
+            </span>
+            <span className="min-w-12 text-right text-meta text-muted-foreground tabular-nums">
+              <span className={cn(s.count > 0 && "font-medium text-foreground")}>{s.count}</span>
+              {s.valued > 0 && <span> · {money(s.value_usd)}</span>}
+              <span className="sr-only"> {s.count === 1 ? "RFP" : "RFPs"}</span>
+            </span>
+          </>
+        );
+        const grid = "grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5";
+        // Audit 2 IN-01: a stage with RFPs in it opens them; an empty one is a plain row with no hover.
+        return (
+          <li key={s.key}>
+            {s.count > 0 ? (
+              <Link href={stageHref(s.key)} aria-label={`${stageDetail(s)}. Open them`} className={cn(grid, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
+                {row}
+              </Link>
+            ) : (
+              <div className={grid}>{row}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

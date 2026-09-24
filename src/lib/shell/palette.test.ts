@@ -32,6 +32,12 @@ describe("command palette search", () => {
     expect(searchPalette(db, { query: "" }).rfps).toHaveLength(2);
   });
 
+  it("finds an RFP by the short name the app shows", () => {
+    const { db, sgi } = seed();
+    expect(searchPalette(db, { query: "sgi" }).rfps.map((r) => r.href)).toEqual([`/rfps/${sgi.rfp_id}`]);
+    expect(searchPalette(db, { query: "SGI RFP 26" }).rfps.map((r) => r.href)).toEqual([`/rfps/${sgi.rfp_id}`]);
+  });
+
   it("inside an RFP finds that RFP's requirements, labels that start with the query first", () => {
     const { db, sgi, other } = seed();
     const found = searchPalette(db, { query: "4.01", rfpId: sgi.rfp_id });

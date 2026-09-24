@@ -28,6 +28,12 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
     if (j.rfp_id && !running.has(j.rfp_id)) running.set(j.rfp_id, j.progress_message ?? `${j.kind} running`);
   }
 
+  // The deadline as the package wrote it, so the list reads the same clock as the RFP header (audit 2 SH-01).
+  const deadlineSource = new Map(
+    db
+      .all<{ rfp_id: string; v: string | null }>(sql`select rfp_id, coalesce(human_value, normalized_value, extracted_value) as v from extracted_fields where field_name = 'submission_deadline'`)
+      .map((r) => [r.rfp_id, r.v] as const),
+  );
   const tracked = trackedOnlyRfpIds(db);
   const topAct = new Map<string, Act>();
   for (const a of [...acts].sort(compareActs)) if (a.rfpId && !topAct.has(a.rfpId)) topAct.set(a.rfpId, a);
@@ -49,6 +55,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       package_completeness_state: r.package_completeness_state,
       submission_deadline: r.submission_deadline,
       submission_timezone: r.submission_timezone,
+      deadline_source: deadlineSource.get(r.rfp_id) ?? null,
       // A Zoho-only bid is worked outside the app until its package comes in.
       next_action: act ? act.title : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in Zoho" : null)),
       next_action_due_at: act ? act.dueAt : r.next_action_due_at,
