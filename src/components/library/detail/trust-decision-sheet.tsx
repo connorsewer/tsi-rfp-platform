@@ -12,7 +12,9 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import type { BeforeApprove } from "@/lib/library/before-approve";
 import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/library/trust-decision";
+import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
 import { typingIn } from "../keys";
 
@@ -23,6 +25,8 @@ export interface TrustDecisionSheetProps {
   /** The person whose name the decision records ("Records as Nikki Parker"). */
   actorName: string;
   historyCount: number;
+  /** Audit A-02: the checks on the current text, shown before the choices. */
+  checks?: BeforeApprove | null;
   action: (id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string }>;
 }
 
@@ -32,7 +36,7 @@ export interface TrustDecisionSheetProps {
  * from TRUST_CHOICE_SPEC, the actor line above the submit, and a button that names the act.
  * T opens it; ⌘↵ submits; Esc asks before throwing away text.
  */
-export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, action }: TrustDecisionSheetProps) {
+export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action }: TrustDecisionSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<TrustChoice | null>(null);
@@ -70,11 +74,13 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   );
 
   const spec = choice ? TRUST_CHOICE_SPEC[choice] : null;
+  // Approving over a blocked claim or a contradicted figure needs a reason (A-02).
+  const noteNeeded = spec?.needs === "note" || (!!checks?.blocking && (choice === "approve_trusted" || choice === "approve_conditions"));
   const missing = !spec
     ? "Pick a decision to record."
     : spec.needs === "conditions" && !conditions.trim()
       ? "Write the conditions to record this."
-      : spec.needs === "note" && !note.trim()
+      : noteNeeded && !note.trim()
         ? "Write why to record this."
         : null;
 
@@ -118,6 +124,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
+              {checks && <BeforeApproveBlock checks={checks} className="mb-4 border-b border-border pb-4" />}
               <div id={`${id}-choice`} className="mb-2 text-[13px] text-muted-foreground">
                 Decision
               </div>
@@ -161,7 +168,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
               <div className="mt-4">
                 <label htmlFor={`${id}-note`} className="mb-1.5 block text-[13px]">
-                  Why (saved with your name) <span className="text-muted-foreground">{spec?.needs === "note" ? "(required)" : "(optional)"}</span>
+                  Why (saved with your name) <span className="text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
                 </label>
                 <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
               </div>

@@ -8,6 +8,7 @@ import { ContentEditor, SendEntryForReview, type VersionLine } from "@/component
 import { lobText, originLabel, plural, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail } from "@/lib/library/detail";
+import { beforeApprove } from "@/lib/library/before-approve";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { contentVersions } from "@/lib/library/edit";
@@ -89,6 +90,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             trustStatus={item.trust_status}
             actorName={actorName(DEMO_ACTOR_ID)}
             historyCount={ledger.length}
+            checks={beforeApprove(db, item.content_item_id)}
             action={recordTrustDecision}
           />
           </>

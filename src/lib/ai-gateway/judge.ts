@@ -6,7 +6,8 @@ import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
-import { JudgeAnswerSchema, type JudgeAnswer, type JudgeOptions, type JudgeQuestion, type JudgeResult } from "./contracts";
+import { JudgeAnswerSchema, SpendCeilingError, type JudgeAnswer, type JudgeOptions, type JudgeQuestion, type JudgeResult } from "./contracts";
+import type { JUDGE_ADAPTER } from "@/lib/domain/enums";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
@@ -22,8 +23,40 @@ import { ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureSpendAllowed, estimateCos
  */
 export async function judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db = getDb()): Promise<JudgeResult> {
   const adapter = opts.adapter ?? (process.env.TYPESAFE_API_KEY ? "typesafe" : "llm-fallback");
-  return adapter === "typesafe" ? judgeTypesafe(state, questions, opts, db) : judgeFallback(state, questions, opts, db);
+  try {
+    return await (adapter === "typesafe" ? judgeTypesafe(state, questions, opts, db) : judgeFallback(state, questions, opts, db));
+  } catch (err) {
+    // Audit A-04: a failed or timed-out read leaves a row too. The ceiling refusal already wrote its own.
+    if (!(err instanceof SpendCeilingError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
+    throw err;
+  }
 }
+
+async function logJudgeError(db: Db, adapter: JudgeAdapter, state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, err: unknown): Promise<void> {
+  const tiers = await getTiers(db);
+  await db.insert(ai_runs).values({
+    ai_run_id: randomUUID(),
+    rfp_id: opts.rfp_id,
+    correlation_id: opts.correlation_id,
+    task_id: "JUDGE",
+    task_version: "1.0.0",
+    kind: "judge",
+    provider: tiers.fast.provider,
+    model_id: adapter === "typesafe" ? "jev" : tiers.fast.model_id,
+    tier: adapter === "typesafe" ? null : "fast",
+    judge_adapter: adapter,
+    prompt_hash: judgePromptHash(state, questions),
+    schema_version: TASK_SCHEMA_VERSION,
+    retrieval_snapshot_id: null,
+    source_reference_ids: [],
+    cost_usd: 0,
+    status: "error",
+    output: null,
+    error: String(err instanceof Error ? `${err.name}: ${err.message}` : err).slice(0, 500),
+  });
+}
+
+type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
 function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { loadContentDetail, mustAlsoReview } from "./detail";
-import { TRUST_CHOICES, TRUST_CHOICE_SPEC, conditionsFromNote, recordTrustDecisionCore, type TrustChoice } from "./trust-decision";
+import { TRUST_CHOICES, TRUST_CHOICE_SPEC, conditionsFromNote, type TrustChoice } from "./trust-decision";
+import { recordTrustDecisionCore } from "./trust-decision-record";
 
 function seed() {
   const db = openDb(":memory:");

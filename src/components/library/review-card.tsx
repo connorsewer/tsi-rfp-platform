@@ -11,7 +11,7 @@ import { FIELD_LABEL } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, type BulkTrustChoice } from "@/lib/library/bulk-choices";
+import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
 import { cn } from "@/lib/utils";
 
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
@@ -28,7 +28,7 @@ const plain = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && !e.altKey;
  * the note, ⌘↵ records and opens the next entry. The toast offers Undo for ten seconds, which
  * brings the entry back.
  */
-export function ReviewCard({ id, title, nextHref, actorName, record }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn }) {
+export function ReviewCard({ id, title, nextHref, actorName, record, blocking = false }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn; /** Audit A-02: approving needs a note. */ blocking?: boolean }) {
   const router = useRouter();
   const formId = useId();
   const noteRef = useRef<HTMLTextAreaElement>(null);
@@ -39,12 +39,13 @@ export function ReviewCard({ id, title, nextHref, actorName, record }: { id: str
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const spec = choice ? BULK_TRUST_SPEC[choice] : null;
+  const noteNeeded = spec?.needs === "note" || (blocking && !!choice && isApproval(choice));
 
   const missing = !spec
     ? "Pick a decision."
     : spec.needs === "conditions" && !conditions.trim()
       ? "Write the conditions."
-      : spec.needs === "note" && !note.trim()
+      : noteNeeded && !note.trim()
         ? "Write why."
         : null;
 
@@ -146,7 +147,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record }: { id: str
 
       <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
         <span className="flex items-center gap-1.5">
-          Why (saved with your name) <span className="font-normal text-muted-foreground">{spec?.needs === "note" ? "(required)" : "(optional)"}</span>
+          Why (saved with your name) <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
           <KbdHint className="ml-auto">N</KbdHint>
         </span>
         <Textarea ref={noteRef} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14 font-normal" />
