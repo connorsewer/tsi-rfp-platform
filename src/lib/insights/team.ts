@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, review_requests, sme_questions, tasks } from "@/lib/domain/schema";
+import { people, review_requests, rfp_opportunities, sme_questions, tasks } from "@/lib/domain/schema";
+import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
 import { median } from "./leadership";
 
 /**
@@ -24,7 +25,48 @@ export interface FunctionReply {
   answered: number;
 }
 
+/** One analyst's bids: what they hold now and what they have sent in the last year. */
+export interface BidLoad {
+  name: string;
+  live: number;
+  /** Live bids due in the next 14 days. */
+  due_soon: number;
+  submitted_12m: number;
+}
+
+const SENT = new Set(["submitted", "awaiting_outcome", "won_closed", "lost_closed"]);
+
+/**
+ * Bids per analyst, from who writes each RFP (its lead when no writer is named). Most live
+ * work first. Only people who hold a live bid or sent one this year are listed.
+ */
+export function bidLoad(db: Db, now = new Date()): BidLoad[] {
+  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const soon = now.getTime() + 14 * DAY;
+  const yearAgo = now.getTime() - 365 * DAY;
+  const load = new Map<string, BidLoad>();
+  for (const r of db.select().from(rfp_opportunities).all()) {
+    const holders = r.proposal_writer_ids.length ? r.proposal_writer_ids : r.rfp_lead_id ? [r.rfp_lead_id] : [];
+    const due = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
+    const live = !AWAITING_STATES.has(r.lifecycle_state) && !CLOSED_STATES.has(r.lifecycle_state);
+    const sent = SENT.has(r.lifecycle_state) && !Number.isNaN(due) && due >= yearAgo && due <= now.getTime();
+    if (!live && !sent) continue;
+    for (const id of holders) {
+      const name = names.get(id) ?? id;
+      const b = load.get(name) ?? { name, live: 0, due_soon: 0, submitted_12m: 0 };
+      if (live) {
+        b.live++;
+        if (!Number.isNaN(due) && due >= now.getTime() && due <= soon) b.due_soon++;
+      }
+      if (sent) b.submitted_12m++;
+      load.set(name, b);
+    }
+  }
+  return [...load.values()].sort((a, b) => b.live - a.live || b.submitted_12m - a.submitted_12m || a.name.localeCompare(b.name));
+}
+
 export interface TeamInsights {
+  bids: BidLoad[];
   open_tasks: number;
   overdue_tasks: number;
   sme_waiting: number;
@@ -120,6 +162,7 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
   const waitStarts = waiting.map((q) => new Date(q.dispatch_approved_at ?? q.created_at).getTime()).filter((t) => !Number.isNaN(t));
   const overall = median(all);
   return {
+    bids: bidLoad(db, now),
     open_tasks: open.length,
     overdue_tasks: open.filter((t) => t.due_at < nowIso).length,
     sme_waiting: waiting.length,

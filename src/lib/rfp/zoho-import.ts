@@ -1,0 +1,557 @@
+import ExcelJS from "exceljs";
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { Entity, LineOfBusiness, RfpLifecycleState } from "@/lib/domain/enums";
+import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { cellText } from "@/lib/ingest/text/xlsx";
+import { validZone } from "@/lib/time/zone";
+
+/**
+ * Settings › Import from Zoho. Reads an export of the Zoho CRM RFP module and turns each
+ * record into an RFP: live bids at their stage, closed ones as outcomes and pass decisions,
+ * so the pipeline, win rate and Insights read Nikki's real history.
+ *
+ * Two steps. `planZohoImport` is read-only and says what would happen to every row; nothing
+ * is written until a person presses Import, which runs `applyZohoImport` on the same plan.
+ * Records are keyed by Zoho's Record Id, so a newer export updates instead of duplicating.
+ * The app's own work wins: an RFP with a package or questions keeps its stage and outcome,
+ * and Zoho only fills the fields it left blank. No model, no network: Zoho is never called.
+ */
+
+export const ZOHO_IMPORT_ACTOR = "zoho.import";
+/** The next action on a decision this importer wrote; how a re-import finds its own rows. */
+const IMPORTED_DECISION = "Recorded in Zoho";
+
+export interface ZohoRow {
+  /** Header (trimmed) -> cell text, every column the export has. */
+  cells: Record<string, string>;
+  line: number;
+}
+
+export interface ZohoRecord {
+  record_id: string;
+  zoho_number: string | null;
+  rfp_name: string;
+  issuer_name: string;
+  solicitation_number: string | null;
+  entity: Entity | null;
+  line_of_business: LineOfBusiness;
+  account_type: "new_logo" | "existing_client" | "mixed" | "unknown";
+  complexity: "low" | "moderate" | "high" | "unknown";
+  submission_method: string[];
+  status: string | null;
+  disposition: string | null;
+  reason_for_pass: string | null;
+  release_datetime: string | null;
+  questions_deadline: string | null;
+  q_and_a_release_datetime: string | null;
+  pre_bid_datetime: string | null;
+  submission_deadline: string | null;
+  submission_timezone: string | null;
+  submission_date: string | null;
+  tcv_usd: number | null;
+  record_owner: string | null;
+  proposal_lead: string | null;
+  analyst: string | null;
+  created_at: string | null;
+  modified_at: string | null;
+  row: Record<string, string>;
+}
+
+/** Where a Zoho record lands in the app. */
+export interface ZohoPlacement {
+  lifecycle_state: RfpLifecycleState;
+  decision_state: "not_started" | "pursue" | "no_pursue";
+  submission_state: "not_started" | "preparing" | "confirmed";
+  final_outcome: "won" | "lost" | "cancelled" | null;
+  /** The stage in Nikki's words, for the preview. */
+  stage: string;
+}
+
+export type ZohoAction = "new" | "update" | "unchanged" | "skip";
+
+export interface ZohoPlanRow {
+  line: number;
+  record_id: string;
+  zoho_number: string | null;
+  name: string;
+  issuer: string;
+  zoho_status: string;
+  action: ZohoAction;
+  /** Why a row is skipped, or what an update leaves alone. */
+  note: string | null;
+  placement: ZohoPlacement | null;
+  /** The app RFP this record updates. */
+  rfp_id: string | null;
+  /** True when the app RFP has its own work, so Zoho only fills blanks. */
+  app_owned: boolean;
+  record: ZohoRecord | null;
+}
+
+export interface ZohoPlan {
+  rows: ZohoPlanRow[];
+  counts: Record<ZohoAction, number>;
+  /** Live bids, submitted awaiting outcome, won, lost, passed, cancelled: what the pipeline will show. */
+  by_stage: Array<{ stage: string; count: number }>;
+  /** Names on the export not in People yet; import adds them so leads and analysts show. */
+  new_people: string[];
+  /** Columns the app reads, and the ones it keeps only on the Zoho record. */
+  mapped_columns: string[];
+  kept_columns: string[];
+  missing_columns: string[];
+}
+
+/** The columns the importer reads, as Zoho heads them. */
+const COL = {
+  record_id: "Record Id",
+  zoho_number: "Zoho RFP Number",
+  rfp_name: "RFP Name",
+  issuer: "Client / Prospect Name",
+  solicitation: "RFP Number (Client ID)",
+  entity: "Entity",
+  segment: "BU/Segment",
+  account_type: "Account Type (New / Existing)",
+  complexity: "Complexity",
+  submission_method: "Submission Method",
+  status: "Status",
+  disposition: "Disposition (Won / Lost)",
+  reason_for_pass: "Reason for Pass",
+  release: "RFx Release Date",
+  questions_due: "Questions Due Date",
+  answers_due: "Responses to Questions Due",
+  pre_bid: "Pre-Bid Conference",
+  due: "Due Date",
+  time_zone: "Time Zone",
+  submission_date: "Submission Date",
+  tcv: "TCV",
+  record_owner: "RFP Record Owner",
+  proposal_lead: "Proposal Lead",
+  analyst: "RFP Analyst",
+  created: "Created Time",
+  modified: "Modified Time",
+} as const;
+
+const REQUIRED = [COL.record_id, COL.rfp_name] as const;
+
+/** Rows of the first sheet whose header has a Record Id column. Throws when none does. */
+export async function readZohoExport(data: ArrayBuffer | Buffer): Promise<{ rows: ZohoRow[]; headers: string[] }> {
+  const wb = new ExcelJS.Workbook();
+  // exceljs types want the older Buffer shape; the bytes are the same.
+  await wb.xlsx.load(data as unknown as ArrayBuffer);
+  for (const ws of wb.worksheets) {
+    const headerRow = ws.getRow(1);
+    const headers: string[] = [];
+    headerRow.eachCell({ includeEmpty: true }, (cell, col) => (headers[col - 1] = cellText(cell).trim()));
+    if (!REQUIRED.every((h) => headers.includes(h))) continue;
+    const rows: ZohoRow[] = [];
+    for (let r = 2; r <= ws.rowCount; r++) {
+      const row = ws.getRow(r);
+      const cells: Record<string, string> = {};
+      headers.forEach((h, i) => {
+        if (!h) return;
+        const text = cellText(row.getCell(i + 1)).trim();
+        if (text) cells[h] = text;
+      });
+      if (Object.keys(cells).length) rows.push({ cells, line: r });
+    }
+    return { rows, headers: headers.filter(Boolean) };
+  }
+  throw new Error("This isn't a Zoho RFP module export: no sheet has the Record Id and RFP Name columns.");
+}
+
+const ENTITY_OF: Record<string, Entity> = { tsi: "TSI", "tsi canada": "TSI_CANADA", debtnext: "DEBTNEXT", uas: "UAS", vetvantage: "VETVANTAGE" };
+const LINE_OF: Record<string, LineOfBusiness> = {
+  arm: "ARM",
+  healthcare: "HCRCM",
+  bpo: "CXBPO",
+  "debt next": "DEBTNEXT",
+  debtnext: "DEBTNEXT",
+  uas: "LOAN_SERVICING",
+  vetvantage: "VETVANTAGE",
+};
+const METHOD_OF: Record<string, string> = { portal: "portal", email: "email", "hard copy": "hard_copy", usb: "usb" };
+
+/** A Zoho datetime ("2026-09-25T17:00:00-05:00") as an instant; a bare date stays a date. */
+export function zohoInstant(v: string | undefined): string | null {
+  if (!v) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const t = new Date(v);
+  return Number.isNaN(t.getTime()) ? null : t.toISOString();
+}
+
+function money(v: string | undefined): number | null {
+  if (!v) return null;
+  const n = Number(v.replace(/[$,\s]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** One export row as the app's fields. Null when it lacks a Record Id or a name. */
+export function toRecord(row: ZohoRow): ZohoRecord | null {
+  const c = (k: string) => row.cells[k]?.trim() || undefined;
+  const record_id = c(COL.record_id);
+  const rfp_name = c(COL.rfp_name);
+  if (!record_id || !rfp_name) return null;
+  const account = c(COL.account_type)?.toLowerCase();
+  const complexity = c(COL.complexity)?.toLowerCase();
+  return {
+    record_id,
+    zoho_number: c(COL.zoho_number) ?? null,
+    rfp_name,
+    issuer_name: c(COL.issuer) ?? rfp_name,
+    solicitation_number: c(COL.solicitation) ?? null,
+    entity: ENTITY_OF[c(COL.entity)?.toLowerCase() ?? ""] ?? null,
+    line_of_business: LINE_OF[c(COL.segment)?.toLowerCase() ?? ""] ?? "OTHER",
+    account_type: account === "new" ? "new_logo" : account === "existing" ? "existing_client" : account?.includes("/") ? "mixed" : "unknown",
+    complexity: complexity === "high" ? "high" : complexity === "medium" ? "moderate" : complexity === "low" ? "low" : "unknown",
+    submission_method: [
+      ...new Set(
+        (c(COL.submission_method) ?? "")
+          .split("+")
+          .map((m) => METHOD_OF[m.trim().toLowerCase()])
+          .filter(Boolean),
+      ),
+    ],
+    status: c(COL.status) ?? null,
+    disposition: c(COL.disposition) ?? null,
+    reason_for_pass: c(COL.reason_for_pass) ?? null,
+    release_datetime: zohoInstant(c(COL.release)),
+    questions_deadline: zohoInstant(c(COL.questions_due)),
+    q_and_a_release_datetime: zohoInstant(c(COL.answers_due)),
+    pre_bid_datetime: zohoInstant(c(COL.pre_bid)),
+    submission_deadline: zohoInstant(c(COL.due)),
+    submission_timezone: validZone(c(COL.time_zone)),
+    submission_date: zohoInstant(c(COL.submission_date)),
+    tcv_usd: money(c(COL.tcv)),
+    record_owner: c(COL.record_owner) ?? null,
+    proposal_lead: c(COL.proposal_lead) ?? null,
+    analyst: c(COL.analyst) ?? null,
+    created_at: zohoInstant(c(COL.created)),
+    modified_at: zohoInstant(c(COL.modified)),
+    row: row.cells,
+  };
+}
+
+/**
+ * Zoho's Status and Disposition as an app stage. The disposition is the outcome, so it wins
+ * over a status left behind (a "Draft with Sales" row later marked Pass was passed). A record
+ * with neither is new and untriaged. Null only for a status this code doesn't know.
+ */
+export function placeZohoRecord(r: Pick<ZohoRecord, "status" | "disposition">): ZohoPlacement | null {
+  const status = r.status?.toLowerCase() ?? "";
+  const disposition = r.disposition?.toLowerCase() ?? "";
+  const closed = (lifecycle_state: RfpLifecycleState, final_outcome: ZohoPlacement["final_outcome"], stage: string): ZohoPlacement => ({
+    lifecycle_state,
+    decision_state: "pursue",
+    submission_state: "confirmed",
+    final_outcome,
+    stage,
+  });
+  if (disposition === "won") return closed("won_closed", "won", "Won");
+  if (disposition === "lost") return closed("lost_closed", "lost", "Lost");
+  if (disposition === "cancelled") {
+    const submitted = status === "submitted";
+    return { ...closed("cancelled_closed", "cancelled", "Cancelled"), submission_state: submitted ? "confirmed" : "not_started", decision_state: submitted ? "pursue" : "no_pursue" };
+  }
+  if (disposition === "pass" || status === "pass") {
+    return { lifecycle_state: "no_pursue_closed", decision_state: "no_pursue", submission_state: "not_started", final_outcome: null, stage: "Passed" };
+  }
+  if (status === "submitted" || disposition.startsWith("awaiting")) {
+    return { lifecycle_state: "awaiting_outcome", decision_state: "pursue", submission_state: "confirmed", final_outcome: null, stage: "Submitted, awaiting outcome" };
+  }
+  if (status.startsWith("determining") || (!status && !disposition)) {
+    return { lifecycle_state: "decision_pending", decision_state: "not_started", submission_state: "not_started", final_outcome: null, stage: "Triage" };
+  }
+  if (status.includes("final review")) {
+    return { lifecycle_state: "final_qa", decision_state: "pursue", submission_state: "preparing", final_outcome: null, stage: "Review" };
+  }
+  if (status.includes("draft with sales")) {
+    return { lifecycle_state: "owner_review", decision_state: "pursue", submission_state: "not_started", final_outcome: null, stage: "Review" };
+  }
+  if (status.includes("analyst assigned") || status.startsWith("in progress")) {
+    return { lifecycle_state: "planning", decision_state: "pursue", submission_state: "not_started", final_outcome: null, stage: "Plan & assign" };
+  }
+  return null;
+}
+
+const STAGE_ORDER = ["Triage", "Plan & assign", "Review", "Submitted, awaiting outcome", "Won", "Lost", "Cancelled", "Passed"];
+
+const norm = (s: string | null | undefined) =>
+  (s ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/** "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses. */
+export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: string }>) {
+  const full = new Map<string, string>();
+  const ends = new Map<string, string | null>();
+  for (const p of roster) {
+    const n = norm(p.name);
+    if (!full.has(n)) full.set(n, p.person_id);
+    const w = n.split(" ");
+    const key = `${w[0]} ${w[w.length - 1]}`;
+    ends.set(key, ends.has(key) && ends.get(key) !== p.person_id ? null : p.person_id);
+  }
+  return (name: string | null | undefined): string | null => {
+    const n = norm(name);
+    if (!n) return null;
+    const w = n.split(" ");
+    return full.get(n) ?? ends.get(`${w[0]} ${w[w.length - 1]}`) ?? null;
+  };
+}
+
+/** Records Zoho's system users, not people: a Zoho integration account owns a few records. */
+const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
+
+/** Read-only. What importing these rows would do, row by row. */
+export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): ZohoPlan {
+  const rfps = db.select().from(rfp_opportunities).all();
+  const byZoho = new Map(rfps.filter((r) => r.zoho_rfp_record_id).map((r) => [r.zoho_rfp_record_id as string, r] as const));
+  const bySolicitation = new Map<string, (typeof rfps)[number] | null>();
+  const byName = new Map<string, (typeof rfps)[number] | null>();
+  for (const r of rfps) {
+    if (r.zoho_rfp_record_id) continue;
+    const s = norm(r.solicitation_number);
+    if (s) bySolicitation.set(s, bySolicitation.has(s) ? null : r);
+    const n = norm(r.rfp_name);
+    if (n) byName.set(n, byName.has(n) ? null : r);
+  }
+  const worked = new Set(
+    db
+      .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements`)
+      .map((r) => r.rfp_id),
+  );
+  const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
+  const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
+
+  const seen = new Set<string>();
+  const newPeople = new Set<string>();
+  const out: ZohoPlanRow[] = rows.map((row) => {
+    const record = toRecord(row);
+    const base = {
+      line: row.line,
+      record_id: row.cells[COL.record_id] ?? "",
+      zoho_number: row.cells[COL.zoho_number] ?? null,
+      name: row.cells[COL.rfp_name] ?? "(no name)",
+      issuer: row.cells[COL.issuer] ?? "",
+      zoho_status: [row.cells[COL.status], row.cells[COL.disposition]].filter(Boolean).join(" · ") || "(none)",
+    };
+    const skip = (note: string): ZohoPlanRow => ({ ...base, action: "skip", note, placement: null, rfp_id: null, app_owned: false, record: null });
+    if (!record) return skip("No Record Id or RFP name");
+    if (seen.has(record.record_id)) return skip("Same Record Id as an earlier row");
+    seen.add(record.record_id);
+    const placement = placeZohoRecord(record);
+    if (!placement) return skip(`Zoho status "${record.status}" isn't one this import knows`);
+
+    for (const name of [record.proposal_lead, record.analyst, record.record_owner]) {
+      if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);
+    }
+
+    const existing =
+      byZoho.get(record.record_id) ??
+      (record.solicitation_number ? bySolicitation.get(norm(record.solicitation_number)) : undefined) ??
+      byName.get(norm(record.rfp_name)) ??
+      undefined;
+    if (!existing) return { ...base, action: "new", note: null, placement, rfp_id: null, app_owned: false, record };
+
+    const app_owned = worked.has(existing.rfp_id);
+    const prev = imported.get(record.record_id);
+    const same = prev && prev.rfp_id === existing.rfp_id && JSON.stringify(prev.row) === JSON.stringify(record.row);
+    if (same) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, record };
+    const note = app_owned
+      ? `Matches "${existing.rfp_name}", which has work in the app: Zoho fills blank fields only; its stage and outcome stay`
+      : byZoho.has(record.record_id)
+        ? null
+        : `Matches "${existing.rfp_name}" already in the app`;
+    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, record };
+  });
+
+  const counts: Record<ZohoAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
+  const stages = new Map<string, number>();
+  for (const r of out) {
+    counts[r.action]++;
+    if (r.placement && !r.app_owned) stages.set(r.placement.stage, (stages.get(r.placement.stage) ?? 0) + 1);
+  }
+  const mapped = new Set<string>(Object.values(COL));
+  return {
+    rows: out,
+    counts,
+    by_stage: STAGE_ORDER.filter((s) => stages.has(s)).map((stage) => ({ stage, count: stages.get(stage) ?? 0 })),
+    new_people: [...newPeople].sort(),
+    mapped_columns: headers.filter((h) => mapped.has(h)),
+    kept_columns: headers.filter((h) => !mapped.has(h)),
+    missing_columns: Object.values(COL).filter((h) => headers.length > 0 && !headers.includes(h)),
+  };
+}
+
+export interface ZohoImportResult {
+  created: number;
+  updated: number;
+  unchanged: number;
+  skipped: number;
+  people_added: number;
+}
+
+/**
+ * Writes the plan in one transaction. Re-plans first, so what's written matches the database
+ * as it is now, not as it was when the preview was drawn.
+ */
+export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: string, headers: readonly string[] = []): ZohoImportResult {
+  return db.transaction((tx) => {
+    const plan = planZohoImport(tx as unknown as Db, rows, headers);
+    const at = new Date().toISOString();
+
+    let people_added = 0;
+    for (const name of plan.new_people) {
+      tx.insert(people).values({ name }).run();
+      people_added++;
+    }
+    const match = personMatcher(tx.select({ person_id: people.person_id, name: people.name }).from(people).all());
+
+    let created = 0;
+    let updated = 0;
+    for (const row of plan.rows) {
+      if ((row.action !== "new" && row.action !== "update") || !row.record || !row.placement) continue;
+      const r = row.record;
+      const p = row.placement;
+      const lead = match(r.proposal_lead);
+      const analyst = match(r.analyst);
+      const owner = r.record_owner && !NOT_A_PERSON.test(r.record_owner) ? match(r.record_owner) : null;
+      const zohoFields = {
+        zoho_rfp_record_id: r.record_id,
+        rfp_name: r.rfp_name,
+        solicitation_number: r.solicitation_number,
+        issuer_name: r.issuer_name,
+        account_type: r.account_type,
+        line_of_business: r.line_of_business,
+        entity: r.entity,
+        opportunity_owner_id: owner,
+        rfp_lead_id: lead,
+        proposal_writer_ids: analyst ? [analyst] : [],
+        release_datetime: r.release_datetime,
+        questions_deadline: r.questions_deadline,
+        q_and_a_release_datetime: r.q_and_a_release_datetime,
+        pre_bid_datetime: r.pre_bid_datetime,
+        submission_deadline: r.submission_deadline,
+        submission_timezone: r.submission_timezone,
+        submission_method: r.submission_method,
+        estimated_total_value_usd: r.tcv_usd,
+        value_source: r.tcv_usd === null ? null : "Zoho TCV",
+        complexity_candidate: r.complexity,
+      };
+      const state = {
+        lifecycle_state: p.lifecycle_state,
+        decision_state: p.decision_state,
+        submission_state: p.submission_state,
+        package_completeness_state: "not_started" as const,
+      };
+
+      let rfp_id = row.rfp_id;
+      if (row.action === "new") {
+        rfp_id = tx
+          .insert(rfp_opportunities)
+          .values({ ...zohoFields, ...state, created_at: r.created_at ?? at, updated_at: at })
+          .returning({ id: rfp_opportunities.rfp_id })
+          .get().id;
+        created++;
+      } else if (rfp_id) {
+        const current = tx.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+        if (!current) continue;
+        // App-owned: fill what the app left blank, and nothing else.
+        const patch: Record<string, unknown> = { zoho_rfp_record_id: r.record_id, updated_at: at };
+        for (const [k, v] of Object.entries(zohoFields)) {
+          const cur = current[k as keyof typeof current];
+          const blank = cur === null || cur === "" || cur === "unknown" || cur === "OTHER" || (Array.isArray(cur) && cur.length === 0);
+          if (!row.app_owned || blank) patch[k] = v;
+        }
+        if (!row.app_owned) Object.assign(patch, state);
+        tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+        updated++;
+      }
+      if (!rfp_id) continue;
+
+      if (!row.app_owned) writeDecisionAndOutcome(tx as unknown as Db, rfp_id, r, p, lead ?? owner, at);
+
+      const snapshot = {
+        rfp_id,
+        zoho_number: r.zoho_number,
+        status: r.status,
+        disposition: r.disposition,
+        reason_for_pass: r.reason_for_pass,
+        submission_date: r.submission_date,
+        tcv_usd: r.tcv_usd,
+        analyst: r.analyst,
+        proposal_lead: r.proposal_lead,
+        row: r.row,
+        zoho_modified_at: r.modified_at,
+        imported_at: at,
+      };
+      tx.insert(zoho_rfp_records)
+        .values({ zoho_record_id: r.record_id, ...snapshot })
+        .onConflictDoUpdate({ target: zoho_rfp_records.zoho_record_id, set: snapshot })
+        .run();
+    }
+
+    const result = { created, updated, unchanged: plan.counts.unchanged, skipped: plan.counts.skip, people_added };
+    // One event for the run: 196 rows of "imported" would bury the activity feed.
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: `zoho-import-${at}`,
+        rfp_id: null,
+        event_type: "zoho.rfps_imported",
+        actor_type: "user",
+        actor_id,
+        metadata: { ...result, rows: rows.length },
+      })
+      .run();
+    return result;
+  });
+}
+
+/**
+ * The imported pursue or pass decision, and the outcome for a closed bid. Rows this importer
+ * wrote before are replaced, so a re-import follows Zoho; a person's own rows are never touched.
+ */
+function writeDecisionAndOutcome(db: Db, rfp_id: string, r: ZohoRecord, p: ZohoPlacement, owner: string | null, at: string) {
+  const count = (table: "bid_decisions" | "outcome_records") =>
+    db.all<{ n: number }>(sql`select count(*) as n from ${sql.identifier(table)} where rfp_id = ${rfp_id}`)[0]?.n ?? 0;
+  db.delete(bid_decisions)
+    .where(sql`${bid_decisions.rfp_id} = ${rfp_id} and ${bid_decisions.next_action} = ${IMPORTED_DECISION}`)
+    .run();
+  const hasPersonDecision = count("bid_decisions") > 0;
+  if (!hasPersonDecision && p.decision_state !== "not_started") {
+    db.insert(bid_decisions)
+      .values({
+        rfp_id,
+        decision: p.decision_state,
+        decision_source: "owner_pre_decided",
+        decision_owner_id: owner ?? ZOHO_IMPORT_ACTOR,
+        decided_at: r.created_at ?? at,
+        rationale:
+          p.decision_state === "no_pursue"
+            ? r.reason_for_pass
+              ? `Reason for pass: ${r.reason_for_pass}. Passed in Zoho.`
+              : "Passed in Zoho."
+            : "Pursued in Zoho, before this app.",
+        system_recommendation: p.decision_state,
+        next_action: IMPORTED_DECISION,
+      })
+      .run();
+  }
+
+  db.delete(outcome_records).where(sql`${outcome_records.rfp_id} = ${rfp_id} and ${outcome_records.confirmed_by} = ${ZOHO_IMPORT_ACTOR}`).run();
+  const hasPersonOutcome = count("outcome_records") > 0;
+  if (p.final_outcome && !hasPersonOutcome) {
+    db.insert(outcome_records)
+      .values({
+        rfp_id,
+        rfp_disposition: r.disposition,
+        reconciliation_status: "aligned",
+        final_outcome: p.final_outcome,
+        confirmed_by: ZOHO_IMPORT_ACTOR,
+        // When Zoho doesn't say when the outcome came, the submission date places it in its quarter.
+        confirmed_at: r.submission_date ?? r.submission_deadline ?? r.modified_at ?? at,
+      })
+      .run();
+  }
+}
