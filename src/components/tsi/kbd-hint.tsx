@@ -21,14 +21,14 @@ export function forPlatform(keys: string, apple: boolean): string {
 
 /**
  * A shortcut hint on a button or in a footer. Pass the keys as a Mac user reads them ("⌘↵", "J").
- * Hidden on phone widths, where there is no keyboard to press them on.
+ * Hidden below tablet width and on touch screens, where there is usually no keyboard (audit 2 SH-28).
  */
 export function KbdHint({ children, className, onDark }: { children: React.ReactNode; className?: string; onDark?: boolean }) {
   const apple = useModKeys();
   return (
     <kbd
       className={cn(
-        "kbd max-sm:hidden",
+        "kbd max-md:hidden pointer-coarse:hidden",
         onDark && "border-[color-mix(in_oklch,currentColor_35%,transparent)] bg-transparent text-inherit opacity-80",
         className,
       )}
