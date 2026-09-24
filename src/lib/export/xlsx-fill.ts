@@ -6,6 +6,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements } from "@/lib/domain/schema";
 import { cellText, columnLetter, sheetLayout } from "@/lib/ingest/text/xlsx";
 import { exportDir, recordEvent, stamp } from "./paths";
+import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 
 /**
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
@@ -58,6 +59,7 @@ export async function fillQuestionnaire(
     .filter((requirement) => approved.has(requirement.requirement_id))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
+  checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(item.storage_reference);
 

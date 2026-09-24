@@ -1,7 +1,13 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import mammoth from "mammoth";
+import { checkZip, DOCX_LIMITS } from "../zip-guard";
 import type { ExtractedChunk } from "./types";
+
+/** mammoth builds the whole document in memory; past this much text it can exhaust the heap, which no catch survives (D-054). */
+const MAMMOTH_MAX_BYTES = 32 * 1024 * 1024;
+/** Neil's largest export file has about 14,000 blocks; three million tiny ones held a gigabyte (D-054). */
+const MAX_BLOCKS = 200_000;
 
 export interface DocxExtractionResult {
   chunks: ExtractedChunk[];
@@ -16,6 +22,13 @@ export interface DocxExtractionResult {
  * in-process on a 524k-word docx on this machine).
  */
 export async function extractDocxText(filePath: string): Promise<DocxExtractionResult> {
+  const buf = fs.readFileSync(filePath);
+  const sizes = checkZip(buf, DOCX_LIMITS, "This Word file");
+  if ((sizes.get("word/document.xml") ?? 0) > MAMMOTH_MAX_BYTES) {
+    const xml = readZipEntryText(buf, "word/document.xml");
+    if (!xml) throw new Error(`extractDocxText: ${filePath} has no word/document.xml (not a valid .docx?)`);
+    return { chunks: extractFromDocumentXml(xml), method: "raw_xml_fallback" };
+  }
   try {
     const chunks = await extractWithMammoth(filePath);
     return { chunks, method: "mammoth" };
@@ -23,7 +36,7 @@ export async function extractDocxText(filePath: string): Promise<DocxExtractionR
     console.warn(
       `[ingest] mammoth failed for ${filePath} (${(err as Error).message}); falling back to raw word/document.xml parse`,
     );
-    const xml = readZipEntryText(fs.readFileSync(filePath), "word/document.xml");
+    const xml = readZipEntryText(buf, "word/document.xml");
     if (!xml) throw new Error(`extractDocxText: ${filePath} has no word/document.xml (not a valid .docx?)`);
     return { chunks: extractFromDocumentXml(xml), method: "raw_xml_fallback" };
   }
@@ -58,7 +71,8 @@ async function extractWithMammoth(filePath: string): Promise<ExtractedChunk[]> {
 
 /** Depth-tracked scan for direct-child block elements matching `tagPattern`. Safe against nested same-name tags (e.g. a table inside a table cell). */
 function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string; inner: string }[] {
-  const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g;
+  // Names may carry a namespace ("w:p"): without the colon the raw-XML fallback found no blocks at all.
+  const tagRe = /<(\/?)([a-zA-Z][\w:.-]*)\b[^>]*?(\/?)>/g;
   const VOID = new Set(["br", "img", "hr", "meta", "link", "input"]);
   const blocks: { tag: string; inner: string }[] = [];
   let depth = 0;
@@ -72,6 +86,7 @@ function topLevelBlocks(html: string, tagPattern: RegExp): { tag: string; inner:
     if (depth === 0) {
       if (closing) continue; // stray close tag outside any tracked block
       if (!tagPattern.test(tag)) continue;
+      if (blocks.length >= MAX_BLOCKS) throw new Error(`This Word file has more than ${MAX_BLOCKS.toLocaleString("en-US")} paragraphs and tables, more than this app reads. Split it and upload the parts.`);
       currentTag = tag;
       start = m.index;
       depth = selfClosing ? 0 : 1;
@@ -188,7 +203,7 @@ function readZipEntryText(buf: Buffer, entryName: string): string | null {
       const localExtraLen = buf.readUInt16LE(localHeaderOffset + 28);
       const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
       const raw = buf.subarray(dataStart, dataStart + compressedSize);
-      const bytes = compressionMethod === 0 ? Buffer.from(raw) : zlib.inflateRawSync(raw);
+      const bytes = compressionMethod === 0 ? Buffer.from(raw) : zlib.inflateRawSync(raw, { maxOutputLength: DOCX_LIMITS.entryBytes });
       return bytes.toString("utf8");
     }
     offset += 46 + nameLen + extraLen + commentLen;

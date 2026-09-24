@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { checkZip, DOCX_LIMITS } from "@/lib/ingest/zip-guard";
 
 /**
  * Library-doc parser (WO-retrieve item 1). The 13.6 MB / 64.7 MB-XML doc OOM'd
@@ -59,6 +60,8 @@ function tagEnd(buf: string, from: number): number {
   return -1;
 }
 
+const MAX_TOKEN_CHARS = 16 * 1024 * 1024;
+
 /** Tag-level scan over a chunked XML stream. Handles tags split across chunks. */
 export async function* xmlEvents(chunks: AsyncIterable<string | Buffer>): AsyncGenerator<XmlEvent> {
   let buf = "";
@@ -71,6 +74,8 @@ export async function* xmlEvents(chunks: AsyncIterable<string | Buffer>): AsyncG
         if (buf.trim()) yield { t: "text", text: decodeXmlText(buf) };
         return;
       }
+      // One text run or tag this long is not Word's; stop instead of growing without end (D-054).
+      if (buf.length > MAX_TOKEN_CHARS) throw new Error("This Word file has a single piece of text too large to read.");
       const next = await iter.next();
       if (next.done) done = true;
       else buf += next.value.toString();
@@ -312,9 +317,11 @@ export function parseLibraryDocXml(xml: string): AsyncGenerator<LibraryDocRecord
 }
 
 /** Streams `word/document.xml` out of the .docx through `unzip -p`. */
-export function parseLibraryDoc(docxPath: string): AsyncGenerator<LibraryDocRecord> {
+export async function* parseLibraryDoc(docxPath: string): AsyncGenerator<LibraryDocRecord> {
+  // D-054: measured before unzip streams it, so a zip bomb is refused, not read for minutes.
+  checkZip(docxPath, DOCX_LIMITS, "This Word file");
   const child = spawn("unzip", ["-p", docxPath, "word/document.xml"], { stdio: ["ignore", "pipe", "pipe"] });
   child.stderr.resume();
   child.stdout.setEncoding("utf8");
-  return parseLibraryEntries(bodyChildren(xmlEvents(child.stdout)));
+  yield* parseLibraryEntries(bodyChildren(xmlEvents(child.stdout)));
 }
