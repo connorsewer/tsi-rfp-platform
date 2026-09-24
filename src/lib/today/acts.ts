@@ -36,6 +36,7 @@ import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { checkedVersions } from "@/lib/governance/run";
+import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -233,7 +234,9 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
 
-  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED.has(r.lifecycle_state));
+  // Zoho-imported bids with no work here are pipeline, not a to-do list (zoho-tracked.ts).
+  const tracked = trackedOnlyRfpIds(db);
+  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED.has(r.lifecycle_state) && !tracked.has(r.rfp_id));
   const rfpIds = rfps.map((r) => r.rfp_id);
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 

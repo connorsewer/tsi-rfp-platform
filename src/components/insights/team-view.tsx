@@ -1,5 +1,5 @@
 import { ClockAlert } from "lucide-react";
-import type { FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
+import type { BidLoad, FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
 import { cn } from "@/lib/utils";
 import { Card, Quiet, Tile, Tiles } from "./parts";
 
@@ -49,6 +49,12 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
         />
         <Tile label="Reviews waiting" value={d.reviews_waiting} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>
+
+      {d.bids.length > 0 && (
+        <Card title="Bids by analyst" note="Live bids each person writes, and bids they submitted in the last 12 months">
+          <BidBars bids={d.bids} />
+        </Card>
+      )}
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <Card title="Open work by function" note="Tasks, SME questions and reviews waiting, and who holds them">
@@ -113,6 +119,29 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+function BidBars({ bids }: { bids: BidLoad[] }) {
+  const max = Math.max(1, ...bids.map((b) => b.live + b.submitted_12m));
+  return (
+    <ul className="grid gap-x-12 gap-y-3.5 @4xl:grid-cols-2">
+      {bids.map((b) => (
+        <li key={b.name} className="flex flex-col gap-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-table font-medium">{b.name}</span>
+            <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
+              <span className={cn(b.live > 0 && "font-medium text-foreground")}>{b.live} live</span>
+              {b.due_soon > 0 && `, ${b.due_soon} due in 14 days`} · {b.submitted_12m} submitted
+            </span>
+          </div>
+          <span aria-hidden className="flex h-1.5 gap-px">
+            {b.live > 0 && <span className="block h-full bg-data-1" style={{ width: `${(b.live / max) * 100}%` }} />}
+            {b.submitted_12m > 0 && <span className="block h-full rounded-r-bar bg-data-3" style={{ width: `${(b.submitted_12m / max) * 100}%` }} />}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }

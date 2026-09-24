@@ -1,0 +1,189 @@
+import ExcelJS from "exceljs";
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import { bid_decisions, outcome_records, package_items, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { funnel } from "@/lib/insights/leadership";
+import { bidLoad } from "@/lib/insights/team";
+import { winRate } from "@/lib/outcomes/outcomes";
+import { openActs } from "@/lib/today/acts";
+import { portfolioRows } from "./portfolio";
+import { inView, lifecycleFacts } from "./portfolio-views";
+import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
+import { trackedOnlyRfpIds } from "./zoho-tracked";
+
+const NOW = new Date("2026-09-24T12:00:00Z");
+
+const HEADERS = [
+  "Record Status", "Zoho RFP Number", "RFP Record Owner", "Created Time", "Modified Time", "Record Id", "Client / Prospect Name", "Entity",
+  "RFP Name", "RFP Number (Client ID)", "RFP Type", "Complexity", "Submission Method", "Account Type (New / Existing)", "Submission Date",
+  "Disposition (Won / Lost)", "Status", "Due Date", "Questions Due Date", "TCV", "BU/Segment", "Reason for Pass", "RFx Release Date",
+  "Proposal Lead", "RFP Analyst", "Time Zone",
+];
+
+type Row = Partial<Record<(typeof HEADERS)[number], string | number>>;
+
+/** A fictional export: no TSI record, only the shape of Zoho's RFP module. */
+const ROWS: Row[] = [
+  { "Record Id": "900001", "Zoho RFP Number": "RFPS - 01", "RFP Name": "Harbor County Collections", "Client / Prospect Name": "Harbor County", Entity: "TSI", "BU/Segment": "ARM", Status: "Submitted", "Disposition (Won / Lost)": "Won", "Due Date": "2026-02-10T17:00:00-05:00", "Submission Date": "2026-02-09", TCV: 1200000, "Proposal Lead": "Pat Lead", "RFP Analyst": "Avery Analyst", "Submission Method": "Portal + Hard Copy", Complexity: "Medium", "Account Type (New / Existing)": "New" },
+  { "Record Id": "900002", "Zoho RFP Number": "RFPS - 02", "RFP Name": "Lakeview Health Billing", "Client / Prospect Name": "Lakeview Health", Entity: "VetVantage", "BU/Segment": "Healthcare", Status: "Submitted", "Disposition (Won / Lost)": "Lost", "Due Date": "2026-03-10T17:00:00-05:00", "Submission Date": "2026-03-10", TCV: 800000, "Proposal Lead": "Pat Lead", "RFP Analyst": "Avery Analyst" },
+  { "Record Id": "900003", "Zoho RFP Number": "RFPS - 03", "RFP Name": "Pine State Contact Center", "Client / Prospect Name": "Pine State", Entity: "TSI", "BU/Segment": "BPO", Status: "Pass", "Disposition (Won / Lost)": "Pass", "Reason for Pass": "Financially Inviable", "Due Date": "2026-04-01T17:00:00-05:00" },
+  { "Record Id": "900004", "Zoho RFP Number": "RFPS - 04", "RFP Name": "Ridge Utility Recovery", "Client / Prospect Name": "Ridge Utility", Entity: "TSI Canada", "BU/Segment": "ARM", Status: "Submitted", "Due Date": "2026-05-01T17:00:00-05:00", "Submission Date": "2026-05-01", TCV: 500000, "RFP Analyst": "Avery Analyst" },
+  { "Record Id": "900005", "Zoho RFP Number": "RFPS - 05", "RFP Name": "Valley Transit Fines", "Client / Prospect Name": "Valley Transit", Entity: "TSI", "BU/Segment": "ARM", Status: "In Progress - Draft with Sales", "Due Date": "2026-10-02T15:00:00-05:00", "Time Zone": "Pacific", "Proposal Lead": "Pat Lead", "RFP Analyst": "Sam Writer" },
+  { "Record Id": "900006", "Zoho RFP Number": "RFPS - 06", "RFP Name": "Coastal Water Billing", "Client / Prospect Name": "Coastal Water", Status: "Determining Whether to Respond" },
+  { "Record Id": "900007", "Zoho RFP Number": "RFPS - 07", "RFP Name": "Old Mill Sewer", "Client / Prospect Name": "Old Mill", Status: "In Progress - Draft with Sales", "Disposition (Won / Lost)": "Pass" },
+  { "Record Id": "900008", "Zoho RFP Number": "RFPS - 08", "RFP Name": "Mystery Record", Status: "Parked Forever" },
+  { "Zoho RFP Number": "RFPS - 09", "RFP Name": "No id" },
+];
+
+async function exportFile(rows: Row[] = ROWS): Promise<Buffer> {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("RFPs");
+  ws.addRow(HEADERS);
+  for (const r of rows) ws.addRow(HEADERS.map((h) => r[h] ?? null));
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+async function imported(rows: Row[] = ROWS) {
+  const db = openDb(":memory:");
+  db.insert(people).values({ name: "Avery Q. Analyst" }).run();
+  const file = await readZohoExport(await exportFile(rows));
+  return { db, file };
+}
+
+describe("Zoho import", () => {
+  it("places each Zoho status and disposition at an app stage; the disposition wins", () => {
+    expect(placeZohoRecord({ status: "Submitted", disposition: "Won" })).toMatchObject({ lifecycle_state: "won_closed", final_outcome: "won" });
+    expect(placeZohoRecord({ status: "Submitted", disposition: null })).toMatchObject({ lifecycle_state: "awaiting_outcome", stage: "Submitted, awaiting outcome" });
+    expect(placeZohoRecord({ status: "In Progress - Draft with Sales", disposition: "Pass" })).toMatchObject({ lifecycle_state: "no_pursue_closed", decision_state: "no_pursue" });
+    expect(placeZohoRecord({ status: "In Progress - Final Review", disposition: null })).toMatchObject({ lifecycle_state: "final_qa", stage: "Review" });
+    expect(placeZohoRecord({ status: "In Progress - Analyst Assigned", disposition: null })).toMatchObject({ lifecycle_state: "planning", stage: "Plan & assign" });
+    expect(placeZohoRecord({ status: "Determining Whether to Respond", disposition: null })).toMatchObject({ lifecycle_state: "decision_pending", stage: "Triage" });
+    expect(placeZohoRecord({ status: null, disposition: null })).toMatchObject({ stage: "Triage" });
+    expect(placeZohoRecord({ status: "Pass", disposition: "Cancelled" })).toMatchObject({ lifecycle_state: "cancelled_closed", submission_state: "not_started" });
+    expect(placeZohoRecord({ status: "Parked Forever", disposition: null })).toBeNull();
+    expect(zohoInstant("2026-09-25T17:00:00-05:00")).toBe("2026-09-25T22:00:00.000Z");
+    expect(zohoInstant("2026-02-09")).toBe("2026-02-09");
+  });
+
+  it("previews without writing: counts, stages, new people and why rows are skipped", async () => {
+    const { db, file } = await imported();
+    const plan = planZohoImport(db, file.rows, file.headers);
+    expect(plan.counts).toEqual({ new: 7, update: 0, unchanged: 0, skip: 2 });
+    expect(plan.by_stage).toEqual([
+      { stage: "Triage", count: 1 },
+      { stage: "Review", count: 1 },
+      { stage: "Submitted, awaiting outcome", count: 1 },
+      { stage: "Won", count: 1 },
+      { stage: "Lost", count: 1 },
+      { stage: "Passed", count: 2 },
+    ]);
+    // "Avery Analyst" is already in People as "Avery Q. Analyst".
+    expect(plan.new_people).toEqual(["Pat Lead", "Sam Writer"]);
+    expect(plan.rows.filter((r) => r.action === "skip").map((r) => r.note)).toEqual([expect.stringMatching(/Parked Forever/), "No Record Id or RFP name"]);
+    expect(plan.kept_columns).toEqual(["Record Status", "RFP Type"]);
+    expect(db.select().from(rfp_opportunities).all()).toHaveLength(0);
+  });
+
+  it("imports RFPs, decisions and outcomes, and a second import changes nothing", async () => {
+    const { db, file } = await imported();
+    expect(applyZohoImport(db, file.rows, "nikki.parker", file.headers)).toEqual({ created: 7, updated: 0, unchanged: 0, skipped: 2, people_added: 2 });
+
+    const harbor = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900001")).get()!;
+    expect(harbor).toMatchObject({
+      lifecycle_state: "won_closed",
+      entity: "TSI",
+      line_of_business: "ARM",
+      account_type: "new_logo",
+      complexity_candidate: "moderate",
+      submission_method: ["portal", "hard_copy"],
+      estimated_total_value_usd: 1_200_000,
+      submission_deadline: "2026-02-10T22:00:00.000Z",
+    });
+    const valley = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900005")).get()!;
+    expect(valley).toMatchObject({ lifecycle_state: "owner_review", submission_timezone: "America/Los_Angeles" });
+    const lakeview = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900002")).get()!;
+    expect(lakeview).toMatchObject({ entity: "VETVANTAGE", line_of_business: "HCRCM" });
+
+    expect(winRate(db)).toMatchObject({ won: 1, lost: 1, rate: 0.5 });
+    const passed = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900003")).get()!;
+    expect(db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, passed.rfp_id)).get()).toMatchObject({ decision: "no_pursue", rationale: "Reason for pass: Financially Inviable. Passed in Zoho." });
+    expect(db.select().from(zoho_rfp_records).all()).toHaveLength(7);
+
+    const again = planZohoImport(db, file.rows, file.headers);
+    expect(again.counts).toEqual({ new: 0, update: 0, unchanged: 7, skip: 2 });
+    expect(applyZohoImport(db, file.rows, "nikki.parker", file.headers)).toMatchObject({ created: 0, updated: 0, unchanged: 7 });
+    expect(db.select().from(rfp_opportunities).all()).toHaveLength(7);
+    expect(db.select().from(outcome_records).all()).toHaveLength(2);
+    expect(db.select().from(bid_decisions).all()).toHaveLength(6);
+  });
+
+  it("follows a newer export, but never overwrites an RFP worked in the app", async () => {
+    const { db, file } = await imported();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const ridge = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900004")).get()!;
+    const valley = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900005")).get()!;
+    // Valley's package is now in the app, and someone blanked nothing but set a tier.
+    db.insert(package_items).values({ rfp_id: valley.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
+    db.update(rfp_opportunities).set({ rfp_name: "Valley Transit (our name)", lifecycle_state: "drafting", solicitation_number: null }).where(eq(rfp_opportunities.rfp_id, valley.rfp_id)).run();
+
+    const newer = ROWS.map((r) =>
+      r["Record Id"] === "900004"
+        ? { ...r, "Disposition (Won / Lost)": "Won" }
+        : r["Record Id"] === "900005"
+          ? { ...r, Status: "In Progress - Final Review", "RFP Number (Client ID)": "VT-26-9" }
+          : r,
+    );
+    const next = await readZohoExport(await exportFile(newer));
+    const plan = planZohoImport(db, next.rows, next.headers);
+    expect(plan.counts).toMatchObject({ update: 2, unchanged: 5 });
+    expect(plan.rows.find((r) => r.record_id === "900005")?.note).toMatch(/has work in the app/);
+    applyZohoImport(db, next.rows, "nikki.parker", next.headers);
+
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, ridge.rfp_id)).get()).toMatchObject({ lifecycle_state: "won_closed" });
+    expect(winRate(db)).toMatchObject({ won: 2, lost: 1 });
+    // App-owned: its stage and name stay, and only the blank solicitation number fills in.
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, valley.rfp_id)).get()).toMatchObject({
+      rfp_name: "Valley Transit (our name)",
+      lifecycle_state: "drafting",
+      solicitation_number: "VT-26-9",
+    });
+  });
+
+  it("matches an RFP already in the app by solicitation number instead of adding a second", async () => {
+    const { db, file } = await imported([{ ...ROWS[4], "RFP Number (Client ID)": "VT-26-9" }]);
+    const mine = db.insert(rfp_opportunities).values({ rfp_name: "Transit fines RFP", issuer_name: "Valley Transit", solicitation_number: "vt 26 9" }).returning().get();
+    const plan = planZohoImport(db, file.rows, file.headers);
+    expect(plan.rows[0]).toMatchObject({ action: "update", rfp_id: mine.rfp_id, app_owned: false });
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(db.select().from(rfp_opportunities).all()).toHaveLength(1);
+    expect(db.select().from(rfp_opportunities).get()).toMatchObject({ zoho_rfp_record_id: "900005", lifecycle_state: "owner_review" });
+  });
+
+  it("keeps Zoho-only bids off Today and closed ones out of the live list; Insights reads them all", async () => {
+    const { db, file } = await imported();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(trackedOnlyRfpIds(db).size).toBe(7);
+    expect(openActs(db, "nikki.parker", NOW).filter((a) => a.rfpId)).toEqual([]);
+
+    const rows = portfolioRows(db, NOW);
+    expect(rows.filter((r) => inView(r, "all", NOW)).map((r) => r.rfp_name).sort()).toEqual(["Coastal Water Billing", "Valley Transit Fines"]);
+    expect(rows.filter((r) => inView(r, "awaiting-outcome", NOW)).map((r) => r.rfp_name)).toEqual(["Ridge Utility Recovery"]);
+    expect(rows.filter((r) => inView(r, "closed", NOW))).toHaveLength(4);
+    // A past deadline on a closed bid is history, not a deadline risk.
+    expect(rows.filter((r) => inView(r, "due72", NOW))).toEqual([]);
+    expect(rows.find((r) => r.rfp_name === "Harbor County Collections")?.priority).toBe(8);
+    expect(lifecycleFacts(rows)).toBe("2 RFPs · 1 owner review · 1 decision pending · 1 awaiting outcome · 4 closed");
+
+    const f = funnel(db, NOW);
+    expect(f.steps.map((s) => [s.key, s.count])).toEqual([["received", 7], ["pursued", 4], ["submitted", 3], ["won", 1]]);
+    expect(f.decided).toBe(2);
+    expect(f.awaiting).toEqual({ count: 1, value_usd: 500_000, over_90_days: 1 });
+    expect(f.pass_reasons).toEqual([{ reason: "Financially Inviable", count: 1 }, { reason: "No reason recorded", count: 1 }]);
+
+    expect(bidLoad(db, NOW)).toEqual([
+      { name: "Sam Writer", live: 1, due_soon: 1, submitted_12m: 0 },
+      { name: "Avery Q. Analyst", live: 0, due_soon: 0, submitted_12m: 3 },
+    ]);
+  });
+});
