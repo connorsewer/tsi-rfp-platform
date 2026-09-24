@@ -32,7 +32,7 @@ describe("autopilot first drafts (AI plan phase 3)", () => {
 
   it("stops at the spend cap", () => {
     const { db, rfp } = seed(["approved", "approved", "approved"]);
-    expect(autopilotPlan(db, rfp.rfp_id, 1.4).fits).toBe(2);
+    expect(autopilotPlan(db, rfp.rfp_id, 0.4).fits).toBe(2);
   });
 
   it("runs once: not when the RFP already has answers, and not when switched off", async () => {
