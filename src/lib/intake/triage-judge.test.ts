@@ -23,6 +23,17 @@ describe("applyTriage", () => {
     expect(out.note).toBe("The notice carries a line addressed to AI readers, so an owner looks before it goes anywhere.");
   });
 
+  it("shows the stored label's likelihood on the meter, not whichever label Jev picked (adversarial M4)", () => {
+    // Jev leans unclear (0.55) but the fit label stands: the meter reads potential_fit's 0.4, not 0.55.
+    const fit = applyTriage(MODEL, { ...READ, fit: { label: "unclear", probability: 0.55, probabilities: { potential_fit: 0.4, unclear: 0.55, obvious_non_fit: 0.05 } } }, 0.8);
+    expect(fit).toMatchObject({ classification: "potential_fit", recommendation_confidence: 0.4 });
+    const close = applyTriage({ ...MODEL, classification: "obvious_non_fit" }, { ...READ, fit: { label: "obvious_non_fit", probability: 0.93, probabilities: { potential_fit: 0.02, unclear: 0.05, obvious_non_fit: 0.93 } } }, 0.8);
+    expect(close.recommendation_confidence).toBe(0.93);
+    // Routed to an owner: the written read's own confidence stays.
+    const routed = applyTriage(MODEL, { ...READ, fit: { label: "obvious_non_fit", probability: 0.9, probabilities: { potential_fit: 0.05, unclear: 0.05, obvious_non_fit: 0.9 } } }, 0.8);
+    expect(routed).toMatchObject({ classification: "needs_owner_review", recommendation_confidence: 0.82 });
+  });
+
   it("keeps the written read when Jev gives none", () => {
     expect(applyTriage(MODEL, null, 0.8)).toMatchObject({ classification: "potential_fit", recommended_line_of_business: "ARM", recommendation_confidence: 0.82, note: null });
   });

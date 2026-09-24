@@ -449,7 +449,7 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       // Only in the 3x doc: deleted or replaced in Responsive.
       expect(byRef.get("zzz999")!.trust_status).toBe("archived");
       expect(byRef.get("zzz999")!.metadata.not_in_export).toBeTruthy();
-      expect(counts.not_in_export).toEqual({ archived: 1, flagged: 0 });
+      expect(counts.not_in_export).toEqual({ archived: 1, flagged: 0, restored: 0, refused: null });
 
       // A reviewed answer the export drops is flagged, never archived. Rerun is stable.
       db.update(content_items).set({ trust_status: "review_needed" }).where(eq(content_items.origin_ref, "zzz999")).run();

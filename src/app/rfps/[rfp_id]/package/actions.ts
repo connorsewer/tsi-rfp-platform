@@ -61,7 +61,7 @@ export interface AddFilesActionResult {
     /** When the earlier file of the same name arrived; null for a new name. */
     replaces: string | null;
     identical: boolean;
-    text: "read" | "not_readable" | "failed";
+    text: "read" | "no_text" | "not_readable" | "failed";
     /** Why the text couldn't be read, in the reader's words ("This PDF unpacks to more than…"). */
     reason?: string;
   }>;

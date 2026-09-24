@@ -12,7 +12,7 @@ import { rechecksDue } from "@/lib/library/review-cadence";
 import { storedBinding } from "@/lib/review/binding";
 import { checkedVersions } from "@/lib/governance/run";
 import { policy } from "@/config/policy";
-import { REVIEWED } from "./acts";
+import { REVIEWED, TOP100_POOL } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
@@ -177,6 +177,7 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
     ? db
         .select()
         .from(content_items)
+        .where(TOP100_POOL)
         .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
         .limit(100)
         .all()

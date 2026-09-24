@@ -99,8 +99,16 @@ export interface DocumentImportOptions {
   onProgress?: (message: string) => void;
 }
 
+/** An Archive folder (the classifier's rule) is read after its siblings. */
+const ARCHIVE_FOLDER = /\barchived?\b|\barchives\b/i;
+
 function* walk(dir: string, root: string, skipped: string[]): Generator<string> {
-  const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  // Current files come first: when Archive holds the same bytes, the twin rule below keeps the
+  // first path it saw, and that must be the live copy, not the archived one.
+  const archiveLast = (e: fs.Dirent) => (e.isDirectory() && ARCHIVE_FOLDER.test(e.name) ? 1 : 0);
+  const entries = fs
+    .readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => archiveLast(a) - archiveLast(b) || a.name.localeCompare(b.name));
   for (const e of entries) {
     const abs = path.join(dir, e.name);
     const rel = path.relative(root, abs).split(path.sep).join("/");

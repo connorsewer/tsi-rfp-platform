@@ -97,6 +97,8 @@ export interface EnrichReport {
   stopped: null | "spend_cap" | "judge_cap" | "limit" | "spend_ceiling";
   /** D-045: answers that took the summarizer's plain question as their title. */
   retitled?: number;
+  /** Entries edited while their read ran; left as the person wrote them. */
+  skipped_changed?: number;
 }
 
 const TOPICS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
@@ -326,14 +328,25 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       report.retitled = (report.retitled ?? 0) + 1;
     }
 
-    const domain_tags = [...new Set([...item.domain_tags, ...e.topics_added])];
+    // The reads above take seconds to minutes. Someone may have edited the entry meanwhile
+    // (text, title, trust, tags): write only onto the row as it is now, and not at all if its text moved.
+    const now = db
+      .select({ content_hash: content_items.content_hash, title: content_items.title, trust_status: content_items.trust_status, domain_tags: content_items.domain_tags, metadata: content_items.metadata })
+      .from(content_items)
+      .where(eq(content_items.content_item_id, item.content_item_id))
+      .get();
+    if (!now || now.content_hash !== item.content_hash || now.title !== item.title || now.trust_status !== item.trust_status) {
+      report.skipped_changed = (report.skipped_changed ?? 0) + 1;
+      return;
+    }
+    const domain_tags = [...new Set([...(now.domain_tags ?? item.domain_tags), ...e.topics_added])];
     // A date the file states sets the review date only when the filename carried none.
     const next_review_due_at = isDoc && !meta.valid_through && e.valid_through_read ? e.valid_through_read : item.next_review_due_at;
     if (next_review_due_at !== item.next_review_due_at) report.dates_read++;
-    const metadata = { ...meta, ...retitle, enrichment: e };
+    const metadata = { ...((now.metadata ?? meta) as Record<string, unknown>), ...retitle, enrichment: e };
     db.update(content_items)
       .set({ title, content_hash, domain_tags, next_review_due_at, metadata })
-      .where(eq(content_items.content_item_id, item.content_item_id))
+      .where(and(eq(content_items.content_item_id, item.content_item_id), eq(content_items.content_hash, item.content_hash)))
       .run();
     if (e.topics_added.length || e.summary || title !== item.title) {
       indexContentItem(db, {

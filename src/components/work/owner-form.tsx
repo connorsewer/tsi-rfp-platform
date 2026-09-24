@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -30,9 +31,15 @@ export interface OwnerFormProps {
  */
 export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact, open: controlledOpen, onOpenChange }: OwnerFormProps) {
   const [ownOpen, setOwnOpen] = useState(false);
+  // `?assign=1` opens the header's dialog, so "Assign an owner and lead" in the stage bar opens it in place.
+  const [assignParam, setAssignParam] = useQueryState("assign");
   const controlled = controlledOpen !== undefined;
-  const open = controlled ? controlledOpen : ownOpen;
-  const setOpen = (next: boolean) => (controlled ? onOpenChange?.(next) : setOwnOpen(next));
+  const open = controlled ? controlledOpen : ownOpen || assignParam === "1";
+  const setOpen = (next: boolean) => {
+    if (controlled) return onOpenChange?.(next);
+    setOwnOpen(next);
+    if (!next && assignParam) void setAssignParam(null);
+  };
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const router = useRouter();

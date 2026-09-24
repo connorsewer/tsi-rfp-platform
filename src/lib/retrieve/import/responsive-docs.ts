@@ -87,33 +87,70 @@ export function segmentWords(question: string): string {
   return m ? m[1] : "";
 }
 
+/** More than this share of live answers missing at once reads as a partial or unreadable export, not deletions. */
+export const RETIRE_MAX_SHARE = 0.1;
+/** Below this many missing answers the share rule does not apply (a small library can lose a few). */
+export const RETIRE_MIN_REFUSE = 25;
+
 /**
  * Answers the export no longer has. When the full export is loaded, an unreviewed answer whose
  * Responsive ID is missing from it was deleted or replaced in Responsive since the last import,
  * so it is archived with the reason. Anything a person has reviewed keeps its status and gets
  * the same note, for them to decide.
+ *
+ * A partial export would otherwise archive most of the library, so when more than
+ * RETIRE_MAX_SHARE of the live answers are missing nothing is archived or flagged and `refused`
+ * says how many were missing. An answer that is back in the export loses the note, and one this
+ * rule archived goes back to unreviewed.
  */
-export function retireMissing(db: Db, exportIds: ReadonlySet<string>, at: string): { archived: string[]; flagged: string[] } {
+export function retireMissing(
+  db: Db,
+  exportIds: ReadonlySet<string>,
+  at: string,
+): { archived: string[]; flagged: string[]; restored: string[]; refused: number | null } {
   const client = rawClient(db);
   const rows = client
     .prepare(`SELECT content_item_id, origin_ref, trust_status, metadata FROM content_items WHERE origin IN ('responsive_export', 'library_doc')`)
     .all() as Array<{ content_item_id: string; origin_ref: string; trust_status: string; metadata: string }>;
   const archive = client.prepare(`UPDATE content_items SET trust_status = 'archived', metadata = ? WHERE content_item_id = ?`);
+  const unarchive = client.prepare(`UPDATE content_items SET trust_status = 'imported_unreviewed', metadata = ? WHERE content_item_id = ?`);
   const flag = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
   const archived: string[] = [];
   const flagged: string[] = [];
-  for (const r of rows) {
-    if (exportIds.has(r.origin_ref)) continue;
-    const meta = JSON.parse(r.metadata || "{}") as Record<string, unknown>;
-    if (meta.not_in_export) continue;
-    const next = JSON.stringify({ ...meta, not_in_export: { at, note: "Not in the Responsive export of 2026-09-23; deleted or replaced in Responsive." } });
-    if (r.trust_status === "imported_unreviewed") {
+  const restored: string[] = [];
+  const retired = ["archived", "rejected", "superseded"];
+
+  const parsed = rows.map((r) => ({ ...r, meta: JSON.parse(r.metadata || "{}") as Record<string, unknown> }));
+  const live = parsed.filter((r) => !retired.includes(r.trust_status));
+  const missing = live.filter((r) => !exportIds.has(r.origin_ref) && !r.meta.not_in_export);
+  const refused = missing.length >= RETIRE_MIN_REFUSE && missing.length > live.length * RETIRE_MAX_SHARE ? missing.length : null;
+
+  for (const r of parsed) {
+    const note = r.meta.not_in_export as { archived?: boolean } | undefined;
+    if (exportIds.has(r.origin_ref)) {
+      if (!note) continue;
+      const rest = { ...r.meta };
+      delete rest.not_in_export;
+      // Older notes did not say whether this rule archived the answer; an archived answer carrying one did.
+      if (r.trust_status === "archived" && note.archived !== false) {
+        unarchive.run(JSON.stringify(rest), r.content_item_id);
+        restored.push(r.content_item_id);
+      } else flag.run(JSON.stringify(rest), r.content_item_id);
+      continue;
+    }
+    if (refused !== null || note) continue;
+    const isNew = r.trust_status === "imported_unreviewed";
+    const next = JSON.stringify({
+      ...r.meta,
+      not_in_export: { at, archived: isNew, note: `Not in the Responsive export loaded ${at.slice(0, 10)}; deleted or replaced in Responsive.` },
+    });
+    if (isNew) {
       archive.run(next, r.content_item_id);
       archived.push(r.content_item_id);
-    } else if (!["archived", "rejected", "superseded"].includes(r.trust_status)) {
+    } else if (!retired.includes(r.trust_status)) {
       flag.run(next, r.content_item_id);
       flagged.push(r.content_item_id);
     }
   }
-  return { archived, flagged };
+  return { archived, flagged, restored, refused };
 }

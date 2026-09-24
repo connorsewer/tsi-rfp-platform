@@ -68,7 +68,7 @@ export function ChainLine({ status }: { status: ChainStatus }) {
     body = (
       <span className="truncate">
         <span className="text-muted-foreground">Waiting on you: </span>
-        <Link href={status.waiting.href} className={link} title={status.waiting.title}>
+        <Link href={waitingHref(status.waiting.href, pathname)} className={link} title={status.waiting.title}>
           {status.waiting.title}
         </Link>
       </span>
@@ -80,4 +80,9 @@ export function ChainLine({ status }: { status: ChainStatus }) {
       {body}
     </p>
   );
+}
+
+/** An act on the RFP itself (owner and lead) opens the header's Assign dialog on this page instead of leaving it. */
+function waitingHref(href: string, pathname: string) {
+  return /^\/rfps\/[^/?#]+$/.test(href) ? `${pathname}?assign=1` : href;
 }

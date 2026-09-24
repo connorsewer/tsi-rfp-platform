@@ -14,6 +14,7 @@ import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
+  no_text: "Stored. No text found, so it may be a scan",
   not_readable: "Stored. This format has no text to read",
   failed: "Stored. The text couldn't be read",
 };
