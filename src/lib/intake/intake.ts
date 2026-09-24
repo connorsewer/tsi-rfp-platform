@@ -295,13 +295,14 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
 const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
 
 /**
- * The read's quotes, kept only where this message says them. The model also sees the other
- * intake subjects (for duplicates) and has cited one of them as this message's evidence
- * (end-to-end run, 2026-09-24): a citation pointing at another intake, or a quote that isn't
- * in this message's text, is dropped. A quote may skip words with an ellipsis; each piece
+ * The read's evidence, checked against this message. The model also sees the other intake
+ * subjects (for duplicates) and has cited one of them as this message's evidence (end-to-end
+ * run, 2026-09-24): a citation pointing at another intake is dropped. Evidence the text says
+ * word for word is `verbatim` and shows as a quote; the model often paraphrases, and that shows
+ * as a paraphrase, never inside quote marks. A quote may skip words with an ellipsis; each piece
  * must be there. Wrapping quote marks are removed, since the page adds its own.
  */
-export function groundCitations<C extends { evidence_text?: string | null; source_object_id?: string | null }>(body: string, citations: C[], intake_event_id?: string): C[] {
+export function groundCitations<C extends { evidence_text?: string | null; source_object_id?: string | null }>(body: string, citations: C[], intake_event_id?: string): Array<C & { verbatim?: boolean }> {
   const text = squash(body);
   const said = (quote: string) =>
     quote
@@ -311,8 +312,11 @@ export function groundCitations<C extends { evidence_text?: string | null; sourc
       .every((piece) => text.includes(piece));
   return citations
     .filter((c) => !intake_event_id || !c.source_object_id || c.source_object_id === intake_event_id)
-    .map((c) => (c.evidence_text ? { ...c, evidence_text: c.evidence_text.trim().replace(/^["\u201c\u2018']+|["\u201d\u2019']+$/g, "").trim() } : c))
-    .filter((c) => !c.evidence_text || said(c.evidence_text));
+    .map((c) => {
+      if (!c.evidence_text) return c;
+      const evidence_text = c.evidence_text.trim().replace(/^["\u201c\u2018']+|["\u201d\u2019']+$/g, "").trim();
+      return { ...c, evidence_text, verbatim: said(evidence_text) };
+    });
 }
 
 /** The last classification attempt that failed on the provider, per intake event. */

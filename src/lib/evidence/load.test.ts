@@ -91,3 +91,13 @@ describe("loadEvidence", () => {
     }
   });
 });
+
+describe("quoteAt (end-to-end run)", () => {
+  it("finds the chunk that says the quote when the locator names a section", async () => {
+    const { quoteAt } = await import("./load");
+    const chunks = [{ text: "1. Introduction\n\nThe City invites proposals." }, { text: "2. Key dates\n\nProposal submission deadline: October 30, 2026, 2:00 PM Pacific Time" }];
+    expect(quoteAt(chunks, "“Proposal submission deadline: October 30, 2026, 2:00 PM Pacific Time”")).toBe(1);
+    expect(quoteAt(chunks, "Nowhere in the text at all")).toBe(-1);
+    expect(quoteAt(chunks, "City")).toBe(-1);
+  });
+});

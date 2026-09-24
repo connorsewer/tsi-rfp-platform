@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { GateForm } from "@/components/extract/gate-form";
-import { SuggestedPasses, type GateRow } from "@/components/extract/suggested-passes";
+import { SuggestedPassesDisclosure, type GateRow } from "@/components/extract/suggested-passes";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -96,29 +96,23 @@ export function GatesInlineForm({
         </section>
 
         {passes.length > 1 && (
-          <details className="mt-6 border-t border-border pt-4">
-            <summary className="cursor-pointer text-table text-link underline decoration-link/40 underline-offset-2 select-none hover:decoration-link">
-              Record the {passes.length} likely passes together
-            </summary>
-            <div className="mt-3">
-              <SuggestedPasses
-                rfpId={rfpId}
-                actorId={actorId}
-                actorName={actorName}
-                passes={passes}
-                recordPasses={recordPasses}
-                onRecorded={(done) => {
-                  const left = gates.filter((g) => !done.includes(g.gate.gate_id));
-                  if (left.length === 0) {
-                    router.replace(nextHref, { scroll: false });
-                    return;
-                  }
-                  if (done.includes(current.gate.gate_id)) setCurrentId(left[0].gate.gate_id);
-                  router.refresh();
-                }}
-              />
-            </div>
-          </details>
+          <SuggestedPassesDisclosure
+            className="mt-6 border-t border-border pt-4"
+            rfpId={rfpId}
+            actorId={actorId}
+            actorName={actorName}
+            passes={passes}
+            recordPasses={recordPasses}
+            onRecorded={(done) => {
+              const left = gates.filter((g) => !done.includes(g.gate.gate_id));
+              if (left.length === 0) {
+                router.replace(nextHref, { scroll: false });
+                return;
+              }
+              if (done.includes(current.gate.gate_id)) setCurrentId(left[0].gate.gate_id);
+              router.refresh();
+            }}
+          />
         )}
       </DetailScroll>
       <ActBar actor={actorName} note={<>Each gate records as <span className="text-foreground">{actorName}</span></>}>

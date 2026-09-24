@@ -88,18 +88,8 @@ export interface RequirementsData {
 
 const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
-/**
- * Design audit (pages.md, Requirements): a spreadsheet stores 1.10 as the number 1.1, so the
- * label reads "1.1" between 1.09 and 1.11. Where a section numbers its items with two digits,
- * a one-digit label in it gets its zero back ("1.1" becomes "1.10"). Everything else is kept.
- */
-export function restoreLabels(labels: string[]): Map<string, string> {
-  const twoDigit = new Set(labels.map((l) => /^(\d+)\.\d{2}$/.exec(l)?.[1]).filter((m): m is string => !!m));
-  return new Map(labels.map((l) => {
-    const m = /^(\d+)\.(\d)$/.exec(l);
-    return [l, m && twoDigit.has(m[1]) ? `${l}0` : l] as const;
-  }));
-}
+export { restoreLabels } from "@/lib/rfp/source-label";
+import { restoreLabels } from "@/lib/rfp/source-label";
 
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();

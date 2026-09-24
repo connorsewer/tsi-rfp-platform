@@ -1,10 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+import { ChevronRight, LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { RequirementView } from "@/lib/extract/requirements-view";
@@ -12,7 +13,30 @@ import { cn } from "@/lib/utils";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
 
-const CHECKBOX = "size-4 shrink-0 accent-primary outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
+/** "Record the N likely passes together", opening the form below it. One disclosure for Gates and Today. */
+export function SuggestedPassesDisclosure({ className, ...props }: Parameters<typeof SuggestedPasses>[0] & { className?: string }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-fit items-center gap-1 rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring"
+      >
+        <ChevronRight aria-hidden className={cn("size-3.5 transition-transform duration-(--dur-1) ease-out-ui", open && "rotate-90")} />
+        Record the {props.passes.length} likely passes together
+      </button>
+      {open && (
+        <div id={id} className="mt-3 max-w-3xl pb-2">
+          <SuggestedPasses {...props} />
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * The suggested passes, settled together (Today's gates act and the Gates filter, audit D-09).
@@ -46,13 +70,13 @@ export function SuggestedPasses({
 
   return (
     <section aria-label={`Record the ${passes.length} likely passes together`} className="flex flex-col gap-3">
-      <p className="text-xs text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
-      <div className="flex items-center gap-3 text-[13px]">
-        <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
+      <p className="text-meta text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
+      <div className="flex items-center gap-3 text-table">
+        <button type="button" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
           Check all {passes.length}
         </button>
         {checked.size > 0 && (
-          <button type="button" className="text-link underline-offset-2 hover:underline" onClick={() => setChecked(new Set())}>
+          <button type="button" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={() => setChecked(new Set())}>
             Clear
           </button>
         )}
@@ -62,12 +86,11 @@ export function SuggestedPasses({
           const on = checked.has(g.gate.gate_id);
           return (
             <li key={g.gate.gate_id} className="border-b border-border last:border-b-0">
-              <label className={cn("flex cursor-pointer items-start gap-2.5 px-3 py-2 text-[13px]", on ? "bg-selection" : "hover:bg-surface-hover")}>
-                <input
-                  type="checkbox"
-                  className={cn(CHECKBOX, "mt-0.5")}
+              <label className={cn("flex cursor-pointer items-start gap-2.5 px-3 py-2 text-table", on ? "row-selected" : "hover:bg-surface-hover")}>
+                <Checkbox
+                  className="mt-0.5"
                   checked={on}
-                  onChange={() =>
+                  onCheckedChange={() =>
                     setChecked((prev) => {
                       const next = new Set(prev);
                       if (next.has(g.gate.gate_id)) next.delete(g.gate.gate_id);
@@ -79,7 +102,7 @@ export function SuggestedPasses({
                 <span className="w-12 shrink-0 font-medium tabular-nums">{g.label}</span>
                 <span className="min-w-0 flex-1 text-pretty">
                   {g.text}
-                  <span className="mt-0.5 block text-xs text-muted-foreground">{g.gate.rationale}</span>
+                  <span className="mt-0.5 block text-meta text-muted-foreground">{g.gate.rationale}</span>
                 </span>
               </label>
             </li>
@@ -87,13 +110,13 @@ export function SuggestedPasses({
         })}
       </ul>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${ids}-notes`} className="text-[13px] font-medium">
+        <label htmlFor={`${ids}-notes`} className="text-table font-medium">
           Rationale for the checked gates
         </label>
         <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="What you checked them against" />
       </div>
       {error && (
-        <p role="alert" className="text-[13px] text-gov-contradicts">
+        <p role="alert" className="text-table text-gov-contradicts">
           {error}
         </p>
       )}
@@ -128,7 +151,7 @@ export function SuggestedPasses({
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
           Record {picked.length || ""} as pass
         </Button>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           Records as <b className="font-medium text-foreground">{actorName}</b>
           {missing ? ` · ${missing}` : ""}
         </span>

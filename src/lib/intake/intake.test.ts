@@ -360,7 +360,7 @@ describe("addenda (audit I-02)", () => {
 });
 
 describe("groundCitations (end-to-end run, 2026-09-24)", () => {
-  it("drops a quote that isn't in this message and strips the model's own quote marks", async () => {
+  it("marks a paraphrase as not verbatim and strips the model's own quote marks", async () => {
     const { groundCitations } = await import("./intake");
     const body = "Subject: RFP-2026-117 Accounts Receivable Collection Services\n\nThe City seeks collection services for delinquent utility and parking accounts receivable.";
     const out = groundCitations(body, [
@@ -369,10 +369,15 @@ describe("groundCitations (end-to-end run, 2026-09-24)", () => {
       { evidence_text: "collection services for delinquent   utility", locator_value: "1" },
       { evidence_text: null, locator_value: "2" },
     ]);
-    expect(out.map((c) => c.evidence_text)).toEqual(["Accounts Receivable Collection Services", "collection services for delinquent   utility", null]);
+    expect(out.map((c) => [c.evidence_text, c.verbatim])).toEqual([
+      ["Accounts Receivable Collection Services", true],
+      ["New opportunity: Collections RFP", false],
+      ["collection services for delinquent   utility", true],
+      [null, undefined],
+    ]);
   });
 
-  it("keeps a quote that skips words with an ellipsis, and drops one that cites another intake", async () => {
+  it("reads a quote that skips words with an ellipsis as verbatim, and drops one that cites another intake", async () => {
     const { groundCitations } = await import("./intake");
     const body = "The City of Maple Ridge (the City) invites proposals from qualified agencies to provide collection services for delinquent utility and parking accounts receivable.";
     const out = groundCitations(
@@ -384,7 +389,7 @@ describe("groundCitations (end-to-end run, 2026-09-24)", () => {
       ],
       "me",
     );
-    expect(out).toHaveLength(1);
+    expect(out.map((c) => c.verbatim)).toEqual([true, false]);
   });
 });
 
