@@ -18,6 +18,7 @@ import { WriteSplit } from "@/components/write/write-split";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
+import { RedraftButton } from "@/components/write/redraft-button";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { VersionSelect } from "@/components/write/version-select";
@@ -413,6 +414,9 @@ export default async function WriteAnswersPage({
                           </span>
                         )}
                         <span className="flex-1" />
+                        {item.version === detail.latestVersion && (
+                          <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
+                        )}
                         <a
                           href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
                           download
