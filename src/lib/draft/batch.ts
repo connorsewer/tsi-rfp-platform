@@ -20,6 +20,10 @@ export interface DraftAllOptions {
   limit?: number;
   /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
   job_id?: string;
+  /** AI plan phase 3: draft only these questions (the ones the library covers). */
+  only?: ReadonlySet<string>;
+  /** Carried on the job's payload, so the page can tell an autopilot run from a person's. */
+  payload?: Record<string, unknown>;
 }
 
 /**
@@ -77,12 +81,12 @@ export async function draftAll(
 
   try {
     const refusal = draftingRefusal(db, rfp_id);
-    const queue = requirementsNeedingDraft(db, rfp_id);
+    const queue = requirementsNeedingDraft(db, rfp_id).filter((r) => !opts.only || opts.only.has(r.requirement_id));
     const batch = refusal ? [] : opts.limit ? queue.slice(0, opts.limit) : queue;
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
     db.update(jobs)
-      .set({ payload: { queued: batch.length, outstanding: queue.length, heartbeat_at: new Date().toISOString() }, progress_message: `${batch.length} to draft` })
+      .set({ payload: { ...opts.payload, queued: batch.length, outstanding: queue.length, heartbeat_at: new Date().toISOString() }, progress_message: `${batch.length} to draft` })
       .where(eq(jobs.job_id, job_id))
       .run();
 
@@ -106,7 +110,7 @@ export async function draftAll(
         break;
       }
       db.update(jobs)
-        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, batch.length), payload: { queued: batch.length, heartbeat_at: new Date().toISOString() } })
+        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, batch.length), payload: { ...opts.payload, queued: batch.length, heartbeat_at: new Date().toISOString() } })
         .where(eq(jobs.job_id, job_id))
         .run();
     }

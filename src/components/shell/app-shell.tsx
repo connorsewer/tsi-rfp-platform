@@ -3,7 +3,7 @@
 import { Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryState } from "nuqs";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -15,6 +15,7 @@ import { CommandPalette } from "./command-palette";
 import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import { TourCard } from "./tour-card";
 import type { ShellState } from "@/lib/shell/state";
 
 /** Pages that want the width: the rail folds to icons there until someone opens it (design audit UI-03). */
@@ -239,6 +240,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           </SheetContent>
         </Sheet>
       )}
+      <Suspense>
+        <TourCard />
+      </Suspense>
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       <CommandPalette />
     </div>
