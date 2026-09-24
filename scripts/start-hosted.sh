@@ -7,7 +7,13 @@ if [ -z "$SITE_PASSWORD" ]; then
   exit 1
 fi
 # A snapshot from scripts/pack-hosted-data.ts, uploaded to the volume, replaces the hosted data.
-if [ -f data/hosted-data.tar.gz ]; then
+# An upload that did not finish (a full volume, a dropped connection) leaves a cut-off file.
+# Check the whole pack reads before touching the database; otherwise the restore would set
+# the live db aside, fail halfway and leave the site down. The file stays in place so the
+# next upload with --overwrite replaces it.
+if [ -f data/hosted-data.tar.gz ] && ! tar tzf data/hosted-data.tar.gz >/dev/null 2>&1; then
+  echo "data/hosted-data.tar.gz is incomplete or damaged, so it was not restored. The site keeps its current data; upload the pack again." >&2
+elif [ -f data/hosted-data.tar.gz ]; then
   echo "Restoring data/hosted-data.tar.gz."
   # The database the site had is set aside, never deleted: approvals and edits made on the
   # site since the last snapshot would otherwise be gone for good (D-050).
