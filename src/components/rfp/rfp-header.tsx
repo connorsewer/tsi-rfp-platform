@@ -115,7 +115,8 @@ export function RfpHeader({
             </a>
           )}
         </Fact>
-        <Fact term="Owner">
+        {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
+        <Fact term="Owner" className="max-sm:hidden">
           <span className="font-medium text-foreground">{owner ?? "Unassigned"}</span>
           <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} roster={roster} compact />
         </Fact>
