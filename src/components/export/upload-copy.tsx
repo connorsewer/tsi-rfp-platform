@@ -13,7 +13,7 @@ type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; hr
  * changed anything, the review of those changes opens. Nothing is applied until a person
  * accepts it there.
  */
-export function UploadCopy({ upload, label = "Upload edited copy", variant = "outline" }: { upload: Upload; label?: string; variant?: "outline" | "default" }) {
+export function UploadCopy({ upload, label = "Upload edited copy", variant = "outline", size }: { upload: Upload; label?: string; variant?: "outline" | "default"; size?: "sm" }) {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -47,7 +47,7 @@ export function UploadCopy({ upload, label = "Upload edited copy", variant = "ou
           if (file) send(file);
         }}
       />
-      <Button type="button" variant={variant} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
+      <Button type="button" variant={variant} size={size} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
         {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : <FileUp aria-hidden className="size-3.5" />}
         {pending ? "Reading the document" : label}
       </Button>
