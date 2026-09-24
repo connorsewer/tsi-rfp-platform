@@ -9,7 +9,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
-import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, lobFilter } from "./draft";
+import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport } from "./draft";
 import { withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
@@ -195,6 +195,26 @@ describe("enforceFrozenCitations", () => {
     expect(claims[1]).toEqual({ claim_text: "Invented.", source_ids: ["a"], support_class: "unsupported" });
     expect(rejected).toEqual(["ghost"]);
     expect(unsupported).toEqual(["Invented."]);
+  });
+});
+
+describe("yes/no answers carry their support", () => {
+  const id = "9d4bc1b3-dbb6-4856-bb5b-b9a5b42df36d";
+  const claims = [
+    { claim_text: "The requirement asks for a licence.", source_ids: [], support_class: "unsupported" as const },
+    { claim_text: "TSI Canada holds Saskatchewan Collection Agent Licence No. SK-CA-2291.", source_ids: [id], support_class: "direct_source" as const },
+  ];
+  it("adds the first supported claim, cited, after a bare Yes or No", () => {
+    expect(withYesNoSupport("Yes.", claims, "yes_no")).toBe(`Yes. TSI Canada holds Saskatchewan Collection Agent Licence No. SK-CA-2291. [${id}]`);
+    expect(withYesNoSupport(" no ", claims, "yes_no")).toBe(`no. TSI Canada holds Saskatchewan Collection Agent Licence No. SK-CA-2291. [${id}]`);
+  });
+  it("leaves an answer that already says why, other types, and a bare answer with no support", () => {
+    expect(withYesNoSupport(`Yes. TSI holds it. [${id}]`, claims, "yes_no")).toBe(`Yes. TSI holds it. [${id}]`);
+    expect(withYesNoSupport("Yes.", claims, "narrative")).toBe("Yes.");
+    expect(withYesNoSupport("Yes.", claims.slice(0, 1), "yes_no")).toBe("Yes.");
+  });
+  it("tells the drafter", () => {
+    expect(formatConstraints({ response_type: "yes_no", character_limit: null, page_limit: null, answer_slot: null } as never)).toContain("A bare Yes or No is not an answer.");
   });
 });
 
