@@ -1,0 +1,161 @@
+import type { Db } from "@/lib/domain/db";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { OutcomeSignal } from "@/lib/outcomes/signals";
+import { outcomeSignals } from "@/lib/outcomes/signals";
+import { expandQuery, expansionText } from "./expand";
+import { searchContent, type SearchHit, type SearchOptions } from "./search";
+
+/**
+ * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search
+ * finds entries that share the buyer's words; the expanded search finds entries that use other
+ * words for the same thing (expand.ts); the meaning search (D-081) finds entries close in meaning.
+ * Each finds its own top 20 and the pool is their union, so a list that finds nothing new costs
+ * nothing. The pool's order only matters when Jev can't read: then it is a rank fusion with the
+ * buyer's own words first on ties.
+ */
+
+/** Each way of finding reads this deep. */
+export const ARM_DEPTH = 20;
+/** Jev reads at most this many (was 20 before D-080). */
+export const POOL_SIZE = 30;
+/** Reciprocal rank fusion constant (Cormack et al. 2009). Only orders the pool when Jev can't read. */
+const RRF_K = 60;
+
+export type CandidateArm = "words" | "expanded" | "meaning";
+
+export interface PoolHit extends SearchHit {
+  /** Which ways of finding returned it, with its 1-based place in each. */
+  found_by: Partial<Record<CandidateArm, number>>;
+}
+
+export type CandidateFilters = Pick<SearchOptions, "lob" | "domains" | "trust" | "usableOnly">;
+
+/** A meaning search: the ids of the closest usable entries, best first. Supplied by embeddings.ts once it exists. */
+export type MeaningSearch = (question: string, filters: CandidateFilters, limit: number) => Promise<string[]>;
+
+export interface PoolInput {
+  question: string;
+  filters: CandidateFilters;
+  /** Other words for the question (expand.ts). Empty skips the expanded search. */
+  expansion?: string[];
+  /** Ids from the meaning search, best first. */
+  meaning?: string[];
+  depth?: number;
+  pool?: number;
+  signals?: Map<string, OutcomeSignal>;
+}
+
+/** Pure pooling over already-found lists; the unit tests and the retrieval test call this directly. */
+export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {
+  const depth = input.depth ?? ARM_DEPTH;
+  const pool = input.pool ?? POOL_SIZE;
+  const signals = input.signals ?? outcomeSignals(db);
+  const base = { ...input.filters, limit: depth, signals };
+  const words = searchContent(db, { ...base, query: input.question });
+  const extra = input.expansion?.length ? expansionText(input.expansion) : "";
+  // The other words go first: the word search keeps at most 40 terms, and a long requirement would crowd them out.
+  const expanded = extra ? searchContent(db, { ...base, query: `${extra} ${input.question}` }) : [];
+
+  const hasExpansion = expanded.length > 0;
+  const byId = new Map<string, PoolHit>();
+  const score = new Map<string, number>();
+  const add = (arm: CandidateArm, ids: string[], hit: (id: string) => SearchHit | undefined) => {
+    ids.forEach((id, i) => {
+      const h = byId.get(id) ?? (() => {
+        const found = hit(id);
+        if (!found) return undefined;
+        const created: PoolHit = { ...found, found_by: {} };
+        byId.set(id, created);
+        return created;
+      })();
+      if (!h) return;
+      h.found_by[arm] = i + 1;
+      // The expanded search (the buyer's words plus the other words) and the meaning search order the
+      // pool; the buyer's words alone only add what both missed, at the end. On made-up data (D-080)
+      // the words alone found the answer in the top 5 for 70% of questions, the expanded search 92%.
+      const leads = arm !== "words" || !hasExpansion;
+      if (leads) score.set(id, (score.get(id) ?? 0) + (arm === "meaning" ? 0.999 : 1) / (RRF_K + i + 1));
+      else if (!score.has(id)) score.set(id, -1 + 1 / (RRF_K + i + 1));
+    });
+  };
+  const hitIn = (list: SearchHit[]) => (id: string) => list.find((h) => h.content_item_id === id);
+  // Leading lists first, so the buyer's words alone only fill in behind them.
+  add("expanded", expanded.map((h) => h.content_item_id), hitIn(expanded));
+  if (input.meaning?.length) {
+    const meaningIds = input.meaning.slice(0, depth);
+    const known = new Map([...words, ...expanded].map((h) => [h.content_item_id, h] as const));
+    const missing = meaningIds.filter((id) => !known.has(id));
+    const rows = missing.length ? meaningRows(db, missing) : new Map<string, SearchHit>();
+    add("meaning", meaningIds, (id) => known.get(id) ?? rows.get(id));
+  }
+  add("words", words.map((h) => h.content_item_id), hitIn(words));
+  return [...byId.values()]
+    .sort((a, b) => (score.get(b.content_item_id) ?? 0) - (score.get(a.content_item_id) ?? 0))
+    .slice(0, pool)
+    .map((h, i) => ({ ...h, lexical_rank: i + 1 }));
+}
+
+export interface FindInput {
+  question: string;
+  filters: CandidateFilters;
+  rfp_id: string | null;
+  correlation_id: string;
+  depth?: number;
+  pool?: number;
+  signals?: Map<string, OutcomeSignal>;
+  /** False skips the expansion call (the library's type-ahead never expands). */
+  expand?: boolean;
+}
+
+export interface FindDeps {
+  gateway?: Partial<Pick<AiGateway, "generate">>;
+  meaning?: MeaningSearch;
+}
+
+/** Expands (cached), searches by meaning when vectors exist, and pools. Never throws for a missing AI piece. */
+export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): Promise<PoolHit[]> {
+  const depth = input.depth ?? ARM_DEPTH;
+  const [expansion, meaning] = await Promise.all([
+    input.expand === false ? Promise.resolve([] as string[]) : expandQuery(db, deps.gateway, input.question, { rfp_id: input.rfp_id, correlation_id: input.correlation_id }),
+    deps.meaning ? deps.meaning(input.question, input.filters, depth).catch(() => [] as string[]) : Promise.resolve([] as string[]),
+  ]);
+  return poolCandidates(db, { question: input.question, filters: input.filters, expansion, meaning, depth, pool: input.pool, signals: input.signals });
+}
+
+/** SearchHit fields for entries only the meaning search found. */
+function meaningRows(db: Db, ids: string[]): Map<string, SearchHit> {
+  const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+  const rows = client
+    .prepare(
+      `SELECT content_item_id, title, content_hash, trust_status, usage_count, origin, line_of_business_tags, domain_tags,
+              substr(content_text_or_reference, 1, 200) AS snippet
+       FROM content_items WHERE content_item_id IN (${ids.map(() => "?").join(", ")})`,
+    )
+    .all(...ids) as Array<Record<string, unknown>>;
+  const arr = (v: unknown) => {
+    try {
+      const p: unknown = JSON.parse(String(v ?? "[]"));
+      return Array.isArray(p) ? p.map(String) : [];
+    } catch {
+      return [];
+    }
+  };
+  return new Map(
+    rows.map((r) => [
+      String(r.content_item_id),
+      {
+        content_item_id: String(r.content_item_id),
+        title: String(r.title),
+        content_hash: String(r.content_hash),
+        trust_status: String(r.trust_status),
+        usage_count: (r.usage_count as number | null) ?? null,
+        origin: String(r.origin),
+        line_of_business_tags: arr(r.line_of_business_tags),
+        domain_tags: arr(r.domain_tags),
+        lexical_rank: 0,
+        score: null,
+        snippet: String(r.snippet ?? ""),
+      },
+    ]),
+  );
+}

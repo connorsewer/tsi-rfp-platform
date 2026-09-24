@@ -60,8 +60,12 @@ export function indexContentItems(db: Db, rows: Iterable<FtsRow>): number {
   return n;
 }
 
-/** Rebuilds the whole index from `content_items`. */
-export function reindexAll(db: Db): number {
+/**
+ * Rebuilds the whole index from `content_items`. `omitAlternates` leaves the importer's alternate
+ * questions out of the tags column, so the retrieval test (retrieve/eval.ts) can ask them as
+ * held-out questions on a copy of the database. The app never passes it.
+ */
+export function reindexAll(db: Db, opts: { omitAlternates?: boolean } = {}): number {
   const client = rawClient(db);
   ensureFts(db);
   client.exec(`DELETE FROM content_fts`);
@@ -77,7 +81,7 @@ export function reindexAll(db: Db): number {
       content_item_id: r.content_item_id,
       title: r.title,
       body: r.body,
-      tags: tagText(metadataTagText(r.metadata), r.line_of_business_tags, r.domain_tags),
+      tags: tagText(metadataTagText(r.metadata, { source: true, derived: true, alternates: !opts.omitAlternates }), r.line_of_business_tags, r.domain_tags),
     })),
   );
 }
@@ -88,12 +92,12 @@ export function reindexAll(db: Db): number {
  * `derived` covers what later passes add (the tagging pass's summary, the phrasings of
  * duplicates folded into this item). A re-index that forgets these loses recall silently.
  */
-export function metadataTagText(metadata: unknown, parts: { source?: boolean; derived?: boolean } = { source: true, derived: true }): string {
+export function metadataTagText(metadata: unknown, parts: { source?: boolean; derived?: boolean; alternates?: boolean } = { source: true, derived: true }): string {
   const m = (typeof metadata === "string" ? safeJson(metadata) : metadata) as Record<string, unknown> | null;
   if (!m || typeof m !== "object") return "";
   const str = (v: unknown) => (typeof v === "string" ? v : Array.isArray(v) ? v.filter((x) => typeof x === "string").join(" ") : "");
   const out: string[] = [];
-  if (parts.source) out.push(str(m.tags), str(m.alternate_questions), str(m.library_tags), str(m.collections), str(m.keywords));
+  if (parts.source) out.push(str(m.tags), parts.alternates === false ? "" : str(m.alternate_questions), str(m.library_tags), str(m.collections), str(m.keywords));
   if (parts.derived) {
     const e = m.enrichment as { summary?: unknown } | undefined;
     const r = m.refine as { variant_questions?: unknown } | undefined;

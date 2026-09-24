@@ -1,10 +1,11 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { content_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { lobFilter } from "@/lib/draft/draft";
 import { rerankWithJudge } from "@/lib/retrieve/rerank";
-import { searchContent } from "@/lib/retrieve/search";
+import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
+import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
+import { outcomeSignals } from "@/lib/outcomes/signals";
 import { COVERAGE_LEVELS, type CoverageLevel } from "./coverage-words";
 
 export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-words";
@@ -12,9 +13,10 @@ export { COVERAGE_LEVELS, COVERAGE_WORDS, type CoverageLevel } from "./coverage-
 /**
  * D-069 (audit A-06). How much of an RFP the library already answers, read once the questions
  * are extracted and before anyone drafts. Each question goes through drafting's own retrieval
- * (the same words, lines of business and usable entries) and Jev reads the top 20 against it.
- * Nothing is frozen and nothing is written but one `library.coverage_read` event, so the read
- * costs Jev calls only; drafting later reuses Jev's reads of the same question (D-063 cache).
+ * (the same pooled candidates, lines of business and usable entries, D-080) and Jev reads them
+ * against it. Nothing is frozen and nothing is written but one `library.coverage_read` event. The
+ * read costs Jev calls and one cached fast-tier expansion per question; drafting later reuses
+ * both (D-063 cache, expand.ts).
  *
  * A question is covered by an approved entry when an approved entry answers it well (Jev 4 or
  * 5); "unreviewed only" when only entries nobody approved do; "partly" when the best answer
@@ -69,7 +71,7 @@ async function inTurns<T, R>(items: T[], width: number, fn: (t: T) => Promise<R>
 }
 
 /** Reads the library against every question of the RFP and records the result. Throws when Jev read nothing. */
-export async function readCoverage(db: Db, gateway: Pick<AiGateway, "judge"> | undefined, rfp_id: string, correlation_id: string, opts: { width?: number } = {}): Promise<CoverageRead> {
+export async function readCoverage(db: Db, gateway: RetrieveGateway | undefined, rfp_id: string, correlation_id: string, opts: { width?: number; meaning?: MeaningSearch } = {}): Promise<CoverageRead> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) throw new Error("No such RFP.");
   const questions = db
@@ -80,11 +82,12 @@ export async function readCoverage(db: Db, gateway: Pick<AiGateway, "judge"> | u
     .all();
   if (!questions.length) throw new Error("There are no questions to read the library against yet.");
   const lob = lobFilter(rfp.line_of_business, rfp.entity);
+  const signals = outcomeSignals(db);
 
   const read = await inTurns(questions, opts.width ?? 4, async (q) => {
     // Drafting's retrieval, word for word, so its Jev read is the one drafting reuses.
-    const hits = searchContent(db, { query: q.text, lob, usableOnly: true, limit: 20 });
-    const ranked = await rerankWithJudge(gateway, q.text, hits, { rfp_id, correlation_id, db, topN: 20 });
+    const hits = await findCandidates(db, { gateway, meaning: opts.meaning }, { question: q.text, filters: { lob, usableOnly: true }, rfp_id, correlation_id, signals });
+    const ranked = await rerankWithJudge(gateway, q.text, hits, { rfp_id, correlation_id, db, topN: POOL_SIZE });
     const level = coverageLevel(ranked);
     const strong = ranked.filter((h) => h.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Number(APPROVED.has(b.trust_status)) - Number(APPROVED.has(a.trust_status)));
     const top = level === "approved" ? strong.find((h) => APPROVED.has(h.trust_status) && (h.score ?? 0) >= COVERS) : strong[0];

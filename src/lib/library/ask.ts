@@ -5,18 +5,19 @@ import { ai_runs, content_items } from "@/lib/domain/schema";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
 import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
-import { searchContent } from "@/lib/retrieve/search";
+import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
+import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
 import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
 
 /**
  * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
- * way drafting would. Words find the usable entries, Jev reads the top 20 against the question
+ * way drafting would. The pooled search finds the usable entries (D-080), Jev reads them against the question
  * and the best five show with how well each answers it. A composed answer is optional, costs a
  * reasoning-tier call, cites only those five, and is marked suggested: nothing is saved.
  */
 
-/** Entries Jev reads; the same depth drafting's retrieval reads. */
-const READ = 20;
+/** Entries Jev reads; the same pool drafting's retrieval reads (D-080). */
+const READ = POOL_SIZE;
 /** Entries shown. */
 export const ASK_SHOWN = 5;
 
@@ -39,8 +40,8 @@ export interface AskResult {
   matched: number;
 }
 
-export async function askLibrary(db: Db, gateway: Pick<AiGateway, "judge"> | undefined, question: string, correlation_id: string): Promise<AskResult> {
-  const found = searchContent(db, { query: question, usableOnly: true, limit: READ });
+export async function askLibrary(db: Db, gateway: RetrieveGateway | undefined, question: string, correlation_id: string, deps: { meaning?: MeaningSearch } = {}): Promise<AskResult> {
+  const found = await findCandidates(db, { gateway, meaning: deps.meaning }, { question, filters: { usableOnly: true }, rfp_id: null, correlation_id });
   const ranked = await rerankWithJudge(gateway, question, found, { rfp_id: null, correlation_id, db, topN: READ });
   const hits = ranked.slice(0, ASK_SHOWN).map((h) => ({
     content_item_id: h.content_item_id,
