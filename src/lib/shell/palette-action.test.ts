@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const auth = vi.hoisted(() => ({ value: null as string | null }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(auth.value ? { authorization: auth.value } : {}) }));
 vi.mock("@/lib/domain/db", () => ({ getDb: () => ({}) }));
+vi.mock("@/lib/today/acts", () => ({ openActs: () => [] }));
 vi.mock("./palette", () => ({ searchPalette: () => ({ rfps: [{ id: "rfp:1", label: "SGI RFP 26-26" }], requirements: [], library: [] }) }));
 
 import { searchPaletteAction } from "./palette-action";
