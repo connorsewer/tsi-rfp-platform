@@ -5,6 +5,7 @@ import { document_chunks } from "@/lib/domain/schema";
 import type { SourceLocator } from "@/lib/domain/source-reference";
 import { CITATION_DESCRIPTIONS, CITATION_OPTIONS, CITATION_QUESTION } from "@/lib/draft/citation-check";
 import { mapLimit } from "@/lib/concurrency";
+import { readChoice } from "@/lib/ai-gateway/judge-read";
 
 /**
  * D-031. Each field the extractor reports as found is read back by Jev against the passage it
@@ -85,9 +86,9 @@ export async function checkFields(
   const reads = new Map<string, FieldRead>();
   await mapLimit(pairs, 4, async ({ field_name, claim, passage }) => {
     try {
-      const result = await gateway.judge({ claim, source_passage: passage }, [question], { rfp_id, correlation_id });
-      const answer = result.answers.find((a) => a.id === "citation");
-      if (!answer || answer.kind !== "choice") return;
+      const result = await gateway.judge({ claim, source_passage: passage }, [question], { rfp_id, correlation_id, cache: true });
+      const answer = readChoice(result, "citation");
+      if (!answer) return;
       const prev = reads.get(field_name);
       reads.set(field_name, {
         supports: Math.max(prev?.supports ?? 0, answer.probabilities.supports ?? 0),

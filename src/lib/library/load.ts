@@ -20,6 +20,7 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
       used: content_items.usage_count,
       lastUsed: content_items.last_used_at,
       lastReviewed: content_items.last_reviewed_at,
+      content_hash: content_items.content_hash,
       nextReview: content_items.next_review_due_at,
       owner: content_items.owner_id,
       origin: content_items.origin,
@@ -36,7 +37,9 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
         'enrichment', json_object(
           'out_of_date', json_extract(${content_items.metadata}, '$.enrichment.out_of_date'),
           'client_specific', json_extract(${content_items.metadata}, '$.enrichment.client_specific'),
+          'content_hash', json_extract(${content_items.metadata}, '$.enrichment.content_hash'),
           'at', json_extract(${content_items.metadata}, '$.enrichment.at')),
+        'stale_read', json(json_extract(${content_items.metadata}, '$.stale_read')),
         'facts_check', json_object(
           'flags', json(coalesce(json_extract(${content_items.metadata}, '$.facts_check.flags'), '[]')),
           'at', json_extract(${content_items.metadata}, '$.facts_check.at')),
@@ -46,22 +49,23 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
     })
     .from(content_items)
     .all()
-    .map(({ storedShelf, flagsJson, ...r }) => {
+    .map(({ storedShelf, flagsJson, content_hash, ...r }) => {
       const m = JSON.parse(flagsJson) as {
         refine: Record<string, unknown>;
         enrichment: Record<string, unknown>;
+        stale_read: Record<string, unknown> | null;
         facts_check: Record<string, unknown>;
         family: Record<string, unknown>;
         not_in_export: number;
         heavy_use: number;
       };
-      const metadata = { refine: m.refine, enrichment: m.enrichment, facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}) };
+      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}) };
       return {
         ...r,
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-        cleanup: cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed }),
+        cleanup: cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }),
         heavy: !!m.heavy_use,
       };
     });

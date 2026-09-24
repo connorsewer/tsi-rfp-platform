@@ -1,6 +1,7 @@
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import type { GATE_SYSTEM_CLASSIFICATION } from "@/lib/domain/enums";
 import { mapLimit } from "@/lib/concurrency";
+import { readChoice } from "@/lib/ai-gateway/judge-read";
 
 /**
  * D-038. A second opinion on each gate AI-TASK-005 writes: Jev reads the mandatory requirement
@@ -62,10 +63,10 @@ export async function judgeGates(
   const reads = new Map<string, GateRead>();
   await mapLimit(gates, 4, async ({ requirement_id, text }) => {
     try {
-      const result = await gateway.judge({ requirement: text, tsi_facts: facts }, [question], opts);
-      const a = result.answers.find((x) => x.id === "gate");
-      if (!a || a.kind !== "choice" || !(a.choice in OPTIONS)) return;
-      reads.set(requirement_id, { choice: a.choice, probability: a.probabilities[a.choice] ?? 0, calibrated: result.calibrated });
+      const result = await gateway.judge({ requirement: text, tsi_facts: facts }, [question], { ...opts, cache: true });
+      const a = readChoice(result, "gate");
+      if (!a || !(a.choice in OPTIONS)) return;
+      reads.set(requirement_id, { choice: a.choice, probability: a.probability, calibrated: result.calibrated });
     } catch {
       // Judge unavailable for this gate. The assessor's read stands.
     }

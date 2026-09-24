@@ -1,8 +1,6 @@
-import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeAnswer, JudgeQuestion } from "@/lib/ai-gateway/contracts";
-import { judgePromptHash } from "@/lib/ai-gateway/judge";
-import { ai_runs } from "@/lib/domain/schema";
+import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { mapLimit } from "@/lib/concurrency";
 import { policy } from "@/config/policy";
 import { LOSS_THEMES, type LossTheme } from "./lessons";
@@ -36,16 +34,7 @@ function themesFrom(answers: JudgeAnswer[], accept: number): LossTheme[] {
   return hits.length ? hits : ["other"];
 }
 
-function storedRead(db: Db, text: string): JudgeAnswer[] | null {
-  const row = db
-    .select({ output: ai_runs.output })
-    .from(ai_runs)
-    .where(and(eq(ai_runs.prompt_hash, judgePromptHash({ loss_reason: text }, LOSS_QUESTIONS)), eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok")))
-    .orderBy(desc(ai_runs.generated_at))
-    .get();
-  const answers = (row?.output as { answers?: JudgeAnswer[] } | null)?.answers;
-  return answers?.length ? answers : null;
-}
+const storedRead = (db: Db, text: string): JudgeAnswer[] | null => storedJudgeRead(db, { loss_reason: text }, LOSS_QUESTIONS)?.answers ?? null;
 
 /** Jev's themes per loss text: stored reads first, then up to `READS_PER_VIEW` new ones. */
 export async function readLossThemes(

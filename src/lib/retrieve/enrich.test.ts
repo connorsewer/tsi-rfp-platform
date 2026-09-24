@@ -39,6 +39,8 @@ function fakeDeps(db: Db, costPerSummary = 0.001): EnrichDeps & { calls: { judge
         answers: questions.map((q): JudgeAnswer =>
           q.id === "topic"
             ? { kind: "choice", id: q.id, choice: "information_security", probabilities: { information_security: 0.91 } }
+            : q.id === "stale"
+              ? { kind: "choice", id: q.id, choice: "likely_stale", probabilities: { likely_stale: 0.95, current: 0.05 } }
             : q.kind === "choice" && q.id === "subject"
               ? { kind: "choice", id: q.id, choice: q.options[0], probabilities: { [q.options[0]]: 0.8 } }
             : q.id === "lob"
@@ -93,12 +95,15 @@ describe("enrichLibrary", () => {
     const deps = fakeDeps(db);
     const r = await enrichLibrary(db, deps, { concurrency: 1 });
     expect(r.done).toBe(2);
-    expect(deps.calls).toEqual({ judge: 2, summarize: 2 });
+    // A-05: the tagging read and the library's one out-of-date read, per item.
+    expect(deps.calls).toEqual({ judge: 4, summarize: 2 });
+    expect(r.out_of_date).toBe(2);
 
     const mfa = db.select().from(content_items).where(eq(content_items.content_item_id, items.mfa.content_item_id)).get()!;
     expect(mfa.domain_tags).toContain("information_security");
     expect(mfa.metadata).toMatchObject({ enrichment: { summary: "About Describe your MFA.", topics_added: ["information_security"], lob_suggestion: { value: "OTHER", probability: 0.6 } } });
     expect(mfa.trust_status).toBe("imported_unreviewed");
+    expect(mfa.metadata).toMatchObject({ stale_read: { content_hash: mfa.content_hash, probability: 0.95, calibrated: true } });
 
     const coi = db.select().from(content_items).where(eq(content_items.content_item_id, items.coi.content_item_id)).get()!;
     expect(coi.next_review_due_at).toBe("2027-04-01");
@@ -107,7 +112,7 @@ describe("enrichLibrary", () => {
     const again = await enrichLibrary(db, deps, { concurrency: 1 });
     expect(again.done).toBe(0);
     expect(again.already_done).toBe(2);
-    expect(deps.calls.judge).toBe(2);
+    expect(deps.calls.judge).toBe(4);
   });
 
   it("gives an unreviewed answer whose title isn't a question the plain question, reads the SME subject, and asks about the bid it was written for (D-045)", async () => {
