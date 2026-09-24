@@ -13,6 +13,8 @@ import { draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import { define, untrusted, type Op } from "./ops";
 import { agentSpendToday } from "./spend";
+import { fileRequest, requestsFor } from "./requests";
+import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 
 /**
  * Work and propose ops (agent phase 1). Each wraps the same library function the app's own
@@ -205,5 +207,43 @@ export const PROPOSE_OPS: Op[] = [
       if (dry_run) return { would: "confirm", field: f.field_name, from: untrusted(f.extracted_value), to: value };
       return confirmField(db, { extracted_field_id, human_value: value, confirmed_by: agent.actor_id });
     },
+  }),
+];
+
+export const ASK_OPS: Op[] = [
+  define({
+    name: "ask_person",
+    title: "Ask a person to do something",
+    description:
+      "Files a request in the person's Today for an act only a person may do: approve answers, record the pursue decision, set the tier, promote library entries, send a review link or authorize the submission. The person does it; you can't. For approve_answers pass the response_item_ids; the person can approve them all from the card.",
+    kind: "ask",
+    input: {
+      kind: z.enum(AGENT_REQUEST_KIND),
+      summary: z.string().min(5).max(200).describe("One line the person reads first, e.g. 'Approve 33 clean answers on Denver Health'."),
+      rationale: z.string().max(2000).optional().describe("Why you think the person should say yes: checks run, flags left, what you changed."),
+      rfp_id: z.string().optional(),
+      object_ids: z.array(z.string()).max(100).optional().describe("Answers (response_item_id) or library entries (content_item_id) the ask is about."),
+    },
+    run: ({ db, agent }, input) => {
+      const r = fileRequest(db, { ...input, agent_name: agent.name, on_behalf_of: agent.on_behalf_of });
+      return r.ok ? { request_id: r.request.request_id, status: r.request.status, open_in_app: r.open_in_app } : { error: r.error };
+    },
+  }),
+  define({
+    name: "my_requests",
+    title: "My requests",
+    description: "This agent's requests to people and how each ended: open, done, declined or withdrawn, with who decided and when.",
+    kind: "read",
+    input: {},
+    run: ({ db, agent }) =>
+      requestsFor(db, agent.name).map((r) => ({
+        request_id: r.request_id,
+        kind: r.kind,
+        summary: r.summary,
+        status: r.status,
+        decided_by: r.decided_by,
+        decided_at: r.decided_at,
+        note: r.decision_note,
+      })),
   }),
 ];

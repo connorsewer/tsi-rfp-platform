@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { AGENT_LANE } from "@/lib/domain/enums";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { correlationPrefix, ensureAgentBudget } from "./spend";
-import { PROPOSE_OPS, WORK_OPS } from "./write-ops";
+import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
-export const OPS: Op[] = [...READ_OPS, ...WORK_OPS, ...PROPOSE_OPS];
+export const OPS: Op[] = [...READ_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
 
-export const LANES: readonly OpKind[] = ["read", "work", "propose"];
+export const LANES: readonly OpKind[] = AGENT_LANE;
 
 export function findOp(name: string): Op | undefined {
   return OPS.find((o) => o.name === name);

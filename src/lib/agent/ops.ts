@@ -2,6 +2,7 @@ import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { AGENT_LANE } from "@/lib/domain/enums";
 import { content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { requirementsView } from "@/lib/extract/requirements-view";
@@ -22,7 +23,8 @@ import { agentSpendToday } from "./spend";
  * - read: no model calls, no writes.
  * - work: spends AI money inside the agent's daily cap (./spend.ts) and the site's ceiling.
  * - propose: writes, but only reversible, versioned changes a person can undo or overrule.
- * There is no lane for the always-human list (AGENTS.md rule 12): no op approves, decides,
+ * - ask: files a request in Today for something only a person may do (./requests.ts).
+ * No lane does the always-human list (AGENTS.md rule 12): no op approves, decides,
  * promotes, dispatches or submits, whoever calls it.
  *
  * Text that came from a buyer's document is untrusted (AGENTS.md rule 6). It goes out inside
@@ -30,7 +32,7 @@ import { agentSpendToday } from "./spend";
  * from instructions.
  */
 
-export type OpKind = "read" | "work" | "propose";
+export type OpKind = (typeof AGENT_LANE)[number];
 
 /** Who is calling. Agents act as themselves, on behalf of a named person. */
 export interface AgentIdentity {

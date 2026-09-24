@@ -1,0 +1,68 @@
+"use client";
+
+import { Bot } from "lucide-react";
+import Link from "next/link";
+import { useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { decideRequestAction } from "@/app/settings/agents/actions";
+
+export interface AgentRequestView {
+  request_id: string;
+  agent_name: string;
+  kind: string;
+  kind_label: string;
+  summary: string;
+  rationale: string | null;
+  objects: number;
+  rfp_name: string | null;
+  href: string;
+  created_at: string;
+}
+
+/**
+ * D-079. "Your agent asks": one request an agent filed for something only a person may do.
+ * Answers are approved from the card, each as the person; everything else opens its page.
+ * The agent's own words are shown as a quote, never as the app's.
+ */
+export function AgentRequestCard({ r }: { r: AgentRequestView }) {
+  const [pending, start] = useTransition();
+  const act = (decision: "approve" | "done" | "decline") =>
+    start(async () => {
+      const res = await decideRequestAction({ request_id: r.request_id, decision });
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+    });
+  return (
+    <article className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
+      <div className="flex items-start gap-2.5">
+        <Bot aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-meta text-muted-foreground">
+            agent.{r.agent_name} asks · {r.kind_label}
+            {r.rfp_name && ` · ${r.rfp_name}`}
+          </p>
+          <h3 className="text-table font-semibold text-pretty">{r.summary}</h3>
+          {r.rationale && <blockquote className="border-l-2 border-border pl-2.5 text-table text-pretty whitespace-pre-line text-muted-foreground">{r.rationale}</blockquote>}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 pl-6.5">
+        {r.kind === "approve_answers" ? (
+          <Button size="sm" disabled={pending} onClick={() => act("approve")}>
+            Approve {r.objects} {r.objects === 1 ? "answer" : "answers"}
+          </Button>
+        ) : (
+          <Button size="sm" variant="secondary" disabled={pending} onClick={() => act("done")}>
+            Mark done
+          </Button>
+        )}
+        <Link href={r.href} className="inline-flex h-7 items-center rounded-sm px-2.5 text-table text-link hover:underline">
+          {r.kind === "approve_answers" ? "Review first" : "Open"}
+        </Link>
+        <Button size="sm" variant="ghost" disabled={pending} onClick={() => act("decline")}>
+          Decline
+        </Button>
+      </div>
+    </article>
+  );
+}
