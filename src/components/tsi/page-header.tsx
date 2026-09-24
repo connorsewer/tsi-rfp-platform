@@ -69,7 +69,8 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1", className)}>
-      <div className="flex min-w-0 items-baseline gap-2">
+      {/* The facts wrap under the title when both don't fit, rather than squeezing it onto two lines. */}
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <Tag id={id} className={cn("font-semibold", Tag === "h2" ? "text-title-sm" : "text-table")}>
           {title}
         </Tag>
