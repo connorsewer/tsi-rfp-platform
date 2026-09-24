@@ -42,7 +42,7 @@ export function DraftSmeSheet({
         Draft SME question
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md">
+        <SheetContent side="right">
           <SheetHeader>
             <SheetTitle>Draft SME question</SheetTitle>
             <SheetDescription>One model call writes the question. It then waits for your dispatch approval; nothing is sent.</SheetDescription>

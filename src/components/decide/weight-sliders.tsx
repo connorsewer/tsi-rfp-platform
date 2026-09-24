@@ -25,14 +25,14 @@ export function WeightSliders({
   const scored = DIMENSIONS.filter((d) => typeof scores[d] === "number");
 
   if (scored.length === 0) {
-    return <p className="text-[13px] text-pretty text-muted-foreground">The judge didn&rsquo;t score this package, so there is nothing to re-weight.</p>;
+    return <p className="text-table text-pretty text-muted-foreground">The judge didn&rsquo;t score this package, so there is nothing to re-weight.</p>;
   }
 
   const moved = DIMENSIONS.some((d) => weights[d] !== initialWeights[d]);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-x-4 gap-y-2 text-[13px] sm:w-fit sm:grid-cols-[10rem_16rem_3rem]">
+      <div className="grid gap-x-4 gap-y-2 text-table sm:w-fit sm:grid-cols-[10rem_16rem_3rem]">
         {DIMENSIONS.map((dimension) => {
           const score = scores[dimension];
           const id = `weight_${dimension}`;
@@ -60,7 +60,7 @@ export function WeightSliders({
           );
         })}
       </div>
-      <p className="text-[13px] text-pretty">
+      <p className="text-table text-pretty">
         Under these weights: <b className="font-medium">{label(ranked.recommendation).toLowerCase()}</b>
         {ranked.weighted_score !== null && <span className="text-muted-foreground tabular-nums">, {ranked.weighted_score.toFixed(2)} of 5</span>}.{" "}
         <span className="text-muted-foreground">

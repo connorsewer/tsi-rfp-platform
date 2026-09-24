@@ -15,6 +15,7 @@ import { plainText } from "@/lib/text/rich";
 import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { typingIn } from "../keys";
 import { CopyAnswerButton } from "../copy-answer";
+import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 
 export interface VersionLine {
   version: number;
@@ -81,11 +82,12 @@ export function ContentEditor({
     setEditing(true);
   }, [title, body]);
 
-  const cancel = useCallback(() => {
-    if (dirty && !window.confirm("Discard your changes to this entry?")) return;
+  const { ask, dialog } = useDiscardConfirm();
+  const cancel = useCallback(async () => {
+    if (dirty && !(await ask("Discard your changes to this entry?"))) return;
     setEditing(false);
     setError(null);
-  }, [dirty]);
+  }, [dirty, ask]);
 
   const submit = useCallback((approve = false) => {
     if (!dirty || pending) return;
@@ -129,6 +131,7 @@ export function ContentEditor({
 
   return (
     <div className="flex flex-col gap-3">
+      {dialog}
       {(editable || history.length > 1 || copy) && !editing && (
         // The acts sit on the answer's left edge, where the eye already is; the version line goes to the right.
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-table text-muted-foreground">
@@ -287,7 +290,7 @@ export function SendEntryForReview({
         Send for review
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
+        <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Send for review</SheetTitle>
             <SheetDescription className="text-table">

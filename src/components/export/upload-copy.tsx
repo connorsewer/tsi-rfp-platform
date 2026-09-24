@@ -65,7 +65,7 @@ export function UploadCopy({
         <span className={labelClassName}>{pending ? "Reading the document" : label}</span>
       </Button>
       {error && (
-        <span role="alert" className="max-w-md text-[13px] text-pretty text-gov-contradicts">
+        <span role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
           {error}
         </span>
       )}

@@ -29,7 +29,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange }: { rfpName: s
 
   return (
     <Sheet open={open && !!card} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md">
+      <SheetContent side="right">
         <SheetHeader>
           <SheetTitle className="text-balance">{rfpName}</SheetTitle>
           <SheetDescription>Everything a backup person needs to pick this up, in four sentences.</SheetDescription>
@@ -39,7 +39,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange }: { rfpName: s
             {QUESTIONS.map(([key, term]) => (
               <div key={key}>
                 <dt className="text-xs font-medium text-muted-foreground">{term}</dt>
-                <dd className="mt-0.5 text-[15px] text-pretty">{card[key]}</dd>
+                <dd className="mt-0.5 text-reading text-pretty">{card[key]}</dd>
               </div>
             ))}
           </dl>

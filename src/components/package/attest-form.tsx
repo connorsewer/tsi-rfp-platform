@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
-const LABEL = "text-[13px] font-medium";
+const LABEL = "text-table font-medium";
 const CHECKBOX = "size-4 shrink-0 accent-foreground focus-visible:focus-ring";
 
 export interface ChecklistDefaults {
@@ -81,7 +81,7 @@ export function AttestForm({
         <legend className={`${LABEL} mb-1`}>What was checked in the portal</legend>
         <div className="grid gap-1.5">
           {PORTAL_CHECK_LABELS.map(([name, text]) => (
-            <label key={name} htmlFor={name} className="flex items-start gap-2 text-[13px]">
+            <label key={name} htmlFor={name} className="flex items-start gap-2 text-table">
               <input type="checkbox" id={name} name={name} defaultChecked={defaults?.checks[name] ?? false} className={`${CHECKBOX} mt-px`} />
               <span className="text-pretty">{text}</span>
             </label>
@@ -89,7 +89,7 @@ export function AttestForm({
         </div>
       </fieldset>
 
-      <label htmlFor="package_complete" className="flex items-start gap-2 text-[13px] font-medium">
+      <label htmlFor="package_complete" className="flex items-start gap-2 text-table font-medium">
         <input
           type="checkbox"
           id="package_complete"
@@ -135,7 +135,7 @@ export function AttestForm({
           Records as <b className="font-medium text-foreground">{actorName}</b>
         </span>
         {result && !result.ok && (
-          <p role="alert" className="basis-full text-[13px] text-gov-contradicts">
+          <p role="alert" className="basis-full text-table text-gov-contradicts">
             {result.message}
           </p>
         )}

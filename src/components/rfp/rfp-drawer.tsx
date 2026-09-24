@@ -69,7 +69,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
           side="right"
           initialFocus={title}
           finalFocus={trigger}
-          className={cn("w-[460px] max-w-full gap-0 overflow-y-auto p-0 data-[side=right]:data-ending-style:translate-x-8 data-[side=right]:data-starting-style:translate-x-8", SPRING)}
+          className={cn("gap-0 overflow-y-auto p-0 data-[side=right]:data-ending-style:translate-x-8 data-[side=right]:data-starting-style:translate-x-8", SPRING)}
         >
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle ref={title} tabIndex={-1} className="outline-none">

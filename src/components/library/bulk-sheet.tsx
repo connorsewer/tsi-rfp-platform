@@ -32,7 +32,7 @@ const TITLES: Record<BulkMode, string> = {
 };
 
 const ACTOR = "Nikki Parker";
-const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-[13px] font-normal outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
+const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus";
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
 /** Owner, topics, line of business and date come with Undo on the toast, for as long as it shows. */
@@ -83,7 +83,7 @@ function TagToggles({ field, items, value, onChange }: { field: TagField; items:
         };
         return (
           <li key={v}>
-            <label className="flex h-8 cursor-pointer items-center gap-2.5 rounded-sm px-1.5 text-[13px] hover:bg-surface-hover">
+            <label className="flex h-8 cursor-pointer items-center gap-2.5 rounded-sm px-1.5 text-table hover:bg-surface-hover">
               <Checkbox.Root
                 checked={now === "all"}
                 indeterminate={now === "some"}
@@ -109,7 +109,7 @@ function Picked({ items }: { items: LibraryRow[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, 5);
   return (
-    <div className="rounded-sm bg-surface-subtle px-2.5 py-2 text-[13px]">
+    <div className="rounded-sm bg-surface-subtle px-2.5 py-2 text-table">
       <ul className={cn("flex flex-col gap-0.5", all && "max-h-48 overflow-y-auto")}>
         {shown.map((r) => (
           <li key={r.id} className="truncate" title={r.title}>
@@ -142,7 +142,7 @@ export function BulkSheet({
 }) {
   return (
     <Sheet open={!!mode} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-[440px]">
+      <SheetContent side="right" className="gap-0">
         {mode && <Body key={mode} mode={mode} items={items} roster={roster} onClose={onClose} onDone={onDone} />}
       </SheetContent>
     </Sheet>
@@ -291,7 +291,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           <SheetTitle>{entries(held.length)} left for a closer look</SheetTitle>
           <SheetDescription>A check found something on each of these, so they weren&rsquo;t approved with the rest. Open each one and decide there.</SheetDescription>
         </SheetHeader>
-        <ul className="flex flex-col gap-1 overflow-y-auto px-4 text-[13px]">
+        <ul className="flex flex-col gap-1 overflow-y-auto px-4 text-table">
           {held.map((h) => (
             <li key={h.id} className="flex items-baseline gap-2">
               <Link href={`/content/${h.id}`} className="min-w-0 flex-1 truncate text-link hover:underline" title={h.title}>
@@ -369,7 +369,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
               Next review
               <input type="date" value={date} disabled={clearDate} onChange={(e) => setDate(e.target.value)} className={cn(SELECT, "w-44 disabled:opacity-50")} />
             </label>
-            <label className="flex items-center gap-2 text-[13px]">
+            <label className="flex items-center gap-2 text-table">
               <input type="checkbox" checked={clearDate} onChange={(e) => setClearDate(e.target.checked)} className="size-4 accent-(--primary)" />
               Clear the date instead
             </label>
@@ -453,7 +453,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         </label>
 
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 text-[13px] text-gov-contradicts">
+          <p role="alert" className="flex items-start gap-1.5 text-table text-gov-contradicts">
             <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             {error}
           </p>
@@ -461,7 +461,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       </div>
 
       <SheetFooter className="border-t border-border">
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-table text-muted-foreground">
           Records as <span className="text-foreground">{ACTOR}</span>
         </p>
         <div className="flex items-center gap-3">

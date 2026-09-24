@@ -602,7 +602,7 @@ export function AskExpertSheet({
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
-      <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
+      <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-table">
@@ -990,7 +990,7 @@ function WriteYourself({
   const over = characterLimit !== null && count > characterLimit;
   return (
     <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5 shadow-raised">
-      <label id={id} className="mb-2 block text-[13px] text-muted-foreground">
+      <label id={id} className="mb-2 block text-table text-muted-foreground">
         Your answer, saved as version 1 under your name
       </label>
       <RichTextEditor ariaLabelledBy={id} autoFocus value={text} onChange={setText} />
@@ -999,7 +999,7 @@ function WriteYourself({
         {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Checks run on it like any draft; it cites no library source unless you add one later.
       </p>
       {act.error && (
-        <p role="alert" className="mt-2 text-[13px] text-gov-contradicts">
+        <p role="alert" className="mt-2 text-table text-gov-contradicts">
           {act.error}
         </p>
       )}

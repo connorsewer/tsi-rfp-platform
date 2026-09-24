@@ -27,7 +27,7 @@ const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 export function FindReplaceSheet({ open, onOpenChange, ids, scope }: { open: boolean; onOpenChange: (v: boolean) => void; ids: string[]; scope: string }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-[560px]">
+      <SheetContent side="right" className="gap-0 data-[side=right]:w-sheet-wide">
         {open && <Body ids={ids} scope={scope} onClose={() => onOpenChange(false)} />}
       </SheetContent>
     </Sheet>
@@ -120,7 +120,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
             <Input value={replace} onChange={(e) => setReplace(e.target.value)} placeholder="TSI" className="font-normal" />
           </label>
         </div>
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-table">
           {(
             [
               ["Whole words", wholeWord, setWholeWord],
@@ -145,12 +145,12 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
             <p className={HELP}>Nothing changes until you apply.</p>
           </div>
         ) : preview.entries === 0 ? (
-          <p className="px-4 py-4 text-[13px] text-muted-foreground">
+          <p className="px-4 py-4 text-table text-muted-foreground">
             No entry has those words{preview.files ? `. ${entries(preview.files)} on the document shelves do; their text comes from the file.` : "."}
           </p>
         ) : (
           <>
-            <div className="flex items-center gap-2 px-4 py-2 text-[13px] text-muted-foreground">
+            <div className="flex items-center gap-2 px-4 py-2 text-table text-muted-foreground">
               <span>
                 {fmt(preview.occurrences)} {preview.occurrences === 1 ? "place" : "places"} in {entries(preview.entries)}
                 {preview.matches.length < preview.entries ? `, first ${fmt(preview.matches.length)} shown` : ""}
@@ -168,7 +168,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                       <input type="checkbox" checked={!off.has(m.id)} onChange={() => toggle(m.id)} className="mt-0.5 size-4 shrink-0 accent-(--primary)" />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="flex items-center gap-2">
-                          <Link href={`/content/${m.id}`} target="_blank" className="min-w-0 flex-1 truncate text-[13px] font-medium hover:underline" title={m.title}>
+                          <Link href={`/content/${m.id}`} target="_blank" className="min-w-0 flex-1 truncate text-table font-medium hover:underline" title={m.title}>
                             {m.title}
                           </Link>
                           {m.count > 1 && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{m.count} places</span>}
@@ -199,7 +199,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
           </>
         )}
         {error && (
-          <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-[13px] text-gov-contradicts">
+          <p role="alert" className="flex items-start gap-1.5 px-4 pt-3 text-table text-gov-contradicts">
             <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             {error}
           </p>
@@ -208,7 +208,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
 
       {fresh && preview.entries > 0 && (
         <SheetFooter className="border-t border-border">
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-table text-muted-foreground">
             Records as <span className="text-foreground">Nikki Parker</span>
             {backToReview > 0 && ` · ${entries(backToReview)} approved now will go back to review`}
           </p>

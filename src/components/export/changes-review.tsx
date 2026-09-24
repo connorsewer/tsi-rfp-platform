@@ -14,7 +14,7 @@ type Decide = (input: { change_id: string; decision: "accepted" | "rejected" }) 
 /** The document's words against the exported version: added words green, removed words struck. */
 export function Diff({ parts }: { parts: DiffPart[] }) {
   return (
-    <p className="text-[15px] leading-6 whitespace-pre-wrap text-pretty">
+    <p className="text-reading leading-6 whitespace-pre-wrap text-pretty">
       {parts.map((p, i) =>
         p.kind === "add" ? (
           <ins key={i} className="rounded-bar bg-diff-add text-foreground no-underline">
@@ -37,12 +37,12 @@ const noun = (r: ChangeRow) => (r.target_type === "content_item" ? "entry" : "an
 function Outcome({ row }: { row: ChangeRow }) {
   if (row.decision === "accepted")
     return (
-      <span className="text-[13px] text-gov-supports">
+      <span className="text-table text-gov-supports">
         Accepted{row.decided ? ` by ${row.decided}` : ""}
         {row.result_version ? `, saved as version ${row.result_version}` : ""}
       </span>
     );
-  return <span className="text-[13px] text-muted-foreground">Rejected{row.decided ? ` by ${row.decided}` : ""}; the {noun(row)} kept its words</span>;
+  return <span className="text-table text-muted-foreground">Rejected{row.decided ? ` by ${row.decided}` : ""}; the {noun(row)} kept its words</span>;
 }
 
 function ChangeCard({ row, decide, busy, onDecide }: { row: ChangeRow; decide: Decide; busy: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
@@ -56,7 +56,7 @@ function ChangeCard({ row, decide, busy, onDecide }: { row: ChangeRow; decide: D
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Link href={row.href} className="min-w-0 text-[13px] font-semibold hover:underline">
+        <Link href={row.href} className="min-w-0 text-table font-semibold hover:underline">
           {row.target_type === "response_item" ? `${row.label} · ` : ""}
           {row.question}
         </Link>
@@ -67,7 +67,7 @@ function ChangeCard({ row, decide, busy, onDecide }: { row: ChangeRow; decide: D
       </div>
       <Diff parts={row.parts} />
       {row.current_text !== null && (
-        <div className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-[13px] text-pretty">
+        <div className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
           <p className="font-medium">The app moved on to version {row.current_version} after this copy was downloaded.</p>
           <p className="text-muted-foreground">Accepting saves the document&rsquo;s words on top as the next version; version {row.current_version} stays in the history. Its words now:</p>
           <div className="mt-1">
@@ -138,7 +138,7 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
             Accept all {open.length}
           </Button>
         )}
-        <span className="text-[13px] text-muted-foreground">
+        <span className="text-table text-muted-foreground">
           {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.`}
         </span>
       </div>

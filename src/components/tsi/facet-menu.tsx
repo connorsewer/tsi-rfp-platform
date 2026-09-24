@@ -34,7 +34,7 @@ export function FacetMenu({
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={4} align="start" className="z-50">
-          <Menu.Popup className="min-w-[180px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none">
+          <Menu.Popup className="min-w-[180px] rounded-md border border-border bg-popover p-1 text-table text-popover-foreground shadow-overlay outline-none">
             <Menu.RadioGroup value={value ?? ""} onValueChange={(v) => onChange((v as string) || null)}>
               {["", ...options].map((o) => (
                 <Menu.RadioItem key={o || "any"} value={o} className={ITEM}>

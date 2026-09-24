@@ -8,6 +8,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
 export function NewEntry({ create }: { create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }> }) {
@@ -33,24 +34,26 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
     });
   };
 
+  const { ask, dialog } = useDiscardConfirm();
   return (
     <>
+      {dialog}
       <Button variant="outline" onClick={() => setOpen(true)}>
         <Plus aria-hidden className="size-3.5" />
         New entry
       </Button>
       <Sheet
         open={open}
-        onOpenChange={(next) => {
-          if (!next && (title.trim() || body.trim()) && !window.confirm("Close and discard this entry?")) return;
+        onOpenChange={async (next) => {
+          if (!next && (title.trim() || body.trim()) && !(await ask("Close and discard this entry?"))) return;
           setOpen(next);
           setError(null);
         }}
       >
-        <SheetContent side="right" className="w-[520px] max-w-full gap-0 overflow-y-auto p-0">
+        <SheetContent side="right" className="gap-0 data-[side=right]:w-sheet-wide overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>New library entry</SheetTitle>
-            <SheetDescription className="text-[13px]">
+            <SheetDescription className="text-table">
               Saved as version 1 under your name and unreviewed, like anything imported. Send it for review or record trust from its page.
             </SheetDescription>
           </SheetHeader>
@@ -68,7 +71,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={ids.title} className="text-[13px] font-medium">
+              <label htmlFor={ids.title} className="text-table font-medium">
                 Question or heading
               </label>
               <input
@@ -77,18 +80,18 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Does TSI support single sign-on?"
-                className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+                className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:outline-2 focus-visible:outline-focus"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-[13px] font-medium">
+              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table font-medium">
                 Answer
               </label>
               <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={setBody} contentClassName="min-h-64" />
               <p className="text-xs text-tertiary">Topics are tagged from the words, the same way the import tags them.</p>
             </div>
             {error && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
+              <p role="alert" className="text-table text-gov-contradicts">
                 {error}
               </p>
             )}

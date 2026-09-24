@@ -55,7 +55,7 @@ export function Rail({ counts, actorName, actorInitials, collapsed, density, onT
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         {NAV_GROUPS.map((group, gi) => (
           <div key={group.label ?? gi} className="flex flex-col gap-0.5">
-            {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-[11px] leading-[14px] font-medium text-tertiary">{group.label}</p>}
+            {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs leading-[14px] font-medium text-tertiary">{group.label}</p>}
             {group.label && narrow && <div aria-hidden className="mx-2 my-2 h-px bg-border" />}
             <ul aria-label={group.label ?? "Work"} className="flex flex-col gap-0.5">
               {group.items.map((item) => {
@@ -70,7 +70,7 @@ export function Rail({ counts, actorName, actorInitials, collapsed, density, onT
                     aria-current={active ? "page" : undefined}
                     aria-label={narrow ? `${item.label}${showCount ? `, ${count}` : ""}` : undefined}
                     className={cn(
-                      "flex h-7 items-center gap-2 rounded-sm px-2 text-[13px] text-muted-foreground outline-offset-1 transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus",
+                      "flex h-7 items-center gap-2 rounded-sm px-2 text-table text-muted-foreground outline-offset-1 transition-colors duration-(--dur-1) hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus",
                       active && "bg-surface font-medium text-foreground shadow-raised ring-1 ring-border hover:bg-surface",
                       narrow && "justify-center px-0",
                     )}
