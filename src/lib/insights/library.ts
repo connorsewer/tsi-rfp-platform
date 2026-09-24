@@ -5,6 +5,7 @@ import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { NONE } from "@/lib/library/facets";
 import { libraryHealth, type LibraryHealth } from "@/lib/library/load";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
+import { recheckDue } from "@/lib/library/review-cadence";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { libraryGaps, type GapGroup } from "./gaps";
 
@@ -75,12 +76,15 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
       trust: content_items.trust_status,
       topics: content_items.domain_tags,
       usage: content_items.usage_count,
-      due: content_items.next_review_due_at,
+      next_due: content_items.next_review_due_at,
+      last_reviewed: content_items.last_reviewed_at,
       folded: sql<string | null>`json_extract(${content_items.metadata}, '$.refine.duplicate_of')`,
     })
     .from(content_items)
     .all()
-    .filter((i) => !RETIRED.has(i.trust) && !i.folded);
+    .filter((i) => !RETIRED.has(i.trust) && !i.folded)
+    // Adversarial M6: the same due date Today's recheck acts use, so the two never disagree.
+    .map((i) => ({ ...i, due: recheckDue({ next_review_due_at: i.next_due, last_reviewed_at: i.last_reviewed, domain_tags: i.topics }) }));
 
   // Trust by topic. An item tagged with two topics counts under both; the folded tail sums the rest.
   const byTopic = new Map<string, TopicTrust>();

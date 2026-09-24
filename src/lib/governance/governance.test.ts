@@ -112,6 +112,13 @@ describe("numberCheck", () => {
     expect(flags[0].verdict).toBe("green");
   });
 
+  it("doesn't stretch a floor past twice its value: $150B isn't backed by $60B+", async () => {
+    const { db } = seed();
+    const gateway = stubGateway({ choices: ["Managed receivables"] });
+    const { flags } = await numberCheck(db, gateway, "TSI manages $150B in receivables.", "test");
+    expect(flags[0].verdict).not.toBe("green");
+  });
+
   it("is red for 4,900 and names the D1 overlay and the registry row it supersedes", async () => {
     const { db } = seed();
     const gateway = stubGateway({ choices: ["Company headcount"] });
