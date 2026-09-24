@@ -55,6 +55,8 @@ export async function runExtraction(
     db.update(jobs).set({ ...patch, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
   };
 
+  // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
+  let kept = false;
   try {
     const refusal = extractionRefusal(db, rfp_id);
     if (refusal) {
@@ -68,6 +70,7 @@ export async function runExtraction(
       finish({ status: "failed", progress: 0, progress_message: metadata.reason ?? "Skipped", error: metadata.reason });
       return { ok: false, job_id: job.job_id, reason: metadata.reason, metadata, cost_usd: 0 };
     }
+    kept = true;
     db.update(jobs)
       .set({ progress: 0.33, progress_message: `${metadata.fields_written} fields read. Decomposing requirements` })
       .where(eq(jobs.job_id, job.job_id))
@@ -113,7 +116,8 @@ export async function runExtraction(
     finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates`, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, cost_usd };
   } catch (err) {
-    const message = plainError(err);
+    const plain = plainError(err);
+    const message = kept ? `${plain.split(/,? (?:so|and) nothing was saved/)[0]}. What was read before it stopped is kept; run extraction again to finish.` : plain;
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {

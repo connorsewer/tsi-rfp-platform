@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
-import { decomposeRequirements, isNoise } from "./requirements";
+import { decomposeRequirements, isNoise, sameKey, withoutLabel } from "./requirements";
 import { createExtractStubGateway } from "./stub-gateway";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
@@ -90,6 +90,26 @@ describe("decomposeRequirements", () => {
     expect(second.requirements_written).toBe(0);
     expect(second.duplicates_dropped).toBe(2);
     expect(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all()).toHaveLength(2);
+  });
+
+  it("adds nothing on a re-run that words it differently or puts the label in the text (end-to-end run)", async () => {
+    const { db, rfp_id } = setup();
+    addItem(db, rfp_id, { name: "Questionnaire.xlsx", document_type: "questionnaire", chunks: [{ locator_value: "row 2", text: "1.04 Describe how you protect personal information." }] });
+    const first = await decomposeRequirements(
+      db,
+      createExtractStubGateway({ outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ requirement_text: "Describe how you protect personal information.", normalized_requirement: "describe protection of personal information", source_label: "1.04" })], required_artifacts: [] } } } }),
+      rfp_id,
+      "c1",
+    );
+    const second = await decomposeRequirements(
+      db,
+      createExtractStubGateway({ outputs: { "AI-TASK-004": { status: "ok", failure: null, result: { requirements: [req({ requirement_text: "1.04 Describe how you protect personal information.", normalized_requirement: "explain how personal information is protected", source_label: "1.04" })], required_artifacts: [] } } } }),
+      rfp_id,
+      "c2",
+    );
+    expect(first.requirements_written).toBe(1);
+    expect(second.requirements_written).toBe(0);
+    expect(db.select({ t: requirements.requirement_text }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all()).toEqual([{ t: "Describe how you protect personal information." }]);
   });
 
   it("remaps temp ids, including parents, and keeps the model's ordering", async () => {
@@ -200,5 +220,23 @@ describe("isNoise", () => {
     for (const real of ["Describe your approach.", "Is an NDA required?", "The proponent shall carry $5M in liability cover.", "The application/solution/service supports multi-factor authentication (MFA) for all user accounts."]) {
       expect(isNoise(real), real).toBe(false);
     }
+  });
+});
+
+describe("sameKey and withoutLabel", () => {
+  it("treats a label in front as the same requirement, keeps a leading count", () => {
+    expect(sameKey("1.01 Describe your company.")).toBe(sameKey("Describe your company"));
+    expect(sameKey("4.2) The proponent must carry insurance")).toBe(sameKey("The proponent must carry insurance"));
+    expect(sameKey("2. Provide references")).toBe(sameKey("Provide references"));
+    expect(sameKey("3 references from municipalities")).not.toBe(sameKey("5 references from municipalities"));
+  });
+
+  it("drops the row's own label only when it stands alone", () => {
+    expect(withoutLabel("1.01 Describe your company.", "1.01")).toBe("Describe your company.");
+    expect(withoutLabel("1.1. Describe QA.", "1.1")).toBe("Describe QA.");
+    expect(withoutLabel("1.10 Describe QA.", "1.1")).toBe("1.10 Describe QA.");
+    expect(withoutLabel("1.1.2 Describe QA.", "1.1")).toBe("1.1.2 Describe QA.");
+    expect(withoutLabel("Describe QA.", "1.1")).toBe("Describe QA.");
+    expect(withoutLabel(null, "1.1")).toBe(null);
   });
 });

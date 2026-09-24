@@ -5,7 +5,7 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { activatable, typingIn } from "@/components/library/keys";
-import { SuggestedPasses, type GateRow } from "./suggested-passes";
+import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
 import { CitationList, Dock } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -199,14 +199,7 @@ export function RequirementsView({
       </div>
 
       {p.filter === "gates" && passes.length > 1 && (
-        <details className="shrink-0 border-t border-border px-4 py-2.5 sm:px-6">
-          <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">
-            Record the {passes.length} likely passes together
-          </summary>
-          <div className="mt-3 max-w-3xl pb-2">
-            <SuggestedPasses rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
-          </div>
-        </details>
+        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 sm:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
       )}
 
       {p.filter === "artifacts" ? (

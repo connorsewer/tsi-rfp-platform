@@ -205,5 +205,8 @@ export function cellText(cell: ExcelJS.Cell): string {
     if ("error" in v) return String(v.error);
     return String(cell.text ?? "");
   }
+  // "1.10" typed into a cell formatted 0.00 is the number 1.1; read it as the sheet shows it.
+  const places = typeof v === "number" ? /^0\.(0+)$/.exec(cell.numFmt ?? "")?.[1].length : undefined;
+  if (typeof v === "number" && places) return v.toFixed(places);
   return String(v);
 }

@@ -251,7 +251,9 @@ function loadChunk(db: Db, package_item_id: string, locator: string, evidence_te
   const pi = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   if (!pi) return missing("No package file with this id.");
   const all = db.select().from(document_chunks).where(eq(document_chunks.package_item_id, package_item_id)).orderBy(asc(document_chunks.ordinal)).all();
-  const at = all.findIndex((c) => c.locator_value === locator);
+  const byLocator = all.findIndex((c) => c.locator_value === locator);
+  // A model may cite "Section 2, Key dates" where the text is chunked by page or paragraph: the quote still finds its chunk.
+  const at = byLocator !== -1 ? byLocator : quoteAt(all, evidence_text);
   const window = at === -1 ? [] : all.slice(Math.max(0, at - 1), at + 2);
   return {
     kind: "chunk",
@@ -260,9 +262,18 @@ function loadChunk(db: Db, package_item_id: string, locator: string, evidence_te
     display_name: pi.normalized_display_name,
     locator,
     locator_type: at === -1 ? null : all[at].locator_type,
-    chunks: window.map((c) => ({ chunk_id: c.chunk_id, locator_value: c.locator_value, text: c.text, match: c.locator_value === locator })),
+    chunks: window.map((c) => ({ chunk_id: c.chunk_id, locator_value: c.locator_value, text: c.text, match: c.chunk_id === all[at]?.chunk_id })),
     evidence_text,
   };
+}
+
+const squashed = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
+
+/** The chunk that says the quote (its first 80 characters), or -1. Pure. */
+export function quoteAt(chunks: Array<{ text: string }>, quote: string | null): number {
+  const q = quote ? squashed(quote).slice(0, 80) : "";
+  if (q.length < 12) return -1;
+  return chunks.findIndex((c) => squashed(c.text).includes(q));
 }
 
 function loadItem(db: Db, content_item_id: string, response_item_id: string | undefined): ItemEvidence | MissingEvidence {

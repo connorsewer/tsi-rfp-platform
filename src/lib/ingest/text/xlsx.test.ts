@@ -64,3 +64,16 @@ describe("header-aware layout on a filled questionnaire (Appendix E shape)", () 
     expect(l.question_rows).toEqual([3, 5, 6]);
   });
 });
+
+describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
+  it("reads a number formatted with fixed decimals as the sheet shows it", async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const { cellText } = await import("./xlsx");
+    const ws = new ExcelJS.Workbook().addWorksheet("Q");
+    ws.getCell("A1").value = 1.1;
+    ws.getCell("A1").numFmt = "0.00";
+    ws.getCell("A2").value = 1.1;
+    expect(cellText(ws.getCell("A1"))).toBe("1.10");
+    expect(cellText(ws.getCell("A2"))).toBe("1.1");
+  });
+});

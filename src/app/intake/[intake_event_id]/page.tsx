@@ -66,7 +66,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const who = (id: string | null) => actorName(id, roster);
   const events = db.select().from(workflow_events).where(eq(workflow_events.intake_event_id, intake_event_id)).orderBy(asc(workflow_events.sequence)).all();
-  const citations = (events.findLast((e) => e.event_type === "intake_event.classified")?.metadata as { citations?: SourceLocator[] } | undefined)?.citations ?? [];
+  const citations = (events.findLast((e) => e.event_type === "intake_event.classified")?.metadata as { citations?: Array<SourceLocator & { verbatim?: boolean }> } | undefined)?.citations ?? [];
   const classified = row.classification !== "unclassified" && !failure;
   const reading = !classified && !failure && isClassifying(intake_event_id);
   const item = decisionItem(db, row, Boolean(failure));
@@ -134,10 +134,11 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               <ul className="flex flex-col gap-1.5 text-table">
                 {citations.map((c, i) => (
                   <li key={i} className="border-l-2 border-border pl-3 text-pretty">
-                    {c.evidence_text && <span>&ldquo;{c.evidence_text}&rdquo; </span>}
+                    {/* Quote marks only for words the email or its files say; a paraphrase reads as one. Reads stored before the check have no flag and keep their marks. */}
+                    {c.evidence_text && (c.verbatim === false ? <span>{c.evidence_text} </span> : <span>&ldquo;{c.evidence_text}&rdquo; </span>)}
                     <span className="text-meta text-muted-foreground">
-                      {/* The read sees only this email, so every quote is from it, whatever type the model wrote. */}
-                      {c.locator_value ? `The email, ${c.locator_value}` : "The email"}
+                      {c.locator_value || "The email"}
+                      {c.verbatim === false && " · paraphrased"}
                     </span>
                   </li>
                 ))}

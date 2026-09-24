@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, package_items, portal_checklists, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
-import { extractMetadata } from "./metadata";
+import { extractMetadata, isoOrNull } from "./metadata";
 import { confirmField } from "./confirm";
 import { createExtractStubGateway } from "./stub-gateway";
 import type { JudgeResult } from "@/lib/ai-gateway/contracts";
@@ -298,5 +298,13 @@ describe("openDb (D-052)", () => {
     const rows = again.select().from(rfp_opportunities).all();
     expect(rows.find((r) => r.rfp_name === "a")).toMatchObject({ submission_deadline: "2026-10-14T19:00:00.000Z", questions_deadline: "2026-10-01T12:00:00.000Z" });
     expect(rows.find((r) => r.rfp_name === "b")).toMatchObject({ submission_deadline: "2026-10-14T18:00:00.000Z", pre_bid_datetime: "TBD" });
+  });
+});
+
+describe("isoOrNull with a zone in parentheses (end-to-end run)", () => {
+  it("reads the zone the model wrote after the time", () => {
+    expect(isoOrNull("2026-10-30 14:00 (Pacific Time)")).toBe("2026-10-30T21:00:00.000Z");
+    expect(isoOrNull("2026-10-30 14:00 (somewhere)", "America/New_York")).toBeNull();
+    expect(isoOrNull("2026-10-30 14:00", "Pacific Time")).toBe("2026-10-30T21:00:00.000Z");
   });
 });

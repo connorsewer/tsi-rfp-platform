@@ -8,6 +8,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, GREY, brandedDocx, heading, para, taggedBody, text } from "./word";
+import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
  * WO-export item 1. A TSI-branded Word document of the approved answers, in
@@ -56,9 +57,10 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   }
 
   const children: Paragraph[] = [];
+  const fix = labelFixer(db, rfp_id);
   for (const { requirement, answer } of rows) {
-    const label = requirement.source_label ?? `#${requirement.ordinal + 1}`;
-    children.push(heading([requirement.source_label, requirement.requirement_text].filter(Boolean).join(" · ")));
+    const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
+    children.push(heading([fix(requirement.source_label), requirement.requirement_text].filter(Boolean).join(" · ")));
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text));
 
     const cited = answer.source_content_item_ids
@@ -90,7 +92,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
         : `${open.length} ${open.length === 1 ? "question is" : "questions are"} still open. They are listed so a reader can see what this draft does not yet cover.`,
       { size: 19, color: GREY, after: 180 },
     ),
-    ...open.map((r) => para(`${[r.source_label, r.requirement_text].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
+    ...open.map((r) => para(`${[fix(r.source_label), r.requirement_text].filter(Boolean).join(" · ")}`, { size: 19, after: 60 })),
   );
 
   const buffer = await brandedDocx(
