@@ -38,21 +38,22 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
   const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
   return (
-    <div className="flex flex-col gap-1.5 px-6 pt-4 pb-3">
+    <div className="flex flex-col gap-1 px-6 pt-4 pb-3">
       <div className="flex min-w-0 items-center gap-x-3">
-        <h1 className="min-w-0 truncate text-lg leading-6 font-semibold" title={rfp.rfp_name}>
+        <h1 className="min-w-0 truncate text-title font-semibold" title={rfp.rfp_name}>
           {rfp.rfp_name}
         </h1>
-        <StatePill state={rfp.lifecycle_state} mine className="shrink-0" />
+        {/* Audit C-01: the lifecycle is a state, not the viewer's move, so the pill stays neutral. */}
+        <StatePill state={rfp.lifecycle_state} className="shrink-0" />
         {rfp.support_tier ? (
           <span className="shrink-0" title={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}>
             <Tag>{label(rfp.support_tier)}</Tag>
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">Tier not assigned</span>
+          <span className="text-meta text-muted-foreground">Tier not assigned</span>
         )}
       </div>
-      <div className="flex min-w-0 items-center gap-x-5 overflow-hidden text-[13px] [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+      <div className="flex min-w-0 items-center gap-x-6 overflow-hidden text-table [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">

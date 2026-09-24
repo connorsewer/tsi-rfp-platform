@@ -452,7 +452,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           objectLabel: `${short} · ${shown}`,
           dueAt: draftMilestone?.planned_at ?? null,
           dueLabel: null,
-          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Write › Answers shows them under Mine.`,
+          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Write › Answers shows them under Needs me.`,
           href: `${root}/drafting?filter=mine`,
           stage: "Write › Answers",
           formKind: "link",
