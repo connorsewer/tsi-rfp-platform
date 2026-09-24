@@ -154,6 +154,8 @@ export interface LibraryTableProps {
   /** `range` is a shift-click: pick everything from the last one picked to this one. */
   onPick?: (id: string, index: number, range: boolean) => void;
   onPickAll?: () => void;
+  /** The rows on screen changed (first and last index), so the page can fetch their snippets. */
+  onRangeChange?: (start: number, end: number) => void;
 }
 
 const HEADER_H = 30;
@@ -164,7 +166,7 @@ const HEADER_H = 30;
  * is sticky to it and the whole page scrolls like the prototype.
  */
 export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(function LibraryTable(
-  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, scrollerId = "main", picked, onPick, onPickAll },
+  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
   ref,
 ) {
   const columns = useColumns(roster, words);
@@ -219,6 +221,9 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
 
   const items = virtual ? virtualizer.getVirtualItems() : null;
   const indexes = items ? items.map((i) => i.index) : rowModel.map((_, i) => i);
+  const first = indexes[0] ?? 0;
+  const last = indexes[indexes.length - 1] ?? 0;
+  useEffect(() => onRangeChange?.(first, last), [first, last, onRangeChange]);
   const padTop = items?.length ? items[0].start - margin : 0;
   const padBottom = items?.length ? virtualizer.getTotalSize() - (items[items.length - 1].end - margin) : 0;
   const pickable = !!picked && !!onPick;
@@ -283,8 +288,11 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
               aria-rowindex={index + 2}
               onClick={() => onSelect(row.id)}
               onDoubleClick={() => onOpen(row.id)}
-              aria-selected={pickable ? isPicked : undefined}
-              className={cn("group cursor-default scroll-mt-[30px]", selected ? "bg-surface-selected" : isPicked ? "bg-selection" : "hover:bg-surface-hover")}
+              aria-selected={pickable ? isPicked : selected}
+              className={cn(
+                "group cursor-default scroll-mt-[30px]",
+                selected ? "bg-surface-selected" : isPicked ? "bg-selection" : "hover:bg-surface-hover focus-within:bg-surface-hover",
+              )}
             >
               {pickable && (
                 <td className="h-(--row-h) w-8 border-b border-border pl-3" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
@@ -312,6 +320,10 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                       href={`/content/${row.id}`}
                       title={row.original.title}
                       className="block truncate text-foreground outline-none focus-visible:underline"
+                      // L-21: Tab reaches each row through its title, and focus selects it like a click does.
+                      onFocus={() => {
+                        if (!selected) onSelect(row.id);
+                      }}
                       onClick={(e) => {
                         // A mouse click selects (the preview follows); a keyboard Enter or a modified click opens the item.
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.detail === 0) return;

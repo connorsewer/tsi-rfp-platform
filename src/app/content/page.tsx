@@ -9,7 +9,7 @@ import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
-import { SEARCH_LIMIT, searchLibrary } from "@/lib/library/search";
+import { librarySearch } from "@/lib/library/search";
 
 export const metadata = { title: "Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -34,7 +34,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       origins={origins}
       roster={roster}
       nowIso={now.toISOString()}
-      initialSearch={q ? { q, hits: searchLibrary(db, q), limit: SEARCH_LIMIT } : null}
+      initialSearch={q ? librarySearch(db, q) : null}
       newEntry={[
         ...pending.slice(0, 1).map((u) => (
           <Link key="pending" href={`/content/changes/${u.document_import_id}`} className="text-[13px] text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
