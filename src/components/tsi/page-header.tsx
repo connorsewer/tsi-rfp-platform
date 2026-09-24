@@ -1,0 +1,81 @@
+import { cn } from "@/lib/utils";
+
+/**
+ * One page frame (audit UI-F1). Three widths: `pane` for forms and settings, `split` for
+ * read-and-act pages, `wide` for tables and dashboards. `full` leaves the width to the page.
+ */
+const WIDTH = {
+  pane: "max-w-pane",
+  split: "max-w-split",
+  wide: "max-w-wide",
+  full: "",
+} as const;
+
+export type PageWidth = keyof typeof WIDTH;
+
+export function PageFrame({ width = "wide", className, children }: { width?: PageWidth; className?: string; children: React.ReactNode }) {
+  return <div className={cn("@container flex w-full min-w-0 flex-col gap-6", WIDTH[width], className)}>{children}</div>;
+}
+
+/**
+ * The page's name, one line of facts under it, its actions on the right and, when the
+ * page has views, the view switcher under the title. No intro paragraph: a rule the
+ * reader needs sits beside the control it governs.
+ */
+export function PageHeader({
+  title,
+  meta,
+  actions,
+  nav,
+  className,
+}: {
+  title: React.ReactNode;
+  /** One line of facts: counts, the owner, a date. Not a sentence about the page. */
+  meta?: React.ReactNode;
+  actions?: React.ReactNode;
+  /** A `SubNav` or `Segmented` for the page's views. */
+  nav?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <header className={cn("flex flex-col gap-3", className)}>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h1 className="text-title font-semibold text-balance">{title}</h1>
+          {meta && <p className="text-table text-muted-foreground tabular-nums">{meta}</p>}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+      {nav}
+    </header>
+  );
+}
+
+/** A titled group inside a page: 16/22 semibold, an optional count or fact, optional actions. */
+export function SectionHeading({
+  title,
+  meta,
+  actions,
+  id,
+  as: Tag = "h2",
+  className,
+}: {
+  title: React.ReactNode;
+  meta?: React.ReactNode;
+  actions?: React.ReactNode;
+  id?: string;
+  as?: "h2" | "h3";
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1", className)}>
+      <div className="flex min-w-0 items-baseline gap-2">
+        <Tag id={id} className={cn("font-semibold", Tag === "h2" ? "text-title-sm" : "text-table")}>
+          {title}
+        </Tag>
+        {meta && <span className="text-meta text-muted-foreground tabular-nums">{meta}</span>}
+      </div>
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
+    </div>
+  );
+}

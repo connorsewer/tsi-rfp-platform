@@ -120,6 +120,57 @@
 
   --ease-out-ui: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-ui: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Type scale (DESIGN.md Typography). One class sets size, leading and tracking:
+     text-label-xs, text-meta, text-table, text-body, text-reading, text-title-sm,
+     text-title, text-figure, text-figure-lg. cn knows these (src/lib/utils.ts). */
+  --text-label-xs: 11px;
+  --text-label-xs--line-height: 14px;
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-table: 13px;
+  --text-table--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-reading: 15px;
+  --text-reading--line-height: 24px;
+  --text-title-sm: 16px;
+  --text-title-sm--line-height: 22px;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-title--letter-spacing: -0.005em;
+  --text-figure: 22px;
+  --text-figure--line-height: 28px;
+  --text-figure--letter-spacing: -0.01em;
+  --text-figure-lg: 28px;
+  --text-figure-lg--line-height: 34px;
+  --text-figure-lg--letter-spacing: -0.015em;
+
+  /* Roles that aren't verdicts (design audit DS-06, DS-07, DS-12) */
+  --color-track: var(--track);
+  --color-fill-strong: var(--fill-strong);
+  --color-tag: var(--tag);
+  --color-tag-foreground: var(--tag-foreground);
+  --color-avatar: var(--avatar);
+  --color-avatar-foreground: var(--avatar-foreground);
+  --color-attention: var(--attention);
+  --color-diff-add: var(--diff-add);
+  --color-diff-del: var(--diff-del);
+  --color-scrim: var(--scrim);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-grid: var(--data-grid);
+
+  --radius-bar: 2px;
+  --spacing-row-head: 30px;
+  --spacing-sheet: 440px;
+  --spacing-sheet-wide: 560px;
+  --spacing-list: 360px;
+  --container-pane: 44rem;
+  --container-split: 54rem;
+  --container-wide: 64rem;
+  --animate-land: tsi-land var(--dur-2) var(--ease-out-ui);
 }
 
 :root {
@@ -235,6 +286,24 @@
   --dur-1: 120ms;
   --dur-2: 180ms;
   --dur-3: 240ms;
+
+  /* Roles that aren't verdicts: meters, tags, avatars, charts, diffs, overlays */
+  --track: var(--gray-100);
+  --fill-strong: var(--gray-700);
+  --tag: var(--gray-100);
+  --tag-foreground: var(--gray-700);
+  --avatar: var(--gray-200);
+  --avatar-foreground: var(--gray-700);
+  --attention: var(--gray-900);
+  --diff-add: oklch(0.95 0.03 150 / 0.7);
+  --diff-del: oklch(0.95 0.02 20 / 0.7);
+  --scrim: oklch(0.2 0.03 257 / 0.18);
+  --data-1: var(--ink);
+  --data-2: var(--gray-500);
+  --data-3: var(--gray-300);
+  --data-grid: var(--gray-200);
+
+  color-scheme: light;
 }
 
 [data-density="compact"] {
@@ -277,6 +346,21 @@
   --gov-neutral-bg: oklch(0.26 0.014 257);
   --gov-neutral-border: oklch(0.37 0.018 257);
   --shadow-overlay: 0 0 0 1px oklch(0.37 0.018 257), 0 8px 24px -4px oklch(0 0 0 / 0.5);
+  --track: oklch(0.27 0.014 257);
+  --fill-strong: oklch(0.8 0.012 257);
+  --tag: oklch(0.27 0.014 257);
+  --tag-foreground: oklch(0.8 0.012 257);
+  --avatar: oklch(0.32 0.016 257);
+  --avatar-foreground: oklch(0.9 0.008 257);
+  --attention: oklch(0.95 0.005 257);
+  --diff-add: oklch(0.32 0.06 150 / 0.6);
+  --diff-del: oklch(0.32 0.06 27 / 0.6);
+  --scrim: oklch(0 0 0 / 0.5);
+  --data-1: oklch(0.9 0.01 257);
+  --data-2: oklch(0.64 0.014 257);
+  --data-3: oklch(0.4 0.016 257);
+  --data-grid: oklch(0.3 0.016 257);
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -348,4 +432,19 @@
   from {
     background-color: var(--surface-selected);
   }
+}
+
+/* One focus ring for every control (design audit IX-16, DS-16) */
+@utility focus-ring {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+
+/* The selected row: selection fill plus a 2 px blue inset (DESIGN.md Tables) */
+@utility row-selected {
+  background-color: var(--surface-selected);
+  box-shadow: inset 2px 0 0 var(--activity);
 }
