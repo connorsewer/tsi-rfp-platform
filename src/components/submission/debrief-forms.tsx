@@ -56,7 +56,7 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit }: 
           <label htmlFor={`${ids}-awarded`} className={FIELD_LABEL}>
             Awarded to <Optional />
           </label>
-          <Input id={`${ids}-awarded`} value={awarded} onChange={(e) => setAwarded(e.target.value)} className="h-8" autoComplete="off" placeholder="Who won, if the client said" />
+          <Input id={`${ids}-awarded`} value={awarded} onChange={(e) => setAwarded(e.target.value)} autoComplete="off" placeholder="Who won, if the client said" />
         </div>
       )}
       <ActFooter act="Record debrief" actorName={actorName} pending={pending} missing={missing} error={error} />
