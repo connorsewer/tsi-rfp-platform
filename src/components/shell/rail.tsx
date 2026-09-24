@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
 import type { Density } from "./prefs";
@@ -13,7 +14,6 @@ import type { Density } from "./prefs";
 export interface RailProps {
   counts: Record<RailCountKey, number>;
   actorName: string;
-  actorInitials: string;
   collapsed: boolean;
   density: Density;
   onToggleCollapsed?: () => void;
@@ -30,7 +30,7 @@ function isActive(item: NavItem, pathname: string, search: string) {
 }
 
 /** docs/ui/pages/shell.md Rail: light, 224 px, collapses to 52 px with [. */
-export function Rail({ counts, actorName, actorInitials, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
+export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const narrow = collapsed && !inSheet;
@@ -104,9 +104,7 @@ export function Rail({ counts, actorName, actorInitials, collapsed, density, onT
       </nav>
 
       <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-xs text-muted-foreground", narrow && "flex-col px-0")}>
-        <span aria-hidden className="inline-grid size-[22px] shrink-0 place-items-center rounded-full bg-gray-200 text-[10px] font-semibold text-gray-800">
-          {actorInitials}
-        </span>
+        <Avatar name={actorName} size="md" decorative />
         {!narrow && <span className="min-w-0 flex-1 truncate" title="Every act you record names you">{actorName}</span>}
         {narrow && <span className="sr-only">Signed in as {actorName}</span>}
         {onToggleDensity && (

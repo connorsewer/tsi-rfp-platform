@@ -10,7 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { actorName, initials } from "@/lib/shell/people";
+import { actorName } from "@/lib/shell/people";
 import { isReviewPath } from "@/lib/shell/site-gate";
 import { requestActs, shellState } from "@/lib/shell/state";
 import "./globals.css";
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <TooltipProvider>
             <Suspense>
               <AppShell
-                rail={{ actorName: name, actorInitials: initials(name) }}
+                rail={{ actorName: name }}
                 initialState={shell}
                 initialCollapsed={collapsed}
                 initialDensity={density}

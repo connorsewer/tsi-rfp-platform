@@ -8,7 +8,8 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { ACT_GROUPS, PRIORITIES, PRIORITY_LABEL, type Act, type DoneAct } from "@/lib/today/acts";
 import { cn } from "@/lib/utils";
-import { ACT_ICON, Avatar } from "./act-parts";
+import { Avatar } from "@/components/tsi/avatar";
+import { ACT_ICON } from "./act-parts";
 import { TSI_ZONE } from "@/lib/time/zone";
 
 export type TodayView = "needs" | "waiting" | "done";
@@ -84,7 +85,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
   return (
     <li>
       <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} className={cn(ROW, selected && SELECTED)}>
-        {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="sm" className="mt-px" /> : <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />}
+        {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="xs" decorative className="mt-px" /> : <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />}
         <span className="min-w-0">
           <span className={cn("block text-table", waiting ? "text-muted-foreground" : "font-medium text-foreground")}>{act.title}</span>
           <span className="mt-px block truncate text-meta leading-4 text-muted-foreground" title={act.objectLabel}>

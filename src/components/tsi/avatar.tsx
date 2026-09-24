@@ -1,21 +1,38 @@
 import { cn } from "@/lib/utils";
 
-const SIZE = { sm: "size-5 text-[9px]", md: "size-6 text-label-xs", lg: "size-8 text-meta" } as const;
+/**
+ * One avatar for every site (design audit CS-06). `xs` 18 px for act bars and queue rows,
+ * `sm` 20 px for table rows, `md` 22 px for the rail footer, `lg` 24 px beside a decision,
+ * `xl` 32 px for a profile.
+ */
+const SIZE = {
+  xs: "size-[18px] text-[9px]",
+  sm: "size-5 text-[9px]",
+  md: "size-[22px] text-[10px]",
+  lg: "size-6 text-label-xs",
+  xl: "size-8 text-meta",
+} as const;
 
+export type AvatarSize = keyof typeof SIZE;
+
+/** "Nikki Parker (SME)" reads as NP: a parenthetical role is not part of the name. */
 export function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name.replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
   const first = parts[0]?.[0] ?? "";
   const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
   return (first + last).toUpperCase();
 }
 
-/** A person: initials on a neutral disc. The name travels as the accessible label. */
-export function Avatar({ name, size = "md", className }: { name: string; size?: keyof typeof SIZE; className?: string }) {
+/**
+ * A person: initials on a neutral disc. The name travels as the accessible label, unless
+ * `decorative` says the name is already printed beside it; then the disc hides from
+ * assistive tech so the name isn't read twice.
+ */
+export function Avatar({ name, size = "md", decorative = false, className }: { name: string; size?: AvatarSize; decorative?: boolean; className?: string }) {
   return (
     <span
-      role="img"
-      aria-label={name}
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
       title={name}
       className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-avatar font-semibold text-avatar-foreground select-none", SIZE[size], className)}
     >
