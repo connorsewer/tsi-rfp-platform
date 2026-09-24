@@ -156,7 +156,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
             {freshnessChecks(db).map((f) => (
               <li key={f.id} className="flex items-baseline justify-between gap-4 border-b border-border pb-2 text-table">
                 <span>
-                  <span className="font-medium">{f.rfp_name}</span> <span className="text-muted-foreground">{f.text}</span>
+                  <span className="font-semibold">{f.rfp_name}</span> <span className="text-muted-foreground">{f.text}</span>
                 </span>
                 <Link href={f.href} className="shrink-0 text-activity hover:underline">
                   Open
