@@ -43,6 +43,8 @@ export function readableLocator(locator: string): string {
   return cell ? `${cell[1]}, row ${cell[2]}` : locator;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function factorLines(kind: string, list: unknown): FactorLine[] {
   if (!Array.isArray(list)) return [];
   return (list as RawFactor[])
@@ -51,7 +53,8 @@ export function factorLines(kind: string, list: unknown): FactorLine[] {
       kind,
       text: f.text!.trim(),
       cites: (f.citations ?? [])
-        .filter((c) => c.source_object_type === "package_item" && c.source_object_id && c.locator_value)
+        // A model sometimes names a section ("gates") where the file id goes: no link to nothing (end-to-end run).
+        .filter((c) => c.source_object_type === "package_item" && c.source_object_id && UUID.test(c.source_object_id) && c.locator_value)
         .map((c) => ({ ev: `chunk:${c.source_object_id}:${c.locator_value}`, label: readableLocator(c.locator_value!) })),
     }));
 }
