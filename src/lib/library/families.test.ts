@@ -6,7 +6,7 @@ import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import { contentHash } from "@/lib/retrieve/import";
 import { groupFamilies, questionWords, type FamilyMark } from "./families";
-import { checkLibraryFacts, type FactsCheckMark } from "./facts-check";
+import { checkLibraryFacts, FACTS_CHECK_RULES, keptFlags, type FactsCheckMark } from "./facts-check";
 
 function add(db: Db, title: string, body: string, extra: Partial<typeof content_items.$inferInsert> = {}) {
   return db
@@ -79,5 +79,28 @@ describe("library facts check (D-051)", () => {
     expect(meta<FactsCheckMark>(db, clean.content_item_id, "facts_check")!.flags).toEqual([]);
     const again = await checkLibraryFacts(db, null);
     expect(again.already).toBe(2);
+  });
+});
+
+describe("facts check filters (D-051)", () => {
+  it("drops a year or an unsure match, and re-filters unchanged text without Jev", async () => {
+    const red = (mention: string, probability: number) => ({ kind: "number_check" as const, verdict: "red" as const, claim_text: mention, detail: `"${mention}" is not what the registry says for X.`, probability });
+    expect(keptFlags([red("2020 through", 0.95), red("2,600", 0.6), red("2,600", 0.9)]).map((f) => f.detail.slice(0, 7))).toEqual(['"2,600"']);
+
+    const db = openDb(":memory:");
+    for (const row of demoOverlayRows()) db.insert(facts_registry).values(row).run();
+    const body = "TSI holds a SOC2 report.";
+    const item = add(db, "Security", body, {});
+    const { textHash } = await import("./facts-check");
+    db.update(content_items)
+      .set({ metadata: { facts_check: { text_hash: textHash(body), at: "", unregistered: 0, flags: [red("2020", 0.99), { kind: "d3_certification", verdict: "amber", claim_text: "SOC2", detail: "old" }] } } })
+      .where(eq(content_items.content_item_id, item.content_item_id))
+      .run();
+    const r = await checkLibraryFacts(db, { judge: async () => Promise.reject(new Error("no Jev on a re-filter")) });
+    expect(r.refiltered).toBe(1);
+    expect(r.judge_calls).toBe(0);
+    const mark = meta<FactsCheckMark>(db, item.content_item_id, "facts_check")!;
+    expect(mark.rules).toBe(FACTS_CHECK_RULES);
+    expect(mark.flags).toEqual([]);
   });
 });
