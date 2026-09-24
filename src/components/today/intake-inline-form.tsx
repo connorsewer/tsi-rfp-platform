@@ -1,5 +1,6 @@
 "use client";
 
+import { monthDayTime } from "@/lib/format/date";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -12,9 +13,6 @@ import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
-import { TSI_ZONE } from "@/lib/time/zone";
-
-const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -105,7 +103,7 @@ export function IntakeInlineForm({
                 >
                   <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate font-medium">{it.subject}</span>
-                  <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{when(it.received)}</span>
+                  <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDayTime(it.received)}</span>
                 </button>
               </li>
             );
@@ -118,7 +116,7 @@ export function IntakeInlineForm({
               {label(item.channel)}
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
-              {item.portal ? ` · ${item.portal}` : ""} · received {when(item.received)}
+              {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received)}
             </p>
             {item.duplicateOf && <p className="text-table text-gov-unverified">Looks like a duplicate of an earlier item. Check before converting.</p>}
           </div>

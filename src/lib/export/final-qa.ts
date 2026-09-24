@@ -1,3 +1,4 @@
+import { count } from "@/lib/format/count";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
@@ -35,8 +36,6 @@ export type FinalQaStatus =
   | { state: "in_qa"; started_by: string | null; started_at: string | null }
   | { state: "signed_off"; started_by: string | null; started_at: string | null; signed_off_by: string; signed_off_at: string; note: string | null };
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 function qaEvents(db: Db, rfp_id: string) {
   const events = db
     .select()
@@ -66,7 +65,7 @@ export function finalQaStatus(db: Db, rfp_id: string): FinalQaStatus {
     return { state: "not_ready", questions, unapproved, reason: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. Final QA starts once drafting has.` };
   }
   if (questions === 0) return { state: "not_ready", questions, unapproved, reason: "No questions have been extracted yet, so there is nothing to check." };
-  if (unapproved > 0) return { state: "not_ready", questions, unapproved, reason: `${unapproved} of ${plural(questions, "question")} ${unapproved === 1 ? "has" : "have"} no approved answer.` };
+  if (unapproved > 0) return { state: "not_ready", questions, unapproved, reason: `${unapproved} of ${count(questions, "question")} ${unapproved === 1 ? "has" : "have"} no approved answer.` };
   return { state: "ready", questions };
 }
 
@@ -119,13 +118,13 @@ export function signOffFinalQa(db: Db, input: { rfp_id: string; signed_off_by: s
   if (status.state === "signed_off") return { ok: false, error: "Final QA is already signed off." };
   const { questions, unapproved } = questionApproval(db, input.rfp_id);
   if (unapproved > 0) {
-    return { ok: false, error: `${unapproved} of ${plural(questions, "question")} lost ${unapproved === 1 ? "its" : "their"} approval during final QA. Approve ${unapproved === 1 ? "it" : "them"} again, then sign off.` };
+    return { ok: false, error: `${unapproved} of ${count(questions, "question")} lost ${unapproved === 1 ? "its" : "their"} approval during final QA. Approve ${unapproved === 1 ? "it" : "them"} again, then sign off.` };
   }
   // D-030: every mandatory requirement has to show where the response meets it.
   const { blocking } = complianceMatrix(db, input.rfp_id);
   if (blocking.length > 0) {
     const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
-    return { ok: false, error: `The compliance matrix has ${plural(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.` };
+    return { ok: false, error: `The compliance matrix has ${count(blocking.length, "open mandatory row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.` };
   }
 
   recordEvent(db, {

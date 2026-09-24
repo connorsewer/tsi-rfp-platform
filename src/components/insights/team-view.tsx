@@ -1,5 +1,6 @@
 import { ClockAlert } from "lucide-react";
 import type { BidLoad, FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
+import { count } from "@/lib/format/count";
 import { cn } from "@/lib/utils";
 import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
 
@@ -17,8 +18,7 @@ const KIND_WORDS: Record<WorkKind, [string, string]> = {
   reviews: ["review", "reviews"],
 };
 
-const count = (n: number, [one, many]: [string, string]) => `${n} ${n === 1 ? one : many}`;
-const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+const days = (n: number) => count(n, "day");
 
 export function TeamView({ data: d }: { data: TeamInsights }) {
   return (
@@ -45,7 +45,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
           label="SME reply time"
           value={d.reply_median_days}
           unit={d.reply_median_days === 1 ? "day" : "days"}
-          sub={d.answered ? `Median of ${count(d.answered, ["answer", "answers"])}` : "Measured once an SME answers"}
+          sub={d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an SME answers"}
         />
         <Tile label="Reviews waiting" value={d.reviews_waiting} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>
@@ -85,7 +85,7 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
   return (
     <BarList label="Open work by function">
       {work.map((w) => {
-        const parts = (Object.keys(KIND_WORDS) as WorkKind[]).filter((k) => w.counts[k] > 0).map((k) => count(w.counts[k], KIND_WORDS[k]));
+        const parts = (Object.keys(KIND_WORDS) as WorkKind[]).filter((k) => w.counts[k] > 0).map((k) => count(w.counts[k], ...KIND_WORDS[k]));
         const people = w.people.length > 2 ? `${w.people.slice(0, 2).join(", ")} and ${w.people.length - 2} more` : w.people.join(", ");
         return (
           <BarRow
@@ -121,7 +121,7 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
             label={
               <>
                 <span className="font-medium">{r.fn}</span>
-                <span className="text-muted-foreground"> · {count(r.answered, ["answer", "answers"])}</span>
+                <span className="text-muted-foreground"> · {count(r.answered, "answer")}</span>
               </>
             }
             max={scale}

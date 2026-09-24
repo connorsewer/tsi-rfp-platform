@@ -1,3 +1,4 @@
+import { usdCompact } from "@/lib/format/money";
 import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { formatDeadline } from "@/components/rfp/dates";
@@ -10,7 +11,7 @@ import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
 import { cn } from "@/lib/utils";
 import { QuarterChart, StageChart } from "./charts";
 import { FunnelChart, PassReasons } from "./funnel";
-import { RECEDE, SERIES, money } from "./format";
+import { RECEDE, SERIES } from "./format";
 import { Card, Key, Quiet, Tile, Tiles } from "./parts";
 
 /**
@@ -31,7 +32,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
           href="/rfps"
           sub={
             [
-              d.live.valued > 0 ? `${money(d.live.value_usd)} estimated${d.live.valued < d.live.count ? `, ${d.live.valued} of ${d.live.count} valued` : ""}` : d.live.count > 0 ? "No estimated values yet" : null,
+              d.live.valued > 0 ? `${usdCompact(d.live.value_usd)} estimated${d.live.valued < d.live.count ? `, ${d.live.valued} of ${d.live.count} valued` : ""}` : d.live.count > 0 ? "No estimated values yet" : null,
               d.funnel.awaiting.count > 0 ? `${d.funnel.awaiting.count} more awaiting outcome` : null,
             ]
               .filter(Boolean)

@@ -1,3 +1,4 @@
+import { count } from "@/lib/format/count";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
@@ -51,8 +52,6 @@ export function kickoffAnswers(db: Db, rfp_id: string): KickoffRecord | null {
 export const answeredCount = (answers: readonly string[]) => answers.filter((a) => a.trim()).length;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 /** The newest found value of an extracted field, the person's value first. */
 export function foundField(db: Db, rfp_id: string, field_name: string): string | null {
   const rows = db
@@ -89,7 +88,7 @@ function asking(db: Db, rfp_id: string, pattern: RegExp): string[] {
 
 function cited(n: number, labels: string[], what: string): string {
   const shown = labels.slice(0, 3).join("; ");
-  return `Yes. ${plural(n, "requirement")} ${n === 1 ? "asks" : "ask"} for ${what}${shown ? ` (${shown}${labels.length > 3 ? "; and more" : ""})` : ""}.`;
+  return `Yes. ${count(n, "requirement")} ${n === 1 ? "asks" : "ask"} for ${what}${shown ? ` (${shown}${labels.length > 3 ? "; and more" : ""})` : ""}.`;
 }
 
 /** One suggestion per question, or null where nothing on file answers it. */

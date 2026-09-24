@@ -1,5 +1,6 @@
 "use client";
 
+import { monthDay } from "@/lib/format/date";
 import { rovingKeys } from "@/components/tsi/roving";
 import { ClockAlert, Copy } from "lucide-react";
 import Link from "next/link";
@@ -22,10 +23,8 @@ import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
-import { TSI_ZONE } from "@/lib/time/zone";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 function statusWord(r: SmeRow, now: Date): string {
   if (isOverdue(r, now)) return "Overdue";
@@ -292,7 +291,7 @@ export function SmeQuestions({
                         <RowState row={r} now={now} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
-                        {[r.requirement_label, r.person?.name ?? "No owner", r.due_at ? `due ${day(r.due_at)}` : null].filter(Boolean).join(" · ")}
+                        {[r.requirement_label, r.person?.name ?? "No owner", r.due_at ? `due ${monthDay(r.due_at)}` : null].filter(Boolean).join(" · ")}
                       </span>
                     </button>
                   </li>
@@ -313,7 +312,7 @@ export function SmeQuestions({
                     {isOverdue(open, now) && open.due_at ? (
                       <span className="inline-flex items-center gap-1">
                         <ClockAlert aria-hidden className="size-3.5" />
-                        Due {day(open.due_at)}, no answer. The question stays open.
+                        Due {monthDay(open.due_at)}, no answer. The question stays open.
                       </span>
                     ) : open.answer?.at ? (
                       <span>Answered {formatDateTime(open.answer.at)}</span>
@@ -340,7 +339,7 @@ export function SmeQuestions({
                   </p>
                   {open.alternate && !open.answer && (isOverdue(open, now) || awayNow(open, now)) && (
                     <p className="text-table text-muted-foreground">
-                      {awayNow(open, now) ? `${open.person!.name} is away until ${day(`${open.person!.away_until!}T12:00:00Z`)}. ` : "No answer yet. "}
+                      {awayNow(open, now) ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`)}. ` : "No answer yet. "}
                       {open.alternate.role === "backup" ? "Their backup" : "The subject owner"} is <span className="text-foreground">{open.alternate.name}</span>
                       {[open.alternate.phone, open.alternate.email].filter(Boolean).length ? `, ${[open.alternate.phone, open.alternate.email].filter(Boolean).join(", ")}` : ""}.
                     </p>

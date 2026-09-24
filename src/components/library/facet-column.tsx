@@ -7,7 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
-import { FACET_TITLES, facetLabel, fmt, plural } from "./labels";
+import { countGrouped } from "@/lib/format/count";
+import { FACET_TITLES, facetLabel, fmt } from "./labels";
 
 const TOP = 8;
 
@@ -132,7 +133,7 @@ export function FacetSheet({ shown, ...props }: FacetProps & { shown: number }) 
         </div>
         <div className="border-t border-border px-4 py-3">
           <Button className="w-full" onClick={() => setOpen(false)}>
-            Show {plural(shown, "entry", "entries")}
+            Show {countGrouped(shown, "entry", "entries")}
           </Button>
         </div>
       </SheetContent>

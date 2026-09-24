@@ -5,7 +5,8 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { CleanupStatus } from "@/lib/library/cleanup-run";
-import { fmt, plural, shortDate } from "./labels";
+import { countGrouped } from "@/lib/format/count";
+import { fmt, shortDate } from "./labels";
 
 // LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
 const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
@@ -32,7 +33,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
   const facts = [
     s.changed ? `${fmt(s.changed)} changed since tagged` : null,
     s.untagged ? `${fmt(s.untagged)} never tagged` : null,
-    s.reread ? `${plural(s.reread, "date flag")} to read again` : null,
+    s.reread ? `${countGrouped(s.reread, "date flag")} to read again` : null,
   ].filter(Boolean);
   const work = waiting + s.reread > 0;
   if (!work && !running && s.job?.status !== "failed") return null;
@@ -62,7 +63,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
       {confirming && !running && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-border bg-surface px-3 py-2 text-table text-foreground">
           <p className="min-w-0 flex-1 text-pretty">
-            {s.next.entries ? `Tags ${plural(s.next.entries, "entry", "entries")}${waiting > s.next.entries ? ` of ${fmt(waiting)}` : ""}, ${s.next.usd === null ? "at an unpriced model" : `about $${Math.max(s.next.usd, 0.01).toFixed(2)}`} of OpenAI, capped at $1. ` : ""}
+            {s.next.entries ? `Tags ${countGrouped(s.next.entries, "entry", "entries")}${waiting > s.next.entries ? ` of ${fmt(waiting)}` : ""}, ${s.next.usd === null ? "at an unpriced model" : `about $${Math.max(s.next.usd, 0.01).toFixed(2)}`} of OpenAI, capped at $1. ` : ""}
             Jev also checks for duplicates{s.reread ? " and reads the flagged dates again" : ""}. Nothing changes trust status.
           </p>
           <Button

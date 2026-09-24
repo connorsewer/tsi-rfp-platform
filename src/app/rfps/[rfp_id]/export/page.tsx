@@ -1,3 +1,4 @@
+import { countLocale } from "@/lib/format/count";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import Link from "next/link";
 import { Quiet, Section } from "@/components/decide/section";
@@ -55,7 +56,6 @@ function FileRow({ name, what, line, children }: { name: React.ReactNode; what: 
 }
 
 const n = (v: unknown) => Number(v ?? 0);
-const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
 
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files
@@ -103,10 +103,10 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         ) : (
           <>
             <p className="text-title-sm font-semibold tabular-nums">
-              {approvedCount.toLocaleString()} of {plural(questions.length, "question")} approved
+              {approvedCount.toLocaleString()} of {countLocale(questions.length, "question")} approved
             </p>
             <Meter value={approvedCount} max={questions.length} label="Questions approved" barClassName="w-full max-w-48" />
-            {emptySlots > 0 && <p className="text-table text-muted-foreground">{plural(emptySlots, "questionnaire cell")} would go out empty.</p>}
+            {emptySlots > 0 && <p className="text-table text-muted-foreground">{countLocale(emptySlots, "questionnaire cell")} would go out empty.</p>}
           </>
         )}
       </RailBlock>
@@ -159,7 +159,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                         <FileLine
                           event={f}
                           counts={[
-                            plural(n(f.metadata.cells_written), "cell") + " filled",
+                            countLocale(n(f.metadata.cells_written), "cell") + " filled",
                             Array.isArray(f.metadata.unslotted) && f.metadata.unslotted.length > 0 ? `${f.metadata.unslotted.length} approved ${f.metadata.unslotted.length === 1 ? "answer has" : "answers have"} no cell and ${f.metadata.unslotted.length === 1 ? "is" : "are"} in the Word document` : null,
                           ]
                             .filter(Boolean)
@@ -216,7 +216,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         <SectionHeading
           id="s-zoho-h"
           title="Zoho"
-          meta={csv ? <FileLine event={csv} counts={plural(n(csv.metadata.row_count), "row")} inline /> : `${preview.rows.length} fields`}
+          meta={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} inline /> : `${preview.rows.length} fields`}
           actions={
             <a href={`/rfps/${rfp_id}/export/zoho`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
               Download the CSV

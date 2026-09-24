@@ -1,5 +1,6 @@
 "use client";
 
+import { monthDayYear } from "@/lib/format/date";
 import { rovingKeys } from "@/components/tsi/roving";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, LoaderCircle, PanelRight, X } from "lucide-react";
@@ -13,6 +14,7 @@ import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
+import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { TSI_ZONE } from "@/lib/time/zone";
 
@@ -98,7 +100,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   );
 }
 
-const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: TSI_ZONE }) : null);
+const date = (iso: string | null) => (iso ? monthDayYear(iso) : null);
 const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length > 3 ? "All LOBs" : lob.map(label).join(", "));
 const list = (ns: number[]) => (ns.length <= 1 ? ns.join("") : `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`);
 
@@ -211,7 +213,7 @@ function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) 
         ["Model", `${label(run.provider)} ${run.model_id}`],
         ["Tier", label(run.tier)],
         ["Tokens", <span key="t" className="tabular-nums">{run.input_tokens.toLocaleString()} in · {run.output_tokens.toLocaleString()} out</span>],
-        ["Cost", run.cost_usd === null ? "Not priced" : <span key="c" className="tabular-nums">${run.cost_usd.toFixed(4)}</span>],
+        ["Cost", run.cost_usd === null ? "Not priced" : <span key="c" className="tabular-nums">{usd(run.cost_usd, 4)}</span>],
         ["Time", <span key="l" className="tabular-nums">{(run.latency_ms / 1000).toFixed(1)} s</span>],
         ["Status", label(run.status)],
         ["When", new Date(run.generated_at).toLocaleString("en-US")],

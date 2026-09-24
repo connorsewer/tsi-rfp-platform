@@ -16,7 +16,8 @@ import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
 import { HealthStrip } from "./health-strip";
-import { fmt, plural, shortDate } from "./labels";
+import { countGrouped } from "@/lib/format/count";
+import { fmt, shortDate } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
@@ -315,7 +316,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           title="Library"
           meta={
             <>
-              {plural(total, "entry", "entries")}
+              {countGrouped(total, "entry", "entries")}
               {originText && ` · imported from ${originText}`}
               {lastImport ? ` · last import ${lastImport}` : " · no import recorded"}
             </>
@@ -345,7 +346,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   ref={searchRef}
                   type="search"
                   aria-label="Search the library"
-                  placeholder={`Search ${plural(total, "entry", "entries")}`}
+                  placeholder={`Search ${countGrouped(total, "entry", "entries")}`}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={(e) => {
@@ -376,7 +377,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
                 <span aria-live="polite" className="truncate font-medium">
-                  {plural(picked.size, "entry", "entries")} picked
+                  {countGrouped(picked.size, "entry", "entries")} picked
                   {pickedHidden > 0 && <span className="font-normal text-muted-foreground"> · {fmt(pickedHidden)} not in this view</span>}
                 </span>
                 <button type="button" onClick={clearPicks} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
@@ -429,7 +430,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                       Retry
                     </button>
                   </>
-                ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "entry", "entries")}
+                ) : searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries")}
                 {/* LI-05: the Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
                 {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
@@ -510,7 +511,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
         open={replacing}
         onOpenChange={setReplacing}
         ids={picked.size ? [...picked] : view.map((r) => r.id)}
-        scope={picked.size ? `the ${plural(picked.size, "picked entry", "picked entries")}` : anyFilter || hitMap ? `the ${plural(view.length, "entry", "entries")} shown` : `all ${plural(view.length, "entry", "entries")}`}
+        scope={picked.size ? `the ${countGrouped(picked.size, "picked entry", "picked entries")}` : anyFilter || hitMap ? `the ${countGrouped(view.length, "entry", "entries")} shown` : `all ${countGrouped(view.length, "entry", "entries")}`}
       />
     </div>
   );

@@ -1,3 +1,5 @@
+import { monthDay } from "@/lib/format/date";
+import { countGrouped } from "@/lib/format/count";
 import { ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { fmt, topicLabel } from "@/components/library/labels";
@@ -8,7 +10,6 @@ import type { GapGroup } from "@/lib/insights/gaps";
 import type { LibraryInsights, MonthDue, TopicTrust, UsedAnswer } from "@/lib/insights/library";
 import { cn } from "@/lib/utils";
 import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
-import { TSI_ZONE } from "@/lib/time/zone";
 
 /**
  * Insights › Library. How much of the library can be used as is, by topic; what comes due for
@@ -22,8 +23,6 @@ const SEGMENTS = [
   { key: "unreviewed", label: "Unreviewed", color: "var(--data-3)" },
 ] as const;
 
-const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
-
 export function LibraryView({ data: d }: { data: LibraryInsights }) {
   const h = d.health;
   const unowned = h.total - h.owned;
@@ -32,7 +31,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
   return (
     <div className="flex flex-col gap-10">
       <Tiles>
-        <Tile label="Library items" value={h.total} href="/content" sub={h.lastImportAt ? `Last import ${new Date(h.lastImportAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE })}` : "Nothing imported yet"} />
+        <Tile label="Library items" value={h.total} href="/content" sub={h.lastImportAt ? `Last import ${monthDay(h.lastImportAt)}` : "Nothing imported yet"} />
         <Tile
           label="Approved"
           value={h.total ? h.approved / h.total : null}
@@ -53,7 +52,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
                 Approved answers past their review date
               </span>
             ) : (
-              `${plural(dueSoon, "item")} due this month`
+              `${countGrouped(dueSoon, "item")} due this month`
             )
           }
         />
@@ -160,7 +159,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
             </span>
             {hot && <span className="text-meta text-muted-foreground">overdue</span>}
             <span className="sr-only">
-              : {plural(m.count, "item")}
+              : {countGrouped(m.count, "item")}
               {hot ? ", overdue" : ""}
             </span>
           </li>
@@ -215,7 +214,7 @@ function GapList({ groups }: { groups: GapGroup[] }) {
           <div className="shrink-0 sm:w-44">
             <p className="text-table font-medium">{g.domain ? topicLabel(g.domain) : "No subject area"}</p>
             <p className="text-meta text-muted-foreground">
-              {plural(g.count, "question")}
+              {countGrouped(g.count, "question")}
               {g.domain && (g.covered_by ? ` · ${g.covered_by}` : " · nobody covers it")}
             </p>
           </div>

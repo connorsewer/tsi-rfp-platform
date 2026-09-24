@@ -1,17 +1,14 @@
+import { monthDayTime } from "@/lib/format/date";
 import { desc, eq, isNotNull, sql } from "drizzle-orm";
 import { SettingsNav } from "@/components/shell/settings-nav";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { TSI_ZONE } from "@/lib/time/zone";
 import { ZohoImportForm } from "./zoho-import-form";
 
 export const metadata = { title: "Zoho · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
 
 /** Audit SH-25: what an import does, beside the act that runs it. */
 const WHAT_IT_DOES = [
@@ -34,7 +31,7 @@ export default function ZohoSettingsPage() {
       <PageHeader
         title="Zoho"
         nav={<SettingsNav />}
-        meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to Zoho${last ? ` · last import ${when(last.event_at)}` : ""}` : "No Zoho records yet"}
+        meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to Zoho${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No Zoho records yet"}
       />
       <div>
         <SettingsGroup id="import" title="Import from Zoho" description="Export the RFP module from Zoho as Excel and choose it here. You see what it would do before anything is written.">
@@ -51,7 +48,7 @@ export default function ZohoSettingsPage() {
           </div>
         </SettingsGroup>
         {last && run && (
-          <SettingsGroup id="last-import" title="Last import" description={when(last.event_at)}>
+          <SettingsGroup id="last-import" title="Last import" description={monthDayTime(last.event_at)}>
             <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 text-table">
               {(
                 [

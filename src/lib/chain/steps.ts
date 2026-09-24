@@ -1,3 +1,4 @@
+import { count } from "@/lib/format/count";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -82,14 +83,12 @@ export function stepJobs(db: Db, rfp_id: string): JobRow[] {
 
 type Work = (db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string) => Promise<string>;
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
   inventory: async (db, gateway, rfp_id, correlation_id) => {
     const r = await runInventory(gateway, db, rfp_id, correlation_id);
     // AI plan phase 3: a file added after the questions were read is read for questions it changes without naming them.
     const read = await readAddendumChanges(db, gateway, rfp_id, correlation_id).catch(() => 0);
-    return `Inventory done: ${plural(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${plural(read, "addendum passage")} against the questions` : ""}.`;
+    return `Inventory done: ${count(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${count(read, "addendum passage")} against the questions` : ""}.`;
   },
   coverage: async (db, gateway, rfp_id, correlation_id) => coverageSentence(await readCoverage(db, gateway, rfp_id, correlation_id)),
   decision_package: async (db, gateway, rfp_id, correlation_id) => {
@@ -106,15 +105,15 @@ const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
   plan: async (db, gateway, rfp_id, correlation_id) => {
     const r = await generatePlan(db, gateway, rfp_id, correlation_id);
     if (r.status !== "ok") throw new Error(r.reason ?? "no detail recorded");
-    const pulled = r.clamped > 0 ? ` ${plural(r.clamped, "date")} past the deadline pulled back to it.` : "";
-    return `Plan ready: ${plural(r.milestones.length, "milestone")}, ${plural(r.tasks.length, "task")}.${pulled}`;
+    const pulled = r.clamped > 0 ? ` ${count(r.clamped, "date")} past the deadline pulled back to it.` : "";
+    return `Plan ready: ${count(r.milestones.length, "milestone")}, ${count(r.tasks.length, "task")}.${pulled}`;
   },
   owner_fill: async (db, gateway, rfp_id, correlation_id) => {
     const judged = await judgeSubjects(db, gateway, rfp_id, correlation_id);
     const r = fillDefaultOwners(db, { rfp_id, actor_id: DEMO_ACTOR_ID, judged });
     if (!r.ok) throw new Error(r.error);
-    if (r.assigned === 0) return r.no_owner ? `No domain owner on file for the ${plural(r.no_owner, "question")} without one.` : "Every question already has an owner.";
-    return `${plural(r.assigned, "question")} matched to ${r.assigned === 1 ? "its owner" : "their owners"}${r.no_owner ? `; ${r.no_owner} ${r.no_owner === 1 ? "has" : "have"} no owner on file` : ""}.`;
+    if (r.assigned === 0) return r.no_owner ? `No domain owner on file for the ${count(r.no_owner, "question")} without one.` : "Every question already has an owner.";
+    return `${count(r.assigned, "question")} matched to ${r.assigned === 1 ? "its owner" : "their owners"}${r.no_owner ? `; ${r.no_owner} ${r.no_owner === 1 ? "has" : "have"} no owner on file` : ""}.`;
   },
 };
 

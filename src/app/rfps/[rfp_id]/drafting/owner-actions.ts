@@ -1,5 +1,6 @@
 "use server";
 
+import { count } from "@/lib/format/count";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
@@ -20,8 +21,6 @@ function refresh(rfp_id: string) {
   revalidatePath("/today");
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 function nameOf(owner_id: string | null): string {
   if (!owner_id) return "nobody";
   const roster = new Map(getDb().select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
@@ -32,8 +31,8 @@ function assign(rfp_id: string, scope: OwnerScope, owner_id: string | null, reas
   const result = assignQuestionOwners(getDb(), { rfp_id, scope, owner_id, actor_id: DEMO_ACTOR_ID, reason });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
-  const what = scope.kind === "questions" && result.changed === 1 ? "this question" : plural(result.changed, "question");
-  const kept = result.unchanged ? ` ${plural(result.unchanged, "question")} already had that owner.` : "";
+  const what = scope.kind === "questions" && result.changed === 1 ? "this question" : count(result.changed, "question");
+  const kept = result.unchanged ? ` ${count(result.unchanged, "question")} already had that owner.` : "";
   return { ok: true, message: owner_id ? `Assigned ${what} to ${nameOf(owner_id)}.${kept}` : `Cleared the owner of ${what}.` };
 }
 

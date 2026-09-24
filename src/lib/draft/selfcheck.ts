@@ -11,6 +11,7 @@
  *
  * Env: DATABASE_PATH overrides the sqlite file; RFP_ID overrides the RFP.
  */
+import { usd } from "@/lib/format/money";
 import { STOPWORDS } from "@/lib/retrieve/fts";
 import { and, eq, like } from "drizzle-orm";
 
@@ -95,7 +96,6 @@ function overlap(draft: string, real: string) {
   return { shared: shared.length, real_terms: b.size, draft_terms: a.size, share: b.size ? shared.length / b.size : 0, examples: shared.slice(0, 12) };
 }
 
-const usd = (n: number) => `$${n.toFixed(4)}`;
 const band = (name: string, value: number) => `${name} ${value.toFixed(2)} (${bandFor(value)})`;
 
 async function main() {
@@ -143,14 +143,14 @@ async function main() {
     }
 
     const item = drafted.response_item;
-    console.log(`\n  Draft v${item.version} (${item.response_text.length} chars, ${drafted.input_tokens} in / ${drafted.output_tokens} out tokens, ${usd(drafted.cost_usd)})`);
+    console.log(`\n  Draft v${item.version} (${item.response_text.length} chars, ${drafted.input_tokens} in / ${drafted.output_tokens} out tokens, ${usd(drafted.cost_usd, 4)})`);
     console.log(`  ${item.response_text.replace(/\n/g, "\n  ")}`);
 
     const check = await checkCitations(db, gateway, item.response_item_id, correlation_id);
     total += check.cost_usd;
     const counts = { green: 0, amber: 0, red: 0, blocked: 0 };
     for (const flag of check.flags) counts[flag.verdict] += 1;
-    console.log(`\n  Citation check: ${check.calls} judge calls, ${usd(check.cost_usd)} — ${counts.green} green, ${counts.amber} amber, ${counts.red} red`);
+    console.log(`\n  Citation check: ${check.calls} judge calls, ${usd(check.cost_usd, 4)} — ${counts.green} green, ${counts.amber} amber, ${counts.red} red`);
     for (const claim of item.claims) {
       console.log(`    · ${claim.claim_text.slice(0, 120)}  [${claim.support_class}]`);
       for (const flag of check.flags.filter((f) => f.claim_text === claim.claim_text)) console.log(`        ${flag.verdict.toUpperCase()} ${flag.detail}`);
@@ -184,7 +184,7 @@ async function main() {
     }
   }
 
-  console.log(`\n${"=".repeat(78)}\nTotal for this self-check: ${usd(total)}`);
+  console.log(`\n${"=".repeat(78)}\nTotal for this self-check: ${usd(total, 4)}`);
 }
 
 main().catch((err) => {
