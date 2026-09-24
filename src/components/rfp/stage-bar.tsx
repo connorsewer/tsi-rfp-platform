@@ -25,7 +25,7 @@ const SUB_COUNT: Record<string, keyof SubCounts> = {
 };
 
 /** WO-UI-04. Package · Decide · Write · Submit · Activity, and the stage's sub-views as a segmented control on the right. */
-export function StageBar({ rfpId, facts, counts }: { rfpId: string; facts: StageFacts; counts: SubCounts }) {
+export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; facts: StageFacts; counts: SubCounts; status?: React.ReactNode }) {
   const pathname = usePathname();
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { stage: active, sub: activeSub } = locate(rest);
@@ -52,10 +52,11 @@ export function StageBar({ rfpId, facts, counts }: { rfpId: string; facts: Stage
           );
         })}
       </nav>
+      {status && <div className="ml-auto flex min-w-0 flex-1 justify-end">{status}</div>}
       {active.sub.length > 1 && (
         <SubNav
           label={`${active.label} views`}
-          className="mb-1 ml-auto h-7"
+          className={cn("mb-1 h-7 shrink-0", status ? "ml-4" : "ml-auto")}
           items={active.sub.map((v) => {
             const key = SUB_COUNT[v.path];
             const show = key && (key !== "fieldsMissing" || counts[key] > 0);

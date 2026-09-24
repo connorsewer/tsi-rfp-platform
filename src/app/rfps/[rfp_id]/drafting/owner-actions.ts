@@ -6,8 +6,8 @@ import { people } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { gateway } from "@/lib/ai-gateway/index";
-import { assignQuestionOwners, fillDefaultOwners, type OwnerScope } from "@/lib/write/owners";
-import { judgeSubjects } from "@/lib/write/subject-judge";
+import { assignQuestionOwners, type OwnerScope } from "@/lib/write/owners";
+import { startStep } from "@/lib/chain/steps";
 
 export interface OwnerActionResult {
   ok: boolean;
@@ -52,16 +52,9 @@ export async function assignOwnerGroup(rfp_id: string, formData: FormData): Prom
   return assign(rfp_id, scope, owner_id, String(formData.get("reason") ?? ""));
 }
 
-/** "Fill from domain owners". Never overwrites an owner a person chose. */
+/** "Fill from domain owners". Never overwrites an owner a person chose. A background job (D-067). */
 export async function fillOwnersFromDomains(rfp_id: string): Promise<OwnerActionResult> {
-  const db = getDb();
-  // Jev reads the subject of any question the keyword table can't place; the fill uses it above the accept line.
-  const judged = await judgeSubjects(db, gateway, rfp_id, `owners-judge-${rfp_id}-${Date.now()}`);
-  const result = fillDefaultOwners(db, { rfp_id, actor_id: DEMO_ACTOR_ID, judged });
-  if (!result.ok) return { ok: false, message: result.error };
+  const r = startStep(getDb(), gateway, rfp_id, "owner_fill");
   refresh(rfp_id);
-  if (result.assigned === 0 && result.no_owner === 0) return { ok: true, message: "Every question already has an owner." };
-  if (result.assigned === 0) return { ok: true, message: `No domain owner is on file for ${result.no_owner === 1 ? "the 1 question" : `any of the ${result.no_owner} questions`} without an owner, so nothing changed.` };
-  const left = result.no_owner ? ` ${plural(result.no_owner, "question")} ${result.no_owner === 1 ? "has" : "have"} no domain owner on file and ${result.no_owner === 1 ? "stays" : "stay"} unassigned.` : "";
-  return { ok: true, message: `Assigned ${plural(result.assigned, "question")} to ${result.assigned === 1 ? "its" : "their"} domain owners.${left}` };
+  return { ok: r.ok, message: r.message };
 }
