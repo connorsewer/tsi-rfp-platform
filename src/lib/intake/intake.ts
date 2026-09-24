@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { intake_events, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { entityForLine } from "@/lib/rfp/entity";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -440,6 +440,8 @@ export interface ReviewIntakeInput {
   review_outcome: (typeof E.INTAKE_REVIEW_OUTCOME)[number];
   reviewed_by: string;
   reason?: string | null;
+  /** Set-aside M17: the person a routed item goes to. The page asks for one; the event keeps it. */
+  routed_to?: string | null;
   correlation_id?: string;
 }
 
@@ -453,6 +455,10 @@ export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
   const reason = input.reason?.trim() || null;
   if (CLOSING_OUTCOMES.has(input.review_outcome) && !reason) {
     throw new Error("close_reason_present: closing an intake event needs a reason.");
+  }
+  const routed_to = input.review_outcome === "routed" ? input.routed_to?.trim() || null : null;
+  if (routed_to && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, routed_to)).get()) {
+    throw new Error(`reviewIntake: no person ${routed_to}`);
   }
   const reviewed_at = new Date().toISOString();
 
@@ -482,11 +488,44 @@ export function reviewIntake(db: Db, input: ReviewIntakeInput): IntakeEventRow {
       reason,
       related_object_type: "intake_event",
       related_object_id: input.intake_event_id,
-      metadata: { review_outcome: input.review_outcome, system_classification: row.classification, system_recommended_action: row.recommended_action },
+      metadata: {
+        review_outcome: input.review_outcome,
+        system_classification: row.classification,
+        system_recommended_action: row.recommended_action,
+        ...(routed_to ? { routed_to } : {}),
+      },
     })
     .run();
 
   return updated;
+}
+
+/**
+ * Set-aside M17: who each routed item went to, by intake id, read from its latest review.
+ * An item routed before the page asked for a person has no entry.
+ */
+export function routedOwners(db: Db, intake_event_ids?: string[]): Map<string, { person_id: string; name: string }> {
+  const events = db
+    .select({ intake_event_id: workflow_events.intake_event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(
+      intake_event_ids
+        ? and(eq(workflow_events.event_type, "intake_event.reviewed"), inArray(workflow_events.intake_event_id, intake_event_ids.length ? intake_event_ids : [""]))
+        : eq(workflow_events.event_type, "intake_event.reviewed"),
+    )
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const latest = new Map<string, string | null>();
+  for (const e of events) {
+    if (!e.intake_event_id) continue;
+    const m = e.metadata as { review_outcome?: string; routed_to?: string } | null;
+    latest.set(e.intake_event_id, m?.review_outcome === "routed" ? (m.routed_to ?? null) : null);
+  }
+  const ids = [...new Set([...latest.values()].filter((x): x is string => !!x))];
+  const names = new Map(ids.length ? db.select({ id: people.person_id, name: people.name }).from(people).where(inArray(people.person_id, ids)).all().map((p) => [p.id, p.name] as const) : []);
+  const out = new Map<string, { person_id: string; name: string }>();
+  for (const [intake, person] of latest) if (person && names.has(person)) out.set(intake, { person_id: person, name: names.get(person)! });
+  return out;
 }
 
 // --------------------------------------------------------------- convert

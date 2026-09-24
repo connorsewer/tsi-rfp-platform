@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, intake_events, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, intake_events, package_items, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, JudgeResult } from "@/lib/ai-gateway/contracts";
 import {
   CLASSIFICATION_UNAVAILABLE,
@@ -15,11 +15,12 @@ import {
   findDuplicateCandidates,
   normalizeSubject,
   reviewIntake,
+  routedOwners,
 } from "./intake";
 import { seedIntakeQueue } from "./seed";
 import { addendumTarget, addIntakeToRfp } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
-import { decisionItem, issuerFromSender } from "./intake-view";
+import { decisionItem, intakeList, issuerFromSender, routeChoices } from "./intake-view";
 
 /**
  * A stub stands in for the gateway: the Anthropic key has no credit, so a live
@@ -157,6 +158,19 @@ describe("reviewIntake", () => {
       .get();
     expect(event?.actor_id).toBe("nikki.parker");
     expect(event?.reason).toBe("Routed to the ARM owner.");
+  });
+
+  it("routes to a named person and the list says who has it (set-aside M17)", () => {
+    const row = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
+    const person = db.insert(people).values({ name: "Dana Smith", department: "Compliance" }).returning().get();
+    expect(routeChoices(db).map((p) => p.name)).toContain("Dana Smith");
+    expect(() => reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "routed", reviewed_by: "nikki.parker", routed_to: "nobody" })).toThrow(/no person/);
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "routed", reviewed_by: "nikki.parker", routed_to: person.person_id });
+    expect(routedOwners(db).get(row.intake_event_id)?.name).toBe("Dana Smith");
+    expect(intakeList(db).find((r) => r.id === row.intake_event_id)?.routed_to).toBe("Dana Smith");
+    // A later outcome replaces the routing.
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "parked", reviewed_by: "nikki.parker", routed_to: person.person_id });
+    expect(routedOwners(db).has(row.intake_event_id)).toBe(false);
   });
 
   it("refuses to close without a reason and closes with one", () => {

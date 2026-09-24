@@ -29,7 +29,7 @@ function State({ r }: { r: IntakeListRow }) {
         {r.converted.name}
       </Link>
     );
-  if (r.review_outcome) return <StatePill done>{outcomeLabel(r.review_outcome)}</StatePill>;
+  if (r.review_outcome) return <StatePill done>{r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)}</StatePill>;
   // Exceptions only (audit): "Needs a person" on every open row said nothing. The dot and weight
   // on the subject carry it; the cell speaks only when the state is something else.
   if (r.mine) return null;
@@ -147,7 +147,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                     <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received)}</span>
                   </span>
                   <span className="truncate text-meta text-muted-foreground">
-                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? outcomeLabel(r.review_outcome) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read yet" : label(r.classification)}
+                    {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read yet" : label(r.classification)}
                   </span>
                 </Link>
               </li>

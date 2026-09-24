@@ -9,7 +9,7 @@ import { submitOnModEnter, typingInField } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
-import type { IntakeDecisionItem } from "@/lib/intake/intake-view";
+import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { addToRfp, classify, convert, review } from "@/app/intake/actions";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
@@ -58,7 +58,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
  * intake.md "Record an outcome", HumanActForm shape, with the shared decision fields (I-02):
  * the same six outcomes and fields as Today. No outcome is preselected; 1 to 6 pick one.
  */
-export function IntakeDecisionForm({ item, rfps, actorName = "Nikki Parker" }: { item: IntakeDecisionItem; rfps: RfpChoice[]; actorName?: string }) {
+export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Parker" }: { item: IntakeDecisionItem; rfps: RfpChoice[]; people: PersonChoice[]; actorName?: string }) {
   const ids = useId();
   const d = useIntakeDecision(item);
   const [error, setError] = useState<string | null>(null);
@@ -100,13 +100,13 @@ export function IntakeDecisionForm({ item, rfps, actorName = "Nikki Parker" }: {
             router.push(`/rfps/${r.rfp_id}`);
             return;
           }
-          toast(d.adding ? "Added. The files are in that RFP's package." : `Recorded: ${d.outcomeLabel.toLowerCase()}.`);
+          toast(d.adding ? "Added. The files are in that RFP's package." : d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"}.` : `Recorded: ${d.outcomeLabel.toLowerCase()}.`);
           d.reset(item);
           router.refresh();
         });
       }}
     >
-      <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} keys />
+      <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} keys />
       {error && (
         <p role="alert" className="text-table text-pretty text-gov-contradicts">
           {error}

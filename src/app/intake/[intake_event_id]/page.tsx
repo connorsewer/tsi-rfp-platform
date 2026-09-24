@@ -15,8 +15,8 @@ import { eventLabel } from "@/lib/activity/events";
 import { getDb } from "@/lib/domain/db";
 import { intake_events, people, workflow_events } from "@/lib/domain/schema";
 import type { SourceLocator } from "@/lib/domain/source-reference";
-import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail } from "@/lib/intake/intake";
-import { CLASSIFIER_FAILED, decisionItem, intakeList, outcomeLabel } from "@/lib/intake/intake-view";
+import { classificationFailures, convertedRfpName, duplicateCandidates, intakeDetail, routedOwners } from "@/lib/intake/intake";
+import { CLASSIFIER_FAILED, decisionItem, intakeList, outcomeLabel, routeChoices } from "@/lib/intake/intake-view";
 import { openRfps } from "@/lib/intake/addenda";
 import { isClassifying } from "@/lib/intake/auto-classify";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
@@ -72,6 +72,8 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   const reading = !classified && !failure && isClassifying(intake_event_id);
   const item = decisionItem(db, row, Boolean(failure));
   const rfps = openRfps(db);
+  const routeTo = routeChoices(db);
+  const routedTo = row.review_outcome === "routed" ? routedOwners(db, [intake_event_id]).get(intake_event_id) : undefined;
   const decided = row.converted_rfp_id || row.review_outcome;
 
   return (
@@ -174,7 +176,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
             ) : row.review_outcome ? (
               <>
                 <p className="flex flex-wrap items-center gap-2 text-table">
-                  <StatePill done>{outcomeLabel(row.review_outcome)}</StatePill>
+                  <StatePill done>{routedTo ? `Routed to ${routedTo.name}` : outcomeLabel(row.review_outcome)}</StatePill>
                   <span className="text-muted-foreground">
                     by {who(row.reviewed_by)}
                     {row.reviewed_at ? `, ${formatDateTime(row.reviewed_at)}` : ""}
@@ -183,12 +185,12 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 <details>
                   <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
                   <div className="pt-3">
-                    <IntakeDecisionForm item={item} rfps={rfps} actorName={who(DEMO_ACTOR_ID)} />
+                    <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(DEMO_ACTOR_ID)} />
                   </div>
                 </details>
               </>
             ) : (
-              <IntakeDecisionForm item={item} rfps={rfps} actorName={who(DEMO_ACTOR_ID)} />
+              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(DEMO_ACTOR_ID)} />
             )}
           </section>
 
