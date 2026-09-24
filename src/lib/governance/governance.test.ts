@@ -5,7 +5,7 @@ import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/con
 import { content_items, facts_registry, requirements, response_items, rfp_opportunities, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import { assertFlagMode, extractNumbers, numberCheck } from "./numbers";
-import { certificationCheck } from "./certifications";
+import { certificationCheck, versionCheck } from "./certifications";
 import { trustFlags } from "./trust";
 import { promiseCheck } from "./promises";
 import { riskScore, runGovernance } from "./run";
@@ -276,5 +276,15 @@ describe("registryOverlayView", () => {
     expect(overlay.source).toBe("D1 overlay, pending sign-off");
     expect(overlay.supersedes).toMatchObject({ fact_id: "company-headcount", value_text: "4,900" });
     expect(rows.find((r) => r.fact_id === "company-headcount")!.superseded_by?.value_text).toBe("10,000+");
+  });
+});
+
+describe("versionCheck (D-050)", () => {
+  it("flags a standard cited at a version the certifications row doesn't hold", () => {
+    const flags = versionCheck("TSI is PCI DSS 3.2.1 compliant and maps controls to NIST CSF v1.1. It holds PCI DSS 4.0.", "SOC 2 Type II, NIST CSF 2.0, PCI DSS 4.0");
+    expect(flags.map((f) => f.claim_text)).toEqual(["PCI DSS 3.2.1", "NIST CSF v1.1"]);
+    expect(flags.every((f) => f.verdict === "amber" && f.detail.includes("certifications row"))).toBe(true);
+    expect(versionCheck("PCI DSS 4.0.1 and PCI compliance", "PCI DSS 4.0")).toEqual([]);
+    expect(certificationCheck("We follow PCI DSS 3.2.", "PCI DSS 4.0").some((f) => f.claim_text === "PCI DSS 3.2")).toBe(true);
   });
 });

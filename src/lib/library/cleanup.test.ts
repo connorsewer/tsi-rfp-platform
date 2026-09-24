@@ -28,6 +28,17 @@ describe("cleanupFlags", () => {
   });
 });
 
+describe("facts and family flags (D-050)", () => {
+  it("flags a facts-check finding until a review after it, and marks a family variant but not its main answer", () => {
+    const facts_check = { flags: [{ kind: "d3_certification", verdict: "blocked", claim_text: "ISO 27001 certified", detail: "" }], at: "2026-09-24T01:00:00Z" };
+    expect(cleanupFlags({ metadata: { facts_check }, last_reviewed_at: null })).toEqual(["facts"]);
+    expect(cleanupFlags({ metadata: { facts_check }, last_reviewed_at: "2026-09-24T02:00:00Z" })).toEqual([]);
+    expect(approvalHoldFrom(["facts"])).toBe("states a fact the facts list disagrees with");
+    expect(cleanupFlags({ metadata: { family: { main_id: "m", size: 3, probability: 0.9 } }, last_reviewed_at: null })).toEqual(["variant"]);
+    expect(cleanupFlags({ metadata: { family: { main_id: "m", size: 3 } }, last_reviewed_at: null })).toEqual([]);
+  });
+});
+
 function seed() {
   const db = openDb(":memory:");
   const base = { content_type: "atomic_answer" as const, content_text_or_reference: "Body text", origin: "responsive_export" };

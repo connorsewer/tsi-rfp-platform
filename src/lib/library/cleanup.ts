@@ -3,15 +3,17 @@
  * can filter on. Pure: the Library list, the bulk hold-back and the review queue all read it.
  */
 
-export const CLEANUP_FLAGS = ["folded", "conflict", "no_answer", "out_of_date", "one_client", "not_in_export"] as const;
+export const CLEANUP_FLAGS = ["folded", "conflict", "facts", "no_answer", "out_of_date", "one_client", "variant", "not_in_export"] as const;
 export type CleanupFlag = (typeof CLEANUP_FLAGS)[number];
 
 export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
   folded: "Duplicate copy",
   conflict: "Conflicting facts",
+  facts: "Facts to check",
   no_answer: "No real answer",
   out_of_date: "Likely out of date",
   one_client: "One client only",
+  variant: "Version of another answer",
   not_in_export: "Not in last export",
 };
 
@@ -34,6 +36,11 @@ export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   // A review after the tagging pass's read settles it.
   if (enrichment?.out_of_date && (!item.last_reviewed_at || (enrichment.at ?? "") > item.last_reviewed_at)) out.push("out_of_date");
   if (enrichment?.client_specific) out.push("one_client");
+  // D-050: the facts check (a review after it settles it) and answer families.
+  const facts = m.facts_check as { flags?: unknown[]; at?: string } | undefined;
+  if (facts?.flags?.length && (!item.last_reviewed_at || (facts.at ?? "") > item.last_reviewed_at)) out.push("facts");
+  // Only a variant carries Jev's probability; the main answer has none.
+  if (typeof (m.family as { probability?: unknown } | undefined)?.probability === "number") out.push("variant");
   if (m.not_in_export) out.push("not_in_export");
   return out;
 }
@@ -42,6 +49,7 @@ export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
 const HOLDS: Partial<Record<CleanupFlag, string>> = {
   folded: "folded into another entry",
   conflict: "may contradict another entry",
+  facts: "states a fact the facts list disagrees with",
   no_answer: "has no usable answer",
   out_of_date: "reads as out of date",
 };

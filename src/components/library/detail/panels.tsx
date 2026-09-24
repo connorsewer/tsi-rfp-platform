@@ -412,6 +412,34 @@ function RefineFacts({ r, unfold }: { r: RefineNotes; unfold?: React.ReactNode }
           </li>
         ))}
         {r.quality.map((q) => (QUALITY_WORDS[q] ? <li key={q}>{QUALITY_WORDS[q]}</li> : null))}
+        {r.facts.map((f, i) => (
+          <li key={`f${i}`}>
+            <span className="text-destructive">{f.verdict === "amber" ? "Check this claim" : "Doesn't match the facts list"}</span>: {f.detail}
+          </li>
+        ))}
+        {r.family &&
+          (r.family.main ? (
+            <li>
+              Answers the same question as {link(r.family.main)}, the main answer of {r.family.size}. Review it against that one.
+            </li>
+          ) : (
+            <li>
+              The main answer of {r.family.size} that answer this question. Review it first; the others are versions of it
+              {r.family.others.length > 0 && (
+                <>
+                  :{" "}
+                  {r.family.others.map((v, i) => (
+                    <span key={v.id}>
+                      {i > 0 && "; "}
+                      {link(v)}
+                    </span>
+                  ))}
+                  {r.family.size - 1 > r.family.others.length && ` and ${r.family.size - 1 - r.family.others.length} more`}
+                </>
+              )}
+              .
+            </li>
+          ))}
       </ul>
     </section>
   );

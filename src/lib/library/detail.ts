@@ -1,7 +1,9 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, retrieval_snapshots, rfp_opportunities, source_references, verification_ledger } from "@/lib/domain/schema";
+import { content_items, type GovernanceFlag, people, requirements, response_items, retrieval_snapshots, rfp_opportunities, source_references, verification_ledger } from "@/lib/domain/schema";
 import { conditionsFromNote } from "./trust-decision";
+import type { FamilyMark } from "./families";
+import { textHash, type FactsCheckMark } from "./facts-check";
 
 /**
  * WO-UI-11. Everything the content detail page shows, in one read. Tabs are cheap
@@ -46,12 +48,28 @@ export interface RefineNotes {
   duplicate_of: { id: string; title: string } | null;
   variants: Array<{ id: string; title: string }>;
   conflicts: Array<{ id: string; title: string; probability: number }>;
+  /** D-048: the answer family this one belongs to. `main` is null on the main answer itself. */
+  family: { main: { id: string; title: string } | null; size: number; others: Array<{ id: string; title: string }> } | null;
+  /** D-048: registry flags on this answer's current text. */
+  facts: GovernanceFlag[];
 }
 
 function refineNotes(db: Db, item: ContentItem): RefineNotes | null {
-  const r = (item.metadata as { refine?: { quality?: string[]; duplicate_of?: string; variants?: string[]; conflicts_with?: Array<{ id: string; probability: number }> } } | null)?.refine;
-  if (!r) return null;
-  const ids = [r.duplicate_of, ...(r.variants ?? []), ...(r.conflicts_with ?? []).map((c) => c.id)].filter((x): x is string => !!x);
+  const meta = item.metadata as { refine?: { quality?: string[]; duplicate_of?: string; variants?: string[]; conflicts_with?: Array<{ id: string; probability: number }> }; family?: FamilyMark; facts_check?: FactsCheckMark } | null;
+  const r = meta?.refine ?? {};
+  const fam = meta?.family;
+  const facts = meta?.facts_check && meta.facts_check.text_hash === textHash(item.content_text_or_reference ?? "") ? meta.facts_check.flags : [];
+  const main = fam && fam.main_id !== item.content_item_id ? fam.main_id : null;
+  const others = fam
+    ? db
+        .select({ id: content_items.content_item_id })
+        .from(content_items)
+        .where(and(sql`json_extract(${content_items.metadata}, '$.family.main_id') = ${fam.main_id}`, sql`${content_items.content_item_id} <> ${item.content_item_id}`, sql`${content_items.content_item_id} <> ${fam.main_id}`))
+        .limit(5)
+        .all()
+        .map((o) => o.id)
+    : [];
+  const ids = [r.duplicate_of, ...(r.variants ?? []), ...(r.conflicts_with ?? []).map((c) => c.id), main, ...others].filter((x): x is string => !!x);
   const titles = new Map(
     ids.length
       ? db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(inArray(content_items.content_item_id, ids)).all().map((t) => [t.id, t.title])
@@ -62,8 +80,13 @@ function refineNotes(db: Db, item: ContentItem): RefineNotes | null {
     duplicate_of: r.duplicate_of && titles.has(r.duplicate_of) ? { id: r.duplicate_of, title: titles.get(r.duplicate_of)! } : null,
     variants: (r.variants ?? []).filter((v) => titles.has(v)).map((v) => ({ id: v, title: titles.get(v)! })),
     conflicts: (r.conflicts_with ?? []).filter((c) => titles.has(c.id)).map((c) => ({ id: c.id, title: titles.get(c.id)!, probability: c.probability })),
+    family:
+      fam && (!main || titles.has(main))
+        ? { main: main ? { id: main, title: titles.get(main)! } : null, size: fam.size, others: others.filter((o) => titles.has(o)).map((o) => ({ id: o, title: titles.get(o)! })) }
+        : null,
+    facts,
   };
-  return notes.quality.length || notes.duplicate_of || notes.variants.length || notes.conflicts.length ? notes : null;
+  return notes.quality.length || notes.duplicate_of || notes.variants.length || notes.conflicts.length || notes.family || notes.facts.length ? notes : null;
 }
 
 export function loadContentDetail(db: Db, content_item_id: string): ContentDetail | null {

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
@@ -284,7 +284,13 @@ export function numbersDiffer(a: string, b: string): boolean {
 
 const parse = (v: unknown): unknown => (typeof v === "string" ? JSON.parse(v || "null") : v);
 const arr = (v: unknown) => (Array.isArray(parse(v)) ? (parse(v) as unknown[]).map(String) : []);
-const pairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:${[a.hash, b.hash].sort().join(":")}`;
+/**
+ * Verdicts are about the answers, so they key on the answer text: a new title (the D-045 retitle)
+ * keeps them. Older caches keyed on content_hash are still read.
+ */
+const bodyHash = (it: Item) => createHash("sha256").update(it.body, "utf8").digest("hex").slice(0, 32);
+const pairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:b:${[bodyHash(a), bodyHash(b)].sort().join(":")}`;
+const oldPairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:${[a.hash, b.hash].sort().join(":")}`;
 
 /** Canonical first: a person's approval, then an in-app edit, then use, then recent use, then length. */
 function better(a: Item, b: Item): number {
@@ -385,7 +391,8 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
     }
     return c;
   };
-  const cached = (kind: "same" | "conflict", a: Item, b: Item) => cacheOf(a).get(pairKey(kind, a, b)) ?? cacheOf(b).get(pairKey(kind, a, b));
+  const cached = (kind: "same" | "conflict", a: Item, b: Item) =>
+    cacheOf(a).get(pairKey(kind, a, b)) ?? cacheOf(b).get(pairKey(kind, a, b)) ?? cacheOf(a).get(oldPairKey(kind, a, b)) ?? cacheOf(b).get(oldPairKey(kind, a, b));
   const keepSeparate = (a: Item, b: Item) => arr(a.meta.refine_keep_separate).includes(b.id) || arr(b.meta.refine_keep_separate).includes(a.id);
 
   const folds: Array<{ a: Item; b: Item; similarity: number; how: "lexical" | "jev"; probability?: number }> = [];
