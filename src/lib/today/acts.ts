@@ -170,12 +170,18 @@ function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): {
   return { dueText: weekdayDate(dueAt), dueNow: false };
 }
 
-/** The Friday on or after today, end of day: the library review target until settings carry one. */
-function thisFriday(now: Date): Date {
-  const d = startOfDay(now);
-  d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7));
-  d.setHours(23, 59, 0, 0);
-  return d;
+/** The nearest submission deadline among some RFPs, or null. */
+function earliestDeadline(db: Db, rfpIds: string[]): string | null {
+  if (!rfpIds.length) return null;
+  const dates = db
+    .select({ d: rfp_opportunities.submission_deadline })
+    .from(rfp_opportunities)
+    .where(inArray(rfp_opportunities.rfp_id, rfpIds))
+    .all()
+    .map((r) => r.d)
+    .filter((d): d is string => !!d)
+    .sort();
+  return dates[0] ?? null;
 }
 
 function plural(n: number, one: string, many = `${one}s`): string {
@@ -249,6 +255,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     const base = { rfpId: rfp.rfp_id, rfpName: rfp.rfp_name };
     const root = `/rfps/${rfp.rfp_id}`;
     const next = nextMilestone(rfp.rfp_id);
+    const blockerDue = next?.planned_at ?? rfp.submission_deadline ?? null;
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
@@ -341,7 +348,8 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         kind: "record_decision",
         title: "Record the pursue decision",
         objectLabel: `${short} · ${rfp.work_started_before_decision ? "work started before the decision" : "decision package ready"}`,
-        dueAt: pkg.decision_due_at,
+        // Audit T-05: a blocker with no date of its own is due by the next milestone, else the deadline.
+        dueAt: pkg.decision_due_at ?? blockerDue,
         dueLabel: null,
         evidenceSummary:
           `The decision package is ready. The system suggests ${label(pkg.recommended_decision).toLowerCase()} (${bandFor(pkg.recommendation_confidence)} confidence, ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
@@ -360,7 +368,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         kind: "assign_tier",
         title: "Assign a support tier",
         objectLabel: `${short} · ${label(decision.decision).toLowerCase()} recorded`,
-        dueAt: null,
+        dueAt: blockerDue,
         dueLabel: null,
         evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} The tier decides what the plan has to cover.`,
         href: `${root}/decision`,
@@ -506,7 +514,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         kind: "attest_package",
         title: "Attest the package",
         objectLabel: `${short} · portal checklist`,
-        dueAt: null,
+        dueAt: blockerDue,
         dueLabel: null,
         evidenceSummary: `Package completeness is ${label(rfp.package_completeness_state).toLowerCase()}. Extraction stays locked until a person works through the portal checklist and attests the package by name.`,
         href: `${root}/package`,
@@ -694,7 +702,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   }
 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
-  const libraryAct = libraryReview(db, actorId, now);
+  const libraryAct = libraryReview(db, actorId);
   if (libraryAct) drafts.push(libraryAct);
 
   // recheck_library (D-023): approved answers due for their periodic recheck, in one act.
@@ -702,7 +710,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   if (recheck) drafts.push(recheck);
 
   // source_changed (D-029): open answers whose cited library text changed, in one act.
-  const changed = sourceChangedAct(db, actorId, now);
+  const changed = sourceChangedAct(db, actorId);
   if (changed) drafts.push(changed);
 
   // renew_documents (D-021): one act for every file that expires soon or has, never one per file.
@@ -746,11 +754,12 @@ function flagPhrase(f: { kind: string; claim_text: string; detail: string }): st
 /** Trust states that count as reviewed for the library review target. */
 export const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
 
-function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
+function libraryReview(db: Db, actorId: string): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const waiting = n(sql`select count(*) as n from content_items where trust_status = 'review_needed'`);
   const reviewed = sql.join(REVIEWED.map((s) => sql`${s}`), sql`, `);
-  const target = thisFriday(now).toISOString();
+  // Audit T-05: library upkeep is a standing weekly batch; it never outranks an RFP blocker.
+  const target = null;
   // No custodian role exists yet; in the demo the RFP lead holds the library.
   if (actorId === DEMO_ACTOR_ID) {
     const top = n(sql`select count(*) as n from (select content_item_id from content_items order by coalesce(usage_count, 0) desc limit 100)`);
@@ -764,7 +773,8 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
         rfpId: null,
         rfpName: null,
         dueAt: target,
-        dueLabel: null,
+        dueLabel: "Weekly",
+        group: "anytime",
         evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
         href: "/content/review",
         stage: "Library › Review",
@@ -783,7 +793,8 @@ function libraryReview(db: Db, actorId: string, now: Date): Draft | null {
     rfpId: null,
     rfpName: null,
     dueAt: target,
-    dueLabel: null,
+    dueLabel: "Weekly",
+    group: "anytime",
     evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
     href: "/content/review",
     stage: "Library › Review",
@@ -812,9 +823,10 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
     objectLabel: `Library · ${parts.join(", ")}`,
     rfpId: null,
     rfpName: null,
-    // A weekly batch, like the top-100 review: a recheck never outranks an RFP deadline.
-    dueAt: thisFriday(now).toISOString(),
-    dueLabel: null,
+    // A weekly batch, like the top-100 review: a recheck never outranks an RFP deadline (audit T-05).
+    dueAt: null,
+    dueLabel: "Weekly",
+    group: "anytime",
     evidenceSummary: `Approved answers come round for a recheck on their subject area's cadence, so a price, control or count that changed doesn't keep going out.${flagged ? ` ${flagged === 1 ? "One comes" : `${flagged} come`} round early: marked for rework after a bid, or read as out of date.` : ""} Approve again if it still holds, which sets the next date; return it to review if something changed.`,
     href: "/content?queue=expiring",
     stage: "Library › Expiring",
@@ -828,7 +840,7 @@ function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
  * written or approved. The library holder sees every one; anyone else, the questions they own.
  * Redrafting, or approving again after reading, closes each one.
  */
-function sourceChangedAct(db: Db, actorId: string, now: Date): Draft | null {
+function sourceChangedAct(db: Db, actorId: string): Draft | null {
   const all = sourceChanges(db);
   const items = actorId === DEMO_ACTOR_ID ? all : all.filter((c) => c.owner_id === actorId);
   if (items.length === 0) return null;
@@ -843,7 +855,8 @@ function sourceChangedAct(db: Db, actorId: string, now: Date): Draft | null {
     objectLabel: rfps === 1 ? `${first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${plural(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
     rfpId: rfps === 1 ? first.rfp_id : null,
     rfpName: rfps === 1 ? first.rfp_name : null,
-    dueAt: thisFriday(now).toISOString(),
+    // The answers go out with their RFP: the nearest submission among them (audit T-05).
+    dueAt: earliestDeadline(db, [...new Set(items.map((c) => c.rfp_id))]),
     dueLabel: null,
     evidenceSummary: items.some((c) => c.kind === "retired")
       ? `Some library entries these answers cite were changed, archived or replaced after they were written. A changed entry closes when the answer is approved again after reading it; an archived one closes when the answer is redrafted from current sources.`
