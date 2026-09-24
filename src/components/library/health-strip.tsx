@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { LibraryHealth } from "@/lib/library/load";
 import { fmt } from "./labels";
 
-const LINK = "rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
+// LI-10: a 24 px hit area around a one-line link (WCAG 2.5.8) without changing how it looks.
+const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] rounded-xs text-foreground underline-offset-2 hover:underline focus-visible:focus-ring";
 
 /**
  * content-home.md HealthStrip, as one quiet line since audit 2 (LI-06): four tiles and their

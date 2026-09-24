@@ -7,12 +7,11 @@ import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, use
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
-import { Segmented, type SegmentedOption } from "@/components/tsi/sub-nav";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
@@ -44,6 +43,7 @@ const PARAMS = {
   all: parseAsStringLiteral(["1"] as const),
 };
 
+const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
 const IN_APP = new Set(["manual", "rfp_answer", "sme_answer"]);
 
 const ORIGIN_WORDS: Record<string, string> = {
@@ -172,7 +172,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   }, [view, range, hitMap, search]);
   // D-049: retired entries and folded copies stay out of the list until asked for.
   const retiredHidden = useMemo(() => (filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - view.length), [base, filters, now, view.length]);
-  const firstReview = useMemo(() => rows.filter(awaitsFirstReview).length, [rows]);
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
@@ -309,14 +308,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
 
-  const queueOptions: SegmentedOption<Queue | "all">[] = [
-    { value: "all", label: "All" },
-    { value: "review", label: "In review", count: health.reviewNeeded },
-    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Unreviewed", count: firstReview }] : []),
-    // No review dates anywhere means nothing can expire; the choice would always be empty.
-    ...(health.withReviewDates > 0 ? [{ value: "expiring" as const, label: "Expiring in 30 days", count: health.expiring }] : []),
-  ];
-
   return (
     <div data-bleed className="flex min-h-full flex-col">
       <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 max-sm:gap-4 max-sm:px-4">
@@ -369,12 +360,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   /
                 </kbd>
               </div>
-              <Segmented
-                label="Queues"
-                options={queueOptions}
-                value={p.queue && queueOptions.some((o) => o.value === p.queue) ? (p.queue as Queue) : "all"}
-                onValueChange={(v) => void setP(v === "all" ? { queue: null } : v === "unreviewed" ? { queue: v, sort: null } : { queue: v })}
-              />
             </div>
           </>
         )}
@@ -445,6 +430,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                     </button>
                   </>
                 ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "entry", "entries")}
+                {/* LI-05: the Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
+                {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
               {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. */}
