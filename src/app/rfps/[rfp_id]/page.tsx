@@ -1,12 +1,30 @@
 import { notFound, redirect } from "next/navigation";
 import { nextStagePath } from "@/components/rfp/stages";
+import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrame } from "@/lib/rfp/frame";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
-/** WO-UI-04: lands on the stage that holds the next act. */
-export default async function RfpIndex({ params }: PageProps<"/rfps/[rfp_id]">) {
+/**
+ * WO-UI-04: lands on the stage that holds the next act. When an act waits on you in a
+ * stage, that act decides (the "Waiting on you" line and the landing agree); otherwise the
+ * stage facts do. The query string carries over, so `?assign=1` still opens Assign.
+ */
+export default async function RfpIndex({ params, searchParams }: PageProps<"/rfps/[rfp_id]">) {
   const { rfp_id } = await params;
-  const frame = rfpFrame(getDb(), rfp_id);
+  const db = getDb();
+  const frame = rfpFrame(db, rfp_id);
   if (!frame) notFound();
-  redirect(`/rfps/${rfp_id}/${nextStagePath(frame.facts)}`);
+  const query = new URLSearchParams();
+  for (const [k, v] of Object.entries(await searchParams)) for (const one of [v].flat()) if (one !== undefined) query.append(k, one);
+  const qs = query.size ? `?${query}` : "";
+  const waiting = chainStatus(db, rfp_id, DEMO_ACTOR_ID).waiting?.href;
+  const root = `/rfps/${rfp_id}/`;
+  if (waiting?.startsWith(root) && waiting.length > root.length) {
+    const [path, hash = ""] = waiting.split("#");
+    const [stagePath, actQuery] = path.split("?");
+    // The act's own query (a filter, a question) wins; anything else the link carried rides along.
+    redirect(`${stagePath}${actQuery ? `?${actQuery}` : qs}${hash ? `#${hash}` : ""}`);
+  }
+  redirect(`${root}${nextStagePath(frame.facts)}${qs}`);
 }
