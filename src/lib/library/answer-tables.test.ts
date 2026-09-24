@@ -16,4 +16,14 @@ describe("withTables", () => {
     ]);
     expect(withTables("Yes | No")).toEqual(["Yes | No"]);
   });
+
+  it("keeps a row whose last cell is empty, as a merged header leaves it (D-055)", () => {
+    expect(withTables("Type | Limits | \nGL | Each | $1M\nAuto | Combined |")).toEqual([
+      [
+        ["Type", "Limits", ""],
+        ["GL", "Each", "$1M"],
+        ["Auto", "Combined", ""],
+      ],
+    ]);
+  });
 });
