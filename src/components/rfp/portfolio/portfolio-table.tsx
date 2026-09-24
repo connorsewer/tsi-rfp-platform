@@ -178,8 +178,8 @@ function useColumns(nowIso: string, acts: RowActs) {
           return (
             <>
               <span className="block truncate">{formatDeadlineTime(r.submission_deadline, r.submission_timezone)}</span>
-              <Second title={r.submission_timezone ? undefined : "The package didn't name a timezone. The time shows in UTC until someone confirms it."}>
-                {dueInLabel(r.submission_deadline, now)}
+              <Second title={r.submission_timezone ? undefined : "The package didn't name a timezone. The time shows on Eastern time until someone confirms it."}>
+                {dueInLabel(r.submission_deadline, now, r.submission_timezone)}
                 {!r.submission_timezone && " · timezone not confirmed"}
               </Second>
             </>

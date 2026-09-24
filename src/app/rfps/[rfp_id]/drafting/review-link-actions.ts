@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { endOfDayOrNull } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { createReviewRequest, revokeReviewRequest } from "@/lib/review/review-links";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -19,7 +20,7 @@ export async function createReviewLink(
   response_item_id: string,
   input: { reviewer_person_id: string; requested_action?: string; due_at?: string },
 ): Promise<ReviewLinkActionResult> {
-  const due = input.due_at ? new Date(`${input.due_at}T23:59:00`).toISOString() : null;
+  const due = endOfDayOrNull(input.due_at);
   const result = createReviewRequest(getDb(), {
     target_type: "response_item",
     target_id: response_item_id,

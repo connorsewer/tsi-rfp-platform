@@ -12,7 +12,7 @@ describe("formatDeadlineTime", () => {
     expect(formatDeadlineTime("2026-10-29T20:00:00.000Z", null, source)).toBe("Oct 29, 2:00 PM UTC−6");
   });
 
-  it("says UTC when the time of day no longer matches the source", () => {
-    expect(formatDeadlineTime("2026-10-29T17:00:00.000Z", null, source)).toBe("Oct 29, 5:00 PM UTC");
+  it("says TSI's zone when the time of day no longer matches the source (D-052)", () => {
+    expect(formatDeadlineTime("2026-10-29T17:00:00.000Z", null, source)).toBe("Oct 29, 1:00 PM EDT");
   });
 });

@@ -8,6 +8,7 @@ import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { cleanLine } from "@/lib/shell/clean-text";
+import { instantOrNull } from "@/lib/time/zone";
 
 export interface CreateRfpResult {
   ok: boolean;
@@ -59,29 +60,14 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
 }
 
 /**
- * `datetime-local` has no zone. Interpret it in the zone the user typed (IANA name, e.g.
- * "America/Regina"); a missing or unknown zone falls back to UTC and the row keeps the label
- * so a human can correct it (BR-021: never assume a zone silently).
+ * `datetime-local` has no zone. Interpret it in the zone the user typed (IANA name or a label
+ * such as "CST"); an unknown zone falls back to TSI's, the zone every reader uses for it (D-052),
+ * and the row keeps the label so a human can correct it (BR-021).
  */
 // Not exported: a "use server" module may only export async functions, and nothing outside
-// this file calls it. (Day-1 review C1 still applies to how the value is stored.)
+// this file calls it.
 function zonedLocalToIso(local: string, timezone: string): string {
-  const utcGuess = new Date(`${local}Z`);
-  if (Number.isNaN(utcGuess.getTime())) return local;
-  let zone = timezone;
-  try {
-    Intl.DateTimeFormat("en-US", { timeZone: zone });
-  } catch {
-    zone = "UTC";
-  }
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
-      .formatToParts(utcGuess)
-      .map((p) => [p.type, p.value]),
-  );
-  const asIfZone = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
-  const offsetMs = asIfZone - utcGuess.getTime();
-  return new Date(utcGuess.getTime() - offsetMs).toISOString();
+  return instantOrNull(local, timezone) ?? local;
 }
 
 export interface AssignOwnerResult {

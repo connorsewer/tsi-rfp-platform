@@ -255,3 +255,48 @@ describe("field check (D-031)", () => {
     expect(db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!.confidence).toBe(0.7);
   });
 });
+
+describe("deadline zones (D-052)", () => {
+  it("reads a zone-less deadline on the RFP's clock, using the zone the same run found", async () => {
+    const { db, rfp_id } = setup();
+    const gateway = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: "2026-10-14 14:00", status: "found", confidence: 0.9 }),
+      field({ field_name: "submission_timezone", normalized_value: "Central Time", status: "found", confidence: 0.9 }),
+    ]);
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(rfp.submission_deadline).toBe("2026-10-14T19:00:00.000Z");
+  });
+
+  it("reads it on TSI's clock when no zone is known, and again when a person names the zone", async () => {
+    const { db, rfp_id } = setup();
+    await extractMetadata(db, scripted(db, [field({ field_name: "submission_deadline", normalized_value: "2026-10-14T14:00", status: "found", confidence: 0.9 }), field({ field_name: "submission_timezone", normalized_value: null, status: "not_found", confidence: 0.2 })]), rfp_id, "c1");
+    const read = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(read().submission_deadline).toBe("2026-10-14T18:00:00.000Z");
+
+    const zone = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "submission_timezone")).get()!;
+    confirmField(db, { extracted_field_id: zone.extracted_field_id, human_value: "America/Regina", confirmed_by: "nikki.parker" });
+    expect(read()).toMatchObject({ submission_timezone: "America/Regina", submission_deadline: "2026-10-14T20:00:00.000Z" });
+  });
+
+  it("refuses a date with text after it instead of storing it", async () => {
+    const { db, rfp_id } = setup();
+    await extractMetadata(db, scripted(db, [field({ field_name: "submission_deadline", normalized_value: "2026-10-14 14:00 CST", status: "found", confidence: 0.9 })]), rfp_id, "c1");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBeNull();
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.field_name, "submission_deadline")).get()!;
+    expect(confirmField(db, { extracted_field_id: row.extracted_field_id, human_value: "2026-10-14 25:00", confirmed_by: "nikki.parker" }).ok).toBe(false);
+  });
+});
+
+describe("openDb (D-052)", () => {
+  it("rewrites a stored wall clock once, as an instant on the RFP's clock", () => {
+    const file = `${process.env.TMPDIR ?? "/tmp"}/zone-backfill-${process.pid}-${Date.now()}.sqlite`;
+    const db = openDb(file);
+    db.insert(rfp_opportunities).values({ rfp_name: "a", issuer_name: "a", submission_deadline: "2026-10-14T14:00", submission_timezone: "America/Chicago", questions_deadline: "2026-10-01T12:00:00.000Z" }).run();
+    db.insert(rfp_opportunities).values({ rfp_name: "b", issuer_name: "b", submission_deadline: "2026-10-14 14:00", pre_bid_datetime: "TBD" }).run();
+    const again = openDb(file);
+    const rows = again.select().from(rfp_opportunities).all();
+    expect(rows.find((r) => r.rfp_name === "a")).toMatchObject({ submission_deadline: "2026-10-14T19:00:00.000Z", questions_deadline: "2026-10-01T12:00:00.000Z" });
+    expect(rows.find((r) => r.rfp_name === "b")).toMatchObject({ submission_deadline: "2026-10-14T18:00:00.000Z", pre_bid_datetime: "TBD" });
+  });
+});

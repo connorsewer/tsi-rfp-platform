@@ -1,4 +1,5 @@
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
+import { readInstant, TSI_ZONE, validZone } from "@/lib/time/zone";
 
 /**
  * Command-center ordering, risk level and handoff card. Pure functions, no db.
@@ -134,22 +135,18 @@ function stateWords(state: string): string {
 
 /**
  * The deadline's own zone is often a label a human typed ("CST", "MT"), not an
- * IANA name. When it converts, convert; when it does not, show UTC and say which
- * label the source used rather than printing a UTC time under a local label.
+ * IANA name. When it names a zone, convert; when it does not, show TSI's clock
+ * and say which label the source used rather than printing one clock under another's label.
  */
 function dayAndTime(iso: string | null, timezone?: string | null): string {
   if (!iso) return "no date set";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const parts = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" } as const;
-  if (timezone) {
-    try {
-      return `${d.toLocaleString("en-US", { ...parts, timeZone: timezone })} (${timezone})`;
-    } catch {
-      return `${d.toLocaleString("en-US", { ...parts, timeZone: "UTC" })} UTC, given as ${timezone}`;
-    }
-  }
-  return `${d.toLocaleString("en-US", { ...parts, timeZone: "UTC" })} UTC`;
+  const d = readInstant(iso, timezone);
+  if (!d) return iso;
+  const parts = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" } as const;
+  const zone = validZone(timezone);
+  if (zone) return `${d.toLocaleString("en-US", { ...parts, timeZone: zone })} (${timezone})`;
+  const tsi = d.toLocaleString("en-US", { ...parts, timeZone: TSI_ZONE });
+  return timezone ? `${tsi}, given as ${timezone}` : tsi;
 }
 
 /**

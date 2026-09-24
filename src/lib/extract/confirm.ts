@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { validZone } from "@/lib/time/zone";
 import { isoOrNull } from "./metadata";
 
 /**
@@ -56,7 +57,9 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
 
   // A date the schedule hangs on must read as one, or it lands on the RFP as raw text.
   const column = FIELD_TO_COLUMN[row.field_name as keyof typeof FIELD_TO_COLUMN] ?? null;
-  if (column && DATETIME_COLUMNS.has(column) && human_value && !isoOrNull(human_value)) {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, row.rfp_id)).get();
+  const zone = validZone(rfp?.submission_timezone);
+  if (column && DATETIME_COLUMNS.has(column) && human_value && !isoOrNull(human_value, zone)) {
     return { ok: false, error: "Enter a date and time, for example 2026-10-03 14:00." };
   }
 
@@ -67,9 +70,10 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
 
   let applied_column: string | null = null;
   if (column && human_value) {
-    const value = DATETIME_COLUMNS.has(column) ? (isoOrNull(human_value) as string) : human_value;
+    const value = DATETIME_COLUMNS.has(column) ? (isoOrNull(human_value, zone) as string) : human_value;
+    const moved = column === "submission_timezone" && rfp ? rereadInZone(db, rfp, zone, validZone(human_value)) : {};
     db.update(rfp_opportunities)
-      .set({ [column]: value, updated_at: now })
+      .set({ ...moved, [column]: value, updated_at: now })
       .where(eq(rfp_opportunities.rfp_id, row.rfp_id))
       .run();
     applied_column = column;
@@ -92,4 +96,25 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
     .run();
 
   return { ok: true, field_name: row.field_name, applied_column };
+}
+
+/**
+ * D-052. A date read from a wall clock with no offset was stored in the zone known then.
+ * When a person names the zone, each such date is read again in it, but only while the
+ * column still holds what that read produced (an addendum or a hand edit since stays).
+ */
+function rereadInZone(db: Db, rfp: typeof rfp_opportunities.$inferSelect, before: string | null, after: string | null): Record<string, string> {
+  if (before === after) return {};
+  const fields = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp.rfp_id)).all();
+  const patch: Record<string, string> = {};
+  for (const column of DATETIME_COLUMNS) {
+    const current = rfp[column as keyof typeof rfp] as string | null;
+    const field = fields.find((f) => f.field_name === column);
+    const source = field ? (field.status === "human_confirmed" ? field.human_value : (field.normalized_value ?? field.extracted_value)) : null;
+    if (!current || !source || /(Z|[+-]\d{2}:?\d{2})$/i.test(source.trim())) continue;
+    if (isoOrNull(source, before) !== current) continue;
+    const reread = isoOrNull(source, after);
+    if (reread) patch[column] = reread;
+  }
+  return patch;
 }

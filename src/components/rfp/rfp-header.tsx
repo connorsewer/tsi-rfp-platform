@@ -3,7 +3,7 @@ import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
-import { daysUntil, formatDeadlineTime } from "./dates";
+import { daysUntil, formatDeadlineTime, isPast } from "./dates";
 import { label } from "./labels";
 
 function Fact({ term, children }: { term: string; children: React.ReactNode }) {
@@ -15,11 +15,11 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
   );
 }
 
-function countdown(iso: string | null): string | null {
-  const days = daysUntil(iso);
+function countdown(iso: string | null, timezone: string | null): string | null {
+  const days = daysUntil(iso, new Date(), timezone);
   if (days === null) return null;
   if (days < 0) return `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} overdue`;
-  if (days === 0) return "today";
+  if (days === 0) return isPast(iso, new Date(), timezone) ? "passed today" : "today";
   return `${days} ${days === 1 ? "day" : "days"}`;
 }
 
@@ -32,7 +32,7 @@ export function RfpHeader({ frame, costUsd, actorId, lastBid }: { frame: RfpFram
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
-  const due = countdown(rfp.submission_deadline);
+  const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
   return (
     <div className="flex flex-col gap-1.5 px-6 pt-4 pb-3">
       <div className="flex min-w-0 items-center gap-x-3">

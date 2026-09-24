@@ -74,7 +74,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         <div>
           <dt className="text-xs text-muted-foreground">Due date</dt>
           <dd className="font-medium tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
-          <dd className="text-xs text-muted-foreground">{dueInLabel(rfp.submission_deadline)}</dd>
+          <dd className="text-xs text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>
         </div>
         <div>
           <dt className="text-xs text-muted-foreground">Clarifying question deadline</dt>

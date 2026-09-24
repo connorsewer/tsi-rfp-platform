@@ -37,7 +37,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
   }
   return {
     reviewer,
-    rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline },
+    rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     domains,
     requirement: requirement && { label: requirement.source_label, text: requirement.requirement_text },
     answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: answer.governance_flags } : null,
