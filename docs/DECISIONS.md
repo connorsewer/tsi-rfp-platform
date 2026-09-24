@@ -366,3 +366,22 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Found fields read as suggestions (D-08).** When the RFP's own column is empty, the plan header shows the found extraction value for submission method (dotted underline, "found in the package, not yet confirmed") and the clarifying-question deadline (with a line saying so). A person's confirmed value wins over the model's.
 - **Tasks take a person (D-07).** The Owner column is a picker: the role until someone is named, then the person. Each change is one `task.owner_assigned` event; clearing it returns the task to its role. The static **Required approvals** list, which always read "Not recorded", is gone: nothing in the build records those sign-offs, so the page no longer implies it does. Tying task status to question owners is left for later.
 - Two new event types (`kickoff.answers_recorded`, `task.owner_assigned`). No schema change.
+
+## D-067 · 2026-09-24 · The AI steps run as a background chain, and the stage bar says where it stands (audit D-01, D-03)
+- **Every long AI step is a job (D-03).** Inventory, the decision package, the tier suggestion, the plan and the owner fill used to run inside the request behind a spinner. If you left the page, the result was lost. Now each is a `jobs` row, like extraction and drafting (`lib/chain/steps.ts`, `startStep`). The button starts the job and returns at once. The page can be left; the result stays. A step already running isn't started twice.
+- **The chain (D-01).** A human act starts the AI step it opens, when that step's output isn't there yet:
+  - Attesting the package starts extraction.
+  - Extraction finishing starts the decision package.
+  - The pursue decision starts the tier suggestion.
+  - Assigning the tier starts the plan.
+  - Approving the plan fills question owners from the SME map.
+  - Adding files re-runs the inventory.
+- **Where the chain stops.** It stops at every always-human act: attesting, the pursue decision, the tier, and plan approval. It also stops before drafting, which has its own cost estimate and a person's start. Paid work that's already there is never re-run on its own (`readyToStart`).
+- **One status line in the stage bar.** The line shows one of three things:
+  - "Working on it: …" while a step runs. The page re-reads itself, and a toast says what came back when the step lands.
+  - "<Step> stopped: …" for a step that failed in the last 30 minutes.
+  - Otherwise, "Waiting on you: …", linked to the RFP's top open act.
+  
+  The top bar's job tray leaves out the current RFP's jobs, so the same job isn't shown twice.
+- **Still in the request.** Drafting a single answer and running checks on one answer still run in the request. They are short and per-answer.
+- No schema change; job kinds are free text.

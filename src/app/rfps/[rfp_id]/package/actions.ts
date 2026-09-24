@@ -6,11 +6,10 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
 import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
-import { runInventory } from "@/lib/ingest/inventory";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { plainError } from "@/lib/ai-gateway/plain-error";
+import { continueChain, startStep } from "@/lib/chain/steps";
 
 export interface PackageActionResult {
   ok: boolean;
@@ -34,11 +33,12 @@ export async function attest(rfp_id: string, formData: FormData): Promise<Packag
 
   try {
     const result = await attestPackage(getDb(), rfp_id, input, attested_by, { correlation_id: `attest-${rfp_id}-${Date.now()}` });
+    const extracting = result.lifecycle_advanced && continueChain(getDb(), gateway, rfp_id, "attested");
     refresh(rfp_id);
     return {
       ok: true,
       message: `Package completeness is now ${label(result.state).toLowerCase()}.${
-        result.lifecycle_advanced ? " The RFP moved to package ready. Extraction can start." : ""
+        result.lifecycle_advanced ? (extracting ? " The RFP moved to package ready, and extraction has started." : " The RFP moved to package ready. Extraction can start.") : ""
       }`,
     };
   } catch (err) {
@@ -46,18 +46,11 @@ export async function attest(rfp_id: string, formData: FormData): Promise<Packag
   }
 }
 
-/** AI-TASK-002 over the files already stored. A provider failure is a message, not a crash. */
+/** AI-TASK-002 over the files already stored, as a background job (D-067). */
 export async function inventory(rfp_id: string): Promise<PackageActionResult> {
-  try {
-    const result = await runInventory(gateway, getDb(), rfp_id, `inventory-${rfp_id}-${Date.now()}`);
-    refresh(rfp_id);
-    return {
-      ok: true,
-      message: `${result.updated} files classified, ${result.ignored_filenames.length} filenames ignored, ${result.suspected_missing.length} suspected missing.`,
-    };
-  } catch (err) {
-    return { ok: false, message: `The inventory did not run. ${plainError(err)}` };
-  }
+  const r = startStep(getDb(), gateway, rfp_id, "inventory");
+  refresh(rfp_id);
+  return { ok: r.ok, message: r.message };
 }
 
 export interface AddFilesActionResult {
@@ -90,12 +83,13 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
       note: String(formData.get("note") ?? ""),
       added_by: DEMO_ACTOR_ID,
     });
+    const typing = continueChain(getDb(), gateway, rfp_id, "files_added");
     refresh(rfp_id);
     const replaced = result.added.filter((a) => a.supersedes).length;
     const n = result.added.length;
     return {
       ok: true,
-      message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}. Run inventory again so ${n === 1 ? "it's" : "they're"} typed.`,
+      message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${n === 1 ? "it's" : "they're"} typed.` : ` Run inventory again so ${n === 1 ? "it's" : "they're"} typed.`}`,
       added: result.added.map((a) => ({
         name: a.original_filename,
         replaces: a.supersedes?.captured_at ?? null,

@@ -17,6 +17,8 @@ import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import { formatBytes } from "@/lib/ingest/upload-limits";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { latestStepJob } from "@/lib/chain/steps";
+import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { addFiles, attest, checkAddendumAction, inventory } from "./actions";
@@ -192,7 +194,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             </h2>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <AddFilesDialog rfpId={rfp_id} actorId={DEMO_ACTOR_ID} submit={addFiles} />
-              <RunExtraction rfpId={rfp_id} start={inventory} running={false} label={items.length ? "Run inventory again" : "Run inventory"} />
+              <RunExtraction rfpId={rfp_id} start={inventory} running={isJobLive(latestStepJob(db, rfp_id, "inventory"))} label={items.length ? "Run inventory again" : "Run inventory"} />
             </div>
           </div>
           {(changes.since_inventory.length > 0 || (changes.since_attestation.length > 0 && checklist)) && (
