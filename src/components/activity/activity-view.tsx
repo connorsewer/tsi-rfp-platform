@@ -151,7 +151,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
           <label className="relative">
             <span className="sr-only">Find an event</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7" />
+            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7 max-sm:w-36" />
           </label>
           <Toggle variant="outline" size="sm" pressed={ai} onPressedChange={(on) => void setP({ ai: on ? "1" : null })}>
             AI run detail <KbdHint>A</KbdHint>
@@ -174,13 +174,14 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
               <th scope="col" className={cn(TH, "w-[180px]", !ai && "max-md:w-11")}>
                 <span className={cn(!ai && "max-md:sr-only")}>Who</span>
               </th>
-              <th scope="col" className={cn(TH, "w-[300px]")}>
+              {/* A fixed table still sizes hidden columns, so on phones Event is given the width left after Time and Who. */}
+              <th scope="col" className={cn(TH, "w-[300px]", !ai && "max-md:w-[calc(100vw-7.5rem)]")}>
                 Event
               </th>
-              <th scope="col" className={cn(TH, "w-auto", !ai && "max-md:hidden")}>
+              <th scope="col" className={cn(TH, "w-auto", !ai && "max-md:hidden max-md:w-0")}>
                 Reason
               </th>
-              <th scope="col" className={cn(TH, ai ? "w-[90px]" : "w-[100px] pr-6 max-md:hidden")}>
+              <th scope="col" className={cn(TH, ai ? "w-[90px]" : "w-[100px] pr-6 max-md:hidden max-md:w-0")}>
                 Opens
               </th>
               {ai && (
@@ -250,7 +251,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
                         </span>
                       )}
                     </td>
-                    <td className={cn(TD, "max-w-0")}>
+                    <td className={cn(TD, "max-w-0", !ai && "max-md:pr-4")}>
                       {/* A real control in the row (audit C-09): Tab reaches it, Enter opens the event. */}
                       <button type="button" onClick={() => open(r.sequence)} title={r.event_type} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                         {r.label}

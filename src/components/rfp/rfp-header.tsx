@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { OwnerForm } from "@/components/work/owner-form";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { actorName } from "@/lib/shell/people";
@@ -6,9 +7,9 @@ import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
 import { daysUntil, formatDeadlineTime, isPast } from "./dates";
 import { label } from "./labels";
 
-function Fact({ term, children }: { term: string; children: React.ReactNode }) {
+function Fact({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+    <span className={cn("inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap", className)}>
       <span className="text-muted-foreground">{term}</span>
       {children}
     </span>
@@ -71,7 +72,8 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
           <span className="font-medium text-foreground">{owner ?? "Unassigned"}</span>
           <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} roster={roster} compact />
         </Fact>
-        <Fact term="Decision">
+        {/* Phones keep the two facts that ask something of you; the Decide tab carries the decision. */}
+        <Fact term="Decision" className="max-sm:hidden">
           {decision ? (
             // Audit W-17: short enough never to truncate; the rest on hover.
             <span
@@ -87,7 +89,7 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
           )}
         </Fact>
         {lastBid && (
-          <Fact term="Last time">
+          <Fact term="Last time" className="max-sm:hidden">
             <a
               href={`/rfps/${lastBid.rfp_id}`}
               className="font-medium text-foreground underline-offset-2 hover:underline"
