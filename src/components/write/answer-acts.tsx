@@ -370,7 +370,7 @@ export function ActionBar(props: ActionBarProps) {
           {act.error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 px-6 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
           <>
             <Button variant="outline" onClick={() => ask()}>

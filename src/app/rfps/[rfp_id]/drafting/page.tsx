@@ -14,6 +14,7 @@ import { flagPhrase, stripMarkers } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
+import { WriteSplit } from "@/components/write/write-split";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
@@ -251,14 +252,17 @@ export default async function WriteAnswersPage({
       data-owns-number-keys
       className="@container h-full min-h-0"
     >
-      <div className="grid h-full min-h-0 grid-cols-[256px_minmax(0,1fr)] @min-[760px]:grid-cols-[300px_minmax(0,1fr)]">
-        <AutoRefresh active={drafting} />
-        <AnswerList
+      <AutoRefresh active={drafting} />
+      <WriteSplit
+        current={selectedId}
+        list={
+          <AnswerList
           rows={rows}
           selectedId={selectedId}
           basePath={basePath}
           header={
             <ListActs
+              key="acts"
               rfpId={rfp_id}
               actorId={DEMO_ACTOR_ID}
               status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
@@ -274,13 +278,14 @@ export default async function WriteAnswersPage({
             />
           }
         />
-
+        }
+      >
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
-          <div className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
                 aria-labelledby="question"
-                className="mx-auto flex max-w-[760px] flex-col gap-6 px-8 pt-5 pb-10"
+                className="mx-auto flex max-w-[760px] flex-col gap-6 px-4 pt-5 pb-10 @min-[640px]:px-8"
               >
                 <header className="flex flex-col gap-1.5">
                   <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">
@@ -473,7 +478,7 @@ export default async function WriteAnswersPage({
             )}
           </div>
         </ActsProvider>
-      </div>
+      </WriteSplit>
     </div>
   );
 }
