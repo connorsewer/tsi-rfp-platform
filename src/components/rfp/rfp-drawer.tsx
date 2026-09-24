@@ -42,6 +42,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
       <button
         type="button"
         onClick={() => void setParam("1")}
+        data-tour="rfp"
         className="inline-flex items-center gap-1.5 rounded-xs text-table outline-none hover:text-foreground focus-visible:focus-ring"
         title="The package, its fields and its requirements"
       >

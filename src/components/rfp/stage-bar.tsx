@@ -55,6 +55,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
                 <Link
                   href={`/rfps/${rfpId}/${s.sub[0].path}`}
                   aria-current={on ? "page" : undefined}
+                  data-stage={s.key}
                   title={`${s.about}${p.done ? " · done" : isHere ? " · the RFP is here" : ""}`}
                   className={cn(TAB, on ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
                 >
