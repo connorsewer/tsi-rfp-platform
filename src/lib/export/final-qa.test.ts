@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, questionApproval, signOffFinalQa, startFinalQa } from "./final-qa";
-import { authorizeSubmission, submissionChecklist } from "./submission";
+import { authorizeSubmission, confirmNoArtifacts, submissionChecklist } from "./submission";
 
 const NIKKI = "nikki.parker";
 const NOTE = "Read every answer against the questionnaire and the pricing appendix.";
@@ -122,6 +122,7 @@ describe("the checklist's final QA item", () => {
     ]).run();
     const input = { rfp_id: rfp.rfp_id, authorized_by: NIKKI, submission_method: "portal" as const, package_version: "v1", conditions: [] as string[] };
     const item = () => submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "final_qa")!;
+    confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
     expect(item().detail).toBe("Final QA can't start yet. 1 of 2 questions has no approved answer.");

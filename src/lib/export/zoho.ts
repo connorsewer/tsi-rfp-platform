@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { csvCell } from "./csv";
-import { exportDir, recordEvent, stamp } from "./paths";
+import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 
 /**
  * WO-export item 3. What the tool *would* send to Zoho, and nothing more. There
@@ -13,7 +13,7 @@ import { exportDir, recordEvent, stamp } from "./paths";
  * honest thing to show is the app's value beside an unknown one.
  */
 export const ZOHO_PREVIEW_NOTE = "Preview only. Nothing is written to Zoho.";
-export const ZOHO_VALUE_UNKNOWN = "unknown (no connection in the demo)";
+export const ZOHO_VALUE_UNKNOWN = "unknown (Zoho isn't connected)";
 
 /**
  * Transcribed from `vault-v1.0.0/04_Data/reference/zoho_field_map.template.csv`. API names
@@ -90,13 +90,22 @@ export function zohoPreview(db: Db, rfp_id: string): ZohoPreview {
   return { note: ZOHO_PREVIEW_NOTE, rows };
 }
 
-/** The same table as a file. Writing it is the only side effect in this module. */
-export function zohoCsv(db: Db, rfp_id: string, actor_id = "export.zohoCsv"): string {
+/**
+ * The same table as a file. Writing it is the only side effect in this module. `reuse`: the same
+ * rows as the last CSV serve that file again and record nothing (S-04).
+ */
+export function zohoCsv(db: Db, rfp_id: string, actor_id = "export.zohoCsv", opts: { reuse?: boolean } = {}): string {
   const { note, rows } = zohoPreview(db, rfp_id);
   const header = ["field", "app_value", "zoho_module", "zoho_field", "direction", "conflict_policy", "confirmed", "zoho_value"];
   const body = rows.map((r) => header.map((key) => csvCell(r[key as keyof ZohoPreviewRow])).join(","));
+  const content = [`# ${note}`, header.join(","), ...body].join("\n") + "\n";
+  const key = exportKey([content]);
+  if (opts.reuse) {
+    const last = reusableExport(db, rfp_id, "export.zoho_csv_created", key);
+    if (last) return last.file;
+  }
   const file = path.join(exportDir(rfp_id), `${stamp()}-zoho-preview.csv`);
-  fs.writeFileSync(file, [`# ${note}`, header.join(","), ...body].join("\n") + "\n", "utf8");
+  fs.writeFileSync(file, content, "utf8");
 
   recordEvent(db, {
     rfp_id,
@@ -104,7 +113,7 @@ export function zohoCsv(db: Db, rfp_id: string, actor_id = "export.zohoCsv"): st
     actor_id,
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
-    metadata: { path: path.relative(process.cwd(), file), row_count: rows.length, mapped: rows.filter((r) => r.zoho_field !== "unmapped").length },
+    metadata: { path: path.relative(process.cwd(), file), row_count: rows.length, mapped: rows.filter((r) => r.zoho_field !== "unmapped").length, key },
   });
   return file;
 }

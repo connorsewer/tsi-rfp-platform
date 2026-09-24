@@ -380,3 +380,40 @@ export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }
     </form>
   );
 }
+
+/**
+ * S-01. "Required artifacts" reads Not checked when extraction found none. A person checks the
+ * solicitation and says so, with a note of what they read; nothing is assumed from absence.
+ */
+export function NoArtifactsForm({ rfpId, actorName = "Nikki Parker", submit }: { rfpId: string; actorName?: string; submit: Submit }) {
+  const ids = useId();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""));
+  const missing = !note.trim() ? "Say what you checked." : null;
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="mt-1 block text-[13px] text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+        Confirm none are required
+      </button>
+    );
+  }
+  return (
+    <form
+      className="mt-2 flex flex-col gap-3"
+      onKeyDown={submitOnModEnter}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        fd.set("note", note.trim());
+        run(fd, setError);
+      }}
+    >
+      <Text id={`${ids}-note`} name="note" title="What you checked" value={note} onChange={setNote} placeholder="Section 5 lists the submission contents; no forms or certificates beyond the response." />
+      <ActFooter act="Confirm none are required" actorName={actorName} pending={pending} missing={missing} error={error} />
+    </form>
+  );
+}

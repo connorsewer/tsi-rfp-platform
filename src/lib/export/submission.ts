@@ -28,6 +28,10 @@ export interface ChecklistItem {
   /** A blocking item that is not ok refuses an authorization unless a condition explains it. */
   blocking: boolean;
   detail: string;
+  /** Not ok because nobody has looked yet, rather than because something is missing (S-01). */
+  unchecked?: boolean;
+  /** The person whose confirmation makes this item met, when a person's word is what it rests on. */
+  confirmed?: { by: string; at: string; note: string | null };
 }
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
@@ -50,6 +54,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const files = packageFiles(db, rfp_id);
   const auth = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
+  // S-01: nothing extracted is not the same as nothing required. A person has to say so.
+  const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(db, rfp_id) : undefined;
 
   return [
     {
@@ -81,11 +87,15 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     {
       key: "required_artifacts",
       label: "Required artifacts are provided",
-      ok: missingArtifacts.length === 0 && outdatedArtifacts.length === 0 && staleTeam.length === 0,
+      ok: artifacts.length === 0 ? noneConfirmed !== undefined : missingArtifacts.length === 0 && outdatedArtifacts.length === 0 && staleTeam.length === 0,
       blocking: true,
+      unchecked: artifacts.length === 0 && !noneConfirmed,
+      confirmed: noneConfirmed ? { by: noneConfirmed.actor_id, at: noneConfirmed.event_at, note: noneConfirmed.reason } : undefined,
       detail:
         artifacts.length === 0
-          ? "No required artifacts were extracted. Check the solicitation before you rely on this."
+          ? noneConfirmed
+            ? `${noneConfirmed.actor_id} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
+            : "Extraction found no required artifacts, which may mean it missed them. Check the solicitation and confirm none are required."
           : [
               missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
               outdatedArtifacts.length
@@ -147,6 +157,39 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail: receipt ? `${receipt.confirmation_type.replace(/_/g, " ")} captured by ${receipt.submitted_by}.` : "No receipt has been captured yet.",
     },
   ];
+}
+
+/** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
+export function noArtifactsConfirmation(db: Db, rfp_id: string) {
+  return db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "required_artifact.none_confirmed")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+}
+
+/**
+ * A person confirms the solicitation asks for no separate artifacts, saying what they checked.
+ * Only while extraction found none: once any are extracted, the checklist counts those instead.
+ */
+export function confirmNoArtifacts(db: Db, input: { rfp_id: string; actor_id: string; note: string }): Result<null> {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { ok: false, error: "No such RFP." };
+  if (!input.actor_id.trim()) return { ok: false, error: "Confirming needs a named person." };
+  const note = input.note.trim();
+  if (!note) return { ok: false, error: "Say what you checked, for example \"Section 5 lists no forms.\"" };
+  if (artifactLibraryStates(db, input.rfp_id).length > 0) return { ok: false, error: "This RFP has required artifacts now. Provide those instead." };
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "required_artifact.none_confirmed",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id: `submission-${input.rfp_id}`,
+    reason: note,
+    metadata: {},
+  });
+  return { ok: true, value: null };
 }
 
 export function latestAuthorization(db: Db, rfp_id: string) {
