@@ -3,7 +3,7 @@
 import { ChevronDown, LoaderCircle, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { label } from "@/components/rfp/labels";
@@ -223,6 +223,8 @@ export interface ActionBarProps {
   /** Audit E-01: approves a drafted question and makes its link. */
   linkQuestion: Act;
   runChecks: (rfp_id: string, response_item_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** Audit D-03: the checks are reading this version in the background. */
+  checkingNow?: boolean;
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
@@ -247,7 +249,15 @@ export function ActionBar(props: ActionBarProps) {
     setReason("");
   }, [setMode]);
   const act = useAct(idle);
-  const [checking, startChecks] = useTransition();
+  const [starting, startChecks] = useTransition();
+  const checking = starting || !!props.checkingNow;
+  // The background checks just landed: the evidence panel re-reads the new verdicts.
+  const checkingNow = !!props.checkingNow;
+  const wasChecking = useRef(checkingNow);
+  useEffect(() => {
+    if (wasChecking.current && !checkingNow) clearEvidenceCache();
+    wasChecking.current = checkingNow;
+  }, [checkingNow]);
   const router = useRouter();
 
   const approved = status === "approved" || status === "final";

@@ -1,3 +1,4 @@
+import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { ActSettle } from "@/components/today/act-settle";
 import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
@@ -170,7 +171,10 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
     const answers = answersInReview(db, act.rfpId);
     if (answers.length > 0) {
       return (
-        <AnswersInlineForm
+        <>
+          {/* Audit D-03: checks run in the background; the pane re-reads until they land. */}
+          <AutoRefresh active={answers.some((a) => a.checking)} />
+          <AnswersInlineForm
           rfpId={act.rfpId}
           answers={answers}
           actorName={actor}
@@ -180,7 +184,8 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
           approve={approveAnswer}
           sendBack={sendAnswerBack}
           runChecks={runGovernanceChecks}
-        />
+          />
+        </>
       );
     }
   }

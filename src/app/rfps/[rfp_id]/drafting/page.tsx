@@ -1,3 +1,5 @@
+import { LoaderCircle } from "lucide-react";
+import { isChecking } from "@/lib/draft/check-answer";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
@@ -139,6 +141,8 @@ export default async function WriteAnswersPage({
   const perDraft = await estimatedDraftCostUsd(db, rfp_id);
   const job = latestDraftingJob(db, rfp_id);
   const drafting = isJobLive(job);
+  // Audit D-03: checks after a draft, an edit or Run checks go on in the background; re-read until they land.
+  const checkingNow = item ? isChecking(item.response_item_id) : false;
   const domains = ownedDomains(db);
   const lob = rfpLob(db, rfp_id);
   // Audit W-13: the sheet says who a question goes to before it is drafted.
@@ -284,7 +288,7 @@ export default async function WriteAnswersPage({
       data-owns-number-keys
       className="@container h-full min-h-0"
     >
-      <AutoRefresh active={drafting} />
+      <AutoRefresh active={drafting || checkingNow} />
       <WriteSplit
         current={selectedId}
         list={
@@ -502,7 +506,20 @@ export default async function WriteAnswersPage({
                       </EditableBody>
                     </section>
 
-                    <Checks flags={item.flags} riskScore={item.risk_score} checked={checked} approved={item.status === "approved" || item.status === "final"} />
+                    <Checks
+                      flags={item.flags}
+                      riskScore={item.risk_score}
+                      checked={checked}
+                      approved={item.status === "approved" || item.status === "final"}
+                      checking={
+                        checkingNow && (
+                          <span role="status" className="inline-flex items-center gap-1 text-meta text-activity">
+                            <LoaderCircle aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
+                            Checking now
+                          </span>
+                        )
+                      }
+                    />
                     <Claims detail={detail} checked={checked} />
                     <Confidence detail={detail} />
                     <Gaps
@@ -532,6 +549,7 @@ export default async function WriteAnswersPage({
                 askExpert={draftQuestion.bind(null, rfp_id)}
                 linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                 runChecks={runGovernanceChecks}
+                checkingNow={checkingNow}
                 people={roster}
                 createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
               />

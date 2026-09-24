@@ -40,7 +40,7 @@ export async function saveEdit(rfp_id: string, formData: FormData): Promise<Revi
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
   // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence.
-  checkInBackground(db, gateway, result.response_item.response_item_id, () => refresh(rfp_id));
+  checkInBackground(db, gateway, result.response_item.response_item_id);
   return { ok: true, message: `Saved as version ${result.response_item.version}. Checking the new words now.` };
 }
 
@@ -55,7 +55,7 @@ export async function writeAnswer(rfp_id: string, formData: FormData): Promise<R
   });
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
-  checkInBackground(db, gateway, result.response_item.response_item_id, () => refresh(rfp_id));
+  checkInBackground(db, gateway, result.response_item.response_item_id);
   return { ok: true, message: "Saved as version 1. Checking it now." };
 }
 

@@ -11,6 +11,7 @@ import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { storedBinding } from "@/lib/review/binding";
 import { checkedVersions } from "@/lib/governance/run";
+import { isChecking } from "@/lib/draft/check-answer";
 import { policy } from "@/config/policy";
 import { REVIEWED, TOP100_POOL } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
@@ -228,6 +229,8 @@ export interface AnswerInReview {
   binding: boolean;
   /** Audit W-01: the checks have run on this version. No flags on an unchecked version means nothing yet. */
   checked: boolean;
+  /** Audit D-03: the checks are reading this version in the background right now. */
+  checking: boolean;
 }
 
 const IN_REVIEW = new Set(["drafted", "needs_domain_review", "owner_review"]);
@@ -273,6 +276,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
         flags: v.governance_flags.filter((f) => f.verdict !== "green").map((f) => ({ ...encodeFlag(f), claim: f.claim_text, detail: f.kind === "trust_status" ? f.claim_text : f.detail })),
         binding: (binding.get(v.response_item_id) ?? 0) >= accept,
         checked: checked.has(v.response_item_id),
+        checking: isChecking(v.response_item_id),
       };
     })
     .sort((a, b) => rank(a) - rank(b) || Number(b.binding) - Number(a.binding) || a.ordinal - b.ordinal);

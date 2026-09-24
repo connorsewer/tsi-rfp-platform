@@ -4,14 +4,13 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { draftResponse, draftingRefusal } from "@/lib/draft/draft";
-import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
+import { checkInBackground } from "@/lib/draft/check-answer";
 import { eq } from "drizzle-orm";
 import { response_items } from "@/lib/domain/schema";
 import { draftAll, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { countVerdicts, rollupName } from "@/components/tsi/governance-map";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
@@ -20,7 +19,10 @@ export interface DraftActionResult {
   message: string;
 }
 
-/** Draft one answer, then read every claim back against the sources it cites. */
+/**
+ * Draft one answer. The checks then read every claim back in the background (audit D-03), as
+ * after an edit: the page shows them running and refreshes when they land.
+ */
 export async function draftOneAnswer(rfp_id: string, requirement_id?: string): Promise<DraftActionResult> {
   if (!requirement_id) return { ok: false, message: "Pick a requirement first." };
   const db = getDb();
@@ -30,15 +32,8 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
     revalidatePath(`/rfps/${rfp_id}/drafting`);
     revalidatePath(`/rfps/${rfp_id}/requirements`);
     if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No draft." };
-
-    const check = await checkAnswer(db, gateway, drafted.response_item.response_item_id, correlation_id);
-    revalidatePath(`/rfps/${rfp_id}/drafting`);
-    const sentences = check.citations.flags.length;
-    // A-03: the verdicts in words; the cost stays in Activity.
-    return {
-      ok: true,
-      message: `Drafted version ${drafted.response_item.version}. ${sentences} ${sentences === 1 ? "sentence" : "sentences"} read against the sources, then the numbers and promises: ${rollupName(countVerdicts([...check.citations.flags, ...check.governance.flags])).toLowerCase()}.`,
-    };
+    checkInBackground(db, gateway, drafted.response_item.response_item_id);
+    return { ok: true, message: `Drafted version ${drafted.response_item.version}. The checks are reading each sentence against its sources now.` };
   } catch (err) {
     revalidatePath(`/rfps/${rfp_id}/drafting`);
     return { ok: false, message: plainError(err) };
@@ -81,7 +76,7 @@ export async function startFromLastTimeAction(rfp_id: string, actor_id: string):
   const result = startFromLastTime(db, { rfp_id, actor_id });
   // Answers carried over from last time are new versions here, so they are checked like any other.
   for (const { id } of db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
-    if (!before.has(id)) checkInBackground(db, gateway, id, () => revalidatePath(`/rfps/${rfp_id}`, "layout"));
+    if (!before.has(id)) checkInBackground(db, gateway, id);
   }
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;

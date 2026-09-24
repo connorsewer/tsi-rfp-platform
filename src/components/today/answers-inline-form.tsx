@@ -74,7 +74,7 @@ export function AnswersInlineForm({
         setError(r.message);
         return;
       }
-      toast(`Checked ${item.label}`, { description: r.message });
+      toast(`Checking ${item.label}`, { description: r.message });
       router.refresh();
     });
   }
@@ -116,7 +116,9 @@ export function AnswersInlineForm({
         e.preventDefault();
         if (returning) {
           if (reason.trim()) act("send_back");
-        } else if (unchecked) check();
+        } else if (unchecked) {
+          if (!item.checking) check();
+        }
         else if (!flagged) act("approve");
       }}
     >
@@ -148,6 +150,10 @@ export function AnswersInlineForm({
                 ))}
               </ul>
             </div>
+          ) : unchecked && item.checking ? (
+            <p className={HELP} role="status">
+              The checks are reading this version now. This updates when they finish.
+            </p>
           ) : unchecked ? (
             <p className={HELP}>
               Checks haven&rsquo;t run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
@@ -196,9 +202,9 @@ export function AnswersInlineForm({
               Send back
             </Button>
             {unchecked ? (
-              <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-                Run checks
+              <Button type="submit" data-primary-act disabled={pending || item.checking} aria-busy={pending || item.checking}>
+                {(pending || item.checking) && <LoaderCircle aria-hidden className="animate-spin" />}
+                {item.checking ? "Checking" : "Run checks"}
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
             ) : flagged ? (
