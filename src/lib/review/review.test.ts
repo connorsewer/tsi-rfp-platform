@@ -289,6 +289,21 @@ describe("SME questions", () => {
     expect(eventTypes(db)).toEqual(["sme_question.drafted", "sme_question.dispatch_approved"]);
   });
 
+  it("asks the approver to name someone when nobody owns the subject area (audit E-06)", async () => {
+    const { db, items } = seed([{ text: "Draft." }]);
+    const drafted = await draftSmeQuestion(db, stubGateway(), { response_item_id: items[0].item.response_item_id, domain: "nobody_owns_this", open_question: "q", correlation_id: "test" });
+    if (!drafted.ok) throw new Error(drafted.error);
+    expect(drafted.question.sme_person_id).toBeNull();
+    const id = drafted.question.sme_question_id;
+    expect(approveDispatch(db, { sme_question_id: id, approved_by: "nikki.parker" })).toMatchObject({ ok: false, error: "Choose who to ask first." });
+    const dani = addPerson(db, "Dani Smathers", "Client Audits", "information_security", "primary");
+    const approved = approveDispatch(db, { sme_question_id: id, approved_by: "nikki.parker", sme_person_id: dani.person_id });
+    expect(approved.ok).toBe(true);
+    if (!approved.ok) return;
+    expect(approved.question.sme_person_id).toBe(dani.person_id);
+    expect(approved.question.status).toBe("awaiting_response");
+  });
+
   it("marks an unanswered question overdue and leaves the row open", () => {
     const { db, items } = seed([{ text: "Draft." }]);
     const question = db

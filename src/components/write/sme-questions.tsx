@@ -40,8 +40,11 @@ async function copyQuestion(r: SmeRow) {
 
 export function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRef }: { rfpId: string; row: SmeRow; actorName: string; approve: (rfp_id: string, fd: FormData) => Promise<ActResult>; focusRef?: React.RefObject<HTMLFormElement | null> }) {
   const [error, setError] = useState<string | null>(null);
+  const [who, setWho] = useState("");
+  const pickId = useId();
   const { pending, run } = useActSubmit(rfpId, approve);
-  const missing = row.person ? null : "Pick an owner for this domain first.";
+  // Audit E-06: nobody on file for this subject area, so the approver picks who to ask right here.
+  const missing = row.person || who ? null : "Choose who to ask.";
   return (
     <form
       ref={focusRef}
@@ -52,9 +55,33 @@ export function ApproveDispatch({ rfpId, row, actorName: actor, approve, focusRe
         if (missing || pending) return;
         const fd = new FormData();
         fd.set("sme_question_id", row.id);
+        if (!row.person && who) fd.set("sme_person_id", who);
         run(fd, setError);
       }}
     >
+      {!row.person && row.candidates && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={pickId} className={FIELD_LABEL}>
+            Who should answer? Nobody owns {label(row.domain).toLowerCase()} yet.
+          </label>
+          <select
+            id={pickId}
+            value={who}
+            onChange={(e) => setWho(e.target.value)}
+            className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+          >
+            <option value="" disabled>
+              Choose a person
+            </option>
+            {row.candidates.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {p.department ? ` · ${p.department}` : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <p className={HELP}>
         Approving starts the 3-day clock (<PendingApproval approver="Nikki Parker" href="/policy#sme.default_question_due_days" className="align-baseline" />
         ). It doesn&rsquo;t send anything.
