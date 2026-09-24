@@ -13,12 +13,14 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import { Input } from "@/components/ui/input";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
+import { readInstant, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
 
 const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-2 align-top";
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// TSI's clock, the same one the detail page shows (D-052), not the browser's.
+const day = (iso: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE }) ?? iso;
 
 function State({ r }: { r: IntakeListRow }) {
   if (r.converted)

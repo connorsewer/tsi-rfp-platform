@@ -136,7 +136,8 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                   <li key={i} className="border-l-2 border-border pl-3 text-pretty">
                     {c.evidence_text && <span>&ldquo;{c.evidence_text}&rdquo; </span>}
                     <span className="text-meta text-muted-foreground">
-                      {label(c.source_object_type)}, {c.locator_value}
+                      {/* The read sees only this email, so every quote is from it, whatever type the model wrote. */}
+                      {c.locator_value ? `The email, ${c.locator_value}` : "The email"}
                     </span>
                   </li>
                 ))}
