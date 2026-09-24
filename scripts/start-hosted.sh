@@ -24,8 +24,11 @@ elif [ -f data/hosted-data.tar.gz ]; then
   done
   echo "The previous database is in data/backups with the suffix .pre-restore-$stamp."
   tar xzf data/hosted-data.tar.gz -C data
-  mv data/hosted-data.tar.gz "data/hosted-data.restored-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+  # The pack is a copy of a file kept off the volume; the volume is small, so it goes once loaded.
+  rm -f data/hosted-data.tar.gz
 fi
+# Earlier restores kept each pack as hosted-data.restored-<time>.tar.gz and filled the volume.
+rm -f data/hosted-data.restored-*.tar.gz
 # A files-only library update (docs/LIBRARY-IMPORT.md): new SharePoint files go onto the shelves
 # of the hosted db without replacing anything, so edits made on the site stay.
 if [ -f data/library-update.tar.gz ]; then
