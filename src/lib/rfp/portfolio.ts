@@ -6,6 +6,7 @@ import { rfpSignalCounts } from "@/lib/intake/intake";
 import { compareActs, type Act } from "@/lib/today/acts";
 import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/prioritize";
 import type { PortfolioRow } from "./portfolio-views";
+import { trackedOnlyRfpIds } from "./zoho-tracked";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
 
@@ -27,6 +28,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
     if (j.rfp_id && !running.has(j.rfp_id)) running.set(j.rfp_id, j.progress_message ?? `${j.kind} running`);
   }
 
+  const tracked = trackedOnlyRfpIds(db);
   const topAct = new Map<string, Act>();
   for (const a of [...acts].sort(compareActs)) if (a.rfpId && !topAct.has(a.rfpId)) topAct.set(a.rfpId, a);
 
@@ -47,7 +49,8 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       package_completeness_state: r.package_completeness_state,
       submission_deadline: r.submission_deadline,
       submission_timezone: r.submission_timezone,
-      next_action: act ? act.title : r.next_action,
+      // A Zoho-only bid is worked outside the app until its package comes in.
+      next_action: act ? act.title : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in Zoho" : null)),
       next_action_due_at: act ? act.dueAt : r.next_action_due_at,
       next_action_href: act?.href ?? null,
       blocker: r.blocker,
