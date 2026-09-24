@@ -2,7 +2,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { isJobLive, runDetached, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { failJobIfOpen, isJobLive, runDetached, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { extractionRefusal, runExtraction } from "@/lib/extract/run";
 import { runInventory } from "@/lib/ingest/inventory";
 import { generateDecisionPackage } from "@/lib/decide/package";
@@ -13,6 +13,7 @@ import { readSimilarLosses } from "@/lib/outcomes/loss-judge";
 import { judgeSubjects } from "@/lib/write/subject-judge";
 import { fillDefaultOwners } from "@/lib/write/owners";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
 
 /**
  * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
@@ -24,13 +25,14 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
  * drafting, which has its own cost estimate and a person's start.
  */
 
-export const STEP_KINDS = ["inventory", "extraction", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
+export const STEP_KINDS = ["inventory", "extraction", "coverage", "decision_package", "tier_recommendation", "plan", "owner_fill"] as const;
 export type StepKind = (typeof STEP_KINDS)[number];
 
 /** What the status line says while a step runs. */
 export const STEP_WORKING: Record<StepKind, string> = {
   inventory: "Classifying the package files",
   extraction: "Extracting fields, questions and gates",
+  coverage: "Reading the library against each question",
   decision_package: "Writing the decision package",
   tier_recommendation: "Suggesting a support tier",
   plan: "Back-planning from the deadline",
@@ -41,6 +43,7 @@ export const STEP_WORKING: Record<StepKind, string> = {
 export const STEP_NAME: Record<StepKind, string> = {
   inventory: "The inventory",
   extraction: "Extraction",
+  coverage: "The library read",
   decision_package: "The decision package",
   tier_recommendation: "The tier suggestion",
   plan: "The plan",
@@ -51,6 +54,7 @@ export const STEP_NAME: Record<StepKind, string> = {
 export const STEP_PATH: Record<StepKind, string> = {
   inventory: "package",
   extraction: "extraction",
+  coverage: "requirements",
   decision_package: "decision",
   tier_recommendation: "decision",
   plan: "plan",
@@ -84,6 +88,7 @@ const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
     const r = await runInventory(gateway, db, rfp_id, correlation_id);
     return `Inventory done: ${plural(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}.`;
   },
+  coverage: async (db, gateway, rfp_id, correlation_id) => coverageSentence(await readCoverage(db, gateway, rfp_id, correlation_id)),
   decision_package: async (db, gateway, rfp_id, correlation_id) => {
     const r = await generateDecisionPackage(db, gateway, rfp_id, correlation_id);
     if (r.status !== "ok" || !r.decision_package) throw new Error(r.reason ?? "no detail recorded");
@@ -131,14 +136,20 @@ export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: Step
     if (kind === "extraction") {
       await runExtraction(db, gateway, rfp_id, correlation_id, { job_id: job.job_id });
     } else {
-      const message = await WORK[kind](db, gateway, rfp_id, correlation_id);
-      db.update(jobs)
-        .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
-        .where(eq(jobs.job_id, job.job_id))
-        .run();
+      try {
+        const message = await WORK[kind](db, gateway, rfp_id, correlation_id);
+        db.update(jobs)
+          .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
+          .where(eq(jobs.job_id, job.job_id))
+          .run();
+      } catch (err) {
+        if (kind !== "coverage") throw err;
+        failJobIfOpen(db, job.job_id, err);
+      }
     }
     const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
-    if (done?.status === "succeeded") continueChain(db, gateway, rfp_id, kind);
+    // D-069: the library read only informs the package, so the package starts either way.
+    if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
   });
   return { ok: true, job_id: job.job_id, message: `${STEP_WORKING[kind]}. You can leave this page; the result stays.` };
 }
@@ -158,6 +169,8 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
       return true;
     case "extraction":
       return extractionRefusal(db, rfp_id) === null && !db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).get();
+    case "coverage":
+      return !latestCoverage(db, rfp_id) && !!db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).get();
     case "decision_package":
       return ["analysis_in_progress", "decision_package_ready", "decision_pending"].includes(state) && !latestPackage(db, rfp_id);
     case "tier_recommendation":
@@ -179,7 +192,8 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
 /** What each step or human act opens next. Acts: attest, pursue, tier, plan approval, files added. */
 export const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "plan_approved" | "files_added", StepKind>> = {
   attested: "extraction",
-  extraction: "decision_package",
+  extraction: "coverage",
+  coverage: "decision_package",
   pursued: "tier_recommendation",
   tier_assigned: "plan",
   plan_approved: "owner_fill",
