@@ -17,23 +17,24 @@ import { TimelineExport, type ExportRow } from "@/app/rfps/[rfp_id]/timeline/exp
 import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { cn } from "@/lib/utils";
+import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
 
 const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-const dayKey = (iso: string) => new Date(iso).toDateString();
+const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
+// Days on TSI's clock, so an evening event groups under the same day in every browser.
+const dayKey = (iso: string) => dayInZone(new Date(iso), TSI_ZONE);
 function dayLabel(iso: string): string {
-  const d = new Date(iso);
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return "Today";
-  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
-  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+  const key = dayKey(iso);
+  const now = new Date();
+  if (key === dayInZone(now, TSI_ZONE)) return "Today";
+  if (key === dayInZone(new Date(now.getTime() - 86_400_000), TSI_ZONE)) return "Yesterday";
+  const sameYear = key.slice(0, 4) === dayInZone(now, TSI_ZONE).slice(0, 4);
+  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: TSI_ZONE });
 }
-const whenFull = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" });
+const whenFull = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: TSI_ZONE });
 const usd = (n: number, digits = 2) => `$${n.toFixed(digits)}`;
 
 function toExport(r: ActivityRow): ExportRow {

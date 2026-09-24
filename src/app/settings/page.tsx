@@ -17,6 +17,7 @@ import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
 import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ const KEY_ENV_VAR: Record<string, string> = {
 
 
 const money = (n: number) => `$${n.toFixed(2)}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE });
 
 /**
  * docs/ui/pages/settings.md (WO-UI-29), redrawn in the design audit: one frame, a group per

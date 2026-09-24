@@ -8,6 +8,7 @@ import type { GapGroup } from "@/lib/insights/gaps";
 import type { LibraryInsights, MonthDue, TopicTrust, UsedAnswer } from "@/lib/insights/library";
 import { cn } from "@/lib/utils";
 import { Card, Key, Quiet, Tile, Tiles } from "./parts";
+import { TSI_ZONE } from "@/lib/time/zone";
 
 /**
  * Insights › Library. How much of the library can be used as is, by topic; what comes due for
@@ -31,7 +32,7 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
   return (
     <div className="flex flex-col gap-10">
       <Tiles>
-        <Tile label="Library items" value={h.total} href="/content" sub={h.lastImportAt ? `Last import ${new Date(h.lastImportAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Nothing imported yet"} />
+        <Tile label="Library items" value={h.total} href="/content" sub={h.lastImportAt ? `Last import ${new Date(h.lastImportAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE })}` : "Nothing imported yet"} />
         <Tile
           label="Approved"
           value={h.total ? h.approved / h.total : null}

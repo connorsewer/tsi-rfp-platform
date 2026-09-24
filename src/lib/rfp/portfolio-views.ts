@@ -22,6 +22,8 @@ export interface PortfolioRow {
   package_completeness_state: string;
   submission_deadline: string | null;
   submission_timezone: string | null;
+  /** The deadline as the package wrote it (with its offset), for the header's clock. */
+  deadline_source?: string | null;
   next_action: string | null;
   next_action_due_at: string | null;
   /** Where the next action is done, when it came from Today's acts. */
