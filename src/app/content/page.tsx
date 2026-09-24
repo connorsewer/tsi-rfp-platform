@@ -3,7 +3,9 @@ import Link from "next/link";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { NewEntry } from "@/components/library/new-entry";
 import { documentImportsFor } from "@/lib/export/upload";
-import { createEntry, uploadLibraryCopy } from "./actions";
+import { createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
+import { CleanupLine } from "@/components/library/cleanup-line";
+import { cleanupStatus } from "@/lib/library/cleanup-run";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
@@ -35,6 +37,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       roster={roster}
       nowIso={now.toISOString()}
       initialSearch={q ? librarySearch(db, q) : null}
+      cleanup={<CleanupLine status={await cleanupStatus(db)} run={runLibraryCleanup} />}
       newEntry={[
         ...pending.slice(0, 1).map((u) => (
           <Link key="pending" href={`/content/changes/${u.document_import_id}`} className="self-center rounded-xs text-table text-link underline-offset-2 hover:underline focus-visible:focus-ring">

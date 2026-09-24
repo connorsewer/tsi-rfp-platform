@@ -119,7 +119,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
     return (
       <EmptyState
         variant="panel"
-        className="px-6"
+        className="px-4 sm:px-6"
         title="No activity yet"
         body="Every act on this RFP lands here, in order, and nothing is ever edited or removed. Load a package or record a decision to start the trail."
         action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Package</TextLink>}
@@ -130,7 +130,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
   const cols = ai ? 9 : 5;
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-3 px-6 pt-4 pb-3">
+      <div className="flex shrink-0 flex-col gap-3 px-4 pt-4 pb-3 sm:px-6">
         <p className="text-table text-muted-foreground tabular-nums" title="Append-only: nothing here is edited or removed">
           <span className="text-foreground">
             {rows.length} {rows.length === 1 ? "event" : "events"}
@@ -163,24 +163,24 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className={cn("w-full table-fixed border-separate border-spacing-0 text-table tabular-nums", ai ? "min-w-[1180px]" : "min-w-[860px]")} aria-label="Workflow events">
+        <table className={cn("w-full table-fixed border-separate border-spacing-0 text-table tabular-nums", ai ? "min-w-[1180px]" : "md:min-w-[860px]")} aria-label="Workflow events">
           <thead>
             <tr>
-              <th scope="col" className={cn(TH, "w-[104px] pl-6")} aria-sort={asc ? "ascending" : "descending"}>
+              <th scope="col" className={cn(TH, "w-[104px] pl-6", !ai && "max-md:w-[76px] max-md:pl-4")} aria-sort={asc ? "ascending" : "descending"}>
                 <button type="button" onClick={() => void setP({ order: asc ? null : "asc" })} className="inline-flex items-center gap-1 rounded-xs outline-none hover:text-foreground focus-visible:focus-ring">
                   Time {asc ? <ArrowUp aria-hidden className="size-3" /> : <ArrowDown aria-hidden className="size-3" />}
                 </button>
               </th>
-              <th scope="col" className={cn(TH, "w-[180px]")}>
-                Who
+              <th scope="col" className={cn(TH, "w-[180px]", !ai && "max-md:w-11")}>
+                <span className={cn(!ai && "max-md:sr-only")}>Who</span>
               </th>
               <th scope="col" className={cn(TH, "w-[300px]")}>
                 Event
               </th>
-              <th scope="col" className={cn(TH, "w-auto")}>
+              <th scope="col" className={cn(TH, "w-auto", !ai && "max-md:hidden")}>
                 Reason
               </th>
-              <th scope="col" className={cn(TH, ai ? "w-[90px]" : "w-[100px] pr-6")}>
+              <th scope="col" className={cn(TH, ai ? "w-[90px]" : "w-[100px] pr-6 max-md:hidden")}>
                 Opens
               </th>
               {ai && (
@@ -204,7 +204,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
           <tbody>
             {shown.length === 0 && (
               <tr>
-                <td colSpan={cols} className="px-6 py-6 text-muted-foreground">
+                <td colSpan={cols} className="px-4 py-6 text-muted-foreground md:px-6">
                   No event matches these filters.{" "}
                   <button type="button" className={LINK} onClick={() => void setP({ actor_type: null, family: null, correlation_id: null, q: null })}>
                     Clear filters
@@ -219,7 +219,7 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
                 <Fragment key={r.sequence}>
                   {newDay && (
                     <tr>
-                      <th scope="colgroup" colSpan={cols} className="border-b border-border bg-surface px-6 pt-4 pb-1.5 text-left text-meta font-semibold text-foreground">
+                      <th scope="colgroup" colSpan={cols} className="border-b border-border bg-surface px-4 pt-4 pb-1.5 md:px-6 text-left text-meta font-semibold text-foreground">
                         {dayLabel(r.event_at)}
                       </th>
                     </tr>
@@ -232,21 +232,21 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
                     }}
                     className={cn("cursor-pointer transition-colors duration-(--dur-1)", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
                   >
-                    <td className={cn(TD, "pl-6 whitespace-nowrap text-muted-foreground", on && "shadow-[inset_2px_0_0_var(--activity)]")} title={whenFull(r.event_at)}>
+                    <td className={cn(TD, "pl-6 whitespace-nowrap text-muted-foreground", !ai && "max-md:pl-4", on && "shadow-[inset_2px_0_0_var(--activity)]")} title={whenFull(r.event_at)}>
                       {time(r.event_at)}
                     </td>
                     <td className={cn(TD, "max-w-0")}>
                       {r.person ? (
                         <span className="flex min-w-0 items-center gap-2">
                           <Avatar name={r.person} size="sm" />
-                          <span className="truncate">{r.person}</span>
+                          <span className={cn("truncate", !ai && "max-md:sr-only")}>{r.person}</span>
                         </span>
                       ) : (
                         <span className="flex min-w-0 items-center gap-2 text-muted-foreground" title={r.actor_id}>
                           <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
                             <Cpu className="size-3" />
                           </span>
-                          <span className="truncate">{ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)}</span>
+                          <span className={cn("truncate", !ai && "max-md:sr-only")}>{ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)}</span>
                         </span>
                       )}
                     </td>
@@ -267,15 +267,17 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
                           )}
                         </span>
                       )}
+                      {/* Phones drop the Reason column; the reason reads under the event instead. */}
+                      {!ai && r.reason && <span className="mt-0.5 line-clamp-2 text-meta text-pretty text-muted-foreground md:hidden">{r.reason}</span>}
                     </td>
-                    <td className={cn(TD, "max-w-0 text-muted-foreground")}>
+                    <td className={cn(TD, "max-w-0 text-muted-foreground", !ai && "max-md:hidden")}>
                       {r.reason && (
                         <span className="line-clamp-2 text-pretty" title={r.reason}>
                           {r.reason}
                         </span>
                       )}
                     </td>
-                    <td className={cn(TD, !ai && "pr-6")}>
+                    <td className={cn(TD, !ai && "pr-6 max-md:hidden")}>
                       {r.home && (
                         <Link href={r.home.href} className={LINK}>
                           {r.home.stage}

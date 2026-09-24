@@ -8,10 +8,10 @@ function Stat({ label, figure, of, share, note }: { label: string; figure: React
     <div className="flex min-w-0 flex-col gap-1">
       <dt className="text-meta text-muted-foreground">{label}</dt>
       <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-figure font-semibold tabular-nums">{figure}</span>
-        {of !== undefined && <span className="text-table text-muted-foreground tabular-nums">of {fmt(of)}</span>}
-        {share != null && of ? <Meter value={share} max={1} label={`${label}: ${Math.round(share * 100)}% of the library`} barClassName="w-14 self-center" /> : null}
-        {note && <span className="w-full truncate text-meta text-tertiary">{note}</span>}
+        <span className="text-figure font-semibold tabular-nums @max-xl:text-title-sm">{figure}</span>
+        {of !== undefined && <span className="text-table text-muted-foreground tabular-nums @max-xl:text-meta">of {fmt(of)}</span>}
+        {share != null && of ? <Meter value={share} max={1} label={`${label}: ${Math.round(share * 100)}% of the library`} barClassName="w-14 self-center" className="@max-xl:hidden" /> : null}
+        {note && <span className="w-full truncate text-meta text-tertiary @max-xl:hidden">{note}</span>}
       </dd>
     </div>
   );
@@ -25,7 +25,7 @@ export function HealthStrip({ health: h }: { health: LibraryHealth }) {
   const staleComputable = h.withReviewDates > 0 || h.stale > 0;
   const share = (n: number) => (h.total ? n / h.total : 0);
   return (
-    <dl aria-label="Library health" className="grid grid-cols-2 gap-x-8 gap-y-4 @3xl:grid-cols-4">
+    <dl aria-label="Library health" className="grid grid-cols-4 gap-x-8 gap-y-4 @max-xl:gap-x-3">
       <Stat label="Approved" figure={fmt(h.approved)} of={h.total} share={share(h.approved)} />
       <Stat
         label="With an owner"

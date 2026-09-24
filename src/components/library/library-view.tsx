@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
-import { FacetColumn } from "./facet-column";
+import { FacetColumn, FacetSheet } from "./facet-column";
 import { HealthStrip } from "./health-strip";
 import { fmt, plural, shortDate } from "./labels";
 import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTableRow, type OptionalColumn } from "./library-table";
@@ -69,10 +69,12 @@ export interface LibraryViewProps {
   initialSearch: LibrarySearch | null;
   /** The New entry button, rendered by the page with its server action bound. */
   newEntry?: React.ReactNode;
+  /** D-070: the AI cleanup line under the health figures. */
+  cleanup?: React.ReactNode;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry }: LibraryViewProps) {
+export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
   const router = useRouter();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS);
@@ -313,7 +315,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
   return (
     <div data-bleed className="flex min-h-full flex-col">
-      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4">
+      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 max-sm:gap-4 max-sm:px-4">
         <PageHeader
           title="Library"
           meta={
@@ -337,6 +339,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
         {total > 0 && (
           <>
             <HealthStrip health={health} />
+            {cleanup}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div role="search" className="relative min-w-64 flex-1">
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
@@ -355,7 +358,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   }}
                   className="h-9 pr-9 pl-8 text-body [&::-webkit-search-cancel-button]:hidden"
                 />
-                <kbd aria-hidden className="kbd absolute top-1/2 right-2.5 -translate-y-1/2">
+                <kbd aria-hidden className="kbd absolute top-1/2 right-2.5 -translate-y-1/2 max-sm:hidden">
                   /
                 </kbd>
               </div>
@@ -453,6 +456,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 </button>
               )}
               <span className="ml-auto" />
+              <FacetSheet counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
               <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-[36rem]:px-1.5">
