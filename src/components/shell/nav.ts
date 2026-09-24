@@ -43,7 +43,7 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
 export const LIBRARY_PAGES: Array<{ href: string; label: string }> = [
   { href: "/content/review", label: "Library review queue" },
   { href: "/content/inbox", label: "Library answers from RFPs" },
-  { href: "/content/search", label: "Ask the library" },
+  { href: "/content/search", label: "Draft an answer from the library" },
 ];
 
 export const SEGMENT_LABELS: Record<string, string> = {
@@ -78,7 +78,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
 export const CONTENT_SEGMENT_LABELS: Record<string, string> = {
   review: "To review",
   owners: "Suggested owners",
-  search: "Ask",
+  search: "Draft an answer",
   changes: "Changes from Word",
   compare: "Compare",
 };
