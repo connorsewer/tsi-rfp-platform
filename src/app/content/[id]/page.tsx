@@ -40,7 +40,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
   const { id } = await params;
-  const item = loadContentDetail(getDb(), id)?.item;
+  // Audit L-20: the title only; the page itself loads the rest once.
+  const item = getDb().select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, id)).get();
   return { title: item ? `${item.title.slice(0, 60)} · Library · TSI RFX` : "Library · TSI RFX" };
 }
 

@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness, TRUST_STATUS } from "@/lib/domain/enums";
-import { outcomePrior, outcomeSignals } from "@/lib/outcomes/signals";
+import { outcomePrior, outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { BM25, ensureFts, rawClient, toFtsQuery } from "./fts";
 import { snippetText } from "@/lib/text/rich";
 
@@ -77,6 +77,8 @@ export interface SearchOptions {
   snippets?: boolean;
   /** For tests: "now" for the recent-use lift. */
   now?: Date;
+  /** Outcome signals already read for this request, so a caller searching many times reads them once (audit L-20). */
+  signals?: Map<string, OutcomeSignal>;
 }
 
 interface Row {
@@ -113,27 +115,26 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   const where: string[] = [];
   const params: unknown[] = [];
   if (opts.lob?.length) {
-    where.push(`EXISTS (SELECT 1 FROM json_each(c2.line_of_business_tags) WHERE value IN (${placeholders(opts.lob.length)}))`);
+    where.push(`EXISTS (SELECT 1 FROM json_each(c.line_of_business_tags) WHERE value IN (${placeholders(opts.lob.length)}))`);
     params.push(...opts.lob);
   }
   if (opts.domains?.length) {
-    where.push(`EXISTS (SELECT 1 FROM json_each(c2.domain_tags) WHERE value IN (${placeholders(opts.domains.length)}))`);
+    where.push(`EXISTS (SELECT 1 FROM json_each(c.domain_tags) WHERE value IN (${placeholders(opts.domains.length)}))`);
     params.push(...opts.domains);
   }
   if (opts.trust?.length) {
-    where.push(`c2.trust_status IN (${placeholders(opts.trust.length)})`);
+    where.push(`c.trust_status IN (${placeholders(opts.trust.length)})`);
     params.push(...opts.trust);
   }
   if (opts.usableOnly) {
-    where.push(`c2.trust_status NOT IN (${placeholders(UNUSABLE_TRUST.length)})`);
+    where.push(`c.trust_status NOT IN (${placeholders(UNUSABLE_TRUST.length)})`);
     params.push(...UNUSABLE_TRUST);
-    where.push(`json_extract(c2.metadata, '$.refine.duplicate_of') IS NULL`);
-    where.push(`NOT EXISTS (SELECT 1 FROM json_each(c2.metadata, '$.refine.quality') WHERE value IN (${placeholders(UNUSABLE_QUALITY.length)}))`);
+    where.push(`json_extract(c.metadata, '$.refine.duplicate_of') IS NULL`);
+    where.push(`NOT EXISTS (SELECT 1 FROM json_each(c.metadata, '$.refine.quality') WHERE value IN (${placeholders(UNUSABLE_QUALITY.length)}))`);
     params.push(...UNUSABLE_QUALITY);
   }
-  const filter = where.length
-    ? `AND f.content_item_id IN (SELECT c2.content_item_id FROM content_items c2 WHERE ${where.join(" AND ")})`
-    : "";
+  // Audit L-20: the filters read the joined row, so only matching entries are checked (was a scan of the whole library per search).
+  const filter = where.length ? `AND ${where.join(" AND ")}` : "";
 
   const recentSince = new Date((opts.now ?? new Date()).getTime() - RECENT_USE_MONTHS * 30.44 * 86_400_000).toISOString().slice(0, 10);
   const standing = `(CASE c.trust_status WHEN 'approved_trusted' THEN 1.0 WHEN 'approved_with_conditions' THEN 0.5 ELSE 0 END
@@ -153,7 +154,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
     LIMIT ?`;
 
   const limit = opts.limit ?? 20;
-  const signals = outcomeSignals(db);
+  const signals = opts.signals ?? outcomeSignals(db);
   // With outcomes on record, over-fetch and re-blend so a nudged item from just past the cut can surface.
   let rows = rawClient(db)
     .prepare(sql)

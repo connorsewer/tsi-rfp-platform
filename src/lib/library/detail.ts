@@ -109,7 +109,8 @@ export function loadContentDetail(db: Db, content_item_id: string): ContentDetai
   const snapshots = db
     .select()
     .from(retrieval_snapshots)
-    .where(sql`EXISTS (SELECT 1 FROM json_each(${retrieval_snapshots.source_set}) WHERE json_extract(value, '$.content_item_id') = ${content_item_id})`)
+    // Audit L-20: a plain text test first, so only snapshots that mention the id are parsed.
+    .where(sql`instr(${retrieval_snapshots.source_set}, ${content_item_id}) > 0 AND EXISTS (SELECT 1 FROM json_each(${retrieval_snapshots.source_set}) WHERE json_extract(value, '$.content_item_id') = ${content_item_id})`)
     .orderBy(desc(retrieval_snapshots.created_at))
     .all();
 
