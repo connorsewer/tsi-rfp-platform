@@ -16,8 +16,12 @@ function seed() {
     db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, source_label: label, category: "security", requirement_text: label, normalized_requirement: label }).returning().get(),
   );
   db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: 2, source_label: "9.01", category: "instructions", kind: "instruction", requirement_text: "Submit by portal.", normalized_requirement: "x" }).run();
-  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, response_text: "Yes.", status: "approved" }).run();
+  const done = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, response_text: "Yes.", status: "approved" }).returning().get();
   const open = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q2.requirement_id, response_text: "Draft.", status: "drafted" }).returning().get();
+  // The checks ran on both versions, as they do after every draft.
+  for (const { response_item_id } of [done, open]) {
+    db.insert(S.workflow_events).values({ correlation_id: "test", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: response_item_id }).run();
+  }
   return { db, rfp, q1, q2, open };
 }
 

@@ -1,12 +1,11 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
-import { checkCitations } from "@/lib/draft/citation-check";
+import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
 import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
 import { confirmField } from "@/lib/extract/confirm";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
-import { runGovernance } from "@/lib/governance/run";
 import { askLibrary } from "@/lib/library/ask";
 import { editResponse, writeResponse } from "@/lib/review/states";
 import { draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
@@ -45,14 +44,16 @@ export const WORK_OPS: Op[] = [
       if (dry_run) return { would: "draft", requirement_id, existing_version: existing?.version ?? null, estimated_usd: 0.013 };
       const drafted = await draftResponse(db, gateway, { rfp_id: req.rfp_id, requirement_id, correlation_id });
       if (drafted.status !== "ok" || !drafted.response_item) return { drafted: false, status: drafted.status, reason: drafted.reason ?? "No draft." };
-      const check = await checkCitations(db, gateway, drafted.response_item.response_item_id, correlation_id);
+      // AI plan phase 1: the whole set of checks, so the version can be approved.
+      const check = await checkAnswer(db, gateway, drafted.response_item.response_item_id, correlation_id);
       return {
         drafted: true,
         response_item_id: drafted.response_item.response_item_id,
         version: drafted.response_item.version,
         text: drafted.response_item.response_text,
         claims: drafted.response_item.claims.length,
-        citation_flags: check.flags,
+        citation_flags: check.citations.flags,
+        governance_flags: check.governance.flags,
       };
     },
   }),
@@ -101,8 +102,8 @@ export const WORK_OPS: Op[] = [
       const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
       if (!item) return { error: `No answer ${response_item_id}.` };
       if (dry_run) return { would: "check", response_item_id, version: item.version };
-      const r = await runGovernance(db, gateway, response_item_id, correlation_id);
-      return { counts: r.counts, status: r.status, risk_score: r.risk_score, flags: r.flags, figures_matched_by_value_only: r.fallback };
+      const { governance: r, citations } = await checkAnswer(db, gateway, response_item_id, correlation_id);
+      return { citation_flags: citations.flags, counts: r.counts, status: r.status, risk_score: r.risk_score, flags: r.flags, figures_matched_by_value_only: r.fallback };
     },
   }),
   define({
@@ -143,7 +144,7 @@ export const PROPOSE_OPS: Op[] = [
       "Writes a new version of an answer; the old one stays. An approved answer goes back to review. Pass base_version so an edit made on stale text is refused.",
     kind: "propose",
     input: { response_item_id: z.string(), text: z.string().min(1), base_version: z.number().int().optional(), dry_run: dryRun },
-    run: ({ db, agent }, { response_item_id, text, base_version, dry_run }) => {
+    run: ({ db, gateway, agent }, { response_item_id, text, base_version, dry_run }) => {
       const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
       if (!item) return { error: `No answer ${response_item_id}.` };
       const latest = currentDraft(db, item.requirement_id);
@@ -152,6 +153,8 @@ export const PROPOSE_OPS: Op[] = [
       }
       if (dry_run) return { would: "edit", from_version: item.version, status_after: item.status === "approved" ? "back to review" : item.status };
       const r = editResponse(db, { response_item_id, response_text: text, actor_id: agent.actor_id });
+      // AI plan phase 1: an agent's words are checked like a person's, in the background.
+      if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
       return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
     },
   }),
@@ -161,11 +164,12 @@ export const PROPOSE_OPS: Op[] = [
     description: "Writes an answer to a question that has no draft, as its first version. It waits for a person to approve it.",
     kind: "propose",
     input: { requirement_id: z.string(), text: z.string().min(1), dry_run: dryRun },
-    run: ({ db, agent }, { requirement_id, text, dry_run }) => {
+    run: ({ db, gateway, agent }, { requirement_id, text, dry_run }) => {
       const req = requirementRow(db, requirement_id);
       if (!req) return { error: `No question ${requirement_id}.` };
       if (dry_run) return { would: "write", requirement_id, existing_version: currentDraft(db, requirement_id)?.version ?? null };
       const r = writeResponse(db, { rfp_id: req.rfp_id, requirement_id, response_text: text, actor_id: agent.actor_id });
+      if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
       return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
     },
   }),

@@ -55,6 +55,13 @@ interface SeedAnswer {
   response_type?: "narrative" | "yes_no";
 }
 
+/** The checks ran on this version (AI plan phase 1: the checklist wants every approved answer checked). */
+function markChecked(db: Db, rfp_id: string, response_item_id: string) {
+  db.insert(workflow_events)
+    .values({ correlation_id: "test", rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: response_item_id })
+    .run();
+}
+
 function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolean; artifacts?: Array<{ name: string; provided: boolean }> } = {}) {
   const db: Db = openDb(":memory:");
   const rfp = db
@@ -83,7 +90,8 @@ function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolea
       })
       .returning()
       .get();
-    db.insert(response_items)
+    const item = db
+      .insert(response_items)
       .values({
         rfp_id: rfp.rfp_id,
         requirement_id: requirement.requirement_id,
@@ -96,7 +104,9 @@ function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolea
           { kind: "number_check", verdict: "amber", claim_text: "A number.", detail: "amber" },
         ],
       })
-      .run();
+      .returning()
+      .get();
+    markChecked(db, rfp.rfp_id, item.response_item_id);
   });
 
   const addItem = (document_type: string, original_filename: string, storage_reference: string) =>
@@ -220,6 +230,16 @@ describe("zohoPreview", () => {
 });
 
 describe("submission", () => {
+  it("names an approved answer the checks never read, and blocks on it", () => {
+    const { db, rfp } = seed([{ text: "Approved." }, { text: "Also approved." }]);
+    const latest = [...latestResponses(db, rfp.rfp_id).values()][1];
+    // A new approved version the checks haven't read (approved before checks were required).
+    db.insert(response_items).values({ ...latest, response_item_id: undefined as unknown as string, version: latest.version + 1, response_text: "Approved, revised." }).run();
+    const item = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "answers_checked")!;
+    expect(item).toMatchObject({ ok: false, blocking: true });
+    expect(item.detail).toContain("Q1");
+  });
+
   it("reports each checklist item with the blocking detail", () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], {
       pricing: true,
@@ -228,6 +248,7 @@ describe("submission", () => {
     const checklist = submissionChecklist(db, rfp.rfp_id);
     expect(Object.fromEntries(checklist.map((i) => [i.key, i.ok]))).toEqual({
       questions_approved: false,
+      answers_checked: true,
       no_blanks: true,
       final_qa: false,
       required_artifacts: false,
