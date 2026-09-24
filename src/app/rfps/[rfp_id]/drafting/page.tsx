@@ -14,6 +14,7 @@ import { flagPhrase, stripMarkers } from "@/components/write/citations";
 import { AnswerList } from "@/components/write/answer-list";
 import { type OwnerPerson } from "@/components/write/owner-sheet";
 import { ListActs } from "@/components/write/list-acts";
+import { WriteSplit } from "@/components/write/write-split";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
@@ -84,14 +85,14 @@ export default async function WriteAnswersPage({
   if (rows.length === 0) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <p className="text-[15px] font-semibold">No questions yet</p>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="text-reading font-semibold">No questions yet</p>
+        <p className="mt-1 text-table text-muted-foreground">
           Extraction fills this list with every requirement it reads as a
           question.
         </p>
         <Link
           href={`/rfps/${rfp_id}/package`}
-          className="mt-3 inline-block text-[13px] text-link underline underline-offset-2"
+          className="mt-3 inline-block text-table text-link underline underline-offset-2"
         >
           Open Package › Requirements
         </Link>
@@ -183,7 +184,7 @@ export default async function WriteAnswersPage({
             kind: "a cited entry was retired",
             urgent: true,
             node: (
-              <p key="changed" className="mt-1 text-[13px] text-pretty text-gov-unverified">
+              <p key="changed" className="mt-1 text-table text-pretty text-gov-unverified">
                 {changed.retired === 1 ? "A library entry this cites has" : `${changed.retired} library entries this cites have`} been archived or replaced since it was written, including {changed.title.replace(/[.\s]+$/, "")}. Redraft it from current sources before it goes out.
               </p>
             ),
@@ -196,7 +197,7 @@ export default async function WriteAnswersPage({
               kind: "a cited entry changed",
               urgent: true,
               node: (
-                <p key="changed" className="mt-1 text-[13px] text-pretty text-gov-unverified">
+                <p key="changed" className="mt-1 text-table text-pretty text-gov-unverified">
                   The library text this cites changed after it was {approvedNow ? "approved" : "written"}: {changed.title.replace(/[.\s]+$/, "")}, version {changed.version}
                   {changed.changed_by ? ` by ${changed.changed_by}` : ""}.{" "}
                   {approvedNow ? "If it still holds, send it back and approve it again; if not, redraft it." : "Read it against the new version before you approve it."}
@@ -210,7 +211,7 @@ export default async function WriteAnswersPage({
       kind: `${n.name} mentions it`,
       urgent: false,
       node: (
-        <p key={`addendum-${n.name}`} className="mt-1 text-[13px] text-pretty text-muted-foreground">
+        <p key={`addendum-${n.name}`} className="mt-1 text-table text-pretty text-muted-foreground">
           <Link href={`/rfps/${rfp_id}/package`} className="font-medium text-foreground underline-offset-2 hover:underline">
             {n.name}
           </Link>{" "}
@@ -251,14 +252,17 @@ export default async function WriteAnswersPage({
       data-owns-number-keys
       className="@container h-full min-h-0"
     >
-      <div className="grid h-full min-h-0 grid-cols-[248px_minmax(0,1fr)] @min-[820px]:grid-cols-[300px_minmax(0,1fr)]">
-        <AutoRefresh active={drafting} />
-        <AnswerList
+      <AutoRefresh active={drafting} />
+      <WriteSplit
+        current={selectedId}
+        list={
+          <AnswerList
           rows={rows}
           selectedId={selectedId}
           basePath={basePath}
           header={
             <ListActs
+              key="acts"
               rfpId={rfp_id}
               actorId={DEMO_ACTOR_ID}
               status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
@@ -274,34 +278,33 @@ export default async function WriteAnswersPage({
             />
           }
         />
-
+        }
+      >
         <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
-          <div className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
                 aria-labelledby="question"
-                className="mx-auto flex max-w-[760px] flex-col gap-6 px-8 pt-5 pb-10"
+                className="mx-auto flex max-w-[760px] flex-col gap-6 px-4 pt-5 pb-10 @min-[640px]:px-8"
               >
                 <header className="flex flex-col gap-1.5">
-                  <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
+                  <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-table text-muted-foreground">
                     {meta.map((m, i) => (
                       <span
                         key={i}
                         className={
-                          i === 0 ? "font-mono text-foreground" : undefined
+                          i === 0 ? "text-foreground tabular-nums" : undefined
                         }
                       >
                         {m}
                       </span>
                     ))}
                   </p>
-                  <h1
-                    id="question"
-                    className="text-[15px] leading-6 font-semibold text-pretty"
-                  >
+                  {/* The RFP header owns the page's h1 (audit IX-33). */}
+                  <h2 id="question" className="text-reading font-semibold text-pretty">
                     {r.text}
-                  </h1>
-                  <div className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-[13px]">
+                  </h2>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-table">
                     <div className="flex items-baseline gap-2">
                       <span className="shrink-0 text-muted-foreground">Owner</span>
                       <OwnerPicker
@@ -323,12 +326,12 @@ export default async function WriteAnswersPage({
                   {notes.length === 1 && notes[0].node}
                   {notes.length > 1 && (
                     // Audit W-12: the lines that used to push the answer down, folded into one.
-                    <details className="group mt-1 text-[13px]" open={notes.some((n) => n.urgent) && notes.length <= 2}>
+                    <details className="group mt-1 text-table" open={notes.some((n) => n.urgent) && notes.length <= 2}>
                       <summary
-                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "text-gov-unverified" : "text-muted-foreground"}`}
+                        className={`w-fit cursor-default list-none rounded-xs hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden ${notes.some((n) => n.urgent) ? "text-gov-unverified" : "text-muted-foreground"}`}
                       >
                         {notes.length} things to know: {notes.map((n) => n.kind).join(", ")}
-                        <span aria-hidden className="ml-1 inline-block transition-transform group-open:rotate-90">
+                        <span aria-hidden className="ml-1 inline-block transition-transform duration-(--dur-1) ease-out-ui group-open:rotate-90">
                           ›
                         </span>
                       </summary>
@@ -369,16 +372,16 @@ export default async function WriteAnswersPage({
                       )}
 
                     {sentBack && (
-                      <p className="-mb-3 text-[13px] text-pretty text-gov-unverified">
+                      <p className="-mb-3 text-table text-pretty text-attention">
                         Sent back by {actorName(sentBack.actor_id, rosterNames)} on {day(sentBack.at)}
                         {sentBack.reason ? `: “${sentBack.reason.replace(/[.\s]+$/, "")}.”` : "."} Edit it or redraft it, and it comes back for review.
                       </p>
                     )}
                     <section
                       aria-label={`Answer, version ${item.version}`}
-                      className="rounded-md border border-border bg-surface px-6 pt-4 pb-6 shadow-raised"
+                      className="rounded-md border border-border bg-surface px-6 pt-4 pb-6"
                     >
-                      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+                      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
                         <span className="tabular-nums">
                           Version {item.version} ·{" "}
                           {item.response_text.length.toLocaleString()}{" "}
@@ -400,7 +403,7 @@ export default async function WriteAnswersPage({
                         <a
                           href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
                           download
-                          className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
+                          className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
                         >
                           Word copy
                         </a>
@@ -412,7 +415,7 @@ export default async function WriteAnswersPage({
                         />
                       </div>
                       {detail.sourceSet === null && item.ai_run_id && (
-                        <p className="mb-3 text-xs text-tertiary">
+                        <p className="mb-3 text-meta text-tertiary">
                           The sources the draft saw weren&rsquo;t recorded for this version, so citations
                           show as &ldquo;source&rdquo;.
                         </p>
@@ -475,7 +478,7 @@ export default async function WriteAnswersPage({
             )}
           </div>
         </ActsProvider>
-      </div>
+      </WriteSplit>
     </div>
   );
 }
