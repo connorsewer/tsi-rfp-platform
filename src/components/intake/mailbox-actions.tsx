@@ -1,18 +1,19 @@
 "use client";
 
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { Inbox, Mail } from "lucide-react";
+import { ChevronDown, Inbox, LoaderCircle, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
-import type { MailboxActionResult } from "@/app/intake/actions";
+import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
 
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
@@ -22,20 +23,29 @@ export function mailboxSummary(r: Pick<MailboxActionResult, "imported" | "duplic
   return `${r.imported} imported, ${r.duplicates} skipped as ${r.duplicates === 1 ? "a duplicate" : "duplicates"}, ${r.failed} failed`;
 }
 
+const about = (n: number) => (n < 0.01 ? "Under $0.01" : `About $${n.toFixed(2)}`);
+
 /**
- * The mailbox feed on /intake: Import emails takes .eml files a person saved; Check mailbox
- * pulls from the configured source (a folder today, the shared mailbox through Graph once
- * Entra access is granted). Both land rows unclassified; the classifier waits for a person.
+ * The mailbox feed on /intake, in one "Mailbox" menu beside New intake (audit SH-16): Import
+ * emails takes .eml files a person saved; Check mailbox pulls from the configured source (a
+ * folder today, the shared mailbox through Graph once Entra access is granted); Read the unread
+ * runs the paid classifier over what arrived unread, with its cost shown first (SH-15).
  */
 export function MailboxActions({
   source,
   importEmails,
   checkMailbox,
+  unread = 0,
+  perItemUsd = null,
 }: {
   /** From the server: where Check mailbox reads, or why it can't yet. */
   source: { ready: boolean; detail: string; env: string[] };
   importEmails: (formData: FormData) => Promise<MailboxActionResult>;
   checkMailbox: () => Promise<MailboxActionResult>;
+  /** Open items with no reading yet, including ones the provider refused. */
+  unread?: number;
+  /** What one classifier read costs, about. */
+  perItemUsd?: number | null;
 }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"upload" | "result">("upload");
@@ -44,6 +54,7 @@ export function MailboxActions({
   const [bytes, setBytes] = useState(0);
   const [pending, start] = useTransition();
   const [checking, startCheck] = useTransition();
+  const [reading, startRead] = useTransition();
   const router = useRouter();
   const tooBig = bytes > UPLOAD_LIMIT_BYTES;
 
@@ -74,22 +85,46 @@ export function MailboxActions({
     });
   }
 
+  function readUnread() {
+    startRead(async () => {
+      const r = await classifyWaiting();
+      toast(r.notice ?? "Reading.");
+      window.setTimeout(() => router.refresh(), 4000);
+    });
+  }
+
+  const busy = checking || reading;
+  const cost = perItemUsd === null ? null : about(perItemUsd * unread);
+
   return (
     <>
-      <Button variant="outline" onClick={openUpload}>
-        <Mail aria-hidden />
-        Import emails
-      </Button>
-      <Button
-        variant="outline"
-        onClick={runCheck}
-        disabled={checking}
-        aria-busy={checking}
-        title={source.ready ? source.detail : `${source.detail}. It will read ${source.env.join(", ")}.`}
-      >
-        <Inbox aria-hidden />
-        {checking ? "Checking" : "Check mailbox"}
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger disabled={busy} aria-busy={busy} className={buttonVariants({ variant: "outline" })}>
+          {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Inbox aria-hidden />}
+          {checking ? "Checking" : reading ? "Reading" : "Mailbox"}
+          <ChevronDown aria-hidden className="text-muted-foreground" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-auto min-w-56">
+          <DropdownMenuItem onClick={openUpload}>
+            <Mail aria-hidden />
+            Import emails…
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={runCheck} title={source.ready ? source.detail : `${source.detail}. It will read ${source.env.join(", ")}.`}>
+            <Inbox aria-hidden />
+            Check mailbox
+          </DropdownMenuItem>
+          {unread > 0 && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={readUnread}>
+                <Sparkles aria-hidden />
+                Read the {unread} unread
+                {cost && <DropdownMenuShortcut className="pl-4 tracking-normal">{cost}</DropdownMenuShortcut>}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
