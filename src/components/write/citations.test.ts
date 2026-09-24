@@ -87,3 +87,17 @@ describe("markersForEditing (audit T-02)", () => {
     expect(markersForEditing("Plain [3].").restore("Plain [3].")).toBe("Plain [3].");
   });
 });
+
+describe("unbackedSentences (AI plan phase 1)", () => {
+  it("marks new text and says-nothing reads, and leaves failed reads and changed sources to Checks", async () => {
+    const { unbackedSentences } = await import("./citations");
+    const out = unbackedSentences([
+      { kind: "citation_check", verdict: "amber", claim_text: "We guarantee a 99.99% uptime SLA.", detail: "New text: no source the drafter read shares this sentence's words." },
+      { kind: "citation_check", verdict: "amber", claim_text: "TSI runs three data centers.", detail: 'Read as "says nothing" at 0.91 against X.' },
+      { kind: "citation_check", verdict: "amber", claim_text: "Access is by role.", detail: "Not checked: the read didn't come back." },
+      { kind: "citation_check", verdict: "green", claim_text: "TSI uses MFA.", detail: "Read as supports." },
+      { kind: "number_check", verdict: "amber", claim_text: "4,900", detail: "not in registry" },
+    ]);
+    expect(out.map((o) => o.phrase)).toEqual(["We guarantee a 99.99% uptime SLA", "TSI runs three data centers"]);
+  });
+});

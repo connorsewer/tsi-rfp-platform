@@ -10,6 +10,7 @@ import { coverageCheck } from "./coverage";
 import { staleCheck } from "./freshness";
 import { frozenSourcesFor } from "./sources";
 import { readChoice } from "@/lib/ai-gateway/judge-read";
+import { MAX_SENTENCES, answerSentences, bestPassage } from "./sentences";
 
 /**
  * WO-draft item 3. Every claim is read back against the sources it cites
@@ -39,6 +40,9 @@ const JUDGE_CONCURRENCY = 4;
 
 /** Sources per claim. Beyond three the judge cost stops buying confidence (spike). */
 export const MAX_SOURCES_PER_CLAIM = 3;
+
+/** Best-matching sources read per sentence. Two catches a disagreement without paying for every source. */
+export const SOURCES_PER_SENTENCE = 2;
 
 const question: JudgeQuestion = {
   kind: "choice",
@@ -98,45 +102,54 @@ export async function checkCitations(
     output_tokens += usage.output_tokens;
   };
 
-  const pairs = item.claims.flatMap((claim) => claim.source_ids.slice(0, MAX_SOURCES_PER_CLAIM).map((source_id) => ({ claim, source_id })));
+  // AI plan phase 1: every sentence of these words is read, not only the claims the drafter chose to
+  // list, and each against the passage of a source that best matches it rather than a whole item.
+  // Reads are cached by (sentence, passage), so an edit pays only for the sentences it changed.
+  const sentences = answerSentences(item.response_text);
+  const checked = sentences.slice(0, MAX_SENTENCES);
+  const plans = checked.map((sentence) => ({
+    sentence,
+    candidates: [...sliceById.entries()]
+      .map(([source_id, text]) => ({ source_id, ...bestPassage(sentence, text) }))
+      .filter((c) => c.overlap > 0)
+      .sort((a, b) => b.overlap - a.overlap)
+      .slice(0, SOURCES_PER_SENTENCE),
+  }));
+  const pairs = plans.flatMap((p) => p.candidates.map((c) => ({ sentence: p.sentence, ...c })));
   const requirement = db.select({ text: requirements.requirement_text }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
   const opts = { rfp_id: item.rfp_id, correlation_id };
 
+  type Read = { sentence: string; source_id: string; verdict: GovernanceFlag["verdict"]; flag: GovernanceFlag };
   // The pairs and the coverage read are independent judge calls, so they run side by side.
-  const [flags, coverage, stale, binding] = await Promise.all([
-    mapLimit(pairs, JUDGE_CONCURRENCY, async ({ claim, source_id }): Promise<GovernanceFlag> => {
-      const passage = sliceById.get(source_id);
-      if (!passage) {
-        const detail = staleIds.has(source_id)
-          ? "The library text changed or was removed after the draft was written. Nobody checked this claim."
-          : "The cited item is not in the frozen set the drafter saw. Nobody checked this claim.";
-        return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail };
-      }
+  const [reads, coverage, stale, binding] = await Promise.all([
+    mapLimit(pairs, JUDGE_CONCURRENCY, async ({ sentence, source_id, text, overlap }): Promise<Read> => {
+      const where = titleById.get(source_id) ?? source_id;
+      const quote = bestPassage(sentence, text, 240).text.trim();
+      const base = { kind: "citation_check" as const, claim_text: sentence, source_id };
       // One state, one question (spike: `noul` added nothing next to the choice).
       let result;
       try {
-        result = await gateway.judge({ claim: claim.claim_text, source_passage: passage }, [question], { ...opts, cache: true });
+        result = await gateway.judge({ claim: sentence, source_passage: text }, [question], { ...opts, cache: true });
       } catch {
-        // Audit A-04: one failed read marks that claim, never the whole draft (which is already saved).
-        return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: NOT_CHECKED };
+        // Audit A-04: one failed read marks that sentence, never the whole draft (which is already saved).
+        return { sentence, source_id, verdict: "amber", flag: { ...base, verdict: "amber", detail: NOT_CHECKED } };
       }
       add(result.usage);
-
       const answer = readChoice(result, "citation");
-      if (!answer) {
-        return { kind: "citation_check", verdict: "amber", claim_text: claim.claim_text, source_id, detail: "The judge returned no answer for this pair.", calibrated: result.calibrated };
-      }
+      if (!answer) return { sentence, source_id, verdict: "amber", flag: { ...base, verdict: "amber", detail: "The judge returned no answer for this pair.", calibrated: result.calibrated } };
       const probability = answer.probability;
       const verdict = verdictFor(answer.choice, probability, accept);
-      if (verdict === "green") greenClaims.add(claim.claim_text);
       return {
-        kind: "citation_check",
-        verdict,
-        claim_text: claim.claim_text,
+        sentence,
         source_id,
-        probability,
-        calibrated: result.calibrated,
-        detail: `Read as "${answer.choice.replace(/_/g, " ")}" at ${probability.toFixed(2)}${result.calibrated ? "" : " (estimated, not calibrated)"}. Accept line ${accept.toFixed(2)} in ${titleById.get(source_id) ?? source_id}.`,
+        verdict,
+        flag: {
+          ...base,
+          verdict,
+          probability,
+          calibrated: result.calibrated,
+          detail: `Read as "${answer.choice.replace(/_/g, " ")}" at ${probability.toFixed(2)}${result.calibrated ? "" : " (estimated, not calibrated)"} against ${where}: “${quote.length > 220 ? `${quote.slice(0, 220)}…` : quote}”${overlap < 0.4 ? " The source shares few of this sentence's words." : ""}`,
+        },
       };
     }),
     requirement ? coverageCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
@@ -144,6 +157,50 @@ export async function checkCitations(
     // D-044: read here so the review queue can order by it without a call of its own.
     requirement ? bindingCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
   ]);
+
+  // One verdict per sentence: a source that contradicts it wins over one that supports it, so a
+  // sentence two sources disagree on is never counted as supported (adversarial review 2c).
+  const flags: GovernanceFlag[] = [];
+  const claims: typeof item.claims = [];
+  for (const plan of plans) {
+    const mine = reads.filter((r) => r.sentence === plan.sentence);
+    const red = mine.find((r) => r.verdict === "red");
+    const green = mine.filter((r) => r.verdict === "green");
+    if (!mine.length) {
+      const detail = sliceById.size
+        ? "New text: no source the drafter read shares this sentence's words. Nobody has checked it against a source."
+        : staleIds.size
+          ? "The library text behind this answer changed or was removed. Nobody checked this sentence."
+          : "No source to check it against: this answer was written without the library.";
+      flags.push({ kind: "citation_check", verdict: "amber", claim_text: plan.sentence, detail });
+      claims.push({ claim_text: plan.sentence, source_ids: [], support_class: "unsupported" });
+      continue;
+    }
+    if (red) flags.push(red.flag);
+    else if (green.length) flags.push(green[0].flag);
+    else flags.push(mine.find((r) => r.flag.detail === NOT_CHECKED)?.flag ?? mine[0].flag);
+    if (!red && green.length) greenClaims.add(plan.sentence);
+    claims.push({
+      claim_text: plan.sentence,
+      source_ids: (green.length ? green : mine).map((r) => r.source_id),
+      support_class: red ? "unsupported" : green.length ? "direct_source" : "inference",
+    });
+  }
+  // A source the drafter read whose library text changed since: its sentences can't be read against it.
+  for (const s of frozen?.stale ?? []) {
+    if (!item.source_content_item_ids.includes(s.content_item_id)) continue;
+    flags.push({
+      kind: "citation_check",
+      verdict: "amber",
+      claim_text: s.title,
+      source_id: s.content_item_id,
+      detail: "The library text changed or was removed after the draft was written. Nobody checked the sentences drawn from it.",
+    });
+  }
+  for (const sentence of sentences.slice(MAX_SENTENCES)) {
+    flags.push({ kind: "citation_check", verdict: "amber", claim_text: sentence, detail: `Not checked: only the first ${MAX_SENTENCES} sentences of an answer are read. Check this one by hand.` });
+    claims.push({ claim_text: sentence, source_ids: [], support_class: "unsupported" });
+  }
   if (coverage) add(coverage.usage);
   if (binding) add(binding.usage);
   for (const usage of stale.usages) add(usage);
@@ -161,8 +218,8 @@ export async function checkCitations(
     });
   }
 
-  const no_claims = item.claims.length === 0;
-  const source_support = no_claims ? 1 : greenClaims.size / item.claims.length;
+  const no_claims = claims.length === 0;
+  const source_support = no_claims ? 1 : greenClaims.size / claims.length;
   const requirement_coverage = coverage?.probability ?? null;
   const staleness = Math.max(0, ...stale.stale.map((r) => r.probability));
   const freshness = stale.stale.length > 0 && item.confidence_profile ? Math.min(item.confidence_profile.freshness, 1 - staleness) : null;
@@ -173,16 +230,26 @@ export async function checkCitations(
         ...(requirement_coverage === null ? {} : { requirement_coverage }),
         ...(freshness === null ? {} : { freshness }),
       }
-    : item.confidence_profile;
+    : // An edited or hand-written version has no drafter profile: build one from the reads alone.
+      // Promise risk waits for the governance checks, which run right after this one.
+      {
+        source_support,
+        requirement_coverage: requirement_coverage ?? 0,
+        freshness: 1 - staleness,
+        promise_risk: 1,
+        overall: Math.min(source_support, requirement_coverage ?? 0, 1 - staleness),
+      };
   // Source support and coverage just moved, so the routing moves with it (WO item 4).
   // A human may already have moved this item on; the check never pulls it back.
   const reroutable = item.status === "drafted" || item.status === "needs_domain_review";
-  const routing = profile && reroutable ? routingFor(profile, policy, { claims: item.claims.length }) : null;
+  const routing = profile && reroutable ? routingFor(profile, policy, { claims: claims.length }) : null;
 
   db.update(response_items)
     .set({
       // This module owns citation_check flags only; other kinds survive a re-run.
       governance_flags: [...item.governance_flags.filter((f) => f.kind !== "citation_check"), ...flags],
+      // The claims are these words' sentences now, so an edited answer never shows the old draft's claims.
+      claims,
       confidence_profile: profile,
       // The profile's own review labels are re-derived from the judged numbers; the drafter's domain names stay.
       ...(routing ? { status: routing.status, required_domain_reviews: [...new Set([...item.required_domain_reviews.filter((r) => !PROFILE_REVIEWS.has(r)), ...routing.required_reviews])] } : {}),
