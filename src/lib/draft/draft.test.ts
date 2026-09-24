@@ -11,7 +11,7 @@ import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
 import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftResponse, enforceFrozenCitations, lobFilter } from "./draft";
 import { withExpiry } from "@/lib/extract/jobs";
-import { checkCitations, verdictFor } from "./citation-check";
+import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
 import { draftAll } from "./batch";
 
@@ -302,6 +302,23 @@ describe("checkCitations", () => {
     expect(result.source_support).toBe(0);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.status).toBe("needs_domain_review");
+  });
+
+  it("A-04: one failed read marks that claim Not checked and keeps the rest", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const ok = stubGateway();
+    let n = 0;
+    const flaky = {
+      ...ok,
+      judge: async (...args: Parameters<typeof ok.judge>) => {
+        if ("claim" in args[0] && n++ === 0) throw new Error("Jev timed out");
+        return ok.judge(...args);
+      },
+    };
+    const result = await checkCitations(db, flaky, drafted.response_item!.response_item_id, "c1");
+    expect(result.flags.filter((f) => f.detail === NOT_CHECKED)).toHaveLength(1);
+    expect(result.flags.filter((f) => f.verdict === "green")).toHaveLength(1);
   });
 
   it("caps the sources it checks per claim at three", async () => {

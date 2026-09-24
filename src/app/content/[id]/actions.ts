@@ -6,7 +6,7 @@ import { getDb } from "@/lib/domain/db";
 import { editContentItem } from "@/lib/library/edit";
 import { assignContentOwner } from "@/lib/library/owner";
 import { createReviewRequest } from "@/lib/review/review-links";
-import { recordTrustDecisionCore } from "@/lib/library/trust-decision";
+import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 

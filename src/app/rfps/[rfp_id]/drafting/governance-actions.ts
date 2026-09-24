@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { runGovernance } from "@/lib/governance/run";
+import { plainError } from "@/lib/ai-gateway/plain-error";
+import { countVerdicts, rollupName } from "@/components/tsi/governance-map";
 
 export interface GovernanceActionResult {
   ok: boolean;
@@ -18,13 +20,13 @@ export async function runGovernanceChecks(rfp_id: string, response_item_id: stri
   try {
     const result = await runGovernance(getDb(), gateway, response_item_id, `governance-${response_item_id}-${Date.now()}`);
     revalidatePath(`/rfps/${rfp_id}/drafting`);
-    const { green, amber, red, blocked } = result.counts;
-    const tail = result.fallback ? " The judge was unavailable, so numbers were matched by value alone." : "";
+    // A-03: the result in words, without the risk score or the judge.
+    const tail = result.fallback ? " The figures were matched by value alone this time; run the checks again later for a full read." : "";
     return {
       ok: true,
-      message: `${result.flags.length} flags: ${green} green, ${amber} amber, ${red} red, ${blocked} blocked. Risk ${result.risk_score.toFixed(1)} of 5.${tail}`,
+      message: `Checks done: ${rollupName(countVerdicts(result.flags)).toLowerCase()}.${tail}`,
     };
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
 }

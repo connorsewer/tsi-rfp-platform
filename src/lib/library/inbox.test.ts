@@ -5,7 +5,7 @@ import { content_item_versions, content_items, people, requirements, response_it
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
-import { decideCandidate, issuerNamedIn, libraryInbox } from "./inbox";
+import { decideCandidate, issuerNamedIn, libraryInbox, openClaimFlags } from "./inbox";
 
 const MFA = "TSI requires multi-factor authentication for every workforce login, including remote access, privileged accounts and all client-facing systems, using an authenticator app or hardware key.";
 // Same answer, with a newer detail: reads as the entry's next version.
@@ -110,5 +110,22 @@ describe("libraryInbox", () => {
 
     expect(libraryInbox(db).open.filter((c) => ids.includes(c.id))).toEqual([]);
     expect(decideCandidate(db, { candidate_id: ids[0], decision: { as: "dismiss" }, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("L-08: shows the claims an answer was approved over and keeps them out of the library", () => {
+    const db = openDb(":memory:");
+    const s = seed(db);
+    const text = "TSI has 10,000 employees and is HITRUST certified across every site we operate in the United States.";
+    const red = { kind: "number_check" as const, verdict: "red" as const, claim_text: "TSI has 10,000 employees", detail: '"10,000" is not what the registry says for Company headcount: registry says 4,900.' };
+    db.update(response_items).set({ response_text: text, governance_flags: [red] }).where(eq(response_items.response_item_id, s.dr.response_item_id)).run();
+    const c = libraryInbox(db).open.find((x) => x.id === `response_item:${s.dr.response_item_id}`)!;
+    expect(c.flags.map((f) => f.verdict).sort()).toEqual(["blocked", "red"]);
+
+    const refused = decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker" });
+    expect(refused.ok).toBe(false);
+    expect(refused.message).toContain("10,000");
+    const fixed = "TSI has 4,900 employees across every site we operate in the United States.";
+    expect(openClaimFlags(fixed, [red])).toEqual([]);
+    expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "new" }, actor_id: "nikki.parker", text: fixed }).ok).toBe(true);
   });
 });

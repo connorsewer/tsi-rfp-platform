@@ -9,6 +9,7 @@ import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/re
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
 import { readSmeReply } from "@/lib/review/sme-check";
 import { sme_questions } from "@/lib/domain/schema";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface ReviewActionResult {
   ok: boolean;
@@ -81,7 +82,7 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
       correlation_id: `review-sme-${rfp_id}-${Date.now()}`,
     });
   } catch (err) {
-    return { ok: false, message: (err as Error).message };
+    return { ok: false, message: plainError(err) };
   }
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };

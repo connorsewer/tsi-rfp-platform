@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { beforeApproveMany, type BeforeApprove } from "@/lib/library/before-approve";
 import { content_items, extracted_fields, intake_events, people, portal_checklists, requirements, response_items } from "@/lib/domain/schema";
 import { encodeFlag, type GovEncoding } from "@/components/tsi/governance-map";
 import { lobText, originLabel, topicLabel, typeLabel } from "@/components/library/labels";
@@ -149,6 +150,8 @@ export interface LibraryReviewItem {
   body: string;
   trust: string;
   facts: Array<[string, string]>;
+  /** Audit A-02: the checks on the entry's current text. */
+  checks: BeforeApprove;
 }
 
 /** How many items the library review form carries at once; recording one refreshes the next batch. */
@@ -191,13 +194,16 @@ export function libraryReviewQueue(db: Db, actId: string, actorId: string): { it
         .orderBy(sql`coalesce(${content_items.usage_count}, 0) desc`)
         .all();
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const batch = rows.slice(0, LIBRARY_BATCH);
+  const checks = beforeApproveMany(db, batch);
   return {
     total: rows.length,
-    items: rows.slice(0, LIBRARY_BATCH).map((r) => ({
+    items: batch.map((r) => ({
       id: r.content_item_id,
       title: r.title,
       body: r.content_text_or_reference,
       trust: r.trust_status,
+      checks: checks.get(r.content_item_id)!,
       facts: [
         ...(whyById.has(r.content_item_id) ? [["Why now", whyById.get(r.content_item_id)!] as [string, string]] : []),
         ...(dueById.has(r.content_item_id) && !whyById.has(r.content_item_id) ? [["Recheck due", new Date(dueById.get(r.content_item_id)!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })] as [string, string]] : []),

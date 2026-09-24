@@ -6,6 +6,7 @@ import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { failJobIfOpen, startJob, withExpiry } from "./jobs";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -112,7 +113,7 @@ export async function runExtraction(
     finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates`, result });
     return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, cost_usd };
   } catch (err) {
-    const message = (err as Error).message;
+    const message = plainError(err);
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {

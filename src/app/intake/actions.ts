@@ -10,6 +10,7 @@ import { cleanLine } from "@/lib/shell/clean-text";
 import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, reviewIntake } from "@/lib/intake/intake";
 import { MAILBOX_CHANNELS, importEmails, type ImportSummary, type MailboxChannel } from "@/lib/intake/mailbox/import";
 import { configuredMailboxSource, pullMailbox } from "@/lib/intake/mailbox/sources";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface ActionResult {
   ok: boolean;
@@ -128,7 +129,7 @@ export async function convert(formData: FormData): Promise<ActionResult> {
     refresh(intake_event_id);
     return { ok: true, intake_event_id, rfp_id: result.rfp_id };
   } catch (error) {
-    return { ok: false, error: (error as Error).message };
+    return { ok: false, error: plainError(error) };
   }
 }
 

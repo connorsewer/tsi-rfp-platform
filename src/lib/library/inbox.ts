@@ -1,7 +1,8 @@
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { domainTagsFor } from "@/lib/retrieve/domains";
@@ -54,6 +55,11 @@ export interface InboxCandidate {
   names_client: string | null;
   domains: string[];
   lob: string;
+  /**
+   * Audit L-08: claims in these words that may not go into the library as they stand: a blocked
+   * certification, or a figure the facts list disagrees with that the answer was approved over.
+   */
+  flags: GovernanceFlag[];
 }
 
 export interface Inbox {
@@ -83,7 +89,33 @@ function decidedIds(db: Db): Set<string> {
   return new Set(rows.map((r) => r.c));
 }
 
-type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "domains"> & { cited: string[]; issuer: string };
+type Raw = Omit<InboxCandidate, "kind" | "match" | "parts" | "names_client" | "domains" | "flags"> & { cited: string[]; issuer: string; stored: GovernanceFlag[] };
+
+/** The number a stored figure flag is about: its detail opens with it in quotes. */
+const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
+
+/**
+ * Audit L-08. The flags that still hold for these words: every blocked certification the check
+ * finds now (free), and each contradicted figure or expanded promise the answer was approved over,
+ * while its words are still in the text. Editing them out clears them.
+ */
+export function openClaimFlags(text: string, stored: GovernanceFlag[], certifications?: string): GovernanceFlag[] {
+  const blocked = certificationCheck(text, certifications).filter((f) => f.verdict === "blocked");
+  const held = stored.filter((f) => {
+    if (f.verdict !== "red") return false;
+    if (f.kind === "number_check") {
+      const m = mentionOf(f);
+      return !!m && text.includes(m);
+    }
+    return f.kind === "promise_expansion" && !!f.claim_text && text.includes(f.claim_text.trim());
+  });
+  return [...blocked, ...held];
+}
+
+function certificationsRow(db: Db): string | undefined {
+  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
+  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
+}
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
 function approvedAnswers(db: Db): Raw[] {
@@ -114,6 +146,7 @@ function approvedAnswers(db: Db): Raw[] {
       lob: rfp.line_of_business,
       cited: [...new Set([...r.source_content_item_ids, ...citedOrder(r.response_text)])],
       issuer: rfp.issuer_name,
+      stored: r.governance_flags,
     }));
 }
 
@@ -145,6 +178,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       lob: rfp.line_of_business,
       cited: [],
       issuer: rfp.issuer_name,
+      stored: [],
     }));
 }
 
@@ -179,6 +213,7 @@ export function libraryInbox(db: Db): Inbox {
   const raws = [...answers, ...smeAnswers(db, approvedReqs)].filter((r) => !decided.has(r.id) && qualityFlags(r.text).length === 0);
   let in_library = 0;
   const open: InboxCandidate[] = [];
+  const certifications = certificationsRow(db);
   for (const raw of raws) {
     const match = closest(db, raw);
     if (match && match.similarity >= FOLD_LEXICAL && raw.source === "approved_answer") {
@@ -203,6 +238,7 @@ export function libraryInbox(db: Db): Inbox {
       parts: revise ? diffParts(match.body, raw.text) : null,
       names_client: issuerNamedIn(raw.issuer, raw.text),
       domains: domainTagsFor("", `${raw.question} ${raw.text}`),
+      flags: openClaimFlags(raw.text, raw.stored, certifications),
     });
   }
   open.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "") || a.question.localeCompare(b.question));
@@ -258,6 +294,12 @@ export function decideCandidate(
   }
 
   const body = (input.text ?? c.text).trim();
+  // L-08: a flagged claim is taken out before the words reach the library, where drafting reuses them.
+  const still = openClaimFlags(body, c.flags);
+  if (still.length) {
+    const what = still.map((f) => (f.kind === "number_check" ? `"${mentionOf(f)}"` : `"${f.claim_text}"`)).join(", ");
+    return { ok: false, message: `Take out ${what} first. ${still.length === 1 ? "It is" : "They are"} flagged on this answer. Edit the words, then add them.` };
+  }
   if (input.decision.as === "update") {
     if (!c.match) return { ok: false, message: "There is no close entry to update. Add it as a new entry." };
     const r = editContentItem(db, {
