@@ -46,7 +46,7 @@ export function Rail({ counts, actorName, actorInitials, collapsed, density, onT
           <Image src="/brand/tsi-symbol.png" alt="TSI RFX, Today" width={18} height={18} className="size-[18px] object-contain" />
         ) : (
           <>
-            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] w-auto" />
+            <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px]" style={{ width: "auto" }} />
             <span className="border-l border-border-strong pl-2 text-xs text-muted-foreground">RFX</span>
           </>
         )}
