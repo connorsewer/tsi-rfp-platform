@@ -92,9 +92,7 @@ export function DecisionForm({
           ? differs
             ? "Say why, and why it differs from the suggestion."
             : "Say why."
-          : !nextAction.trim()
-            ? "Say what happens next."
-            : null;
+          : null;
 
   return (
     <form
@@ -122,6 +120,8 @@ export function DecisionForm({
         fd.set("decision_source", lane);
         fd.set("decision", decision);
         fd.set("decision_owner_id", exec ? executive : actorId);
+        // "Add detail" may stay closed: an empty next action takes the decision's usual next step.
+        if (!nextAction.trim()) fd.set("next_action", nextActions[decision] ?? label(decision));
         if (decision === "no_pursue" && passReason) fd.set("rationale", `Reason for pass: ${passReason}. ${rationale.trim()}`);
         // One reason field: when the pick differs from the suggestion, the rationale is the override reason too.
         if (differs) fd.set("override_reason", String(fd.get("rationale") ?? "").trim());
@@ -212,6 +212,14 @@ export function DecisionForm({
         />
       </div>
 
+      {/* Audit RF-14 (P2): who, the decision and why are the act; the rest waits behind "Add detail". */}
+      <details className="group/detail">
+        <summary className="w-fit cursor-pointer list-none rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
+          <span className="group-open/detail:hidden">Add detail</span>
+          <span className="hidden group-open/detail:inline">Hide detail</span>
+          <span className="text-muted-foreground"> · next action, conditions, evidence</span>
+        </summary>
+        <div className="mt-3 flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-next`} className={FIELD_LABEL}>
           Next action
@@ -252,6 +260,9 @@ export function DecisionForm({
           </div>
         </fieldset>
       )}
+
+        </div>
+      </details>
 
       <ActFooter act={exec ? "Record executive override" : "Record pursue decision"} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>

@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 /**
  * The read-and-act stage pages (Decide, Checklist, Export): the numbered sections on the
  * left, and a sticky rail on the right with the verdict, the counts and the act that is open
- * now, so the act never sits below the reading. Under 56rem the rail stacks above.
+ * now, so the act never sits below the reading. Under 56rem the rail stacks above. The rail has
+ * no scroller of its own (audit RF-14): the page scrolls, and the rail rides along.
  */
 export function StageColumns({ rail, railLabel, children }: { rail: React.ReactNode; railLabel: string; children: React.ReactNode }) {
   return (
@@ -11,7 +12,7 @@ export function StageColumns({ rail, railLabel, children }: { rail: React.ReactN
       <div className="flex min-w-0 flex-col gap-8 @min-[56rem]:order-first">{children}</div>
       <aside
         aria-label={railLabel}
-        className="order-first flex min-w-0 flex-col gap-5 @min-[56rem]:sticky @min-[56rem]:top-0 @min-[56rem]:order-none @min-[56rem]:-mr-2 @min-[56rem]:max-h-[calc(100dvh-12rem)] @min-[56rem]:self-start @min-[56rem]:overflow-y-auto @min-[56rem]:pr-2 @min-[56rem]:pb-4"
+        className="order-first flex min-w-0 flex-col gap-5 @min-[56rem]:sticky @min-[56rem]:top-0 @min-[56rem]:order-none @min-[56rem]:self-start @min-[56rem]:pb-4"
       >
         {rail}
       </aside>
