@@ -228,6 +228,7 @@ describe("submission", () => {
     const checklist = submissionChecklist(db, rfp.rfp_id);
     expect(Object.fromEntries(checklist.map((i) => [i.key, i.ok]))).toEqual({
       questions_approved: false,
+      no_blanks: true,
       final_qa: false,
       required_artifacts: false,
       compliance_matrix: true,
@@ -239,6 +240,13 @@ describe("submission", () => {
     });
     expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
+  });
+
+  it("names answers that still carry a blank or an unfilled client name (audit L-07)", () => {
+    const { db, rfp } = seed([{ text: "We serve [ClientName] with XXX agents." }, { text: "Clean." }]);
+    const item = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "no_blanks")!;
+    expect(item).toMatchObject({ ok: false, blocking: false });
+    expect(item.detail).toMatch(/^Fill before it goes out: /);
   });
 
   it("reads Not checked when nothing was extracted, until a person confirms none are required", () => {
@@ -304,6 +312,13 @@ describe("submission", () => {
     expect(mismatch.ok === true && mismatch.value.final_outcome).toBe("unknown");
     // A mismatch never closes the RFP on its own: a person resolves it.
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
+  });
+
+  it("reads Zoho's Pass as TSI withdrawing, so the RFP closes (adversarial M7)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const pass = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Pass", final_outcome: "withdrawn", confirmed_by: "nikki.parker" });
+    expect(pass.ok === true && pass.value).toMatchObject({ reconciliation_status: "aligned", final_outcome: "withdrawn" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("withdrawn_closed");
   });
 
   it("reconciles the final outcome against Zoho's disposition (D-041)", () => {

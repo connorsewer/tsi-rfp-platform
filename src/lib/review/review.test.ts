@@ -141,6 +141,17 @@ describe("response states", () => {
     expect(again.ok && again.response_item.change_history).toHaveLength(2);
   });
 
+  it("refuses a second edit or an approval of a version someone already replaced (adversarial H8)", () => {
+    const { db, items } = seed([{ text: "First draft." }]);
+    const open = items[0].item;
+    const first = editResponse(db, { response_item_id: open.response_item_id, response_text: "Dana's edit.", actor_id: "dana" });
+    expect(first.ok).toBe(true);
+    const second = editResponse(db, { response_item_id: open.response_item_id, response_text: "Sam's edit.", actor_id: "sam" });
+    expect(second).toEqual({ ok: false, error: "Version 2 was saved by dana after the one you have open (version 1). Reload to see it, then try again." });
+    expect(approveResponse(db, { response_item_id: open.response_item_id, actor_id: "sam" }).ok).toBe(false);
+    expect(db.select().from(response_items).all()).toHaveLength(2);
+  });
+
   it("approves a clean answer and marks the requirement reviewed", () => {
     const { db, items } = seed([{ text: "Clean.", flags: [flag("green")] }]);
     const result = approveResponse(db, { response_item_id: items[0].item.response_item_id, actor_id: "nikki.parker", note: "Reads well." });

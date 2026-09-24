@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Db } from "@/lib/domain/db";
 import { openDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
@@ -26,6 +26,13 @@ beforeEach(() => {
   db = openDb(":memory:");
   generateObjectMock.mockReset();
   delete process.env.ANTHROPIC_SPEND_CEILING_USD;
+  // The cloud environment sets these; the tests run against the default provider and its ceiling.
+  vi.stubEnv("AI_DEFAULT_PROVIDER", undefined);
+  vi.stubEnv("OPENAI_SPEND_CEILING_USD", undefined);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 const input = { documents: [{ source_object_type: "package_item" as const, source_object_id: "x", text: "solicitation text" }], field_names: [] };

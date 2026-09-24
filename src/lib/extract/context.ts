@@ -45,6 +45,8 @@ export interface DocumentContext {
    * model classification can shrink this set, so the caller can show what went.
    */
   excluded_reference: string[];
+  /** Earlier copies a later file of the same name replaced (a revised addendum): only the newest is read. */
+  excluded_superseded: string[];
   /** Items trimmed or dropped to stay inside the budget. */
   trimmed: string[];
 }
@@ -81,9 +83,15 @@ export function buildDocumentContext(db: Db, rfp_id: string, opts: BuildContextO
 
   const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const excluded_reference: string[] = [];
+  const excluded_superseded: string[] = [];
+  const replaced = new Set(rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x));
   const candidates = rows
     .filter((r) => (allowed ? allowed.has(r.package_item_id) : true))
     .filter((r) => {
+      if (replaced.has(r.package_item_id)) {
+        excluded_superseded.push(r.original_filename ?? r.normalized_display_name);
+        return false;
+      }
       if (r.version_status === "reference") {
         excluded_reference.push(r.original_filename ?? r.normalized_display_name);
         return false;
@@ -115,6 +123,7 @@ export function buildDocumentContext(db: Db, rfp_id: string, opts: BuildContextO
     total_chars: items.reduce((n, i) => n + i.chars, 0),
     locator_index: new Map(items.map((i) => [i.package_item_id, i.locators] as const)),
     excluded_reference,
+    excluded_superseded,
     trimmed,
   };
 }

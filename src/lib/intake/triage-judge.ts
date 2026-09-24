@@ -72,7 +72,8 @@ interface LabelRead<T extends string> {
 }
 
 export interface TriageRead {
-  fit: LabelRead<string> | null;
+  /** `probabilities` holds every fit label's share, so the meter can read the stored label's. */
+  fit: (LabelRead<string> & { probabilities?: Record<string, number> }) | null;
   line_of_business: LabelRead<LineOfBusiness> | null;
   canada: number | null;
   rfx_type: LabelRead<Rfx> | null;
@@ -95,7 +96,10 @@ export async function triageRead(
       return a && allowed.includes(a.choice) ? { label: a.choice as T, probability: a.probability } : null;
     };
     return {
-      fit: choiceOf("fit", Object.keys(FIT)),
+      fit: (() => {
+        const f = choiceOf("fit", Object.keys(FIT));
+        return f && { ...f, probabilities: readChoice(result, "fit")!.probabilities };
+      })(),
       line_of_business: choiceOf<LineOfBusiness>("lob", LINE_OF_BUSINESS),
       canada: readNoul(result, "canada"),
       rfx_type: choiceOf<Rfx>("rfx", Object.keys(RFX)),
@@ -142,7 +146,6 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
   else if (sure(read.line_of_business)) out.recommended_line_of_business = read.line_of_business.label;
   if (sure(read.rfx_type)) out.rfx_type = read.rfx_type.label;
   if (sure(read.urgency)) out.urgency = read.urgency.label;
-  if (read.fit) out.recommendation_confidence = read.fit.probability;
 
   const jevNonFit = sure(read.fit) && read.fit.label === "obvious_non_fit";
   if (read.planted) {
@@ -158,6 +161,14 @@ export function applyTriage(model: ModelLabels, read: TriageRead | null, accept:
       recommended_action: "route",
       note: `Jev reads this as work TSI does not do (${read.fit!.probability.toFixed(2)}${est}), so an owner confirms before it goes further.`,
     });
+  }
+  // Adversarial M4: the meter shows how likely the label that was stored is, not whichever label Jev
+  // picked. A fitting label reads potential_fit's share, a close reads obvious_non_fit's; a routed
+  // item keeps the written read's own confidence.
+  if (read.fit) {
+    const share = (label: string) => read.fit!.probabilities?.[label] ?? (read.fit!.label === label ? read.fit!.probability : 1 - read.fit!.probability);
+    if (FITTING.has(out.classification)) out.recommendation_confidence = share("potential_fit");
+    else if (out.classification === "obvious_non_fit") out.recommendation_confidence = share("obvious_non_fit");
   }
   return out;
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { document_chunks, package_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { Db } from "@/lib/domain/db";
@@ -81,6 +82,21 @@ describe("buildDocumentContext", () => {
     expect(context.items[0].display_name).toBe("Questionnaire.xlsx");
     expect(context.trimmed).toContain("Prior response.pdf");
     expect(context.excluded_reference).toEqual(["Old response.pdf"]);
+  });
+});
+
+describe("buildDocumentContext with a revised addendum", () => {
+  it("reads only the newest copy of a file a later one replaced", () => {
+    const { db, rfp_id } = setup();
+    const first = addItem(db, rfp_id, { name: "Addendum 1.pdf", document_type: "addendum", chunks: [{ locator_value: "page 1", text: "Proposals are due 1 October." }] });
+    const second = addItem(db, rfp_id, { name: "Addendum 1.pdf", document_type: "addendum", chunks: [{ locator_value: "page 1", text: "Proposals are due 15 October." }] });
+    db.update(package_items).set({ supersedes_package_item_id: first }).where(eq(package_items.package_item_id, second)).run();
+
+    const context = buildDocumentContext(db, rfp_id);
+
+    expect(context.items.map((i) => i.package_item_id)).toEqual([second]);
+    expect(context.excluded_superseded).toEqual(["Addendum 1.pdf"]);
+    expect(context.items[0].untrusted.text).toContain("15 October");
   });
 });
 

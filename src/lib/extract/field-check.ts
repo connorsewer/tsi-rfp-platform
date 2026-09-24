@@ -44,6 +44,11 @@ export interface FieldRead {
   /** Highest "contradicts" probability across them. */
   contradicts: number;
   calibrated: boolean;
+  /**
+   * Adversarial M2: no stored chunk sits at any place the field cites, so there is nothing
+   * to read it against. The extractor's own quote can't vouch for itself.
+   */
+  no_source?: true;
 }
 
 /** "The submission deadline is "2:00 PM CST, October 15, 2026", normalized as 2026-10-15T14:00:00-06:00." */
@@ -53,14 +58,14 @@ export function fieldClaim(f: Pick<FieldToCheck, "field_name" | "extracted_value
   return `The ${f.field_name.replace(/_/g, " ")} is "${value}"${normalized}.`;
 }
 
-/** The stored chunk at a citation's locator, else the excerpt the extractor quoted. */
+/** The stored chunk at a citation's locator. The extractor's excerpt only centres the window. */
 function passageFor(db: Db, rfp_id: string, c: SourceLocator): string | null {
   const chunk = db
     .select({ text: document_chunks.text })
     .from(document_chunks)
     .where(and(eq(document_chunks.rfp_id, rfp_id), eq(document_chunks.package_item_id, c.source_object_id), eq(document_chunks.locator_value, c.locator_value)))
     .get();
-  const text = chunk?.text ?? c.evidence_text;
+  const text = chunk?.text;
   if (!text) return null;
   if (text.length <= PASSAGE_CHARS) return text;
   // A long chunk: centre the window on the extractor's excerpt when it can be found.
@@ -76,14 +81,16 @@ export async function checkFields(
   fields: FieldToCheck[],
   correlation_id: string,
 ): Promise<Map<string, FieldRead>> {
-  const pairs = fields.flatMap((f) =>
-    f.citations.slice(0, MAX_CITATIONS).flatMap((c) => {
+  const reads = new Map<string, FieldRead>();
+  const pairs = fields.flatMap((f) => {
+    const found = f.citations.slice(0, MAX_CITATIONS).flatMap((c) => {
       const passage = passageFor(db, rfp_id, c);
       return passage ? [{ field_name: f.field_name, claim: fieldClaim(f), passage }] : [];
-    }),
-  );
+    });
+    if (!found.length && f.citations.length) reads.set(f.field_name, { supports: 0, contradicts: 0, calibrated: false, no_source: true });
+    return found;
+  });
 
-  const reads = new Map<string, FieldRead>();
   await mapLimit(pairs, 4, async ({ field_name, claim, passage }) => {
     try {
       const result = await gateway.judge({ claim, source_passage: passage }, [question], { rfp_id, correlation_id, cache: true });
