@@ -29,10 +29,13 @@ export function ExpertLine({
   cover,
   today,
   setAway,
+  inline = false,
 }: {
   cover: SubjectCover;
   today: string;
   setAway: (fd: FormData) => Promise<{ ok: boolean; message: string }>;
+  /** Audit W-12: on the owner's line, the subject area moves to the hover. */
+  inline?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -90,11 +93,12 @@ export function ExpertLine({
   }
 
   return (
-    <div className="flex flex-col gap-1 text-[13px]">
-      <div className="flex items-baseline gap-3">
+    <div className={inline ? "contents" : "flex flex-col gap-1 text-[13px]"}>
+      <div className={inline ? "flex min-w-0 items-baseline gap-2" : "flex items-baseline gap-3"} title={inline ? area : undefined}>
         <span className="shrink-0 text-muted-foreground">Expert</span>
         <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
-          {area} · {who}
+          {!inline && <>{area} · </>}
+          {who}
           {owner && !editing && (
             <>
               {" "}
@@ -112,7 +116,7 @@ export function ExpertLine({
       </div>
       {editing && owner && (
         <form
-          className="flex flex-wrap items-center gap-2 pl-[52px] text-xs text-muted-foreground"
+          className={`flex flex-wrap items-center gap-2 text-xs text-muted-foreground ${inline ? "basis-full" : "pl-[52px]"}`}
           onSubmit={(e) => {
             e.preventDefault();
             send(until);
@@ -135,7 +139,7 @@ export function ExpertLine({
           </Button>
         </form>
       )}
-      {error && <p className="pl-[52px] text-xs text-gov-contradicts">{error}</p>}
+      {error && <p className={`text-xs text-gov-contradicts ${inline ? "basis-full" : "pl-[52px]"}`}>{error}</p>}
     </div>
   );
 }

@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 
 const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To review", flagged: "Flagged", approved: "Approved" };
+/** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
+const FILTER_SHORT: Partial<Record<AnswerFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Review" };
 const VIRTUAL_AFTER = 200;
 
 type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow };
@@ -138,7 +140,8 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
           />
           <kbd className="kbd absolute top-1/2 right-2 -translate-y-1/2">/</kbd>
         </label>
-        <div role="radiogroup" aria-label="Show" className="flex gap-0.5 rounded-sm bg-surface-subtle p-0.5">
+        <div className="@container">
+        <div role="radiogroup" aria-label="Show" className="grid grid-cols-3 gap-0.5 rounded-sm bg-surface-subtle p-0.5 @[22rem]:flex">
           {ANSWER_FILTERS.map((f) => (
             <button
               key={f}
@@ -156,12 +159,18 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
                 <Check aria-label="Approved" className="size-3.5" />
               ) : f === "flagged" ? (
                 <CircleX aria-label="Flagged" className="size-3.5" />
+              ) : FILTER_SHORT[f] ? (
+                <>
+                  <span className="hidden @[16rem]:inline">{FILTER_LABEL[f]}</span>
+                  <span className="@[16rem]:hidden">{FILTER_SHORT[f]}</span>
+                </>
               ) : (
                 FILTER_LABEL[f]
               )}
               <span className="tabular-nums text-tertiary">{counts[f]}</span>
             </button>
           ))}
+        </div>
         </div>
         {header}
       </div>
