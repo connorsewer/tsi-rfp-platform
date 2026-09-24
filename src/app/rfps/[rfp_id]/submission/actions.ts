@@ -7,6 +7,8 @@ import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, 
 import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
 import { confirmInstruction } from "@/lib/export/compliance-matrix";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { gateway } from "@/lib/ai-gateway/index";
+import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 
 export interface SubmissionActionResult {
   ok: boolean;
@@ -86,9 +88,10 @@ export async function submitReceipt(rfp_id: string, formData: FormData): Promise
 export async function submitOutcome(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
   const final_outcome = text(formData, "final_outcome");
   if (!oneOf(E.FINAL_OUTCOME, final_outcome)) return { ok: false, message: "Pick the final outcome." };
-  return finish(
+  const db = getDb();
+  const result = finish(
     rfp_id,
-    recordOutcome(getDb(), {
+    recordOutcome(db, {
       rfp_id,
       deal_status: text(formData, "deal_status") || null,
       final_outcome,
@@ -103,17 +106,22 @@ export async function submitOutcome(rfp_id: string, formData: FormData): Promise
           ? `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. The RFP closes once Zoho's disposition is recorded and matches.`
           : `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}.`,
   );
+  if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
+  return result;
 }
 
 /** Rule 12 "outcome mismatch resolution": a person picks the final outcome over two disagreeing sources. */
 export async function submitMismatchResolution(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
   const final_outcome = text(formData, "final_outcome");
   if (!oneOf(E.FINAL_OUTCOME, final_outcome)) return { ok: false, message: "Pick the final outcome." };
-  return finish(
+  const db = getDb();
+  const result = finish(
     rfp_id,
-    resolveOutcomeMismatch(getDb(), { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: DEMO_ACTOR_ID }),
+    resolveOutcomeMismatch(db, { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: DEMO_ACTOR_ID }),
     (row) => `Mismatch resolved: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. Both sources stay on the record.`,
   );
+  if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
+  return result;
 }
 
 /** D-030: a person says where the response meets a mandatory instruction. */

@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { ai_runs } from "@/lib/domain/schema";
+import { ai_runs, outcome_records, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import { lossText, lossThemes, pickedThemes } from "./lessons";
 import { reasonWithThemes } from "./loss-themes";
-import { LOSS_QUESTIONS, readLossThemes } from "./loss-judge";
+import { LOSS_QUESTIONS, readLossOnRecord, readLossThemes } from "./loss-judge";
 import type { TrackRecord } from "./outcomes";
 
 const LATE = "Submitted two hours after the deadline because of a portal outage.";
@@ -68,6 +68,33 @@ describe("readLossThemes (D-040)", () => {
   it("calls a loss with no theme over the line other", async () => {
     const reads = await readLossThemes(openDb(":memory:"), stub({}), ["No feedback given."], { rfp_id: null, correlation_id: "c", read_new: true });
     expect(reads.get("No feedback given.")).toEqual(["other"]);
+  });
+});
+
+describe("readLossOnRecord (audit D-06)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  function lost(reason: string) {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Old bid", issuer_name: "City" }).returning().get();
+    db.insert(outcome_records).values({ rfp_id: rfp.rfp_id, final_outcome: "lost", outcome_reason: reason, confirmed_at: "2026-01-01T00:00:00Z" }).run();
+    return { db, rfp_id: rfp.rfp_id };
+  }
+
+  it("asks Jev about a recorded loss when it is recorded", async () => {
+    vi.stubEnv("TYPESAFE_API_KEY", "set");
+    const { db, rfp_id } = lost(LATE);
+    const calls: JudgeQuestion[][] = [];
+    await readLossOnRecord(db, stub({ compliance: 0.95 }, calls), rfp_id);
+    expect(calls).toHaveLength(1);
+  });
+
+  it("makes no call without the TypeSafe key", async () => {
+    vi.stubEnv("TYPESAFE_API_KEY", "");
+    const { db, rfp_id } = lost(LATE);
+    const calls: JudgeQuestion[][] = [];
+    await readLossOnRecord(db, stub({}, calls), rfp_id);
+    expect(calls).toHaveLength(0);
   });
 });
 
