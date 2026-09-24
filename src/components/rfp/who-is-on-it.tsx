@@ -1,6 +1,7 @@
 import { monthDay } from "@/lib/format/date";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Link from "next/link";
 import type { PersonLoad } from "@/lib/rfp/assignments";
 
@@ -34,7 +35,7 @@ export function WhoIsOnIt({
         <div>
           <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
           <dd className="flex items-baseline gap-2">
-            <span className={ownerId ? "font-medium" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</span>
+            <span className={ownerId ? "font-semibold" : "text-muted-foreground"}>{name(ownerId) ?? "Unassigned"}</span>
             {/* Opens the header's Assign dialog, so there is one form for owner and lead. */}
             <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               {ownerId ? "Change" : "Assign"}
@@ -44,7 +45,7 @@ export function WhoIsOnIt({
         <div>
           <dt className="text-meta text-muted-foreground">RFP lead</dt>
           <dd className="flex items-baseline gap-2">
-            <span className={leadId ? "font-medium" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
+            <span className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
             <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               {leadId ? "Change" : "Assign"}
             </Link>
@@ -62,23 +63,23 @@ export function WhoIsOnIt({
         </div>
       </dl>
       {load.people.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-table">
-            <thead>
-              <tr className="border-b border-border text-left text-meta text-muted-foreground">
-                <th className="py-1.5 pr-4 font-normal">Person</th>
-                <th className="py-1.5 pr-4 font-normal tabular-nums">Writes</th>
-                <th className="py-1.5 pr-4 font-normal tabular-nums">Approved</th>
-                <th className="py-1.5 font-normal">SME questions waiting</th>
-              </tr>
-            </thead>
-            <tbody>
-              {load.people.map((p) => (
-                <tr key={p.person_id} className="border-b border-border last:border-0">
-                  <td className="py-1.5 pr-4 font-medium">{name(p.person_id)}</td>
-                  <td className="py-1.5 pr-4 tabular-nums">{p.questions || <span className="text-muted-foreground">0</span>}</td>
-                  <td className="py-1.5 pr-4 tabular-nums">{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-muted-foreground">·</span>}</td>
-                  <td className="py-1.5">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Person</TableHead>
+              <TableHead>Writes</TableHead>
+              <TableHead>Approved</TableHead>
+              <TableHead>SME questions waiting</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {load.people.map((p) => (
+              // Audit 2 CS-18: a plain row, so no hover that promises a link.
+              <TableRow key={p.person_id} className="hover:bg-transparent">
+                <TableCell className="font-semibold">{name(p.person_id)}</TableCell>
+                <TableCell>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
+                <TableCell>{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-muted-foreground">·</span>}</TableCell>
+                <TableCell>
                     {p.asked ? (
                       <TextLink href={`/rfps/${rfpId}/review`}>
                         {p.asked}
@@ -87,12 +88,11 @@ export function WhoIsOnIt({
                     ) : (
                       <span className="text-muted-foreground">None</span>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </section>
   );

@@ -31,7 +31,7 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
             d.open_tasks === 0 ? (
               "Nothing open"
             ) : d.overdue_tasks > 0 ? (
-              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+              <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ClockAlert aria-hidden className="size-3" />
                 {d.overdue_tasks} past due
               </span>
@@ -94,7 +94,7 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
             title={people ? `${w.fn}: ${people}` : w.fn}
             label={
               <>
-                <span className="font-medium">{w.fn}</span>
+                <span>{w.fn}</span>
                 {people && <span className="text-muted-foreground"> · {people}</span>}
               </>
             }
@@ -120,7 +120,7 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
             labelWidth="14rem"
             label={
               <>
-                <span className="font-medium">{r.fn}</span>
+                <span>{r.fn}</span>
                 <span className="text-muted-foreground"> · {count(r.answered, "answer")}</span>
               </>
             }
@@ -128,7 +128,7 @@ function ReplyBars({ replies }: { replies: FunctionReply[] }) {
             marker={REPLY_TARGET_DAYS / scale}
             segments={[{ value: r.median_days }]}
             value={
-              <span className={cn("inline-flex items-center gap-1", slow && "font-medium text-foreground")}>
+              <span className={cn("inline-flex items-center gap-1", slow && "font-semibold text-foreground")}>
                 {slow && <ClockAlert aria-hidden className="size-3" />}
                 {days(r.median_days)}
                 {slow && <span className="sr-only">, slower than {days(REPLY_TARGET_DAYS)}</span>}
@@ -155,7 +155,7 @@ function BidBars({ bids }: { bids: BidLoad[] }) {
         <BarRow
           key={b.name}
           labelWidth="10rem"
-          label={<span className="font-medium">{b.name}</span>}
+          label={b.name}
           max={max}
           segments={[
             { value: b.live, color: BID_SERIES[0].color },
@@ -163,7 +163,7 @@ function BidBars({ bids }: { bids: BidLoad[] }) {
           ]}
           value={
             <>
-              <span className={cn(b.live > 0 && "font-medium text-foreground")}>{b.live} live</span>
+              <span className={cn(b.live > 0 && "font-semibold text-foreground")}>{b.live} live</span>
               {b.due_soon > 0 && `, ${b.due_soon} due in 14 days`} · {b.submitted_12m} submitted
             </>
           }
