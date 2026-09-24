@@ -16,7 +16,7 @@ export interface ContentRetrievalAndResponseDraftInput {
   retrieved_sources: UntrustedText[];
   format_constraints: string | null;
   /**
-   * D-076. Each source's standing, an app record (JSON half): whether a person approved it, and
+   * D-077. Each source's standing, an app record (JSON half): whether a person approved it, and
    * whether it was written as an answer to this very requirement.
    */
   source_standing?: Array<{ id: string; standing: "approved" | "approved_with_conditions" | "unreviewed"; written_for_this_requirement?: true }>;

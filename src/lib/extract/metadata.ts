@@ -9,7 +9,7 @@ import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { policy } from "@/config/policy";
 import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
 import { checkFields, type FieldRead } from "./field-check";
-import { instantOrNull, validZone } from "@/lib/time/zone";
+import { instantOrNull, placeZone, validZone } from "@/lib/time/zone";
 
 /**
  * WO-extract item 2. AI-TASK-003 over the package, one `extracted_fields` row
@@ -215,5 +215,9 @@ export function isoOrNull(value: string, zone?: string | null): string | null {
   // "2026-10-30 14:00 (Pacific Time)": a zone the model wrote after the time, read as the zone when a clock can read it.
   const m = /^(.*\d)\s*\(([^()]+)\)\s*$/.exec(value.trim());
   if (m && validZone(m[2])) return instantOrNull(m[1], m[2]);
+  // "2026-10-21 14:00 Central Standard Time (Regina local time)": text after the clock is read only when it names a
+  // place, which settles the zone. A bare "14:00 CST" stays refused (D-052): Saskatchewan's CST isn't Chicago's.
+  const w = /^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?)\s+([^\d\s].*)$/.exec(value.trim());
+  if (w && placeZone(w[2])) return instantOrNull(w[1], placeZone(w[2]));
   return instantOrNull(value, zone);
 }

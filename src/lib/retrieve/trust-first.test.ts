@@ -36,7 +36,7 @@ const judgeScoring = (hits: SearchHit[], scores: Record<string, number>) => ({
 });
 const opts = { rfp_id: null, correlation_id: "c1" };
 
-describe("Trusted answers first (D-076)", () => {
+describe("Trusted answers first (D-077)", () => {
   it("puts a trusted answer ahead of an unreviewed one the judge read a little higher, and keeps the judge's own score", async () => {
     const hits = [hit("old_unreviewed", "imported_unreviewed", 60, 1), hit("trusted", "approved_trusted", 0, 2)];
     const ranked = await rerankWithJudge(judgeScoring(hits, { old_unreviewed: 4.4, trusted: 4.0 }), "q", hits, opts);

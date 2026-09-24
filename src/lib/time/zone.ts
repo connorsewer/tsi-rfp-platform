@@ -18,11 +18,43 @@ const LABELS: [RegExp, string][] = [
   [/^(utc|gmt|z)$/i, "UTC"],
 ];
 
+/**
+ * Places buyers name beside a zone word. A place outranks the word: Saskatchewan keeps no
+ * daylight time, so "Central Standard Time (Regina local time)" is an hour off Chicago all summer.
+ */
+const PLACES: [RegExp, string][] = [
+  [/\b(regina|saskatoon|saskatchewan)\b/i, "America/Regina"],
+  [/\b(winnipeg|manitoba)\b/i, "America/Winnipeg"],
+  [/\b(toronto|ottawa|ontario|montr[eé]al|qu[eé]bec)\b/i, "America/Toronto"],
+  [/\b(vancouver|british columbia)\b/i, "America/Vancouver"],
+  [/\b(edmonton|calgary|alberta)\b/i, "America/Edmonton"],
+  [/\b(halifax|nova scotia|new brunswick|fredericton|moncton|prince edward island|charlottetown)\b/i, "America/Halifax"],
+  [/\b(st\.? john'?s|newfoundland)\b/i, "America/St_Johns"],
+  [/\b(arizona|phoenix)\b/i, "America/Phoenix"],
+  [/\b(hawaii|honolulu)\b/i, "Pacific/Honolulu"],
+  [/\b(alaska|anchorage)\b/i, "America/Anchorage"],
+];
+
+/** The zone of a place a label names ("Regina local time"), or null when it names none. */
+export function placeZone(label: string | null | undefined): string | null {
+  if (!label || label.includes("/")) return null;
+  for (const [re, iana] of PLACES) if (re.test(label)) return iana;
+  return null;
+}
+
 /** The IANA zone a label names, or null when it names none this code can trust. */
 export function validZone(zone: string | null | undefined): string | null {
   const label = zone?.trim().replace(/\s+/g, " ");
   if (!label) return null;
-  for (const [re, iana] of LABELS) if (re.test(label)) return iana;
+  const place = placeZone(label);
+  if (place) return place;
+  // "Central Time (CT)", "Eastern Standard Time, local time": the zone word without the asides.
+  const bare = label
+    .replace(/\([^()]*\)/g, " ")
+    .replace(/[,;]?\s*\blocal time\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  for (const [re, iana] of LABELS) if (re.test(label) || (bare && re.test(bare))) return iana;
   // Only names with a slash: bare abbreviations such as "IST" or "CST6CDT" mean different things to different readers.
   if (!label.includes("/")) return null;
   try {

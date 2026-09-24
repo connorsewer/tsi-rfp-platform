@@ -27,7 +27,7 @@ export const SCORE_SCALE = {
 } as const;
 
 /**
- * D-076. What a person's approval is worth in the reranked order, on the judge's 1 to 5 scale: a
+ * D-077. What a person's approval is worth in the reranked order, on the judge's 1 to 5 scale: a
  * trusted answer that "answers it; needs light editing" (4) ties an unreviewed one read at 4.5.
  * An answer written for this very requirement (an SME's, or its approved answer, added from the
  * Inbox) gets the same again. The judge still reads the words only (audit A-09); the bonus is added
@@ -46,7 +46,7 @@ export interface RerankOptions {
   db?: Db;
   /** How many lexical hits to judge. The rest keep their lexical order. */
   topN?: number;
-  /** D-076: entries written as an answer to this very requirement. */
+  /** D-077: entries written as an answer to this very requirement. */
   own?: Set<string>;
 }
 

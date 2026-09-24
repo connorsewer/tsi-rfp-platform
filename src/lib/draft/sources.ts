@@ -54,7 +54,7 @@ export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenS
   };
 }
 
-/** D-076. Each source's standing (as the snapshot froze it, when drafting), for the drafter's JSON half. */
+/** D-077. Each source's standing (as the snapshot froze it, when drafting), for the drafter's JSON half. */
 export function sourceStanding(used: Array<{ content_item_id: string; trust_status: string }>, own: Set<string>): NonNullable<ContentRetrievalAndResponseDraftInput["source_standing"]> {
   return used.map((s) => ({
     id: s.content_item_id,

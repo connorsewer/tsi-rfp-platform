@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, response_items, sme_questions } from "@/lib/domain/schema";
 
 /**
- * D-076. Library entries written as an answer to this very requirement: an SME's answer to it,
+ * D-077. Library entries written as an answer to this very requirement: an SME's answer to it,
  * or its approved answer, added to the library from the Inbox (`origin_ref` names the source).
  * Drafting prefers them over anything else that matches.
  */

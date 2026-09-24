@@ -49,7 +49,7 @@ export async function retrieveForRequirement(
     usableOnly,
     limit,
   });
-  // D-076: an answer written for this very requirement is always among the candidates, first when nothing reranks.
+  // D-077: an answer written for this very requirement is always among the candidates, first when nothing reranks.
   const own = ownAnswerIds(db, input.requirement_id);
   const missing = [...own].filter((id) => !hits.some((h) => h.content_item_id === id));
   const extra: SearchHit[] = missing.length
