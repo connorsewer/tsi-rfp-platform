@@ -140,7 +140,7 @@ export default async function WriteAnswersPage({
   const declinedNote = declined ? ` · ${declined} the library couldn't answer` : "";
   const remainingHint =
     drafting && job
-      ? `${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
+      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
         ? `Every question the library can answer has a draft${declinedNote}`
         : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${declinedNote}`;
