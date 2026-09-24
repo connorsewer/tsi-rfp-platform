@@ -94,6 +94,14 @@ describe("leadershipInsights", () => {
     expect(r.at_risk_30).toBe(2); // Soon: inside 72 hours before drafting. Late: past its deadline.
   });
 
+  it("counts calendar days on the RFP's own clock, as the RFPs list does", () => {
+    const db = openDb(":memory:");
+    // Just after midnight in New York, a deadline 28 calendar days out is 28 days and 16 hours away.
+    const now = new Date("2026-09-24T04:05:00Z");
+    const r = rfp(db, "Oct 22", "drafting", { submission_deadline: "2026-10-22T20:00:00Z", submission_timezone: "America/New_York" });
+    expect(leadershipInsights(db, now).due.find((d) => d.rfp_id === r.rfp_id)?.days).toBe(28);
+  });
+
   it("buckets each RFP's latest won or lost outcome by quarter", () => {
     const db = openDb(":memory:");
     const a = rfp(db, "A", "won_closed");
