@@ -2,25 +2,34 @@
 
 import "./globals.css";
 
-/** The whole app failed to render. Same words as the page error, without the shell. */
+/** The whole app failed to render. Same words as the page error, without the shell, so no shared components. */
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="en">
-      <body className="min-h-full bg-background p-6 font-sans text-foreground">
+      <body className="min-h-full bg-background px-6 py-16 font-sans text-foreground antialiased">
         <title>Something went wrong · TSI RFX</title>
-        <h1 className="text-lg font-semibold">TSI RFX didn&rsquo;t load</h1>
-        <p role="alert" className="mt-2 max-w-xl text-sm text-muted-foreground">
-          Something went wrong on our side. Try again in a moment; if the site was just updated it may still be restarting.
-        </p>
-        <div className="mt-4 flex gap-2">
-          <button type="button" onClick={() => retry()} className="rounded-sm bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">
-            Try again
-          </button>
-          <a href="/today" className="rounded-sm border border-border-strong px-3 py-2 text-sm font-semibold">
-            Go to Today
-          </a>
-        </div>
-        {error.digest && <p className="mt-3 text-xs text-tertiary">Reference {error.digest}</p>}
+        <main className="mx-auto flex max-w-pane flex-col items-start gap-2">
+          <h1 className="text-title font-semibold">TSI RFX didn&rsquo;t load</h1>
+          <p role="alert" className="max-w-md text-body text-pretty text-muted-foreground">
+            Something went wrong on our side. Try again in a moment; if the site was just updated it may still be restarting.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => retry()}
+              className="inline-flex h-(--control-h) items-center rounded-sm bg-primary px-3 text-table font-medium text-primary-foreground outline-none focus-visible:focus-ring"
+            >
+              Try again
+            </button>
+            <a
+              href="/today"
+              className="inline-flex h-(--control-h) items-center rounded-sm border border-border bg-surface px-3 text-table font-medium shadow-raised outline-none focus-visible:focus-ring"
+            >
+              Go to Today
+            </a>
+          </div>
+          {error.digest && <p className="mt-1 text-meta text-tertiary tabular-nums">Reference {error.digest}</p>}
+        </main>
       </body>
     </html>
   );

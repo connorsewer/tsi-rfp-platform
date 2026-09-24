@@ -1,13 +1,14 @@
 "use client";
 
-import { Menu } from "@base-ui/react/menu";
 import { columnVisibilityFeature, createColumnHelper, tableFeatures, useTable, type ColumnVisibilityState } from "@tanstack/react-table";
 import { Clock, ClockAlert, Ellipsis, LoaderCircle, OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { dueInLabel, formatDeadlineTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { StatePill } from "@/components/tsi/state-pill";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SCHEDULE_WORD, type PortfolioRow } from "@/lib/rfp/portfolio-views";
 import { PRIORITY_FORMULA, PRIORITY_LEVELS, RISK_EXPLAIN } from "@/lib/shell/prioritize";
@@ -22,13 +23,13 @@ const helper = createColumnHelper<typeof features, PortfolioRow>();
 
 /** Widths and alignment. Fixed layout: the header row sets the widths. */
 const COL: Record<string, { th: string; td?: string }> = {
-  priority: { th: "w-[112px]" },
+  priority: { th: "w-[104px]" },
   name: { th: "w-auto" },
-  owner: { th: "w-[128px]" },
-  state: { th: "w-[164px]" },
-  tier: { th: "w-[88px]" },
-  deadline: { th: "w-[160px]", td: "tabular-nums" },
-  next: { th: "w-[208px]" },
+  owner: { th: "w-[120px]" },
+  state: { th: "w-[160px]" },
+  tier: { th: "w-[96px]" },
+  deadline: { th: "w-[148px]", td: "tabular-nums" },
+  next: { th: "w-[196px]" },
   gates: { th: "w-[56px] text-right", td: "text-right tabular-nums" },
   sme: { th: "w-[48px] text-right", td: "text-right tabular-nums" },
   package: { th: "w-[140px]" },
@@ -48,7 +49,7 @@ const Count = ({ n, unit }: { n: number; unit: string }) =>
   );
 
 const Second = ({ children, title }: { children: React.ReactNode; title?: string }) => (
-  <span className="block truncate text-xs text-muted-foreground" title={title}>
+  <span className="block truncate text-meta text-muted-foreground" title={title}>
     {children}
   </span>
 );
@@ -60,32 +61,25 @@ export interface RowActs {
 }
 
 function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
-  const ITEM = "flex h-7 cursor-default items-center rounded-sm px-2 outline-none select-none data-highlighted:bg-surface-hover";
   return (
-    <Menu.Root>
-      <Menu.Trigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         aria-label={`More for ${row.short_name}`}
         onClick={(e) => e.stopPropagation()}
-        className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus data-popup-open:bg-surface-hover"
+        render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}
       >
-        <Ellipsis aria-hidden className="size-4" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner sideOffset={4} align="end" className="z-50">
-          <Menu.Popup className="min-w-[200px] rounded-md border border-border bg-popover p-1 text-[13px] text-popover-foreground shadow-overlay outline-none">
-            <Menu.Item className={ITEM} onClick={() => acts.onHandoff(row.rfp_id)}>
-              Open handoff card <span className="ml-auto pl-4 text-xs text-tertiary">H</span>
-            </Menu.Item>
-            <Menu.Item className={ITEM} onClick={() => acts.onOwner(row.rfp_id)}>
-              Assign owner <span className="ml-auto pl-4 text-xs text-tertiary">O</span>
-            </Menu.Item>
-            <Menu.Item className={ITEM} onClick={() => acts.onCopyLink(row.rfp_id)}>
-              Copy link
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+        <Ellipsis aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-48">
+        <DropdownMenuItem onClick={() => acts.onHandoff(row.rfp_id)}>
+          Open handoff card <DropdownMenuShortcut>H</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => acts.onOwner(row.rfp_id)}>
+          Assign owner <DropdownMenuShortcut>O</DropdownMenuShortcut>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => acts.onCopyLink(row.rfp_id)}>Copy link</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -96,7 +90,7 @@ function useColumns(nowIso: string, acts: RowActs) {
       helper.accessor("priority", {
         header: () => (
           <Tooltip>
-            <TooltipTrigger className="rounded-xs underline decoration-dotted underline-offset-4 outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">Priority</TooltipTrigger>
+            <TooltipTrigger className="rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring">Priority</TooltipTrigger>
             <TooltipContent className="max-w-sm text-pretty">{PRIORITY_FORMULA}</TooltipContent>
           </Tooltip>
         ),
@@ -105,7 +99,7 @@ function useColumns(nowIso: string, acts: RowActs) {
           return (
             <span className="flex items-baseline gap-1.5" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
               <span className="font-semibold tabular-nums">{c.getValue()}</span>
-              <span className="truncate text-xs text-muted-foreground">
+              <span className="truncate text-meta text-muted-foreground">
                 {meta?.short}
                 <span className="sr-only">: {meta?.label}</span>
               </span>
@@ -120,7 +114,7 @@ function useColumns(nowIso: string, acts: RowActs) {
           const r = c.row.original;
           return (
             <>
-              <Link href={`/rfps/${r.rfp_id}`} title={r.rfp_name} className="block truncate font-medium text-foreground outline-none hover:underline focus-visible:underline" onClick={(e) => e.stopPropagation()}>
+              <Link href={`/rfps/${r.rfp_id}`} title={r.rfp_name} className="block truncate rounded-xs font-medium text-foreground outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
                 {r.short_name}
               </Link>
               <Second title={r.issuer_name}>{r.issuer_name}</Second>
@@ -164,7 +158,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 )}
               </span>
               {/* Schedule reads in neutral text: it's timing, not a governance verdict. */}
-              <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground" title={RISK_EXPLAIN[schedule]}>
+              <span className="mt-0.5 flex items-center gap-1 text-meta text-muted-foreground" title={RISK_EXPLAIN[schedule]}>
                 <Icon aria-hidden className="size-3 shrink-0" />
                 {SCHEDULE_WORD[schedule]}
               </span>
@@ -175,7 +169,8 @@ function useColumns(nowIso: string, acts: RowActs) {
       helper.accessor("support_tier", {
         id: "tier",
         header: "Tier",
-        cell: (c) => (c.getValue() ? <Tag>{label(c.getValue())}</Tag> : <span className="text-tertiary">None</span>),
+        // A value in its own column, not a chip: the column already says what it is (exceptions-only rule).
+        cell: (c) => (c.getValue() ? <span className="block truncate">{label(c.getValue())}</span> : <span className="text-tertiary">None</span>),
       }),
       helper.accessor("submission_deadline", {
         id: "deadline",
@@ -206,7 +201,7 @@ function useColumns(nowIso: string, acts: RowActs) {
           return (
             <>
               {r.next_action && r.next_action_href ? (
-                <Link href={r.next_action_href} title={r.next_action} className="block truncate text-foreground outline-none hover:underline focus-visible:underline" onClick={(e) => e.stopPropagation()}>
+                <Link href={r.next_action_href} title={r.next_action} className="block truncate rounded-xs text-foreground outline-none hover:underline focus-visible:focus-ring" onClick={(e) => e.stopPropagation()}>
                   {r.next_action}
                 </Link>
               ) : (
@@ -215,7 +210,7 @@ function useColumns(nowIso: string, acts: RowActs) {
                 </span>
               )}
               {r.blocker ? (
-                <span className="flex items-center gap-1 truncate text-xs text-muted-foreground" title={r.blocker}>
+                <span className="flex items-center gap-1 truncate text-meta text-muted-foreground" title={r.blocker}>
                   <OctagonAlert aria-hidden className="size-3 shrink-0" />
                   <span className="sr-only">Blocked: </span>
                   {r.blocker}
@@ -260,7 +255,7 @@ export function PortfolioTable({
   const columns = useColumns(nowIso, acts);
   const table = useTable({ features, columns, data: rows, getRowId: (r) => r.rfp_id, state: { columnVisibility: visible } });
   return (
-    <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="RFPs in priority order">
+    <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label="RFPs in priority order">
       <caption className="sr-only">RFPs in priority order. {PRIORITY_FORMULA}</caption>
       <thead>
         {table.getHeaderGroups().map((group) => (
@@ -269,7 +264,7 @@ export function PortfolioTable({
               <th
                 key={header.id}
                 scope="col"
-                className={cn("sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-xs font-normal whitespace-nowrap text-muted-foreground", COL[header.column.id]?.th)}
+                className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", COL[header.column.id]?.th)}
               >
                 <table.FlexRender header={header} />
               </th>
@@ -285,19 +280,20 @@ export function PortfolioTable({
               key={row.id}
               data-index={index}
               aria-current={selected || undefined}
+              data-selected={selected || undefined}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest("a,button,[role=menu]")) return;
                 onOpen(row.id);
               }}
-              className={cn("group cursor-pointer", selected ? "bg-surface-selected" : "hover:bg-surface-hover")}
+              className="group cursor-pointer transition-colors duration-(--dur-1) hover:bg-surface-hover data-selected:bg-surface-selected"
             >
               {row.getVisibleCells().map((cell, ci) => (
                 <td
                   key={cell.id}
                   className={cn(
-                    "max-w-0 border-b border-border px-(--cell-px) py-1.5 align-top whitespace-nowrap",
+                    "max-w-0 border-b border-border px-(--cell-px) py-2 align-top whitespace-nowrap",
                     COL[cell.column.id]?.td,
-                    ci === 0 && selected && "shadow-[inset_2px_0_0_var(--activity)]",
+                    ci === 0 && "group-data-selected:shadow-[inset_2px_0_0_var(--activity)]",
                   )}
                 >
                   <table.FlexRender cell={cell} />

@@ -1,31 +1,21 @@
 import Link from "next/link";
+import { Meter } from "@/components/tsi/meter";
 import type { LibraryHealth } from "@/lib/library/load";
 import { fmt, plural } from "./labels";
 
-function pct(part: number, whole: number): string {
-  if (!whole || !part) return "0%";
-  const p = (100 * part) / whole;
-  return `${p < 1 ? p.toFixed(1) : Math.round(p)}%`;
-}
-
-function Figure({ label, children, share, note, action }: { label: string; children: React.ReactNode; share: number | null; note: string; action?: React.ReactNode }) {
+function Stat({ label, figure, of, share, note }: { label: string; figure: React.ReactNode; of?: number; share?: number | null; note?: React.ReactNode }) {
   return (
-    <div className="min-w-0 border-border px-3.5 py-2.5 not-last:border-r">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 flex h-[34px] items-baseline gap-1 truncate text-[28px] leading-[34px] font-semibold tracking-[-0.015em] tabular-nums">{children}</div>
-      {/* Neutral meter: a quantity, not a verdict. Hidden from AT; the figure says it. */}
-      <div aria-hidden className="mt-1.5 mb-1 h-1 overflow-hidden rounded-full bg-gray-100">
-        {share !== null && <i className="block h-full bg-gray-700" style={{ width: `${share > 0 ? Math.max(share * 100, 1) : 0}%` }} />}
-      </div>
-      <div className="truncate text-xs text-tertiary" title={note}>
-        {action ?? note}
-      </div>
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="text-meta text-muted-foreground">{label}</dt>
+      <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="text-figure font-semibold tabular-nums">{figure}</span>
+        {of !== undefined && <span className="text-table text-muted-foreground tabular-nums">of {fmt(of)}</span>}
+        {share != null && of ? <Meter value={share} max={1} label={`${label}: ${Math.round(share * 100)}% of the library`} barClassName="w-14 self-center" /> : null}
+        {note && <span className="w-full truncate text-meta text-tertiary">{note}</span>}
+      </dd>
     </div>
   );
 }
-
-const Of = ({ total }: { total: number }) => <small className="text-[13px] font-normal tracking-normal text-muted-foreground">of {fmt(total)}</small>;
-const NotComputed = () => <span className="text-[15px] font-normal tracking-normal text-muted-foreground">Not computed</span>;
 
 /**
  * content-home.md HealthStrip. Live counts over the whole library, never a snapshot.
@@ -33,39 +23,35 @@ const NotComputed = () => <span className="text-[15px] font-normal tracking-norm
  */
 export function HealthStrip({ health: h }: { health: LibraryHealth }) {
   const staleComputable = h.withReviewDates > 0 || h.stale > 0;
+  const share = (n: number) => (h.total ? n / h.total : 0);
   return (
-    <section aria-label="Library health" className="grid grid-cols-4 rounded-md border border-border bg-surface">
-      <Figure label="Approved" share={h.total ? h.approved / h.total : 0} note={h.approved ? `${pct(h.approved, h.total)} of the library` : "Nothing approved yet"}>
-        {fmt(h.approved)} <Of total={h.total} />
-      </Figure>
-      <Figure
+    <dl aria-label="Library health" className="grid grid-cols-2 gap-x-8 gap-y-4 @3xl:grid-cols-4">
+      <Stat label="Approved" figure={fmt(h.approved)} of={h.total} share={share(h.approved)} />
+      <Stat
         label="With an owner"
-        share={h.total ? h.owned / h.total : 0}
-        note={h.owned ? `${pct(h.owned, h.total)} of the library` : "No owners named yet"}
-        action={
+        figure={fmt(h.owned)}
+        of={h.total}
+        share={share(h.owned)}
+        note={
           h.suggestedOwners ? (
-            <Link href="/content/owners" className="text-link underline-offset-2 hover:underline">
+            <Link href="/content/owners" className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">
               {fmt(h.suggestedOwners)} suggested from the SME map
             </Link>
           ) : undefined
         }
-      >
-        {fmt(h.owned)} <Of total={h.total} />
-      </Figure>
-      <Figure
+      />
+      <Stat
         label="Ever reviewed"
-        share={h.total ? h.reviewed / h.total : 0}
-        note={h.medianDaysSinceReview === null ? "Nobody has reviewed an item yet" : `Median ${plural(h.medianDaysSinceReview, "day")} since review`}
-      >
-        {fmt(h.reviewed)} <small className="text-[13px] font-normal tracking-normal text-muted-foreground">{h.reviewed === 1 ? "item" : "items"}</small>
-      </Figure>
-      <Figure
+        figure={fmt(h.reviewed)}
+        of={h.total}
+        share={share(h.reviewed)}
+        note={h.medianDaysSinceReview === null ? undefined : `Median ${plural(h.medianDaysSinceReview, "day")} since review`}
+      />
+      <Stat
         label="Stale"
-        share={staleComputable && h.total ? h.stale / h.total : null}
-        note={staleComputable ? (h.withReviewDates ? `${plural(h.withReviewDates, "item")} with review dates` : "Marked stale by a reviewer") : "Needs review dates on items"}
-      >
-        {staleComputable ? fmt(h.stale) : <NotComputed />}
-      </Figure>
-    </section>
+        figure={staleComputable ? fmt(h.stale) : <span className="text-body font-normal text-muted-foreground">Not computed</span>}
+        note={staleComputable ? undefined : "Needs review dates on entries"}
+      />
+    </dl>
   );
 }
