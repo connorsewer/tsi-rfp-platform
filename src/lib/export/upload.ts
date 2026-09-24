@@ -9,6 +9,7 @@ import { content_item_versions, content_items, document_import_changes, document
 import { editContentItem } from "@/lib/library/edit";
 import { editResponse, writeResponse } from "@/lib/review/states";
 import { normalizeText, parseTag, restoreMarkers, textForMode, type Tag } from "./word-tags";
+import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 
 /**
  * An edited Word document coming back. Each tagged content control is read as it would
@@ -65,6 +66,8 @@ function paragraphs(n: XNode, acc: XNode[] = []): XNode[] {
 
 /** Reads the tagged controls out of a .docx. Controls without a TSI tag are ignored. */
 export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[]; unknownTags: number }> {
+  // D-054: measured before JSZip unpacks it; a zip bomb would otherwise take the process down.
+  checkZip(buffer, ROUND_TRIP_LIMITS, "This Word file");
   let zip: JSZip;
   try {
     zip = await JSZip.loadAsync(buffer);

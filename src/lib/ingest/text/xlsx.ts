@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
+import { checkZip, XLSX_LIMITS } from "../zip-guard";
 import type { ExtractedChunk } from "./types";
 
 export interface XlsxExtractionResult {
@@ -10,6 +11,7 @@ export interface XlsxExtractionResult {
 
 /** One chunk per non-empty row: `exceljs`, never evaluating formulas. */
 export async function extractXlsxText(filePath: string): Promise<XlsxExtractionResult> {
+  checkZip(filePath, XLSX_LIMITS, "This spreadsheet");
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(filePath);
   const chunks: ExtractedChunk[] = [];
@@ -68,6 +70,7 @@ const ID_HEADER = /^(id|#|no\.?|ref|item\s*#?|number)$/i;
  * The `export` module uses `question_rows` + `answer_column` for fill-in-place.
  */
 export async function questionnaireLayoutForFile(filePath: string): Promise<QuestionnaireLayout[]> {
+  checkZip(filePath, XLSX_LIMITS, "This spreadsheet");
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(filePath);
   const layouts: QuestionnaireLayout[] = [];
