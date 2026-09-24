@@ -29,6 +29,9 @@ import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTask
 export const metadata = { title: "Plan · TSI RFX" };
 export const dynamic = "force-dynamic";
 
+/** On a phone the task table keeps the task, its owner, its due date and its status. */
+const PHONE_HIDDEN = new Set(["Type", "Starts", "Effort"]);
+
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
 
@@ -64,7 +67,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   return (
     <PageFrame>
       <SectionHeading
-        title="Project plan"
+        title={<span className="whitespace-nowrap">Project plan</span>}
         meta={
           milestones.length
             ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
@@ -146,11 +149,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
           <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
             <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasks.length} />
-            <Table className="min-w-[860px] border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+            <Table className="border-t border-border @min-[40rem]:min-w-[860px]" aria-label="Tasks with owner, dates, effort range and status">
               <TableHeader>
                 <TableRow>
                   {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-                    <TableHead key={h} scope="col" className={cn(h === "Effort" && "text-right")}>
+                    <TableHead key={h} scope="col" className={cn(h === "Effort" && "text-right", PHONE_HIDDEN.has(h) && "@max-[40rem]:hidden")}>
                       {h}
                     </TableHead>
                   ))}
@@ -159,10 +162,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               <TableBody>
                 {tasks.map((t) => (
                   <TableRow key={t.task_id}>
-                    <TableCell className="max-w-[360px] truncate font-medium" title={t.title}>
+                    <TableCell className="max-w-[10rem] truncate font-medium @min-[40rem]:max-w-[360px]" title={t.title}>
                       {t.title}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{label(t.task_type)}</TableCell>
+                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{label(t.task_type)}</TableCell>
                     <TableCell className="py-0">
                       <TaskOwnerSelect
                         taskId={t.task_id}
@@ -173,9 +176,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         assign={submitTaskOwner.bind(null, rfp_id)}
                       />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{day(t.start_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{day(t.start_at)}</TableCell>
                     <TableCell className="whitespace-nowrap">{day(t.due_at)}</TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
+                    <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">
                       {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">—</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">

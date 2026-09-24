@@ -14,6 +14,8 @@ import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
+import type { ExpertVerdict } from "@/lib/library/expert-verdicts";
+import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { fmt, originLabel, plural, shelfLabel, shortDate } from "../labels";
 
 type Item = ContentDetail["item"];
@@ -287,26 +289,65 @@ export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[];
   );
 }
 
-export function ReviewsPanel({ ledger, roster }: { ledger: LedgerRow[]; roster: Map<string, string> }) {
-  if (!ledger.length) {
+/** D-071 (audit L-06): what the expert said, in one sentence, with their reason or conditions. */
+function verdictLine(v: ExpertVerdict): string {
+  const end = (t: string) => (/[.!?”"]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
+  const detail = v.action === "approve_with_conditions" && v.conditions ? ` Conditions: ${end(v.conditions)}` : v.reason ? ` “${v.reason.trim()}”` : "";
+  const domain = v.action === "ask_other_domain" && v.requested_domain ? ` (${label(v.requested_domain)})` : "";
+  return `${v.reviewer} ${VERDICT_WORDS[v.action]}${domain}${v.version ? `, version ${v.version}` : ""}.${detail}`;
+}
+
+export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: LedgerRow[]; roster: Map<string, string>; verdicts?: ExpertVerdict[] }) {
+  if (!ledger.length && !verdicts.length) {
     return <EmptyState title="No trust decisions yet." body="An entry reads Unreviewed until a named reviewer records one." />;
   }
   return (
-    <ol className="divide-y divide-border rounded-md border border-border bg-surface">
-      {ledger.map((l) => (
-        <li key={l.ledger_id} className="px-3.5 py-3">
-          <div className="flex flex-wrap items-center gap-2 text-table">
-            <TrustChip status={l.from_trust_status} />
-            <ArrowRight aria-label="to" className="size-3.5 text-tertiary" />
-            <TrustChip status={l.to_trust_status} by={actorName(l.actor_id, roster)} />
-            <time dateTime={l.at} className="ml-auto text-meta text-tertiary tabular-nums">
-              {dateTime(l.at)}
-            </time>
-          </div>
-          {l.note && <p className="mt-1.5 text-table whitespace-pre-wrap">{l.note}</p>}
-        </li>
-      ))}
-    </ol>
+    <div className="flex flex-col gap-4">
+      {verdicts.length > 0 && (
+        <section aria-labelledby="verdicts-h">
+          <h2 id="verdicts-h" className="mb-1.5 text-meta text-muted-foreground">
+            From review links
+          </h2>
+          <ol className="divide-y divide-border rounded-md border border-border bg-surface">
+            {verdicts.map((v) => (
+              <li key={v.review_id} className="flex flex-wrap items-baseline gap-x-3 px-3.5 py-3 text-table">
+                <span className="min-w-0 flex-1 whitespace-pre-wrap">{verdictLine(v)}</span>
+                {!v.settled && <span className="text-meta text-gov-unverified">Waiting for the owner</span>}
+                <time dateTime={v.at} className="text-meta text-tertiary tabular-nums">
+                  {dateTime(v.at)}
+                </time>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {ledger.length === 0 ? (
+        <p className="text-table text-muted-foreground">No trust decisions yet. The owner records one, with the expert&apos;s verdict filled in.</p>
+      ) : (
+        <section aria-labelledby="ledger-h">
+          {verdicts.length > 0 && (
+            <h2 id="ledger-h" className="mb-1.5 text-meta text-muted-foreground">
+              Trust decisions
+            </h2>
+          )}
+          <ol className="divide-y divide-border rounded-md border border-border bg-surface">
+            {ledger.map((l) => (
+              <li key={l.ledger_id} className="px-3.5 py-3">
+                <div className="flex flex-wrap items-center gap-2 text-table">
+                  <TrustChip status={l.from_trust_status} />
+                  <ArrowRight aria-label="to" className="size-3.5 text-tertiary" />
+                  <TrustChip status={l.to_trust_status} by={actorName(l.actor_id, roster)} />
+                  <time dateTime={l.at} className="ml-auto text-meta text-tertiary tabular-nums">
+                    {dateTime(l.at)}
+                  </time>
+                </div>
+                {l.note && <p className="mt-1.5 text-table whitespace-pre-wrap">{l.note}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -510,12 +551,23 @@ function sourceFields(metadata: Record<string, unknown>): Array<[string, React.R
  * Plain lines above the tabs for what a writer must know before using the entry (L-14): only
  * the ones that apply. Replaces the seven-question grid, whose cells mostly read "Nothing".
  */
-export function EntryNotices({ item, conditions, replacedBy }: { item: Item; conditions?: string | null; replacedBy?: { id: string; title: string } | null }) {
+export function EntryNotices({
+  item,
+  conditions,
+  replacedBy,
+  verdict,
+}: {
+  item: Item;
+  conditions?: string | null;
+  replacedBy?: { id: string; title: string } | null;
+  /** D-071 (audit L-06): an expert's verdict through a review link that no trust decision has followed yet. */
+  verdict?: ExpertVerdict | null;
+}) {
   const gone = (item.metadata as { not_in_export?: { at?: string } } | null)?.not_in_export;
   const alert = (item.metadata as { alert?: string } | null)?.alert;
   const limit = usageLimit(item.trust_status, conditions ?? null);
   const replaced = replacedBy || item.metadata?.superseded_by || item.trust_status === "superseded";
-  if (!gone && !alert && !limit && !replaced) return null;
+  if (!gone && !alert && !limit && !replaced && !verdict) return null;
   return (
     <div className="-mt-2 flex max-w-[88ch] flex-col gap-2 text-table text-pretty">
       {limit && <p>{limit}</p>}
@@ -530,6 +582,15 @@ export function EntryNotices({ item, conditions, replacedBy }: { item: Item; con
           ) : (
             "Replaced. The newer entry isn't linked yet."
           )}
+        </p>
+      )}
+      {verdict && (
+        <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
+          Through a review link, {shortDate(verdict.at)}: {verdictLine(verdict)}
+          {verdict.version && verdict.version !== item.version ? ` The entry is now at version ${item.version}.` : ""} Nothing changes until the owner records a decision.{" "}
+          <TextLink href="?decide=1" scroll={false}>
+            Record it
+          </TextLink>
         </p>
       )}
       {gone && (

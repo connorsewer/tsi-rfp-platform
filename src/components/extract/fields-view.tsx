@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { CitationList, Dock, rowKeys } from "@/components/package/dock";
 import { Citation } from "@/components/rfp/citation";
-import { formatDateTime } from "@/components/rfp/dates";
+import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -29,7 +29,11 @@ function StatusChip({ f }: { f: FieldView }) {
   return <GovernanceChip {...e} />;
 }
 
-const shown = (f: FieldView) => f.confirmed ?? f.normalized ?? f.extracted;
+/** The value as it reads; a date-time a source gave with its offset reads as a date with that offset. */
+const shown = (f: FieldView) => {
+  const v = f.confirmed ?? f.normalized ?? f.extracted;
+  return v && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v) ? formatDeadlineTime(v, null, v) : v;
+};
 
 /** package.md Fields. One row per field; the open row docks its citations and the confirm form under the table. */
 /** Rows that need a person first, then the found values, then what the package doesn't state. */
@@ -96,7 +100,7 @@ export function FieldsView({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-6 pt-4 pb-3">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 sm:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
           {fields.length
             ? `${fields.length - missing} of ${fields.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
@@ -106,17 +110,17 @@ export function FieldsView({
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
         {fields.length === 0 ? (
-          <EmptyState variant="panel" className="px-6" title="Nothing extracted yet" body="Attest the package, then run extraction." />
+          <EmptyState variant="panel" className="px-4 sm:px-6" title="Nothing extracted yet" body="Attest the package, then run extraction." />
         ) : (
-          <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label="Extracted fields">
+          <table className="w-full table-fixed @min-[40rem]:min-w-[640px] border-separate border-spacing-0 text-table tabular-nums" aria-label="Extracted fields">
             <thead>
               <tr>
                 {[
-                  ["Field", "w-[200px] pl-6"],
+                  ["Field", "w-[8.5rem] pl-4 sm:pl-6 @min-[40rem]:w-[200px]"],
                   ["Value", "w-auto"],
                   ["Confidence", "w-[148px] @max-[46rem]:hidden"],
-                  ["Status", "w-[200px]"],
-                  ...(showSource ? [["Source", "w-[132px] pr-6"]] : []),
+                  ["Status", "w-[7.5rem] @min-[40rem]:w-[200px]"],
+                  ...(showSource ? [["Source", "w-[132px] pr-6 @max-[40rem]:hidden"]] : []),
                 ].map(([h, c]) => (
                   <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", c)}>
                     {h}
@@ -130,7 +134,7 @@ export function FieldsView({
                 const value = shown(f);
                 return (
                   <tr key={f.id} data-row={f.id} aria-current={f.id === p.field || undefined} onClick={() => openRow(f.id)} className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}>
-                    <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-6 whitespace-nowrap", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{fieldLabel(f.name)}</td>
+                    <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-4 whitespace-nowrap sm:pl-6", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{fieldLabel(f.name)}</td>
                     <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? (f.status === "missing" ? "Not in the package" : "Not found")}
                     </td>
@@ -140,7 +144,7 @@ export function FieldsView({
                       {f.status === "missing" ? null : <StatusChip f={f} />}
                     </td>
                     {showSource && (
-                    <td className="max-w-0 truncate border-b border-border px-(--cell-px) pr-6 whitespace-nowrap" onClick={(e) => f.citations.length && e.stopPropagation()}>
+                    <td className="max-w-0 truncate border-b border-border px-(--cell-px) pr-6 whitespace-nowrap @max-[40rem]:hidden" onClick={(e) => f.citations.length && e.stopPropagation()}>
                       {f.citations.length ? (
                         <>
                           <Citation packageItemId={f.citations[0].package_item_id} locator={f.citations[0].locator}>
