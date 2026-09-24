@@ -63,7 +63,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
   return (
     <div className="@container flex w-full max-w-split flex-col gap-4">
       {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
-      <SectionHeading title="Debrief" meta={answers.length ? `${marked} of ${answers.length} answers marked` : undefined} />
+      <SectionHeading title="Debrief" meta={answers.length ? `${marked} of ${answers.length} ${answers.length === 1 ? "answer" : "answers"} marked` : undefined} />
 
       <div className="flex flex-col">
         <Section

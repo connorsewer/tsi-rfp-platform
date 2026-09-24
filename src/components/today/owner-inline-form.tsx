@@ -3,13 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import type { AssignOwnerResult } from "@/app/work/actions";
 import { ActBar, DetailScroll } from "./act-parts";
 
-const SELECT =
-  "h-control w-full rounded-sm border border-input bg-surface px-2 text-table outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /**
  * assign_owner inline (WO-UI-06). The RFP header's OwnerForm is a dialog, so
@@ -75,14 +74,15 @@ export function OwnerInlineForm({
               <label htmlFor={`today_${name}`} className="text-table font-medium">
                 {text}
               </label>
-              <select id={`today_${name}`} name={name} value={value} onChange={(e) => set(e.target.value)} className={SELECT} aria-describedby={`today_${name}_help`}>
-                <option value="">Choose a person</option>
-                {people.map((p) => (
-                  <option key={p.person_id} value={p.person_id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect
+                id={`today_${name}`}
+                name={name}
+                value={value}
+                onValueChange={set}
+                placeholder="Choose a person"
+                aria-describedby={`today_${name}_help`}
+                options={people.map((p) => ({ value: p.person_id, label: p.name }))}
+              />
               <p id={`today_${name}_help`} className="text-meta text-muted-foreground">
                 {help}
               </p>

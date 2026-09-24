@@ -18,7 +18,7 @@ import { Card, Key, Quiet, Tile, Tiles } from "./parts";
 const SEGMENTS = [
   { key: "approved", label: "Approved", color: "var(--gov-supports)" },
   { key: "review", label: "In review", color: "var(--gov-unverified)" },
-  { key: "unreviewed", label: "Not reviewed", color: "var(--data-3)" },
+  { key: "unreviewed", label: "Unreviewed", color: "var(--data-3)" },
 ] as const;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -199,7 +199,7 @@ function UsedTable({ rows }: { rows: UsedAnswer[] }) {
               </TableCell>
               <TableCell>
                 {/* Exceptions only: "not reviewed" is the norm for an imported library, so it stays quiet text. */}
-                {r.trust_status === "imported_unreviewed" ? <span className="text-meta text-muted-foreground">Not reviewed</span> : <GovernanceChip family={e.family} label={e.label} icon={e.icon} />}
+                {r.trust_status === "imported_unreviewed" ? <span className="text-meta text-muted-foreground">Unreviewed</span> : <GovernanceChip family={e.family} label={e.label} icon={e.icon} />}
               </TableCell>
               <TableCell className="text-right">{fmt(r.usage_count)}</TableCell>
               <TableCell className="text-meta text-muted-foreground">{decided ? `${r.signal.won} won, ${r.signal.lost} lost` : "No outcome yet"}</TableCell>

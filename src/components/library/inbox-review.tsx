@@ -26,7 +26,7 @@ function TrustChip({ status }: { status: string }) {
 
 const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null);
 
-function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
+function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; onDone: (id: string) => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
@@ -43,8 +43,11 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
       const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}) });
-      if (r.ok) toast(r.message, r.id ? { action: { label: "Open", onClick: () => router.push(`/content/${r.id}`) } } : undefined);
-      else toast.error(r.message);
+      if (r.ok) {
+        toast(r.message, r.id ? { action: { label: "Open", onClick: () => router.push(`/content/${r.id}`) } } : undefined);
+        // The card leaves with the toast, not a beat later when the refreshed list lands.
+        onDone(c.id);
+      } else toast.error(r.message);
       setBusy(null);
       router.refresh();
     });
@@ -222,8 +225,11 @@ function Candidate({ c, decide }: { c: InboxCandidate; decide: Decide }) {
  * newest RFP first, and within each the updates to existing entries before the new answers.
  */
 export function InboxReview({ candidates, decide }: { candidates: InboxCandidate[]; decide: Decide }) {
+  const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
+  const onDone = (id: string) => setGone((g) => new Set(g).add(id));
   const byRfp = new Map<string, { rfp_id: string; rfp_name: string; items: InboxCandidate[] }>();
   for (const c of candidates) {
+    if (gone.has(c.id)) continue;
     const g = byRfp.get(c.rfp_id) ?? { rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] };
     g.items.push(c);
     byRfp.set(c.rfp_id, g);
@@ -253,7 +259,7 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
                 )}
                 <ul className="rounded-md border border-border bg-surface px-4">
                   {p.items.map((c) => (
-                    <Candidate key={c.id} c={c} decide={decide} />
+                    <Candidate key={c.id} c={c} decide={decide} onDone={onDone} />
                   ))}
                 </ul>
               </div>

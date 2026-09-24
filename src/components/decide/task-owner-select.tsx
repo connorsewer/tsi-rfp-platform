@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { cn } from "@/lib/utils";
+
+/** The role itself, as a choice: picking it clears the named owner. */
+const ROLE = "__role";
 
 /**
  * D-066 (audit D-07). Who does a plan task. The empty choice is the task's role, so a task
@@ -27,29 +32,26 @@ export function TaskOwnerSelect({
   const [pending, start] = useTransition();
   const router = useRouter();
   const known = !ownerId || people.some((p) => p.id === ownerId);
+  const options = [
+    { value: ROLE, label: roleText },
+    ...(!known && ownerId ? [{ value: ownerId, label: ownerId }] : []),
+    ...people.map((p) => ({ value: p.id, label: p.name })),
+  ];
   return (
-    <select
+    <ChoiceSelect
       aria-label={`Owner of ${title}`}
       value={ownerId ?? ""}
-      disabled={pending}
-      onChange={(e) =>
+      placeholder={<span className="text-muted-foreground">{roleText}</span>}
+      options={options}
+      onValueChange={(v) =>
         start(async () => {
-          const r = await assign(taskId, e.target.value || null);
+          const r = await assign(taskId, v === ROLE ? null : v);
           if (!r.ok) return void toast.error(r.message);
           toast(r.message);
           router.refresh();
         })
       }
-      className="h-7 max-w-[200px] min-w-0 truncate rounded-sm border border-transparent bg-transparent px-1 text-table hover:border-border focus-visible:border-border focus-visible:focus-ring disabled:opacity-60 data-[role=true]:text-muted-foreground"
-      data-role={!ownerId}
-    >
-      <option value="">{roleText}</option>
-      {!known && ownerId && <option value={ownerId}>{ownerId}</option>}
-      {people.map((p) => (
-        <option key={p.id} value={p.id}>
-          {p.name}
-        </option>
-      ))}
-    </select>
+      className={cn("h-7 max-w-[200px] min-w-0 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border", pending && "opacity-60")}
+    />
   );
 }

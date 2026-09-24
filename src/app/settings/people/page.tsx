@@ -125,20 +125,21 @@ export default function PeoplePage() {
       <section aria-labelledby="people-h" className="flex flex-col gap-3">
         {/* The rule sits with the control it governs, not in an intro paragraph. */}
         <SectionHeading id="people-h" title="Everyone on the list" meta="Marking someone away sends their questions to the backup until they’re back." />
-        <Table className="min-w-[48rem] table-fixed border-t border-border">
+        {/* On a phone the row keeps the name and the away control; the counts are on the subject areas above. */}
+        <Table className="min-w-[48rem] table-fixed border-t border-border max-sm:min-w-0">
           <TableHeader>
             <TableRow>
               <TableHead scope="col">Name</TableHead>
-              <TableHead scope="col" className="w-56">
+              <TableHead scope="col" className="w-56 max-sm:hidden">
                 Department
               </TableHead>
-              <TableHead scope="col" className="w-20 text-right">
+              <TableHead scope="col" className="w-20 text-right max-sm:hidden">
                 Owns
               </TableHead>
-              <TableHead scope="col" className="w-20 text-right">
+              <TableHead scope="col" className="w-20 text-right max-sm:hidden">
                 Backs up
               </TableHead>
-              <TableHead scope="col" className="w-60 text-right">
+              <TableHead scope="col" className="w-60 text-right max-sm:w-[55%]">
                 <span className="sr-only">Away</span>
               </TableHead>
             </TableRow>
@@ -152,11 +153,11 @@ export default function PeoplePage() {
                     <span className="truncate font-medium">{p.name}</span>
                   </span>
                 </TableCell>
-                <TableCell className="max-w-0">
+                <TableCell className="max-w-0 max-sm:hidden">
                   <span className="block truncate text-muted-foreground" title={p.department ?? undefined}>{p.department ?? "Not set"}</span>
                 </TableCell>
-                <TableCell className="text-right">{p.owns || <span className="text-tertiary">0</span>}</TableCell>
-                <TableCell className="text-right">{p.backs || <span className="text-tertiary">0</span>}</TableCell>
+                <TableCell className="text-right max-sm:hidden">{p.owns || <span className="text-tertiary">0</span>}</TableCell>
+                <TableCell className="text-right max-sm:hidden">{p.backs || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell className="py-1 text-right">
                   <AwayControl personId={p.person_id} name={p.name} awayUntil={p.away_until} today={today} setAway={setPersonAway} />
                 </TableCell>

@@ -7,6 +7,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { parseInline } from "@/lib/text/rich";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
+import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -145,9 +146,10 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
   if (!questions.length) throw new Error("No questions to export.");
 
   const body: Paragraph[] = [];
+  const fix = labelFixer(db, rfp_id);
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
-    const label = q.source_label ?? `#${q.ordinal + 1}`;
+    const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     body.push(heading(`${label} · ${q.requirement_text}`));
     const facts = [answer ? `Version ${answer.version}, ${STATUS_WORDS[answer.status] ?? answer.status}` : "No answer yet: write it in the box below", q.character_limit ? `${q.character_limit.toLocaleString()} character limit` : null].filter(Boolean);
     body.push(para(facts.join(" · "), { size: 17, color: GREY, italics: true, after: 80 }));
@@ -158,7 +160,7 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
   const buffer = await brandedDocx(
     {
       title: rfp.rfp_name,
-      subtitle: one ? `Answer ${one.source_label ?? ""}`.trim() : rfp.issuer_name,
+      subtitle: one ? `Answer ${fix(one.source_label) ?? ""}`.trim() : rfp.issuer_name,
       lines: [
         `Working copy, ${day()}.`,
         "Edit the answers in their boxes, with Track Changes on if you like. Citations show as [S1]; keep them where they belong. Upload this file back to the RFP to review each change.",
@@ -166,7 +168,7 @@ export async function answersWorkingCopy(db: Db, rfp_id: string, opts: { require
     },
     body,
   );
-  const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(one.source_label ?? "1")}` : "working copy"} - ${day()}.docx`;
+  const file_name = `${safeName(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name)} - ${one ? `answer ${safeName(fix(one.source_label) ?? "1")}` : "working copy"} - ${day()}.docx`;
   return { buffer, file_name, count: questions.length };
 }
 

@@ -9,6 +9,7 @@ import { actorName } from "@/lib/shell/people";
 import { plainText } from "@/lib/text/rich";
 import { recordEvent } from "./paths";
 import { textForMode } from "./word-tags";
+import { labelFixer } from "@/lib/rfp/source-label";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -66,8 +67,9 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const confirmed = confirmations(db, rfp_id);
 
+  const fix = labelFixer(db, rfp_id);
   const rows: MatrixRow[] = reqs.map((r) => {
-    const ref = r.source_label ?? `#${r.ordinal + 1}`;
+    const ref = fix(r.source_label) ?? `#${r.ordinal + 1}`;
     const base = { id: r.requirement_id, ref, requirement: r.requirement_text, limit: limitOf(r) };
     if (r.kind === "question") {
       const a = latest.get(r.requirement_id);

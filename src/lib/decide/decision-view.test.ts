@@ -17,13 +17,22 @@ describe("slaConsequence", () => {
   });
 });
 
+const PI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
+
 describe("factorLines", () => {
   it("keeps the text, leads with the word and turns package citations into panel refs", () => {
     const lines = factorLines("Risk", [
-      { text: " Short timeline ", citations: [{ source_object_type: "package_item", source_object_id: "pi1", locator_value: "page 7" }, { source_object_type: "content_item", source_object_id: "c1", locator_value: "x" }] },
+      {
+        text: " Short timeline ",
+        citations: [
+          { source_object_type: "package_item", source_object_id: PI, locator_value: "page 7" },
+          { source_object_type: "content_item", source_object_id: "c1", locator_value: "x" },
+          { source_object_type: "package_item", source_object_id: "gates", locator_value: "all_gates_unresolved" },
+        ],
+      },
       { text: "" },
     ]);
-    expect(lines).toEqual([{ kind: "Risk", text: "Short timeline", cites: [{ ev: "chunk:pi1:page 7", label: "page 7" }] }]);
+    expect(lines).toEqual([{ kind: "Risk", text: "Short timeline", cites: [{ ev: `chunk:${PI}:page 7`, label: "page 7" }] }]);
     expect(factorLines("Risk", undefined)).toEqual([]);
   });
 });

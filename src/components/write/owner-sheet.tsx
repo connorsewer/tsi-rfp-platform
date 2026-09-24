@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -15,7 +16,6 @@ export interface OwnerPerson {
   department: string | null;
 }
 
-const SELECT = "h-control w-full rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -151,33 +151,29 @@ export function OwnerSheet({
               <label htmlFor={`${ids}-group`} className={FIELD_LABEL}>
                 Questions
               </label>
-              <select id={`${ids}-group`} value={group} onChange={(e) => setGroup(e.target.value)} className={SELECT}>
-                <option value="" disabled>
-                  Choose which questions
-                </option>
-                {unassigned > 0 && <option value="unassigned">Every question without an owner ({unassigned})</option>}
-                {sections.map((s) => (
-                  <option key={s.section} value={`section:${s.section}`}>
-                    {s.section} ({plural(s.count, "question")})
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect
+                id={`${ids}-group`}
+                value={group}
+                onValueChange={setGroup}
+                placeholder="Choose which questions"
+                options={[
+                  ...(unassigned > 0 ? [{ value: "unassigned", label: `Every question without an owner (${unassigned})` }] : []),
+                  ...sections.map((s) => ({ value: `section:${s.section}`, label: `${s.section} (${plural(s.count, "question")})` })),
+                ]}
+              />
               {group.startsWith("section:") && <p className={HELP}>Every question in the section, including ones that already have an owner.</p>}
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${ids}-owner`} className={FIELD_LABEL}>
                 Owner
               </label>
-              <select id={`${ids}-owner`} value={owner} onChange={(e) => setOwner(e.target.value)} className={SELECT}>
-                <option value="" disabled>
-                  Choose a person
-                </option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.department ? `${p.name}, ${p.department}` : p.name}
-                  </option>
-                ))}
-              </select>
+              <ChoiceSelect
+                id={`${ids}-owner`}
+                value={owner}
+                onValueChange={setOwner}
+                placeholder="Choose a person"
+                options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${ids}-reason`} className={FIELD_LABEL}>
