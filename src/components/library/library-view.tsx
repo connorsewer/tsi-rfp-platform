@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, FileOutput, Replace, Search } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -442,6 +443,12 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 ) : searching && !search ? "Searching" : hitMap ? `${plural(view.length, "match", "matches")} for “${p.q}”` : plural(view.length, "entry", "entries")}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
+              {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. */}
+              {hitMap && p.q.trim() && (
+                <Link href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                  Draft an answer from these
+                </Link>
+              )}
               {anyFilter && (
                 <button type="button" onClick={clearFilters} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                   Clear filters
