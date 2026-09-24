@@ -12,7 +12,7 @@ describe("policy view", () => {
     }
     const sla = rows.find((r) => r.path === "decision.decision_sla_hours");
     expect(sla).toMatchObject({ group: "decision", setting: "Decision SLA", value: "48 hours", status: "pending_approval", approvers: ["Nikki Parker", "CRO"] });
-    expect(sla?.used_on).toContain("Decide");
+    expect(sla?.used_on).toContain("Triage");
   });
 
   it("gives each value its unit, and lists read as a count", () => {

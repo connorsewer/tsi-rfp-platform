@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime } from "@/components/rfp/dates";
-import { nextStagePath, STAGES } from "@/components/rfp/stages";
+import { nextStage, STAGES } from "@/components/rfp/stages";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
 import { ActBar, DetailScroll } from "@/components/today/act-parts";
@@ -58,8 +58,8 @@ function countdown(iso: string, now: Date): string {
 
 /** Title, RFP, submission deadline, stage and the way out to the act's own page. */
 function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now: Date }) {
-  const stageKey = frame ? nextStagePath(frame.facts) : null;
-  const stage = stageKey ? STAGES.find((s) => s.segments.includes(stageKey)) : null;
+  const stageKey = frame ? nextStage(frame.facts) : null;
+  const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   return (
     <>

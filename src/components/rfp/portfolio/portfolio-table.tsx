@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { dueInLabel, formatDeadlineTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
-import { StatePill } from "@/components/tsi/state-pill";
+import { LifecyclePill } from "@/components/rfp/lifecycle-pill";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -142,14 +142,14 @@ function useColumns(nowIso: string, acts: RowActs) {
       }),
       helper.accessor("lifecycle_state", {
         id: "state",
-        header: "State",
+        header: "Stage",
         cell: (c) => {
           const { job, schedule } = c.row.original;
           const Icon = schedule === "green" ? Clock : ClockAlert;
           return (
             <>
               <span className="flex items-center gap-1.5">
-                <StatePill state={c.getValue()} />
+                <LifecyclePill state={c.getValue()} />
                 {job && (
                   <span title={job} className="text-activity">
                     <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
@@ -334,7 +334,7 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
                 {r.submission_deadline ? ` · ${dueInLabel(r.submission_deadline, now, r.submission_timezone)}` : ""}
               </span>
               <span className="flex min-w-0 items-center gap-2">
-                <StatePill state={r.lifecycle_state} className="shrink-0" />
+                <LifecyclePill state={r.lifecycle_state} className="shrink-0" />
                 <span className={cn("min-w-0 truncate text-meta", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
               </span>
             </Link>

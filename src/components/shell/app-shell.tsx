@@ -8,6 +8,7 @@ import { Group, Panel, Separator } from "react-resizable-panels";
 import { EvidencePanel } from "@/components/evidence/evidence-panel";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { STAGES } from "@/components/rfp/stages";
 import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
 import { CommandPalette } from "./command-palette";
@@ -19,8 +20,8 @@ import type { ShellState } from "@/lib/shell/state";
 /** Pages that want the width: the rail folds to icons there until someone opens it (design audit UI-03). */
 const FOCUS_PAGE = /^\/rfps\/[^/]+\/drafting\/?$/;
 
-/** The five RFP stages in key order (shell.md Keyboard: 1 to 5 inside an RFP). Wave 1 routes (IA.md migration rule). */
-const STAGE_SEGMENTS = ["package", "decision", "drafting", "export", "timeline"];
+/** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
+const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
 
 function typingIn(target: EventTarget | null) {
   const el = target as HTMLElement | null;
@@ -155,7 +156,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
         const to = { t: "/today", r: "/rfps", l: "/content", i: "/intake" }[e.key.toLowerCase()];
         gPressed = 0;
         if (to) router.push(to);
-      } else if (/^[1-5]$/.test(e.key)) {
+      } else if (/^[1-6]$/.test(e.key)) {
         const m = /^\/rfps\/([^/]+)/.exec(pathname);
         // Pages with their own number keys (Write: 1 to 9 opens citations) mark themselves.
         // A form that took the digit (the pursue form's 1 to 5) prevented it first.

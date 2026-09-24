@@ -107,7 +107,7 @@ export interface Act {
   formKind: ActFormKind;
   /** Verdict counts for the queue row, when the act has them. `suggested` marks system suggestions. */
   counts?: { blocked?: number; contradicts?: number; unverified?: number; supports?: number; suggested?: boolean };
-  /** Where the act lives, for "Open <stage>" ("Package › Fields"). */
+  /** Where the act lives, for "Open <stage>" ("Triage › Fields"). */
   stage: string;
   priority: Priority;
   /** The due column as printed: "Today", "Overdue", "Fri, Sep 25", "Before export", "No deadline". */
@@ -303,7 +303,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (critical.length ? ` ${critical.map((f, i) => (i ? lowerFirst(fieldLabel(f.field_name)) : fieldLabel(f.field_name))).join(" and ")} ${critical.length === 1 ? "is a date" : "are dates"} the plan depends on.` : "") +
           " Leave a field empty to keep it open.",
         href: `${root}/extraction`,
-        stage: "Package › Fields",
+        stage: "Triage › Fields",
         formKind: "confirm_fields",
         counts: { unverified: missing + ambiguous, contradicts: conflicting },
         priority: critical.length ? "deadline_risk" : "milestone_delay",
@@ -331,7 +331,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `${plural(gates.length, "requirement")} could rule TSI out if they aren't met. The system suggests ${suggestion}. None counts as decided until a person records a disposition with a reason.`,
         href: `${root}/requirements`,
-        stage: "Package › Requirements",
+        stage: "Triage › Requirements",
         formKind: "decide_gates",
         counts: { unverified: gates.length, suggested: true },
         priority: "critical_gate",
@@ -356,7 +356,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           `The decision package is ready. The system suggests ${label(pkg.recommended_decision).toLowerCase()} (${bandFor(pkg.recommendation_confidence)} confidence, ${pkg.recommendation_confidence.toFixed(2)}). Final decision: not yet recorded.` +
           (rfp.work_started_before_decision ? " Work has already started ahead of it." : ""),
         href: `${root}/decision`,
-        stage: "Decide › Decision",
+        stage: "Triage › Decision",
         formKind: "stage_form",
         priority: "overdue_decision",
       });
@@ -373,7 +373,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} The tier decides what the plan has to cover.`,
         href: `${root}/decision`,
-        stage: "Decide › Decision",
+        stage: "Triage › Decision",
         formKind: "stage_form",
         priority: "overdue_decision",
       });
@@ -393,7 +393,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `The plan has ${plural(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
         href: `${root}/plan`,
-        stage: "Decide › Plan",
+        stage: "Plan & assign",
         formKind: "stage_form",
         priority: "milestone_delay",
       });
@@ -422,7 +422,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `${plural(inReview.length, "answer")} ${inReview.length === 1 ? "is" : "are"} drafted and waiting for a person: ${tally}. Nothing is approved until someone approves it by name.`,
         href: `${root}/drafting?filter=review`,
-        stage: "Write › Answers",
+        stage: "Draft › Answers",
         formKind: "review_answers",
         counts: { blocked: totals.blocked, contradicts: totals.contradicts, unverified: totals.unverified },
         priority: "milestone_delay",
@@ -453,9 +453,9 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           objectLabel: `${short} · ${shown}`,
           dueAt: draftMilestone?.planned_at ?? null,
           dueLabel: null,
-          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Write › Answers shows them under Needs me.`,
+          evidenceSummary: `You own ${plural(mine.length, "question")} on ${short} with no draft yet: ${shown}. Draft › Answers shows them under Needs me.`,
           href: `${root}/drafting?filter=mine`,
-          stage: "Write › Answers",
+          stage: "Draft › Answers",
           formKind: "link",
           priority: "milestone_delay",
           running: jobFor(rfp.rfp_id, "drafting"),
@@ -500,7 +500,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (hard.length ? "" : " The checks haven't run on this version yet.") +
           " Recheck the answer before it goes into an export.",
         href: `${root}/drafting?requirement=${item.requirement_id}`,
-        stage: "Write › Answers",
+        stage: "Draft › Answers",
         formKind: "link",
         ...(counts ? { counts: { blocked: counts.blocked, contradicts: counts.contradicts } } : {}),
         priority: "package_blocker",
@@ -519,7 +519,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         dueLabel: null,
         evidenceSummary: `Package completeness is ${label(rfp.package_completeness_state).toLowerCase()}. Extraction stays locked until a person works through the portal checklist and attests the package by name.`,
         href: `${root}/package`,
-        stage: "Package › Files",
+        stage: "Triage › Files",
         formKind: "attest_package",
         priority: "package_blocker",
       });
@@ -550,7 +550,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (drafted ? ` ${plural(drafted, "answer")} already drafted may need another look.` : "") +
           " Read it on Files, apply what holds and mark it checked.",
         href: `${root}/package`,
-        stage: "Package › Files",
+        stage: "Triage › Files",
         formKind: "link",
         priority: moves.length ? "deadline_risk" : "package_blocker",
       });
@@ -652,7 +652,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           dueLabel: null,
           evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
           href: `${root}/review?q=${q.sme_question_id}`,
-          stage: "Write › SME questions",
+          stage: "Review › SME questions",
           formKind: "stage_form",
           priority: "authorization",
         });
@@ -671,7 +671,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
             `${byYou ? "You" : approver} approved dispatch${q.dispatch_approved_at ? ` on ${shortDate(q.dispatch_approved_at)}` : ""}. Nothing was sent from this app: the question waits on ${who}` +
             (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
           href: `${root}/review?q=${q.sme_question_id}`,
-          stage: "Write › SME questions",
+          stage: "Review › SME questions",
           formKind: "stage_form",
           priority: "informational",
           group: "waiting",
@@ -788,7 +788,7 @@ function libraryReview(db: Db, actorId: string): Draft | null {
         group: "anytime",
         evidenceSummary: `${done} of the ${top} most-used library answers ${done === 1 ? "is" : "are"} reviewed. Drafts cite these first, so an unreviewed one shows up as an amber flag on every answer that uses it. ${waiting} ${waiting === 1 ? "item is" : "items are"} waiting in review.`,
         href: "/content/review",
-        stage: "Library › Review",
+        stage: "Library › To review",
         formKind: "library_review",
         priority: "content",
       };
@@ -808,7 +808,7 @@ function libraryReview(db: Db, actorId: string): Draft | null {
     group: "anytime",
     evidenceSummary: `${plural(mine, "library item")} you own ${mine === 1 ? "is" : "are"} marked for review. Nothing moves to approved until its owner says so.`,
     href: "/content/review",
-    stage: "Library › Review",
+    stage: "Library › To review",
     formKind: "library_review",
     priority: "content",
   };
@@ -878,7 +878,7 @@ function sourceChangedAct(db: Db, actorId: string): Draft | null {
       ? `Some library entries these answers cite were changed, archived or replaced after they were written. A changed entry closes when the answer is approved again after reading it; an archived one closes when the answer is redrafted from current sources.`
       : `Someone changed library text these answers cite after they were written. Read each one against the new version. Approving it after the change, or redrafting it, closes it.`,
     href: `/rfps/${first.rfp_id}/drafting?requirement=${first.requirement_id}`,
-    stage: "Write",
+    stage: "Draft",
     formKind: "link",
     priority: "content",
   };

@@ -10,7 +10,10 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { lastEvent } from "@/lib/export/paths";
-import { latestOutcome } from "@/lib/export/submission";
+import { latestOutcome, latestReceipt } from "@/lib/export/submission";
+import { OutcomeForm } from "@/components/submission/forms";
+import * as E from "@/lib/domain/enums";
+import { submitOutcome } from "../actions";
 import { debriefAnswers, latestDebrief } from "@/lib/outcomes/outcomes";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
@@ -83,11 +86,15 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
               ]}
             />
           ) : (
-            <Quiet>
-              No outcome yet. Record it on{" "}
-              <TextLink href={`/rfps/${rfp_id}/submission#s-outcome`}>Checklist</TextLink>{" "}
-              at award, then debrief here.
-            </Quiet>
+            // Flow review Phase 2: the outcome is recorded here, where the post-mortem starts, once a receipt exists.
+            latestReceipt(db, rfp_id) ? (
+              <OutcomeForm rfpId={rfp_id} actorName={me} outcomes={E.FINAL_OUTCOME} submit={submitOutcome} />
+            ) : (
+              <Quiet>
+                No outcome yet. It can be recorded here once the receipt is on the{" "}
+                <TextLink href={`/rfps/${rfp_id}/submission#s-receipt`}>Checklist</TextLink>.
+              </Quiet>
+            )
           )}
         </Section>
 

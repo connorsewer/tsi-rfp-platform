@@ -9,7 +9,7 @@ import {
   rfp_opportunities,
   support_tier_assignments,
 } from "@/lib/domain/schema";
-import type { StageFacts } from "@/components/rfp/stages";
+import { stageOfState, STAGES, type StageFacts } from "@/components/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
 
 /**
@@ -36,13 +36,23 @@ export function rfpFrame(db: Db, rfpId: string) {
       and (select status from response_items x where x.requirement_id = r.requirement_id order by version desc limit 1) in ('approved', 'final')`);
   const extracted =
     n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId}`) + n(sql`select count(*) as n from requirements where rfp_id = ${rfpId}`) > 0;
+  const drafted = n(sql`
+    select count(*) as n from requirements r
+    where r.rfp_id = ${rfpId} and r.kind = 'question'
+      and exists (select 1 from response_items x where x.requirement_id = r.requirement_id)`);
+  const stageIndex = STAGES.findIndex((s) => s.key === stageOfState(rfp.lifecycle_state));
   const facts: StageFacts = {
     attested: rfp.package_completeness_state === "complete_attested",
     extracted,
     hasDecision: !!decision,
     hasTier: !!tier || !!rfp.support_tier,
     questions,
+    drafted,
     approved,
+    // approvePlan moves the RFP from planning to drafting; anything past Plan & assign had a plan approved or waived.
+    planApproved: rfp.lifecycle_state !== "no_pursue_closed" && stageIndex > STAGES.findIndex((s) => s.key === "plan"),
+    submitted: n(sql`select count(*) as n from submission_receipts where rfp_id = ${rfpId}`) > 0,
+    hasOutcome: n(sql`select count(*) as n from outcome_records where rfp_id = ${rfpId}`) > 0,
   };
   const counts = {
     answers: questions,

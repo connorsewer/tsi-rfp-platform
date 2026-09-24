@@ -202,7 +202,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                 <>
                   {" "}
                   Final QA starts when every question is approved on{" "}
-                  <TextLink href={`/rfps/${rfp_id}/drafting?filter=review`}>Write › Answers</TextLink>
+                  <TextLink href={`/rfps/${rfp_id}/drafting?filter=review`}>Review › To approve</TextLink>
                   .
                 </>
               )}

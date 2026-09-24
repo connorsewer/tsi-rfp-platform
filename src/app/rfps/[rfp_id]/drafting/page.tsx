@@ -97,7 +97,7 @@ export default async function WriteAnswersPage({
           href={`/rfps/${rfp_id}/package`}
           className="mt-3 inline-block text-table text-link underline underline-offset-2"
         >
-          Open Package › Requirements
+          Open Triage › Requirements
         </Link>
       </div>
     );
