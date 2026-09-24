@@ -19,6 +19,7 @@ export function NewKeyForm() {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<{ key: string; name: string } | null>(null);
+  const [name, setName] = useState("");
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,8 +27,10 @@ export function NewKeyForm() {
     setError(null);
     start(async () => {
       const res = await createKeyAction(form);
-      if (res.ok) setMade({ key: res.key, name: res.name });
-      else setError(res.error);
+      if (res.ok) {
+        setMade({ key: res.key, name: res.name });
+        setName("");
+      } else setError(res.error);
     });
   }
 
@@ -65,7 +68,7 @@ export function NewKeyForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 @lg:grid-cols-3">
         <FormField label="Name" hint="Who uses it, e.g. connor-claude.">
-          <Input name="name" required maxLength={40} autoComplete="off" />
+          <Input name="name" required maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
         </FormField>
         <FormField label="Daily cap, USD" hint="Model spend per day. $0 to $10.">
           <Input name="cap" type="number" min={0} max={10} step={0.5} defaultValue={1} required />
@@ -77,14 +80,14 @@ export function NewKeyForm() {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-table font-medium">What the agent may do</legend>
         <label className="flex items-start gap-2 text-table">
-          <input type="checkbox" checked disabled className="mt-0.5 size-4 accent-(--color-primary)" />
+          <input type="checkbox" checked disabled className="mt-0.5 size-4 shrink-0 accent-(--color-primary)" />
           <span>
             Read <span className="text-muted-foreground">· always on. Everything the app shows, with buyer text marked as untrusted.</span>
           </span>
         </label>
         {LANE_CHOICES.map((c) => (
           <label key={c.lane} className="flex items-start gap-2 text-table">
-            <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className="mt-0.5 size-4 accent-(--color-primary)" />
+            <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className="mt-0.5 size-4 shrink-0 accent-(--color-primary)" />
             <span>
               {c.label} <span className="text-muted-foreground">· {c.hint}</span>
             </span>
@@ -98,7 +101,7 @@ export function NewKeyForm() {
         </p>
       )}
       <div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || !name.trim()} aria-busy={pending}>
           Make key
         </Button>
       </div>
@@ -127,10 +130,19 @@ export function RevokeButton({ keyId, name }: { keyId: string; name: string }) {
   );
 }
 
-export function CopyText({ text }: { text: string }) {
+/** `code` keeps a command on one line and scrolls it, so it never wraps mid-URL. */
+export function CopyText({ text, code = false }: { text: string; code?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <code className="min-w-0 flex-1 rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta break-all">{text}</code>
+    <div className="flex items-center gap-2">
+      <code
+        className={
+          code
+            ? "min-w-0 flex-1 overflow-x-auto rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta whitespace-pre"
+            : "min-w-0 flex-1 rounded-sm border border-border bg-surface-subtle px-2 py-1.5 font-mono text-meta break-all"
+        }
+      >
+        {text}
+      </code>
       <Button
         size="xs"
         variant="secondary"

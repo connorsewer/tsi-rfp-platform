@@ -60,7 +60,7 @@ export default function PeoplePage() {
   }
 
   return (
-    <PageFrame width="split" className="gap-8">
+    <PageFrame width="wide" className="gap-8">
       <PageHeader
         title="People"
         meta={
