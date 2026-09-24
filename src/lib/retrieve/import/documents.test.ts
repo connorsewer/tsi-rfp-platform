@@ -230,4 +230,18 @@ describe("importDocuments", () => {
     expect(db.select().from(content_items).where(eq(content_items.content_item_id, aoc.content_item_id)).get()!.trust_status).toBe("approved_trusted");
     expect(db.select().from(people).all()).toHaveLength(2);
   });
+
+  it("keeps the live copy when Archive holds the same file (adversarial H10)", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "library-archive-"));
+    fs.mkdirSync(path.join(root, "Compliance/Archive"), { recursive: true });
+    fs.writeFileSync(path.join(root, "Compliance/Archive/Insurance Summary.txt"), "Coverage summary, same bytes.");
+    fs.writeFileSync(path.join(root, "Compliance/Insurance Summary.txt"), "Coverage summary, same bytes.");
+    const db = openDb(":memory:");
+    const r = await importDocuments(db, { root, storeDir: fs.mkdtempSync(path.join(os.tmpdir(), "library-store-")), now: new Date("2026-09-23T12:00:00Z") });
+    expect(r.duplicates).toEqual([{ file: "Compliance/Archive/Insurance Summary.txt", same_as: "Compliance/Insurance Summary.txt" }]);
+    const items = db.select().from(content_items).where(eq(content_items.origin, DOCUMENT_ORIGIN)).all();
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ origin_ref: "Compliance/Insurance Summary.txt" });
+    expect(items[0].trust_status).not.toBe("archived");
+  });
 });
