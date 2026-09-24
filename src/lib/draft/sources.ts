@@ -4,6 +4,9 @@ import type { ContentRetrievalAndResponseDraftInput } from "@/lib/ai-gateway/tas
 import { loadSnapshotSources, type SnapshotSource } from "@/lib/retrieve/snapshot";
 import { SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { plainText } from "@/lib/text/rich";
+import { relevantSlice } from "@/lib/retrieve/passages";
+import { retrieval_snapshots } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
 
 /**
  * WO-draft item 1. The only door from a frozen retrieval snapshot into the
@@ -32,11 +35,17 @@ export interface FrozenSources {
 /** Judge scores at or below this ("touches the topic but does not answer it") are not drafted from. */
 export const RELEVANCE_FLOOR = 2;
 
-/** Exactly what the drafter reads of one source. The citation judge reads the same slice. */
-export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">) => `${s.title}\n${plainText(s.body)}`.slice(0, MAX_CHARS_PER_SOURCE);
+/**
+ * Exactly what the drafter reads of one source. The citation judge reads the same slice. D-084: of
+ * an entry longer than the budget, the opening and the passages that best match the question
+ * (retrieve/passages.ts), not the first 6,000 characters. Without a question, the opening.
+ */
+export const frozenSlice = (s: Pick<SnapshotSource, "title" | "body">, question = "") =>
+  `${s.title}\n${relevantSlice(plainText(s.body), question, MAX_CHARS_PER_SOURCE - s.title.length - 1)}`.slice(0, MAX_CHARS_PER_SOURCE);
 
 export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenSources {
   const all = loadSnapshotSources(db, retrieval_snapshot_id);
+  const question = db.select({ query: retrieval_snapshots.query }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id)).get()?.query ?? "";
   const stale = all.filter((s) => s.stale);
   // A judge score sits on SCORE_SCALE; an unreranked snapshot carries null or a (negative) bm25 score.
   const irrelevant = all.filter((s) => !s.stale && s.score !== null && s.score >= SCORE_SCALE.min && s.score <= RELEVANCE_FLOOR);
@@ -46,7 +55,7 @@ export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenS
     .slice(0, MAX_SOURCES);
 
   return {
-    sources: used.map((s) => ({ source_object_type: "content_item", source_object_id: s.content_item_id, text: frozenSlice(s) })),
+    sources: used.map((s) => ({ source_object_type: "content_item", source_object_id: s.content_item_id, text: frozenSlice(s, question) })),
     ids: used.map((s) => s.content_item_id),
     used,
     stale,

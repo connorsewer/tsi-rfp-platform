@@ -6,6 +6,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { effectiveFacts, extractNumbers, numberCheck, type FactCandidate } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
+import { certificationsFact, linksFromFlags, writeLinks, type FactLink } from "./fact-links";
 
 /**
  * D-051. The library's facts, read against the canonical-facts registry the same way a draft is
@@ -27,6 +28,8 @@ export interface FactsCheckMark {
   unregistered: number;
   /** FACTS_CHECK_RULES when this was read. */
   rules?: number;
+  /** D-085: every figure the read matched to a registry fact, agreeing ones too (fact-links.ts). */
+  links?: FactLink[];
 }
 
 export interface FactsCheckReport {
@@ -106,10 +109,12 @@ export async function checkLibraryFacts(
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
   const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
   const row = certificationsRow(db);
-  const keywords = factKeywords(effectiveFacts(db.select().from(facts_registry).all()));
+  const registry = db.select().from(facts_registry).all();
+  const keywords = factKeywords(effectiveFacts(registry));
+  const certFact = certificationsFact(registry);
 
   const rows = db
-    .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata })
+    .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata })
     .from(content_items)
     .where(inArray(content_items.content_type, [...ANSWER_TYPES]))
     .all()
@@ -165,14 +170,17 @@ export async function checkLibraryFacts(
       if (numbers.fallback && gateway) report.fallback = true;
       const all = [...certs, ...numbers.flags];
       const flags = keptFlags(all);
+      const links = linksFromFlags(numbers.flags, undefined);
       const mark: FactsCheckMark = {
         text_hash: hash,
         at: now,
         flags,
         unregistered: extractNumbers(body).length - numbers.flags.filter((f) => f.verdict !== "amber").length,
         rules: FACTS_CHECK_RULES,
+        links,
       };
       record(r.id, meta, mark);
+      writeLinks(db, r.id, r.hash, [...links, ...linksFromFlags(certs, certFact?.fact_id)]);
       report.checked++;
       if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} Jev calls`);
     }

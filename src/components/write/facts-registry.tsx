@@ -9,12 +9,14 @@ import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import type { FactUse, Proof, ProofKind, RegistryViewRow } from "@/lib/governance/registry";
+import type { FactLinkCount } from "@/lib/library/fact-links";
 import { cn } from "@/lib/utils";
 
 const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
-export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[] };
+/** `library`: D-085, the library answers that state the fact, and how many of them disagree. */
+export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount };
 
 const PROOF_WORD: Record<ProofKind, string> = {
   verified: "Verified",
@@ -198,6 +200,19 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                     <span className="block truncate" title={r.value_text}>
                       {r.value_text}
                     </span>
+                    {r.library && !r.superseded_by && (
+                      <span className="block truncate text-meta text-muted-foreground" title="Library answers that state this fact, read by the facts check">
+                        In {r.library.answers.toLocaleString()} library {r.library.answers === 1 ? "answer" : "answers"}
+                        {r.library.disagree > 0 && (
+                          <>
+                            {" · "}
+                            <Link href="/content?cleanup=facts" className="rounded-xs text-gov-contradicts underline decoration-gov-contradicts/40 underline-offset-2 outline-none focus-visible:focus-ring">
+                              {r.library.disagree.toLocaleString()} disagree
+                            </Link>
+                          </>
+                        )}
+                      </span>
+                    )}
                   </td>
                   <td className={cn(TD, "max-w-0")}>
                     {sourceWord(r.source)}

@@ -548,7 +548,7 @@ export const content_item_versions = sqliteTable(
 export const content_embeddings = sqliteTable(
   "content_embeddings",
   {
-    /** "item" (a whole entry) or "passage" (content_passages). */
+    /** "item" (a whole entry) or "passage" (one passage of a long entry, owner_id "<entry>#<n>", D-082). */
     owner_type: text({ enum: ["item", "passage"] }).notNull(),
     owner_id: text().notNull(),
     content_item_id: text().notNull(),
@@ -587,6 +587,28 @@ export const facts_registry = sqliteTable("facts_registry", {
   as_of: text(),
   note: text(),
 });
+
+/**
+ * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
+ * check from the same reads it flags with (the number check and the certification check), for the
+ * answer text of `content_hash`. When a fact changes, every answer linked to it is read again
+ * against the new value, so the registry is the one place a fact is changed.
+ */
+export const fact_links = sqliteTable(
+  "fact_links",
+  {
+    content_item_id: text().notNull(),
+    fact_id: text().notNull(),
+    /** The words that state it, e.g. "4,900 employees" or "HITRUST certified". */
+    mention: text().notNull(),
+    /** The sentence around it. */
+    claim_text: text().notNull(),
+    verdict: text({ enum: ["green", "amber", "red", "blocked"] }).notNull(),
+    content_hash: text().notNull(),
+    created_at: now().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.content_item_id, t.fact_id, t.mention] }), index("fact_links_fact_idx").on(t.fact_id)],
+);
 
 // -------------------------------------------------------------- response
 

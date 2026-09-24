@@ -88,3 +88,22 @@ describe("meaning search (D-083)", () => {
     expect(db.select().from(ai_runs).all()).toHaveLength(0);
   });
 });
+
+describe("passage vectors (D-084)", () => {
+  it("finds a long entry by the passage that answers the question", async () => {
+    const db = openDb(":memory:");
+    const filler = (w: string) => Array.from({ length: 30 }, () => `This section is about ${w} and nothing else at all.`).join(" ");
+    const body = ["Overview", filler("office"), "Recovery", filler("backup")].join("\n");
+    const title = "Company handbook";
+    const id = db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(title, body), origin: "responsive_export" }).returning().get().content_item_id;
+    const calls: string[][] = [];
+    await refreshEmbeddings(db, fakeEmbedder(calls), { correlation_id: "t" });
+    expect(calls.flat().length).toBeGreaterThan(2);
+    expect(embeddingCoverage(db)).toEqual({ entries: 1, current: 1 });
+    const [hit] = nearest(db, unit(Float32Array.from({ length: EMBEDDING.dimensions }, (_, i) => (i === AXES.indexOf("backup") ? 1 : 0))), null, 5);
+    expect(hit.id).toBe(id);
+    // A passage matches it far better than the whole entry's blend would.
+    expect(hit.similarity).toBeGreaterThan(0.9);
+    expect(nearest(db, unit(new Float32Array(EMBEDDING.dimensions).fill(1)), null, 5)).toHaveLength(1);
+  });
+});
