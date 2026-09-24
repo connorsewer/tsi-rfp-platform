@@ -1,6 +1,8 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { Tag } from "@/components/tsi/state-pill";
 import { LibraryTabs } from "@/components/library/library-tabs";
 import { Breadcrumb } from "./breadcrumb";
@@ -10,9 +12,13 @@ import { useShellState } from "./shell-state";
 /** docs/ui/pages/shell.md top bar: breadcrumb, palette trigger, job tray, demo marker. Live across client navigation (audit T-08). */
 export function TopBar() {
   const { jobs, demo } = useShellState();
+  // Audit SH-32: the demo marker is a workspace fact, so it sits with the workspace settings, not on every page.
+  const settings = /^\/(settings|policy)(\/|$)/.test(usePathname());
   return (
     <header className="flex h-11 min-w-0 flex-1 items-center gap-3 px-3 lg:px-5">
-      <LibraryTabs fallback={<Breadcrumb />} />
+      <Suspense>
+        <LibraryTabs fallback={<Breadcrumb />} />
+      </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {jobs.length > 0 && (
           <span role="status" className="flex items-center gap-1.5 text-xs font-medium text-activity" title={jobs.join("\n")}>
@@ -21,7 +27,7 @@ export function TopBar() {
           </span>
         )}
         <PaletteTrigger />
-        {demo && <Tag>Demo data</Tag>}
+        {demo && settings && <Tag>Demo data</Tag>}
       </div>
     </header>
   );

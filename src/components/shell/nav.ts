@@ -26,9 +26,15 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
       { href: "/rfps", label: "RFPs", icon: Layers, count: "rfps" },
       { href: "/intake", label: "Intake", icon: Inbox, count: "intake" },
       { href: "/content", label: "Library", icon: BookOpen, match: (p) => p.startsWith("/content") },
-      { href: "/settings/people", label: "People", icon: Users },
+      { href: "/people", label: "People", icon: Users },
       { href: "/insights", label: "Insights", icon: ChartColumn },
-      { href: "/settings", label: "Settings", icon: Settings, match: (p) => p === "/settings" || p.startsWith("/settings/agents") || p.startsWith("/policy") },
+      {
+        href: "/settings",
+        label: "Settings",
+        icon: Settings,
+        // Every Settings view: Workspace, Policy, Agents, Zoho.
+        match: (p) => p === "/settings" || p.startsWith("/settings/") || p.startsWith("/policy"),
+      },
     ],
   },
 ];
@@ -51,6 +57,8 @@ export const SEGMENT_LABELS: Record<string, string> = {
   settings: "Settings",
   people: "People",
   policy: "Policy",
+  agents: "Agents",
+  zoho: "Zoho",
   package: "Files",
   extraction: "Fields",
   requirements: "Requirements",

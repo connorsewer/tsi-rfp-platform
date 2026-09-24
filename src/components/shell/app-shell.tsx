@@ -18,9 +18,6 @@ import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
 import type { ShellState } from "@/lib/shell/state";
 
-/** Pages that want the width: the rail folds to icons there until someone opens it (design audit UI-03). */
-const FOCUS_PAGE = /^\/rfps\/[^/]+\/drafting\/?$/;
-
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
 const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
 
@@ -84,25 +81,19 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const roomy = useMediaQuery("(min-width: 1280px)", true);
   const pathname = usePathname();
   const router = useRouter();
-  const focusPage = FOCUS_PAGE.test(pathname);
-  // On Write the rail starts folded; opening it there lasts for the visit and leaves the saved preference alone.
-  const [openOnFocus, setOpenOnFocus] = useState(false);
-  const railCollapsed = focusPage ? !openOnFocus : collapsed;
+  // Audit RF-29: the rail keeps the person's choice on every page, so the header never jumps between stages.
+  const railCollapsed = collapsed;
 
   useEffect(() => {
     if (ev) lastEv.current = ev;
   }, [ev]);
 
   const toggleCollapsed = useCallback(() => {
-    if (focusPage) {
-      setOpenOnFocus((o) => !o);
-      return;
-    }
     setCollapsed((c) => {
       setPref(PREF_COOKIES.rail, c ? "expanded" : "collapsed");
       return !c;
     });
-  }, [focusPage]);
+  }, []);
 
   const toggleDensity = useCallback(() => {
     setDensity((d) => {
