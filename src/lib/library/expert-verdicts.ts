@@ -1,0 +1,117 @@
+import { and, asc, eq, gt, isNotNull } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, people, review_requests, verification_ledger } from "@/lib/domain/schema";
+import type { TrustChoice } from "./trust-decision";
+import { RECHECK_ASK } from "./recheck-packets";
+import { VERDICT_WORDS, type VerdictAction } from "./expert-verdict-words";
+
+/**
+ * D-071 (audit L-06). What experts said through review links (D-018), read back. A link never
+ * changes trust: the entry's owner records the decision. So each verdict shows on the entry and
+ * its Reviews tab until a trust decision follows it, and Today carries one act for the verdicts
+ * waiting on a person. The trust sheet opens with the verdict as its suggestion.
+ */
+
+export { VERDICT_WORDS, type VerdictAction } from "./expert-verdict-words";
+
+export interface ExpertVerdict {
+  review_id: string;
+  content_item_id: string;
+  reviewer: string;
+  action: VerdictAction;
+  reason: string | null;
+  conditions: string | null;
+  requested_domain: string | null;
+  /** The version the expert reviewed. */
+  version: number | null;
+  at: string;
+  /** A trust decision was recorded on the entry after the verdict, or the verdict was the recheck itself. */
+  settled: boolean;
+  /** The trust decision it suggests, with its note and conditions. */
+  suggestion: { choice: TrustChoice; note: string; conditions: string | null };
+}
+
+
+export function suggestionFor(v: Pick<ExpertVerdict, "action" | "reviewer" | "reason" | "conditions" | "requested_domain" | "version">): ExpertVerdict["suggestion"] {
+  const said = `${v.reviewer} ${VERDICT_WORDS[v.action]} through a review link${v.version ? ` (version ${v.version})` : ""}.${v.reason ? ` “${v.reason}”` : ""}`;
+  switch (v.action) {
+    case "approve_accurate":
+    case "edit_and_approve":
+      return { choice: "approve_trusted", note: said, conditions: null };
+    case "approve_with_conditions":
+      return { choice: "approve_conditions", note: said, conditions: v.conditions };
+    case "mark_unsupported":
+      return { choice: "reject", note: said, conditions: null };
+    case "ask_other_domain":
+      return { choice: "return_review", note: `${said}${v.requested_domain ? ` Asked for ${v.requested_domain.replace(/_/g, " ")}.` : ""}`, conditions: null };
+    case "return_for_clarification":
+      return { choice: "return_review", note: said, conditions: null };
+  }
+}
+
+function load(db: Db, where: ReturnType<typeof and>) {
+  return db
+    .select({ r: review_requests, reviewer: people.name })
+    .from(review_requests)
+    .innerJoin(people, eq(people.person_id, review_requests.reviewer_person_id))
+    .where(where)
+    .all();
+}
+
+function toVerdict(db: Db, r: typeof review_requests.$inferSelect, reviewer: string): ExpertVerdict | null {
+  if (!r.action || !r.completed_at) return null;
+  const later = db
+    .select({ at: verification_ledger.at })
+    .from(verification_ledger)
+    .where(and(eq(verification_ledger.content_item_id, r.target_id), gt(verification_ledger.at, r.completed_at)))
+    .get();
+  // A recheck packet's plain approval is the recheck itself (D-029); nothing is left to confirm.
+  const recheck = !!r.requested_action?.startsWith(RECHECK_ASK) && r.action === "approve_accurate";
+  const v = {
+    review_id: r.review_id,
+    content_item_id: r.target_id,
+    reviewer,
+    action: r.action as VerdictAction,
+    reason: r.reason,
+    conditions: r.conditions,
+    requested_domain: r.requested_domain,
+    version: r.version,
+    at: r.completed_at,
+  };
+  return { ...v, settled: !!later || recheck, suggestion: suggestionFor(v) };
+}
+
+/** Every expert verdict on one entry, newest first. */
+export function verdictsFor(db: Db, content_item_id: string): ExpertVerdict[] {
+  return load(db, and(eq(review_requests.target_type, "content_item"), eq(review_requests.target_id, content_item_id), eq(review_requests.status, "completed")))
+    .map(({ r, reviewer }) => toVerdict(db, r, reviewer))
+    .filter((v): v is ExpertVerdict => !!v)
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** The newest verdict on the entry that no trust decision has followed yet. */
+export const openVerdict = (verdicts: ExpertVerdict[]) => verdicts.find((v) => !v.settled) ?? null;
+
+/** Verdicts waiting on a person across the library, oldest first, one per entry still in use. */
+export type VerdictToConfirm = ExpertVerdict & { title: string; owner_id: string | null };
+
+export function verdictsToConfirm(db: Db): VerdictToConfirm[] {
+  const rows = db
+    .select({ r: review_requests, reviewer: people.name, title: content_items.title, owner_id: content_items.owner_id, trust: content_items.trust_status })
+    .from(review_requests)
+    .innerJoin(people, eq(people.person_id, review_requests.reviewer_person_id))
+    .innerJoin(content_items, eq(content_items.content_item_id, review_requests.target_id))
+    .where(and(eq(review_requests.target_type, "content_item"), eq(review_requests.status, "completed"), isNotNull(review_requests.action)))
+    .orderBy(asc(review_requests.completed_at))
+    .all();
+  const seen = new Set<string>();
+  const out: VerdictToConfirm[] = [];
+  for (const { r, reviewer, title, owner_id, trust } of [...rows].reverse()) {
+    if (seen.has(r.target_id) || ["archived", "superseded", "rejected"].includes(trust)) continue;
+    seen.add(r.target_id);
+    const v = toVerdict(db, r, reviewer);
+    if (v && !v.settled) out.push({ ...v, title, owner_id });
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+

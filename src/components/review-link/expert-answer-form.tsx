@@ -34,7 +34,7 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
         send();
       }}
     >
-      <label htmlFor={id} className="text-[15px] font-semibold">
+      <label htmlFor={id} className="text-title-sm font-semibold">
         Your answer, {firstName}
       </label>
       <Textarea
@@ -47,19 +47,19 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
             send();
           }
         }}
-        className="min-h-40 text-base sm:text-[15px]"
+        className="min-h-40 text-base pointer-fine:text-reading"
         placeholder="Answer in your own words. Plain notes are fine."
       />
       {error && (
-        <p role="alert" className="text-[14px] text-gov-contradicts">
+        <p role="alert" className="text-body text-gov-contradicts">
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" className="min-h-11 self-start px-5 text-[15px]" disabled={pending || !text.trim()} aria-busy={pending}>
+      <Button type="submit" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" disabled={pending || !text.trim()} aria-busy={pending}>
         {pending && <LoaderCircle aria-hidden className="animate-spin" />}
         Send my answer
       </Button>
-      <p className="text-[13px] text-muted-foreground">It goes on the record under your name. The team shapes it into the RFP answer; nothing you write is sent to the buyer as is.</p>
+      <p className="text-table text-muted-foreground">It goes on the record under your name. The team shapes it into the RFP answer; nothing you write is sent to the buyer as is.</p>
     </form>
   );
 }

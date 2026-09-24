@@ -4,6 +4,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { CircleX } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useQueryState } from "nuqs";
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
@@ -32,6 +33,8 @@ export interface TrustDecisionSheetProps {
   replace?: (input: { replacement_id: string; note?: string }) => Promise<{ ok: boolean; message: string }>;
   /** Entries to pick the replacement from. */
   find?: (query: string) => Promise<Array<{ id: string; title: string; trust_status: string }>>;
+  /** D-071 (audit L-06): an expert's verdict through a review link, as the decision it suggests. */
+  suggested?: { choice: TrustChoice; note: string; conditions: string | null; from: string } | null;
 }
 
 type Choice = TrustChoice | "replace";
@@ -43,7 +46,7 @@ const REPLACE_SPEC = { label: "Replaced by a newer entry", hint: "Retires this o
  * from TRUST_CHOICE_SPEC, the actor line above the submit, and a button that names the act.
  * T opens it; ⌘↵ submits; Esc asks before throwing away text.
  */
-export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find }: TrustDecisionSheetProps) {
+export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorName, historyCount, checks, action, replace, find, suggested }: TrustDecisionSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -54,6 +57,21 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   const [pending, start] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const id = useId();
+  // `?decide=1` (the verdict notice's link) opens the sheet with the expert's verdict filled in.
+  const [decide, setDecide] = useQueryState("decide");
+  const applySuggestion = () => {
+    if (!suggested) return;
+    setChoice(suggested.choice);
+    setNote(suggested.note);
+    setConditions(suggested.conditions ?? "");
+  };
+  // Filled in once, during render, the first time the page opens with `?decide` (no effect needed).
+  const [prefilled, setPrefilled] = useState(false);
+  if (decide && suggested && !prefilled) {
+    setPrefilled(true);
+    applySuggestion();
+  }
+  const sheetOpen = open || !!decide;
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -77,9 +95,12 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     (next: boolean) => {
       if (!next && (note.trim() || conditions.trim()) && !window.confirm("Close and discard what you wrote?")) return;
       setOpen(next);
-      if (!next) reset();
+      if (!next) {
+        reset();
+        void setDecide(null);
+      }
     },
-    [note, conditions],
+    [note, conditions, setDecide],
   );
 
   const spec = choice === "replace" ? REPLACE_SPEC : choice ? TRUST_CHOICE_SPEC[choice] : null;
@@ -109,6 +130,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
       toast(`${result.message} as ${actorName}`);
       setOpen(false);
       reset();
+      void setDecide(null);
       router.refresh();
     });
   }
@@ -120,7 +142,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
       <Button onClick={() => setOpen(true)}>
         Record trust decision <KbdHint onDark>T</KbdHint>
       </Button>
-      <Sheet open={open} onOpenChange={onOpenChange}>
+      <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
         <SheetContent side="right" className="w-[440px] gap-0 p-0 data-[side=right]:sm:max-w-[440px]">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
@@ -137,6 +159,18 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {checks && <BeforeApproveBlock checks={checks} className="mb-4 border-b border-border pb-4" />}
+              {suggested && (
+                <p className="mb-4 flex flex-wrap items-baseline gap-x-2 border-b border-border pb-4 text-table text-muted-foreground">
+                  <span>
+                    {suggested.from} suggests <span className="text-foreground">{TRUST_CHOICE_SPEC[suggested.choice].label.toLowerCase()}</span>.
+                  </span>
+                  {choice !== suggested.choice && (
+                    <button type="button" onClick={applySuggestion} className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                      Use it
+                    </button>
+                  )}
+                </p>
+              )}
               <div id={`${id}-choice`} className="mb-2 text-table text-muted-foreground">
                 Decision
               </div>

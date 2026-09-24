@@ -25,18 +25,18 @@ export function SourcePill({ source }: { source: PillSource }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Source ${source.rank}: ${source.title}`}
-        className="relative mx-px inline-flex h-6 min-w-6 items-center justify-center rounded-xs border border-border-strong bg-surface px-1.5 align-middle text-[12px] text-muted-foreground after:absolute after:-inset-2.5 after:content-[''] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
+        className="relative mx-px inline-flex h-6 min-w-6 items-center justify-center rounded-xs border border-border-strong bg-surface px-1.5 align-middle text-meta text-muted-foreground after:absolute after:-inset-x-px after:-inset-y-2.5 after:content-[''] hover:bg-surface-hover focus-visible:focus-ring"
       >
         {source.rank}
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="max-h-[80dvh] gap-3 overflow-y-auto px-5 pt-5 pb-8 sm:mx-auto sm:max-w-[68ch] sm:rounded-t-md">
           <div className="flex items-center gap-2 pr-10">
-            <span className="text-[13px] text-tertiary tabular-nums">Source {source.rank}</span>
+            <span className="text-table text-tertiary tabular-nums">Source {source.rank}</span>
             <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
           </div>
-          <SheetTitle className="text-[16px] font-semibold text-pretty">{source.title}</SheetTitle>
-          <p className="text-[14px] leading-6 text-pretty whitespace-pre-line text-muted-foreground">{source.excerpt}</p>
+          <SheetTitle className="text-title-sm font-semibold text-pretty">{source.title}</SheetTitle>
+          <p className="text-body leading-6 text-pretty whitespace-pre-line text-muted-foreground">{source.excerpt}</p>
         </SheetContent>
       </Sheet>
     </>
