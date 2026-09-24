@@ -1,15 +1,18 @@
 import { Users } from "lucide-react";
 import { label } from "@/components/rfp/labels";
 import { AwayControl } from "@/components/people/away-control";
+import { AddAreaButton, AreaMenu, CoverCell, PersonDialog } from "@/components/people/people-editor";
 import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
-import { directoryView, isAway, type Contact } from "@/lib/people/directory";
+import { directoryView, isAway } from "@/lib/people/directory";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -23,38 +26,34 @@ function subjectIn(domain: string, subject: string | null) {
 
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZONE });
 
-/** A name in a cover column. Away is said once, quietly: the backup column already shows who covers. */
-function Who({ c, today }: { c: Contact | null; today: string }) {
-  if (!c) return <span className="text-tertiary">Nobody</span>;
-  return (
-    <span className="block truncate" title={[c.title, c.phone, c.email].filter(Boolean).join(" · ") || undefined}>
-      {c.name}
-      {isAway(c, today) && <span className="text-muted-foreground"> · away</span>}
-    </span>
-  );
-}
-
 /**
  * Audit T-10. The SME directory in one place (D-022): who answers each subject area and who
- * covers for them, and everyone on it with a way to mark them away ahead of time.
- * The list itself comes from the SME import; gaps are named on Today.
+ * covers for them, and everyone on the roster. Everything on it is edited in place: click an
+ * owner or backup to change them, a name to edit the person, the row menu to rename or remove
+ * an area. The SME import still seeds it; gaps are named here and on Today.
  */
 export default function PeoplePage() {
-  const { areas, people } = directoryView(getDb());
+  const { areas, people, domains } = directoryView(getDb());
   const today = todayIso();
   const byDomain = Map.groupBy(areas, (a) => a.domain);
-  const away = people.filter((p) => isAway(p, today)).length;
-  const uncovered = areas.filter((a) => !a.owner || !a.backup).length;
+  const order = [...domains].sort((a, b) => label(a).localeCompare(label(b)));
+  const current = people.filter((p) => !p.left);
+  const picks = current.map((p) => ({ id: p.person_id, name: p.name }));
+  const away = current.filter((p) => isAway(p, today)).length;
+  const bare = order.filter((d) => !byDomain.has(d));
+  const uncovered = areas.filter((a) => !a.owner || !a.backup).length + bare.length;
+  const lines = LINE_OF_BUSINESS.filter((l) => l !== "TSI_CANADA");
 
-  if (areas.length === 0) {
+  if (people.length === 0) {
     return (
       <PageFrame width="split">
         <PageHeader title="People" />
         <EmptyState
           variant="panel"
           icon={<Users aria-hidden />}
-          title="No SME list loaded yet"
-          body="Once the subject-area list is imported, each area shows its owner and backup here, and anyone can be marked away."
+          title="Nobody on the list yet"
+          body="Add people here, or import the SME list. Each subject area then shows its owner and backup."
+          action={<PersonDialog trigger="add" save={savePerson} />}
         />
       </PageFrame>
     );
@@ -66,12 +65,12 @@ export default function PeoplePage() {
         title="People"
         meta={
           <>
-            {areas.length} subject areas · {people.length} people
+            {areas.length} subject areas · {current.length} people
             {away > 0 && ` · ${away} away`}
             {uncovered > 0 && (
               <>
                 {" · "}
-                <TextLink href="/today">
+                <TextLink href="#areas-h">
                   {uncovered} {uncovered === 1 ? "area needs" : "areas need"} an owner or backup
                 </TextLink>
               </>
@@ -81,50 +80,98 @@ export default function PeoplePage() {
       />
 
       <section aria-labelledby="areas-h" className="flex flex-col gap-3">
-        <SectionHeading id="areas-h" title="Subject areas" meta={areas.length} />
-        <Table className="table-fixed border-t border-border">
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">Subject area</TableHead>
-              <TableHead scope="col" className="w-[30%]">
-                Owner
-              </TableHead>
-              <TableHead scope="col" className="w-[30%]">
-                Backup
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          {[...byDomain.entries()].map(([domain, rows]) => (
-            <TableBody key={domain}>
-              <TableRow className="hover:bg-transparent">
-                <th scope="rowgroup" colSpan={3} className="h-row-head bg-surface-subtle px-(--cell-px) text-left text-meta font-medium text-muted-foreground">
-                  {label(domain)} <span className="font-normal text-tertiary tabular-nums">{rows.length}</span>
-                </th>
+        <SectionHeading
+          id="areas-h"
+          title="Subject areas"
+          meta={areas.length}
+          actions={<AddAreaButton domains={order} lines={lines} people={picks} act={createSubjectArea} />}
+        />
+        {bare.length > 0 && (
+          <p className="text-table text-muted-foreground">
+            Nobody covers{" "}
+            {bare.map((d, i) => (
+              <span key={d}>
+                {i > 0 && (i === bare.length - 1 ? " or " : ", ")}
+                <AddAreaButton as="link" domain={d} domains={order} lines={lines} people={picks} act={createSubjectArea} />
+              </span>
+            ))}{" "}
+            yet. Pick one to add a subject area and its owner.
+          </p>
+        )}
+        {areas.length > 0 && (
+          <Table className="table-fixed border-t border-border">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Subject area</TableHead>
+                <TableHead scope="col" className="w-[28%]">
+                  Owner
+                </TableHead>
+                <TableHead scope="col" className="w-[28%]">
+                  Backup
+                </TableHead>
+                <TableHead scope="col" className="w-10">
+                  <span className="sr-only">More</span>
+                </TableHead>
               </TableRow>
-              {rows.map((a) => (
-                <TableRow key={`${a.subject}|${a.line_of_business}`}>
-                  <TableCell className="max-w-0">
-                    <span className="block truncate">
-                      <span title={a.subject ?? undefined}>{subjectIn(domain, a.subject)}</span>
-                      {a.line_of_business && <span className="text-muted-foreground"> · {label(a.line_of_business)}</span>}
-                    </span>
-                  </TableCell>
-                  <TableCell className="max-w-0">
-                    <Who c={a.owner} today={today} />
-                  </TableCell>
-                  <TableCell className="max-w-0">
-                    <Who c={a.backup} today={today} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          ))}
-        </Table>
+            </TableHeader>
+            {order.filter((d) => byDomain.has(d)).map((domain) => {
+              const rows = byDomain.get(domain) ?? [];
+              return (
+                <TableBody key={domain}>
+                  <TableRow className="group hover:bg-transparent">
+                    <th scope="rowgroup" colSpan={4} className="h-row-head bg-surface-subtle px-(--cell-px) text-left text-meta font-medium text-muted-foreground">
+                      <span className="flex items-center justify-between gap-2">
+                        <span>
+                          {label(domain)} <span className="font-normal text-tertiary tabular-nums">{rows.length}</span>
+                        </span>
+                        <AddAreaButton domain={domain} domains={order} lines={lines} people={picks} act={createSubjectArea} />
+                      </span>
+                    </th>
+                  </TableRow>
+                  {rows.map((a) => (
+                    <TableRow key={`${a.subject}|${a.line_of_business}`}>
+                      <TableCell className="max-w-0">
+                        <span className="block truncate">
+                          <span title={a.subject ?? undefined}>{subjectIn(domain, a.subject)}</span>
+                          {a.line_of_business && <span className="text-muted-foreground"> · {label(a.line_of_business)}</span>}
+                          {a.left.length > 0 && <span className="text-muted-foreground"> · {a.left.join(" and ")} left</span>}
+                        </span>
+                      </TableCell>
+                      {(["primary", "backup"] as const).map((role) => {
+                        const c = role === "primary" ? a.owner : a.backup;
+                        return (
+                          <TableCell key={role} className="max-w-0 py-1">
+                            <CoverCell
+                              area={a}
+                              role={role}
+                              current={c && { id: c.person_id, name: c.name, title: [c.title, c.phone, c.email].filter(Boolean).join(" · ") || null }}
+                              away={!!c && isAway(c, today)}
+                              people={picks}
+                              act={setAreaCover}
+                            />
+                          </TableCell>
+                        );
+                      })}
+                      <TableCell className="py-1 text-right">
+                        <AreaMenu area={a} rename={renameArea} remove={removeArea} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              );
+            })}
+          </Table>
+        )}
       </section>
 
       <section aria-labelledby="people-h" className="flex flex-col gap-3">
         {/* The rule sits with the control it governs, not in an intro paragraph. */}
-        <SectionHeading id="people-h" title="Everyone on the list" meta="Marking someone away sends their questions to the backup until they’re back." />
+        <SectionHeading
+          id="people-h"
+          title="Everyone"
+          meta="Click a name to edit it. Marking someone away sends their questions to the backup until they’re back."
+          actions={<PersonDialog trigger="add" save={savePerson} />}
+        />
         {/* On a phone the row keeps the name and the away control; the counts are on the subject areas above. */}
         <Table className="min-w-[48rem] table-fixed border-t border-border max-sm:min-w-0">
           <TableHeader>
@@ -150,7 +197,7 @@ export default function PeoplePage() {
                 <TableCell className="max-w-0">
                   <span className="flex min-w-0 items-center gap-2" title={[p.title, p.phone, p.email].filter(Boolean).join(" · ") || undefined}>
                     <Avatar name={p.name} size="sm" />
-                    <span className="truncate font-medium">{p.name}</span>
+                    <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs }} save={savePerson} setLeft={setPersonLeft} />
                   </span>
                 </TableCell>
                 <TableCell className="max-w-0 max-sm:hidden">
@@ -159,7 +206,11 @@ export default function PeoplePage() {
                 <TableCell className="text-right max-sm:hidden">{p.owns || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell className="text-right max-sm:hidden">{p.backs || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell className="py-1 text-right">
-                  <AwayControl personId={p.person_id} name={p.name} awayUntil={p.away_until} today={today} setAway={setPersonAway} />
+                  {p.left ? (
+                    <span className="pr-2.5 text-muted-foreground">Left</span>
+                  ) : (
+                    <AwayControl personId={p.person_id} name={p.name} awayUntil={p.away_until} today={today} setAway={setPersonAway} />
+                  )}
                 </TableCell>
               </TableRow>
             ))}
