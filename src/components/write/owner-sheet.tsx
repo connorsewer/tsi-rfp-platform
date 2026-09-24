@@ -33,6 +33,8 @@ export function OwnerSheet({
   people,
   assignGroup,
   fill,
+  open: openProp,
+  onOpenChange,
 }: {
   rfpId: string;
   actorName: string;
@@ -44,8 +46,14 @@ export function OwnerSheet({
   people: OwnerPerson[];
   assignGroup: (rfp_id: string, formData: FormData) => Promise<ActResult>;
   fill: (rfp_id: string) => Promise<ActResult>;
+  /** Audit W-12: opened from the list's menu, the sheet has no row of its own. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = openProp ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const [group, setGroup] = useState("");
   const [owner, setOwner] = useState("");
   const [reason, setReason] = useState("");
@@ -68,11 +76,7 @@ export function OwnerSheet({
   const missing = !group ? "Choose which questions." : !owner ? "Choose a person." : null;
   const assignedCount = total - unassigned;
 
-  return (
-    <div className="flex items-center gap-2 text-xs">
-      <span className="min-w-0 flex-1 truncate text-tertiary">
-        {unassigned === 0 ? "All have an owner" : `${assignedCount} of ${total} with an owner`}
-      </span>
+  const sheet = (
       <Sheet
         open={open}
         onOpenChange={(next) => {
@@ -80,7 +84,9 @@ export function OwnerSheet({
           if (!next) reset();
         }}
       >
-        <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">Assign owners</SheetTrigger>
+        {!controlled && (
+          <SheetTrigger className="shrink-0 text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">Assign owners</SheetTrigger>
+        )}
         <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Question owners</SheetTitle>
@@ -183,6 +189,14 @@ export function OwnerSheet({
           </form>
         </SheetContent>
       </Sheet>
+  );
+  if (controlled) return sheet;
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="min-w-0 flex-1 truncate text-tertiary">
+        {unassigned === 0 ? "All have an owner" : `${assignedCount} of ${total} with an owner`}
+      </span>
+      {sheet}
     </div>
   );
 }
