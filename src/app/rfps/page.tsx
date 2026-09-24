@@ -5,7 +5,7 @@ import { people } from "@/lib/domain/schema";
 import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { openActs } from "@/lib/today/acts";
+import { requestActs } from "@/lib/shell/state";
 
 export const metadata = { title: "RFPs · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default function RfpsPage() {
   const db = getDb();
   const now = new Date();
-  const rows = portfolioRows(db, now, openActs(db, DEMO_ACTOR_ID, now));
+  const rows = portfolioRows(db, now, requestActs(DEMO_ACTOR_ID));
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
   return (
     <PortfolioView

@@ -261,7 +261,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                     </TableHead>
                   )}
                   <TableHead scope="col" className="text-right @max-[40rem]:hidden">
-                    Chunks
+                    Passages
                   </TableHead>
                   <TableHead scope="col">
                     <span className="sr-only">Text</span>

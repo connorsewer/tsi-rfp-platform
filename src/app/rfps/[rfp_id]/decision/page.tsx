@@ -149,7 +149,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     <span className="inline-flex items-baseline gap-2">
       {level && <span className="text-meta font-medium text-muted-foreground">{label(level)}</span>}
       {typeof scores[d] === "number" ? (
-        <Meter value={scores[d]!} max={5} label="Judge score" valueText={`${scores[d]!.toFixed(2)} of 5`} barClassName="w-14 self-center" />
+        <Meter value={scores[d]!} max={5} label="Fit score" valueText={`${scores[d]!.toFixed(2)} of 5`} barClassName="w-14 self-center" />
       ) : (
         <span className="text-meta text-tertiary">Not scored</span>
       )}

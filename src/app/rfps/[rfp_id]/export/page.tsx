@@ -224,31 +224,34 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
           }
         />
         <Quiet>What this RFP would send to Zoho&rsquo;s RFP record. {preview.note} Zoho isn&rsquo;t connected, so its current values aren&rsquo;t shown.</Quiet>
-        <Table className="min-w-[40rem] border-t border-border" aria-label="Zoho field preview">
-          <TableHeader>
-            <TableRow>
-              {["Field", "Value here", "Zoho field", "On conflict"].map((h) => (
-                <TableHead key={h} scope="col">
-                  {h}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {preview.rows.map((row) => (
-              <TableRow key={row.field}>
-                <th scope="row" className="h-(--row-h) px-(--cell-px) py-1.5 text-left align-middle font-medium whitespace-nowrap">
-                  {row.field}
-                </th>
-                <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
-                <TableCell className="text-muted-foreground">
-                  {row.zoho_module === "unmapped" ? "Unmapped" : row.zoho_field === "unmapped" ? `${row.zoho_module}, field not confirmed` : `${row.zoho_module} · ${row.zoho_field}`}
-                </TableCell>
-                <TableCell className="text-muted-foreground">{row.conflict_policy.replace(/_/g, " ")}</TableCell>
+        <details className="group">
+          <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
+          <Table className="min-w-[40rem] border-t border-border" aria-label="Zoho field preview">
+            <TableHeader>
+              <TableRow>
+                {["Field", "Value here", "Zoho field", "On conflict"].map((h) => (
+                  <TableHead key={h} scope="col">
+                    {h}
+                  </TableHead>
+                ))}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {preview.rows.map((row) => (
+                <TableRow key={row.field}>
+                  <th scope="row" className="h-(--row-h) px-(--cell-px) py-1.5 text-left align-middle font-medium whitespace-nowrap">
+                    {row.field}
+                  </th>
+                  <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.zoho_module === "unmapped" ? "Unmapped" : row.zoho_field === "unmapped" ? `${row.zoho_module}, field not confirmed` : `${row.zoho_module} · ${row.zoho_field}`}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{row.conflict_policy.replace(/_/g, " ")}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </details>
       </section>
     </PageFrame>
   );

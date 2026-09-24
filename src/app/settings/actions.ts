@@ -44,11 +44,11 @@ export async function loadDemoPackages(): Promise<ActionResult> {
       const result = await loadDemoPackage(db, name, { correlation_id });
       loaded.push(`${name} (${result.package_item_ids.length} files)`);
     } catch (error) {
-      revalidatePath("/work");
+      revalidatePath("/today");
       return { ok: false, message: `Stopped at ${name}: ${error instanceof Error ? error.message : String(error)}` };
     }
   }
-  revalidatePath("/work");
+  revalidatePath("/today");
   revalidatePath("/rfps");
   return { ok: true, message: `Loaded ${loaded.join(", ")}.` };
 }

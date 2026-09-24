@@ -177,14 +177,17 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           />
           {data.event.reason && <p className="text-table text-pretty whitespace-pre-wrap">{data.event.reason}</p>}
           {meta.length > 0 && (
-            <dl className="flex flex-col gap-1 border-t border-border pt-3 text-xs">
-              {meta.map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2">
-                  <dt className="text-muted-foreground">{label(k)}</dt>
-                  <dd className="font-mono break-words">{typeof v === "string" && /^[a-z]+(_[a-z]+)*$/.test(v) ? label(v) : typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : JSON.stringify(v)}</dd>
-                </div>
-              ))}
-            </dl>
+            <details className="border-t border-border pt-3 text-xs">
+              <summary className="cursor-default rounded-xs text-muted-foreground hover:text-foreground focus-visible:focus-ring">Details</summary>
+              <dl className="mt-2 flex flex-col gap-1">
+                {meta.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-muted-foreground">{label(k)}</dt>
+                    <dd className="font-mono break-words">{typeof v === "string" && /^[a-z]+(_[a-z]+)*$/.test(v) ? label(v) : typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : JSON.stringify(v)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           )}
           <div className="flex flex-wrap gap-3 text-table">
             {data.home && (

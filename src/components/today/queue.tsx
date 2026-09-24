@@ -164,7 +164,7 @@ export function OrderRule() {
         How this is ordered
       </summary>
       <p className="mt-2 text-pretty">
-        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. Overdue acts sit in due today. RFP work with no date of its own is due by the RFP&rsquo;s next milestone; library upkeep is a weekly batch in anytime and never outranks RFP work. Inside a group, the earliest due date comes first; acts due at the same time follow the priority order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
+        Groups: {groups.slice(0, -1).join(", ")} and {groups.at(-1)}. RFP work with no date of its own is due by the RFP&rsquo;s next milestone; library upkeep is a weekly batch in anytime and never outranks RFP work. Inside a group, the earliest due date comes first; acts due at the same time follow the priority order: {PRIORITIES.map((p) => PRIORITY_LABEL[p]).join(", ")}. There&rsquo;s no hidden score.
       </p>
     </details>
   );

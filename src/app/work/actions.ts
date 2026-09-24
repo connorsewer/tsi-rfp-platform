@@ -56,7 +56,7 @@ export async function createRfp(formData: FormData): Promise<CreateRfpResult> {
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
   });
-  revalidatePath("/work");
+  revalidatePath("/today");
   revalidatePath("/rfps");
   return { ok: true, rfp_id };
 }
@@ -124,7 +124,7 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
   });
 
   revalidatePath(`/rfps/${rfp_id}`);
-  revalidatePath("/work");
+  revalidatePath("/today");
   revalidatePath("/rfps");
   return { ok: true };
 }

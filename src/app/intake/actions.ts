@@ -35,7 +35,6 @@ function refresh(intake_event_id?: string) {
   revalidatePath("/", "layout");
   revalidatePath("/intake");
   if (intake_event_id) revalidatePath(`/intake/${intake_event_id}`);
-  revalidatePath("/work");
   revalidatePath("/rfps");
 }
 

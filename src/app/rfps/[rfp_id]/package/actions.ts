@@ -20,7 +20,6 @@ function refresh(rfp_id: string): void {
   revalidatePath(`/rfps/${rfp_id}/package`);
   revalidatePath(`/rfps/${rfp_id}/extraction`);
   revalidatePath(`/rfps/${rfp_id}/timeline`);
-  revalidatePath("/work");
 }
 
 /**
@@ -56,6 +55,8 @@ export async function inventory(rfp_id: string): Promise<PackageActionResult> {
 export interface AddFilesActionResult {
   ok: boolean;
   message: string;
+  /** The inventory restarted on its own so the new files get typed. */
+  inventory_started?: boolean;
   added?: Array<{
     name: string;
     /** When the earlier file of the same name arrived; null for a new name. */
@@ -91,6 +92,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
     const n = result.added.length;
     return {
       ok: true,
+      inventory_started: !!typing,
       message: `Added ${n} ${n === 1 ? "file" : "files"}${replaced ? `, ${replaced} replacing an earlier copy` : ""}.${typing ? ` The inventory is running again so ${n === 1 ? "it's" : "they're"} typed.` : ` Run inventory again so ${n === 1 ? "it's" : "they're"} typed.`}`,
       added: result.added.map((a) => ({
         name: a.original_filename,

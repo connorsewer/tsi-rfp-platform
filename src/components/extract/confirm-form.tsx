@@ -3,6 +3,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { overlayOpen } from "@/components/tsi/unsaved-guard";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,7 @@ export function ConfirmForm({
   useEffect(() => {
     if (!keys) return;
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || overlayOpen()) return;
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         submit();

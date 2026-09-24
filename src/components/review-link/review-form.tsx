@@ -4,6 +4,7 @@ import { CHOICE_INPUT } from "@/components/tsi/human-act";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { overlayOpen } from "@/components/tsi/unsaved-guard";
 import { markersForEditing } from "@/components/write/citations";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -102,6 +103,7 @@ export function ReviewLinkForm({
   // 1 to 5 pick one of the other outcomes, E jumps to the editor, ⌘↵ records (desktop).
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || overlayOpen()) return;
       const t = e.target as HTMLElement | null;
       const typing = !!t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
