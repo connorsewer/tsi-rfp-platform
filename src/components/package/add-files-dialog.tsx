@@ -27,10 +27,16 @@ export function AddFilesDialog({
   rfpId,
   actorId,
   submit,
+  defaultNote,
+  asLink,
 }: {
   rfpId: string;
   actorId: string;
   submit: (rfp_id: string, formData: FormData) => Promise<AddFilesActionResult>;
+  /** Prefills the note, e.g. the name of a file the inventory suspects is missing. */
+  defaultNote?: string;
+  /** A quiet text trigger for a line of a list, instead of the toolbar button. */
+  asLink?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
@@ -50,10 +56,14 @@ export function AddFilesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="outline" />}>
-        <FilePlus2 aria-hidden />
-        Add files
-      </DialogTrigger>
+      {asLink ? (
+        <DialogTrigger className="rounded-xs text-xs text-link underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-focus">Add files</DialogTrigger>
+      ) : (
+        <DialogTrigger render={<Button variant="outline" />}>
+          <FilePlus2 aria-hidden />
+          Add files
+        </DialogTrigger>
+      )}
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
@@ -136,7 +146,7 @@ export function AddFilesDialog({
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
-              <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
+              <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} defaultValue={defaultNote?.slice(0, ADD_FILES_NOTE_MAX)} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
               <p id="add-files-note-help" className="text-xs text-muted-foreground">
                 Optional. Kept on the record with each file.
               </p>

@@ -1,23 +1,38 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Cpu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { label } from "@/components/rfp/labels";
+import { Avatar } from "@/components/tsi/avatar";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { TextLink } from "@/components/tsi/text-link";
+import { Input } from "@/components/ui/input";
+import { Toggle } from "@/components/ui/toggle";
 import { TimelineExport, type ExportRow } from "@/app/rfps/[rfp_id]/timeline/export-button";
 import type { ActivityRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
-const LINK = "text-link underline decoration-link/40 underline-offset-2 hover:decoration-link";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TD = "border-b border-border px-(--cell-px) py-2 align-top";
+const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const dayKey = (iso: string) => new Date(iso).toDateString();
+function dayLabel(iso: string): string {
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return "Today";
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+}
 const whenFull = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long" });
 const usd = (n: number, digits = 2) => `$${n.toFixed(digits)}`;
 
@@ -102,30 +117,33 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
 
   if (rows.length === 0) {
     return (
-      <p className="px-6 py-8 text-[13px] text-muted-foreground">
-        No events yet. Load a package or record a decision and the trail starts here.{" "}
-        <Link href={`/rfps/${rfpId}/package`} className={LINK}>
-          Go to Package
-        </Link>
-      </p>
+      <EmptyState
+        variant="panel"
+        className="px-6"
+        title="No activity yet"
+        body="Every act on this RFP lands here, in order, and nothing is ever edited or removed. Load a package or record a decision to start the trail."
+        action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Package</TextLink>}
+      />
     );
   }
 
-  const cols = ai ? 10 : 7;
+  const cols = ai ? 9 : 5;
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
-        <p className="text-[13px]">
-          {rows.length} {rows.length === 1 ? "event" : "events"} · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent
-          <span className="text-muted-foreground"> · append-only, nothing here is edited or removed</span>
+      <div className="flex shrink-0 flex-col gap-3 px-6 pt-4 pb-3">
+        <p className="text-table text-muted-foreground tabular-nums" title="Append-only: nothing here is edited or removed">
+          <span className="text-foreground">
+            {rows.length} {rows.length === 1 ? "event" : "events"}
+          </span>{" "}
+          · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
           <FacetMenu name="Event" value={p.family} options={families} onChange={(v) => void setP({ family: v })} labelFor={familyLabel} />
           {p.correlation_id && (
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-activity bg-selection pr-1 pl-2 text-[13px]">
-              One run: <span className="font-mono text-xs">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
-              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="grid size-5 place-items-center rounded-xs hover:bg-surface-hover">
+            <span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-strong bg-surface-selected pr-1 pl-2 text-table">
+              One run <span className="font-mono text-meta text-muted-foreground">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
+              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="grid size-5 place-items-center rounded-xs outline-none hover:bg-surface-hover focus-visible:focus-ring">
                 <X aria-hidden className="size-3.5" />
               </button>
             </span>
@@ -133,61 +151,44 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
           <label className="relative">
             <span className="sr-only">Find an event</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              ref={findRef}
-              value={p.q ?? ""}
-              onChange={(e) => void setP({ q: e.target.value || null })}
-              placeholder="Find"
-              className="h-7 w-48 rounded-sm border border-border-strong bg-surface pr-2 pl-7 text-[13px] outline-offset-1 placeholder:text-tertiary focus-visible:outline-2 focus-visible:outline-focus"
-            />
+            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7" />
           </label>
-          <button
-            type="button"
-            aria-pressed={ai}
-            onClick={() => void setP({ ai: ai ? null : "1" })}
-            className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] outline-offset-1 focus-visible:outline-2 focus-visible:outline-focus",
-              ai ? "border-activity bg-selection font-medium" : "border-border-strong bg-surface text-muted-foreground hover:text-foreground",
-            )}
-          >
+          <Toggle variant="outline" size="sm" pressed={ai} onPressedChange={(on) => void setP({ ai: on ? "1" : null })}>
             AI run detail <KbdHint>A</KbdHint>
-          </button>
+          </Toggle>
           <span className="ml-auto flex items-center gap-3">
-            {filtered && <span className="text-xs text-muted-foreground tabular-nums">{shown.length} shown</span>}
+            {filtered && <span className="text-meta text-muted-foreground tabular-nums">{shown.length} shown</span>}
             <TimelineExport rows={shown.map(toExport)} rfpId={rfpId} withAiRuns={ai} />
           </span>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className={cn("w-full table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]", ai ? "min-w-[1240px]" : "min-w-[960px]")} aria-label="Workflow events">
+        <table className={cn("w-full table-fixed border-separate border-spacing-0 text-table tabular-nums", ai ? "min-w-[1180px]" : "min-w-[860px]")} aria-label="Workflow events">
           <thead>
             <tr>
-              <th scope="col" className={cn(TH, "w-[130px] pl-6")} aria-sort={asc ? "ascending" : "descending"}>
-                <button type="button" onClick={() => void setP({ order: asc ? null : "asc" })} className="inline-flex items-center gap-1 hover:text-foreground">
+              <th scope="col" className={cn(TH, "w-[104px] pl-6")} aria-sort={asc ? "ascending" : "descending"}>
+                <button type="button" onClick={() => void setP({ order: asc ? null : "asc" })} className="inline-flex items-center gap-1 rounded-xs outline-none hover:text-foreground focus-visible:focus-ring">
                   Time {asc ? <ArrowUp aria-hidden className="size-3" /> : <ArrowDown aria-hidden className="size-3" />}
                 </button>
               </th>
-              <th scope="col" className={cn(TH, "w-[190px]")}>
-                Actor
+              <th scope="col" className={cn(TH, "w-[180px]")}>
+                Who
               </th>
-              <th scope="col" className={cn(TH, "w-[240px]")}>
+              <th scope="col" className={cn(TH, "w-[300px]")}>
                 Event
-              </th>
-              <th scope="col" className={cn(TH, "w-[170px]")}>
-                State change
               </th>
               <th scope="col" className={cn(TH, "w-auto")}>
                 Reason
               </th>
-              <th scope="col" className={cn(TH, "w-[90px]")}>
+              <th scope="col" className={cn(TH, ai ? "w-[90px]" : "w-[100px] pr-6")}>
                 Opens
-              </th>
-              <th scope="col" className={cn(TH, ai ? "w-[120px]" : "w-[130px] pr-6")}>
-                Run
               </th>
               {ai && (
                 <>
-                  <th scope="col" className={cn(TH, "w-[150px]")}>
+                  <th scope="col" className={cn(TH, "w-[130px]")}>
+                    Run
+                  </th>
+                  <th scope="col" className={cn(TH, "w-[160px]")}>
                     Provider and model
                   </th>
                   <th scope="col" className={cn(TH, "w-[80px] text-right")}>
@@ -211,71 +212,96 @@ export function ActivityView({ rfpId, rows, runs, spend }: { rfpId: string; rows
                 </td>
               </tr>
             )}
-            {shown.map((r) => {
+            {shown.map((r, i) => {
               const on = r.sequence === cursor || p.ev === `event:${r.sequence}` || (!!r.run && p.ev === `run:${r.run.ai_run_id}`);
+              const newDay = i === 0 || dayKey(shown[i - 1].event_at) !== dayKey(r.event_at);
               return (
-                <tr
-                  key={r.sequence}
-                  data-row={r.sequence}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest("a,button,input")) return;
-                    open(r.sequence);
-                  }}
-                  className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
-                >
-                  <td className={cn(TD, "pl-6 whitespace-nowrap text-muted-foreground tabular-nums", on && "shadow-[inset_2px_0_0_var(--activity)]")} title={whenFull(r.event_at)}>
-                    {when(r.event_at)}
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
-                    {r.person ? <span className="block truncate">{r.person}</span> : <span className="block truncate font-mono text-xs">{r.actor_id}</span>}
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
-                    <span className="block truncate font-medium" title={r.event_type}>
-                      {r.label}
-                    </span>
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
-                    {(r.previous_state || r.new_state) && (
-                      <span className="block truncate">
-                        {r.previous_state ? label(r.previous_state) : "None"} <span aria-hidden>→</span>
-                        <span className="sr-only">to</span> {label(r.new_state)}
-                      </span>
-                    )}
-                  </td>
-                  <td className={cn(TD, "max-w-0 text-muted-foreground")}>
-                    {r.reason && (
-                      <span className="line-clamp-2 text-pretty" title={r.reason}>
-                        {r.reason}
-                      </span>
-                    )}
-                  </td>
-                  <td className={TD}>
-                    {r.home && (
-                      <Link href={r.home.href} className={LINK}>
-                        {r.home.stage}
-                      </Link>
-                    )}
-                  </td>
-                  <td className={cn(TD, "max-w-0", !ai && "pr-6")}>
-                    <button type="button" title="Show only this run (R)" onClick={() => void setP({ correlation_id: r.correlation_id })} className={cn(LINK, "block max-w-full truncate font-mono text-xs")}>
-                      {r.correlation_id}
-                    </button>
-                  </td>
-                  {ai && (
-                    <>
-                      <td className={cn(TD, "max-w-0")}>
-                        {r.run && (
-                          <Link href={`?ev=run:${r.run.ai_run_id}`} scroll={false} className="block truncate">
-                            <span className={LINK}>{label(r.run.provider)}</span>
-                            <span className="block truncate font-mono text-xs text-muted-foreground">{r.run.model_id}</span>
-                          </Link>
-                        )}
-                      </td>
-                      <td className={cn(TD, "text-right tabular-nums")}>{r.run ? r.run.tokens.toLocaleString("en-US") : null}</td>
-                      <td className={cn(TD, "pr-6 text-right tabular-nums")}>{r.run ? r.run.cost_usd === null ? <span className="text-muted-foreground">Unpriced</span> : usd(r.run.cost_usd) : null}</td>
-                    </>
+                <Fragment key={r.sequence}>
+                  {newDay && (
+                    <tr>
+                      <th scope="colgroup" colSpan={cols} className="border-b border-border bg-surface px-6 pt-4 pb-1.5 text-left text-meta font-semibold text-foreground">
+                        {dayLabel(r.event_at)}
+                      </th>
+                    </tr>
                   )}
-                </tr>
+                  <tr
+                    data-row={r.sequence}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("a,button,input")) return;
+                      open(r.sequence);
+                    }}
+                    className={cn("cursor-pointer transition-colors duration-(--dur-1)", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                  >
+                    <td className={cn(TD, "pl-6 whitespace-nowrap text-muted-foreground", on && "shadow-[inset_2px_0_0_var(--activity)]")} title={whenFull(r.event_at)}>
+                      {time(r.event_at)}
+                    </td>
+                    <td className={cn(TD, "max-w-0")}>
+                      {r.person ? (
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Avatar name={r.person} size="sm" />
+                          <span className="truncate">{r.person}</span>
+                        </span>
+                      ) : (
+                        <span className="flex min-w-0 items-center gap-2 text-muted-foreground" title={r.actor_id}>
+                          <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
+                            <Cpu className="size-3" />
+                          </span>
+                          <span className="truncate">{ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)}</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className={cn(TD, "max-w-0")}>
+                      <span className="block truncate" title={r.event_type}>
+                        {r.label}
+                      </span>
+                      {(r.previous_state || r.new_state) && (
+                        <span className="block truncate text-meta text-muted-foreground">
+                          {r.previous_state ? (
+                            <>
+                              {label(r.previous_state)} <span aria-hidden>→</span>
+                              <span className="sr-only">to</span> {label(r.new_state)}
+                            </>
+                          ) : (
+                            `Now ${label(r.new_state).toLowerCase()}`
+                          )}
+                        </span>
+                      )}
+                    </td>
+                    <td className={cn(TD, "max-w-0 text-muted-foreground")}>
+                      {r.reason && (
+                        <span className="line-clamp-2 text-pretty" title={r.reason}>
+                          {r.reason}
+                        </span>
+                      )}
+                    </td>
+                    <td className={cn(TD, !ai && "pr-6")}>
+                      {r.home && (
+                        <Link href={r.home.href} className={LINK}>
+                          {r.home.stage}
+                        </Link>
+                      )}
+                    </td>
+                    {ai && (
+                      <>
+                        <td className={cn(TD, "max-w-0")}>
+                          <button type="button" title="Show only this run (R)" onClick={() => void setP({ correlation_id: r.correlation_id })} className={cn(LINK, "block max-w-full truncate font-mono text-meta")}>
+                            {r.correlation_id}
+                          </button>
+                        </td>
+                        <td className={cn(TD, "max-w-0")}>
+                          {r.run && (
+                            <Link href={`?ev=run:${r.run.ai_run_id}`} scroll={false} className="block truncate rounded-xs outline-none focus-visible:focus-ring">
+                              <span className="text-link hover:underline">{label(r.run.provider)}</span>
+                              <span className="block truncate font-mono text-meta text-muted-foreground">{r.run.model_id}</span>
+                            </Link>
+                          )}
+                        </td>
+                        <td className={cn(TD, "text-right")}>{r.run ? r.run.tokens.toLocaleString("en-US") : null}</td>
+                        <td className={cn(TD, "pr-6 text-right")}>{r.run ? r.run.cost_usd === null ? <span className="text-muted-foreground">Unpriced</span> : usd(r.run.cost_usd) : null}</td>
+                      </>
+                    )}
+                  </tr>
+                </Fragment>
               );
             })}
           </tbody>

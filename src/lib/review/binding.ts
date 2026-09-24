@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
 import { ai_runs } from "@/lib/domain/schema";
+import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
 
 /**
@@ -45,14 +46,13 @@ export async function bindingCheck(
   answer: string,
   opts: { rfp_id: string | null; correlation_id: string },
 ): Promise<BindingRead | null> {
-  try {
-    const result = await gateway.judge(bindingState(requirement, answer), [BINDING_QUESTION], opts);
-    const read = result.answers.find((a) => a.id === "binding");
-    if (!read || read.kind !== "noul") return null;
-    return { probability: read.probability, calibrated: result.calibrated, usage: result.usage };
-  } catch {
-    return null;
-  }
+  return (
+    (await advisory(async () => {
+      const result = await gateway.judge(bindingState(requirement, answer), [BINDING_QUESTION], { ...opts, cache: true });
+      const probability = readNoul(result, "binding");
+      return probability === null ? null : { probability, calibrated: result.calibrated, usage: result.usage };
+    })) ?? null
+  );
 }
 
 /**

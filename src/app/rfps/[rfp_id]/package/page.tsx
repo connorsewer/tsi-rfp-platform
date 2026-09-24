@@ -10,7 +10,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { StatePill } from "@/components/tsi/state-pill";
 import { getDb } from "@/lib/domain/db";
-import { document_chunks, package_items, people, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, extracted_fields, package_items, people, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { packageChanges } from "@/lib/ingest/add-files";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
@@ -42,8 +42,11 @@ const TD = "h-(--row-h) border-b border-border px-(--cell-px) whitespace-nowrap"
  * docs/ui/pages/package.md Files (WO-UI-23). Completeness and the attestation on the left,
  * the file table on the right; a file's text opens in the evidence panel.
  */
-export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/package">) {
+export default async function FilesPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/package">) {
   const { rfp_id } = await params;
+  // "Note as a gap" on a suspected-missing line: the attestation opens with that name in its known gaps.
+  const gapParam = (await searchParams).gap;
+  const gap = typeof gapParam === "string" && gapParam.trim() ? gapParam.trim().slice(0, 200) : null;
   const db = getDb();
 
   const rfp = db.select({ state: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -75,16 +78,30 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
 
   const state = rfp?.state ?? "not_started";
   const extractionOpen = canStartExtraction(db, rfp_id);
+  const extracted = !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get();
+  // Audit D-04: one status line that agrees with the record. The stored state can say attested
+  // with no attestation on file (seeded or older data); the record wins, and the pill is left out.
+  const pillAgrees = !!checklist || state !== "complete_attested";
+  const extractionLine = extracted ? null : extractionOpen ? "Extraction can start." : "Extraction starts after a person attests the package.";
+  const filesSinceAttest = checklist ? changes.since_attestation.length : 0;
+  // The attestation form stays folded once there's a record, until files arrive after it or a gap is being noted.
+  const attestOpen = !checklist || filesSinceAttest > 0 || !!gap;
+  // Columns with nothing to say are left out.
+  const showVersion = items.some((i) => i.version_status !== "unknown" || changes.superseded_by.has(i.package_item_id));
+  const showPages = items.some((i) => i.page_count !== null);
+  const showSize = items.some((i) => i.size_bytes !== null);
   const defaults: ChecklistDefaults | null = checklist
     ? {
         portal_name: checklist.portal_name,
         portal_url: checklist.portal_url,
         checks: Object.fromEntries(PORTAL_CHECK_LABELS.map(([key]) => [key, checklist[key]])),
         package_complete: checklist.package_complete,
-        known_gaps: checklist.known_gaps,
+        known_gaps: gap && !checklist.known_gaps.includes(gap) ? [...checklist.known_gaps, gap] : checklist.known_gaps,
         access_blockers: checklist.access_blockers,
       }
-    : null;
+    : gap
+      ? { portal_name: "", portal_url: "", checks: {}, package_complete: false, known_gaps: [gap], access_blockers: [] }
+      : null;
 
   return (
     <div className="@container">
@@ -94,14 +111,17 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
             <h2 id="complete-h" className="text-[13px] font-semibold">
               Completeness
             </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatePill state={state} done={state === "complete_attested"} />
-              <span className="text-[13px] text-muted-foreground">{extractionOpen ? "Extraction can start." : "Extraction starts after a person attests the package."}</span>
-            </div>
+            {(pillAgrees || extractionLine) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {pillAgrees && <StatePill state={state} done={state === "complete_attested"} />}
+                {extractionLine && <span className="text-[13px] text-muted-foreground">{extractionLine}</span>}
+              </div>
+            )}
             {checklist ? (
               <div className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
                 <p>
                   Attested by <b className="font-medium">{actorName(checklist.attested_by, roster)}</b> on {formatDateTime(checklist.attested_at)}
+                  {filesSinceAttest > 0 && `, before ${filesSinceAttest === 1 ? "one file" : `${filesSinceAttest} files`} arrived`}
                 </p>
                 {checklist.known_gaps.length > 0 && <p className="text-muted-foreground">Known gaps: {checklist.known_gaps.join("; ")}</p>}
                 {checklist.access_blockers.length > 0 && <p className="text-muted-foreground">Access blockers: {checklist.access_blockers.join("; ")}</p>}
@@ -118,27 +138,51 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
                 The inventory suspects these are missing
               </h2>
               <ul className="flex flex-col gap-1 text-[13px]">
-                {suspectedMissing.map((name) => (
-                  <li key={name} className="flex items-start gap-2 text-pretty">
-                    <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-gov-unverified" />
-                    {name}
-                  </li>
-                ))}
+                {suspectedMissing.map((name) => {
+                  const noted = !!checklist?.known_gaps.some((g) => g.toLowerCase().includes(name.toLowerCase()));
+                  return (
+                    <li key={name} className="flex items-start gap-2 text-pretty">
+                      <CircleDashed aria-hidden className="mt-0.5 size-3.5 shrink-0 text-gov-unverified" />
+                      <span className="min-w-0 flex-1">
+                        {name}
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs">
+                          <AddFilesDialog rfpId={rfp_id} actorId={DEMO_ACTOR_ID} submit={addFiles} defaultNote={name} asLink />
+                          {noted ? (
+                            <span className="text-muted-foreground">Noted as a gap</span>
+                          ) : (
+                            <Link href={`?gap=${encodeURIComponent(name)}#attest-h`} className="text-link underline-offset-2 hover:underline">
+                              Note as a gap
+                            </Link>
+                          )}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )}
 
-          <section aria-labelledby="attest-h" className="flex flex-col gap-3 border-t border-border pt-4">
-            <div>
+          <details open={attestOpen} className="group flex flex-col gap-3 border-t border-border pt-4">
+            <summary className="cursor-pointer list-none rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
               <h2 id="attest-h" className="text-[13px] font-semibold">
                 {checklist ? "Attest again" : "Attest the package"}
+                {checklist && <span className="ml-1.5 font-normal text-link group-open:hidden">Show</span>}
               </h2>
               <p className="mt-0.5 text-xs text-pretty text-muted-foreground">
-                {checklist ? "Starts from the last record. A new attestation is a new row; the earlier ones are kept." : "Nine checks, the gaps you know about and the blockers you hit. The attestation is what unlocks extraction."}
+                {!checklist
+                  ? "Nine checks, the gaps you know about and the blockers you hit. The attestation is what unlocks extraction."
+                  : gap
+                    ? `Adds "${gap}" to the known gaps. Check the rest and attest; the earlier record is kept.`
+                    : filesSinceAttest > 0
+                      ? "Files arrived after the last attestation. Starts from the last record; the earlier ones are kept."
+                      : "Starts from the last record. A new attestation is a new row; the earlier ones are kept."}
               </p>
+            </summary>
+            <div className="mt-3">
+              <AttestForm key={gap ?? "attest"} rfpId={rfp_id} actorId={DEMO_ACTOR_ID} defaults={defaults} submit={attest} />
             </div>
-            <AttestForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} defaults={defaults} submit={attest} />
-          </section>
+          </details>
         </aside>
 
         <section aria-labelledby="files-h" className="order-first flex min-w-0 flex-col gap-2 @min-[1000px]:order-none">
@@ -195,18 +239,24 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
                     <th scope="col" className={cn(TH, "text-left")}>
                       Type
                     </th>
-                    <th scope="col" className={cn(TH, "text-left")}>
-                      Version
-                    </th>
+                    {showVersion && (
+                      <th scope="col" className={cn(TH, "text-left")}>
+                        Version
+                      </th>
+                    )}
                     <th scope="col" className={cn(TH, "text-left")}>
                       Required
                     </th>
-                    <th scope="col" className={cn(TH, "text-right")}>
-                      Pages
-                    </th>
-                    <th scope="col" className={cn(TH, "text-right")}>
-                      Size
-                    </th>
+                    {showPages && (
+                      <th scope="col" className={cn(TH, "text-right")}>
+                        Pages
+                      </th>
+                    )}
+                    {showSize && (
+                      <th scope="col" className={cn(TH, "text-right")}>
+                        Size
+                      </th>
+                    )}
                     <th scope="col" className={cn(TH, "text-right")}>
                       Chunks
                     </th>
@@ -228,12 +278,14 @@ export default async function FilesPage({ params }: PageProps<"/rfps/[rfp_id]/pa
                         <td className={cn(TD, notInventoried.has(item.package_item_id) && "text-tertiary")}>
                           {notInventoried.has(item.package_item_id) ? "Not inventoried yet" : label(item.document_type)}
                         </td>
-                        <td className={TD} title={superseded ? "A later file with the same name replaces this one. Both are kept." : undefined}>
-                          {superseded ? "Superseded" : label(item.version_status)}
-                        </td>
+                        {showVersion && (
+                          <td className={TD} title={superseded ? "A later file with the same name replaces this one. Both are kept." : undefined}>
+                            {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">Not stated</span> : label(item.version_status)}
+                          </td>
+                        )}
                         <td className={cn(TD, !item.required_for_response && "text-muted-foreground")}>{item.required_for_response ? "Yes" : "No"}</td>
-                        <td className={cn(TD, "text-right tabular-nums")}>{item.page_count ?? <span className="text-tertiary">None</span>}</td>
-                        <td className={cn(TD, "text-right tabular-nums")}>{fileSize(item.size_bytes)}</td>
+                        {showPages && <td className={cn(TD, "text-right tabular-nums")}>{item.page_count ?? <span className="text-tertiary">—</span>}</td>}
+                        {showSize && <td className={cn(TD, "text-right tabular-nums")}>{fileSize(item.size_bytes)}</td>}
                         <td className={cn(TD, "text-right tabular-nums", !chunks && "text-tertiary")}>{chunks?.n ?? 0}</td>
                         <td className={TD}>
                           {chunks?.first ? (

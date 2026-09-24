@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { activatable } from "@/components/library/keys";
 import { Citation } from "@/components/rfp/citation";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 
@@ -43,7 +44,7 @@ export function CitationList({ refs, empty = "No citation", excerpts = false }: 
   );
 }
 
-/** Walks a list with J and K; Enter opens; Esc closes; / focuses find. Stands down while typing or in a dialog. */
+/** Walks a list with J and K; Enter opens (unless focus is on a button, link or control); Esc closes; / focuses find. Stands down while typing or in a dialog. */
 export function rowKeys(
   e: KeyboardEvent,
   opts: { ids: string[]; active: string | null; open: string | null; move: (id: string) => void; openRow: (id: string | null) => void; find?: () => void },
@@ -61,7 +62,7 @@ export function rowKeys(
     document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
     return true;
   }
-  if (e.key === "Enter" && active) {
+  if (e.key === "Enter" && active && !activatable(e.target)) {
     opts.openRow(active);
     return true;
   }
