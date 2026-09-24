@@ -26,7 +26,7 @@ function Tabs() {
   return (
     <SubNav
       label="Insights views"
-      className="h-8 min-w-0 shrink"
+      className="h-8 min-w-0 shrink overflow-x-auto [scrollbar-width:none]"
       items={INSIGHTS_VIEWS.map((v) => ({ href: v.key === "leadership" ? "/insights" : `/insights?view=${v.key}`, label: v.label, active: v === current }))}
     />
   );

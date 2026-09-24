@@ -1,7 +1,7 @@
 import { ClockAlert } from "lucide-react";
 import type { BidLoad, FunctionReply, FunctionWork, TeamInsights, WorkKind } from "@/lib/insights/team";
 import { cn } from "@/lib/utils";
-import { Card, Quiet, Tile, Tiles } from "./parts";
+import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast each answers. Grouped by
@@ -51,7 +51,19 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       </Tiles>
 
       {d.bids.length > 0 && (
-        <Card title="Bids by analyst" note="Live bids each person writes, and bids they submitted in the last 12 months">
+        <Card
+          title="Bids by analyst"
+          note="Live bids each person writes, and bids they submitted in the last 12 months"
+          legend={
+            <span className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
+              {BID_SERIES.map((s) => (
+                <Key key={s.key} color={s.color}>
+                  {s.label}
+                </Key>
+              ))}
+            </span>
+          }
+        >
           <BidBars bids={d.bids} />
         </Card>
       )}
@@ -71,76 +83,91 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
 function WorkBars({ work }: { work: FunctionWork[] }) {
   const max = Math.max(1, ...work.map((w) => w.total));
   return (
-    <ul className="flex flex-col gap-3.5">
+    <BarList label="Open work by function">
       {work.map((w) => {
         const parts = (Object.keys(KIND_WORDS) as WorkKind[]).filter((k) => w.counts[k] > 0).map((k) => count(w.counts[k], KIND_WORDS[k]));
         const people = w.people.length > 2 ? `${w.people.slice(0, 2).join(", ")} and ${w.people.length - 2} more` : w.people.join(", ");
         return (
-          <li key={w.fn} className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-table font-medium">
-                {w.fn}
-                {people && <span className="font-normal text-muted-foreground"> · {people}</span>}
-              </span>
-              <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{parts.join(", ")}</span>
-            </div>
-            <span aria-hidden className="block h-1.5 rounded-r-bar bg-data-1" style={{ width: `${Math.max(1.5, (w.total / max) * 100)}%` }} />
-          </li>
+          <BarRow
+            key={w.fn}
+            labelWidth="14rem"
+            title={people ? `${w.fn}: ${people}` : w.fn}
+            label={
+              <>
+                <span className="font-medium">{w.fn}</span>
+                {people && <span className="text-muted-foreground"> · {people}</span>}
+              </>
+            }
+            max={max}
+            segments={[{ value: w.total }]}
+            value={parts.join(", ")}
+          />
         );
       })}
-    </ul>
+    </BarList>
   );
 }
 
 function ReplyBars({ replies }: { replies: FunctionReply[] }) {
   const scale = Math.max(REPLY_TARGET_DAYS * 1.25, ...replies.map((r) => r.median_days)) * 1.05;
-  const line = (REPLY_TARGET_DAYS / scale) * 100;
   return (
-    <ul className="flex flex-col gap-3.5">
+    <BarList label="SME reply time by function">
       {replies.map((r) => {
         const slow = r.median_days > REPLY_TARGET_DAYS;
         return (
-          <li key={r.fn} className="flex flex-col gap-1">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-table font-medium">
-                {r.fn}
-                <span className="font-normal text-muted-foreground"> · {count(r.answered, ["answer", "answers"])}</span>
-              </span>
-              <span className={cn("flex shrink-0 items-center gap-1 text-meta tabular-nums", slow ? "font-medium text-foreground" : "text-muted-foreground")}>
+          <BarRow
+            key={r.fn}
+            labelWidth="14rem"
+            label={
+              <>
+                <span className="font-medium">{r.fn}</span>
+                <span className="text-muted-foreground"> · {count(r.answered, ["answer", "answers"])}</span>
+              </>
+            }
+            max={scale}
+            marker={REPLY_TARGET_DAYS / scale}
+            segments={[{ value: r.median_days }]}
+            value={
+              <span className={cn("inline-flex items-center gap-1", slow && "font-medium text-foreground")}>
                 {slow && <ClockAlert aria-hidden className="size-3" />}
                 {days(r.median_days)}
                 {slow && <span className="sr-only">, slower than {days(REPLY_TARGET_DAYS)}</span>}
               </span>
-            </div>
-            <span aria-hidden className="relative block h-1.5">
-              <span className="absolute inset-y-0 left-0 rounded-r-bar bg-data-1" style={{ width: `${Math.max(1.5, (r.median_days / scale) * 100)}%` }} />
-              <span className="absolute -inset-y-1 w-px bg-foreground/60" style={{ left: `${line}%` }} />
-            </span>
-          </li>
+            }
+          />
         );
       })}
-    </ul>
+    </BarList>
   );
 }
+
+/** IN-06: the two series the bids bars stack, named in the card's legend. */
+const BID_SERIES = [
+  { key: "live", label: "Live", color: "var(--data-1)" },
+  { key: "submitted", label: "Submitted in 12 months", color: "var(--data-3)" },
+] as const;
 
 function BidBars({ bids }: { bids: BidLoad[] }) {
   const max = Math.max(1, ...bids.map((b) => b.live + b.submitted_12m));
   return (
-    <ul className="grid gap-x-12 gap-y-3.5 @4xl:grid-cols-2">
+    <ul aria-label="Bids by analyst" className="-mx-2 grid gap-x-12 @4xl:grid-cols-2">
       {bids.map((b) => (
-        <li key={b.name} className="flex flex-col gap-1">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate text-table font-medium">{b.name}</span>
-            <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
+        <BarRow
+          key={b.name}
+          labelWidth="10rem"
+          label={<span className="font-medium">{b.name}</span>}
+          max={max}
+          segments={[
+            { value: b.live, color: BID_SERIES[0].color },
+            { value: b.submitted_12m, color: BID_SERIES[1].color },
+          ]}
+          value={
+            <>
               <span className={cn(b.live > 0 && "font-medium text-foreground")}>{b.live} live</span>
               {b.due_soon > 0 && `, ${b.due_soon} due in 14 days`} · {b.submitted_12m} submitted
-            </span>
-          </div>
-          <span aria-hidden className="flex h-1.5 gap-px">
-            {b.live > 0 && <span className="block h-full bg-data-1" style={{ width: `${(b.live / max) * 100}%` }} />}
-            {b.submitted_12m > 0 && <span className="block h-full rounded-r-bar bg-data-3" style={{ width: `${(b.submitted_12m / max) * 100}%` }} />}
-          </span>
-        </li>
+            </>
+          }
+        />
       ))}
     </ul>
   );
