@@ -23,7 +23,7 @@ describe("the one out-of-date question (audit A-05)", () => {
     expect(stalenessOf({ metadata: { stale_read: mark }, content_hash: "h1" })?.stale).toBe(true);
     // Edited since the read: the read is an older text's (L-15).
     expect(stalenessOf({ metadata: { stale_read: mark }, content_hash: "h2" })).toBeNull();
-    // Before D-062 only the tagging pass read it.
+    // Before D-063 only the tagging pass read it.
     const legacy = { enrichment: { content_hash: "h1", at: "2026-09-01T00:00:00Z", out_of_date: true, out_of_date_probability: 0.81 } };
     expect(stalenessOf({ metadata: legacy, content_hash: "h1" })).toMatchObject({ stale: true, probability: 0.81 });
     expect(stalenessOf({ metadata: legacy, content_hash: "h2" })).toBeNull();
