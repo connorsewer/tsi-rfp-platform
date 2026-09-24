@@ -39,7 +39,7 @@ export function mapCitationMarkers(text: string, sourceSet: ReadonlyArray<{ cont
 }
 
 /**
- * D-059 (audit W-11). Splits text for the editor: each marker becomes a pill labelled with its
+ * D-060 (audit W-11). Splits text for the editor: each marker becomes a pill labelled with its
  * sources' ranks, and moves and deletes as one piece.
  */
 export function citationAtoms(sourceSet: ReadonlyArray<{ content_item_id: string; rank: number }> | null | undefined) {

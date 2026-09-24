@@ -181,7 +181,7 @@ export function ReviewLinkForm({
           <label htmlFor={ids.cond} className="text-[13px] font-medium">
             Conditions
           </label>
-          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20" placeholder="Canada only. Not for healthcare RFPs." />
+          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20 text-base sm:text-[13px]" placeholder="Canada only. Not for healthcare RFPs." />
         </div>
       )}
       {action === "ask_other_domain" && (
@@ -193,7 +193,7 @@ export function ReviewLinkForm({
             id={ids.domain}
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-[14px] focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h)"
+            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-base focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h) sm:text-[14px]"
           >
             <option value="" disabled>
               Choose a subject area
@@ -211,7 +211,7 @@ export function ReviewLinkForm({
           <label htmlFor={ids.reason} className="text-[13px] font-medium">
             {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
           </label>
-          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20" />
+          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20 text-base sm:text-[13px]" />
         </div>
       )}
 

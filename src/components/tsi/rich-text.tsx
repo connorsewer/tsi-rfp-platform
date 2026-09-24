@@ -3,7 +3,7 @@ import { parseBlocks, parseInline, type ListBlock } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 
 /**
- * D-059. Answer and library text as it reads: bold, italic and lists from the light marks in
+ * D-060. Answer and library text as it reads: bold, italic and lists from the light marks in
  * the stored text (lib/text/rich.ts). `leaf` renders each run of plain words, so a page can
  * still turn citation markers into pills or mark a flagged phrase inside them.
  */

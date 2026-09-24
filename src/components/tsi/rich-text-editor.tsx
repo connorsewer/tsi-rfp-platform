@@ -10,7 +10,7 @@ import { docToMd, mdToDoc, type AtomSplit, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 
 /**
- * D-059. A citation marker in the Write editor: one pill that moves and deletes as a whole,
+ * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
  * so a person can't break a marker by editing inside it (audit W-11).
  */
 const Citation = Node.create({
@@ -177,7 +177,7 @@ export function RichTextEditor({
     <div
       data-slot="rich-text"
       className={cn(
-        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-[15px] leading-6 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-base leading-6 sm:text-[15px] transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
         className,
       )}

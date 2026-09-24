@@ -74,7 +74,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
       const where = r.answer_slot ? `${r.answer_slot.sheet}, cell ${r.answer_slot.cell}` : `Answer ${ref}`;
       if (!a) return { ...base, type: "Question", where, state: "open", note: "Not drafted" };
       if (a.status !== "approved" && a.status !== "final") return { ...base, type: "Question", where, state: "open", note: "Not approved yet" };
-      // D-059: counted as the buyer reads it, without formatting marks or citation markers.
+      // D-060: counted as the buyer reads it, without formatting marks or citation markers.
       const shipped = textForMode(plainText(a.response_text), "s").length;
       if (r.character_limit && shipped > r.character_limit) {
         return { ...base, type: "Question", where, state: "issue", note: `${n(shipped - r.character_limit)} characters over the limit` };

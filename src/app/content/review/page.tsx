@@ -126,7 +126,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               )}
             </header>
             <SevenQuestions detail={detail} />
-            {/* D-059: the words can be edited right here; saving writes the next version, as on the entry's page. */}
+            {/* D-060: the words can be edited right here; saving writes the next version, as on the entry's page. */}
             <div className="rounded-md border border-border bg-surface px-5 py-4 text-[14px] leading-6">
               <ContentEditor
                 key={`${item.content_item_id}:${item.version}`}

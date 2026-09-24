@@ -5,7 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { draftResponse, draftingRefusal } from "@/lib/draft/draft";
 import { checkCitations } from "@/lib/draft/citation-check";
-import { DRAFTS_PER_CLICK, draftAll, latestDraftingJob, requirementsNeedingDraft } from "@/lib/draft/batch";
+import { draftAll, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -42,8 +42,8 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
 }
 
 /**
- * Starts the next few question drafts and returns at once. The run takes
- * minutes, so it goes on without the request; the page reads the `jobs` row.
+ * Starts drafting every question still without a draft and returns at once (audit W-04). The run
+ * takes minutes, so it goes on without the request; the page reads the `jobs` row and offers Stop.
  */
 export async function draftRemainingAnswers(rfp_id: string): Promise<DraftActionResult> {
   try {
@@ -51,16 +51,23 @@ export async function draftRemainingAnswers(rfp_id: string): Promise<DraftAction
     const refusal = draftingRefusal(db, rfp_id);
     if (refusal) return { ok: false, message: refusal };
     if (isJobLive(latestDraftingJob(db, rfp_id))) return { ok: false, message: "A drafting run is already going. Its progress is on this page." };
-    const count = Math.min(requirementsNeedingDraft(db, rfp_id).length, DRAFTS_PER_CLICK);
-    if (count === 0) return { ok: false, message: "Every question has a draft." };
+    const count = requirementsNeedingDraft(db, rfp_id).length;
+    if (count === 0) return { ok: false, message: "Every question the library can answer has a draft." };
 
     const correlation_id = `draft-all-${rfp_id}-${Date.now()}`;
     const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `${count} to draft` });
-    runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { limit: DRAFTS_PER_CLICK, job_id: job.job_id }));
-    return { ok: true, message: `Drafting ${count} in the background. This page updates as each one lands.` };
+    runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id }));
+    return { ok: true, message: `Drafting ${count} in the background. This page updates as each one lands, and Stop ends the run after the current draft.` };
   } catch (err) {
     return { ok: false, message: plainError(err) };
   }
+}
+
+/** W-04: ends the drafting run after the draft in progress. What it drafted stays. */
+export async function stopDraftingRun(rfp_id: string): Promise<DraftActionResult> {
+  const stopped = stopDrafting(getDb(), rfp_id);
+  revalidatePath(`/rfps/${rfp_id}/drafting`);
+  return stopped ? { ok: true, message: "Stopping after the draft in progress. The drafts so far stay." } : { ok: false, message: "No drafting run is going." };
 }
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
