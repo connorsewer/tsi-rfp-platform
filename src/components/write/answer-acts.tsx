@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
+import { ChevronDown, LoaderCircle, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, useTransition } from "react";
@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
@@ -233,6 +234,8 @@ export interface ActionBarProps {
  */
 /** Key hints give way before the buttons do: below 768 px the bar keeps one row of labels (audit IX-42). */
 const HINT = "@max-3xl/acts:hidden";
+const WIDE = "@max-xl/acts:hidden";
+const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
@@ -392,21 +395,35 @@ export function ActionBar(props: ActionBarProps) {
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
           <>
-            <Button variant="outline" onClick={() => ask()}>
+            <Button variant="outline" onClick={() => ask()} className={WIDE}>
               <MessageCircleQuestion aria-hidden />
               Ask an expert
             </Button>
             {!approved && (
-              <Button variant="outline" onClick={() => (act.setError(null), setMode("sendback"))}>
+              <Button variant="outline" onClick={() => (act.setError(null), setMode("sendback"))} className={WIDE}>
                 <Undo2 aria-hidden />
                 Send back
               </Button>
             )}
-            <Button variant="outline" onClick={runChecks} disabled={checking} aria-busy={checking}>
+            <Button variant="outline" onClick={runChecks} disabled={checking} aria-busy={checking} className={WIDE}>
               {checking ? <LoaderCircle aria-hidden className="animate-spin" /> : <RefreshCw aria-hidden />}
               {checking ? "Checking claims" : "Run checks"}
               {!checking && <KbdHint className={HINT}>C</KbdHint>}
             </Button>
+            {/* Audit RF-28: on a phone the three secondary acts fold into one menu, so the bar keeps one row. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="outline" className={NARROW} />}>
+                More
+                <ChevronDown aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" side="top" className="min-w-48">
+                <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
+                {!approved && <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>}
+                <DropdownMenuItem disabled={checking} onClick={runChecks}>
+                  {checking ? "Checking claims" : "Run checks"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <span className="flex-1" />
             {act.error && (
               <p role="alert" className="max-w-sm text-table text-gov-contradicts">
@@ -414,7 +431,7 @@ export function ActionBar(props: ActionBarProps) {
               </p>
             )}
             {mustEdit && (
-              <p id="blocked-line" className="max-w-md text-table text-pretty text-muted-foreground">
+              <p id="blocked-line" className="max-w-md text-table text-pretty text-muted-foreground @max-xl/acts:order-first @max-xl/acts:w-full @max-xl/acts:max-w-none">
                 {blockedLine}
               </p>
             )}
@@ -557,6 +574,9 @@ export function AskExpertSheet({
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
+  // Audit RF-24: one form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
+  const [kind, setKind] = useState<"question" | "review">("question");
+  const [missing, setMissing] = useState(false);
   if (prefill !== shown) {
     setShown(prefill);
     if (prefill) {
@@ -566,6 +586,8 @@ export function AskExpertSheet({
   }
   const close = () => {
     onClose();
+    setKind("question");
+    setMissing(false);
     if (drafted) {
       setQuestion("");
       setDomain("");
@@ -584,10 +606,53 @@ export function AskExpertSheet({
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-table">
-            One model call writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link.
+            {kind === "review"
+              ? "Make a link a person opens to review this answer on any device. Nothing sends: you paste the link."
+              : "One model call writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link."}
           </SheetDescription>
         </SheetHeader>
-        {drafted ? (
+        {reviewLink && !drafted && (
+          <div role="radiogroup" aria-label="What to ask for" className="mx-5 mt-4 grid grid-cols-2 gap-0.5 rounded-sm bg-track p-0.5">
+            {(
+              [
+                ["question", "A question"],
+                ["review", "A review of the answer"],
+              ] as const
+            ).map(([k, text]) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={kind === k}
+                onClick={() => setKind(k)}
+                onKeyDown={(e) => {
+                  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+                    e.preventDefault();
+                    const other = k === "question" ? "review" : "question";
+                    setKind(other);
+                    (e.currentTarget.parentElement?.querySelector(`[data-kind="${other}"]`) as HTMLElement | null)?.focus();
+                  }
+                }}
+                data-kind={k}
+                tabIndex={kind === k ? 0 : -1}
+                className={cn(
+                  "h-8 rounded-xs px-2 text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
+                  kind === k && "bg-surface font-medium text-foreground shadow-raised",
+                )}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        )}
+        {kind === "review" && reviewLink && !drafted ? (
+          <section aria-label="Ask for a review" className="px-5 py-4">
+            <p className="mb-3 text-table text-muted-foreground">
+              They open this answer on any device without a login, and record their review under their own name.
+            </p>
+            {reviewLink}
+          </section>
+        ) : drafted ? (
           <section aria-label="The drafted question" className="flex flex-col gap-4 px-5 py-4">
             <div className="flex flex-col gap-1.5">
               <p className="text-meta text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is on file for this subject area yet"}</p>
@@ -641,6 +706,7 @@ export function AskExpertSheet({
             className="flex flex-col gap-4 px-5 py-4"
             onSubmit={(e) => {
               e.preventDefault();
+              if (!question.trim() || !domain) return setMissing(true);
               act.run(action, { ...fields, open_question: question, domain }, undefined, (r) => {
                 if (r.question) setDrafted(r.question);
                 else close();
@@ -658,7 +724,7 @@ export function AskExpertSheet({
               <label htmlFor={qid} className="text-table font-medium">
                 What do you need to know?
               </label>
-              <Textarea id={qid} required value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
+              <Textarea id={qid} value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={did} className="text-table font-medium">
@@ -673,7 +739,17 @@ export function AskExpertSheet({
                   <Link href="/settings/people" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
                     Add owners in People
                   </Link>
-                  .
+                  {reviewLink ? (
+                    <>
+                      , or{" "}
+                      <button type="button" onClick={() => setKind("review")} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                        ask a person to review the answer
+                      </button>
+                      .
+                    </>
+                  ) : (
+                    "."
+                  )}
                 </p>
               )}
               {domain && askTo?.[domain] && <p className="text-meta text-muted-foreground">Goes to {askTo[domain]}.</p>}
@@ -684,22 +760,17 @@ export function AskExpertSheet({
               </p>
             )}
             <div className="flex items-center gap-3">
-              <Button type="submit" disabled={act.pending || !question.trim() || !domain} aria-busy={act.pending}>
+              <Button type="submit" disabled={act.pending} aria-busy={act.pending}>
                 {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
                 {act.pending ? "Drafting the question" : "Draft the question"}
               </Button>
-              {(!question.trim() || !domain) && <span className="text-meta text-tertiary">Write the question and pick a subject area.</span>}
+              {missing && (!question.trim() || !domain) && (
+                <span role="alert" className="text-meta text-gov-contradicts">
+                  {!question.trim() ? "Write the question first." : "Pick a subject area first."}
+                </span>
+              )}
             </div>
           </form>
-        )}
-        {reviewLink && !drafted && (
-          <section className="border-t border-border px-5 py-4">
-            <h3 className="text-table font-semibold">Or ask someone to review the whole answer</h3>
-            <p className="mt-0.5 mb-3 text-table text-muted-foreground">
-              They open this answer on any device without a login, and record their review under their own name.
-            </p>
-            {reviewLink}
-          </section>
         )}
       </SheetContent>
     </Sheet>
