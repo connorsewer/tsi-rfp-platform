@@ -144,11 +144,11 @@ export function matchesFact(mention: NumberMention, fact: FactRow): boolean {
   return false;
 }
 
-/** "D1 overlay, pending sign-off" or "registry". What the flag detail calls the row. */
-export function sourceLabel(fact: FactRow): string {
+/** "D1 overlay", "D1 overlay, pending sign-off" or "registry". What the flag detail calls the row. */
+export function sourceLabel(fact: Pick<FactRow, "source" | "fact_id" | "governance">): string {
   if (fact.source !== "demo_overlay") return "registry";
   const tag = /-(d\d+)-/i.exec(fact.fact_id)?.[1];
-  return `${tag ? tag.toUpperCase() : "demo"} overlay, pending sign-off`;
+  return `${tag ? tag.toUpperCase() : "demo"} overlay${/pending/i.test(fact.governance ?? "") ? ", pending sign-off" : ""}`;
 }
 
 // -------------------------------------------------------------- the check

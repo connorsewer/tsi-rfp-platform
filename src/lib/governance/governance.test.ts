@@ -117,7 +117,7 @@ describe("numberCheck", () => {
     const gateway = stubGateway({ choices: ["Company headcount"] });
     const { flags } = await numberCheck(db, gateway, "TSI employs 4,900 employees across the country.", "test");
     expect(flags[0].verdict).toBe("red");
-    expect(flags[0].detail).toContain("registry says 10,000+ (D1 overlay, pending sign-off)");
+    expect(flags[0].detail).toContain("registry says 10,000+ (D1 overlay)");
     expect(flags[0].detail).toContain("4,900");
   });
 
@@ -157,8 +157,8 @@ describe("certificationCheck", () => {
     const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
     expect(blocked).toHaveLength(5);
     expect(blocked.every((f) => f.kind === "d3_certification")).toBe(true);
-    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("no allowed phrasing");
-    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("ISO 27001 aligned");
+    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain('"HITRUST aligned"');
+    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain('"ISO 27001 aligned"');
   });
 
   it("blocks any HITRUST token and any ISO 27001 mention not described as aligned", () => {
@@ -173,6 +173,8 @@ describe("certificationCheck", () => {
       expect(blocked(text), text).toHaveLength(1);
     }
     expect(blocked("TSI's controls are aligned with ISO 27001.")).toEqual([]);
+    expect(blocked("TSI's controls are HITRUST aligned.")).toEqual([]);
+    expect(blocked("TSI is HITRUST certified and aligned.")).toHaveLength(1);
     expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
   });
 
@@ -198,10 +200,16 @@ describe("certificationCheck", () => {
     }
   });
 
+  it("is amber for \"aligned\": allowed, but TSI holds neither and it is better left out", () => {
+    for (const text of ["TSI's controls are aligned with ISO 27001.", "TSI is ISO 27001 aligned.", "TSI is HITRUST aligned.", "Our controls are aligned with HITRUST CSF."]) {
+      const flags = certificationCheck(text);
+      expect(flags.map((f) => f.verdict), text).toEqual(["amber"]);
+      expect(flags[0].detail).toContain("better left out");
+    }
+  });
+
   it("leaves the allowed phrasings alone", () => {
     for (const text of [
-      "TSI's controls are aligned with ISO 27001.",
-      "TSI is ISO 27001 aligned.",
       "TSI is HIPAA compliant and holds a SOC 2 Type II report.",
       "TSI complies with PCI DSS 4.0 and FISMA.",
     ]) {
@@ -302,12 +310,12 @@ describe("runGovernance", () => {
 });
 
 describe("registryOverlayView", () => {
-  it("puts the pending overlay rows first and pairs them with what they supersede", () => {
+  it("pairs the overlay rows with what they supersede, signed off since Connor settled them (2026-09-24)", () => {
     const { db } = seed();
     const rows = registryOverlayView(db);
     const overlay = rows.find((r) => r.fact_id === "demo-d1-company-headcount")!;
-    expect(rows[0].pending_sign_off).toBe(true);
-    expect(overlay.source).toBe("D1 overlay, pending sign-off");
+    expect(overlay.pending_sign_off).toBe(false);
+    expect(overlay.source).toBe("D1 overlay");
     expect(overlay.supersedes).toMatchObject({ fact_id: "company-headcount", value_text: "4,900" });
     expect(rows.find((r) => r.fact_id === "company-headcount")!.superseded_by?.value_text).toBe("10,000+");
   });
