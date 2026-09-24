@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { createReviewRequest, hashToken, recordReview, resolveReviewLink, reviewRequestsFor, revokeReviewRequest } from "./review-links";
+import { content_items, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { createReviewRequest, hashToken, recordExpertAnswer, recordReview, resolveReviewLink, reviewRequestsFor, revokeReviewRequest } from "./review-links";
 
 const T0 = new Date("2026-09-23T12:00:00.000Z");
 const days = (n: number) => new Date(T0.getTime() + n * 24 * 60 * 60 * 1000);
@@ -133,5 +133,30 @@ describe("review links (D-018)", () => {
     make();
     const [row] = reviewRequestsFor(db, rfp.rfp_id, days(20));
     expect(row).toMatchObject({ reviewer: "Danielle (Dani) Smathers", department: "Client Audits", status: "open", shownStatus: "expired" });
+  });
+
+  it("carries a drafted question: the expert's answer lands on the question under their name, once (audit E-01)", () => {
+    const { db, rfp, answer, dani } = seed();
+    const q = db
+      .insert(sme_questions)
+      .values({ rfp_id: rfp.rfp_id, requirement_id: answer.requirement_id, domain: "security", sme_person_id: dani.person_id, subject: "MFA coverage", body: "Is MFA enforced for service accounts?", status: "awaiting_response" })
+      .returning()
+      .get();
+    const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", now: T0 });
+    if (!link.ok) throw new Error(link.message);
+    expect(link.request).toMatchObject({ rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, version: null });
+
+    expect(recordExpertAnswer(db, { token: link.token, answer_text: "  ", now: T0 })).toMatchObject({ ok: false });
+    const done = recordExpertAnswer(db, { token: link.token, answer_text: "Yes, through vaulted credentials.", now: T0 });
+    expect(done).toMatchObject({ ok: true, message: "Thanks, Dani. Your answer is recorded." });
+    const after = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, q.sme_question_id)).get()!;
+    expect(after).toMatchObject({ status: "answered", answer_text: "Yes, through vaulted credentials." });
+    const answered = db.select().from(workflow_events).where(eq(workflow_events.event_type, "sme_question.answered")).get()!;
+    expect(answered.actor_id).toBe(dani.person_id);
+    expect(recordExpertAnswer(db, { token: link.token, answer_text: "Again", now: T0 })).toMatchObject({ ok: false });
+    // An answer-review link never takes a free-text answer.
+    const review = createReviewRequest(db, { target_type: "response_item", target_id: answer.response_item_id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", now: T0 });
+    if (!review.ok) throw new Error(review.message);
+    expect(recordExpertAnswer(db, { token: review.token, answer_text: "Hi", now: T0 })).toMatchObject({ ok: false });
   });
 });

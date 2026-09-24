@@ -7,6 +7,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
+import { createReviewRequest } from "@/lib/review/review-links";
 import { readSmeReply } from "@/lib/review/sme-check";
 import { sme_questions } from "@/lib/domain/schema";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -14,6 +15,11 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 export interface ReviewActionResult {
   ok: boolean;
   message: string;
+  /** Audit E-01: the drafted question, so the sheet can go straight on to its link. */
+  question?: { id: string; subject: string; body: string; to: string | null };
+  /** A review link, shown once: the token is never stored in clear. */
+  path?: string;
+  expires_at?: string;
 }
 
 // The stage bar counts SME questions and approved answers, so the whole RFP layout refreshes.
@@ -88,13 +94,35 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
   if (!result.ok) return { ok: false, message: result.error };
   const { recipient } = result;
   const routing = recipient.routing === "primary" ? "primary owner" : recipient.routing === "backup" ? "routed to the backup" : recipient.routing === "fallback" ? "no primary owner, routed to another owner" : "no owner on file";
-  return { ok: true, message: `Drafted for ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""} (${routing}). Waiting for your dispatch approval.` };
+  return {
+    ok: true,
+    message: `Drafted for ${recipient.name}${recipient.department ? `, ${recipient.department}` : ""} (${routing}). Waiting for your approval.`,
+    question: { id: result.question.sme_question_id, subject: result.question.subject, body: result.question.body, to: recipient.person_id ? recipient.name : null },
+  };
 }
 
+/**
+ * Audit E-01. Approving a question makes its review link: the expert opens the question on any
+ * device and answers under their own name, and the answer comes back recorded. Nothing sends;
+ * the link is shown once for the approver to paste. An already approved question gets a new link.
+ */
 export async function approveQuestionDispatch(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
-  const result = approveDispatch(getDb(), { sme_question_id: field(formData, "sme_question_id"), approved_by: DEMO_ACTOR_ID, sme_person_id: String(formData.get("sme_person_id") ?? "") || null });
+  const db = getDb();
+  const sme_question_id = field(formData, "sme_question_id");
+  const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
+  if (!existing) return { ok: false, message: "No such question." };
+  if (existing.status === "pending_dispatch_approval") {
+    const approved = approveDispatch(db, { sme_question_id, approved_by: DEMO_ACTOR_ID, sme_person_id: String(formData.get("sme_person_id") ?? "") || null });
+    if (!approved.ok) return { ok: false, message: approved.error };
+  } else if (existing.status === "answered" || existing.status === "withdrawn") {
+    return { ok: false, message: `This question is ${existing.status}. It needs no link.` };
+  }
+  const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get()!;
+  if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
+  const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: DEMO_ACTOR_ID, requested_action: q.subject, due_at: q.due_at });
   refresh(rfp_id);
-  return result.ok ? { ok: true, message: "Approved. Nothing was sent. Copy the body and send it yourself." } : { ok: false, message: result.error };
+  if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
+  return { ok: true, message: "Link made. Nothing was sent: paste it into your own email or text.", path: link.path, expires_at: link.request.expires_at };
 }
 
 export async function recordQuestionAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {

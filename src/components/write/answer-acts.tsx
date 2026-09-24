@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { citationAtoms, stripMarkers } from "./citations";
+import { LinkBox } from "./link-box";
 import { ReviewLinkForm } from "./review-link-form";
 
 /**
@@ -153,7 +155,7 @@ function useAct(onDone?: () => void) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = useCallback(
-    (act: Act, fields: Record<string, string>, onFail?: (message: string) => void, onOk?: () => void) => {
+    (act: Act, fields: Record<string, string>, onFail?: (message: string) => void, onOk?: (result: ReviewActionResult) => void) => {
       setError(null);
       const fd = new FormData();
       for (const [k, v] of Object.entries(fields)) fd.set(k, v);
@@ -172,7 +174,7 @@ function useAct(onDone?: () => void) {
           url.searchParams.delete("version");
           router.replace(`${url.pathname}?${url.searchParams}`, { scroll: false });
         }
-        if (onOk) onOk();
+        if (onOk) onOk(result);
         else router.refresh();
         onDone?.();
       });
@@ -206,6 +208,8 @@ export interface ActionBarProps {
   save: Act;
   sendBack: Act;
   askExpert: Act;
+  /** Audit E-01: approves a drafted question and makes its link. */
+  linkQuestion: Act;
   runChecks: (rfp_id: string, response_item_id: string) => Promise<{ ok: boolean; message: string }>;
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
@@ -451,6 +455,8 @@ export function ActionBar(props: ActionBarProps) {
         )}
       </div>
       <AskExpertSheet
+        rfpId={rfpId}
+        link={props.linkQuestion}
         prefill={asking}
         onClose={closeAsk}
         askTo={props.askTo}
@@ -494,14 +500,17 @@ function InlineForm({
 
 /** The SME draft form. Dispatch approval lives in Write › SME questions; nothing sends. */
 export function AskExpertSheet({
+  rfpId,
   prefill,
   onClose,
   domains,
   askTo,
   fields,
   action,
+  link,
   reviewLink,
 }: {
+  rfpId: string;
   /** Null while closed; opening fills what the page already knows. */
   prefill: AskPrefill | null;
   onClose: () => void;
@@ -509,11 +518,16 @@ export function AskExpertSheet({
   askTo?: Record<string, string>;
   fields: Record<string, string>;
   action: Act;
+  /** Audit E-01: approves the drafted question and makes the expert's link. */
+  link: Act;
   reviewLink?: React.ReactNode;
 }) {
+  const router = useRouter();
   const open = prefill !== null;
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
+  const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
+  const [made, setMade] = useState<{ path: string; expires_at?: string } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
   if (prefill !== shown) {
     setShown(prefill);
@@ -522,80 +536,142 @@ export function AskExpertSheet({
       if (prefill.domain && domains.includes(prefill.domain)) setDomain(prefill.domain);
     }
   }
-  const act = useAct(() => {
+  const close = () => {
     onClose();
-    setQuestion("");
-    setDomain("");
-  });
+    if (drafted) {
+      setQuestion("");
+      setDomain("");
+      setDrafted(null);
+      setMade(null);
+    }
+  };
+  const act = useAct();
+  const linking = useAct();
   const qid = useId();
   const did = useId();
+  const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+    <Sheet open={open} onOpenChange={(o) => !o && close()}>
       <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-[13px]">
-            One model call writes the question for the owner of the domain you pick. Nothing sends: you approve the dispatch in SME questions and send it yourself.
+            One model call writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link.
           </SheetDescription>
         </SheetHeader>
-        <form
-          className="flex flex-col gap-4 px-5 py-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            act.run(action, { ...fields, open_question: question, domain });
-          }}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !act.pending && question.trim() && domain) {
+        {drafted ? (
+          <section aria-label="The drafted question" className="flex flex-col gap-4 px-5 py-4">
+            <div className="flex flex-col gap-1.5">
+              <p className="text-xs text-muted-foreground">{drafted.to ? `For ${drafted.to}` : "Nobody is on file for this subject area yet"}</p>
+              <p className="text-[13px] font-semibold text-pretty">{drafted.subject}</p>
+              <p className="text-[13px] leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
+            </div>
+            {made && who ? (
+              <LinkBox path={made.path} expiresAt={made.expires_at} who={who} />
+            ) : drafted.to ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  disabled={linking.pending}
+                  aria-busy={linking.pending}
+                  onClick={() =>
+                    linking.run(link, { sme_question_id: drafted.id }, undefined, (r) => {
+                      if (r.path) setMade({ path: r.path, expires_at: r.expires_at });
+                      router.refresh();
+                    })
+                  }
+                >
+                  {linking.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  Approve and make link for {who}
+                </Button>
+                <Button variant="ghost" onClick={close}>
+                  Later
+                </Button>
+              </div>
+            ) : (
+              <p className="text-[13px] text-muted-foreground">
+                Choose who to ask in{" "}
+                <Link href={`/rfps/${rfpId}/review?q=${drafted.id}`} className="text-link underline underline-offset-2">
+                  SME questions
+                </Link>
+                , then make the link there.
+              </p>
+            )}
+            {linking.error && (
+              <p role="alert" className="text-[13px] text-gov-contradicts">
+                {linking.error}
+              </p>
+            )}
+            {!made && drafted.to && <p className="text-xs text-tertiary">Later leaves it in SME questions, waiting for your approval.</p>}
+            {made && (
+              <Button variant="outline" className="self-start" onClick={close}>
+                Done
+              </Button>
+            )}
+          </section>
+        ) : (
+          <form
+            className="flex flex-col gap-4 px-5 py-4"
+            onSubmit={(e) => {
               e.preventDefault();
-              e.currentTarget.requestSubmit();
-            }
-          }}
-        >
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={qid} className="text-[13px] font-medium">
-              What do you need to know?
-            </label>
-            <Textarea id={qid} required value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={did} className="text-[13px] font-medium">
-              Subject area
-            </label>
-            <select
-              id={did}
-              value={domain}
-              onChange={(e) => setDomain(e.target.value)}
-              className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
-            >
-              <option value="" disabled>
-                Choose a subject area
-              </option>
-              {domains.map((d) => (
-                <option key={d} value={d}>
-                  {label(d)}
+              act.run(action, { ...fields, open_question: question, domain }, undefined, (r) => {
+                if (r.question) setDrafted(r.question);
+                else close();
+                router.refresh();
+              });
+            }}
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !act.pending && question.trim() && domain) {
+                e.preventDefault();
+                e.currentTarget.requestSubmit();
+              }
+            }}
+          >
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={qid} className="text-[13px] font-medium">
+                What do you need to know?
+              </label>
+              <Textarea id={qid} required value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={did} className="text-[13px] font-medium">
+                Subject area
+              </label>
+              <select
+                id={did}
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
+              >
+                <option value="" disabled>
+                  Choose a subject area
                 </option>
-              ))}
-            </select>
-            {domain && askTo?.[domain] && <p className="text-xs text-muted-foreground">Goes to {askTo[domain]}.</p>}
-          </div>
-          {act.error && (
-            <p role="alert" className="text-[13px] text-gov-contradicts">
-              {act.error}
-            </p>
-          )}
-          <div className="flex items-center gap-3">
-            <Button type="submit" disabled={act.pending || !question.trim() || !domain} aria-busy={act.pending}>
-              {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
-              {act.pending ? "Drafting the question" : "Draft the question"}
-            </Button>
-            {(!question.trim() || !domain) && <span className="text-xs text-tertiary">Write the question and pick a domain.</span>}
-          </div>
-        </form>
-        {reviewLink && (
+                {domains.map((d) => (
+                  <option key={d} value={d}>
+                    {label(d)}
+                  </option>
+                ))}
+              </select>
+              {domain && askTo?.[domain] && <p className="text-xs text-muted-foreground">Goes to {askTo[domain]}.</p>}
+            </div>
+            {act.error && (
+              <p role="alert" className="text-[13px] text-gov-contradicts">
+                {act.error}
+              </p>
+            )}
+            <div className="flex items-center gap-3">
+              <Button type="submit" disabled={act.pending || !question.trim() || !domain} aria-busy={act.pending}>
+                {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {act.pending ? "Drafting the question" : "Draft the question"}
+              </Button>
+              {(!question.trim() || !domain) && <span className="text-xs text-tertiary">Write the question and pick a subject area.</span>}
+            </div>
+          </form>
+        )}
+        {reviewLink && !drafted && (
           <section className="border-t border-border px-5 py-4">
-            <h3 className="text-[13px] font-semibold">Or send a review link</h3>
+            <h3 className="text-[13px] font-semibold">Or ask someone to review the whole answer</h3>
             <p className="mt-0.5 mb-3 text-[13px] text-muted-foreground">
-              The expert opens this answer on any device without a login, and records their review under their own name.
+              They open this answer on any device without a login, and record their review under their own name.
             </p>
             {reviewLink}
           </section>
@@ -620,6 +696,7 @@ export function DraftThisAnswer({
   domains,
   askTo,
   askExpert,
+  linkQuestion,
   write,
   characterLimit,
   declined,
@@ -631,6 +708,7 @@ export function DraftThisAnswer({
   domains: string[];
   askTo?: Record<string, string>;
   askExpert: Act;
+  linkQuestion: Act;
   /** Saves the person's own words as version 1. */
   write: Act;
   characterLimit: number | null;
@@ -695,7 +773,7 @@ export function DraftThisAnswer({
       />
     );
 
-  const sheet = <AskExpertSheet prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} />;
+  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   const busy = (
     <p role="status" className="mt-4 inline-flex items-center gap-2 text-[13px] text-activity">
       <LoaderCircle aria-hidden className="size-4 animate-spin" />
