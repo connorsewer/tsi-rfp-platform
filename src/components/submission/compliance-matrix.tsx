@@ -32,7 +32,7 @@ export function ComplianceMatrix({
   return (
     <details className="group/matrix mt-2 border-t border-border text-table" open={open.length > 0 && open.length <= 10}>
       <summary className="flex min-h-9 cursor-pointer items-center gap-2 rounded-xs outline-none select-none focus-visible:focus-ring">
-        <span className="font-medium">Compliance matrix</span>
+        <span className="font-semibold">Compliance matrix</span>
         <span className="text-meta text-muted-foreground tabular-nums">
           {met} of {rows.length} met
         </span>

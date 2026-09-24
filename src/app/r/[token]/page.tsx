@@ -143,7 +143,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           {packet.rfp ? packet.rfp.rfp_name : (answer?.title ?? "Library item")}
           {packet.rfp?.submission_deadline ? ` · RFP due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}` : ""}
         </p>
-        {overdue && <p className="text-body font-medium text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
       </header>
 
       {request.requested_action && (
@@ -203,7 +203,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           ) : null}
           {answer.flags.some((f) => f.verdict === "blocked" || f.verdict === "red") && (
             <div className="flex flex-col gap-2">
-              <p className="flex items-center gap-2 text-table font-medium">
+              <p className="flex items-center gap-2 text-table font-semibold">
                 Our checks flagged <VerdictRollup blocked={counts.blocked} contradicts={counts.contradicts} />
               </p>
               <ul className="flex flex-col gap-1.5 text-table">
@@ -233,7 +233,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
                         {/* A chip only where a source differs: approved is the norm. */}
                         {s.trust_status !== "approved_trusted" && <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />}
                       </span>
-                      <span className="font-medium text-pretty">{s.title}</span>
+                      <span className="font-semibold text-pretty">{s.title}</span>
                       <span className="line-clamp-6 text-pretty whitespace-pre-line text-muted-foreground">{s.excerpt}</span>
                     </li>
                   );
@@ -310,7 +310,7 @@ function ExpertQuestion({ db, token, request, done }: { db: ReturnType<typeof ge
             {p.rfp.submission_deadline ? ` · RFP due ${formatDeadlineTime(p.rfp.submission_deadline, p.rfp.submission_timezone)}` : ""}
           </p>
         )}
-        {overdue && <p className="text-body font-medium text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
       </header>
 
       <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">

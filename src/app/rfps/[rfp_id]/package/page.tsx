@@ -134,7 +134,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             {checklist ? (
               <div className="flex flex-col gap-0.5 text-table">
                 <p>
-                  Attested by <b className="font-medium">{actorName(checklist.attested_by, roster)}</b> on {formatDateTime(checklist.attested_at)}
+                  Attested by <b className="font-semibold">{actorName(checklist.attested_by, roster)}</b> on {formatDateTime(checklist.attested_at)}
                   {filesSinceAttest > 0 && `, before ${filesSinceAttest === 1 ? "one file" : `${filesSinceAttest} files`} arrived`}
                 </p>
                 {checklist.known_gaps.length > 0 && <p className="text-muted-foreground">Known gaps: {checklist.known_gaps.join("; ")}</p>}
@@ -143,7 +143,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               </div>
             ) : attestEvent ? (
               <p className="text-table">
-                Attested by <b className="font-medium">{actorName(attestEvent.actor_id, roster)}</b> on {formatDateTime(attestEvent.event_at)}
+                Attested by <b className="font-semibold">{actorName(attestEvent.actor_id, roster)}</b> on {formatDateTime(attestEvent.event_at)}
               </p>
             ) : (
               <p className="text-table text-muted-foreground">Not attested yet. Attesting is what unlocks extraction.</p>
@@ -213,7 +213,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               <div className="grid gap-1 text-pretty">
                 {changes.since_inventory.length > 0 && (
                   <p>
-                    <b className="font-medium">
+                    <b className="font-semibold">
                       {changes.since_inventory.length === 1 ? "One file arrived" : `${changes.since_inventory.length} files arrived`}{" "}
                       {changes.inventory_ran ? "after the last inventory" : "after the RFP was created"}
                     </b>{" "}
@@ -275,7 +275,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const superseded = changes.superseded_by.has(item.package_item_id);
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-[12rem] truncate font-medium @min-[40rem]:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
+                      <TableCell className="max-w-[12rem] truncate font-semibold @min-[40rem]:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                         {name}
                       </TableCell>
                       <TableCell className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && "text-tertiary")}>

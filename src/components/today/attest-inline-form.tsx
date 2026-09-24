@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+
+import { Spinner } from "@/components/ui/spinner";
 import { CHECKBOX, markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -14,7 +15,7 @@ import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import type { AttestDefaults } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
 
-const LABEL = "text-table font-medium";
+const LABEL = "text-table";
 
 /**
  * attest_package inline (WO-UI-06). The Package page's AttestForm carries its own
@@ -91,7 +92,7 @@ export function AttestInlineForm({
             </div>
           </fieldset>
 
-          <label className="flex items-start gap-2 text-table font-medium">
+          <label className="flex items-start gap-2 text-table">
             <input type="checkbox" name="package_complete" defaultChecked={defaults?.package_complete ?? false} className={`${CHECKBOX} mt-1`} />
             <span className="text-pretty">
               Package complete: every file the response needs is here
@@ -129,7 +130,7 @@ export function AttestInlineForm({
         }
       >
         <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Attest package
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>

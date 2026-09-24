@@ -21,7 +21,7 @@ import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { cn } from "@/lib/utils";
 import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
@@ -145,7 +145,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           {p.correlation_id && (
             <span className="inline-flex h-7 items-center gap-1.5 rounded-sm border border-border-strong bg-surface-selected pr-1 pl-2 text-table">
               One run <span className="font-mono text-meta text-muted-foreground">{p.correlation_id.length > 14 ? `${p.correlation_id.slice(0, 14)}…` : p.correlation_id}</span>
-              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="relative grid size-5 place-items-center rounded-xs outline-none after:absolute after:-inset-1 hover:bg-surface-hover focus-visible:focus-ring">
+              <button type="button" aria-label="Clear the run filter" onClick={() => void setP({ correlation_id: null })} className="relative grid size-5 place-items-center rounded-xs outline-none after:absolute after:-inset-1.5 hover:bg-surface-hover focus-visible:focus-ring">
                 <X aria-hidden className="size-3.5" />
               </button>
             </span>
@@ -331,11 +331,11 @@ function AiWork({ work }: { work: AiWorkRow[] }) {
       <table className="mt-2 w-full max-w-2xl border-separate border-spacing-0 tabular-nums" aria-label="AI work on this RFP">
         <thead>
           <tr className="text-meta text-muted-foreground">
-            <th scope="col" className="py-1 pr-4 text-left font-medium">Work</th>
-            <th scope="col" className="py-1 pr-4 text-right font-medium">Calls</th>
-            <th scope="col" className="py-1 pr-4 text-right font-medium">Failed</th>
-            <th scope="col" className="py-1 pr-4 text-right font-medium">Avg time</th>
-            <th scope="col" className="py-1 text-right font-medium">Cost</th>
+            <th scope="col" className="py-1 pr-4 text-left font-normal">Work</th>
+            <th scope="col" className="py-1 pr-4 text-right font-normal">Calls</th>
+            <th scope="col" className="py-1 pr-4 text-right font-normal">Failed</th>
+            <th scope="col" className="py-1 pr-4 text-right font-normal">Avg time</th>
+            <th scope="col" className="py-1 text-right font-normal">Cost</th>
           </tr>
         </thead>
         <tbody>

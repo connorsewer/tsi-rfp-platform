@@ -1,7 +1,7 @@
 "use client";
 
 import { rovingKeys } from "@/components/tsi/roving";
-import { Copy, LoaderCircle } from "lucide-react";
+import { Copy } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
 import { policy } from "@/config/policy";
@@ -9,6 +9,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const DUE_CHOICES = [
   { label: "No date", days: null },
@@ -61,7 +62,7 @@ export function ReviewLinkForm({
   if (result?.ok && url) {
     return (
       <div className="flex flex-col gap-2">
-        <label htmlFor={ids.url} className="text-table font-medium">
+        <label htmlFor={ids.url} className="text-table">
           Review link for version {version}
         </label>
         <div className="flex gap-2">
@@ -103,19 +104,19 @@ export function ReviewLinkForm({
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.who} className="text-table font-medium">
+        <label htmlFor={ids.who} className="text-table">
           Reviewer
         </label>
         <ChoiceSelect id={ids.who} value={reviewer} onValueChange={(v) => (setReviewer(v), setMissing(false))} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.ask} className="text-table font-medium">
+        <label htmlFor={ids.ask} className="text-table">
           What you need from them
         </label>
         <Textarea id={ids.ask} value={ask} onChange={(e) => setAsk(e.target.value)} className="min-h-16" placeholder="Confirm MFA coverage and service-account exceptions." />
       </div>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-table font-medium">Due</legend>
+        <legend className="mb-1.5 text-table">Due</legend>
         {/* Audit RF-24: a few named days instead of a month-first date field. */}
         <div role="radiogroup" aria-label="Due" onKeyDown={(e) => rovingKeys(e, "radio")} className="flex flex-wrap gap-1.5">
           {DUE_CHOICES.map((c) => {
@@ -150,7 +151,7 @@ export function ReviewLinkForm({
       )}
       <div className="flex items-center gap-3">
         <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Make review link
         </Button>
         {missing && !reviewer && (

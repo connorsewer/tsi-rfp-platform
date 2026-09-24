@@ -46,7 +46,7 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   }
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
-      <span className="font-medium">Open</span>
+      <span className="font-semibold">Open</span>
       <span className="truncate text-meta text-muted-foreground @max-[40rem]:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
     </span>
   );
@@ -170,7 +170,7 @@ export function RequirementsView({
         <p className="text-table text-muted-foreground tabular-nums">
           {/* Audit RF-36: counts a reader acts on, in plain words. */}
           {f.requirements} requirements · {f.questions} to answer ·{" "}
-          {f.unresolved === 0 ? `${f.gates} gates` : <span className="font-medium text-foreground">{f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}</span>}
+          {f.unresolved === 0 ? `${f.gates} gates` : <span className="font-semibold text-foreground">{f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}</span>}
         </p>
         {/* Audit FX-04c: say what a gate is where one is first met, while any are still open. */}
         {f.unresolved > 0 && (
@@ -237,7 +237,7 @@ export function RequirementsView({
                     ...(varies.response ? [["Response", "w-[112px] @max-[52rem]:hidden"]] : []),
                     ["Gate", "w-[6.5rem] pr-4 sm:pr-6 @min-[40rem]:w-[236px]"],
                   ].map(([h, c]) => (
-                    <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", c)}>
+                    <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground", c)}>
                       {h}
                     </th>
                   ))}
@@ -272,9 +272,9 @@ export function RequirementsView({
                           <LibraryMark library={r.library} />
                         </span>
                       </td>
-                      {varies.kind && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind ? "text-tertiary" : "font-medium")}>{label(r.kind)}</td>}
-                      {varies.mandatory && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[40rem]:hidden", r.mandatory === usual.mandatory ? "text-tertiary" : "font-medium")}>{label(r.mandatory)}</td>}
-                      {varies.response && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response ? "text-tertiary" : "font-medium")}>{label(r.response)}</td>}
+                      {varies.kind && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind && "text-tertiary")}>{label(r.kind)}</td>}
+                      {varies.mandatory && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[40rem]:hidden", r.mandatory === usual.mandatory && "text-tertiary")}>{label(r.mandatory)}</td>}
+                      {varies.response && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response && "text-tertiary")}>{label(r.response)}</td>}
                       <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) pr-4 whitespace-nowrap sm:pr-6">
                         <GateCell gate={r.gate} />
                       </td>
@@ -323,7 +323,7 @@ function Detail({
           <p className="max-w-measure text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           <div>
-            <h3 className="mb-1 text-meta font-medium text-muted-foreground">Where the package says it</h3>
+            <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Where the package says it</h3>
             <CitationList refs={row.citations} />
           </div>
           {row.library && <LibraryDetail library={row.library} />}
@@ -331,7 +331,7 @@ function Detail({
         {g && (
           <div className="flex min-w-0 flex-col gap-3">
             <div>
-              <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-medium text-muted-foreground">
+              <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
                 Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
                 <ConfidenceMeter value={g.confidence} />
               </h3>
@@ -344,7 +344,7 @@ function Detail({
             </div>
             {g.decided_by && (
               <p className="border-l-2 border-border pl-3 text-table">
-                <b className={cn("font-medium", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}
+                <b className={cn("font-semibold", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}
                 {g.decided_at ? `, ${formatDateTime(g.decided_at)}` : ""}
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>

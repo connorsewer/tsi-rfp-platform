@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+
+import { Spinner } from "@/components/ui/spinner";
 import { markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -74,7 +75,7 @@ export function OwnerInlineForm({
             ] as const
           ).map(([name, text, help, value, set]) => (
             <div key={name} className="grid gap-1.5">
-              <label htmlFor={`today_${name}`} className="text-table font-medium">
+              <label htmlFor={`today_${name}`} className="text-table">
                 {text}
               </label>
               <ChoiceSelect
@@ -101,7 +102,7 @@ export function OwnerInlineForm({
       <ActBar actor={actorName}>
         {!ready && <span className="text-meta text-muted-foreground">Choose an owner, a lead, or both</span>}
         <Button type="submit" data-primary-act disabled={pending || !ready} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Assign
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>

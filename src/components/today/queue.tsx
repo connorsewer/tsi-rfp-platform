@@ -1,6 +1,5 @@
 import { timeOfDay } from "@/lib/format/date";
 import Link from "next/link";
-import { LoaderCircle } from "lucide-react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SubNav } from "@/components/tsi/sub-nav";
@@ -11,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { Spinner } from "@/components/ui/spinner";
 
 export type TodayView = "needs" | "waiting" | "done";
 
@@ -88,7 +88,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
       <Link href={href} scroll={false} replace aria-current={selected ? "true" : undefined} tabIndex={selected ? 0 : -1} className={cn(ROW, selected && SELECTED)}>
         {waiting && act.waitingOn ? <Avatar name={act.waitingOn.name} size="xs" decorative className="mt-px" /> : <Icon aria-hidden className="mt-0.5 size-4 text-muted-foreground" />}
         <span className="min-w-0">
-          <span className={cn("block text-table", waiting ? "text-muted-foreground" : "font-medium text-foreground")}>{act.title}</span>
+          <span className={cn("block text-table", waiting ? "text-muted-foreground" : "text-foreground")}>{act.title}</span>
           <span className="mt-px block truncate text-meta leading-4 text-muted-foreground" title={act.objectLabel}>
             {act.objectLabel}
           </span>
@@ -96,7 +96,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
         <span className="flex flex-col items-end gap-1 text-meta whitespace-nowrap text-muted-foreground">
           {act.running ? (
             <span className="inline-flex items-center gap-1 text-activity">
-              <LoaderCircle aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
+              <Spinner className="size-3.5" />
               Running
             </span>
           ) : (
@@ -174,17 +174,17 @@ export function KeyHints() {
   return (
     <div className="hidden shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-meta text-muted-foreground lg:flex">
       <span className="inline-flex items-center gap-1">
-        <KbdHint spoken>J</KbdHint>
-        <KbdHint spoken>K</KbdHint> move
+        <KbdHint announce>J</KbdHint>
+        <KbdHint announce>K</KbdHint> move
       </span>
       <span className="inline-flex items-center gap-1">
-        <KbdHint spoken>↵</KbdHint> open
+        <KbdHint announce>↵</KbdHint> open
       </span>
       <span className="inline-flex items-center gap-1">
-        <KbdHint spoken>⌘↵</KbdHint> record
+        <KbdHint announce>⌘↵</KbdHint> record
       </span>
       <span className="inline-flex items-center gap-1">
-        <KbdHint spoken>?</KbdHint> all keys
+        <KbdHint announce>?</KbdHint> all keys
       </span>
     </div>
   );

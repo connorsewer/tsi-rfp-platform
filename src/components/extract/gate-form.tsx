@@ -1,7 +1,6 @@
 "use client";
 
 import { RADIO } from "@/components/tsi/human-act";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { overlayOpen } from "@/components/tsi/unsaved-guard";
@@ -13,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { cn } from "@/lib/utils";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { Spinner } from "@/components/ui/spinner";
 
 /** The dispositions a suggestion points at. A different pick asks why it differs. */
 const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
@@ -120,11 +120,11 @@ export function GateForm({
     >
       {current !== "unresolved" && (
         <p className="text-table text-muted-foreground">
-          Recorded now: <span className="font-medium text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
+          Recorded now: <span className="font-semibold text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
         </p>
       )}
       <fieldset>
-        <legend className="mb-1.5 text-table font-medium">Disposition</legend>
+        <legend className="mb-1.5 text-table">Disposition</legend>
         <div className="grid grid-cols-2 gap-1.5 @min-[560px]:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d, i) => {
             const e = encode("gate_disposition", d);
@@ -138,14 +138,14 @@ export function GateForm({
               >
                 <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className={RADIO} />
                 <span className="flex-1 truncate">{e.label}</span>
-                {keys && <kbd className="kbd">{i + 1}</kbd>}
+                {keys && <kbd aria-hidden className="kbd">{i + 1}</kbd>}
               </label>
             );
           })}
         </div>
       </fieldset>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={notesId} className="text-table font-medium">
+        <label htmlFor={notesId} className="text-table">
           {differs ? "Why this differs from the suggestion" : "Rationale"}
         </label>
         <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
@@ -157,12 +157,12 @@ export function GateForm({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Record gate disposition
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
           {missing ? ` · ${missing}` : ""}
         </span>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+
+import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export function RunExtraction({
           })
         }
       >
-        {(pending || running) && <LoaderCircle aria-hidden className="animate-spin" />}
+        {(pending || running) && <Spinner />}
         {running ? "Running" : label}
       </Button>
       {result && !result.ok && (

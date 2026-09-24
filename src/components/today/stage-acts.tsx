@@ -57,7 +57,7 @@ function Lines({ title, lines }: { title: string; lines: Array<{ kind: string; t
   const shown = lines.slice(0, 4);
   return (
     <div className="flex flex-col gap-1">
-      <h4 className="text-meta font-medium text-muted-foreground">{title}</h4>
+      <h4 className="text-meta font-semibold text-muted-foreground">{title}</h4>
       <ul className="flex list-disc flex-col gap-0.5 pl-4 text-table marker:text-tertiary">
         {shown.map((l, i) => (
           <li key={i} className="text-pretty">
@@ -262,7 +262,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
           {docs.map((d) => (
             <li key={d.content_item_id} className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 last:border-0">
               <span className="min-w-0 truncate">{d.title}</span>
-              <span className={d.state === "expired" ? "shrink-0 font-medium text-attention tabular-nums" : "shrink-0 text-muted-foreground tabular-nums"}>
+              <span className={d.state === "expired" ? "shrink-0 font-semibold text-attention tabular-nums" : "shrink-0 text-muted-foreground tabular-nums"}>
                 {d.state === "expired" ? "Expired" : "Expires"} {new Date(`${d.valid_through}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
               </span>
             </li>
@@ -340,7 +340,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
         <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
           {open.map((q) => (
             <li key={q.id} className="flex gap-3 px-3 py-2">
-              <span className="w-12 shrink-0 font-medium tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>
+              <span className="w-12 shrink-0 tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>
               <span className="min-w-0 flex-1 text-pretty">{q.text}</span>
             </li>
           ))}

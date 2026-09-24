@@ -1,7 +1,8 @@
 "use client";
 
+import { Spinner } from "@/components/ui/spinner";
 import { markRecorded } from "@/components/tsi/human-act";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import {CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -93,9 +94,9 @@ export function ConfirmFieldsForm({
           <table className="w-full border-separate border-spacing-0 text-table" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
             <thead>
               <tr className="text-left text-meta text-muted-foreground">
-                <th className="h-row-head border-b border-border bg-surface-subtle px-3 font-medium">Field</th>
-                {!uniform && <th className="h-row-head w-[120px] border-b border-border bg-surface-subtle px-3 font-medium">Status</th>}
-                <th className="h-row-head w-[46%] border-b border-border bg-surface-subtle px-3 font-medium">Your value</th>
+                <th className="h-row-head border-b border-border bg-surface-subtle px-3 font-normal">Field</th>
+                {!uniform && <th className="h-row-head w-[120px] border-b border-border bg-surface-subtle px-3 font-normal">Status</th>}
+                <th className="h-row-head w-[46%] border-b border-border bg-surface-subtle px-3 font-normal">Your value</th>
               </tr>
             </thead>
             <tbody>
@@ -160,7 +161,7 @@ export function ConfirmFieldsForm({
         }
       >
         <Button type="submit" data-primary-act disabled={pending || filled.length === 0} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Confirm fields
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>

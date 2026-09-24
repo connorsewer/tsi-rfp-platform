@@ -12,7 +12,7 @@ import type { FactUse, Proof, ProofKind, RegistryViewRow } from "@/lib/governanc
 import type { FactLinkCount } from "@/lib/library/fact-links";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground";
+const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
 /** `library`: D-085, the library answers that state the fact, and how many of them disagree. */
@@ -199,7 +199,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                   }}
                   className={cn("cursor-pointer hover:bg-surface-hover", on && "row-selected hover:bg-surface-selected")}
                 >
-                  <th scope="row" className={cn(TD, "max-w-0 pl-6 text-left font-medium")}>
+                  <th scope="row" className={cn(TD, "max-w-0 pl-6 text-left font-semibold")}>
                     <span className="block truncate" title={r.label}>
                       {r.label}
                     </span>

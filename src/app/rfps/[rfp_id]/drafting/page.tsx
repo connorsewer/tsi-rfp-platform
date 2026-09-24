@@ -1,4 +1,5 @@
-import { LoaderCircle } from "lucide-react";
+
+import { Spinner } from "@/components/ui/spinner";
 import { isChecking } from "@/lib/draft/check-answer";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
@@ -248,7 +249,7 @@ export default async function WriteAnswersPage({
       urgent: false,
       node: (
         <p key={`addendum-${n.name}`} className="mt-1 text-table text-pretty text-muted-foreground">
-          <Link href={`/rfps/${rfp_id}/package`} className="font-medium text-foreground underline-offset-2 hover:underline">
+          <Link href={`/rfps/${rfp_id}/package`} className="font-semibold text-foreground underline-offset-2 hover:underline">
             {n.name}
           </Link>{" "}
           mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
@@ -515,7 +516,7 @@ export default async function WriteAnswersPage({
                       checking={
                         checkingNow && (
                           <span role="status" className="inline-flex items-center gap-1 text-meta text-activity">
-                            <LoaderCircle aria-hidden className="size-3.5 animate-spin motion-reduce:animate-none" />
+                            <Spinner className="size-3.5" />
                             Checking now
                           </span>
                         )

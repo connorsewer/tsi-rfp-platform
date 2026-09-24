@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LoaderCircle, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
+import { ChevronDown, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
@@ -24,6 +24,7 @@ import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { citationAtoms, stripMarkers } from "./citations";
 import { LinkBox } from "./link-box";
 import { ReviewLinkForm } from "./review-link-form";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Audit A-10. A single letter that spends money asks once: the first press says what the second
@@ -382,7 +383,7 @@ export function ActionBar(props: ActionBarProps) {
       )}
       {mode === "approve" && (
         <div className="border-b border-border px-6 py-3">
-          <p className="text-table font-medium">
+          <p className="text-table font-semibold">
             {overrideCount > 0
               ? `Approving version ${version} overrides ${overrideCount === 1 ? "this flag" : `these ${overrideCount} flags`}:`
               : `Approving version ${version} overrides what the checks found in its text.`}
@@ -390,7 +391,7 @@ export function ActionBar(props: ActionBarProps) {
           <ul className="mt-1.5 flex flex-col gap-1 text-table text-muted-foreground">
             {contradicted.map((f, i) => (
               <li key={i} className="flex gap-2">
-                <span className="shrink-0 font-medium text-gov-contradicts">{f.label}</span>
+                <span className="shrink-0 text-gov-contradicts">{f.label}</span>
                 <span className="min-w-0 truncate" title={f.claim_text}>
                   &ldquo;{f.claim_text}&rdquo;
                 </span>
@@ -419,7 +420,7 @@ export function ActionBar(props: ActionBarProps) {
               </Button>
             )}
             <Button variant="outline" onClick={runChecks} disabled={checking} aria-busy={checking} className={WIDE}>
-              {checking ? <LoaderCircle aria-hidden className="animate-spin" /> : <RefreshCw aria-hidden />}
+              {checking ? <Spinner /> : <RefreshCw aria-hidden />}
               {checking ? "Checking claims" : "Run checks"}
               {!checking && <KbdHint className={HINT}>C</KbdHint>}
             </Button>
@@ -460,7 +461,7 @@ export function ActionBar(props: ActionBarProps) {
             </Button>
             {canApprove && !mustEdit && (
               <Button onClick={approve} disabled={act.pending} aria-busy={act.pending}>
-                {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {act.pending && <Spinner />}
                 {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button>
@@ -477,7 +478,7 @@ export function ActionBar(props: ActionBarProps) {
               Cancel
             </Button>
             <Button onClick={save} disabled={act.pending || !dirty} aria-busy={act.pending}>
-              {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {act.pending && <Spinner />}
               Save as version {nextVersion}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
@@ -505,7 +506,7 @@ export function ActionBar(props: ActionBarProps) {
               Cancel
             </Button>
             <Button onClick={approve} disabled={act.pending || !reason.trim()} aria-busy={act.pending}>
-              {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {act.pending && <Spinner />}
               {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve with this reason"}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
@@ -545,7 +546,7 @@ function InlineForm({
   const id = useId();
   return (
     <div className={cn("flex flex-col gap-1.5", bare ? "mt-3" : "border-b border-border px-6 py-3")}>
-      <label htmlFor={id} className="text-table font-medium">
+      <label htmlFor={id} className="text-table">
         {text}
       </label>
       <Textarea id={id} autoFocus required value={value} onChange={(e) => onChange(e.target.value)} className="min-h-16" aria-describedby={`${id}-hint`} />
@@ -686,7 +687,7 @@ export function AskExpertSheet({
                     })
                   }
                 >
-                  {linking.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                  {linking.pending && <Spinner />}
                   Approve and make link for {who}
                 </Button>
                 <Button variant="ghost" onClick={close}>
@@ -734,13 +735,13 @@ export function AskExpertSheet({
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={qid} className="text-table font-medium">
+              <label htmlFor={qid} className="text-table">
                 What do you need to know?
               </label>
               <Textarea id={qid} value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-24" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={did} className="text-table font-medium">
+              <label htmlFor={did} className="text-table">
                 Subject area
               </label>
               {domains.length ? (
@@ -774,7 +775,7 @@ export function AskExpertSheet({
             )}
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={act.pending} aria-busy={act.pending}>
-                {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {act.pending && <Spinner />}
                 Draft question
               </Button>
               {missing && (!question.trim() || !domain) && (
@@ -885,7 +886,7 @@ export function DraftThisAnswer({
   const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   const busy = (
     <p role="status" className="mt-4 inline-flex items-center gap-2 text-table text-activity">
-      <LoaderCircle aria-hidden className="size-4 animate-spin" />
+      <Spinner className="size-4" />
       Drafting: retrieving sources, then writing
     </p>
   );
@@ -1023,7 +1024,7 @@ function WriteYourself({
           Cancel
         </Button>
         <Button onClick={save} disabled={act.pending || !text.trim()} aria-busy={act.pending}>
-          {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {act.pending && <Spinner />}
           Save as version 1
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>

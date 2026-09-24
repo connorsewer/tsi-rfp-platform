@@ -1,6 +1,7 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+
+import { Spinner } from "@/components/ui/spinner";
 import { CHECKBOX } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -11,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
-const LABEL = "text-table font-medium";
+const LABEL = "text-table";
 
 export interface ChecklistDefaults {
   portal_name: string | null;
@@ -79,7 +80,7 @@ export function AttestForm({
       </div>
 
       <fieldset className="grid gap-2">
-        <legend className={`${LABEL} mb-1`}>What was checked in the portal</legend>
+        <legend className="mb-1 text-table font-semibold">What was checked in the portal</legend>
         <div className="grid gap-1.5">
           {PORTAL_CHECK_LABELS.map(([name, text]) => (
             <label key={name} htmlFor={name} className="flex items-start gap-2 text-table">
@@ -90,7 +91,7 @@ export function AttestForm({
         </div>
       </fieldset>
 
-      <label htmlFor="package_complete" className="flex items-start gap-2 text-table font-medium">
+      <label htmlFor="package_complete" className="flex items-start gap-2 text-table">
         <input
           type="checkbox"
           id="package_complete"
@@ -130,11 +131,11 @@ export function AttestForm({
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Attest package
         </Button>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
         </span>
         {result && !result.ok && (
           <p role="alert" className="basis-full text-table text-gov-contradicts">

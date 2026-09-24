@@ -1,6 +1,5 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -16,6 +15,7 @@ import type { LibraryReviewItem } from "@/lib/today/detail";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -166,7 +166,7 @@ export function LibraryReviewForm({
           </Button>
         )}
         <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           {spec?.act ?? "Record trust decision"}
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>

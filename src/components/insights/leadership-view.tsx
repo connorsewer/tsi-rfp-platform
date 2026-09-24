@@ -48,7 +48,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
             ) : (
               <>
                 {d.at_risk_30 > 0 ? (
-                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                  <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                     <ClockAlert aria-hidden className="size-3" />
                     {d.at_risk_30} at risk
                   </span>
@@ -132,13 +132,13 @@ function DueTable({ rows }: { rows: DueRow[] }) {
           return (
             <TableRow key={r.rfp_id}>
               <TableCell className="max-w-0">
-                <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs font-medium outline-none hover:underline focus-visible:focus-ring" title={r.short_name}>
+                <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs outline-none hover:underline focus-visible:focus-ring" title={r.short_name}>
                   {r.short_name}
                 </Link>
               </TableCell>
               <TableCell className="whitespace-nowrap">
                 {formatDeadline(r.submission_deadline, r.submission_timezone)}
-                <span className={cn("block text-meta", late ? "font-medium text-foreground" : "text-muted-foreground")}>
+                <span className={cn("block text-meta", late ? "font-semibold text-foreground" : "text-muted-foreground")}>
                   {late ? `Overdue by ${-r.days} ${r.days === -1 ? "day" : "days"}` : r.days === 0 ? "Today" : `In ${r.days} ${r.days === 1 ? "day" : "days"}`}
                 </span>
               </TableCell>
@@ -154,7 +154,7 @@ function DueTable({ rows }: { rows: DueRow[] }) {
               </TableCell>
               <TableCell>
                 {risky ? (
-                  <span className="inline-flex items-center gap-1 text-meta font-medium" title={late ? "The deadline has passed." : RISK_EXPLAIN[r.schedule]}>
+                  <span className="inline-flex items-center gap-1 text-meta" title={late ? "The deadline has passed." : RISK_EXPLAIN[r.schedule]}>
                     <ClockAlert aria-hidden className="size-3 shrink-0" />
                     {late ? "Overdue" : SCHEDULE_WORD[r.schedule]}
                   </span>

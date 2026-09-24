@@ -1,4 +1,3 @@
-import { plannedDay } from "@/lib/format/date";
 import { ClockAlert } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
@@ -36,13 +35,13 @@ import { ContractTermsList } from "@/components/decide/contract-terms";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
+import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
 
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const day = plannedDay;
 const lower = (v: string | null | undefined) => label(v).toLowerCase();
 const EVENT_WORDS: Record<string, string> = {
   "decision_package.generated": "Decision package generated",
@@ -148,7 +147,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   /** The level in words, then the judge's score as a bar out of 5. */
   const reading = (level: string | undefined, d: DimensionName) => (
     <span className="inline-flex items-baseline gap-2">
-      {level && <span className="text-meta font-medium text-muted-foreground">{label(level)}</span>}
+      {level && <span className="text-meta text-muted-foreground">{label(level)}</span>}
       {typeof scores[d] === "number" ? (
         <Meter value={scores[d]!} max={5} label="Fit score" valueText={`${scores[d]!.toFixed(2)} of 5`} barClassName="w-14 self-center" />
       ) : (
@@ -182,7 +181,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 <ul className="mt-1.5 flex flex-col gap-1 text-meta">
                   {decisions.slice(1).map((d, i) => (
                     <li key={d.bid_decision_id}>
-                      <span className="font-medium">{label(d.decision)}</span>
+                      <span className="font-semibold">{label(d.decision)}</span>
                       <span className="text-muted-foreground">
                         {" "}
                         · {who(d.decision_owner_id)} · {formatDateTime(decidedAt(i + 1))}
@@ -198,7 +197,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <>
             <p className="text-title-sm font-semibold text-muted-foreground">Not recorded yet</p>
             {pkg.decision_due_at && (
-              <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-medium text-foreground" : "text-muted-foreground")}>
+              <p className={cn("flex items-center gap-1.5 text-table", overdue ? "font-semibold text-foreground" : "text-muted-foreground")}>
                 {overdue && <ClockAlert aria-hidden className="size-3.5 shrink-0" />}
                 {overdue ? "Was due" : "Decide by"} {formatDateTime(pkg.decision_due_at)}
               </p>
@@ -297,10 +296,10 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
-              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: day })}</Quiet>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay })}</Quiet>
               {auth && (
                 <p className="text-table">
-                  Pre-decision work: <span className="font-medium">{auth.effort_cap_hours} hours</span>
+                  Pre-decision work: <span className="font-semibold">{auth.effort_cap_hours} hours</span>
                   <span className="text-muted-foreground">
                     {" "}
                     · authorized by {who(auth.authorized_by)} · {formatDateTime(auth.authorized_at)} · {lower(auth.status)}
@@ -350,7 +349,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               <Lines lines={feasLines} empty="No factors came back. That isn't the same as feasible." />
             </Section>
 
-            <Section n={6} id="s-risk" title="Risk" ev={firstCite(riskLines)} aside={risk.level && <span className="text-meta font-medium text-muted-foreground">{label(risk.level)}</span>}>
+            <Section n={6} id="s-risk" title="Risk" ev={firstCite(riskLines)} aside={risk.level && <span className="text-meta text-muted-foreground">{label(risk.level)}</span>}>
               <Lines lines={riskLines} empty="No factors came back. That isn't the same as no risk." />
               <ContractTermsList rfpId={rfp_id} terms={terms} />
             </Section>
@@ -362,7 +361,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 <>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
                     <span>
-                      Suggested: <span className="font-medium">{label(tierRec.recommendation.recommended_tier)}</span>
+                      Suggested: <span className="font-semibold">{label(tierRec.recommendation.recommended_tier)}</span>
                     </span>
                     <ConfidenceMeter value={tierRec.recommendation.confidence} />
                   </p>
@@ -371,13 +370,13 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 </>
               ) : (
                 <p className="text-table">
-                  From the package: <span className="font-medium">{label(pkg.recommended_support_tier)}</span>
+                  From the package: <span className="font-semibold">{label(pkg.recommended_support_tier)}</span>
                 </p>
               )}
               {tiers.map((t) => (
                 <div key={t.support_tier_assignment_id} className="flex flex-col gap-1 text-table">
                   <p>
-                    Assigned: <span className="font-medium">{label(t.assigned_tier)}</span>
+                    Assigned: <span className="font-semibold">{label(t.assigned_tier)}</span>
                     <span className="text-muted-foreground">
                       {" "}
                       · {who(t.assigned_by)} · {formatDateTime(t.assigned_at)}
@@ -412,7 +411,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 <div className="mt-2 grid gap-3 @min-[40rem]:grid-cols-3">
                   {(Object.keys(TIER_DELIVERABLES) as Array<keyof typeof TIER_DELIVERABLES>).map((t) => (
                     <div key={t} className="flex flex-col gap-1">
-                      <h3 className="text-meta font-medium">{label(t)}</h3>
+                      <h3 className="text-meta font-semibold">{label(t)}</h3>
                       <Plain items={TIER_DELIVERABLES[t]} empty="" />
                     </div>
                   ))}
@@ -426,11 +425,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             <Section n={8} id="s-missing" title="Missing information and assumptions">
               <div className="grid gap-3 @min-[40rem]:grid-cols-2">
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-meta font-medium text-muted-foreground">Missing information</h3>
+                  <h3 className="text-meta font-semibold text-muted-foreground">Missing information</h3>
                   <Plain items={pkg.missing_information} empty="Nothing was flagged as missing." />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-meta font-medium text-muted-foreground">Assumptions this rests on</h3>
+                  <h3 className="text-meta font-semibold text-muted-foreground">Assumptions this rests on</h3>
                   <Plain items={pkg.material_assumptions} empty="No assumptions were declared." />
                 </div>
               </div>

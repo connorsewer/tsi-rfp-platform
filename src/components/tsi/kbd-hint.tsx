@@ -20,16 +20,15 @@ export function forPlatform(keys: string, apple: boolean): string {
 }
 
 /**
- * A shortcut hint on a button or in a footer. Pass the keys as a Mac user reads them ("⌘↵", "J").
+ * A shortcut hint on a button or in a footer, hidden from screen readers so it stays out of the
+ * button's name (audit IX-12); pass `announce` where the keys are the content, as in the shortcuts list. Pass the keys as a Mac user reads them ("⌘↵", "J").
  * Hidden below tablet width and on touch screens, where there is usually no keyboard (audit 2 SH-28).
- * Screen readers skip it, so a button's name is its words alone (audit IX-12); pass `spoken` where
- * the keys are the point, as in the shortcuts list or a key legend.
  */
-export function KbdHint({ children, className, onDark, spoken }: { children: React.ReactNode; className?: string; onDark?: boolean; spoken?: boolean }) {
+export function KbdHint({ children, className, onDark, announce }: { children: React.ReactNode; className?: string; onDark?: boolean; announce?: boolean }) {
   const apple = useModKeys();
   return (
     <kbd
-      aria-hidden={spoken ? undefined : true}
+      aria-hidden={!announce || undefined}
       className={cn(
         "kbd max-md:hidden pointer-coarse:hidden",
         onDark && "border-[color-mix(in_oklch,currentColor_35%,transparent)] bg-transparent text-inherit opacity-80",

@@ -1,6 +1,7 @@
 "use client";
 
-import { FilePlus2, LoaderCircle } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import {FilePlus2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -80,7 +81,7 @@ export function AddFilesDialog({
             <ul className="grid gap-2">
               {result.added?.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">
-                  <span className="font-medium break-all">{f.name}</span>
+                  <span className="font-semibold break-all">{f.name}</span>
                   <span className="text-muted-foreground">
                     {f.replaces
                       ? f.identical
@@ -163,7 +164,7 @@ export function AddFilesDialog({
             <DialogFooter className="items-center">
               <span className="mr-auto text-xs text-muted-foreground">Records as {actorName(actorId)}</span>
               <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Add to package
               </Button>
             </DialogFooter>

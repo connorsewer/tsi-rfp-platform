@@ -155,7 +155,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   return (
     <li className="flex flex-col gap-1.5 border-b border-border px-6 py-3">
       <span className="flex items-center gap-2 text-table">
-        <span className="font-medium">{a.name}</span>
+        <span className="font-semibold">{a.name}</span>
         {a.provided && !outdated ? (
           <GovernanceChip family="supports" label="Provided" icon="circle-check" />
         ) : (

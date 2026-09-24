@@ -22,7 +22,7 @@ import { readableCitations } from "@/components/write/citations";
 export const metadata = { title: "SME questions · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const H3 = "text-meta font-medium text-muted-foreground";
+const H3 = "text-meta font-semibold text-muted-foreground";
 
 /** Questions and packets are two views of the same people: one quiet switch, no help line (design audit). */
 function ViewToggle({ rfpId, packets, open }: { rfpId: string; packets: boolean; open: number }) {
@@ -117,7 +117,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{r.name}</span>
+                      <span className="block truncate font-semibold">{r.name}</span>
                       <span className="block truncate text-meta text-muted-foreground">{r.department ?? "No department on file"}</span>
                     </span>
                     <span className="text-meta text-muted-foreground tabular-nums">
