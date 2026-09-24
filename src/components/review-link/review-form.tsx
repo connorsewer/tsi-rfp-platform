@@ -130,23 +130,23 @@ export function ReviewLinkForm({
     >
       {!wrong ? (
         <div className="flex flex-col gap-3">
-          <h2 className="text-[15px] font-semibold">Does this answer hold up?</h2>
-          <Button type="button" className="h-12 w-full text-[15px] sm:w-auto sm:self-start sm:px-6" disabled={pending} aria-busy={pending} onClick={() => submit("approve_accurate")}>
+          <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" disabled={pending} aria-busy={pending} onClick={() => submit("approve_accurate")}>
             {pending && <LoaderCircle aria-hidden className="animate-spin" />}
             Approve as written
           </Button>
-          <button type="button" onClick={() => setWrong(true)} className="inline-flex min-h-11 items-center self-start text-[14px] text-link underline underline-offset-2">
+          <button type="button" onClick={() => setWrong(true)} className="inline-flex min-h-11 items-center self-start rounded-xs text-body text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
             Something&rsquo;s wrong
           </button>
         </div>
       ) : (
         <fieldset className="flex flex-col gap-1">
-          <legend className="mb-2 text-[15px] font-semibold">What&rsquo;s wrong?</legend>
+          <legend className="mb-2 text-title-sm font-semibold">What&rsquo;s wrong?</legend>
           {order.map(([value, text], i) => (
             <label
               key={value}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 text-[14px]",
+                "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 text-body transition-colors duration-(--dur-1) ease-out-ui has-focus-visible:focus-ring",
                 action === value ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
               )}
             >
@@ -161,7 +161,7 @@ export function ReviewLinkForm({
               setWrong(false);
               setAction("");
             }}
-            className="mt-1 inline-flex min-h-11 items-center self-start text-[14px] text-link underline underline-offset-2"
+            className="mt-1 inline-flex min-h-11 items-center self-start rounded-xs text-body text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring"
           >
             Back: it looks right
           </button>
@@ -170,7 +170,7 @@ export function ReviewLinkForm({
 
       {action === "edit_and_approve" && (
         <div className="flex flex-col gap-1.5">
-          <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-[13px] font-medium">
+          <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-table font-medium">
             {isLibraryItem ? "Your wording (saved as a new version of the entry; its owner approves it for use)" : "Your wording (saved as a new version of the answer)"}
           </label>
           <RichTextEditor id={ids.edit} ariaLabelledBy={`${ids.edit}-label`} value={edited} onChange={setEdited} contentClassName="min-h-48" />
@@ -178,22 +178,22 @@ export function ReviewLinkForm({
       )}
       {action === "approve_with_conditions" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.cond} className="text-[13px] font-medium">
+          <label htmlFor={ids.cond} className="text-table font-medium">
             Conditions
           </label>
-          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20 text-base sm:text-[13px]" placeholder="Canada only. Not for healthcare RFPs." />
+          <Textarea id={ids.cond} value={conditions} onChange={(e) => setConditions(e.target.value)} className="min-h-20 text-base pointer-fine:text-body" placeholder="Canada only. Not for healthcare RFPs." />
         </div>
       )}
       {action === "ask_other_domain" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.domain} className="text-[13px] font-medium">
+          <label htmlFor={ids.domain} className="text-table font-medium">
             Which subject area should also review it
           </label>
           <select
             id={ids.domain}
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-base focus-visible:outline-2 focus-visible:outline-focus sm:h-(--control-h) sm:text-[14px]"
+            className="h-11 rounded-sm border border-border-strong bg-surface px-2 text-base outline-none focus-visible:focus-ring pointer-fine:h-control pointer-fine:text-body"
           >
             <option value="" disabled>
               Choose a subject area
@@ -208,31 +208,31 @@ export function ReviewLinkForm({
       )}
       {wrong && action !== "" && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={ids.reason} className="text-[13px] font-medium">
+          <label htmlFor={ids.reason} className="text-table font-medium">
             {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
           </label>
-          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20 text-base sm:text-[13px]" />
+          <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20 text-base pointer-fine:text-body" />
         </div>
       )}
 
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-table text-muted-foreground">
         Records as <b className="font-medium text-foreground">{reviewerName}</b>. Not you? Tell the person who sent the link.
       </p>
       {error && (
-        <p role="alert" className="text-[13px] text-gov-contradicts">
+        <p role="alert" className="text-table text-gov-contradicts">
           {error}
         </p>
       )}
       {wrong && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" className="h-11 px-4 text-[14px] sm:h-(--control-h)" disabled={!!missing || pending} aria-busy={pending}>
+          <Button type="submit" className="h-11 px-4 text-body pointer-fine:h-control" disabled={!!missing || pending} aria-busy={pending}>
             {pending && <LoaderCircle aria-hidden className="animate-spin" />}
             Record your review
             <KbdHint onDark className="hidden sm:inline-flex">
               ⌘↵
             </KbdHint>
           </Button>
-          {missing && <span className="text-xs text-tertiary">{missing}</span>}
+          {missing && <span className="text-meta text-tertiary">{missing}</span>}
         </div>
       )}
     </form>
