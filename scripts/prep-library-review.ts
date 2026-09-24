@@ -1,7 +1,7 @@
 /**
  * `npx tsx scripts/prep-library-review.ts [--dry-run] [--max-jev 3000] [--skip-families] [--skip-facts]`
  *
- * Readies the answer library for its owners' first review (D-050): groups answers to the same
+ * Readies the answer library for its owners' first review (D-051): groups answers to the same
  * question into families around one main answer, and reads every answer's numbers and
  * certification claims against the canonical-facts registry. Jev decides the family pairs and
  * which registry fact a number states, capped per step; both steps cache and resume.

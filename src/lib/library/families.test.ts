@@ -37,7 +37,7 @@ function judgeByWord(word: string) {
   };
 }
 
-describe("answer families (D-050)", () => {
+describe("answer families (D-051)", () => {
   it("groups answers to the same question around the busiest one, reads cached verdicts on a rerun, and never chains", async () => {
     const db = openDb(":memory:");
     const main = add(db, "Provide a brief history of your company.", "TSI was founded in 1960 and has grown through acquisitions into a national receivables manager.", { usage_count: 30 });
@@ -65,7 +65,7 @@ describe("answer families (D-050)", () => {
   });
 });
 
-describe("library facts check (D-050)", () => {
+describe("library facts check (D-051)", () => {
   it("keeps a contradicted number and a certification a person must look at, and counts the rest", async () => {
     const db = openDb(":memory:");
     for (const row of demoOverlayRows()) db.insert(facts_registry).values(row).run();

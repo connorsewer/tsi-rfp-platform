@@ -36,7 +36,7 @@ export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   // A review after the tagging pass's read settles it.
   if (enrichment?.out_of_date && (!item.last_reviewed_at || (enrichment.at ?? "") > item.last_reviewed_at)) out.push("out_of_date");
   if (enrichment?.client_specific) out.push("one_client");
-  // D-050: the facts check (a review after it settles it) and answer families.
+  // D-051: the facts check (a review after it settles it) and answer families.
   const facts = m.facts_check as { flags?: unknown[]; at?: string } | undefined;
   if (facts?.flags?.length && (!item.last_reviewed_at || (facts.at ?? "") > item.last_reviewed_at)) out.push("facts");
   // Only a variant carries Jev's probability; the main answer has none.

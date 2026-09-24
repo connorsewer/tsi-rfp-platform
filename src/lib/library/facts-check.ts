@@ -8,7 +8,7 @@ import { effectiveFacts, extractNumbers, numberCheck, type FactCandidate } from 
 import { rawClient } from "@/lib/retrieve/fts";
 
 /**
- * D-050. The library's facts, read against the canonical-facts registry the same way a draft is
+ * D-051. The library's facts, read against the canonical-facts registry the same way a draft is
  * (WO-governance items 1 and 2), so a wrong figure or certification is flagged on the answer
  * before it reaches a bid. Only what needs a person is kept: a number that contradicts the
  * registry (red), a certification claim that may not be made (blocked), and one that Compliance

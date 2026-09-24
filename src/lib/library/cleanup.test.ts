@@ -28,7 +28,7 @@ describe("cleanupFlags", () => {
   });
 });
 
-describe("facts and family flags (D-050)", () => {
+describe("facts and family flags (D-051)", () => {
   it("flags a facts-check finding until a review after it, and marks a family variant but not its main answer", () => {
     const facts_check = { flags: [{ kind: "d3_certification", verdict: "blocked", claim_text: "ISO 27001 certified", detail: "" }], at: "2026-09-24T01:00:00Z" };
     expect(cleanupFlags({ metadata: { facts_check }, last_reviewed_at: null })).toEqual(["facts"]);

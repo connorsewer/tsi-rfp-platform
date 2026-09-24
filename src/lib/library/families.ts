@@ -7,7 +7,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/refine";
 
 /**
- * D-050. Answer families: the answers in the library that respond to the same buyer question in
+ * D-051. Answer families: the answers in the library that respond to the same buyer question in
  * different words or for different clients and lines of business ("What is your company
  * history?" is asked dozens of ways). A fold (D-027) hides a copy; a family hides nothing. It
  * names one main answer so a reviewer approves that once and reads each variant against it.

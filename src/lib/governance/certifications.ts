@@ -13,8 +13,27 @@ const D3_CERTIFICATIONS = demoOverlayRows().find((r) => r.fact_id === "demo-d3-c
 
 const COMPLIANCE_APPROVER = policy.governance.blocked_certification_claims.approver;
 
-/** Certifications that are fine to hold and still need Compliance to confirm they are current. */
-const NAMED_STANDARDS = /\b(SOC\s?2|PCI(?:\s+DSS)?|HIPAA|FISMA|NIST(?:\s+CSF)?)\b/gi;
+/**
+ * Certifications and authorizations that need Compliance to confirm they are current. Any one the
+ * registry's certifications row doesn't name is amber (D-050 added FedRAMP, StateRAMP, TX-RAMP,
+ * CMMC, CJIS, SOC 1 and 3, and every ISO standard but 27001, which has its own rule).
+ */
+const NAMED_STANDARDS = /\b(SOC\s?[123]|PCI(?:\s+DSS)?|HIPAA|FISMA|NIST(?:\s+CSF)?|FedRAMP|StateRAMP|TX-?RAMP|CMMC|CJIS|ISO(?:\/IEC)?[\s-]*(?!27001\b)\d{4,5})\b/gi;
+
+/**
+ * Held standards claimed the wrong way (D-050). Nobody is "HIPAA certified" or "NIST certified",
+ * SOC 2 is an attestation, and a PCI level has to be the one TSI holds. Amber: Compliance reads it.
+ */
+const MISSTATEMENTS: Array<{ pattern: RegExp; fix: string; unless?: (claim: string, row: string) => boolean }> = [
+  { pattern: /\bHIPAA[\s-]+(?:certified|certification|accredited|accreditation)\b/gi, fix: 'There is no HIPAA certification; the allowed phrasing is "HIPAA compliant".' },
+  { pattern: /\bSOC[\s-]?2(?:[\s-]+Type[\s-]+(?:II|2|I|1))?[\s-]+(?:certified|certification)\b/gi, fix: 'SOC 2 is an attestation, not a certification; say "SOC 2 Type II report".' },
+  { pattern: /\b(?:NIST(?:[\s-]+CSF)?(?:[\s-]+2\.0)?|FISMA)[\s-]+(?:certified|certification|accredited|accreditation)\b/gi, fix: 'NIST and FISMA are frameworks TSI aligns to or complies with; neither certifies.' },
+  {
+    pattern: /\bPCI(?:[\s-]+DSS)?(?:[\s-]+v?\d(?:\.\d)?)?[\s-]+Level[\s-]+([1-4])\b/gi,
+    fix: "The certifications row does not name this PCI level.",
+    unless: (claim, row) => new RegExp(`Level\\s*${/([1-4])$/.exec(claim)?.[1]}\\b`, "i").test(row),
+  },
+];
 
 /**
  * A blocked phrase, its variants included: "HITRUST-certified", "HITRUST CSF
@@ -36,11 +55,15 @@ function allowedPhrasing(phrase: string): string {
   return "Compliance has to supply the allowed phrasing.";
 }
 
-/** Any HITRUST token, with the words that usually ride along ("CSF r2 validated"). */
-const HITRUST = /\bHITRUST\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status))*/gi;
+/** Any HITRUST token, spelled "Hi Trust" or "H-I-T-R-U-S-T" too, with the words that usually ride along ("CSF r2 validated"). */
+const HITRUST = /\bH[\s-]?I[\s-]?T[\s-]?R[\s-]?U[\s-]?S[\s-]?T\b(?:[\s-]+(?:CSF|r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status))*/gi;
 /** Any ISO 27001 mention: "ISO/IEC 27001", "ISO 27001:2022", with a trailing claim word when there is one. */
 const ISO_27001 = /\bISO(?:\/IEC)?[\s-]*27001(?::\d{4})?(?:[\s-]+(?:certified|certification|compliant|compliance|accredited))?/gi;
 const ALIGNED = /\balign(?:ed|ment)\b/i;
+/** A claim word on the ISO mention itself is never excused by "aligned" elsewhere in the sentence (D-050). */
+const ISO_CLAIM = /(?:certified|certification|compliant|compliance|accredited)$/i;
+/** "aligned" excuses an ISO 27001 mention only when it sits right beside it: "aligned with ISO 27001", "ISO 27001 aligned". */
+const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 30), at + length + 20));
 
 /** Sentences, so "aligned" only excuses the ISO mention it sits next to. */
 const sentences = (text: string) => [...text.matchAll(/[^.!?\n]+(?:[.!?](?=\s|$)|$)?/g)].map((m) => ({ text: m[0], start: m.index }));
@@ -60,13 +83,29 @@ export function certificationCheck(text: string, certifications_row: string = D3
   };
 
   for (const { text: sentence, start } of sentences(text)) {
-    const aligned = ALIGNED.test(sentence);
     for (const hit of sentence.matchAll(HITRUST)) block(hit[0], start + hit.index, "HITRUST");
-    if (!aligned) for (const hit of sentence.matchAll(ISO_27001)) block(hit[0], start + hit.index, "ISO 27001");
+    for (const hit of sentence.matchAll(ISO_27001)) {
+      if (!ISO_CLAIM.test(hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) continue;
+      block(hit[0], start + hit.index, "ISO 27001");
+    }
     // The governed list still counts for anything it names beyond the two rules above.
     for (const phrase of policy.governance.blocked_certification_claims.value) {
-      if (aligned && /iso/i.test(phrase)) continue;
       for (const hit of sentence.matchAll(blockedPattern(phrase))) block(hit[0], start + hit.index, phrase);
+    }
+  }
+
+  for (const { pattern, fix, unless } of MISSTATEMENTS) {
+    for (const hit of text.matchAll(pattern)) {
+      const claim = hit[0];
+      if (unless?.(claim, certifications_row)) continue;
+      if (taken.some(([a, b]) => hit.index < b && hit.index + claim.length > a)) continue;
+      taken.push([hit.index, hit.index + claim.length]);
+      flags.push({
+        kind: "d3_certification",
+        verdict: "amber",
+        claim_text: claim,
+        detail: `certification claim needs Compliance confirmation: "${claim}". ${fix} ${COMPLIANCE_APPROVER} confirms it before this goes out.`,
+      });
     }
   }
 
@@ -95,7 +134,7 @@ const VERSIONED = /\b(PCI(?:[\s-]+DSS)?|NIST[\s-]+CSF)[\s-]+(?:v(?:ersion)?\s?)?
 const standardKey = (name: string) => name.toUpperCase().replace(/[\s-]+/g, " ").replace(/^PCI$/, "PCI DSS");
 
 /**
- * D-050. A standard cited at a version other than the one the certifications row holds ("PCI DSS
+ * D-051. A standard cited at a version other than the one the certifications row holds ("PCI DSS
  * 3.2" when the row says 4.0). Amber: the text may be history, and a person decides.
  */
 export function versionCheck(text: string, certifications_row: string = D3_CERTIFICATIONS): GovernanceFlag[] {
