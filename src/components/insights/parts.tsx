@@ -39,7 +39,8 @@ export function Tile({
           <span className="sr-only">None yet</span>
         </span>
       ) : (
-        <span className="flex items-baseline gap-1 text-figure-lg font-semibold tabular-nums">
+        // IN-10: proportional digits; a lone "1" in tabular figures reads as spaced out.
+        <span className="flex items-baseline gap-1 text-figure-lg font-semibold">
           <Figure value={value} format={format} />
           {unit && <span className="text-body font-medium text-muted-foreground">{unit}</span>}
         </span>
@@ -80,4 +81,84 @@ export const Key = ({ color, children }: { color: string; children: React.ReactN
     <span aria-hidden className="size-2 rounded-bar" style={{ background: color }} />
     {children}
   </span>
+);
+
+export type BarSegment = { value: number; className?: string; color?: string };
+
+/**
+ * Audit 2 IN-05: the one bar row every Insights list uses. Label, an 8 px bar, then the printed
+ * value, on one grid, so rows line up across cards. Segments sit 2 px apart and only the last one
+ * ends round. With `href` the whole row is the link (IN-01); without, it is a plain row with no hover.
+ */
+export function BarRow({
+  label,
+  value,
+  segments,
+  max,
+  href,
+  ariaLabel,
+  title,
+  quiet,
+  marker,
+  labelWidth = "11rem",
+}: {
+  label: React.ReactNode;
+  value: React.ReactNode;
+  segments: BarSegment[];
+  /** What a full-width bar stands for. */
+  max: number;
+  href?: string;
+  /** The row said as a sentence, for a link or for `role="img"` on a plain row. */
+  ariaLabel?: string;
+  title?: string;
+  /** Empty or unexplained: the label recedes. */
+  quiet?: boolean;
+  /** A reference line across the bar, as a share of `max` (0 to 1). */
+  marker?: number;
+  labelWidth?: string;
+}) {
+  const shown = segments.filter((s) => s.value > 0);
+  const total = shown.reduce((n, s) => n + s.value, 0);
+  const row = (
+    <>
+      <span className={cn("min-w-0 truncate text-table", quiet && "text-muted-foreground")}>{label}</span>
+      <span aria-hidden className="relative flex h-2 min-w-0 items-center">
+        {total > 0 && (
+          <span className="flex h-full gap-[2px]" style={{ width: `${Math.max(1.5, (total / Math.max(1, max)) * 100)}%` }}>
+            {shown.map((s, i) => (
+              <span
+                key={i}
+                className={cn("h-full min-w-[2px]", i === shown.length - 1 && "rounded-r-bar", s.className ?? (s.color ? undefined : "bg-data-1"))}
+                style={{ flexGrow: s.value, background: s.color }}
+              />
+            ))}
+          </span>
+        )}
+        {marker !== undefined && <span className="absolute -inset-y-1 w-px bg-foreground/60" style={{ left: `${Math.min(100, marker * 100)}%` }} />}
+      </span>
+      <span className="min-w-8 text-right text-meta text-muted-foreground tabular-nums">{value}</span>
+    </>
+  );
+  const cls = "grid grid-cols-[minmax(0,var(--bar-label))_minmax(0,1fr)_auto] items-center gap-3 rounded-xs px-2 py-1.5";
+  const style = { "--bar-label": labelWidth } as React.CSSProperties;
+  return (
+    <li title={title}>
+      {href ? (
+        <Link href={href} aria-label={ariaLabel} style={style} className={cn(cls, "outline-none hover:bg-surface-hover focus-visible:focus-ring")}>
+          {row}
+        </Link>
+      ) : (
+        <div style={style} className={cls} role={ariaLabel ? "img" : undefined} aria-label={ariaLabel}>
+          {row}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** The list around BarRows. */
+export const BarList = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <ul aria-label={label} className="-mx-2 flex flex-col">
+    {children}
+  </ul>
 );
