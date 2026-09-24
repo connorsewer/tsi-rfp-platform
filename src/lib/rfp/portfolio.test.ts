@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
+import { openActs } from "@/lib/today/acts";
 import { portfolioRows } from "./portfolio";
 import { inView, lifecycleFacts, matchesFilter, portfolioCsv } from "./portfolio-views";
 
@@ -34,6 +35,18 @@ describe("RFPs portfolio", () => {
     expect(rows[1]).toMatchObject({ short_name: "SGI RFP 26-26", schedule: "green" });
     expect(rows[1].spend_usd).toBeCloseTo(0.71);
     expect(rows[1].handoff.who).toMatch(/owner/i);
+  });
+
+  it("reads the next action from the RFP's top open act on Today, linked to where it's done (audit P-02)", () => {
+    const { db, sgi } = seed();
+    db.update(rfp_opportunities).set({ next_action: "Draft the responses" }).run();
+    const acts = openActs(db, "nobody", NOW);
+    const rows = portfolioRows(db, NOW, acts);
+    const top = acts.find((a) => a.rfpId === sgi.rfp_id)!;
+    expect(top).toBeDefined();
+    expect(rows.find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: top.title, next_action_href: top.href });
+    // Without Today's acts the stored note still shows.
+    expect(portfolioRows(db, NOW).find((r) => r.rfp_id === sgi.rfp_id)).toMatchObject({ next_action: "Draft the responses", next_action_href: null });
   });
 
   it("filters the six views and the text filter", () => {

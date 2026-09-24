@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { topicLabel } from "@/components/library/labels";
+import { fmt, topicLabel } from "@/components/library/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import type { GapGroup } from "@/lib/insights/gaps";
@@ -20,7 +20,7 @@ const SEGMENTS = [
 ] as const;
 
 const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`;
 
 export function LibraryView({ data: d }: { data: LibraryInsights }) {
   const h = d.health;
@@ -30,17 +30,17 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
   return (
     <div className="flex max-w-6xl flex-col gap-4">
       <Tiles>
-        <Tile label="Library items" value={String(h.total)} href="/content" sub={h.lastImportAt ? `Last import ${new Date(h.lastImportAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Nothing imported yet"} />
+        <Tile label="Library items" value={fmt(h.total)} href="/content" sub={h.lastImportAt ? `Last import ${new Date(h.lastImportAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "Nothing imported yet"} />
         <Tile
           label="Approved"
           value={h.total ? `${pct(h.approved, h.total)}%` : "None yet"}
           muted={!h.total}
           href={h.total ? "/content?trust=approved_trusted,approved_with_conditions" : undefined}
-          sub={h.total ? `${h.approved} of ${h.total} items can be used as is` : "Items are approved in Review"}
+          sub={h.total ? `${fmt(h.approved)} of ${fmt(h.total)} items can be used as is` : "Items are approved in Review"}
         />
         <Tile
           label="Review overdue"
-          value={h.withReviewDates ? String(d.overdue) : "Not set"}
+          value={h.withReviewDates ? fmt(d.overdue) : "Not set"}
           muted={!h.withReviewDates}
           href={h.withReviewDates ? "/content?queue=expiring" : undefined}
           sub={
@@ -53,7 +53,12 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
             )
           }
         />
-        <Tile label="No owner" value={String(unowned)} sub={unowned ? "Items nobody keeps current" : h.total ? "Every item has an owner" : "Owners are set on each item"} />
+        <Tile
+          label="No owner"
+          value={fmt(unowned)}
+          href={h.suggestedOwners ? "/content/owners" : undefined}
+          sub={h.suggestedOwners ? `${fmt(h.suggestedOwners)} suggested from the SME map` : unowned ? "Items nobody keeps current" : h.total ? "Every item has an owner" : "Owners are set on each item"}
+        />
       </Tiles>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -103,7 +108,7 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
       {topics.map((t) => {
         const name = t.topic === "_other" ? "Other topics" : topicLabel(t.topic);
         const live = t.total - t.counts.retired;
-        const summary = `${name}: ${SEGMENTS.map((s) => `${t.counts[s.key]} ${s.label.toLowerCase()}`).join(", ")}${t.counts.retired ? `, ${t.counts.retired} stale or set aside` : ""}`;
+        const summary = `${name}: ${SEGMENTS.map((s) => `${fmt(t.counts[s.key])} ${s.label.toLowerCase()}`).join(", ")}${t.counts.retired ? `, ${fmt(t.counts.retired)} stale or set aside` : ""}`;
         const row = (
           <>
             <span className="w-28 shrink-0 truncate text-[13px] sm:w-32">{name}</span>
@@ -118,7 +123,7 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
               </span>
             </span>
             <span className="shrink-0 text-right text-xs text-muted-foreground tabular-nums sm:w-28">
-              {t.counts.approved} of {live}
+              {fmt(t.counts.approved)} of {fmt(live)}
               <span className="max-sm:hidden"> approved</span>
             </span>
           </>
@@ -155,7 +160,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
         return (
           <div key={m.label} className="group flex min-w-0 flex-col items-center" title={`${m.label}: ${plural(m.count, "item")}`}>
             <div className="flex h-40 w-full flex-col items-center justify-end gap-1 rounded-t-sm border-b border-border-strong group-hover:bg-surface-hover">
-              <span className={cn("text-xs tabular-nums", hot ? "font-medium text-gov-contradicts" : "text-muted-foreground")}>{m.count}</span>
+              <span className={cn("text-xs tabular-nums", hot ? "font-medium text-gov-contradicts" : "text-muted-foreground")}>{fmt(m.count)}</span>
               {m.count > 0 && <span className="w-3/5 max-w-10 rounded-t-[4px]" style={{ height: `${Math.max(3, (m.count / max) * 80)}%`, background: m.overdue ? "var(--gov-contradicts)" : "var(--chart-3)" }} />}
             </div>
             <span className={cn("pt-1.5 text-xs", hot ? "font-medium text-gov-contradicts" : "text-muted-foreground")}>{m.label}</span>
@@ -193,7 +198,7 @@ function UsedTable({ rows }: { rows: UsedAnswer[] }) {
                 <td className="px-4 py-2">
                   <GovernanceChip family={e.family} label={e.label} icon={e.icon} />
                 </td>
-                <td className="px-4 py-2 text-right tabular-nums">{r.usage_count}</td>
+                <td className="px-4 py-2 text-right tabular-nums">{fmt(r.usage_count)}</td>
                 <td className="px-4 py-2 text-xs text-muted-foreground tabular-nums">{decided ? `${r.signal.won} won, ${r.signal.lost} lost` : "No outcome yet"}</td>
               </tr>
             );
@@ -228,7 +233,7 @@ function GapList({ groups }: { groups: GapGroup[] }) {
                 </span>
               </li>
             ))}
-            {g.count > g.questions.length && <li className="text-xs text-muted-foreground">and {g.count - g.questions.length} more</li>}
+            {g.count > g.questions.length && <li className="text-xs text-muted-foreground">and {fmt(g.count - g.questions.length)} more</li>}
           </ul>
         </li>
       ))}

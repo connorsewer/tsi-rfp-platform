@@ -1,3 +1,4 @@
+import { fmt } from "@/components/library/labels";
 import { Clock, ClockAlert } from "lucide-react";
 import Link from "next/link";
 import { formatDeadline } from "@/components/rfp/dates";
@@ -24,7 +25,7 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
       <Tiles>
         <Tile
           label="Active RFPs"
-          value={String(d.active.count)}
+          value={fmt(d.active.count)}
           href="/rfps"
           sub={d.active.valued > 0 ? `${money(d.active.value_usd)} estimated${d.active.valued < d.active.count ? `, ${d.active.valued} of ${d.active.count} valued` : ""}` : "No estimated values yet"}
         />
