@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
 
@@ -99,7 +100,7 @@ export function SuggestedPasses({
                     })
                   }
                 />
-                <span className="w-12 shrink-0 font-medium tabular-nums">{g.label}</span>
+                <span className="w-12 shrink-0 tabular-nums">{g.label}</span>
                 <span className="min-w-0 flex-1 text-pretty">
                   {g.text}
                   <span className="mt-0.5 block text-meta text-muted-foreground">{g.gate.rationale}</span>
@@ -110,7 +111,7 @@ export function SuggestedPasses({
         })}
       </ul>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${ids}-notes`} className="text-table font-medium">
+        <label htmlFor={`${ids}-notes`} className="text-table">
           Rationale for the checked gates
         </label>
         <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="What you checked them against" />
@@ -148,11 +149,11 @@ export function SuggestedPasses({
             });
           }}
         >
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           Record {picked.length || ""} as pass
         </Button>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-medium text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground">{actorName}</b>
           {missing ? ` · ${missing}` : ""}
         </span>
       </div>

@@ -91,7 +91,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
     [
       "Valid through",
       m.valid_through ? (
-        <span className={expired ? "font-medium text-destructive" : undefined}>
+        <span className={expired ? "font-semibold text-destructive" : undefined}>
           {dayMonthYear(m.valid_through)}
           {expired ? " (expired)" : ""}
         </span>
@@ -173,7 +173,7 @@ export function ContentPanel({ item }: { item: Item }) {
                         {row.map((cell, c) => {
                           const Cell = r === 0 ? "th" : "td";
                           return (
-                            <Cell key={c} className={`px-2 py-1.5 text-left whitespace-pre-wrap ${r === 0 ? "font-medium text-foreground" : ""}`}>
+                            <Cell key={c} className={`px-2 py-1.5 text-left whitespace-pre-wrap ${r === 0 ? "font-semibold text-foreground" : ""}`}>
                               <RichInline text={cell} leaf={images} />
                             </Cell>
                           );

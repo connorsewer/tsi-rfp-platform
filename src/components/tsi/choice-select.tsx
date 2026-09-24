@@ -17,6 +17,7 @@ export interface ChoiceOption {
 export function ChoiceSelect({
   id,
   name,
+  required,
   value,
   defaultValue,
   onValueChange,
@@ -27,6 +28,7 @@ export function ChoiceSelect({
 }: {
   id?: string;
   name?: string;
+  required?: boolean;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -40,6 +42,7 @@ export function ChoiceSelect({
   return (
     <Select
       name={name}
+      required={required}
       items={options}
       {...(value !== undefined ? { value: value || null } : { defaultValue: defaultValue || null })}
       onValueChange={(v) => {

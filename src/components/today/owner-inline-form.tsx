@@ -71,7 +71,7 @@ export function OwnerInlineForm({
             ] as const
           ).map(([name, text, help, value, set]) => (
             <div key={name} className="grid gap-1.5">
-              <label htmlFor={`today_${name}`} className="text-table font-medium">
+              <label htmlFor={`today_${name}`} className="text-table">
                 {text}
               </label>
               <ChoiceSelect

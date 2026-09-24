@@ -52,12 +52,12 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
         <div className="grid max-h-[60dvh] gap-4 overflow-y-auto">
           {GROUPS.map((g) => (
             <section key={g.title}>
-              <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">{g.title}</h3>
+              <h3 className="mb-1.5 text-xs font-semibold text-muted-foreground">{g.title}</h3>
               <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1.5 text-table">
                 {g.keys.map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt>
-                      <KbdHint>{k}</KbdHint>
+                      <KbdHint announce>{k}</KbdHint>
                     </dt>
                     <dd>{v}</dd>
                   </div>

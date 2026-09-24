@@ -39,7 +39,7 @@ export function Tile({
         {href && <ChevronRight aria-hidden className="size-3 text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none" />}
       </span>
       {value === null ? (
-        <span className="text-figure-lg font-medium text-tertiary">
+        <span className="text-figure-lg font-semibold text-tertiary">
           <span aria-hidden>–</span>
           <span className="sr-only">None yet</span>
         </span>
@@ -47,7 +47,7 @@ export function Tile({
         // IN-10: proportional digits; a lone "1" in tabular figures reads as spaced out.
         <span className="flex items-baseline gap-1 text-figure-lg font-semibold">
           <Figure value={value} format={format} />
-          {unit && <span className="text-body font-medium text-muted-foreground">{unit}</span>}
+          {unit && <span className="text-body text-muted-foreground">{unit}</span>}
         </span>
       )}
       <span className="text-meta text-pretty text-muted-foreground">{sub}</span>

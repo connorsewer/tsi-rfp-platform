@@ -57,7 +57,7 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         {NAV_GROUPS.map((group, gi) => (
           <div key={group.label ?? gi} className="flex flex-col gap-0.5">
-            {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs leading-[14px] font-medium text-tertiary">{group.label}</p>}
+            {group.label && !narrow && <p className="px-2 pt-3 pb-1 text-label-xs font-medium text-tertiary">{group.label}</p>}
             {group.label && narrow && <div aria-hidden className="mx-2 my-2 h-px bg-border" />}
             <ul aria-label={group.label ?? "Work"} className="flex flex-col gap-0.5">
               {group.items.map((item) => {

@@ -137,7 +137,7 @@ export function DecisionForm({
             <label key={l.value} className={choiceClass(lane === l.value)}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
               <span className="flex-1 truncate">{l.label}</span>
-              <kbd className="kbd">⇧{i + 1}</kbd>
+              <kbd aria-hidden className="kbd">⇧{i + 1}</kbd>
             </label>
           ))}
         </div>
@@ -173,7 +173,7 @@ export function DecisionForm({
                   <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground">suggested</span>
                 )}
               </span>
-              <kbd className="kbd">{i + 1}</kbd>
+              <kbd aria-hidden className="kbd">{i + 1}</kbd>
             </label>
           ))}
         </div>

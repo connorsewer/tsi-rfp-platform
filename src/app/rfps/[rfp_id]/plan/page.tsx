@@ -26,6 +26,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
+import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
@@ -36,7 +37,6 @@ export const dynamic = "force-dynamic";
 /** On a phone the task table keeps the task, its owner, its due date and its status. */
 const PHONE_HIDDEN = new Set(["Type", "Starts", "Effort"]);
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
 
 /**
@@ -117,16 +117,16 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
       <dl className="grid gap-x-8 gap-y-3 text-table @min-[720px]:grid-cols-4 @min-[480px]:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Client</dt>
-          <dd className="font-medium">{rfp.issuer_name}</dd>
+          <dd>{rfp.issuer_name}</dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Due date</dt>
-          <dd className="font-medium tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
+          <dd className="font-semibold tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
           <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>
         </div>
         <div>
           <dt className="text-meta text-muted-foreground">Clarifying question deadline</dt>
-          <dd className={cn("font-medium", !rfp.questions_deadline && !questionsFound && "font-normal text-muted-foreground")}>
+          <dd className={cn(!rfp.questions_deadline && !questionsFound && "text-muted-foreground")}>
             {rfp.questions_deadline
               ? formatDeadlineTime(rfp.questions_deadline, rfp.submission_timezone)
               : questionsFound
@@ -163,7 +163,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 kickoff
                   ? {
                       answers: kickoff.answers,
-                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${day(kickoff.recorded_at)}.`,
+                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
                     }
                   : null
               }
@@ -187,7 +187,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               <TableBody>
                 {tasks.map((t) => (
                   <TableRow key={t.task_id}>
-                    <TableCell className="max-w-[10rem] truncate font-medium @min-[40rem]:max-w-[360px]" title={t.title}>
+                    <TableCell className="max-w-[10rem] truncate font-semibold @min-[40rem]:max-w-[360px]" title={t.title}>
                       {t.title}
                     </TableCell>
                     <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{label(t.task_type)}</TableCell>
@@ -201,8 +201,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         assign={submitTaskOwner.bind(null, rfp_id)}
                       />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{day(t.start_at)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{day(t.due_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{monthDay(t.start_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{monthDay(t.due_at)}</TableCell>
                     <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">
                       {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">—</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                     </TableCell>
@@ -239,11 +239,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 const late = deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs;
                 return (
                   <li key={m.milestone_id} className={cn("grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-3 border-b border-border py-1.5 last:border-0", m.source_deadline && "font-semibold")}>
-                    <span className="tabular-nums text-muted-foreground">{day(m.planned_at)}</span>
+                    <span className="tabular-nums text-muted-foreground">{monthDay(m.planned_at)}</span>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
                       {m.title}
-                      {m.source_deadline && <span className="text-meta font-medium">Deadline</span>}
+                      {m.source_deadline && <span className="text-meta">Deadline</span>}
                       {m.owner_role && <span className="text-meta font-normal text-muted-foreground">{roleLabel(m.owner_role)}</span>}
                       {late && (
                         <span className="inline-flex items-center gap-1 text-meta font-normal text-muted-foreground">

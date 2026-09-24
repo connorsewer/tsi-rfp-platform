@@ -11,7 +11,7 @@ export function StatePill({ state, mine, done, className, children }: { state?: 
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1.5 rounded-full px-[7px] text-meta font-medium whitespace-nowrap",
+        "inline-flex h-5 items-center gap-1.5 rounded-full px-[7px] text-meta whitespace-nowrap",
         mine ? "bg-surface-selected text-link" : "bg-tag text-tag-foreground",
         className,
       )}

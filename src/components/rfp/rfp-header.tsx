@@ -106,7 +106,7 @@ export function RfpHeader({
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">
-              <span className="font-medium text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
+              <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
               {due && <span className="text-muted-foreground"> · {due}</span>}
             </span>
           ) : (
@@ -117,7 +117,7 @@ export function RfpHeader({
         </Fact>
         {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
         <Fact term="Owner" className="max-sm:hidden">
-          <span className="font-medium text-foreground">{owner ?? "Unassigned"}</span>
+          <span className="text-foreground">{owner ?? "Unassigned"}</span>
           <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} roster={roster} compact />
         </Fact>
         {/* Phones keep the two facts that ask something of you; the Decide tab carries the decision. */}
@@ -128,7 +128,7 @@ export function RfpHeader({
               className="min-w-0 truncate"
               title={`${label(decision.decision)}, recorded by ${actorName(decision.decision_owner_id, names)}${decision.system_recommendation !== decision.decision ? `. The system suggested ${label(decision.system_recommendation).toLowerCase()}.` : ""}`}
             >
-              <span className="font-medium text-foreground">{label(decision.decision)}</span>
+              <span className="text-foreground">{label(decision.decision)}</span>
               <span className="text-muted-foreground"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
               {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground"> · over suggestion</span>}
             </span>
@@ -141,7 +141,7 @@ export function RfpHeader({
           <Fact term="Last time" className="max-sm:hidden">
             <a
               href={`/rfps/${lastBid.rfp_id}`}
-              className="font-medium text-foreground underline-offset-2 hover:underline"
+              className="text-foreground underline-offset-2 hover:underline"
               title={[lastBid.rfp_name, lastBid.reason && `Reason: ${lastBid.reason}`, lastBid.awarded_to && `Awarded to ${lastBid.awarded_to}`].filter(Boolean).join(" · ")}
             >
               {lastBidPhrase(lastBid)}

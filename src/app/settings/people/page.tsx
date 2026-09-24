@@ -119,7 +119,7 @@ export default function PeoplePage() {
               return (
                 <TableBody key={domain}>
                   <TableRow className="group hover:bg-transparent">
-                    <th scope="rowgroup" colSpan={4} className="h-row-head bg-surface-subtle px-(--cell-px) text-left text-meta font-medium text-muted-foreground">
+                    <th scope="rowgroup" colSpan={4} className="h-row-head bg-surface-subtle px-(--cell-px) text-left text-meta font-semibold text-muted-foreground">
                       <span className="flex items-center justify-between gap-2">
                         <span>
                           {label(domain)} <span className="font-normal text-tertiary tabular-nums">{rows.length}</span>

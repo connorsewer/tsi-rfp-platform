@@ -1,11 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { scrollBehavior } from "@/lib/shell/motion";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Audit E-01. The expert's answer, in their own words, recorded under their name. One field and
@@ -57,7 +57,7 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
         </p>
       )}
       <Button type="submit" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" disabled={pending || !text.trim()} aria-busy={pending}>
-        {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+        {pending && <Spinner />}
         Send my answer
       </Button>
       <p className="text-table text-muted-foreground">It goes on the record under your name. The team shapes it into the RFP answer; nothing you write is sent to the buyer as is.</p>

@@ -15,7 +15,7 @@ export function LinkBox({ path, expiresAt, who }: { path: string; expiresAt?: st
   const url = typeof window === "undefined" ? path : `${window.location.origin}${path}`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-table font-medium">
+      <label htmlFor={id} className="text-table">
         Link for {who}
       </label>
       <div className="flex gap-2">

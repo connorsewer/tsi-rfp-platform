@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleX, LoaderCircle } from "lucide-react";
+import { CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
+import { Spinner } from "@/components/ui/spinner";
 
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
 
@@ -77,7 +78,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
             <span>Close to a library entry, version {c.match.version}</span>
             <TrustChip status={c.match.trust_status} />
           </p>
-          <Link href={`/content/${c.match.content_item_id}`} className="line-clamp-2 font-medium text-pretty text-foreground hover:underline">
+          <Link href={`/content/${c.match.content_item_id}`} className="line-clamp-2 font-semibold text-pretty text-foreground hover:underline">
             {c.match.title}
           </Link>
           <p>Below, its words with this answer&rsquo;s changes marked.</p>
@@ -125,7 +126,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
               <li key={i} className="flex items-start gap-2">
                 <CircleX aria-hidden className="mt-0.5 size-3.5 shrink-0 text-destructive" />
                 <span className="min-w-0 text-pretty">
-                  <span className="font-medium">{encodeFlag(f).label}.</span> {flagWords(f.detail)}
+                  <span className="font-semibold">{encodeFlag(f).label}.</span> {flagWords(f.detail)}
                 </span>
               </li>
             ))}
@@ -169,7 +170,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
             Dismiss
           </Button>
         )}
-        {busy && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}
+        {busy && <Spinner className="size-3.5 text-muted-foreground" />}
       </div>
       {dismissing && (
         <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">

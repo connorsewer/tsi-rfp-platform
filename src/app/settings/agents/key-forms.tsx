@@ -79,7 +79,7 @@ export function NewKeyForm() {
         </FormField>
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-table font-medium">What the agent may do</legend>
+        <legend className="mb-1 text-table font-semibold">What the agent may do</legend>
         <label className="flex items-start gap-2 text-table">
           <input type="checkbox" checked disabled className={`mt-0.5 ${CHECKBOX}`} />
           <span>
