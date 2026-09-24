@@ -2,12 +2,11 @@ import { and, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { encode } from "@/components/tsi/governance-map";
 import type { Db } from "@/lib/domain/db";
-import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { content_items, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { searchLibrary } from "@/lib/library/search";
 import { compareActs, type Act } from "@/lib/today/acts";
 import { matchesQuery, type PaletteEntry } from "./palette-entries";
-import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
+import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 
 export { goToEntries, matchesQuery, type PaletteEntry } from "./palette-entries";
 
@@ -43,7 +42,7 @@ export function searchPalette(db: Db, input: { query: string; rfpId?: string | n
 
   // Empty query: your open acts and the newest RFPs still being worked. A search still finds every RFP.
   if (!q) {
-    const recent = db.select().from(rfp_opportunities).where(notInArray(rfp_opportunities.lifecycle_state, [...AWAITING_STATES, ...CLOSED_STATES] as RfpLifecycleState[])).orderBy(desc(rfp_opportunities.created_at)).limit(6).all();
+    const recent = db.select().from(rfp_opportunities).where(notInArray(rfp_opportunities.lifecycle_state, states(DONE_STATES))).orderBy(desc(rfp_opportunities.created_at)).limit(6).all();
     return { rfps: recent.map(rfpEntry), requirements: [], library: [], acts };
   }
 

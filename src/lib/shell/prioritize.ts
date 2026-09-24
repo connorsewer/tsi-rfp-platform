@@ -1,5 +1,6 @@
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
 import { readInstant, TSI_ZONE, validZone } from "@/lib/time/zone";
+import { DONE_STATES, isAwaiting, isClosed } from "@/lib/rfp/lifecycle";
 
 /**
  * Command-center ordering, risk level and handoff card. Pure functions, no db.
@@ -55,7 +56,7 @@ export const PRIORITY_FORMULA =
 
 const BEFORE_DRAFTING = new Set<string>(RFP_LIFECYCLE_STATE.slice(0, STATE_ORDER.get("drafting") ?? 0));
 /** A deadline stops being a risk once the bid is in or closed; a passed bid is closed too. */
-const PAST_DEADLINE_RISK = new Set<string>(["submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed", "no_pursue_closed"]);
+const PAST_DEADLINE_RISK = DONE_STATES;
 
 export function priorityLevel(row: Prioritizable, now: Date = new Date()): PriorityLevel {
   const hours = hoursUntil(row.submission_deadline, now);
@@ -168,7 +169,11 @@ export function handoffCard(row: HandoffSubject, now: Date = new Date()): Handof
   const who = row.owner_name
     ? `${row.owner_name} owns it${row.lead_name ? `, with ${row.lead_name} as RFP lead` : ", and no RFP lead is assigned"}.`
     : `No owner is assigned${row.lead_name ? `, though ${row.lead_name} is the RFP lead` : " and no RFP lead is assigned"}. Assign one from the RFP header or the RFPs list.`;
-  const next = row.next_action
+  const next = isClosed(row.lifecycle_state)
+    ? "It's closed. Nothing is left to do."
+    : isAwaiting(row.lifecycle_state) && !row.next_action
+    ? "Nothing is left to do on it but record the outcome."
+    : row.next_action
     ? `Next: ${row.next_action} (${row.next_action_due_at ? `due ${dayAndTime(row.next_action_due_at)}` : "no due date set"}).`
     : "No next action is recorded. Set one from the RFP header so the queue can order this row.";
   const blocked = row.blocker

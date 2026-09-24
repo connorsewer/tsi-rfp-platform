@@ -1,6 +1,8 @@
 import {
   BadgeCheck,
   CalendarCheck,
+  CalendarX2,
+  RefreshCw,
   CalendarClock,
   Bot,
   ClipboardCheck,
@@ -45,6 +47,8 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   sign_off_final_qa: ClipboardCheck,
   authorize_submission: Stamp,
   record_receipt: Receipt,
+  confirm_sent: CalendarX2,
+  check_freshness: RefreshCw,
   library_review: LibraryBig,
   recheck_library: LibraryBig,
   source_changed: History,

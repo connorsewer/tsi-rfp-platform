@@ -6,6 +6,7 @@ import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_eve
 import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
+import { isClosed, WENT_OUT_STATES } from "./lifecycle";
 
 /**
  * Settings › Import from Zoho. Reads an export of the Zoho CRM RFP module and turns each
@@ -292,15 +293,15 @@ const norm = (s: string | null | undefined) =>
 /** "RFP-26-26" in Zoho is "26-26" on the package: a leading solicitation type isn't part of the number. */
 const normSolicitation = (s: string | null | undefined) => norm(s).replace(/^(rfp|rfq|rfi|rfx|rfs|itb|ifb)\s+(?=\S)/, "");
 
-const ZOHO_CLOSED = new Set<string>(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
-const FORWARD_TO = new Set<string>(["awaiting_outcome", "won_closed", "lost_closed"]);
+/** Where Zoho may move a worked RFP: it went out, and maybe heard back. */
+const FORWARD_TO = WENT_OUT_STATES;
 
 /**
  * D-087. Zoho may move an RFP worked in the app forward to submitted, won or lost, never back.
  * A closed RFP stays as it is: a hand close, or an outcome recorded in the app, is the app's word.
  */
 export function zohoMovesForward(current: string, p: Pick<ZohoPlacement, "lifecycle_state">): boolean {
-  return FORWARD_TO.has(p.lifecycle_state) && !ZOHO_CLOSED.has(current) && current !== p.lifecycle_state;
+  return FORWARD_TO.has(p.lifecycle_state) && !isClosed(current) && current !== p.lifecycle_state;
 }
 
 /** "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses. */
