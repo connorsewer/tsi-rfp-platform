@@ -5,6 +5,8 @@ import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
 import { ACT_KINDS, compareActs, doneToday, openActs, type Act } from "./acts";
 import { confirmFieldsDetail } from "./detail";
+import { handClose } from "@/lib/rfp/close";
+import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -130,6 +132,8 @@ describe("openActs", () => {
     db.insert(S.document_chunks).values({ package_item_id: addendum.package_item_id, rfp_id: sgiId, ordinal: 0, locator_type: "page", locator_value: "1", text: "Question 4.02 is clarified.", char_count: 27 }).run();
     // agent_request needs an agent's open ask on this person's behalf (D-079).
     db.insert(S.agent_requests).values({ agent_name: "claude", on_behalf_of: NIKKI, kind: "pursue_decision", rfp_id: sgiId, summary: "Record the pursue decision on SGI" }).run();
+    // confirm_sent needs an open RFP whose deadline passed (D-088).
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Overdue bid", issuer_name: "Issuer", opportunity_owner_id: "someone", lifecycle_state: "drafting", submission_deadline: at(-2) }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });
@@ -147,6 +151,23 @@ describe("openActs", () => {
     expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
     // The rail counts what the RFPs list opens on, so a sent bid leaves it too.
     expect(railCounts(db, NIKKI, NOW).rfps).toBe(liveBefore - 1);
+  });
+
+  it("asks one question of an RFP past its deadline, and settles it three ways (D-088)", () => {
+    const { db, sgi } = seed();
+    db.update(S.rfp_opportunities).set({ submission_deadline: at(-1) }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id).map((a) => a.kind)).toEqual(["confirm_sent"]);
+    expect(settlePastDeadline(db, { rfp_id: sgi.rfp_id, choice: "sent", note: "", actor_id: NIKKI }).ok).toBe(true);
+    expect(db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).get()).toMatchObject({ lifecycle_state: "awaiting_outcome", submission_state: "confirmed" });
+    expect(openActs(db, NIKKI, NOW).filter((a) => a.rfpId === sgi.rfp_id)).toEqual([]);
+
+    for (const [choice, state] of [["withdrawn", "withdrawn_closed"], ["no_bid", "no_pursue_closed"]] as const) {
+      const r = db.insert(S.rfp_opportunities).values({ rfp_name: choice, issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(-1) }).returning().get();
+      expect(settlePastDeadline(db, { rfp_id: r.rfp_id, choice, note: "", actor_id: NIKKI }).ok).toBe(true);
+      expect(db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, r.rfp_id)).get()?.lifecycle_state).toBe(state);
+      // Both are hand closes, so Reopen puts the RFP back.
+      expect(handClose(db, r.rfp_id)).toMatchObject({ from: "drafting" });
+    }
   });
 
   it("writes titles and object lines in plain words", () => {

@@ -9,6 +9,7 @@ import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { closeRfp, reopenRfp } from "@/lib/rfp/close";
+import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { updateRfpDetails } from "@/lib/rfp/details";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { instantOrNull } from "@/lib/time/zone";
@@ -159,6 +160,16 @@ export async function setRfpClosed(formData: FormData): Promise<{ ok: boolean; m
   const f = (k: string) => String(formData.get(k) ?? "");
   const db = getDb();
   const r = f("reopen") === "1" ? reopenRfp(db, { rfp_id: f("rfp_id"), actor_id: DEMO_ACTOR_ID }) : closeRfp(db, { rfp_id: f("rfp_id"), reason: f("reason"), note: f("note"), actor_id: DEMO_ACTOR_ID });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+/** D-088: the deadline passed; a person says whether it went out, was withdrawn or never bid. */
+export async function settlePastDeadlineAction(formData: FormData): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const refused = await adminRefusal();
+  if (refused) return refused;
+  const f = (k: string) => String(formData.get(k) ?? "");
+  const r = settlePastDeadline(getDb(), { rfp_id: f("rfp_id"), choice: f("choice"), note: f("note"), actor_id: DEMO_ACTOR_ID });
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }

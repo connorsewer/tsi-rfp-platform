@@ -40,7 +40,8 @@ import { openRfps } from "@/lib/intake/addenda";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
-import { assignOwner } from "@/app/work/actions";
+import { assignOwner, settlePastDeadlineAction } from "@/app/work/actions";
+import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { getDb } from "@/lib/domain/db";
 import { openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
@@ -144,6 +145,9 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
         confirm={confirmExtractedField}
       />
     );
+  }
+  if (act.formKind === "past_deadline" && act.rfpId) {
+    return <PastDeadlineForm rfpId={act.rfpId} actorName={actor} nextHref={nextHref} head={head} settle={settlePastDeadlineAction} />;
   }
   if (act.formKind === "assign_owner" && act.rfpId) {
     return <OwnerInlineForm rfpId={act.rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} roster={frame?.roster ?? []} nextHref={nextHref} head={head} assign={assignOwner} />;

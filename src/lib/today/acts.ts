@@ -39,6 +39,7 @@ import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
+import { pastDeadline } from "@/lib/rfp/past-deadline";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -50,7 +51,7 @@ import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle"
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "waiting_sme",
   "agent_request",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -94,7 +95,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
+export type ActFormKind = "past_deadline" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -268,6 +269,26 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      continue;
+    }
+
+    // confirm_sent (D-088): the deadline passed with the RFP still open. One question replaces
+    // the rest of its acts, so nothing about a bid that's over lingers.
+    if (pastDeadline(rfp, now)) {
+      drafts.push({
+        ...base,
+        id: `confirm_sent:${rfp.rfp_id}`,
+        kind: "confirm_sent",
+        title: "Did this go out?",
+        objectLabel: `${short} · deadline was ${shortDate(rfp.submission_deadline!)}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `${short}'s deadline was ${shortDate(rfp.submission_deadline!)}, and the app still has it at ${label(rfp.lifecycle_state).toLowerCase()}. Say what happened, and its fields, gates and answers stop asking for work.`,
+        href: `${root}/submission`,
+        stage: "Submit",
+        formKind: "past_deadline",
+        priority: "deadline_risk",
+      });
       continue;
     }
 
