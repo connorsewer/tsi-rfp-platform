@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { requirements, response_items, retrieval_snapshots, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
+import { latestCoverage } from "@/lib/library/coverage";
 
 /**
  * D-028. Questions the library could not answer: drafting found no usable source (its latest
@@ -17,7 +18,8 @@ export interface GapQuestion {
   requirement_id: string;
   label: string;
   text: string;
-  why: "no_source" | "sent_back";
+  /** D-069 "not_in_library": the library read found nothing for it before drafting. */
+  why: "no_source" | "sent_back" | "not_in_library";
 }
 
 export interface GapGroup {
@@ -48,6 +50,12 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
     if (!latestAnswer.has(r.requirement_id)) latestAnswer.set(r.requirement_id, r.status);
   }
 
+  // D-069: before drafting, the library read's misses are gaps too.
+  const missing = new Set<string>();
+  for (const { rfp_id } of db.select({ rfp_id: rfp_opportunities.rfp_id }).from(rfp_opportunities).all()) {
+    for (const r of latestCoverage(db, rfp_id)?.rows ?? []) if (r.level === "none") missing.add(r.requirement_id);
+  }
+
   const groups = new Map<string, GapGroup>();
   const rows = db
     .select({ q: requirements, rfp_name: rfp_opportunities.rfp_name })
@@ -59,7 +67,8 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
   for (const { q, rfp_name } of rows) {
     const answer = latestAnswer.get(q.requirement_id);
     if (answer === "approved" || answer === "final") continue;
-    const why = answer === "needs_source" ? "sent_back" : latestSnapshot.get(q.requirement_id) === 0 ? "no_source" : null;
+    const snap = latestSnapshot.get(q.requirement_id);
+    const why = answer === "needs_source" ? "sent_back" : snap === 0 ? "no_source" : snap === undefined && missing.has(q.requirement_id) ? "not_in_library" : null;
     if (!why) continue;
     const domain = domainTagsFor(q.category, q.requirement_text)[0] ?? null;
     const key = domain ?? "";

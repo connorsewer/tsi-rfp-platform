@@ -76,6 +76,18 @@ describe("the AI chain (D-067)", () => {
     expect(readyToStart(db, rfp_id, "plan")).toBe(false);
   });
 
+  it("extraction opens the library read, and the read opens the decision package (D-069)", async () => {
+    const { db, rfp_id, gateway } = setup();
+    db.update(requirements).set({ kind: "question" }).where(eq(requirements.rfp_id, rfp_id)).run();
+    expect(readyToStart(db, rfp_id, "coverage")).toBe(true);
+    expect(continueChain(db, gateway, rfp_id, "extraction")).toBe("coverage");
+    await settle(db, rfp_id);
+    await settle(db, rfp_id);
+    expect(latestStepJob(db, rfp_id, "coverage")?.status).toBe("succeeded");
+    expect(readyToStart(db, rfp_id, "coverage")).toBe(false);
+    expect(latestStepJob(db, rfp_id, "decision_package")).toBeDefined();
+  });
+
   it("a failed step says so on the status line", async () => {
     const { db, rfp_id, gateway } = setup();
     await generateDecisionPackage(db, gateway, rfp_id, "c1");

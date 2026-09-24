@@ -4,6 +4,9 @@ import { package_items, people, required_artifacts, requirement_gates, requireme
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
+import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
+import { isJobLive } from "@/lib/extract/jobs";
+import { latestStepJob } from "@/lib/chain/steps";
 
 /**
  * WO-UI-23 Package › Requirements. One read for the table, the gate sheet and the artifacts,
@@ -45,6 +48,8 @@ export interface RequirementView {
   parent_label: string | null;
   citations: CitationRef[];
   gate: GateView | null;
+  /** D-069: what the library read found for a question, with its best answer. */
+  library: { level: CoverageLevel; best: { id: string; title: string; trust_status: string; score: number } | null } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -76,6 +81,8 @@ export interface RequirementsData {
   rows: RequirementView[];
   artifacts: ArtifactView[];
   facts: { requirements: number; questions: number; slots: number; gates: number; unresolved: number };
+  /** D-069: the library read's counts, whether one is running, and when it last ran. */
+  coverage: { counts: Record<CoverageLevel, number>; at: string | null; running: boolean } | null;
 }
 
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
@@ -108,6 +115,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
+  const read = latestCoverage(db, rfp_id);
+  const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
+  const coverageJob = latestStepJob(db, rfp_id, "coverage");
   const labelById = new Map(reqs.map((r) => [r.requirement_id, r.source_label ?? `#${r.ordinal + 1}`] as const));
 
   const rows: RequirementView[] = reqs.map((r) => {
@@ -124,6 +134,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       parent_label: r.parent_requirement_id ? (labelById.get(r.parent_requirement_id) ?? null) : null,
       citations: cite(r.source_reference_ids),
+      library: (() => {
+        const c = libraryByReq.get(r.requirement_id);
+        return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
+      })(),
       gate: g
         ? {
             gate_id: g.gate_id,
@@ -164,6 +178,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       gates: gates.length,
       unresolved: gates.filter((g) => g.final_disposition === "unresolved").length,
     },
+    coverage:
+      read || isJobLive(coverageJob)
+        ? { counts: read?.counts ?? { approved: 0, unreviewed_only: 0, partial: 0, none: 0 }, at: read?.at ?? null, running: isJobLive(coverageJob) }
+        : null,
   };
 }
 

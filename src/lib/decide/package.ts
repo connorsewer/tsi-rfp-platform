@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { coverageSummary } from "@/lib/library/coverage";
 import { triage_decision_packages } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
@@ -121,7 +122,8 @@ export async function generateDecisionPackage(
   const taskInput: TriageDecisionPackageInput = {
     package_completeness_summary: packageCompletenessSummary(inputs),
     extracted_fields_summary: fieldsSummary(inputs),
-    requirements_and_gates_summary: requirementsAndGatesSummary(inputs),
+    // D-069: what the library already answers, when the read has run.
+    requirements_and_gates_summary: [requirementsAndGatesSummary(inputs), coverageSummary(db, rfp_id)].filter(Boolean).join("\n\n"),
     owner_input: null,
     capacity_snapshot: capacitySnapshot(inputs),
     track_record: trackRecordSummary(trackRecord(db, rfp_id), inputs.rfp.line_of_business),
