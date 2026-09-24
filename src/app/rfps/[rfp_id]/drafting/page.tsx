@@ -343,7 +343,7 @@ export default async function WriteAnswersPage({
                     ))}
                   </p>
                   {/* The RFP header owns the page's h1 (audit IX-33). */}
-                  <h2 id="question" className="text-reading font-semibold text-pretty">
+                  <h2 id="question" className="text-title-sm font-semibold text-pretty">
                     {r.text}
                   </h2>
                   <div className="mt-1 flex flex-wrap items-baseline gap-x-6 gap-y-1 text-table">

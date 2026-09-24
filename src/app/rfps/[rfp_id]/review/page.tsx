@@ -135,7 +135,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
             {packet && (
               <section aria-labelledby="packet-h" className="flex flex-col gap-4">
                 <div>
-                  <h2 id="packet-h" className="text-reading font-semibold">
+                  <h2 id="packet-h" className="text-title-sm font-semibold">
                     {packet.name}
                     {packet.department ? <span className="font-normal text-muted-foreground">, {packet.department}</span> : null}
                   </h2>
