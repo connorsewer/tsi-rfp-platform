@@ -102,10 +102,23 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
 /** What the model is told about length and answer shape, in one line. */
 export function formatConstraints(r: typeof requirements.$inferSelect): string | null {
   const parts = [`Response type: ${r.response_type.replace(/_/g, " ")}.`];
+  if (r.response_type === "yes_no") parts.push("Begin with Yes or No, then give the one line of support, cited, in the answer text itself. A bare Yes or No is not an answer.");
   if (r.character_limit) parts.push(`Hard limit ${r.character_limit} characters.`);
   if (r.page_limit) parts.push(`Hard limit ${r.page_limit} pages.`);
   if (r.answer_slot) parts.push(`The answer is pasted into sheet ${r.answer_slot.sheet}, cell ${r.answer_slot.cell}.`);
   return parts.join(" ");
+}
+
+/**
+ * A yes/no answer carries its one line of support in the words, not only in the claims: the
+ * reviewer and the export read the words. When the drafter wrote a bare "Yes.", the first
+ * supported claim follows it, with its citation.
+ */
+export function withYesNoSupport(text: string, claims: CitedClaim[], response_type: string): string {
+  if (response_type !== "yes_no" || !/^\s*(yes|no)\s*[.!]?\s*$/i.test(text)) return text;
+  const support = claims.find((c) => c.source_ids.length > 0 && c.support_class !== "unsupported");
+  if (!support) return text;
+  return `${text.trim().replace(/[.!]$/, "")}. ${support.claim_text.trim()} [${support.source_ids.join("; ")}]`;
 }
 
 /** Drops out-of-set ids and marks what it dropped. Pure, so the test can read it directly. */
@@ -243,7 +256,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
   // D-045: library answers carry a client merge field and, now and then, a blank nobody filled.
   // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
-  const response_text = fillClientField(result.response_text, rfp.issuer_name);
+  const response_text = fillClientField(withYesNoSupport(result.response_text, claims, requirement.response_type), rfp.issuer_name);
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
 
