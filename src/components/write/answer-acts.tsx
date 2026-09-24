@@ -7,6 +7,8 @@ import { createContext, useCallback, useContext, useEffect, useId, useMemo, useS
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { label } from "@/components/rfp/labels";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
@@ -639,21 +641,18 @@ export function AskExpertSheet({
               <label htmlFor={did} className="text-table font-medium">
                 Subject area
               </label>
-              <select
-                id={did}
-                value={domain}
-                onChange={(e) => setDomain(e.target.value)}
-                className="h-control rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring"
-              >
-                <option value="" disabled>
-                  Choose a subject area
-                </option>
-                {domains.map((d) => (
-                  <option key={d} value={d}>
-                    {label(d)}
-                  </option>
-                ))}
-              </select>
+              {domains.length ? (
+                <ChoiceSelect id={did} value={domain} onValueChange={setDomain} placeholder="Choose a subject area" options={domains.map((d) => ({ value: d, label: label(d) }))} />
+              ) : (
+                // A question goes to a subject area's owner; with none on file there is nobody to ask yet.
+                <p id={did} className="text-table text-pretty text-muted-foreground">
+                  No subject area has an owner yet, so there&rsquo;s nobody to route this to.{" "}
+                  <Link href="/settings/people" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                    Add owners in People
+                  </Link>
+                  .
+                </p>
+              )}
               {domain && askTo?.[domain] && <p className="text-meta text-muted-foreground">Goes to {askTo[domain]}.</p>}
             </div>
             {act.error && (
@@ -812,32 +811,37 @@ export function DraftThisAnswer({
     );
 
   return (
-    <div className="rounded-md border border-dashed border-border-strong px-6 py-8 text-center">
-      <p className="text-reading font-semibold">No draft for this question yet</p>
-      <p className="mx-auto mt-1 max-w-md text-table text-pretty text-muted-foreground">
-        Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, write it yourself or ask an expert.
-      </p>
-      {pending ? (
-        busy
-      ) : (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <Button onClick={draft}>
-            Draft this answer
-            <KbdHint onDark>D</KbdHint>
-          </Button>
-          <Button variant="outline" onClick={() => setWriting(true)}>
-            <Pencil aria-hidden />
-            Write it yourself
-            <KbdHint>W</KbdHint>
-          </Button>
-          <Button variant="outline" onClick={askNow}>
-            Ask an expert
-          </Button>
-        </div>
-      )}
-      {costLine && !pending && <p className="mt-2 text-meta text-tertiary">{costLine}</p>}
+    <div>
+      {/* Design sweep: the shared empty state, unboxed and left-aligned. */}
+      <EmptyState
+        variant="panel"
+        className="py-6"
+        title="No draft for this question yet"
+        body="Drafting retrieves the library answers that match, freezes that set, and writes only from it. When nothing in the library fits, write it yourself or ask an expert."
+        action={
+          pending ? (
+            busy
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={draft}>
+                Draft this answer
+                <KbdHint onDark>D</KbdHint>
+              </Button>
+              <Button variant="outline" onClick={() => setWriting(true)}>
+                <Pencil aria-hidden />
+                Write it yourself
+                <KbdHint>W</KbdHint>
+              </Button>
+              <Button variant="outline" onClick={askNow}>
+                Ask an expert
+              </Button>
+            </div>
+          )
+        }
+      />
+      {costLine && !pending && <p className="-mt-4 text-meta text-tertiary">{costLine}</p>}
       {result && !result.ok && (
-        <p role="alert" className="mx-auto mt-3 max-w-md text-table text-gov-contradicts">
+        <p role="alert" className="mt-3 max-w-md text-table text-gov-contradicts">
           {result.message}
         </p>
       )}
