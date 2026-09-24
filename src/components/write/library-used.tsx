@@ -143,7 +143,7 @@ function SendSheet({
         }
       }}
     >
-      <SheetContent side="right" className="w-full sm:max-w-md">
+      <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>Send for review</SheetTitle>
           <SheetDescription>Reviewers get a link to the item. Nothing is emailed, and trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>

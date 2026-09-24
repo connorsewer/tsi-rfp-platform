@@ -29,7 +29,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange }: { rfpName: s
 
   return (
     <Sheet open={open && !!card} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md">
+      <SheetContent side="right">
         <SheetHeader>
           <SheetTitle className="text-balance">{rfpName}</SheetTitle>
           <SheetDescription>Everything a backup person needs to pick this up, in four sentences.</SheetDescription>

@@ -580,7 +580,7 @@ export function AskExpertSheet({
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
-      <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
+      <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-table">

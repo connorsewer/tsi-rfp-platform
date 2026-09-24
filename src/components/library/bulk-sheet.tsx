@@ -142,7 +142,7 @@ export function BulkSheet({
 }) {
   return (
     <Sheet open={!!mode} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-[440px]">
+      <SheetContent side="right" className="gap-0">
         {mode && <Body key={mode} mode={mode} items={items} roster={roster} onClose={onClose} onDone={onDone} />}
       </SheetContent>
     </Sheet>

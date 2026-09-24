@@ -33,7 +33,7 @@ export function AttestSheet({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button type="button" variant={primary ? "default" : "outline"} size="sm" />}>{title}</SheetTrigger>
-      <SheetContent side="right" className="w-[480px] max-w-full gap-0 overflow-y-auto p-0">
+      <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
         <SheetHeader className="border-b border-border px-5 py-4">
           <SheetTitle id="attest-h">{title}</SheetTitle>
           <SheetDescription className="text-table">{description}</SheetDescription>

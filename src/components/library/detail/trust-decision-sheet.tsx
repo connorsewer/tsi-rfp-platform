@@ -143,7 +143,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
         Record trust decision <KbdHint onDark>T</KbdHint>
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-[440px] gap-0 p-0 data-[side=right]:sm:max-w-[440px]">
+        <SheetContent side="right" className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
               <SheetTitle className="text-title-sm font-semibold">Record trust decision</SheetTitle>

@@ -287,7 +287,7 @@ export function SendEntryForReview({
         Send for review
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-[440px] max-w-full gap-0 overflow-y-auto p-0">
+        <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>Send for review</SheetTitle>
             <SheetDescription className="text-table">

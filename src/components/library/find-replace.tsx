@@ -27,7 +27,7 @@ const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 export function FindReplaceSheet({ open, onOpenChange, ids, scope }: { open: boolean; onOpenChange: (v: boolean) => void; ids: string[]; scope: string }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-[560px]">
+      <SheetContent side="right" className="gap-0 data-[side=right]:w-sheet-wide">
         {open && <Body ids={ids} scope={scope} onClose={() => onOpenChange(false)} />}
       </SheetContent>
     </Sheet>

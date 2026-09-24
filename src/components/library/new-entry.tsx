@@ -47,7 +47,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
           setError(null);
         }}
       >
-        <SheetContent side="right" className="w-[520px] max-w-full gap-0 overflow-y-auto p-0">
+        <SheetContent side="right" className="gap-0 data-[side=right]:w-sheet-wide overflow-y-auto p-0">
           <SheetHeader className="border-b border-border px-5 py-4">
             <SheetTitle>New library entry</SheetTitle>
             <SheetDescription className="text-table">
