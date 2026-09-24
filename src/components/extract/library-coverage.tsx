@@ -47,10 +47,10 @@ export function LibraryCoverage({
   if (!coverage?.at) {
     return (
       <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
-        <span>The library hasn&apos;t been read against these questions yet.</span>
+        <span>Library coverage for these questions hasn&apos;t been checked yet.</span>
         {read && (
           <button type="button" disabled={pending} onClick={run} className={LINK}>
-            Read the library
+            Check coverage
           </button>
         )}
       </p>
