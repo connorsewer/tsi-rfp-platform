@@ -38,9 +38,10 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
   const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
   return (
-    <div className="flex flex-col gap-1 px-6 pt-4 pb-3">
-      <div className="flex min-w-0 items-center gap-x-3">
-        <h1 className="min-w-0 truncate text-title font-semibold" title={rfp.rfp_name}>
+    <div className="flex flex-col gap-1 px-4 pt-4 pb-3 sm:px-6">
+      <div className="flex min-w-0 items-center gap-x-3 max-sm:flex-wrap max-sm:gap-y-1.5">
+        {/* Phones: the name takes two lines and the state wraps under it, rather than a clipped name. */}
+        <h1 className="min-w-0 truncate text-title font-semibold max-sm:line-clamp-2 max-sm:basis-full max-sm:whitespace-normal" title={rfp.rfp_name}>
           {rfp.rfp_name}
         </h1>
         {/* Audit C-01: the lifecycle is a state, not the viewer's move, so the pill stays neutral. */}
@@ -53,7 +54,7 @@ export function RfpHeader({ frame, actorId, lastBid }: { frame: RfpFrame; actorI
           <span className="text-meta text-muted-foreground">Tier not assigned</span>
         )}
       </div>
-      <div className="flex min-w-0 items-center gap-x-6 overflow-hidden text-table [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+      <div className="flex min-w-0 items-center gap-x-6 overflow-hidden text-table max-sm:flex-wrap max-sm:gap-x-4 max-sm:gap-y-1 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">

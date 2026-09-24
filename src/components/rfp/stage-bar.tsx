@@ -30,8 +30,8 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { stage: active, sub: activeSub } = locate(rest);
   return (
-    <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-6">
-      <nav aria-label="Stages" className="-mb-px flex min-w-0 gap-0.5 overflow-x-auto">
+    <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 sm:px-6">
+      <nav aria-label="Stages" className="-mb-px flex min-w-0 snap-x gap-0.5 overflow-x-auto [scrollbar-width:none] max-sm:-mx-4 max-sm:px-2">
         {STAGES.map((s) => {
           const on = s.key === active.key;
           const p = stageProgress(s.key, facts);
@@ -41,7 +41,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
               href={`/rfps/${rfpId}/${s.sub[0]?.path ?? s.segments[0]}`}
               aria-current={on ? "page" : undefined}
               className={cn(
-                "flex h-10 items-center gap-1.5 border-b-2 px-2.5 text-table font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-focus",
+                "flex h-10 shrink-0 snap-start items-center gap-1.5 border-b-2 px-2.5 text-table font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2",
                 on ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
               )}
             >
@@ -52,11 +52,12 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
           );
         })}
       </nav>
-      {status && <div className="ml-auto flex min-w-0 flex-1 justify-end">{status}</div>}
+      {/* Phones: the status line takes its own row, left-aligned; desktop keeps the #77 layout. */}
+      {status && <div className="ml-auto flex min-w-0 flex-1 justify-end max-sm:ml-0 max-sm:basis-full max-sm:justify-start max-sm:py-1.5">{status}</div>}
       {active.sub.length > 1 && (
         <SubNav
           label={`${active.label} views`}
-          className={cn("mb-1 h-7 shrink-0", status ? "ml-4" : "ml-auto")}
+          className={cn("mb-1 h-7 shrink-0 max-sm:mb-2 max-sm:ml-0 max-sm:max-w-full max-sm:shrink", status ? "ml-4" : "ml-auto")}
           items={active.sub.map((v) => {
             const key = SUB_COUNT[v.path];
             const show = key && (key !== "fieldsMissing" || counts[key] > 0);

@@ -306,3 +306,41 @@ export function PortfolioTable({
     </table>
   );
 }
+
+/**
+ * The same RFPs on a phone: one tap target per RFP, three lines (name and priority, issuer and
+ * due date, state and next action). Row menus stay on the desktop table and the RFP itself.
+ */
+export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: string }) {
+  const now = new Date(nowIso);
+  return (
+    <ul aria-label="RFPs in priority order" className="flex flex-col border-t border-border">
+      {rows.map((r) => {
+        const meta = PRIORITY_LEVELS.find((l) => l.level === r.priority);
+        return (
+          <li key={r.rfp_id}>
+            <Link
+              href={`/rfps/${r.rfp_id}`}
+              className="flex flex-col gap-1 border-b border-border py-3 text-table outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2"
+            >
+              <span className="flex items-baseline gap-2">
+                <span className="min-w-0 flex-1 truncate font-medium">{r.short_name}</span>
+                <span className="shrink-0 text-meta text-muted-foreground tabular-nums" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
+                  <span className="font-semibold text-foreground">{r.priority}</span> {meta?.short}
+                </span>
+              </span>
+              <span className="truncate text-meta text-muted-foreground">
+                {r.issuer_name}
+                {r.submission_deadline ? ` · ${dueInLabel(r.submission_deadline, now, r.submission_timezone)}` : ""}
+              </span>
+              <span className="flex min-w-0 items-center gap-2">
+                <StatePill state={r.lifecycle_state} className="shrink-0" />
+                <span className={cn("min-w-0 truncate text-meta", !r.next_action && "text-muted-foreground")}>{r.blocker ? `Blocked: ${r.blocker}` : (r.next_action ?? "Nothing open")}</span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
