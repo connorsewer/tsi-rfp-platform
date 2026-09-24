@@ -12,9 +12,10 @@ import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
-import { encode } from "@/components/tsi/governance-map";
+import { encode, type GovFamily } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { Tag } from "@/components/tsi/state-pill";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import type { ArtifactView, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
@@ -36,13 +37,37 @@ const PARAMS = {
   req: parseAsString,
 };
 
+/** A settled gate carries its verdict hue; an open one reads neutral with weight, the suggestion beside it in words. */
 function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   if (!gate) return null;
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
     return <GovernanceChip {...e} by={gate.decided_by ?? undefined} />;
   }
-  return <GovernanceChip {...encode("gate_classification", gate.classification)} suggested />;
+  return (
+    <span className="flex min-w-0 items-baseline gap-1.5">
+      <span className="font-medium">Open</span>
+      <span className="truncate text-meta text-muted-foreground">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
+    </span>
+  );
+}
+
+const GOV_TEXT: Record<GovFamily, string> = {
+  supports: "text-gov-supports",
+  unverified: "text-gov-unverified",
+  contradicts: "text-gov-contradicts",
+  blocked: "text-gov-blocked",
+  neutral: "text-foreground",
+};
+
+/** The value most rows share, so only the rows that differ stand out. */
+function common<T>(values: T[]): T | undefined {
+  const n = new Map<T, number>();
+  for (const v of values) n.set(v, (n.get(v) ?? 0) + 1);
+  let best: T | undefined;
+  let most = 0;
+  for (const [v, c] of n) if (c > most) [best, most] = [v, c];
+  return best;
 }
 
 /**
@@ -131,34 +156,23 @@ export function RequirementsView({
 
   const f = data.facts;
   const counts = { all: data.rows.length, gates: f.gates, artifacts: data.artifacts.length };
+  const usual = useMemo(() => ({ kind: common(data.rows.map((r) => r.kind)), mandatory: common(data.rows.map((r) => r.mandatory)), response: common(data.rows.map((r) => r.response)) }), [data.rows]);
 
   return (
     <div data-page-bleed data-owns-number-keys={open?.gate ? "" : undefined} className="@container flex h-full min-h-0 flex-col">
-      <div className="shrink-0 px-6 pt-4 pb-2">
-        <p className="text-[13px] text-muted-foreground">
-          {f.requirements} requirements · {f.questions} questions · {f.slots} answer slots · {f.gates} gates{f.gates ? `, ${f.unresolved} unresolved` : ""}
+      <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 sm:px-6">
+        <p className="text-table text-muted-foreground tabular-nums">
+          {f.requirements} requirements · {f.questions} questions · {f.slots} answer slots · {f.gates} gates
+          {f.unresolved > 0 && <span className="font-medium text-foreground">, {f.unresolved} open</span>}
         </p>
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <div role="radiogroup" aria-label="Show" className="flex gap-0.5 rounded-sm bg-gray-100 p-0.5">
-            {VIEWS.map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={p.filter === v}
-                onClick={() => void setP({ filter: v === "all" ? null : v })}
-                className={cn(
-                  "inline-flex h-6 items-center gap-1.5 rounded-[4px] px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-focus",
-                  p.filter === v ? "bg-surface text-foreground shadow-raised" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v === "artifacts" ? "Forms and attachments" : label(v)}
-                <span className="font-normal text-tertiary tabular-nums">{counts[v]}</span>
-                {v === "gates" && <KbdHint className="ml-0.5">G</KbdHint>}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Show"
+            value={p.filter}
+            onValueChange={(v) => void setP({ filter: v === "all" ? null : v })}
+            options={VIEWS.map((v) => ({ value: v, label: v === "artifacts" ? "Forms and attachments" : label(v), count: counts[v] }))}
+          />
           {p.filter !== "artifacts" && (
             <>
               <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />
@@ -166,7 +180,7 @@ export function RequirementsView({
               {data.coverage?.at && (
                 <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
               )}
-              <label className="ml-auto flex h-7 w-full max-w-[280px] items-center gap-2 rounded-sm border border-border bg-surface px-2 focus-within:outline-2 focus-within:outline-focus">
+              <label className="ml-auto flex h-(--control-h) w-full max-w-[280px] items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
                 <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
                 <span className="sr-only">Find a requirement</span>
                 <input
@@ -175,7 +189,7 @@ export function RequirementsView({
                   onChange={(e) => void setP({ q: e.target.value || null })}
                   onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
                   placeholder="Find by label or text"
-                  className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-tertiary"
+                  className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
                 />
                 <KbdHint>/</KbdHint>
               </label>
@@ -185,8 +199,8 @@ export function RequirementsView({
       </div>
 
       {p.filter === "gates" && passes.length > 1 && (
-        <details className="shrink-0 border-t border-border px-6 py-2.5">
-          <summary className="w-fit cursor-pointer rounded-xs text-[13px] text-link underline decoration-link/40 underline-offset-2 select-none hover:decoration-link focus-visible:outline-2 focus-visible:outline-focus">
+        <details className="shrink-0 border-t border-border px-4 py-2.5 sm:px-6">
+          <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">
             Record the {passes.length} likely passes together
           </summary>
           <div className="mt-3 max-w-3xl pb-2">
@@ -200,22 +214,24 @@ export function RequirementsView({
       ) : (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           {matches.length === 0 ? (
-            <p className="px-6 py-8 text-[13px] text-muted-foreground">
-              {data.rows.length === 0 ? "No requirements yet. Run extraction on Fields." : "Nothing matches these filters."}
-            </p>
+            <EmptyState
+              className="px-4 sm:px-6"
+              title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
+              body={data.rows.length === 0 ? "Run extraction on Fields." : undefined}
+            />
           ) : (
-            <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Requirements">
+            <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-0 text-table" aria-label="Requirements">
               <thead>
                 <tr>
                   {[
-                    ["Label", "w-[76px] pl-6"],
+                    ["Label", "w-[76px] pl-4 sm:pl-6"],
                     ["Requirement", "w-auto"],
                     ["Kind", "w-[92px] @max-[44rem]:hidden"],
                     ["How required", "w-[104px]"],
                     ["Response", "w-[112px] @max-[52rem]:hidden"],
-                    ["Gate", "w-[236px] pr-6"],
+                    ["Gate", "w-[236px] pr-4 sm:pr-6"],
                   ].map(([h, c]) => (
-                    <th key={h} scope="col" className={cn("sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-xs font-normal whitespace-nowrap text-muted-foreground", c)}>
+                    <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", c)}>
                       {h}
                     </th>
                   ))}
@@ -229,22 +245,21 @@ export function RequirementsView({
                       key={r.id}
                       data-row={r.id}
                       aria-current={r.id === p.req || undefined}
+                      data-selected={on || undefined}
                       onClick={() => openRow(r.id)}
-                      className={cn("cursor-pointer", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                      className={cn("cursor-pointer transition-colors duration-(--dur-1)", on ? "row-selected" : "hover:bg-surface-hover")}
                     >
-                      <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-6 font-mono text-xs whitespace-nowrap", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{r.label}</td>
+                      <td className="h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-4 font-mono text-meta whitespace-nowrap tabular-nums sm:pl-6">{r.label}</td>
                       <td className="max-w-0 border-b border-border px-(--cell-px) whitespace-nowrap" title={r.text}>
                         <span className="flex min-w-0 items-baseline gap-2">
                           <span className="min-w-0 flex-1 truncate">{r.text}</span>
                           <LibraryMark library={r.library} />
                         </span>
                       </td>
-                      <td className="max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden">{label(r.kind)}</td>
-                      <td className="max-w-0 border-b border-border px-(--cell-px) whitespace-nowrap">
-                        <Tag>{label(r.mandatory)}</Tag>
-                      </td>
-                      <td className="max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden">{label(r.response)}</td>
-                      <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) pr-6 whitespace-nowrap">
+                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind ? "text-tertiary" : "font-medium")}>{label(r.kind)}</td>
+                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap", r.mandatory === usual.mandatory ? "text-tertiary" : "font-medium")}>{label(r.mandatory)}</td>
+                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response ? "text-tertiary" : "font-medium")}>{label(r.response)}</td>
+                      <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) pr-4 whitespace-nowrap sm:pr-6">
                         <GateCell gate={r.gate} />
                       </td>
                     </tr>
@@ -287,12 +302,12 @@ function Detail({
         </>
       }
     >
-      <div className="grid gap-5 px-6 py-4 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 px-4 py-4 sm:px-6 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="max-w-[68ch] text-[15px] leading-6 text-pretty">{row.text}</p>
-          <p className="text-xs text-muted-foreground">{meta.join(" · ")}</p>
+          <p className="max-w-[68ch] text-reading text-pretty">{row.text}</p>
+          <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
           <div>
-            <h3 className="mb-1 text-xs font-medium text-muted-foreground">Where the package says it</h3>
+            <h3 className="mb-1 text-meta font-medium text-muted-foreground">Where the package says it</h3>
             <CitationList refs={row.citations} />
           </div>
           {row.library && <LibraryDetail library={row.library} />}
@@ -300,11 +315,11 @@ function Detail({
         {g && (
           <div className="flex min-w-0 flex-col gap-3">
             <div>
-              <h3 className="mb-1 flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+              <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-medium text-muted-foreground">
                 Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
                 <ConfidenceMeter value={g.confidence} />
               </h3>
-              <p className="max-w-[68ch] text-[13px] leading-5 text-pretty">{g.rationale}</p>
+              <p className="max-w-[68ch] text-table text-pretty">{g.rationale}</p>
               {g.citations.length > 0 && (
                 <div className="mt-1.5">
                   <CitationList refs={g.citations} />
@@ -312,8 +327,8 @@ function Detail({
               )}
             </div>
             {g.decided_by && (
-              <p className="rounded-sm bg-surface-subtle px-3 py-2 text-[13px]">
-                <b className="font-medium">{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}
+              <p className="border-l-2 border-border pl-3 text-table">
+                <b className={cn("font-medium", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}
                 {g.decided_at ? `, ${formatDateTime(g.decided_at)}` : ""}
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>
@@ -328,7 +343,7 @@ function Detail({
 
 function Artifacts({ artifacts, rfpId, actorId }: { artifacts: ArtifactView[]; rfpId: string; actorId: string }) {
   if (!artifacts.length) {
-    return <p className="border-t border-border px-6 py-8 text-[13px] text-muted-foreground">No artifact named yet. Signed forms and pricing sheets appear here once the instructions name them.</p>;
+    return <EmptyState className="border-t border-border px-4 sm:px-6" title="No forms or attachments named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />;
   }
   return (
     <ul className="min-h-0 flex-1 overflow-auto border-t border-border">
