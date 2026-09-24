@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem } from "@/lib/intake/intake-view";
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
-import { addToRfp, classify, classifyWaiting, convert, review } from "@/app/intake/actions";
+import { addToRfp, classify, convert, review } from "@/app/intake/actions";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
 
 /**
@@ -130,29 +130,5 @@ export function IntakeDecisionForm({ item, rfps, actorName = "Nikki Parker" }: {
         </span>
       </div>
     </form>
-  );
-}
-
-/** I-01: the items that arrived before reading on arrival, read in the background in one go. */
-export function ClassifyWaitingButton({ count }: { count: number }) {
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      disabled={pending}
-      aria-busy={pending}
-      onClick={() =>
-        start(async () => {
-          const r = await classifyWaiting();
-          toast(r.notice ?? "Reading.");
-          window.setTimeout(() => router.refresh(), 4000);
-        })
-      }
-    >
-      {pending && <LoaderCircle aria-hidden className="animate-spin" />}
-      Read the {count} unread
-    </Button>
   );
 }

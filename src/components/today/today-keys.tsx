@@ -12,7 +12,7 @@ function onControl(target: EventTarget | null) {
 }
 
 /**
- * Today's keys (today.md Keyboard): J/K move, ↵ focuses the form, ⌘↵ runs the
+ * Today's keys (today.md Keyboard): J/K (or ↑/↓ in the queue) move, ↵ focuses the form, ⌘↵ runs the
  * primary act, O opens the act in its stage, 1/2/3 switch views. The shell owns
  * `?`, `[` and ⌘\. Renders nothing.
  */
@@ -20,7 +20,10 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
   const router = useRouter();
 
   useEffect(() => {
-    document.querySelector('[data-queue] [aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+    const row = document.querySelector<HTMLElement>('[data-queue] [aria-current="true"]');
+    row?.scrollIntoView({ block: "nearest" });
+    // Audit SH-11: when the queue has focus, focus follows the selection (one tab stop, arrows move).
+    if (row && document.activeElement?.closest("[data-queue]")) row.focus({ preventScroll: true });
   }, [selectedIndex]);
 
   useEffect(() => {
@@ -37,8 +40,10 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
       }
       if (mod || e.altKey || typingIn(e.target)) return;
       const key = e.key.toLowerCase();
-      if (key === "j" || key === "k") {
-        const next = selectedIndex + (key === "j" ? 1 : -1);
+      // Arrows move only from the queue itself, so they keep scrolling the page and working in forms elsewhere.
+      const arrow = (e.key === "ArrowDown" || e.key === "ArrowUp") && !!(e.target as HTMLElement | null)?.closest?.("[data-queue]");
+      if (key === "j" || key === "k" || arrow) {
+        const next = selectedIndex + (key === "j" || e.key === "ArrowDown" ? 1 : -1);
         if (next >= 0 && next < hrefs.length) {
           e.preventDefault();
           router.replace(hrefs[next], { scroll: false });

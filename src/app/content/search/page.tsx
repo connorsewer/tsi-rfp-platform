@@ -12,29 +12,62 @@ import { askLibrary, estimatedAskCostUsd } from "@/lib/library/ask";
 import { snippetText } from "@/lib/text/rich";
 import { composeLibraryAnswer } from "./actions";
 
-export const metadata = { title: "Ask · Library · TSI RFX" };
+export const metadata = { title: "Draft an answer · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
  * Audit A-01 (D-065), docs/ui/IA.md `/content/search`. A question in the buyer's words finds the
  * library entries that answer it, read by Jev the way drafting reads them, not only the ones
  * that share its words. A written answer from them is one more click, with its cost first.
+ * Audit 2 P4: no longer a Library tab. A search of the entries opens it with "Draft an answer
+ * from these", and with no question it says what it does and offers questions to start from.
  */
 export default async function SearchAndAskPage({ searchParams }: PageProps<"/content/search">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
   return (
     <PageFrame width="split">
-      <PageHeader title="Ask the library" />
+      <PageHeader
+        title="Draft an answer from the library"
+        meta="Ask in the buyer's words. Jev finds and ranks the closest entries by meaning, not only by shared words. A suggested answer written from them is one more click, with its cost shown first."
+      />
       <AskForm initial={q} />
       {q ? (
-        <Suspense key={q} fallback={<p className="text-table text-muted-foreground">Reading the closest entries…</p>}>
-          <Answers q={q} />
-        </Suspense>
-      ) : null}
+        <>
+          <p className="-mt-2 text-meta text-muted-foreground">
+            <TextLink href={`/content?q=${encodeURIComponent(q)}`}>Entries with these words</TextLink>
+          </p>
+          <Suspense key={q} fallback={<p className="text-table text-muted-foreground">Reading the closest entries…</p>}>
+            <Answers q={q} />
+          </Suspense>
+        </>
+      ) : (
+        <section aria-labelledby="try-h" className="flex flex-col gap-2">
+          <h2 id="try-h" className="text-meta text-muted-foreground">
+            Questions buyers often ask
+          </h2>
+          <ul className="flex flex-col divide-y divide-border border-y border-border">
+            {EXAMPLES.map((e) => (
+              <li key={e}>
+                <Link href={`/content/search?q=${encodeURIComponent(e)}`} className="block py-2.5 text-table outline-none hover:underline focus-visible:focus-ring">
+                  {e}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </PageFrame>
   );
 }
+
+/** Starting points for an empty page (LI-12): common RFP questions, none naming a certification TSI doesn't hold. */
+const EXAMPLES = [
+  "How do you protect consumer data at rest and in transit?",
+  "Describe your disaster recovery plan and how often you test it.",
+  "How do you handle consumer complaints and disputes?",
+  "What reporting will the client receive, and how often?",
+];
 
 async function Answers({ q }: { q: string }) {
   const db = getDb();

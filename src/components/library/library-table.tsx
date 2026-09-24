@@ -86,10 +86,10 @@ const plainSnippet = (s: string) => s.replace(/[\u0002\u0003]/g, "");
  * The second line of a stacked row on a narrow table: the match text while searching,
  * otherwise the trust state when it isn't the usual one, then the topic.
  */
-function StackedFacts({ row, words }: { row: LibraryTableRow; words: string[] }) {
+function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: string[]; stacked?: boolean }) {
   if (row.snippet) {
     return (
-      <span className="mt-0.5 hidden text-meta text-muted-foreground @max-[36rem]:line-clamp-2">
+      <span className={cn("mt-0.5 text-meta text-muted-foreground", stacked ? "line-clamp-2" : "hidden @max-[36rem]:line-clamp-2")}>
         {row.near && <span className="text-tertiary">Some of the words · </span>}
         <Highlight text={row.snippet} words={words} />
       </span>
@@ -127,10 +127,10 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         helper.accessor("trust", {
           header: "Trust",
           cell: (c) => {
-            // Exceptions only: nearly every imported entry is unreviewed, so that state reads as quiet
-            // text and the chip is kept for the entries that differ.
+            // Exceptions only: nearly every imported entry is unreviewed, so that state leaves the cell
+            // empty (LI-13: "Unreviewed" on 72 of 78 rows said nothing) and the chip marks the ones that differ.
             const e = encode("trust", c.getValue());
-            if (c.getValue() === "imported_unreviewed") return <span className="text-tertiary">{e.label}</span>;
+            if (c.getValue() === "imported_unreviewed") return <span className="sr-only">{e.label}</span>;
             return <GovernanceChip family={e.family} label={e.label} icon={e.icon} title={e.label} />;
           },
         }),
@@ -184,6 +184,11 @@ export interface LibraryTableProps {
   roster: Record<string, string>;
   /** Query words to mark in the snippet column. */
   words: string[];
+  /**
+   * LI-03: search results as stacked rows, title over the matching words, so the title isn't
+   * squeezed between a match column and the fixed ones. The page hides those columns.
+   */
+  stacked?: boolean;
   /** The page's scroll container: `<main>` in the shell. */
   scrollerId?: string;
   /** D-048: entries picked for a bulk change. The checkbox column shows when this is passed. */
@@ -203,7 +208,7 @@ const HEADER_H = 30;
  * is sticky to it and the whole page scrolls like the prototype.
  */
 export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(function LibraryTable(
-  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
+  { rows, selectedId, visible, onVisibleChange, onSelect, onOpen, roster, words, stacked, scrollerId = "main", picked, onPick, onPickAll, onRangeChange },
   ref,
 ) {
   const columns = useColumns(roster, words);
@@ -344,13 +349,14 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                   className={cn(
                     "h-row max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap",
                     COL[cell.column.id]?.td,
+                    stacked && cell.column.id === "title" && "h-auto py-2 whitespace-normal",
                   )}
                 >
                   {cell.column.id === "title" ? (
                     <Link
                       href={`/content/${row.id}`}
                       title={row.original.title}
-                      className="block truncate text-foreground outline-none @max-[36rem]:line-clamp-2 @max-[36rem]:whitespace-normal"
+                      className={cn("block truncate text-foreground outline-none @max-[36rem]:line-clamp-2 @max-[36rem]:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
                       // L-21: Tab reaches each row through its title, and focus selects it like a click does.
                       onFocus={() => {
                         if (!selected) onSelect(row.id);
@@ -365,7 +371,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                     </Link>
                   ) : null}
                   {cell.column.id === "title" ? (
-                    <StackedFacts row={row.original} words={words} />
+                    <StackedFacts row={row.original} words={words} stacked={stacked} />
                   ) : (
                     <table.FlexRender cell={cell} />
                   )}

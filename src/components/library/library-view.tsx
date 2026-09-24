@@ -1,17 +1,17 @@
 "use client";
 
 import { ChevronDown, FileOutput, Replace, Search } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryState, useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
-import { Segmented, type SegmentedOption } from "@/components/tsi/sub-nav";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, QUEUES, SORTS, awaitsFirstReview, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
+import { FACET_KEYS, QUEUES, SORTS, defaultSort, facetCounts, filterRows, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type Queue } from "@/lib/library/facets";
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
@@ -44,6 +44,7 @@ const PARAMS = {
   all: parseAsStringLiteral(["1"] as const),
 };
 
+const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
 const IN_APP = new Set(["manual", "rfp_answer", "sme_answer"]);
 
 const ORIGIN_WORDS: Record<string, string> = {
@@ -172,7 +173,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   }, [view, range, hitMap, search]);
   // D-049: retired entries and folded copies stay out of the list until asked for.
   const retiredHidden = useMemo(() => (filters.all ? 0 : filterRows(base, { ...filters, all: true }, now).length - view.length), [base, filters, now, view.length]);
-  const firstReview = useMemo(() => rows.filter(awaitsFirstReview).length, [rows]);
   const words = useMemo(() => (p.q ? p.q.split(/\s+/).filter((w) => w.length > 1) : []), [p.q]);
 
   const anyFilter = FACET_KEYS.some((k) => filters[k]?.length) || !!p.queue;
@@ -280,8 +280,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   // ---------------------------------------------------------------- columns
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);
   const visible = useMemo(() => {
-    // Search results show why each matched; otherwise the tagging pass's summary line, once it has run.
-    const v: Record<string, boolean> = { match: !!hitMap, summary: !hitMap && hasSummaries };
+    // Search results stack the matching words under each title (LI-03), with only Trust and Used
+    // beside them; otherwise the tagging pass's summary line shows, once it has run.
+    const v: Record<string, boolean> = { match: false, summary: !hitMap && hasSummaries, topic: !hitMap, lob: !hitMap };
     for (const c of OPTIONAL_COLUMNS) v[c] = p.cols.includes(c);
     return v;
   }, [p.cols, hitMap, hasSummaries]);
@@ -308,14 +309,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
 
-  const queueOptions: SegmentedOption<Queue | "all">[] = [
-    { value: "all", label: "All" },
-    { value: "review", label: "In review", count: health.reviewNeeded },
-    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Unreviewed", count: firstReview }] : []),
-    // No review dates anywhere means nothing can expire; the choice would always be empty.
-    ...(health.withReviewDates > 0 ? [{ value: "expiring" as const, label: "Expiring in 30 days", count: health.expiring }] : []),
-  ];
-
   return (
     <div data-bleed className="flex min-h-full flex-col">
       <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 max-sm:gap-4 max-sm:px-4">
@@ -331,9 +324,10 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           actions={
             <>
               {newEntry}
-              <a href={exportHref} download className={buttonVariants({ variant: "outline", className: "max-sm:hidden" })}>
+              {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
+              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "outline", className: "max-sm:hidden" })}>
                 <FileOutput aria-hidden className="size-3.5" />
-                Export CSV
+                <span className="@max-3xl:sr-only">Export CSV</span>
               </a>
             </>
           }
@@ -341,8 +335,10 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
         {total > 0 && (
           <>
-            <HealthStrip health={health} />
-            {cleanup}
+            <div className="-mt-1 flex flex-col gap-1">
+              <HealthStrip health={health} />
+              {cleanup}
+            </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div role="search" className="relative min-w-64 flex-1">
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
@@ -365,12 +361,6 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   /
                 </kbd>
               </div>
-              <Segmented
-                label="Queues"
-                options={queueOptions}
-                value={p.queue && queueOptions.some((o) => o.value === p.queue) ? (p.queue as Queue) : "all"}
-                onValueChange={(v) => void setP(v === "all" ? { queue: null } : v === "unreviewed" ? { queue: v, sort: null } : { queue: v })}
-              />
             </div>
           </>
         )}
@@ -441,8 +431,16 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                     </button>
                   </>
                 ) : searching && !search ? "Searching" : hitMap ? `${countGrouped(view.length, "match", "matches")} for “${p.q}”` : countGrouped(view.length, "entry", "entries")}
+                {/* LI-05: the Queues control is gone (the trust facets and the To review tab cover it); a link that opens a queue still names it here. */}
+                {p.queue && !failed && ` · ${QUEUE_WORDS[p.queue]}`}
                 {hitMap && search && search.hits.length >= search.limit && ` (top ${fmt(search.limit)})`}
               </span>
+              {/* Audit 2 P4: Ask folded into search. The draft page reads the closest entries by meaning. */}
+              {hitMap && p.q.trim() && (
+                <Link href={`/content/search?q=${encodeURIComponent(p.q.trim())}`} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
+                  Draft an answer from these
+                </Link>
+              )}
               {anyFilter && (
                 <button type="button" onClick={clearFilters} className="shrink-0 rounded-sm px-1 text-link hover:underline focus-visible:focus-ring">
                   Clear filters
@@ -498,6 +496,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 onOpen={open}
                 roster={roster}
                 words={words}
+                stacked={!!hitMap}
                 picked={picked}
                 onPick={pick}
                 onPickAll={pickAll}

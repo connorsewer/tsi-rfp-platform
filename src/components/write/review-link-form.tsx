@@ -7,6 +7,27 @@ import { policy } from "@/config/policy";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+const DUE_CHOICES = [
+  { label: "No date", days: null },
+  { label: "Tomorrow", days: 1 },
+  { label: "In 3 days", days: 3 },
+  { label: "In a week", days: 7 },
+] as const;
+
+/** YYYY-MM-DD on the reviewer's calendar, `days` from today. */
+function dayFromNow(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** "Fri, Sep 25". */
+function dayWords(ymd: string): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
 
 type Result = { ok: boolean; message: string; path?: string; expires_at?: string };
 
@@ -29,10 +50,11 @@ export function ReviewLinkForm({
   const [reviewer, setReviewer] = useState("");
   const [ask, setAsk] = useState("");
   const [due, setDue] = useState("");
+  const [missing, setMissing] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
   const [pending, start] = useTransition();
-  const ids = { who: useId(), ask: useId(), due: useId(), url: useId() };
+  const ids = { who: useId(), ask: useId(), url: useId() };
   const url = result?.path && typeof window !== "undefined" ? `${window.location.origin}${result.path}` : "";
 
   if (result?.ok && url) {
@@ -74,7 +96,8 @@ export function ReviewLinkForm({
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!reviewer) return;
+        // Audit RF-24: the primary stays pressable and says what's missing, rather than going gray.
+        if (!reviewer) return setMissing(true);
         start(async () => setResult(await create({ reviewer_person_id: reviewer, requested_action: ask, due_at: due || undefined })));
       }}
     >
@@ -82,7 +105,7 @@ export function ReviewLinkForm({
         <label htmlFor={ids.who} className="text-table font-medium">
           Reviewer
         </label>
-        <ChoiceSelect id={ids.who} value={reviewer} onValueChange={setReviewer} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
+        <ChoiceSelect id={ids.who} value={reviewer} onValueChange={(v) => (setReviewer(v), setMissing(false))} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }))} />
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={ids.ask} className="text-table font-medium">
@@ -90,24 +113,49 @@ export function ReviewLinkForm({
         </label>
         <Textarea id={ids.ask} value={ask} onChange={(e) => setAsk(e.target.value)} className="min-h-16" placeholder="Confirm MFA coverage and service-account exceptions." />
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={ids.due} className="text-table font-medium">
-          Due (optional)
-        </label>
-        <input id={ids.due} type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
-        <p className="text-meta text-muted-foreground">The link stops working after {policy.sme.review_link_expiry_days.value} days.</p>
-      </div>
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="mb-1.5 text-table font-medium">Due</legend>
+        {/* Audit RF-24: a few named days instead of a month-first date field. */}
+        <div role="radiogroup" aria-label="Due" className="flex flex-wrap gap-1.5">
+          {DUE_CHOICES.map((c) => {
+            const value = c.days === null ? "" : dayFromNow(c.days);
+            const on = due === value;
+            return (
+              <button
+                key={c.label}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setDue(value)}
+                className={cn(
+                  "h-8 rounded-sm border px-2.5 text-table outline-none focus-visible:focus-ring",
+                  on ? "border-foreground bg-surface-selected font-medium text-foreground" : "border-border-strong text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-meta text-muted-foreground">
+          {due ? `Due ${dayWords(due)}. ` : ""}The link stops working after {policy.sme.review_link_expiry_days.value} days.
+        </p>
+      </fieldset>
       {result && !result.ok && (
         <p role="alert" className="text-table text-gov-contradicts">
           {result.message}
         </p>
       )}
       <div className="flex items-center gap-3">
-        <Button type="submit" variant="outline" disabled={!reviewer || pending} aria-busy={pending}>
+        <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
           {pending && <LoaderCircle aria-hidden className="animate-spin" />}
           Make review link
         </Button>
-        {!reviewer && <span className="text-meta text-tertiary">Choose a reviewer first.</span>}
+        {missing && !reviewer && (
+          <span role="alert" className="text-meta text-gov-contradicts">
+            Choose a reviewer first.
+          </span>
+        )}
       </div>
     </form>
   );
