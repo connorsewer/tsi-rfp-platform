@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -45,7 +46,7 @@ export function AwayControl({
   if (editing) {
     return (
       <form
-        className="flex items-center gap-1.5"
+        className="flex items-center justify-end gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
           if (until) send(until);
@@ -54,14 +55,7 @@ export function AwayControl({
         <label htmlFor={id} className="sr-only">
           Last day {name} is away
         </label>
-        <input
-          id={id}
-          type="date"
-          min={today}
-          value={until}
-          onChange={(e) => setUntil(e.target.value)}
-          className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-[13px] focus-visible:outline-2 focus-visible:outline-focus"
-        />
+        <Input id={id} type="date" min={today} value={until} onChange={(e) => setUntil(e.target.value)} autoFocus className="h-7 w-36 px-1.5" />
         <Button type="submit" size="sm" disabled={!until || pending}>
           Save
         </Button>
@@ -72,14 +66,14 @@ export function AwayControl({
     );
   }
   return away ? (
-    <span className="flex items-center gap-2 text-[13px]">
-      <span className="font-medium text-foreground">Away through {day(away)}</span>
+    <span className="flex items-center justify-end gap-2">
+      <span className="font-medium whitespace-nowrap text-foreground tabular-nums">Away through {day(away)}</span>
       <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => send(null)}>
         Back now
       </Button>
     </span>
   ) : (
-    <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
+    <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setEditing(true)} aria-label={`Mark ${name} away`}>
       Mark away
     </Button>
   );
