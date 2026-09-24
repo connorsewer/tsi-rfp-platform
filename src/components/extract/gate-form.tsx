@@ -4,7 +4,6 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -116,13 +115,13 @@ export function GateForm({
         submit();
       }}
     >
-      <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        {suggested && <GovernanceChip {...encode("gate_classification", suggested)} suggested />}
-        {current !== "unresolved" && <GovernanceChip {...encode("gate_disposition", current)} label={`Now: ${encode("gate_disposition", current).label}`} />}
-        <span className="text-muted-foreground">The system suggests. A person decides, with a reason.</span>
-      </div>
+      {current !== "unresolved" && (
+        <p className="text-table text-muted-foreground">
+          Recorded now: <span className="font-medium text-foreground">{encode("gate_disposition", current).label.toLowerCase()}</span>. A new disposition goes on the record beside it.
+        </p>
+      )}
       <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">Disposition</legend>
+        <legend className="mb-1.5 text-table font-medium">Disposition</legend>
         <div className="grid grid-cols-2 gap-1.5 @min-[560px]:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d, i) => {
             const e = encode("gate_disposition", d);
@@ -130,7 +129,7 @@ export function GateForm({
               <label
                 key={d}
                 className={cn(
-                  "flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-[13px]",
+                  "flex h-(--control-h) cursor-pointer items-center gap-2 rounded-sm border px-2 text-table",
                   disposition === d ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
                 )}
               >
@@ -143,13 +142,13 @@ export function GateForm({
         </div>
       </fieldset>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={notesId} className="text-[13px] font-medium">
+        <label htmlFor={notesId} className="text-table font-medium">
           {differs ? "Why this differs from the suggestion" : "Rationale"}
         </label>
         <Textarea id={notesId} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-16" placeholder="What settled it: a document, a person, a policy" />
       </div>
       {error && (
-        <p role="alert" className="text-[13px] text-gov-contradicts">
+        <p role="alert" className="text-table text-gov-contradicts">
           {error}
         </p>
       )}
@@ -159,7 +158,7 @@ export function GateForm({
           Record gate disposition
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           Records as <b className="font-medium text-foreground">{actorName}</b>
           {missing ? ` · ${missing}` : ""}
         </span>
