@@ -43,6 +43,17 @@ export function requestHref(r: Pick<AgentRequestRow, "kind" | "rfp_id" | "object
   }
 }
 
+/** The page the card opens, named as the app names it ("Open Decide"). */
+export const REQUEST_STAGE: Record<AgentRequestKind, string> = {
+  approve_answers: "Write",
+  send_review_link: "Write",
+  pursue_decision: "Decide",
+  tier_assignment: "Decide",
+  authorize_submission: "Submit",
+  promote_to_trusted: "Library",
+  other: "RFP",
+};
+
 function event(db: Db, row: AgentRequestRow, event_type: "agent_request.created" | "agent_request.decided", actor_type: "user" | "integration", actor_id: string, metadata: Record<string, unknown>) {
   db.insert(workflow_events)
     .values({
@@ -181,6 +192,8 @@ export function openRequestViews(db: Db) {
   return rows.map((r) => ({
     request_id: r.request_id,
     agent_name: r.agent_name,
+    on_behalf_of: r.on_behalf_of,
+    rfp_id: r.rfp_id,
     kind: r.kind,
     kind_label: REQUEST_KIND_LABEL[r.kind],
     summary: r.summary,

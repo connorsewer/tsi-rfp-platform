@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
 import type { Db } from "@/lib/domain/db";
 import {
@@ -47,6 +48,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "waiting_sme",
+  "agent_request",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -88,7 +90,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "link" | "readonly";
+export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -725,6 +727,25 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
   const gapsAct = actorId === DEMO_ACTOR_ID ? directoryGapsAct(db) : null;
   if (gapsAct) drafts.push(gapsAct);
+
+  // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
+  for (const r of openRequestViews(db).filter((x) => x.on_behalf_of === actorId)) {
+    drafts.push({
+      id: `agent_request:${r.request_id}`,
+      kind: "agent_request",
+      title: r.summary,
+      objectLabel: `agent.${r.agent_name} asks · ${r.kind_label}`,
+      rfpId: r.rfp_id,
+      rfpName: r.rfp_name,
+      dueAt: null,
+      dueLabel: null,
+      evidenceSummary: r.rationale ?? `agent.${r.agent_name} asks you to do this. Only a person can.`,
+      href: r.href,
+      stage: REQUEST_STAGE[r.kind],
+      formKind: "agent_request",
+      priority: r.kind === "approve_answers" || r.kind === "authorize_submission" ? "authorization" : "content",
+    });
+  }
 
   return drafts
     .map((d): Act => ({ ...d, group: d.group ?? groupFor(d.dueAt, now), ...dueTextFor(d.dueAt, d.dueLabel, now) }))
