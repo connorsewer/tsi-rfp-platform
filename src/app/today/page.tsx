@@ -28,7 +28,8 @@ import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
-import { convert, review } from "@/app/intake/actions";
+import { addToRfp, convert, review } from "@/app/intake/actions";
+import { openRfps } from "@/lib/intake/addenda";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -194,7 +195,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={intakeQueue(db)} actorName={actor} nextHref={nextHref} head={head} review={review} convert={convert} />;
+    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, nextHref, head });

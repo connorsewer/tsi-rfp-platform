@@ -11,6 +11,10 @@ import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidate
 import { MAILBOX_CHANNELS, importEmails, type ImportSummary, type MailboxChannel } from "@/lib/intake/mailbox/import";
 import { configuredMailboxSource, pullMailbox } from "@/lib/intake/mailbox/sources";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { addIntakeToRfp } from "@/lib/intake/addenda";
+import { classifyInBackground } from "@/lib/intake/auto-classify";
+import { intake_events } from "@/lib/domain/schema";
+import { and, eq, isNull } from "drizzle-orm";
 
 export interface ActionResult {
   ok: boolean;
@@ -19,6 +23,11 @@ export interface ActionResult {
   notice?: string;
   intake_event_id?: string;
   rfp_id?: string;
+}
+
+/** I-01: new mail is read as it arrives. The page shows the suggestion on its next load. */
+function readOnArrival(ids: string[]) {
+  if (ids.length > 0) classifyInBackground(getDb(), gateway, ids);
 }
 
 function refresh(intake_event_id?: string) {
@@ -57,18 +66,19 @@ export async function createIntake(formData: FormData): Promise<ActionResult> {
   });
 
   findDuplicateCandidates(db, row.intake_event_id);
+  readOnArrival([row.intake_event_id]);
   refresh(row.intake_event_id);
   return { ok: true, intake_event_id: row.intake_event_id };
 }
 
-/** AI-TASK-001. A refused provider comes back as a notice, and the review form stays. */
+/** AI-TASK-001, again or for an item that arrived before reading on arrival. A refused provider comes back as a notice, and the form stays. */
 export async function classify(intake_event_id: string): Promise<ActionResult> {
   const db = getDb();
   const result = await classifyIntake(db, gateway, intake_event_id, `intake-${intake_event_id}`);
   findDuplicateCandidates(db, intake_event_id);
   refresh(intake_event_id);
   if (result.status === "unavailable") {
-    return { ok: true, notice: `Classification unavailable, review manually. The provider said: ${result.message}` };
+    return { ok: true, notice: "The classifier couldn't read this one. Route it by hand; nothing waits on it." };
   }
   if (result.status === "cannot_complete_safely") {
     return { ok: true, notice: `The model declined and sent this to owner review. ${result.message}` };
@@ -83,8 +93,8 @@ export async function review(formData: FormData): Promise<ActionResult> {
   if (!INTAKE_REVIEW_OUTCOME.includes(outcome as (typeof INTAKE_REVIEW_OUTCOME)[number])) {
     return { ok: false, error: "Pick an outcome." };
   }
-  if (outcome === "converted_to_rfp_opportunity") {
-    return { ok: false, error: "Use Convert to RFP so the record gets a name, an issuer and a line of business." };
+  if (outcome === "converted_to_rfp_opportunity" || outcome === "added_to_rfp") {
+    return { ok: false, error: "That outcome moves files, so it has its own fields. Pick it again and fill them in." };
   }
   const reviewed_by = DEMO_ACTOR_ID;
   const reason = String(formData.get("reason") ?? "").trim();
@@ -97,6 +107,34 @@ export async function review(formData: FormData): Promise<ActionResult> {
   }
   refresh(intake_event_id);
   return { ok: true, intake_event_id };
+}
+
+/** I-01: every item still waiting on a first read, in the background. */
+export async function classifyWaiting(): Promise<ActionResult> {
+  const db = getDb();
+  const ids = db
+    .select({ id: intake_events.intake_event_id })
+    .from(intake_events)
+    .where(and(isNull(intake_events.review_outcome), eq(intake_events.classification, "unclassified")))
+    .all()
+    .map((r) => r.id);
+  classifyInBackground(db, gateway, ids);
+  return { ok: true, notice: ids.length ? `Reading ${ids.length} ${ids.length === 1 ? "item" : "items"}. Suggestions appear as each one finishes.` : "Nothing is waiting to be read." };
+}
+
+/** I-02: an addendum or Q&A for an RFP already on file. Its files join that package. */
+export async function addToRfp(formData: FormData): Promise<ActionResult> {
+  const intake_event_id = String(formData.get("intake_event_id") ?? "");
+  const rfp_id = String(formData.get("rfp_id") ?? "");
+  if (!rfp_id) return { ok: false, error: "Pick the RFP this belongs to." };
+  try {
+    const r = await addIntakeToRfp(getDb(), { intake_event_id, rfp_id, added_by: DEMO_ACTOR_ID, reason: String(formData.get("reason") ?? "").trim() || null });
+    refresh(intake_event_id);
+    revalidatePath(`/rfps/${rfp_id}`, "layout");
+    return { ok: true, intake_event_id, rfp_id: r.rfp_id };
+  } catch (error) {
+    return { ok: false, error: (error as Error).message };
+  }
 }
 
 /** Review then convert, in that order, both attributed to the person who submitted the form. */
@@ -149,6 +187,8 @@ export interface MailboxActionResult {
 
 const EMPTY = { imported: 0, duplicates: 0, failed: 0, lines: [] };
 
+const importedIds = (summary: ImportSummary) => summary.results.flatMap((r) => (r.status === "imported" && r.intake_event_id ? [r.intake_event_id] : []));
+
 function resultLines(summary: ImportSummary): MailboxActionResult["lines"] {
   return summary.results.map((r) =>
     r.status === "imported"
@@ -160,8 +200,8 @@ function resultLines(summary: ImportSummary): MailboxActionResult["lines"] {
 }
 
 /**
- * Import emails: .eml files a person saved from Outlook. Each lands as an unclassified intake
- * row; the classifier runs only when someone clicks Run classifier.
+ * Import emails: .eml files a person saved from Outlook. Each lands as an intake row and is
+ * read in the background (I-01); a person still records the outcome.
  */
 export async function importEmailFiles(formData: FormData): Promise<MailboxActionResult> {
   const channel = String(formData.get("source_channel") ?? "shared_mailbox");
@@ -175,6 +215,7 @@ export async function importEmailFiles(formData: FormData): Promise<MailboxActio
   if (emails.length === 0) return { ok: false, error: "Pick at least one .eml file.", ...EMPTY };
 
   const summary = await importEmails(getDb(), emails, { source_channel: channel as MailboxChannel, actor_id: DEMO_ACTOR_ID, actor_type: "user" });
+  readOnArrival(importedIds(summary));
   refresh();
   return { ok: true, imported: summary.imported, duplicates: summary.duplicates, failed: summary.failed, lines: resultLines(summary) };
 }
@@ -185,6 +226,7 @@ export async function checkMailbox(): Promise<MailboxActionResult> {
   const status = source.status();
   const result = await pullMailbox(getDb(), source);
   if (!result.ok) return { ok: false, error: result.error, source: status.detail, ...EMPTY };
+  readOnArrival(importedIds(result));
   if (result.results.length > 0) refresh();
   return {
     ok: true,

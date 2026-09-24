@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { bandFor } from "@/lib/draft/confidence";
 import type { Db } from "@/lib/domain/db";
 import {
@@ -680,20 +680,20 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     }
   }
 
-  // classify_intake: one act for the whole intake queue.
-  const received = db.select().from(intake_events).where(eq(intake_events.state, "received")).orderBy(asc(intake_events.received_datetime)).all();
+  // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
+  const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
   if (received.length > 0) {
     const oldest = received[0];
     drafts.push({
       id: "classify_intake:queue",
       kind: "classify_intake",
-      title: `Classify ${plural(received.length, "intake item")}`,
+      title: `Decide ${plural(received.length, "intake item")}`,
       objectLabel: `Intake · oldest arrived ${shortDate(oldest.received_datetime)}`,
       rfpId: null,
       rfpName: null,
       dueAt: new Date(new Date(oldest.received_datetime).getTime() + 2 * DAY).toISOString(),
       dueLabel: null,
-      evidenceSummary: `${plural(received.length, "item")} arrived and ${received.length === 1 ? "hasn't" : "haven't"} been classified. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to say what it is and what happens next.`,
+      evidenceSummary: `${plural(received.length, "item")} arrived and ${received.length === 1 ? "is" : "are"} waiting on a decision. The oldest came in on ${shortDate(oldest.received_datetime)}${oldest.sender_name ? ` from ${oldest.sender_name}` : ""}. Each one needs a person to confirm what it is and what happens next.`,
       href: "/intake",
       stage: "Intake",
       formKind: "classify_intake",
