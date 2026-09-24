@@ -4,6 +4,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { latestOutcomes } from "@/lib/outcomes/signals";
 import { rfpShortName } from "@/components/rfp/short-name";
+import { proseText } from "@/lib/text/rich";
 
 /**
  * D-036. The contract exceptions library, read from answers TSI already approved: a contract
@@ -93,7 +94,7 @@ function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition
         requirement_id: r.requirement_id,
         label: r.source_label,
         position: positionOf(a.response_text),
-        excerpt: excerpt(a.response_text),
+        excerpt: excerpt(proseText(a.response_text)),
         approved_by: a.owner_approved_by ? (names.get(a.owner_approved_by) ?? a.owner_approved_by) : null,
         approved_at: a.owner_approved_at,
         outcome: outcomes.get(rfp.rfp_id)?.final_outcome ?? null,
