@@ -69,10 +69,12 @@ export interface LibraryViewProps {
   initialSearch: LibrarySearch | null;
   /** The New entry button, rendered by the page with its server action bound. */
   newEntry?: React.ReactNode;
+  /** D-070: the AI cleanup line under the health figures. */
+  cleanup?: React.ReactNode;
 }
 
 /** content-home.md. Filters, sort, search and the selected item all live in the URL. */
-export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry }: LibraryViewProps) {
+export function LibraryView({ rows, health, origins, roster, nowIso, initialSearch, newEntry, cleanup }: LibraryViewProps) {
   const router = useRouter();
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const [p, setP] = useQueryStates(PARAMS);
@@ -337,6 +339,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
         {total > 0 && (
           <>
             <HealthStrip health={health} />
+            {cleanup}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <div role="search" className="relative min-w-64 flex-1">
                 <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />

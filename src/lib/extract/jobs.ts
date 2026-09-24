@@ -24,7 +24,7 @@ export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | 
 
 export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "running" || job?.status === "queued";
 
-export function startJob(db: Db, values: { kind: string; rfp_id: string; correlation_id: string; progress_message: string }): JobRow {
+export function startJob(db: Db, values: { kind: string; rfp_id: string | null; correlation_id: string; progress_message: string }): JobRow {
   return db
     .insert(jobs)
     .values({ ...values, status: "running", progress: 0, started_at: new Date().toISOString() })

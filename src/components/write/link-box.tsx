@@ -15,11 +15,11 @@ export function LinkBox({ path, expiresAt, who }: { path: string; expiresAt?: st
   const url = typeof window === "undefined" ? path : `${window.location.origin}${path}`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium">
+      <label htmlFor={id} className="text-table font-medium">
         Link for {who}
       </label>
       <div className="flex gap-2">
-        <input id={id} readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-(--control-h) min-w-0 flex-1 rounded-sm border border-border-strong bg-surface-subtle px-2 font-mono text-xs" />
+        <input id={id} readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-control min-w-0 flex-1 rounded-sm border border-border-strong bg-surface-subtle px-2 font-mono text-meta" />
         <Button
           type="button"
           variant="outline"
@@ -36,7 +36,7 @@ export function LinkBox({ path, expiresAt, who }: { path: string; expiresAt?: st
           {copied ? "Copied" : "Copy link"}
         </Button>
       </div>
-      <p role="status" className="text-xs text-pretty text-muted-foreground">
+      <p role="status" className="text-meta text-pretty text-muted-foreground">
         Nothing was sent. Paste it into an email or text to {who}. They answer on any device, under their own name, and the answer comes back here.
         {expiresAt ? ` It stops working on ${formatDateTime(expiresAt)} or once they answer.` : ""} This is the only time it&rsquo;s shown.
       </p>
