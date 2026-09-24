@@ -5,7 +5,7 @@ import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-hea
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
-import { acceptSuggestedOwners } from "../actions";
+import { acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 
 export const metadata = { title: "Suggested owners · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -25,8 +25,8 @@ export default function SuggestedOwnersPage() {
       />
       {s.groups.length ? (
         <>
-          <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} />
-          <p className="text-meta text-tertiary">The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
+          <OwnerSuggestionList groups={s.groups} accept={acceptSuggestedOwners} load={suggestedEntriesFor} />
+          <p className="text-meta text-tertiary">Each match comes from the entry&rsquo;s subject area or its first topic on the SME map, so check a group before you assign it. The owner rechecks each entry and gets its review links. Assigning goes on each entry&rsquo;s record under your name.</p>
         </>
       ) : (
         <EmptyState

@@ -1,60 +1,154 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
+import { ChevronRight, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import type { SuggestedOwnerGroup } from "@/lib/library/owner-suggest";
-import { fmt } from "./labels";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import type { SuggestedEntry, SuggestedOwnerGroup } from "@/lib/library/owner-suggest";
+import { fmt, topicLabel } from "./labels";
 
-type Accept = (person_id: string) => Promise<{ ok: boolean; message: string }>;
+type Accept = (person_id: string, content_item_ids?: string[]) => Promise<{ ok: boolean; message: string }>;
+type Load = (person_id: string) => Promise<SuggestedEntry[]>;
 
-function Row({ g, accept }: { g: SuggestedOwnerGroup; accept: Accept }) {
+const LINK = "rounded-xs text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60";
+
+/** A map row with no subject area names the bare topic key; show it as the topic's name. */
+const subjectWords = (s: string) => (/^[a-z_]+$/.test(s) ? topicLabel(s) : s);
+
+/** What an entry matched on, in words a person can check. */
+function matchedOn(e: SuggestedEntry): string {
+  return e.basis === "subject" ? `Subject area read by the tagging pass: ${e.subject}` : `Topic: ${topicLabel(e.domain)}${e.subject !== e.domain ? ` (${e.subject})` : ""}`;
+}
+
+function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load: Load }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const [loading, startLoad] = useTransition();
+  const [entries, setEntries] = useState<SuggestedEntry[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const listId = `owner-${g.person_id}`;
+
+  const toggleOpen = () => {
+    if (open) return setOpen(false);
+    setOpen(true);
+    if (!entries)
+      startLoad(async () => {
+        setEntries(await load(g.person_id));
+      });
+  };
+  // Once the list is open, the button assigns what's ticked; closed, it assigns the whole group as before.
+  const picked = entries && open ? entries.filter((e) => !off.has(e.id)) : null;
+  const count = picked ? picked.length : g.count;
+
+  const assign = () =>
+    start(async () => {
+      const r = await accept(g.person_id, picked?.map((e) => e.id));
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      setEntries(null);
+      setOpen(false);
+      setOff(new Set());
+      router.refresh();
+    });
+
   return (
-    <li className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-border py-3 first:border-t-0">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-table font-semibold">
-          {g.name}
-          {g.department && <span className="font-normal text-muted-foreground">, {g.department}</span>}
-        </p>
-        <p className="text-meta text-pretty text-muted-foreground">
-          {g.subjects.slice(0, 3).join("; ")}
-          {g.subjects.length > 3 ? ` and ${g.subjects.length - 3} more` : ""}
-          {g.backups.length ? ` · backup ${g.backups.join(", ")}` : " · no backup on the map"}
-        </p>
-        <p className="line-clamp-1 text-meta text-tertiary">For example: {g.examples[0]}</p>
+    <li className="flex flex-col gap-2 border-t border-border py-3 first:border-t-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="text-table font-semibold">
+            {g.name}
+            {g.department && <span className="font-normal text-muted-foreground">, {g.department}</span>}
+          </p>
+          <p className="text-meta text-pretty text-muted-foreground">
+            {g.subjects.slice(0, 3).map(subjectWords).join("; ")}
+            {g.subjects.length > 3 ? ` and ${g.subjects.length - 3} more` : ""}
+            {g.backups.length ? ` · backup ${g.backups.join(", ")}` : " · no backup on the map"}
+          </p>
+          <button type="button" aria-expanded={open} aria-controls={listId} onClick={toggleOpen} className={cn(LINK, "flex w-fit items-center gap-1 text-meta")}>
+            <ChevronRight aria-hidden className={cn("size-3.5 transition-transform duration-(--dur-1)", open && "rotate-90")} />
+            {open ? "Hide entries" : `Check the ${fmt(g.count)} ${g.count === 1 ? "entry" : "entries"} first`}
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          {pending && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}
+          <Button size="sm" variant="outline" disabled={pending || count === 0} onClick={assign}>
+            Assign {fmt(count)}
+          </Button>
+        </div>
       </div>
-      <div className="flex items-center gap-2">
-        {pending && <LoaderCircle aria-hidden className="size-3.5 animate-spin text-muted-foreground" />}
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={pending}
-          onClick={() =>
-            start(async () => {
-              const r = await accept(g.person_id);
-              if (r.ok) toast(r.message);
-              else toast.error(r.message);
-              router.refresh();
-            })
-          }
-        >
-          Assign {fmt(g.count)}
-        </Button>
-      </div>
+      {open && (
+        <div id={listId} className="flex flex-col gap-1.5">
+          {loading || !entries ? (
+            <p className="flex items-center gap-2 text-meta text-muted-foreground">
+              <LoaderCircle aria-hidden className="size-3.5 animate-spin" />
+              Reading the entries
+            </p>
+          ) : (
+            <>
+              <p className="flex flex-wrap items-baseline gap-x-3 text-meta text-muted-foreground">
+                <span className="tabular-nums">
+                  {fmt(picked!.length)} of {fmt(entries.length)} ticked
+                </span>
+                {off.size > 0 ? (
+                  <button type="button" onClick={() => setOff(new Set())} className={LINK}>
+                    Tick all
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => setOff(new Set(entries.map((e) => e.id)))} className={LINK}>
+                    Untick all
+                  </button>
+                )}
+              </p>
+              <ul className="max-h-96 divide-y divide-border overflow-y-auto rounded-sm border border-border bg-surface-subtle">
+                {entries.map((e) => {
+                  const on = !off.has(e.id);
+                  const cid = `${listId}-${e.id}`;
+                  return (
+                    <li key={e.id} className="flex items-start gap-2.5 px-3 py-2">
+                      <Checkbox
+                        id={cid}
+                        checked={on}
+                        onCheckedChange={() => {
+                          const next = new Set(off);
+                          if (on) next.add(e.id);
+                          else next.delete(e.id);
+                          setOff(next);
+                        }}
+                        aria-label={`Assign ${e.title}`}
+                        className="mt-0.5"
+                      />
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <Link href={`/content/${e.id}`} className="line-clamp-2 rounded-xs text-table outline-none hover:underline focus-visible:focus-ring">
+                          {e.title}
+                        </Link>
+                        <span className="text-meta text-muted-foreground">{matchedOn(e)}</span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
     </li>
   );
 }
 
-/** D-042: one row per SME, each accepting all of that person's suggested entries at once. */
-export function OwnerSuggestionList({ groups, accept }: { groups: SuggestedOwnerGroup[]; accept: Accept }) {
+/**
+ * D-042: one row per SME. Assign takes all of that person's suggested entries at once; L-18 lets
+ * a person open the group first, see what each entry matched on, and untick the ones that don't fit.
+ */
+export function OwnerSuggestionList({ groups, accept, load }: { groups: SuggestedOwnerGroup[]; accept: Accept; load: Load }) {
   return (
     <ul className="rounded-md border border-border bg-surface px-4">
       {groups.map((g) => (
-        <Row key={g.person_id} g={g} accept={accept} />
+        <Row key={g.person_id} g={g} accept={accept} load={load} />
       ))}
     </ul>
   );

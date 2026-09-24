@@ -19,7 +19,9 @@ const OVERRIDES: Record<string, string> = {
   client_or_prospect_direct: "Straight from the client or prospect",
   manual_upload: "Uploaded by hand",
   work_started_decision_pending: "Work started, decision pending",
-  imported_unreviewed: "Not approved",
+  // L-16: the trust words match the chip everywhere (TRUST_ENCODING).
+  imported_unreviewed: "Unreviewed",
+  review_needed: "In review",
   approved_trusted: "Approved",
   approved_with_conditions: "Approved with conditions",
   white_glove: "White glove",

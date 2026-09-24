@@ -16,8 +16,8 @@ import { libraryGaps, type GapGroup } from "./gaps";
 /** Trust statuses folded into the four groups a reader acts on. */
 export const TRUST_GROUPS = [
   { key: "approved", label: "Approved", statuses: ["approved_trusted", "approved_with_conditions"] },
-  { key: "review", label: "Needs review", statuses: ["review_needed"] },
-  { key: "unreviewed", label: "Not reviewed yet", statuses: ["imported_unreviewed"] },
+  { key: "review", label: "In review", statuses: ["review_needed"] },
+  { key: "unreviewed", label: "Unreviewed", statuses: ["imported_unreviewed"] },
   { key: "retired", label: "Stale or set aside", statuses: ["stale", "superseded", "archived", "rejected", "reference_only", "opportunity_specific"] },
 ] as const;
 

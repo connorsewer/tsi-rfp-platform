@@ -310,8 +310,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
   const queueOptions: SegmentedOption<Queue | "all">[] = [
     { value: "all", label: "All" },
-    { value: "review", label: "Needs review", count: health.reviewNeeded },
-    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Not reviewed yet", count: firstReview }] : []),
+    { value: "review", label: "In review", count: health.reviewNeeded },
+    ...(firstReview > 0 ? [{ value: "unreviewed" as const, label: "Unreviewed", count: firstReview }] : []),
     // No review dates anywhere means nothing can expire; the choice would always be empty.
     ...(health.withReviewDates > 0 ? [{ value: "expiring" as const, label: "Expiring in 30 days", count: health.expiring }] : []),
   ];
