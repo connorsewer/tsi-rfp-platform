@@ -1,5 +1,5 @@
 /**
- * `npx tsx scripts/prep-responsive-export.ts <export folder or .docx files> [--library-doc <used-3x.docx>] [--db <sqlite>] [--out <folder>]`
+ * `npx tsx scripts/prep-responsive-export.ts <export folder or .docx files> [--library-doc <used-3x.docx>] [--db <sqlite>] [--out <folder>] [--files <folder>]`
  *
  * D-039. A dry run of Neil's full Responsive export (the "Set 1 / Set 2" Word files) through the
  * answer import and the model-free refine step, into a scratch database by default. It makes no
@@ -10,6 +10,7 @@
  *
  * `--db` pointed at the real database makes it the real import of these two sources (the KB wiki,
  * facts registry and SME list are left alone when not given). Default db: a new file under --out.
+ * Answer images are copied to `--files` (default data/library), where the site serves them from (D-045).
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -43,6 +44,7 @@ async function main() {
     smeList: "",
     skipMissing: true,
     onProgress: (m) => console.log(`  ${m}`),
+    ...(flag("files") ? { libraryFileDir: flag("files")! } : {}),
   });
   const c = rawClient(db);
   type Row = { id: string; title: string; body: string; trust: string; usage: number | null; last_used: string | null; lob: string; domains: string; meta: string };
@@ -55,7 +57,10 @@ async function main() {
   const drafting = { usable: 0, dropped: {} as Record<string, number> };
   const drop = (why: string) => (drafting.dropped[why] = (drafting.dropped[why] ?? 0) + 1);
   const folds: Array<Array<string | number | null>> = [["duplicate", "folds into", "similarity", "duplicate uses", "kept uses"]];
-  const review: Array<Array<string | number | null>> = [["title", "file", "uses", "last used", "used 3x since 2025-07", "status", "lines of business", "topics", "flags", "characters"]];
+  const review: Array<Array<string | number | null>> = [
+    ["title", "file", "uses", "last used", "used 3x since 2025-07", "status", "lines of business", "topics", "flags", "characters", "title label", "written for", "blanks to fill", "images"],
+  ];
+  const tidy = { title_labels: 0, written_for: 0, blanks: 0, alerts: 0, images_found: 0, images_copied: 0 };
   let heavy = 0;
   let long = 0;
   let images = 0;
@@ -67,7 +72,15 @@ async function main() {
     const dup = m.refine?.duplicate_of as string | undefined;
     if (m.heavy_use) heavy++;
     if (r.body.length > 8000) long++;
-    if (r.body.includes("[image]")) images++;
+    if (/\[image( \d+)?\]/.test(r.body)) images++;
+    const label = m.labels ? [m.labels.market, m.labels.line, m.labels.section].filter(Boolean).join(" / ") || "General" : "";
+    if (m.labels) tidy.title_labels++;
+    if (m.written_for) tidy.written_for++;
+    if (m.blanks) tidy.blanks++;
+    if (m.alert) tidy.alerts++;
+    const imgs: unknown[] = Array.isArray(m.images) ? m.images : [];
+    tidy.images_found += imgs.length;
+    tidy.images_copied += imgs.filter(Boolean).length;
     if (/ \| /.test(r.body)) tables++;
     if (JSON.parse(r.domains).length === 0) untopiced++;
     if (m.not_in_export) drop("not in the export (deleted or replaced in Responsive)");
@@ -89,6 +102,10 @@ async function main() {
       JSON.parse(r.domains).join(" "),
       [...quality, dup ? "duplicate" : "", m.refine?.conflicts_with?.length ? "may conflict" : "", m.not_in_export ? "not in export" : "", m.older_reference ? "older reference" : ""].filter(Boolean).join(" "),
       r.body.length,
+      label,
+      (m.written_for ?? []).join("; "),
+      (m.blanks ?? []).join(" "),
+      imgs.length || "",
     ]);
   }
   const lobCounts: Record<string, number> = {};
@@ -106,6 +123,7 @@ async function main() {
     answers_with_images: images,
     answers_with_tables: tables,
     answers_with_no_topic: untopiced,
+    tidy,
     lines_of_business: lobCounts,
   };
   writeFileSync(path.join(out, "summary.json"), JSON.stringify(summary, null, 2));

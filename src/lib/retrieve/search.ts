@@ -37,7 +37,8 @@ export const STANDING_WEIGHT = 1;
 const RECENT_USE_MONTHS = 18;
 
 /** Statuses drafting never reads (D-027): a person said no, or the item was replaced or expired. */
-export const UNUSABLE_TRUST = ["rejected", "archived", "superseded", "stale"] as const;
+/** Reference only is "readable for background, never pasted into an answer" (trust-decision.ts), so drafting leaves it out too. */
+export const UNUSABLE_TRUST = ["rejected", "archived", "superseded", "stale", "reference_only"] as const;
 
 /** Refine flags (retrieve/refine.ts) that leave nothing to draft from. */
 export const UNUSABLE_QUALITY = ["empty", "pointer_only"] as const;

@@ -242,7 +242,7 @@ function PacketIndex({ db, entries }: { db: ReturnType<typeof getDb>; entries: P
   const due = request?.due_at ? formatDeadline(request.due_at, null) : null;
   const state = (e: PacketEntry) =>
     e.link.state === "completed" ? "Done" : e.link.state === "expired" ? "Expired" : e.link.state === "revoked" ? "Withdrawn" : e.link.state !== "unknown" && e.link.superseded ? "Changed since" : "To review";
-  // D-045: a packet sent from the Library in bulk carries the sender's ask instead of the recheck wording.
+  // D-047: a packet sent from the Library in bulk carries the sender's ask instead of the recheck wording.
   const recheck = !request || request.requested_action?.startsWith(RECHECK_ASK);
   const ask = request?.requested_action?.replace(/\s*It is \d+ of \d+ in this review\.$/, "");
   return (

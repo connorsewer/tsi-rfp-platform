@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 
 /**
- * D-045. The picked library entries as one Word working copy (the same tagged copy one entry
+ * D-047. The picked library entries as one Word working copy (the same tagged copy one entry
  * downloads), posted as a form so a long selection fits. Edit in Word, then Upload from Word.
  */
 export async function POST(request: Request) {

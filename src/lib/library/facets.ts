@@ -34,7 +34,7 @@ export interface LibraryRow {
   shelf: string;
   /** One line from the tagging pass (D-020), when it has run. */
   summary: string | null;
-  /** D-046: what the refine and tagging passes found (cleanup.ts). */
+  /** D-048: what the refine and tagging passes found (cleanup.ts). */
   cleanup: string[];
   /** On Responsive's used-three-times list (D-039). */
   heavy: boolean;
@@ -43,7 +43,7 @@ export interface LibraryRow {
 export const QUEUES = ["review", "unreviewed", "expiring"] as const;
 export type Queue = (typeof QUEUES)[number];
 
-/** `all` shows retired entries and folded copies, which the list leaves out by default (D-046). */
+/** `all` shows retired entries and folded copies, which the list leaves out by default (D-048). */
 export type LibraryFilters = Partial<Record<FacetKey, string[]>> & { queue?: Queue | null; all?: boolean };
 
 export const SORTS = ["priority", "used", "recent", "title", "reviewed"] as const;
@@ -86,7 +86,7 @@ export function isExpiring(row: LibraryRow, now: Date): boolean {
 }
 
 /**
- * D-046 (audit L-01). The first review: unreviewed answers that are worth a person's time,
+ * D-048 (audit L-01). The first review: unreviewed answers that are worth a person's time,
  * so not a copy folded into another entry and not an empty or see-attached stub.
  */
 export function awaitsFirstReview(row: Pick<LibraryRow, "trust" | "cleanup" | "shelf">): boolean {

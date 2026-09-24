@@ -8,7 +8,7 @@ import { applyReplace, previewReplace, type ReplaceOptions, type ReplacePreview 
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 /**
- * D-045. The Library's bulk changes. Every one records under the demo actor, entry by entry,
+ * D-047. The Library's bulk changes. Every one records under the demo actor, entry by entry,
  * through the same writers a one-entry change uses. `batch_id` comes back so the page can
  * offer Undo for the reversible ones.
  */

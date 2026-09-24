@@ -6,7 +6,7 @@ import { newBatchId } from "./bulk";
 import { editContentItem } from "./edit";
 
 /**
- * D-045. Find and replace across library entries. A preview lists every entry the words
+ * D-047. Find and replace across library entries. A preview lists every entry the words
  * appear in, with the first place shown before and after; the person unticks any that
  * should stay, then applies. Each change is the entry's next version through
  * `editContentItem`, so it is on the entry's history and an approved entry goes back to

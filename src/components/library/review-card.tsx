@@ -24,7 +24,7 @@ function typing(e: KeyboardEvent) {
 const plain = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && !e.altKey;
 
 /**
- * D-046 (audit L-02). The decision under the entry on the review page. 1 to 6 pick, N goes to
+ * D-048 (audit L-02). The decision under the entry on the review page. 1 to 6 pick, N goes to
  * the note, ⌘↵ records and opens the next entry. The toast offers Undo for ten seconds, which
  * brings the entry back.
  */

@@ -20,7 +20,7 @@ import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadenc
 export const RECHECK_ASK = "Recheck:";
 /** A recheck packet never holds more than this many entries; the rest wait for next week's. */
 export const RECHECK_MAX = 25;
-/** Most entries one packet link can carry (D-045: a bulk send from the Library uses the same link). */
+/** Most entries one packet link can carry (D-047: a bulk send from the Library uses the same link). */
 export const PACKET_MAX = REVIEW_LINK_MAX;
 
 export const packetChildToken = (packet: string, i: number) => `${packet}.${i}`;
@@ -85,7 +85,7 @@ export function createRecheckPacket(db: Db, input: { owner_id: string; requested
 
 /**
  * One packet link for one reviewer over several entries, each its own D-018 review link at
- * its current version. D-045: the Library's bulk "Send for review" makes one of these.
+ * its current version. D-047: the Library's bulk "Send for review" makes one of these.
  */
 export function createReviewPacket(
   db: Db,

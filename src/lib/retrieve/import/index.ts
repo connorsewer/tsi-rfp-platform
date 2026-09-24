@@ -13,6 +13,8 @@ import { readResponsive } from "./responsive";
 import { readKbWiki } from "./kb-wiki";
 import { readFactsRegistry } from "./facts-registry";
 import { readSmeRoster, type SmeRoster } from "./sme-list";
+import { tidyEntry } from "./tidy";
+import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 
@@ -103,6 +105,12 @@ export function lobTagsFor(collections: string, tags: string): LineOfBusiness[] 
   return [...out];
 }
 
+/** D-045: the line a title label names ("DebtNext - …") joins the tags; OTHER gives way to it. */
+function withLine(tags: LineOfBusiness[], line: LineOfBusiness | undefined): LineOfBusiness[] {
+  if (!line || tags.includes(line)) return tags;
+  return [...tags.filter((t) => t !== "OTHER"), line];
+}
+
 // --------------------------------------------------------------- upsert
 
 export function contentHash(title: string, body: string): string {
@@ -125,6 +133,8 @@ export interface ContentRow {
   metadata: Record<string, unknown>;
   /** Extra text for the FTS `tags` column (source tag strings, keywords). */
   tag_text: string;
+  /** D-045: Responsive's alert note. Only a value overwrites; a person's own conditions stay otherwise. */
+  usage_conditions?: string | null;
 }
 
 /** Prepared statements, built once per import. */
@@ -138,17 +148,21 @@ export function statements(db: Db) {
     findByOrigin: client.prepare(
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
-    current: client.prepare(`SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags FROM content_items WHERE content_item_id = ?`),
+    current: client.prepare(
+      `SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags, line_of_business_tags, next_review_due_at
+         FROM content_items WHERE content_item_id = ?`,
+    ),
     insert: client.prepare(
       `INSERT INTO content_items (content_item_id, title, content_type, content_text_or_reference, content_hash,
          trust_status, line_of_business_tags, domain_tags, origin, origin_ref, usage_count, last_used_at,
-         last_reviewed_at, next_review_due_at, metadata, version, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+         last_reviewed_at, next_review_due_at, metadata, usage_conditions, version, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
     ),
     update: client.prepare(
       `UPDATE content_items SET title = ?, content_type = ?, content_text_or_reference = ?, content_hash = ?,
          line_of_business_tags = ?, domain_tags = ?, origin = ?, usage_count = ?,
-         last_used_at = ?, last_reviewed_at = ?, next_review_due_at = ?, metadata = ?, version = version + ?
+         last_used_at = ?, last_reviewed_at = ?, next_review_due_at = ?, metadata = ?,
+         usage_conditions = COALESCE(?, usage_conditions), version = version + ?
        WHERE content_item_id = ?`,
     ),
   };
@@ -157,12 +171,13 @@ export type Statements = ReturnType<typeof statements>;
 
 export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: string | null, correlation_id: string): string {
   const id = existingId ?? randomUUID();
-  const current = existingId
-    ? (st.current.get(id) as { title: string; body: string; content_hash: string; trust_status: string; metadata: string; domain_tags: string })
-    : null;
+  const current = existingId ? (st.current.get(id) as CurrentRow) : null;
   // Words a person edited in the app (library/edit.ts) outrank the source file's; the rest still refreshes.
   const edited = current ? (JSON.parse(current.metadata || "{}") as { edited_in_app?: unknown }).edited_in_app : undefined;
-  const source = edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : input;
+  const source = keepSetInApp(
+    edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+    current,
+  );
   const hash = contentHash(source.title, source.body);
   const row = current ? keepEnrichment(source, current, hash) : source;
   const args = [
@@ -179,6 +194,7 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
     row.last_reviewed_at,
     row.next_review_due_at,
     JSON.stringify(row.metadata),
+    row.usage_conditions ?? null,
   ];
   // trust_status (args[4]) is set on insert only; a rerun must never undo a human promotion (H2).
   // Unchanged text keeps its version; the tags, usage and review dates still refresh (A8).
@@ -199,6 +215,47 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
   return id;
 }
 
+type CurrentRow = {
+  title: string;
+  body: string;
+  content_hash: string;
+  trust_status: string;
+  metadata: string;
+  domain_tags: string;
+  line_of_business_tags: string;
+  next_review_due_at: string | null;
+};
+
+/**
+ * D-045. The tagging pass gives an answer whose title isn't a question a plain one and records
+ * `metadata.retitled`. While the source title is the one it replaced, a re-import keeps it.
+ */
+function keepRetitle(row: ContentRow, current: CurrentRow | null): ContentRow {
+  if (!current) return row;
+  const r = (JSON.parse(current.metadata || "{}") as { retitled?: { from?: unknown; to?: unknown } }).retitled;
+  if (!r || typeof r.to !== "string" || r.from !== row.title) return row;
+  const alternates = String(row.metadata.alternate_questions ?? "");
+  const withFrom = alternates.split("\n").some((a) => a.trim() === r.from) ? alternates : [alternates.trim(), r.from].filter(Boolean).join("\n");
+  return { ...row, title: r.to, metadata: { ...row.metadata, retitled: r, alternate_questions: withFrom }, tag_text: `${row.tag_text} ${r.from}` };
+}
+
+/**
+ * Tags and review dates a person set in the app (bulk edits mark `metadata.set_in_app.<column>`)
+ * outrank the source file's, the same way `edited_in_app` keeps the words.
+ */
+function keepSetInApp(row: ContentRow, current: CurrentRow | null): ContentRow {
+  if (!current) return row;
+  const set = (JSON.parse(current.metadata || "{}") as { set_in_app?: Record<string, unknown> }).set_in_app;
+  if (!set || typeof set !== "object") return row;
+  return {
+    ...row,
+    ...(set.domain_tags ? { domain_tags: JSON.parse(current.domain_tags || "[]") as string[] } : {}),
+    ...(set.line_of_business_tags ? { line_of_business_tags: JSON.parse(current.line_of_business_tags || "[]") as string[] } : {}),
+    ...(set.next_review_due_at ? { next_review_due_at: current.next_review_due_at } : {}),
+    metadata: { ...row.metadata, set_in_app: set },
+  };
+}
+
 /**
  * The tagging pass (D-020, retrieve/enrich.ts) writes `metadata.enrichment` and adds topics;
  * the refine pass (retrieve/refine.ts) writes `metadata.refine` and caches its Jev verdicts in
@@ -213,7 +270,10 @@ function keepEnrichment(row: ContentRow, current: { metadata: string; domain_tag
   let domain_tags = row.domain_tags;
   if (meta.enrichment && meta.enrichment.content_hash === hash) {
     carried.enrichment = meta.enrichment;
-    domain_tags = [...new Set([...domain_tags, ...(meta.enrichment.topics_added ?? [])])];
+    // Topics a person set in the app stand as they are.
+    if (!(row.metadata.set_in_app as { domain_tags?: unknown } | undefined)?.domain_tags) {
+      domain_tags = [...new Set([...domain_tags, ...(meta.enrichment.topics_added ?? [])])];
+    }
   }
   if (meta.refine && meta.refine.content_hash === hash) carried.refine = meta.refine;
   if (meta.refine_judged) carried.refine_judged = meta.refine_judged;
@@ -262,6 +322,8 @@ export interface ImportOptions {
   progressEvery?: number;
   /** Skip a source whose file or folder isn't there instead of failing, e.g. a dry run of one export. */
   skipMissing?: boolean;
+  /** D-045: where answer images are copied. Default `data/library`. */
+  libraryFileDir?: string;
 }
 
 export async function importAll(db: Db, opts: ImportOptions = {}): Promise<ImportCounts> {
@@ -271,6 +333,13 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   ensureFts(db);
   const st = statements(db);
   const correlation_id = opts.correlation_id ?? randomUUID();
+  // D-045: an answer's images, copied out of its Word file. Relationship maps are read once per file.
+  const targetsByFile = new Map<string, ReturnType<typeof imageTargets>>();
+  const imagesOf = (file: string, ids: readonly string[]) => {
+    if (!ids.length) return {};
+    if (!targetsByFile.has(file)) targetsByFile.set(file, imageTargets(file));
+    return { images: storeAnswerImages(file, ids, targetsByFile.get(file)!, opts.libraryFileDir) };
+  };
   const counts: ImportCounts = {
     responsive_rows: 0,
     responsive_empty_answers: 0,
@@ -309,6 +378,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
       if (!used) docs.never_used++;
       if (older) docs.older_reference++;
       const existing = st.findAnswer.get(rec.question_id) as { content_item_id: string } | undefined;
+      const tidy = tidyEntry({ question: rec.question, answer: rec.answer, tags, alternates, alert: m["Alert Text"] ?? "" });
+      const labelLine = tidy.metadata.labels?.line;
       // Neil calls the reference file older: searchable in the library, not drafted from.
       const trust = status && status !== "ACTIVE" ? "archived" : older ? "stale" : "imported_unreviewed";
       // Trust is set on insert only, so a row an earlier import left unreviewed takes the export's word here.
@@ -317,11 +388,11 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
         db,
         st,
         {
-          title: rec.question,
+          title: tidy.title,
           content_type: "atomic_answer",
-          body: rec.answer,
+          body: tidy.body,
           trust_status: trust,
-          line_of_business_tags: lobTagsFor(collections, `${tags} ${segmentWords(rec.question)}`),
+          line_of_business_tags: withLine(lobTagsFor(collections, `${tags} ${segmentWords(rec.question)}`), labelLine),
           domain_tags: domainTagsFor(collections, tags, rec.question),
           origin: "responsive_export",
           origin_ref: rec.question_id,
@@ -333,7 +404,9 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
             tags,
             library_tags: tags,
             collections,
-            alternate_questions: alternates,
+            alternate_questions: tidy.alternates,
+            ...tidy.metadata,
+            ...imagesOf(file, rec.images),
             star_rating: m["Star Rating"] ?? null,
             status: m["Status"] ?? null,
             created_date: dateOf(m["Created Date"]),
@@ -341,7 +414,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
             export_file: path.basename(file),
             ...(older ? { older_reference: true } : {}),
           },
-          tag_text: `${tags} ${collections} ${alternates}`,
+          tag_text: `${tags} ${collections} ${tidy.alternates}`,
+          usage_conditions: tidy.usage_conditions,
         },
         existing?.content_item_id ?? null,
         correlation_id,
@@ -404,8 +478,10 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
       | undefined;
     const previousMeta: Record<string, unknown> = existing ? (JSON.parse(existing.metadata) as Record<string, unknown>) : {};
     let body = existing?.body ?? "";
+    let images = {};
     if (!body.trim() && rec.answer) {
       body = rec.answer;
+      images = imagesOf(paths.libraryDoc, rec.images);
       if (existing) counts.library_answer_wins++;
     }
     if (existing) counts.library_enriched++;
@@ -416,15 +492,22 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     const later = (a: string | null | undefined, b: string | null | undefined) => ([a, b].filter(Boolean).sort().pop() ?? null) as string | null;
     const tags = m["Tags"] ?? "";
     const collections = m["Collections"] ?? "";
+    const tidy = tidyEntry({
+      question: rec.question,
+      answer: body || rec.answer,
+      tags,
+      alternates: m["Alternate Questions"] || String(previousMeta.alternate_questions ?? ""),
+      alert: m["Alert Text"] ?? "",
+    });
     writeRow(
       db,
       st,
       {
-        title: existing?.title || rec.question,
+        title: existing?.title || tidy.title,
         content_type: "atomic_answer",
-        body: body || rec.answer,
+        body: tidy.body,
         trust_status: status && status !== "ACTIVE" ? "archived" : "imported_unreviewed",
-        line_of_business_tags: lobTagsFor(collections, tags),
+        line_of_business_tags: withLine(lobTagsFor(collections, tags), tidy.metadata.labels?.line),
         domain_tags: domainTagsFor(collections, tags, rec.question),
         origin: (existing?.origin ?? "library_doc") as "responsive_export" | "library_doc",
         origin_ref: rec.question_id,
@@ -440,11 +523,14 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
           library_tags: tags,
           project_name: m["Project Name"] ?? null,
           section_name: m["Section Name"] ?? null,
-          alternate_questions: m["Alternate Questions"] || previousMeta.alternate_questions || "",
+          alternate_questions: tidy.alternates,
+          ...tidy.metadata,
+          ...images,
           // D-039: this doc lists every answer used three or more times since 2025-07-01. Ranking reads it.
           heavy_use: { since: "2025-07-01", min_uses: 3 },
         },
-        tag_text: `${tags} ${collections} ${m["Alternate Questions"] ?? ""}`,
+        tag_text: `${tags} ${collections} ${tidy.alternates}`,
+        usage_conditions: tidy.usage_conditions,
       },
       existing?.content_item_id ?? null,
       correlation_id,

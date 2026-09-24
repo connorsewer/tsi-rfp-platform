@@ -2,7 +2,7 @@ import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
 import { TRUST_CHOICE_SPEC, type TrustChoice, type TrustChoiceSpec } from "./trust-decision";
 
-/** D-045. The choices a bulk change offers, with no database imports, so the Library page can read them. */
+/** D-047. The choices a bulk change offers, with no database imports, so the Library page can read them. */
 
 export const TOPICS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
 export const TAG_FIELDS = { topic: "domain_tags", lob: "line_of_business_tags" } as const;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkSiteGate } from "./site-gate";
+import { checkSiteGate, hasSiteAccess, isReviewPath } from "./site-gate";
 
 const basic = (user: string, pass: string) => "Basic " + Buffer.from(`${user}:${pass}`).toString("base64");
 
@@ -30,5 +30,23 @@ describe("checkSiteGate", () => {
   it("leaves review links open, since the token is the credential", () => {
     expect(checkSiteGate("/r/abc123", null, "s3cret")).toBe("open");
     expect(checkSiteGate("/rfps/x", null, "s3cret")).toBe("challenge");
+  });
+});
+
+describe("hasSiteAccess", () => {
+  it("holds for everyone when no password is configured", () => {
+    expect(hasSiteAccess(null, undefined)).toBe(true);
+  });
+
+  it("needs the password whatever path the request came in on (D-046)", () => {
+    expect(hasSiteAccess(null, "s3cret")).toBe(false);
+    expect(hasSiteAccess(basic("x", "wrong"), "s3cret")).toBe(false);
+    expect(hasSiteAccess(basic("x", "s3cret"), "s3cret")).toBe(true);
+  });
+
+  it("names review links as the only open paths", () => {
+    expect(isReviewPath("/r/abc")).toBe(true);
+    expect(isReviewPath("/rfps/abc")).toBe(false);
+    expect(isReviewPath("/content/abc")).toBe(false);
   });
 });
