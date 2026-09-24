@@ -33,7 +33,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   const [name, setName] = useState(item?.convert.rfp_name ?? "");
   const [issuer, setIssuer] = useState(item?.convert.issuer_name ?? "");
   const [solicitation, setSolicitation] = useState("");
-  const [lob, setLob] = useState(splitSuggestedLine(item?.suggestedLob).lob);
+  const [lob, setLob] = useState(splitSuggestedLine(item?.suggestedLob).lob || (item?.lineBeside ?? ""));
   const [entity, setEntity] = useState<string>(splitSuggestedLine(item?.suggestedLob).entity);
   const [rfp, setRfp] = useState(item?.addendumFor?.rfp_id ?? "");
 
@@ -68,7 +68,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     setIssuer(next?.convert.issuer_name ?? "");
     setSolicitation("");
     const split = splitSuggestedLine(next?.suggestedLob);
-    setLob(split.lob);
+    setLob(split.lob || (next?.lineBeside ?? ""));
     setEntity(split.entity);
     setRfp(next?.addendumFor?.rfp_id ?? "");
   }
@@ -142,7 +142,7 @@ export function IntakeDecisionFields({ id, state: d, item, rfps, keys = false }:
             <Input value={d.issuer} onChange={(e) => d.setIssuer(e.target.value)} autoComplete="off" />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className={`${FIELD_LABEL} flex items-center gap-2`}>Line of business {tag(!!d.lob && d.lob === item.suggestedLob)}</span>
+            <span className={`${FIELD_LABEL} flex items-center gap-2`}>Line of business {tag(!!d.lob && (d.lob === item.suggestedLob || d.lob === item.lineBeside))}</span>
             <ChoiceSelect value={d.lob} onValueChange={d.setLob} options={RFP_LINES.map((l) => ({ value: l, label: label(l) }))} />
           </label>
           <label className="flex flex-col gap-1.5">
