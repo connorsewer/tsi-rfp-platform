@@ -21,4 +21,42 @@ describe("type scale", () => {
     );
     expect(offenders).toEqual([]);
   });
+
+  /**
+   * Audit 2 CS-03, DESIGN.md Typography: 400 for content, 600 for titles and the one emphasized value
+   * in a row, 500 only on button and tab labels. These files hold a button, tab, segment or the rail's
+   * label-xs group label; anything else that reaches for font-medium picks 400 or 600 instead.
+   */
+  it("keeps 500 to button and tab labels", () => {
+    const allowed = new Set([
+      "app/global-error.tsx",
+      "app/r/[token]/page.tsx",
+      "app/rfps/[rfp_id]/decision/page.tsx",
+      "components/evidence/evidence-panel.tsx",
+      "components/intake/mailbox-actions.tsx",
+      "components/intake/new-intake-dialog.tsx",
+      "components/rfp/rfp-drawer.tsx",
+      "components/rfp/stage-bar.tsx",
+      "components/shell/rail.tsx",
+      "components/today/queue.tsx",
+      "components/tsi/facet-menu.tsx",
+      "components/tsi/rich-text-editor.tsx",
+      "components/tsi/state-pill.tsx",
+      "components/tsi/sub-nav.tsx",
+      "components/ui/button.tsx",
+      "components/ui/input.tsx",
+      "components/ui/toggle.tsx",
+      "components/write/answer-acts.tsx",
+      "components/write/answer-body.tsx",
+      "components/write/answer-list.tsx",
+      "components/write/facts-registry.tsx",
+      "components/write/review-link-form.tsx",
+      "components/write/sme-questions.tsx",
+    ]);
+    const src = join(process.cwd(), "src");
+    const offenders = sources(src)
+      .map((file) => file.slice(src.length + 1))
+      .filter((file) => !allowed.has(file) && /\bfont-medium\b/.test(readFileSync(join(src, file), "utf8")));
+    expect(offenders).toEqual([]);
+  });
 });

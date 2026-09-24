@@ -15,7 +15,7 @@ export function Dock({ label, title, hint = "J and K move to the next row", onCl
       <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-surface px-6 py-2">
         <h2 className="min-w-0 truncate text-table font-semibold">{title}</h2>
         <span className="ml-auto hidden text-xs text-tertiary @min-[600px]:inline">{hint}</span>
-        <button type="button" onClick={onClose} aria-label="Close" className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus">
+        <button type="button" onClick={onClose} aria-label="Close" className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover focus-visible:focus-ring">
           <X aria-hidden className="size-4" />
         </button>
       </div>

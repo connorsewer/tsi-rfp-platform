@@ -1,12 +1,12 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { unlockAdmin } from "@/app/admin-actions";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Asks for the admin password when a super-admin edit is refused (src/lib/shell/admin-gate.ts),
@@ -85,7 +85,7 @@ export function AdminPrompt() {
               Cancel
             </Button>
             <Button type="submit" disabled={pending || !password}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               Unlock
             </Button>
           </DialogFooter>

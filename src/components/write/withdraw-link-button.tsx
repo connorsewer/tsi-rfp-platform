@@ -1,11 +1,11 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 /** Withdrawing stops the link at once, so it asks first and names who loses it (design audit). */
 export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId: string; reviewer?: string; withdraw: (review_id: string) => Promise<{ ok: boolean; message: string }> }) {
@@ -41,7 +41,7 @@ export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId:
                 })
               }
             >
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               Withdraw
             </Button>
           </AlertDialogFooter>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, LoaderCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -15,6 +15,7 @@ import { readableCitations } from "@/components/write/citations";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Spinner } from "@/components/ui/spinner";
 
 /**
  * review_answers inline. One answer at a time, the ones with no flags first and, within each,
@@ -135,7 +136,7 @@ export function AnswersInlineForm({
           <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-reading whitespace-pre-line text-pretty">{readableCitations(item.answer)}</div>
           {flagged ? (
             <div className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-3 py-2 text-table">
-              <p className="font-medium">
+              <p className="font-semibold">
                 {item.flags.length} {item.flags.length === 1 ? "flag" : "flags"} on this answer. Approve it in Write, with the evidence beside each claim.
               </p>
               <ul className="flex flex-col gap-1.5">
@@ -184,7 +185,7 @@ export function AnswersInlineForm({
               Cancel
             </Button>
             <Button type="submit" data-primary-act disabled={!reason.trim() || pending} aria-busy={pending}>
-              {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+              {pending && <Spinner />}
               Send back to drafting
               <KbdHint onDark>⌘↵</KbdHint>
             </Button>
@@ -196,7 +197,7 @@ export function AnswersInlineForm({
             </Button>
             {unchecked ? (
               <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Run checks
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
@@ -207,7 +208,7 @@ export function AnswersInlineForm({
               </Button>
             ) : (
               <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Approve answer
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>

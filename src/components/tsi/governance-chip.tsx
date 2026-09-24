@@ -63,7 +63,7 @@ export function GovernanceChip({ family, label, icon, suggested, by, className, 
       title={title}
       data-family={family}
       className={cn(
-        "inline-flex h-5 max-w-full items-center gap-1 rounded-xs border pr-1.5 pl-1 text-xs leading-none font-medium whitespace-nowrap",
+        "inline-flex h-5 max-w-full items-center gap-1 rounded-xs border pr-1.5 pl-1 text-xs leading-none whitespace-nowrap",
         FAMILY_CLASS[family],
         suggested && family !== "blocked" && "border-dashed bg-surface",
         className,

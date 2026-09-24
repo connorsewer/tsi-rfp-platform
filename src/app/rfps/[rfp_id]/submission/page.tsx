@@ -163,7 +163,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                     {!open ? <Check className="size-3.5" /> : blocking ? <X className="size-3.5" /> : <Minus className="size-3.5" />}
                   </span>
                   <span className="min-w-0">
-                    <span className={cn(open && "font-medium")}>{item.label}</span>
+                    <span className={cn(open && "font-semibold")}>{item.label}</span>
                     <span className="sr-only">: {!open ? "met" : item.vacuous ? "not yet" : item.unchecked ? "not checked" : item.blocking ? "not met, blocking" : "not yet"}</span>
                     {open && (
                       <span aria-hidden className="ml-2 text-meta text-muted-foreground">
@@ -280,9 +280,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           aside={
             outcome ? (
               outcome.reconciliation_status === "aligned" ? (
-                <span className="text-meta font-medium text-gov-supports">Zoho and this record agree</span>
+                <span className="text-meta text-gov-supports">Zoho and this record agree</span>
               ) : outcome.reconciliation_status === "mismatch" ? (
-                <span className="text-meta font-medium text-gov-contradicts">Zoho and this record disagree</span>
+                <span className="text-meta text-gov-contradicts">Zoho and this record disagree</span>
               ) : (
                 <span className="text-meta text-muted-foreground">Waiting on Zoho&rsquo;s disposition</span>
               )

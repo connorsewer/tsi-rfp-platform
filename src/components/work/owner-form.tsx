@@ -99,7 +99,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {controlled ? null : compact ? (
-        <DialogTrigger className="text-link underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">{owner_id ? "Change" : "Assign"}</DialogTrigger>
+        <DialogTrigger className="text-link underline-offset-2 hover:underline focus-visible:focus-ring">{owner_id ? "Change" : "Assign"}</DialogTrigger>
       ) : (
         <DialogTrigger render={<Button variant="outline" size="sm" />}>{owner_id ? "Change owner" : "Assign owner"}</DialogTrigger>
       )}

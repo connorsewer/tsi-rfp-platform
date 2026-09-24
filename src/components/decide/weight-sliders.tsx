@@ -61,7 +61,7 @@ export function WeightSliders({
         })}
       </div>
       <p className="text-table text-pretty">
-        Under these weights: <b className="font-medium">{label(ranked.recommendation).toLowerCase()}</b>
+        Under these weights: <b className="font-semibold">{label(ranked.recommendation).toLowerCase()}</b>
         {ranked.weighted_score !== null && <span className="text-muted-foreground tabular-nums">, {ranked.weighted_score.toFixed(2)} of 5</span>}.{" "}
         <span className="text-muted-foreground">
           {ranked.recommendation === systemRecommendation ? "Same as the system recommendation." : `The system recommendation stays ${label(systemRecommendation).toLowerCase()}; this view changes nothing on the record.`}
@@ -70,7 +70,7 @@ export function WeightSliders({
       <p className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         {judgeAdapter && `Scored by ${label(judgeAdapter)}.`}
         {moved && (
-          <button type="button" onClick={() => setWeights(initialWeights)} className="text-link underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-focus">
+          <button type="button" onClick={() => setWeights(initialWeights)} className="text-link underline underline-offset-2 focus-visible:focus-ring">
             Back to the policy weights
           </button>
         )}

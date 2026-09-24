@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 type Result = { ok: boolean; message: string };
 type Option = { value: string; label: string };
 type Field = "topic" | "lob" | "type";
 
 const LINK = "text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring disabled:opacity-60";
-const CONTROL = "h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring";
 
 /**
  * Audit L-13. An entry's topics, line of business and type, corrected in place. Each change is
@@ -159,13 +159,7 @@ function TypeForm({ value, options, pending, onSave, onCancel }: { value: string
       <label htmlFor={id} className="sr-only">
         Type
       </label>
-      <select id={id} value={picked} onChange={(e) => setPicked(e.target.value)} className={CONTROL}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <ChoiceSelect id={id} value={picked} onValueChange={setPicked} options={options} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="sm" disabled={picked === value || pending} aria-busy={pending}>
           Save

@@ -127,7 +127,7 @@ export function FieldsView({
                   ["Status", "w-[7.5rem] @min-[40rem]:w-[200px]"],
                   ...(showSource ? [["Source", "w-[132px] pr-6 @max-[40rem]:hidden"]] : []),
                 ].map(([h, c]) => (
-                  <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", c)}>
+                  <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground", c)}>
                     {h}
                   </th>
                 ))}
@@ -243,7 +243,7 @@ export function FieldsView({
               {open.status === "conflicting" && <p className="text-table text-pretty">Two or more sources disagree. Every citation is kept and nothing was written to the RFP.</p>}
               {open.notes && <p className="text-table text-pretty text-muted-foreground">{open.notes}</p>}
               <div>
-                <h3 className="mb-1 text-meta font-medium text-muted-foreground">Where the package says it</h3>
+                <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Where the package says it</h3>
                 <CitationList refs={open.citations} excerpts />
               </div>
             </div>

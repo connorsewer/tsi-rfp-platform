@@ -1,7 +1,6 @@
 "use client";
 
 import { usd } from "@/lib/format/money";
-import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
+import { Spinner } from "@/components/ui/spinner";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -91,7 +91,7 @@ export function ModelForm({
         return (
           <fieldset key={tier} className="flex flex-col gap-2">
             <legend className="mb-2 flex flex-wrap items-baseline gap-x-2 text-table">
-              <span className="font-medium">{label(tier)} tier</span>
+              <span className="font-semibold">{label(tier)} tier</span>
               <span className="text-meta text-muted-foreground">{TIER_NOTE[tier]}</span>
             </legend>
             <div className="grid gap-2 @xl:grid-cols-[11rem_minmax(0,1fr)]">
@@ -172,7 +172,7 @@ export function ModelForm({
       {(dirty || error) && (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={pending || !dirty} aria-busy={pending}>
-            {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+            {pending && <Spinner />}
             Save models
             <KbdHint onDark>⌘↵</KbdHint>
           </Button>
@@ -211,7 +211,7 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
             });
           }}
         >
-          {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+          {pending && <Spinner />}
           {pending ? "Loading packages" : "Load demo packages"}
         </Button>
         <p id="demo-load-status" role="status" aria-live="polite" className="text-table">
@@ -258,7 +258,7 @@ export function DisplayForm() {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-table font-medium">
+      <span className="text-table">
         Row density
       </span>
       <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />

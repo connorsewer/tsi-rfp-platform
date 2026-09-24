@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { Spinner } from "@/components/ui/spinner";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
 export function NewEntry({ create }: { create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }> }) {
@@ -71,7 +72,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={ids.title} className="text-table font-medium">
+              <label htmlFor={ids.title} className="text-table">
                 Question or heading
               </label>
               <input
@@ -80,11 +81,11 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Does TSI support single sign-on?"
-                className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:outline-2 focus-visible:outline-focus"
+                className="h-(--control-h) rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring"
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table font-medium">
+              <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
                 Answer
               </label>
               <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={setBody} contentClassName="min-h-64" />
@@ -97,7 +98,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
             )}
             <div className="flex items-center gap-3">
               <Button type="submit" disabled={!ready || pending} aria-busy={pending}>
-                {pending && <LoaderCircle aria-hidden className="animate-spin" />}
+                {pending && <Spinner />}
                 Save entry
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
