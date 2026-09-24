@@ -310,7 +310,7 @@ export interface ImportCounts {
   /** D-039: the Word export, when it was the spine. */
   responsive_docs?: { files: number; entries: number; repeated: number; empty_answers: number; never_used: number; older_reference: number };
   /** D-039: answers whose Responsive ID the export no longer has: archived if unreviewed, else flagged. */
-  not_in_export?: { archived: number; flagged: number };
+  not_in_export?: { archived: number; flagged: number; restored: number; refused: number | null };
   /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
 }
@@ -555,8 +555,9 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
   // 2b. With the full export loaded, answers it no longer has were deleted or replaced in Responsive.
   if (exportIds.size) {
     const gone = retireMissing(db, exportIds, new Date().toISOString());
-    counts.not_in_export = { archived: gone.archived.length, flagged: gone.flagged.length };
-    say(`responsive: ${gone.archived.length} answers not in the export archived, ${gone.flagged.length} reviewed ones flagged`);
+    counts.not_in_export = { archived: gone.archived.length, flagged: gone.flagged.length, restored: gone.restored.length, refused: gone.refused };
+    if (gone.refused !== null) say(`responsive: ${gone.refused} live answers are missing from the export, too many to be deletions; nothing archived. Check the export is complete.`);
+    else say(`responsive: ${gone.archived.length} answers not in the export archived, ${gone.flagged.length} reviewed ones flagged, ${gone.restored.length} back in the export restored`);
   }
 
   // 3. KB wiki articles.

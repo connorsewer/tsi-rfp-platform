@@ -554,7 +554,17 @@ export async function* parseLibraryDoc(docxPath: string): AsyncGenerator<Library
   checkZip(docxPath, DOCX_LIMITS, "This Word file");
   const lists = new ListCounter(docxNumbering(docxPath));
   const child = spawn("unzip", ["-p", docxPath, "word/document.xml"], { stdio: ["ignore", "pipe", "pipe"] });
-  child.stderr.resume();
+  const exited = new Promise<number | null>((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", resolve);
+  });
+  exited.catch(() => undefined); // awaited below; this only keeps an early spawn error from going unhandled
+  let stderr = "";
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (d: string) => void (stderr.length < 2000 && (stderr += d)));
   child.stdout.setEncoding("utf8");
   yield* parseLibraryEntries(bodyChildren(xmlEvents(child.stdout), lists), lists);
+  // A truncated or unreadable file ends the stream early; its entries must not read as the whole export.
+  const code = await exited;
+  if (code !== 0) throw new Error(`Could not read ${docxPath} (unzip exit ${code}): ${stderr.trim().slice(0, 300) || "no detail"}`);
 }

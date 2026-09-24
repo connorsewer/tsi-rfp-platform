@@ -89,6 +89,30 @@ function fakeDeps(db: Db, costPerSummary = 0.001): EnrichDeps & { calls: { judge
 }
 
 describe("enrichLibrary", () => {
+  it("leaves an entry someone edited while its read ran as they wrote it (adversarial H6)", async () => {
+    const db = openDb(":memory:");
+    const items = seed(db);
+    const deps = fakeDeps(db);
+    const summarize = deps.summarize;
+    deps.summarize = async (input, opts, d) => {
+      const out = await summarize(input, opts, d);
+      if (input.content_item_id === items.mfa.content_item_id) {
+        const body = "Edited by a person mid-run.";
+        d.update(content_items)
+          .set({ content_text_or_reference: body, content_hash: contentHash(items.mfa.title, body), metadata: { edited_in_app: { at: "now" } } })
+          .where(eq(content_items.content_item_id, items.mfa.content_item_id))
+          .run();
+      }
+      return out;
+    };
+    const r = await enrichLibrary(db, deps, { concurrency: 1 });
+    expect(r.skipped_changed).toBe(1);
+    const mfa = db.select().from(content_items).where(eq(content_items.content_item_id, items.mfa.content_item_id)).get()!;
+    expect(mfa.content_text_or_reference).toBe("Edited by a person mid-run.");
+    expect(mfa.metadata).toEqual({ edited_in_app: { at: "now" } });
+    expect(mfa.domain_tags).toEqual([]);
+  });
+
   it("adds confident topics, summaries and document dates, skips retired items, and resumes", async () => {
     const db = openDb(":memory:");
     const items = seed(db);

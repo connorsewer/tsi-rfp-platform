@@ -759,6 +759,12 @@ function flagPhrase(f: { kind: string; claim_text: string; detail: string }): st
 /** Trust states that count as reviewed for the library review target. */
 export const REVIEWED = ["approved_trusted", "approved_with_conditions", "reference_only", "opportunity_specific", "superseded", "archived", "rejected"];
 
+/**
+ * The top-100 review's pool: the most-used entries still in use. Archived, rejected and superseded
+ * entries and folded duplicates are out of circulation, so they neither fill a slot nor count as done.
+ */
+export const TOP100_POOL = sql`trust_status not in ('archived', 'rejected', 'superseded') and json_extract(metadata, '$.refine.duplicate_of') is null`;
+
 function libraryReview(db: Db, actorId: string): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const waiting = n(sql`select count(*) as n from content_items where trust_status = 'review_needed'`);
@@ -767,8 +773,8 @@ function libraryReview(db: Db, actorId: string): Draft | null {
   const target = null;
   // No custodian role exists yet; in the demo the RFP lead holds the library.
   if (actorId === DEMO_ACTOR_ID) {
-    const top = n(sql`select count(*) as n from (select content_item_id from content_items order by coalesce(usage_count, 0) desc limit 100)`);
-    const done = n(sql`select count(*) as n from (select trust_status from content_items order by coalesce(usage_count, 0) desc limit 100) where trust_status in (${reviewed})`);
+    const top = n(sql`select count(*) as n from (select content_item_id from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100)`);
+    const done = n(sql`select count(*) as n from (select trust_status from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100) where trust_status in (${reviewed})`);
     if (top > 0 && done < top) {
       return {
         id: "library_review:top100",

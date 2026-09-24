@@ -157,6 +157,16 @@ describe("openActs", () => {
     expect(by("recheck_override").href).toMatch(/\/drafting\?requirement=/);
   });
 
+  it("counts only entries still in use toward the top-100 review (adversarial M9)", () => {
+    const { db } = seed();
+    db.insert(S.content_items).values([
+      { title: "Retired", content_type: "atomic_answer", content_text_or_reference: "x", content_hash: "x1", origin: "responsive_export", trust_status: "archived", usage_count: 999 },
+      { title: "Folded", content_type: "atomic_answer", content_text_or_reference: "y", content_hash: "y1", origin: "responsive_export", usage_count: 998, metadata: { refine: { duplicate_of: "z" } } },
+    ]).run();
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "library_review")!;
+    expect(act.objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
+  });
+
   it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {
     const { db } = seed();
     const acts = openActs(db, NIKKI, NOW);
