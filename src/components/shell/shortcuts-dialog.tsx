@@ -53,7 +53,7 @@ export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenC
           {GROUPS.map((g) => (
             <section key={g.title}>
               <h3 className="mb-1.5 text-xs font-medium text-muted-foreground">{g.title}</h3>
-              <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1.5 text-[13px]">
+              <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1.5 text-table">
                 {g.keys.map(([k, v]) => (
                   <div key={k} className="contents">
                     <dt>

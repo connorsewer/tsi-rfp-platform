@@ -30,14 +30,14 @@ export function AddendumCheck({
   if (!impacts.length) return null;
   return (
     <section aria-labelledby="addenda-h" className="flex flex-col gap-2 rounded-sm border border-border bg-surface px-3 py-2.5">
-      <h3 id="addenda-h" className="flex items-center gap-2 text-[13px] font-semibold">
+      <h3 id="addenda-h" className="flex items-center gap-2 text-table font-semibold">
         <FileSearch aria-hidden className="size-3.5 text-muted-foreground" />
         {impacts.length === 1 ? "Check what this file changes" : `Check what these ${impacts.length} files change`}
       </h3>
       {impacts.map((a) => (
         <form
           key={a.package_item_id}
-          className="flex flex-col gap-2 border-t border-border pt-2 text-[13px] first-of-type:border-t-0 first-of-type:pt-0"
+          className="flex flex-col gap-2 border-t border-border pt-2 text-table first-of-type:border-t-0 first-of-type:pt-0"
           action={(fd) =>
             start(async () => {
               const r = await check(a.package_item_id, fd);

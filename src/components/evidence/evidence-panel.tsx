@@ -59,7 +59,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
     <aside aria-label="Evidence" className="flex h-full min-w-0 flex-col bg-surface">
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4">
         <PanelRight aria-hidden className="size-4 text-muted-foreground" />
-        <h2 className="text-[13px] font-semibold">{title}</h2>
+        <h2 className="text-table font-semibold">{title}</h2>
         <KbdHint className="ml-auto">⌘\</KbdHint>
         <button
           type="button"
@@ -86,7 +86,7 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
 
 function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   return (
-    <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-[13px]">
+    <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-muted-foreground">{k}</dt>
@@ -116,13 +116,13 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           </div>
           <p className="text-sm font-semibold break-words">{data.file_name}</p>
           {data.evidence_text && (
-            <blockquote className="border-l-2 border-activity pl-3 text-[13px] text-foreground">&ldquo;{data.evidence_text}&rdquo;</blockquote>
+            <blockquote className="border-l-2 border-activity pl-3 text-table text-foreground">&ldquo;{data.evidence_text}&rdquo;</blockquote>
           )}
           {data.chunks.length === 0 && <p className="text-sm text-muted-foreground">No extracted text sits at this locator. Open the file in Package to check it.</p>}
           <ol className="flex flex-col gap-2">
             {data.chunks.map((c) => (
-              <li key={c.chunk_id} className={cn("rounded-sm border p-3 text-[13px] leading-5", c.match ? "border-activity bg-surface-selected" : "border-border text-muted-foreground")}>
-                <p className="mb-1 font-mono text-[11px] text-muted-foreground">{c.locator_value}</p>
+              <li key={c.chunk_id} className={cn("rounded-sm border p-3 text-table leading-5", c.match ? "border-activity bg-surface-selected" : "border-border text-muted-foreground")}>
+                <p className="mb-1 font-mono text-label-xs text-muted-foreground">{c.locator_value}</p>
                 <p className="whitespace-pre-wrap">{c.text.length > 1800 ? `${clipAtWord(c.text, 1800)}…` : c.text}</p>
               </li>
             ))}
@@ -134,16 +134,16 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
         <div className="flex flex-col gap-3 p-4">
           <Tag>Facts registry</Tag>
           <p className="text-sm font-semibold">{data.fact.label}</p>
-          <p className="text-[22px] leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit ? <span className="ml-1 text-sm font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
+          <p className="text-figure leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit ? <span className="ml-1 text-sm font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
           <Facts rows={[["Source", data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-xs">{data.fact.fact_id}</span>]]} />
-          {data.fact.note && <p className="text-[13px] text-muted-foreground">{data.fact.note}</p>}
+          {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
-            <p className="text-[13px]">
+            <p className="text-table">
               Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
             </p>
           )}
           {data.superseded_by && (
-            <p className="text-[13px]">
+            <p className="text-table">
               Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
             </p>
           )}
@@ -172,7 +172,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
               ["Type", <span key="t" className="font-mono text-xs">{data.event.event_type}</span>],
             ]}
           />
-          {data.event.reason && <p className="text-[13px] text-pretty whitespace-pre-wrap">{data.event.reason}</p>}
+          {data.event.reason && <p className="text-table text-pretty whitespace-pre-wrap">{data.event.reason}</p>}
           {meta.length > 0 && (
             <dl className="flex flex-col gap-1 border-t border-border pt-3 text-xs">
               {meta.map(([k, v]) => (
@@ -183,7 +183,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
               ))}
             </dl>
           )}
-          <div className="flex flex-wrap gap-3 text-[13px]">
+          <div className="flex flex-wrap gap-3 text-table">
             {data.home && (
               <Link href={data.home.href} className="text-link underline underline-offset-2">
                 Open in {data.home.stage}
@@ -248,12 +248,12 @@ function ItemCard({ data }: { data: ItemEvidence }) {
         />
       </div>
       <div className="border-t border-border p-4">
-        <div className="reading text-[14px] leading-6">
+        <div className="reading text-body leading-6">
           <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
         </div>
       </div>
       <div className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-surface p-3">
-        <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-[13px] font-medium text-primary-foreground hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-primary px-2.5 text-table font-medium text-primary-foreground hover:bg-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           Open item <KbdHint onDark>↵</KbdHint>
         </Link>
         {i.length <= i.body.length && <CopyAnswerButton body={i.body} trustStatus={i.trust_status} conditions={i.conditions} />}
@@ -283,7 +283,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             aria-controls={`${id}-panel`}
             onClick={() => setTab(t)}
             className={cn(
-              "-mb-px flex h-9 items-center gap-1 border-b-2 px-2 text-[13px] font-medium whitespace-nowrap",
+              "-mb-px flex h-9 items-center gap-1 border-b-2 px-2 text-table font-medium whitespace-nowrap",
               tab === t ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
@@ -314,13 +314,13 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               />
             </div>
             <div className="border-t border-border p-4">
-              <div className="text-[14px] leading-6">
+              <div className="text-body leading-6">
                 <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
               </div>
             </div>
             {a.snapshot && (
               <div className="border-t border-border p-4">
-                <p className="mb-2 text-[13px]">
+                <p className="mb-2 text-table">
                   <b className="font-semibold">Sources the draft saw</b> <span className="text-muted-foreground">{a.snapshot.length} sources, {cited} cited</span>
                 </p>
                 <FrozenList data={data} onSelect={onSelect} limit={6} />
@@ -331,7 +331,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
         {tab === "Sources seen" &&
           (a.snapshot ? (
             <div className="p-4">
-              <p className="mb-2 text-[13px] text-muted-foreground">
+              <p className="mb-2 text-table text-muted-foreground">
                 The drafter saw these {a.snapshot.length} sources and nothing else. {cited} are cited.
               </p>
               <FrozenList data={data} onSelect={onSelect} />
@@ -344,13 +344,13 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             {a.facts.length === 0 && <p className="text-sm text-muted-foreground">No number in this answer was matched to the registry.</p>}
             {a.facts.map((f) => (
               <div key={f.fact_id} className="rounded-md border border-border p-3">
-                <p className="text-[13px] font-semibold">{f.label}</p>
+                <p className="text-table font-semibold">{f.label}</p>
                 <p className="mt-1 text-lg font-semibold tabular-nums">{f.value_text}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {label(f.source)} · {label(f.governance)}
                   {f.as_of ? ` · as of ${date(f.as_of)}` : ""}
                 </p>
-                {f.note && <p className="mt-2 text-[13px] text-muted-foreground">{f.note}</p>}
+                {f.note && <p className="mt-2 text-table text-muted-foreground">{f.note}</p>}
               </div>
             ))}
           </div>
@@ -361,7 +361,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
           </div>
         )}
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-surface p-3">
-          <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-[13px] font-medium hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             <ExternalLink aria-hidden className="size-4" /> Open in library
           </Link>
         </div>
@@ -384,7 +384,7 @@ function FrozenList({ data, onSelect, limit }: { data: ItemEvidence; onSelect: (
               onClick={() => onSelect(`item:${s.content_item_id}:${a.response_item_id}`)}
               aria-current={selected ? "true" : undefined}
               className={cn(
-                "flex h-8 w-full items-center gap-3 rounded-sm px-2 text-left text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus",
+                "flex h-8 w-full items-center gap-3 rounded-sm px-2 text-left text-table hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus",
                 selected && "bg-surface-selected",
               )}
             >

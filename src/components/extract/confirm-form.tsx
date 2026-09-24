@@ -84,7 +84,7 @@ export function ConfirmForm({
         submit();
       }}
     >
-      <label htmlFor={inputId} className="text-[13px] font-medium">
+      <label htmlFor={inputId} className="text-table font-medium">
         Confirmed value <span className="sr-only">for {fieldName}</span>
       </label>
       <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@ export function ConfirmForm({
         <p className="text-xs text-muted-foreground">Nothing was read for this field. Enter what the package says, or what you know.</p>
       )}
       {error && (
-        <p role="alert" className="text-[13px] text-gov-contradicts">
+        <p role="alert" className="text-table text-gov-contradicts">
           {error}
         </p>
       )}

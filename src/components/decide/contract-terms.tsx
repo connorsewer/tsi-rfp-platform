@@ -15,11 +15,11 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
   const fresh = terms.filter((t) => !t.last);
   return (
     <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
-      <p className="text-[13px] font-medium">
+      <p className="text-table font-medium">
         Contract terms <span className="font-normal text-muted-foreground">· {known.length === terms.length ? `TSI has taken a position on all ${terms.length} before` : `${known.length} of ${terms.length} answered before`}</span>
       </p>
       {known.length > 0 && (
-        <ul className="flex flex-col gap-1 text-[13px]">
+        <ul className="flex flex-col gap-1 text-table">
           {known.map((t) => (
             <li key={t.requirement_id} className="flex gap-3">
               <Link href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className="w-12 shrink-0 font-mono text-link underline-offset-2 hover:underline">
@@ -39,7 +39,7 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
         </ul>
       )}
       {fresh.length > 0 && (
-        <p className="text-[13px] text-pretty text-muted-foreground">
+        <p className="text-table text-pretty text-muted-foreground">
           No approved answer on file yet for {fresh.map((t) => `${t.clause.label.charAt(0).toLowerCase()}${t.clause.label.slice(1)}${t.label ? ` (${t.label})` : ""}`).join(", ")}.
         </p>
       )}

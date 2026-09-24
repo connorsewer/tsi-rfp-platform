@@ -52,7 +52,7 @@ export function UploadCopy({ upload, label = "Upload edited copy", variant = "ou
         {pending ? "Reading the document" : label}
       </Button>
       {error && (
-        <span role="alert" className="max-w-md text-[13px] text-pretty text-gov-contradicts">
+        <span role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
           {error}
         </span>
       )}

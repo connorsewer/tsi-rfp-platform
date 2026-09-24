@@ -17,8 +17,8 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
   return (
     <div className="flex max-w-[76ch] flex-col gap-3">
       <div>
-        <h1 className="text-[15px] font-semibold">Changes from {view.import.file_name}</h1>
-        <p className="text-[13px] text-muted-foreground">
+        <h1 className="text-reading font-semibold">Changes from {view.import.file_name}</h1>
+        <p className="text-table text-muted-foreground">
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "answer" : "answers"} in the file, {view.import.summary.unchanged} unchanged ·{" "}
           <Link href={`/rfps/${rfp_id}/export#s-word`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
             Back to Export

@@ -16,14 +16,14 @@ export interface ActResult {
   expires_at?: string;
 }
 
-export const LEGEND = "mb-1.5 text-[13px] font-medium";
-export const FIELD_LABEL = "text-[13px] font-medium";
+export const LEGEND = "mb-1.5 text-table font-medium";
+export const FIELD_LABEL = "text-table font-medium";
 export const RADIO = "size-3.5 shrink-0 accent-[var(--activity)]";
 export const HELP = "text-xs text-pretty text-muted-foreground";
 
 /** A radio as a bordered row, the gate sheet's pattern. */
 export function choiceClass(on: boolean): string {
-  return `flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-[13px] ${on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover"}`;
+  return `flex h-8 cursor-pointer items-center gap-2 rounded-sm border px-2 text-table ${on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover"}`;
 }
 
 /**
@@ -79,7 +79,7 @@ export function ActFooter({
   return (
     <>
       {error && (
-        <p role="alert" className="text-[13px] text-pretty text-gov-contradicts">
+        <p role="alert" className="text-table text-pretty text-gov-contradicts">
           {error}
         </p>
       )}

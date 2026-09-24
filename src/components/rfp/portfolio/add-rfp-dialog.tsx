@@ -16,7 +16,7 @@ import { createRfp } from "@/app/work/actions";
 /** Common submission zones (IANA names, so the deadline converts). Canada first: TSI Canada bids there most. */
 
 const SELECT =
-  "h-9 w-full rounded-sm border border-input bg-card px-2 text-[15px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+  "h-9 w-full rounded-sm border border-input bg-card px-2 text-reading outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
 
 /** rfps-portfolio.md Add RFP. Controlled so the page's N key can open it. */
 export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {

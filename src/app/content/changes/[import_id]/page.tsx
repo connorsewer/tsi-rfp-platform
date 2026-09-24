@@ -18,14 +18,14 @@ export default async function LibraryChangesPage({ params }: PageProps<"/content
     <div className="flex max-w-[76ch] flex-col gap-3">
       <div>
         <h1 className="text-lg leading-6 font-semibold tracking-[-0.005em]">Changes from {view.import.file_name}</h1>
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-table text-muted-foreground">
           Uploaded by {view.import.uploaded_by_name} {formatDateTime(view.import.uploaded_at)} · {view.import.summary.found} {view.import.summary.found === 1 ? "entry" : "entries"} in the file, {view.import.summary.unchanged} unchanged ·{" "}
           <Link href="/content" className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
             Back to the Library
           </Link>
         </p>
       </div>
-      <p className="text-[13px] text-muted-foreground">Accepting a change to an approved entry sends it back to review, the same as an edit in the app.</p>
+      <p className="text-table text-muted-foreground">Accepting a change to an approved entry sends it back to review, the same as an edit in the app.</p>
       <ChangesReview rows={view.rows} decide={decideLibraryChange} />
     </div>
   );

@@ -8,7 +8,7 @@ describe("cn", () => {
   })
   it("lets a later size token win over an earlier one", () => {
     expect(cn("text-table", "text-title")).toBe("text-title")
-    expect(cn("text-[13px]", "text-meta")).toBe("text-meta")
+    expect(cn("text-table", "text-meta")).toBe("text-meta")
   })
   it("keeps design shadows apart from shadow colors", () => {
     expect(cn("shadow-raised", "shadow-overlay")).toBe("shadow-overlay")

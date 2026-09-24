@@ -28,7 +28,7 @@ const Citation = Node.create({
       "data-raw": node.attrs.raw,
       title: "Citation. It moves and deletes as one piece.",
       class:
-        "mx-px inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-xs border border-border-strong bg-surface px-1 align-middle font-sans text-[11px] leading-none font-medium tabular-nums text-muted-foreground",
+        "mx-px inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-xs border border-border-strong bg-surface px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums text-muted-foreground",
     }),
     node.attrs.label || "source",
   ],
@@ -177,7 +177,7 @@ export function RichTextEditor({
     <div
       data-slot="rich-text"
       className={cn(
-        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-base leading-6 sm:text-[15px] transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+        "flex w-full flex-col rounded-sm border border-input bg-surface font-sans text-base leading-6 sm:text-reading transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         "[&_.ProseMirror_p+p]:mt-3 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_li>p]:my-0 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-semibold",
         className,
       )}

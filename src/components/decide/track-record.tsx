@@ -34,15 +34,15 @@ const count = (c: { won: number; lost: number; other: number }) => {
 export function TrackRecordList({ record, lineOfBusiness, lessons }: { record: TrackRecord; lineOfBusiness: string; lessons?: Lessons }) {
   const lost = lessons?.lost ?? 0;
   if (record.lines.length === 0) {
-    return <p className="text-[13px] text-pretty text-muted-foreground">No past outcome is on record for this issuer or {lineOfBusiness}. Outcomes and debriefs recorded at Debrief show up here for the next bid.</p>;
+    return <p className="text-table text-pretty text-muted-foreground">No past outcome is on record for this issuer or {lineOfBusiness}. Outcomes and debriefs recorded at Debrief show up here for the next bid.</p>;
   }
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[13px] text-muted-foreground tabular-nums">
+      <p className="text-table text-muted-foreground tabular-nums">
         This issuer: {count(record.issuer)} · {lineOfBusiness}: {count(record.line_of_business)}
       </p>
       {lessons && (lessons.themes.length > 0 || lessons.material.length > 0) && (
-        <div className="flex flex-col gap-1 rounded-sm bg-surface-subtle px-3 py-2 text-[13px] text-pretty">
+        <div className="flex flex-col gap-1 rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
           {lessons.themes.length > 0 && (
             <p>
               {lost === 1 ? "The loss was on " : `The ${lost} losses were on `}
@@ -73,7 +73,7 @@ export function TrackRecordList({ record, lineOfBusiness, lessons }: { record: T
           )}
         </div>
       )}
-      <ul className="flex flex-col gap-2 text-[13px]">
+      <ul className="flex flex-col gap-2 text-table">
         {record.lines.map((l) => (
           <li key={l.rfp_id} className="flex flex-col gap-0.5">
             <span>

@@ -79,7 +79,7 @@ export function ZohoImportForm() {
         </span>
       )}
       {error && (
-        <p role="alert" className="max-w-md text-[13px] text-pretty text-gov-contradicts">
+        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
           {error}
         </p>
       )}

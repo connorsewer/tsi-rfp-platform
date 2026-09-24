@@ -76,7 +76,7 @@ export function AddFilesDialog({
         </DialogHeader>
 
         {done && result ? (
-          <div className="grid gap-4 text-[13px]" role="status">
+          <div className="grid gap-4 text-table" role="status">
             <ul className="grid gap-2">
               {result.added?.map((f, i) => (
                 <li key={`${f.name}-${i}`} className="grid gap-0.5 border-b border-border pb-2 last:border-b-0 last:pb-0">
@@ -154,7 +154,7 @@ export function AddFilesDialog({
               </p>
             </div>
             {result && !result.ok && (
-              <p role="alert" className="text-[13px] text-gov-contradicts">
+              <p role="alert" className="text-table text-gov-contradicts">
                 {result.message}
               </p>
             )}

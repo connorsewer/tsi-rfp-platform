@@ -45,17 +45,17 @@ export function ActionButton({
   return (
     <span className="inline-flex flex-wrap items-center gap-3">
       {pending && (
-        <span role="status" className="inline-flex items-center gap-1.5 text-[13px] text-activity">
+        <span role="status" className="inline-flex items-center gap-1.5 text-table text-activity">
           <LoaderCircle aria-hidden className="size-3.5 animate-[tsi-spin_900ms_linear_infinite]" />
           {busyLabel}
         </span>
       )}
       {error && !pending && (
-        <span role="alert" className="text-[13px] text-pretty text-gov-contradicts">
+        <span role="alert" className="text-table text-pretty text-gov-contradicts">
           {failure ?? <>The {what} didn&rsquo;t generate</>}: {error}
         </span>
       )}
-      {hint && !pending && !error && <span className="text-[13px] text-muted-foreground">{hint}</span>}
+      {hint && !pending && !error && <span className="text-table text-muted-foreground">{hint}</span>}
       <Button
         type="button"
         variant={variant}

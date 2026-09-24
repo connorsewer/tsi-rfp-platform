@@ -42,7 +42,7 @@ export function RunExtraction({
         {pending ? "Starting…" : running ? "Running" : label}
       </Button>
       {result && !result.ok && (
-        <p role="alert" className="text-[13px] text-gov-contradicts">
+        <p role="alert" className="text-table text-gov-contradicts">
           {result.message}
         </p>
       )}

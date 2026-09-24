@@ -63,7 +63,7 @@ export function FieldValueInput({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={cn("rounded-sm border border-input bg-surface px-2 text-[13px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus", className)}
+        className={cn("rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus", className)}
         {...aria}
       >
         <option value="" disabled>
