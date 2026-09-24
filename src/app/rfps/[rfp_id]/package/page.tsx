@@ -228,7 +228,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               }
             />
           ) : (
-            <Table className="min-w-[720px] border-t border-border" aria-label="Package files">
+            <Table className="border-t border-border @min-[40rem]:min-w-[720px]" aria-label="Package files">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">File</TableHead>
@@ -236,16 +236,16 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   {showVersion && <TableHead scope="col">Version</TableHead>}
                   {showRequired && <TableHead scope="col">Required</TableHead>}
                   {showPages && (
-                    <TableHead scope="col" className="text-right">
+                    <TableHead scope="col" className="text-right @max-[40rem]:hidden">
                       Pages
                     </TableHead>
                   )}
                   {showSize && (
-                    <TableHead scope="col" className="text-right">
+                    <TableHead scope="col" className="text-right @max-[40rem]:hidden">
                       Size
                     </TableHead>
                   )}
-                  <TableHead scope="col" className="text-right">
+                  <TableHead scope="col" className="text-right @max-[40rem]:hidden">
                     Chunks
                   </TableHead>
                   <TableHead scope="col">
@@ -260,7 +260,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const superseded = changes.superseded_by.has(item.package_item_id);
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-[320px] truncate font-medium" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
+                      <TableCell className="max-w-[12rem] truncate font-medium @min-[40rem]:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                         {name}
                       </TableCell>
                       <TableCell className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && "text-tertiary")}>
@@ -272,9 +272,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                         </TableCell>
                       )}
                       {showRequired && <TableCell className="whitespace-nowrap">{item.required_for_response ? "Required" : ""}</TableCell>}
-                      {showPages && <TableCell className="text-right">{item.page_count ?? <span className="text-tertiary">—</span>}</TableCell>}
-                      {showSize && <TableCell className="text-right whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
-                      <TableCell className={cn("text-right", !chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
+                      {showPages && <TableCell className="text-right @max-[40rem]:hidden">{item.page_count ?? <span className="text-tertiary">—</span>}</TableCell>}
+                      {showSize && <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">{fileSize(item.size_bytes)}</TableCell>}
+                      <TableCell className={cn("text-right @max-[40rem]:hidden", !chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         {chunks?.first ? (
                           <Citation packageItemId={item.package_item_id} locator={chunks.first}>

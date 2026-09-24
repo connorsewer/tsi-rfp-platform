@@ -47,7 +47,7 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="font-medium">Open</span>
-      <span className="truncate text-meta text-muted-foreground">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
+      <span className="truncate text-meta text-muted-foreground @max-[40rem]:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
     </span>
   );
 }
@@ -220,16 +220,16 @@ export function RequirementsView({
               body={data.rows.length === 0 ? "Run extraction on Fields." : undefined}
             />
           ) : (
-            <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-0 text-table" aria-label="Requirements">
+            <table className="w-full table-fixed @min-[40rem]:min-w-[720px] border-separate border-spacing-0 text-table" aria-label="Requirements">
               <thead>
                 <tr>
                   {[
-                    ["Label", "w-[76px] pl-4 sm:pl-6"],
+                    ["Label", "w-[68px] pl-4 sm:pl-6 @min-[40rem]:w-[76px]"],
                     ["Requirement", "w-auto"],
                     ["Kind", "w-[92px] @max-[44rem]:hidden"],
-                    ["How required", "w-[104px]"],
+                    ["How required", "w-[104px] @max-[40rem]:hidden"],
                     ["Response", "w-[112px] @max-[52rem]:hidden"],
-                    ["Gate", "w-[236px] pr-4 sm:pr-6"],
+                    ["Gate", "w-[6.5rem] pr-4 sm:pr-6 @min-[40rem]:w-[236px]"],
                   ].map(([h, c]) => (
                     <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-medium whitespace-nowrap text-muted-foreground", c)}>
                       {h}
@@ -257,7 +257,7 @@ export function RequirementsView({
                         </span>
                       </td>
                       <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind ? "text-tertiary" : "font-medium")}>{label(r.kind)}</td>
-                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap", r.mandatory === usual.mandatory ? "text-tertiary" : "font-medium")}>{label(r.mandatory)}</td>
+                      <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[40rem]:hidden", r.mandatory === usual.mandatory ? "text-tertiary" : "font-medium")}>{label(r.mandatory)}</td>
                       <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response ? "text-tertiary" : "font-medium")}>{label(r.response)}</td>
                       <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) pr-4 whitespace-nowrap sm:pr-6">
                         <GateCell gate={r.gate} />
