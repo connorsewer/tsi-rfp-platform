@@ -8,6 +8,7 @@ import { decideCandidate } from "@/lib/library/inbox";
 import { acceptOwnerSuggestions } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { startCleanup } from "@/lib/library/cleanup-run";
 
 /** A hand-written entry. Topics come from its words, the same keyword table the import uses. */
 export async function createEntry(input: { title: string; body: string }): Promise<{ ok: boolean; message: string; id?: string }> {
@@ -59,4 +60,11 @@ export async function acceptSuggestedOwners(person_id: string): Promise<{ ok: bo
   revalidatePath("/content");
   revalidatePath("/content/owners");
   return { ok: true, message: `${r.assigned} ${r.assigned === 1 ? "entry" : "entries"} assigned.` };
+}
+
+/** D-070 (audit A-08): the library's AI passes, capped, in the background. A person starts it after seeing the estimate. */
+export async function runLibraryCleanup(): Promise<{ ok: boolean; message: string }> {
+  const r = startCleanup(getDb());
+  revalidatePath("/content");
+  return r;
 }

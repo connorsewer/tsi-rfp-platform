@@ -1,0 +1,89 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import type { CleanupStatus } from "@/lib/library/cleanup-run";
+import { fmt, plural, shortDate } from "./labels";
+
+const LINK = "rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60";
+
+/**
+ * D-070 (audit A-08). One line under the health figures: what the AI passes have read at the
+ * current words and what changed since, with a capped Run that shows its estimate first.
+ */
+export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: () => Promise<{ ok: boolean; message: string }> }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [pending, start] = useTransition();
+  const running = s.job?.status === "running";
+
+  // While a run goes on, read the page again now and then so the line moves.
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(t);
+  }, [running, router]);
+
+  const waiting = s.changed + s.untagged;
+  const facts = [
+    `AI cleanup: ${fmt(s.tagged)} of ${fmt(s.in_use)} entries tagged at their current words${s.last_tagged_at ? `, last ${shortDate(s.last_tagged_at)}` : ""}`,
+    s.changed ? `${fmt(s.changed)} changed since` : null,
+    s.untagged ? `${fmt(s.untagged)} never tagged` : null,
+    s.reread ? `${plural(s.reread, "date flag")} to read again` : null,
+  ].filter(Boolean);
+  const work = waiting + s.reread > 0;
+
+  return (
+    <div className="flex flex-col gap-2 text-meta text-muted-foreground">
+      <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span>{facts.join(" · ")}</span>
+        {running ? (
+          <span role="status" className="text-activity">
+            Running: {s.job?.message || "starting"}
+          </span>
+        ) : (
+          work &&
+          !confirming && (
+            <button type="button" onClick={() => setConfirming(true)} className={LINK}>
+              Run cleanup
+            </button>
+          )
+        )}
+      </p>
+      {!running && s.job && !confirming && (
+        <p className={s.job.status === "failed" ? "text-gov-contradicts" : undefined}>
+          Last run {shortDate(s.job.at)}: {s.job.message}
+        </p>
+      )}
+      {confirming && !running && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-sm border border-border bg-surface px-3 py-2 text-table text-foreground">
+          <p className="min-w-0 flex-1 text-pretty">
+            {s.next.entries ? `Tags ${plural(s.next.entries, "entry", "entries")}${waiting > s.next.entries ? ` of ${fmt(waiting)}` : ""}, ${s.next.usd === null ? "at an unpriced model" : `about $${Math.max(s.next.usd, 0.01).toFixed(2)}`} of OpenAI, capped at $1. ` : ""}
+            Jev also checks for duplicates{s.reread ? " and reads the flagged dates again" : ""}. Nothing changes trust status.
+          </p>
+          <Button
+            size="sm"
+            disabled={pending}
+            aria-busy={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await run();
+                if (r.ok) toast(r.message);
+                else toast.error(r.message);
+                setConfirming(false);
+                router.refresh();
+              })
+            }
+          >
+            Run cleanup
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+            Cancel
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
