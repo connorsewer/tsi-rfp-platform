@@ -2,17 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { typingIn } from "@/components/library/keys";
 
-function typingIn(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  if (!el) return false;
-  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
-}
 
 /** Enter on a link or button belongs to that control, never to the queue. */
 function onControl(target: EventTarget | null) {
   const el = target as HTMLElement | null;
-  return !!el?.closest?.("a[href], button, summary, [role=button], [role=link], [role=menuitem], [role=radio], [role=tab], [role=option]");
+  return !!el?.closest?.("a[href], button, input, select, textarea, summary, [role=button], [role=link], [role=menuitem], [role=radio], [role=tab], [role=option]");
 }
 
 /**
