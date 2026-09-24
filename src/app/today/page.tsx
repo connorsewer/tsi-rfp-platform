@@ -42,6 +42,7 @@ import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-act
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner, settlePastDeadlineAction } from "@/app/work/actions";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
+import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
 import { openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
@@ -144,6 +145,28 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
         head={head}
         confirm={confirmExtractedField}
       />
+    );
+  }
+  if (act.formKind === "freshness") {
+    return (
+      <>
+        <DetailScroll>
+          {head}
+          <ul className="mt-5 grid max-w-2xl gap-2">
+            {freshnessChecks(db).map((f) => (
+              <li key={f.id} className="flex items-baseline justify-between gap-4 border-b border-border pb-2 text-table">
+                <span>
+                  <span className="font-medium">{f.rfp_name}</span> <span className="text-muted-foreground">{f.text}</span>
+                </span>
+                <Link href={f.href} className="shrink-0 text-activity hover:underline">
+                  Open
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </DetailScroll>
+        <ActBar actor={actor} note={<>Each one is fixed where it lives. This list clears itself when the records agree.</>} />
+      </>
     );
   }
   if (act.formKind === "past_deadline" && act.rfpId) {

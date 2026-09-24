@@ -40,6 +40,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { freshnessChecks } from "@/lib/freshness/checks";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -51,7 +52,7 @@ import { pastDeadline } from "@/lib/rfp/past-deadline";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme",
   "agent_request",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -95,7 +96,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "past_deadline" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
+export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -206,6 +207,7 @@ function subjectTail(subject: string): string {
   return i > 0 && i < 40 ? subject.slice(i + 2) : subject;
 }
 
+const FRESHNESS_WORDS = { deadline_disagrees: "deadline differs from Zoho", summary_before_files: "decision summary predates files" } as const;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ------------------------------------------------------------------ order
@@ -742,6 +744,28 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
   const gapsAct = actorId === DEMO_ACTOR_ID ? directoryGapsAct(db) : null;
   if (gapsAct) drafts.push(gapsAct);
+
+  // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
+  const fresh = actorId === DEMO_ACTOR_ID ? freshnessChecks(db) : [];
+  if (fresh.length) {
+    const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
+    drafts.push({
+      id: "check_freshness:app",
+      kind: "check_freshness",
+      title: `Check ${count(fresh.length, "thing")} that may be out of date`,
+      objectLabel: `${rfpCount === 1 ? fresh[0].rfp_name : `${rfpCount} RFPs`} · ${[...new Set(fresh.map((f) => FRESHNESS_WORDS[f.kind]))].join(", ")}`,
+      rfpId: rfpCount === 1 ? fresh[0].rfp_id : null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Another record disagrees with what the app shows, or a summary was written before newer files came in. Nothing is changed for you; open each one and fix it where it lives.",
+      href: fresh[0].href,
+      stage: "RFP",
+      formKind: "freshness",
+      priority: "informational",
+    });
+  }
 
   // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
   for (const r of openRequestViews(db).filter((x) => x.on_behalf_of === actorId)) {
