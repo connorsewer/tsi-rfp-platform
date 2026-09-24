@@ -2,7 +2,8 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { markersForEditing } from "@/components/write/citations";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ type Action = (typeof ACTIONS)[number][0];
 export function ReviewLinkForm({
   reviewerName,
   answerText,
+  sources,
   domains,
   unsupportedFirst,
   isLibraryItem,
@@ -33,6 +35,8 @@ export function ReviewLinkForm({
 }: {
   reviewerName: string;
   answerText: string;
+  /** The page's numbered source list, so the editor's [1] matches the pills above it. */
+  sources?: ReadonlyArray<{ content_item_id: string; rank: number }>;
   domains: string[];
   unsupportedFirst: boolean;
   isLibraryItem: boolean;
@@ -41,7 +45,9 @@ export function ReviewLinkForm({
   const [action, setAction] = useState<Action | "">("");
   const [reason, setReason] = useState("");
   const [conditions, setConditions] = useState("");
-  const [edited, setEdited] = useState(answerText);
+  // Audit T-02: the editor shows markers as [1], never ids, and restores them on save.
+  const editable = useMemo(() => markersForEditing(answerText, sources), [answerText, sources]);
+  const [edited, setEdited] = useState(editable.text);
   const [domain, setDomain] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -61,7 +67,7 @@ export function ReviewLinkForm({
           ? "Write the conditions."
           : action === "ask_other_domain" && !domain
             ? "Choose the other domain."
-            : action === "edit_and_approve" && edited.trim() === answerText.trim()
+            : action === "edit_and_approve" && edited.trim() === editable.text.trim()
               ? "Change the text, or pick a different action."
               : null;
 
@@ -69,7 +75,7 @@ export function ReviewLinkForm({
     if (missing || pending) return;
     setError(null);
     start(async () => {
-      const r = await record({ action, reason, conditions, edited_text: action === "edit_and_approve" ? edited : undefined, requested_domain: domain || undefined });
+      const r = await record({ action, reason, conditions, edited_text: action === "edit_and_approve" ? editable.restore(edited) : undefined, requested_domain: domain || undefined });
       if (!r.ok) setError(r.message);
       else router.refresh();
     });

@@ -271,7 +271,7 @@ export function UsagePanel({ usage, usageCount, lastUsed }: { usage: UsageRow[];
                     {u.requirement_label && <span className="mr-1.5 font-mono text-xs">{u.requirement_label}</span>}
                     <span className="text-muted-foreground">{u.requirement_text ?? ""}</span>
                   </td>
-                  <td className="truncate border-b border-border px-(--cell-px)">{u.cited ? "Cited" : "Frozen set only"}</td>
+                  <td className="truncate border-b border-border px-(--cell-px)">{u.cited ? "Cited" : "Seen, not cited"}</td>
                   <td className="truncate border-b border-border px-(--cell-px)">{u.edited === null ? <span className="text-tertiary">No answer</span> : u.edited ? "Yes" : "No"}</td>
                   <td className="truncate border-b border-border px-(--cell-px) tabular-nums">{shortDate(u.at)}</td>
                 </tr>

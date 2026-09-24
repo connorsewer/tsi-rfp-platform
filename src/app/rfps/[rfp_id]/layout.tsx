@@ -27,7 +27,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
         <RfpHeader frame={frame} costUsd={total_usd} actorId={DEMO_ACTOR_ID} lastBid={lastBid(db, rfp_id)} />
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-10 has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-10 has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">{children}</div>
     </div>
   );
 }

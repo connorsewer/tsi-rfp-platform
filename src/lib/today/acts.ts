@@ -483,7 +483,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           (reason ? ` Reason given: "${reason}"` : "") +
           (hard.length ? "" : " The checks haven't run on this version yet.") +
           " Recheck the answer before it goes into an export.",
-        href: `${root}/drafting?q=${item.requirement_id}`,
+        href: `${root}/drafting?requirement=${item.requirement_id}`,
         stage: "Write › Answers",
         formKind: "link",
         ...(counts ? { counts: { blocked: counts.blocked, contradicts: counts.contradicts } } : {}),
@@ -830,13 +830,17 @@ function sourceChangedAct(db: Db, actorId: string, now: Date): Draft | null {
   return {
     id: actorId === DEMO_ACTOR_ID ? "source_changed:library" : `source_changed:${actorId}`,
     kind: "source_changed",
-    title: `Look again at ${plural(items.length, "answer")} whose library text changed`,
+    title: items.every((c) => c.kind === "retired")
+      ? `Redraft ${plural(items.length, "answer")} whose library sources were archived`
+      : `Look again at ${plural(items.length, "answer")} whose library ${items.some((c) => c.kind === "retired") ? "sources" : "text"} changed`,
     objectLabel: rfps === 1 ? `${first.rfp_name} · ${first.title}` : `${rfps} RFPs · ${plural(new Set(items.map((c) => c.content_item_id)).size, "library entry", "library entries")}`,
     rfpId: rfps === 1 ? first.rfp_id : null,
     rfpName: rfps === 1 ? first.rfp_name : null,
     dueAt: thisFriday(now).toISOString(),
     dueLabel: null,
-    evidenceSummary: `Someone changed library text these answers cite after they were written. Read each one against the new version. Approving it after the change, or redrafting it, closes it.`,
+    evidenceSummary: items.some((c) => c.kind === "retired")
+      ? `Some library entries these answers cite were changed, archived or replaced after they were written. A changed entry closes when the answer is approved again after reading it; an archived one closes when the answer is redrafted from current sources.`
+      : `Someone changed library text these answers cite after they were written. Read each one against the new version. Approving it after the change, or redrafting it, closes it.`,
     href: `/rfps/${first.rfp_id}/drafting?requirement=${first.requirement_id}`,
     stage: "Write",
     formKind: "link",

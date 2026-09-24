@@ -19,6 +19,7 @@ import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { encodeFlag } from "@/components/tsi/governance-map";
+import { readableCitations } from "@/components/write/citations";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { sourceChanges } from "@/lib/library/source-changes";
@@ -278,7 +279,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
                 {c.label} · {c.rfp_name}
               </a>
               <span className="min-w-0 shrink truncate text-muted-foreground">
-                {c.title}, version {c.version}
+                {c.kind === "retired" ? `${c.retired === 1 ? "1 source" : `${c.retired} sources`} archived or replaced` : `${c.title}, version ${c.version}`}
               </span>
             </li>
           ))}
@@ -294,7 +295,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     return (
       <Context>
         {req?.text && <p className="text-[13px] text-pretty text-muted-foreground">{req.text}</p>}
-        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{item.response_text}</div>
+        <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 text-[15px] leading-6 whitespace-pre-line text-pretty">{readableCitations(item.response_text)}</div>
         {flags.length > 0 && (
           <ul className="flex flex-col gap-1.5 text-[13px]">
             {flags.map((f, i) => {

@@ -10,6 +10,9 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 ENV NODE_ENV=production
+# "Today", due-today and overdue follow the team's clock, not the container's UTC (audit T-04).
+# TSI is headquartered in Fort Washington, PA. A Railway variable named TZ overrides this.
+ENV TZ=America/New_York
 ENV DATABASE_PATH=/app/data/hosted.sqlite
 EXPOSE 3000
 CMD ["sh", "scripts/start-hosted.sh"]

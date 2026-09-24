@@ -9,12 +9,22 @@ import { content_item_versions, content_items, people, requirements, response_it
  * flagged while the newest person-made version of any entry it cites is later than both the
  * answer's own version and its approval. Redrafting, or approving it again after reading,
  * clears the flag. Imports don't count: they are the library's starting text.
+ *
+ * An answer is also flagged while any entry it cites is archived, replaced or rejected (audit
+ * W-03): its evidence is out of circulation, so only a redraft from current sources clears it.
  */
+
+/** Trust states that take an entry out of circulation. Mirrors OUT_OF_CIRCULATION in draft/library-used. */
+const RETIRED = ["superseded", "archived", "rejected"];
 
 /** RFPs past the point where an answer can still change. */
 const SETTLED: RfpLifecycleState[] = ["submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed", "no_pursue_closed"];
 
 export interface SourceChange {
+  /** "text": a person changed the cited text. "retired": a cited entry was archived, replaced or rejected. */
+  kind: "text" | "retired";
+  /** For "retired": how many of the answer's cited entries are out of circulation. */
+  retired: number;
   rfp_id: string;
   rfp_name: string;
   requirement_id: string;
@@ -46,6 +56,15 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
   const cited = [...new Set(answers.flatMap((a) => a.source_content_item_ids))];
   if (!cited.length) return [];
 
+  const retiredIds = new Set(
+    db
+      .select({ id: content_items.content_item_id })
+      .from(content_items)
+      .where(and(inArray(content_items.content_item_id, cited), inArray(content_items.trust_status, RETIRED as never[])))
+      .all()
+      .map((c) => c.id),
+  );
+
   // The newest person-made version of each cited entry.
   const newest = new Map<string, typeof content_item_versions.$inferSelect>();
   for (const v of db
@@ -56,9 +75,10 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
     .all()) {
     if (!newest.has(v.content_item_id)) newest.set(v.content_item_id, v);
   }
-  if (!newest.size) return [];
+  if (!newest.size && !retiredIds.size) return [];
 
-  const titles = new Map(db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(inArray(content_items.content_item_id, [...newest.keys()])).all().map((c) => [c.id, c.title] as const));
+  const titled = [...new Set([...newest.keys(), ...retiredIds])];
+  const titles = new Map(db.select({ id: content_items.content_item_id, title: content_items.title, version: content_items.version }).from(content_items).where(inArray(content_items.content_item_id, titled)).all().map((c) => [c.id, c] as const));
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const reqs = new Map(
     db
@@ -77,9 +97,31 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
       .map((id) => newest.get(id))
       .filter((v): v is NonNullable<typeof v> => !!v && v.created_at > seen)
       .sort((x, y) => y.created_at.localeCompare(x.created_at))[0];
-    if (!change) continue;
     const q = reqs.get(a.requirement_id);
+    const retired = a.source_content_item_ids.filter((id) => retiredIds.has(id));
+    if (retired.length) {
+      const first = titles.get(retired[0]);
+      out.push({
+        kind: "retired",
+        retired: retired.length,
+        rfp_id: a.rfp_id,
+        rfp_name: rfpName.get(a.rfp_id) ?? "",
+        requirement_id: a.requirement_id,
+        label: q?.label ?? `#${(q?.ordinal ?? 0) + 1}`,
+        owner_id: q?.owner ?? null,
+        response_item_id: a.response_item_id,
+        content_item_id: retired[0],
+        title: first?.title ?? "",
+        version: first?.version ?? 1,
+        changed_at: a.created_at,
+        changed_by: null,
+      });
+      continue;
+    }
+    if (!change) continue;
     out.push({
+      kind: "text",
+      retired: 0,
       rfp_id: a.rfp_id,
       rfp_name: rfpName.get(a.rfp_id) ?? "",
       requirement_id: a.requirement_id,
@@ -87,7 +129,7 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
       owner_id: q?.owner ?? null,
       response_item_id: a.response_item_id,
       content_item_id: change.content_item_id,
-      title: titles.get(change.content_item_id) ?? change.title,
+      title: titles.get(change.content_item_id)?.title ?? change.title,
       version: change.version,
       changed_at: change.created_at,
       changed_by: names.get(change.actor_id) ?? null,

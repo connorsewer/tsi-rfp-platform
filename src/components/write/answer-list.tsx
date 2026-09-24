@@ -11,6 +11,7 @@ import { StatePill } from "@/components/tsi/state-pill";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
+import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
 
 const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Mine", todraft: "To draft", review: "To review", approved: "Approved" };
@@ -94,7 +95,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
   const virtualizer = useVirtualizer({
     count: virtual ? entries.length : 0,
     getScrollElement: () => scrollRef.current,
-    estimateSize: (i) => (entries[i]?.kind === "section" ? 32 : 40),
+    estimateSize: (i) => (entries[i]?.kind === "section" ? 32 : 50),
     overscan: 12,
   });
 
@@ -188,12 +189,14 @@ function ListRow({ row, href, selected }: { row: AnswerRow; href: string; select
       aria-current={selected ? "page" : undefined}
       scroll={false}
       className={cn(
-        "flex h-(--row-h) items-center gap-3 border-b border-border px-4 text-[13px] hover:bg-surface-hover focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
+        "flex min-h-(--row-h) items-center gap-3 border-b border-border px-4 py-1.5 text-[13px] hover:bg-surface-hover focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus",
         selected && "bg-surface-selected shadow-[inset_2px_0_0_var(--activity)]",
       )}
     >
       <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">{row.label}</span>
-      <span className="min-w-0 flex-1 truncate">{row.text}</span>
+      <span className="line-clamp-2 min-w-0 flex-1 leading-[18px] text-pretty" title={row.text}>
+        {scanLabel(row.text)}
+      </span>
       <span className="w-[18px] shrink-0" title={row.owner_name ? `Owner: ${row.owner_name}` : "No owner"}>
         {row.owner_name ? <Avatar name={row.owner_name} size="sm" /> : null}
         <span className="sr-only">{row.owner_name ? `Owner ${row.owner_name}` : "No owner"}</span>

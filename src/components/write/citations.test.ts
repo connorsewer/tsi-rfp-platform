@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citationOrder, citedIds, flagPhrase, mapCitationMarkers, markPhrases, stripMarkers } from "./citations";
+import { citationOrder, citedIds, flagPhrase, mapCitationMarkers, markersForEditing, markPhrases, readableCitations, stripMarkers } from "./citations";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -61,5 +61,29 @@ describe("flag text", () => {
   it("marks the number a number check quoted, else the claim", () => {
     expect(flagPhrase({ kind: "number_check", claim_text: "TSI has 4,900 employees.", detail: '"4,900 employees" is not what the registry says.' })).toBe("4,900 employees");
     expect(flagPhrase({ kind: "d3_certification", claim_text: "HITRUST certified", detail: "x" })).toBe("HITRUST certified");
+  });
+});
+
+describe("markersForEditing (audit T-02)", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+  const body = `TSI is licensed in all 50 states [${A}]. It has 4,900 staff [${B}; ${A}].`;
+
+  it("numbers markers by the source list's rank and never shows an id", () => {
+    const e = markersForEditing(body, [{ content_item_id: B, rank: 1 }, { content_item_id: A, rank: 2 }]);
+    expect(e.text).toBe("TSI is licensed in all 50 states [2]. It has 4,900 staff [1, 2].");
+    expect(e.text).not.toContain(A);
+  });
+
+  it("falls back to first-cited order and restores the markers after an edit", () => {
+    const e = markersForEditing(body);
+    expect(e.text).toBe("TSI is licensed in all 50 states [1]. It has 4,900 staff [2, 1].");
+    const edited = e.text.replace("4,900 staff", "about 5,000 people");
+    expect(e.restore(edited)).toBe(`TSI is licensed in all 50 states [${A}]. It has about 5,000 people [${B}; ${A}].`);
+  });
+
+  it("readableCitations leaves text without markers alone", () => {
+    expect(readableCitations("No sources here [3].")).toBe("No sources here [3].");
+    expect(markersForEditing("Plain [3].").restore("Plain [3].")).toBe("Plain [3].");
   });
 });

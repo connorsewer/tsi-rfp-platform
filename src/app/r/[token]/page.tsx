@@ -222,6 +222,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           <ReviewLinkForm
             reviewerName={reviewer}
             answerText={answer.text}
+            sources={packet.sources.map((x) => ({ content_item_id: x.content_item_id, rank: x.rank }))}
             domains={packet.domains}
             unsupportedFirst={packet.sources.length === 0 && request.target_type === "response_item"}
             isLibraryItem={request.target_type === "content_item"}

@@ -151,7 +151,7 @@ describe("openActs", () => {
     expect(by("library_review").title).toBe("Continue the top-100 review");
     expect(by("library_review").objectLabel).toBe("Library · 1 of 2 reviewed · 1 waiting");
     expect(by("review_answers").href).toMatch(/\/drafting\?filter=review$/);
-    expect(by("recheck_override").href).toMatch(/\/drafting\?q=/);
+    expect(by("recheck_override").href).toMatch(/\/drafting\?requirement=/);
   });
 
   it("leaves out closed RFPs, settled gates and the owner act before the package is in", () => {

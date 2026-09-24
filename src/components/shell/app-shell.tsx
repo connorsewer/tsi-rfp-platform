@@ -150,14 +150,14 @@ function Shell({ rail, initialCollapsed, initialDensity, initialEvidenceWidth, t
   // A review link (/r/<token>) is a page for one outside reviewer: no rail, no top bar, no evidence panel.
   if (pathname.startsWith("/r/")) {
     return (
-      <main id="main" tabIndex={-1} className="h-dvh overflow-y-auto bg-background outline-none">
+      <main id="main" tabIndex={-1} className="relative h-dvh overflow-y-auto bg-background outline-none">
         {children}
       </main>
     );
   }
 
   const page = (
-    <main id="main" tabIndex={-1} className="h-full min-w-0 overflow-y-auto px-6 pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">
+    <main id="main" tabIndex={-1} className="relative h-full min-w-0 overflow-y-auto px-6 pt-5 pb-10 outline-none has-[[data-bleed]]:p-0">
       {children}
     </main>
   );

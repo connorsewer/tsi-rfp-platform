@@ -213,7 +213,7 @@ export function FactsRegistryView({ rfpId, rows }: { rfpId: string; rows: Regist
                   <td className={cn(TD, "max-w-0 text-muted-foreground")}>
                     {(r.supersedes || r.superseded_by) && (
                       <span className="line-clamp-2" title={r.supersedes?.value_text ?? r.superseded_by?.value_text}>
-                        {r.supersedes ? `Replaces registry ${r.supersedes.value_text}` : `Superseded for the demo by ${r.superseded_by!.value_text}`}
+                        {r.supersedes ? `Replaces registry ${r.supersedes.value_text}` : `Replaced by ${r.superseded_by!.value_text}`}
                       </span>
                     )}
                   </td>

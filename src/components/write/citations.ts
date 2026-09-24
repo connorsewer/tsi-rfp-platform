@@ -90,6 +90,32 @@ export function markPhrases(text: string, phrases: ReadonlyArray<{ phrase: strin
 }
 
 /**
+ * Audit T-02. Plain text shows each marker as "[1]" or "[1, 3]": the source's rank when the page
+ * lists sources, otherwise first-cited order. `restore` puts the markers back into edited text,
+ * so a reviewer can edit around the numbers without ever seeing an id.
+ */
+export function markersForEditing(text: string, sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null): { text: string; restore: (edited: string) => string } {
+  const number = new Map((sourceSet ?? []).map((s) => [s.content_item_id, s.rank] as const));
+  let next = Math.max(0, ...number.values());
+  for (const id of citedIds(text)) if (!number.has(id)) number.set(id, ++next);
+  const markerByToken = new Map<string, string>();
+  const shown = text.replace(MARKER, (marker, ids: string) => {
+    const token = `[${[...new Set(ids.split(/[;,]/).map((id) => id.trim()).filter(Boolean))].map((id) => number.get(id)).join(", ")}]`;
+    if (!markerByToken.has(token)) markerByToken.set(token, marker);
+    return token;
+  });
+  return {
+    text: shown,
+    restore: (edited) => edited.replace(/\[\d+(?:, \d+)*\]/g, (token) => markerByToken.get(token) ?? token),
+  };
+}
+
+/** Audit T-02. An answer body for plain display: markers as "[1]", never ids. */
+export function readableCitations(text: string): string {
+  return markersForEditing(text).text;
+}
+
+/**
  * A flag's claim text can carry a citation marker, or the tail of one where the
  * checker split a sentence mid-marker. Neither may render (audit Blocking 3).
  */

@@ -86,6 +86,10 @@ describe("leadershipInsights", () => {
     expect(r.due.map((d) => d.rfp_id)).toEqual([late.rfp_id, soon.rfp_id, later.rfp_id]);
     expect(r.due.find((d) => d.rfp_id === later.rfp_id)).toMatchObject({ approved: 1, answers: 3, days: 20 });
     expect(r.due.find((d) => d.rfp_id === soon.rfp_id)?.schedule).toBe("red");
+    // Questions nobody has drafted yet still count: 0 of 2, never "no answers" or "1 of 1".
+    answer(db, soon.rfp_id, 1, []);
+    answer(db, soon.rfp_id, 2, []);
+    expect(leadershipInsights(db, NOW).due.find((d) => d.rfp_id === soon.rfp_id)).toMatchObject({ approved: 0, answers: 2 });
     expect(r.due_30).toBe(3);
     expect(r.at_risk_30).toBe(2); // Soon: inside 72 hours before drafting. Late: past its deadline.
   });
