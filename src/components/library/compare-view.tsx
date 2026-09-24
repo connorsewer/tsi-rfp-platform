@@ -1,0 +1,126 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { GovernanceChip } from "@/components/tsi/governance-chip";
+import { encode } from "@/components/tsi/governance-map";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { TextLink } from "@/components/tsi/text-link";
+import type { CompareSide, Comparison, PairAct } from "@/lib/library/compare";
+import { plural, shortDate } from "./labels";
+
+type Resolve = (input: { act: PairAct; merged_text?: string; base_version?: number }) => Promise<{ ok: boolean; message: string }>;
+
+/**
+ * D-072 (audit L-04). Two entries side by side with the words only one of them has marked,
+ * and the four ways to settle them. The entry the page was opened from is "this entry".
+ */
+export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [merging, setMerging] = useState(false);
+  const [merged, setMerged] = useState(c.a.raw);
+
+  const act = (a: PairAct, extra: { merged_text?: string; base_version?: number } = {}) =>
+    start(async () => {
+      const r = await resolve({ act: a, ...extra });
+      if (!r.ok) {
+        toast.error(r.message);
+        return;
+      }
+      toast(r.message);
+      router.push(`/content/${a === "keep_b" ? c.b.id : c.a.id}`);
+    });
+
+  const open = !c.retired;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Side side={c.a} caption="This entry" keep={open && !merging ? () => act("keep_a") : undefined} pending={pending} />
+        <Side side={c.b} caption="The other entry" keep={open && !merging ? () => act("keep_b") : undefined} pending={pending} />
+      </div>
+      {open && !merging && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => act("keep_both")}>
+            Keep both
+          </Button>
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => setMerging(true)}>
+            Merge into this entry
+          </Button>
+          <p className="min-w-0 flex-1 text-meta text-pretty text-muted-foreground">
+            Keeping one retires the other as replaced by it. Keeping both stops the cleanup pass pairing them. Nothing is deleted.
+          </p>
+        </div>
+      )}
+      {merging && (
+        <section aria-labelledby="merge-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
+          <h2 id="merge-h" className="text-table font-semibold">
+            Merged answer
+          </h2>
+          <p className="text-meta text-pretty text-muted-foreground">
+            Starts from this entry&apos;s words. Saving writes version {c.a.version + 1} of this entry
+            {["approved_trusted", "approved_with_conditions"].includes(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : ""} and retires the other as replaced by it.
+          </p>
+          <RichTextEditor ariaLabelledBy="merge-h" autoFocus value={merged} onChange={setMerged} contentClassName="min-h-48" />
+          <div className="flex items-center gap-2">
+            <Button size="sm" disabled={pending || !merged.trim()} aria-busy={pending} onClick={() => act("merge", { merged_text: merged, base_version: c.a.version })}>
+              Save merged answer
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => {
+                setMerging(false);
+                setMerged(c.a.raw);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Side({ side: s, caption, keep, pending }: { side: CompareSide; caption: string; keep?: () => void; pending: boolean }) {
+  const chip = encode("trust", s.trust_status);
+  const facts = [`Version ${s.version}`, s.usage_count ? `used ${plural(s.usage_count, "time")}` : null, s.updated ? `updated ${shortDate(s.updated)}` : null].filter(Boolean).join(" · ");
+  return (
+    <section aria-label={caption} className="flex min-w-0 flex-col rounded-md border border-border bg-surface">
+      <div className="flex flex-col gap-1.5 border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
+          <span>{caption}</span>
+          <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
+          <span className="tabular-nums">{facts}</span>
+        </div>
+        <h2 className="text-table font-semibold text-pretty">
+          <TextLink href={`/content/${s.id}`} className="text-foreground">
+            {s.title}
+          </TextLink>
+        </h2>
+      </div>
+      <p className="flex-1 px-4 py-3 text-table leading-6 break-words whitespace-pre-wrap">
+        {s.segments.map((g, i) =>
+          g.changed ? (
+            <mark key={i} className="rounded-[2px] bg-diff-add text-inherit">
+              {g.text}
+            </mark>
+          ) : (
+            <span key={i}>{g.text}</span>
+          ),
+        )}
+      </p>
+      {keep && (
+        <div className="border-t border-border px-4 py-2.5">
+          <Button size="sm" variant="outline" disabled={pending} onClick={keep}>
+            Keep this one
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}

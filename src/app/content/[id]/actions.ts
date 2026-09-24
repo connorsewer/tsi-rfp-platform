@@ -12,6 +12,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { acceptSuggestions, editAndApprove, replaceEntry, setEntryTags, setEntryType } from "@/lib/library/entry-acts";
 import type { TagField } from "@/lib/library/bulk-choices";
 import { searchContent } from "@/lib/retrieve/search";
+import { resolvePair, type PairAct } from "@/lib/library/compare";
 
 export interface TrustDecisionActionResult {
   ok: boolean;
@@ -129,4 +130,15 @@ export async function findEntries(content_item_id: string, query: string): Promi
     .filter((h) => h.content_item_id !== content_item_id && !["archived", "superseded", "rejected"].includes(h.trust_status))
     .slice(0, 8)
     .map((h) => ({ id: h.content_item_id, title: h.title, trust_status: h.trust_status }));
+}
+
+/** D-072 (audit L-04): settle two entries compared side by side. `a` is the entry the page was opened from. */
+export async function resolvePairAction(a: string, b: string, input: { act: PairAct; merged_text?: string; base_version?: number }): Promise<TrustDecisionActionResult> {
+  const r = await resolvePair(getDb(), { a, b, ...input, actor_id: DEMO_ACTOR_ID });
+  if (r.ok) {
+    revalidatePath(`/content/${a}`);
+    revalidatePath(`/content/${b}`);
+    revalidatePath("/content");
+  }
+  return r;
 }

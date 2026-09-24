@@ -430,7 +430,8 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       }
       continue;
     }
-    if (sq >= SAME_QUESTION && sa < DIFFERENT_ANSWER) {
+    // A person kept these two apart (D-047, D-072): no conflict mark either.
+    if (sq >= SAME_QUESTION && sa < DIFFERENT_ANSWER && !keepSeparate(a, b)) {
       const v = cached("conflict", a, b);
       if (v) {
         if (v.p >= CONFLICT_FLAG) conflicts.push({ a, b, probability: v.p });

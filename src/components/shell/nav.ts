@@ -77,4 +77,5 @@ export const CONTENT_SEGMENT_LABELS: Record<string, string> = {
   review: "Review",
   owners: "Suggested owners",
   changes: "Changes from Word",
+  compare: "Compare",
 };
