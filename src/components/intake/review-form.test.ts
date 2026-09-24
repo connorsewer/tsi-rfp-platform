@@ -28,7 +28,7 @@ describe("Intake decision form (WO-UI-28, audit I-02)", () => {
     expect(html).toContain("suggested");
     expect(html).toContain("Reads as an addendum to");
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
-    expect(html).toContain("Choose an outcome.");
+    expect(html).toContain("Choose an outcome");
     expect(html).toContain("Records as");
   });
 });

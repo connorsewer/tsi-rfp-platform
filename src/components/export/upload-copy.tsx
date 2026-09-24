@@ -17,11 +17,13 @@ export function UploadCopy({
   upload,
   label = "Upload edited copy",
   variant = "outline",
+  size,
   labelClassName,
 }: {
   upload: Upload;
   label?: string;
   variant?: "outline" | "default";
+  size?: "sm";
   /** For a header that folds to icons when narrow: the label goes screen-reader-only there. */
   labelClassName?: string;
 }) {
@@ -58,7 +60,7 @@ export function UploadCopy({
           if (file) send(file);
         }}
       />
-      <Button type="button" variant={variant} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
+      <Button type="button" variant={variant} size={size} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
         {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : <FileUp aria-hidden className="size-3.5" />}
         <span className={labelClassName}>{pending ? "Reading the document" : label}</span>
       </Button>
