@@ -89,7 +89,7 @@ export async function estimatedAskCostUsd(db: Db, question: string, ids: string[
   const price = (await getPrices(db))[tiers[contentRetrievalAndResponseDraftTask.tier].model_id];
   if (!price) return null;
   const rows = ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : [];
-  const chars = question.length + rows.reduce((n, r) => n + frozenSlice({ title: r.title, body: r.content_text_or_reference }).length, 0);
+  const chars = question.length + rows.reduce((n, r) => n + frozenSlice({ title: r.title, body: r.content_text_or_reference }, question).length, 0);
   return ((chars / 4 + ASK_PROMPT_TOKENS) * price.input_per_million_usd + ASK_OUTPUT_TOKENS * price.output_per_million_usd) / 1_000_000;
 }
 
@@ -104,7 +104,7 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
       requirement_id: "library-question",
       requirement_text: question,
       parent_context: null,
-      retrieved_sources: ordered.map((r) => ({ source_object_type: "content_item", source_object_id: r.content_item_id, text: frozenSlice({ title: r.title, body: r.content_text_or_reference }) })),
+      retrieved_sources: ordered.map((r) => ({ source_object_type: "content_item", source_object_id: r.content_item_id, text: frozenSlice({ title: r.title, body: r.content_text_or_reference }, question) })),
       format_constraints: "A short answer a writer can adapt: plain sentences, no headings.",
       source_standing: sourceStanding(ordered, new Set()),
     },

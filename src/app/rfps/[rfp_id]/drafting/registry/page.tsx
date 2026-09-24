@@ -1,6 +1,7 @@
 import { FactsRegistryView } from "@/components/write/facts-registry";
 import { getDb } from "@/lib/domain/db";
 import { factUsage, proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 
 export const metadata = { title: "Facts registry · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -13,6 +14,9 @@ export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rf
   const { rfp_id } = await params;
   const db = getDb();
   const used = factUsage(db, rfp_id);
-  const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: used.get(r.fact_id) ?? [] }));
+  // D-085: which library answers state each fact. The links follow edits here, without a model call.
+  maybeRefreshFactLinks(db);
+  const library = factLinkCounts(db);
+  const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: used.get(r.fact_id) ?? [], library: library.get(r.fact_id) }));
   return <FactsRegistryView rfpId={rfp_id} rows={rows} />;
 }

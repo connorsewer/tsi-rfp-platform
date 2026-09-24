@@ -3,10 +3,10 @@
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
 import { parseTour, TOUR_PARAM, TOUR_STEPS, tourHref } from "@/lib/tour/steps";
 
-export const TOUR_SEEN_KEY = "tsi:tour-seen";
+/** Set when someone finishes the tour or hides its invitation on Today; starting it doesn't count. */
+export const TOUR_SEEN_KEY = "tsi:tour-done";
 
 function markSeen() {
   try {
@@ -25,10 +25,6 @@ export function TourCard() {
   const pathname = usePathname();
   const router = useRouter();
   const tour = parseTour(params.get(TOUR_PARAM));
-
-  useEffect(() => {
-    if (tour) markSeen();
-  }, [tour]);
 
   if (!tour) return null;
   const { step, rfpId } = tour;
@@ -70,7 +66,7 @@ export function TourCard() {
           <span />
         )}
         {last ? (
-          <Link href="/today" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-table font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
+          <Link href="/today" onClick={markSeen} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-table font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
             Finish
           </Link>
         ) : (

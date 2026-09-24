@@ -388,7 +388,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "review_request.created", "review_request.revoked", "review_request.recorded",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
-  "content.retagged", "content.review_date_set", "library.coverage_read",
+  "content.retagged", "content.review_date_set", "library.coverage_read", "library.facts_changed",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
   "outcome.debrief_recorded", "response_item.outcome_marked",

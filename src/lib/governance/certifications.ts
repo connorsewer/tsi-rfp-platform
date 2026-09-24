@@ -28,6 +28,8 @@ const MISSTATEMENTS: Array<{ pattern: RegExp; fix: string; unless?: (claim: stri
   { pattern: /\bHIPAA[\s-]+(?:certified|certification|accredited|accreditation)\b/gi, fix: 'There is no HIPAA certification; the allowed phrasing is "HIPAA compliant".' },
   { pattern: /\bSOC[\s-]?2(?:[\s-]+Type[\s-]+(?:II|2|I|1))?[\s-]+(?:certified|certification)\b/gi, fix: 'SOC 2 is an attestation, not a certification; say "SOC 2 Type II report".' },
   { pattern: /\b(?:NIST(?:[\s-]+CSF)?(?:[\s-]+2\.0)?|FISMA)[\s-]+(?:certified|certification|accredited|accreditation)\b/gi, fix: 'NIST and FISMA are frameworks TSI aligns to or complies with; neither certifies.' },
+  // D-085, from the cleaned 9/23 export's checklist: 25 answers still cite the retired audit standards.
+  { pattern: /\b(?:SSAE[\s-]?16|SAS[\s-]?70)\b/gi, fix: "SSAE 16 and SAS 70 were replaced by SSAE 18 in 2017; name the current SOC 1 or SOC 2 Type II report instead." },
   {
     pattern: /\bPCI(?:[\s-]+DSS)?(?:[\s-]+v?\d(?:\.\d)?)?[\s-]+Level[\s-]+([1-4])\b/gi,
     fix: "The certifications row does not name this PCI level.",
