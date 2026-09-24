@@ -1,0 +1,47 @@
+"use client";
+
+import { useState } from "react";
+import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { AttestForm, type ChecklistDefaults } from "./attest-form";
+
+/**
+ * Package › Files. The attestation as one button that opens the form in a sheet, so the
+ * page reads as its state, not as a long form. It opens on its own when a gap is being noted.
+ */
+export function AttestSheet({
+  rfpId,
+  actorId,
+  defaults,
+  submit,
+  title,
+  description,
+  defaultOpen = false,
+  primary = false,
+}: {
+  rfpId: string;
+  actorId: string;
+  defaults: ChecklistDefaults | null;
+  submit: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
+  title: string;
+  description: string;
+  defaultOpen?: boolean;
+  primary?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger render={<Button type="button" variant={primary ? "default" : "outline"} size="sm" />}>{title}</SheetTrigger>
+      <SheetContent side="right" className="w-[480px] max-w-full gap-0 overflow-y-auto p-0">
+        <SheetHeader className="border-b border-border px-5 py-4">
+          <SheetTitle id="attest-h">{title}</SheetTitle>
+          <SheetDescription className="text-table">{description}</SheetDescription>
+        </SheetHeader>
+        <div className="px-5 py-4">
+          <AttestForm rfpId={rfpId} actorId={actorId} defaults={defaults} submit={submit} onDone={() => setOpen(false)} />
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
