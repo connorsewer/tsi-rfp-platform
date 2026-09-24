@@ -5,6 +5,7 @@ import { intake_events, rfp_opportunities, submission_receipts } from "@/lib/dom
 import { latestOutcomes } from "@/lib/outcomes/signals";
 import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
+import { calendarDaysBetween, readInstant, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
 
 /**
@@ -176,9 +177,10 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
   const due: DueRow[] = [];
   for (const r of rows) {
     if (AFTER_SUBMISSION.has(r.lifecycle_state) || !r.submission_deadline) continue;
-    const t = new Date(r.submission_deadline).getTime();
-    if (Number.isNaN(t)) continue;
-    const days = Math.ceil((t - now.getTime()) / DAY);
+    const at = readInstant(r.submission_deadline, r.submission_timezone);
+    if (!at) continue;
+    // Calendar days on the RFP's own clock (D-053), as the RFPs list and the RFP header count them.
+    const days = calendarDaysBetween(now, at, zoneOr(r.submission_timezone));
     if (days > 45) continue;
     const p = progress.get(r.rfp_id) ?? { approved: 0, answers: 0 };
     due.push({

@@ -19,13 +19,16 @@ export function forPlatform(keys: string, apple: boolean): string {
   return keys.replace(/⌘⇧/g, "Ctrl+Shift+").replace(/⌘/g, "Ctrl+").replace(/⇧/g, "Shift+").replace(/⌥/g, "Alt+").replace(/\+↵/g, "+Enter");
 }
 
-/** A shortcut hint on a button or in a footer. Pass the keys as a Mac user reads them ("⌘↵", "J"). */
+/**
+ * A shortcut hint on a button or in a footer. Pass the keys as a Mac user reads them ("⌘↵", "J").
+ * Hidden on phone widths, where there is no keyboard to press them on.
+ */
 export function KbdHint({ children, className, onDark }: { children: React.ReactNode; className?: string; onDark?: boolean }) {
   const apple = useModKeys();
   return (
     <kbd
       className={cn(
-        "kbd",
+        "kbd max-sm:hidden",
         onDark && "border-[color-mix(in_oklch,currentColor_35%,transparent)] bg-transparent text-inherit opacity-80",
         className,
       )}
