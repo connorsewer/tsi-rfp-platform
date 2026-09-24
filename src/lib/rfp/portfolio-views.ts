@@ -24,6 +24,8 @@ export interface PortfolioRow {
   submission_timezone: string | null;
   next_action: string | null;
   next_action_due_at: string | null;
+  /** Where the next action is done, when it came from Today's acts. */
+  next_action_href: string | null;
   blocker: string | null;
   work_started_before_decision: boolean;
   open_gate_count: number;

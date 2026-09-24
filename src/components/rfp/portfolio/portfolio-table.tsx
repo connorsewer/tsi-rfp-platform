@@ -22,13 +22,13 @@ const helper = createColumnHelper<typeof features, PortfolioRow>();
 
 /** Widths and alignment. Fixed layout: the header row sets the widths. */
 const COL: Record<string, { th: string; td?: string }> = {
-  priority: { th: "w-[96px]" },
+  priority: { th: "w-[112px]" },
   name: { th: "w-auto" },
   owner: { th: "w-[128px]" },
   state: { th: "w-[164px]" },
   tier: { th: "w-[88px]" },
-  deadline: { th: "w-[168px]", td: "tabular-nums" },
-  next: { th: "w-[168px]" },
+  deadline: { th: "w-[160px]", td: "tabular-nums" },
+  next: { th: "w-[208px]" },
   gates: { th: "w-[56px] text-right", td: "text-right tabular-nums" },
   sme: { th: "w-[48px] text-right", td: "text-right tabular-nums" },
   package: { th: "w-[140px]" },
@@ -103,9 +103,12 @@ function useColumns(nowIso: string, acts: RowActs) {
         cell: (c) => {
           const meta = PRIORITY_LEVELS.find((l) => l.level === c.getValue());
           return (
-            <span className="flex items-baseline gap-1.5" title={meta?.explain}>
+            <span className="flex items-baseline gap-1.5" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
               <span className="font-semibold tabular-nums">{c.getValue()}</span>
-              <span className="truncate text-xs text-muted-foreground">{meta?.label}</span>
+              <span className="truncate text-xs text-muted-foreground">
+                {meta?.short}
+                <span className="sr-only">: {meta?.label}</span>
+              </span>
             </span>
           );
         },
@@ -129,11 +132,16 @@ function useColumns(nowIso: string, acts: RowActs) {
         id: "owner",
         header: "Owner",
         cell: (c) => {
+          // Audit P-02: one Owner cell. The lead shows only when it's someone else.
           const r = c.row.original;
+          const name = r.owner_name ?? r.lead_name;
+          const lead = r.lead_name && r.lead_name !== r.owner_name ? r.lead_name : null;
           return (
             <>
-              <span className={cn("block truncate", !r.owner_name && "text-muted-foreground")}>{r.owner_name ?? "Unassigned"}</span>
-              <Second>Lead: {r.lead_name ?? "none"}</Second>
+              <span className={cn("block truncate", !name && "text-muted-foreground")} title={name ?? undefined}>
+                {name ?? "Unassigned"}
+              </span>
+              {lead && <Second title={`RFP lead: ${lead}`}>{r.owner_name ? `Lead: ${lead}` : "RFP lead"}</Second>}
             </>
           );
         },
@@ -177,11 +185,15 @@ function useColumns(nowIso: string, acts: RowActs) {
           if (!r.submission_deadline) return <span className="text-muted-foreground">Not extracted</span>;
           return (
             <>
-              <span className="block truncate">{formatDeadlineTime(r.submission_deadline, r.submission_timezone)}</span>
-              <Second title={r.submission_timezone ? undefined : "The package didn't name a timezone. The time shows on Eastern time until someone confirms it."}>
-                {dueInLabel(r.submission_deadline, now, r.submission_timezone)}
-                {!r.submission_timezone && " · timezone not confirmed"}
-              </Second>
+              {/* Audit P-02: an unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}
+              <span
+                className={cn("block truncate", !r.submission_timezone && "underline decoration-dotted underline-offset-4")}
+                title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on Eastern time until someone confirms it."}
+              >
+                {formatDeadlineTime(r.submission_deadline, r.submission_timezone)}
+                {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}
+              </span>
+              <Second>{dueInLabel(r.submission_deadline, now, r.submission_timezone)}</Second>
             </>
           );
         },
@@ -193,9 +205,15 @@ function useColumns(nowIso: string, acts: RowActs) {
           const r = c.row.original;
           return (
             <>
-              <span className={cn("block truncate", !r.next_action && "text-muted-foreground")} title={r.next_action ?? undefined}>
-                {r.next_action ?? "None set"}
-              </span>
+              {r.next_action && r.next_action_href ? (
+                <Link href={r.next_action_href} title={r.next_action} className="block truncate text-foreground outline-none hover:underline focus-visible:underline" onClick={(e) => e.stopPropagation()}>
+                  {r.next_action}
+                </Link>
+              ) : (
+                <span className={cn("block truncate", !r.next_action && "text-muted-foreground")} title={r.next_action ?? undefined}>
+                  {r.next_action ?? "Nothing open"}
+                </span>
+              )}
               {r.blocker ? (
                 <span className="flex items-center gap-1 truncate text-xs text-muted-foreground" title={r.blocker}>
                   <OctagonAlert aria-hidden className="size-3 shrink-0" />
