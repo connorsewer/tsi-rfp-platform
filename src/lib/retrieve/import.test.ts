@@ -302,7 +302,10 @@ describe("importAll", () => {
 });
 
 /** A Responsive Word export file (Neil's "Set 1/Set 2" layout): TSI question style, metadata table, answer. */
-async function exportDoc(file: string, entries: Array<{ id: string; question: string; answer: string; used?: string; status?: string }>) {
+async function exportDoc(
+  file: string,
+  entries: Array<{ id: string; question: string; answer: string; used?: string; status?: string; tags?: string; alert?: string; lastUsed?: string }>,
+) {
   const doc = new Document({
     styles: { paragraphStyles: [{ id: "TSIQuestionwithoutNumber", name: "TSIQuestionwithoutNumber" }, { id: "AnswerHeader", name: "AnswerHeader" }] },
     sections: [
@@ -313,11 +316,12 @@ async function exportDoc(file: string, entries: Array<{ id: string; question: st
             rows: ([
               ["Question Id", e.id],
               ["Collections", "Information Security"],
-              ["Tags", "security"],
+              ["Tags", e.tags ?? "security"],
               ["Used Count", e.used ?? "0"],
               ["Status", e.status ?? "ACTIVE"],
               ["Created Date", "2026-02-10T14:00:00Z"],
-              ["Last Used Date", e.used && e.used !== "0" ? "2026-08-01" : ""],
+              ["Last Used Date", e.lastUsed ?? (e.used && e.used !== "0" ? "2026-08-01" : "")],
+              ["Alert Text", e.alert ?? ""],
             ] as Array<[string, string]>).map(
               ([k, v]) => new TableRow({ children: [new TableCell({ children: [new Paragraph(k)] }), new TableCell({ children: [new Paragraph(v)] })] }),
             ),
@@ -364,8 +368,11 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       expect(mfa.metadata.heavy_use).toEqual({ since: "2025-07-01", min_uses: 3 });
       expect(mfa.metadata.export_file).toBe("Set 1 - 1 of 1.docx");
       expect(byRef.get("fff666")!.metadata.heavy_use).toBeUndefined();
-      // The title prefix counts toward the line of business.
+      // The title prefix counts toward the line of business, and moves off the title (D-045).
       expect(byRef.get("aaa111")!.line_of_business_tags).toContain("HCRCM");
+      expect(byRef.get("aaa111")!.title).toBe("What is your company address?");
+      expect(byRef.get("aaa111")!.metadata.labels).toEqual({ market: "Healthcare" });
+      expect(byRef.get("aaa111")!.metadata.alternate_questions).toBe("Healthcare - What is your company address?");
       expect(byRef.get("aaa111")!.content_text_or_reference).toBe("500 Virginia Drive, Fort Washington, PA");
       expect(byRef.get("ref777")!.trust_status).toBe("stale");
       // Only in the 3x doc: deleted or replaced in Responsive.
@@ -378,6 +385,50 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       const again = await importAll(db, { ...src, libraryDoc: library3x, responsiveDocs: [exportDir], kbWiki: path.join(dir, "no-wiki"), skipMissing: true });
       expect(again.by_origin).toEqual(counts.by_origin);
       expect(db.select().from(content_items).where(eq(content_items.origin_ref, "zzz999")).get()!.trust_status).toBe("review_needed");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("tidies each entry on the way in and keeps what a person set in the app on re-import (D-045)", { timeout: 30_000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-tidy-"));
+    try {
+      const exportDir = path.join(dir, "export");
+      fs.mkdirSync(exportDir);
+      await exportDoc(path.join(exportDir, "Set 1 - 1 of 1.docx"), [
+        {
+          id: "ccc333",
+          question: "DebtNext - How  often do you audit [Client Name]'s  accounts?",
+          answer: "Quarterly for [CLIENTNAME], with XXX auditors on staff.",
+          used: "4",
+          tags: "audits\nSource: CarMax",
+          alert: "Specific for Current Client Only",
+        },
+      ]);
+      const db = openDb(":memory:");
+      const opts = { responsive: [], responsiveDocs: [exportDir], libraryDoc: path.join(dir, "none.docx"), kbWiki: path.join(dir, "none"), factsRegistry: path.join(dir, "none.md"), smeList: path.join(dir, "none.xlsx"), skipMissing: true };
+      await importAll(db, opts);
+      const row = () => db.select().from(content_items).where(eq(content_items.origin_ref, "ccc333")).get()!;
+      const r = row();
+      expect(r.title).toBe("How often do you audit [ClientName]'s accounts?");
+      expect(r.content_text_or_reference).toBe("Quarterly for [ClientName], with XXX auditors on staff.");
+      expect(r.line_of_business_tags).toContain("DEBTNEXT");
+      expect(r.metadata).toMatchObject({ labels: { line: "DEBTNEXT" }, written_for: ["CarMax"], blanks: ["XXX"], alert: "Specific for Current Client Only" });
+      expect(r.usage_conditions).toBe("Specific for Current Client Only");
+
+      // A bulk edit in the app sets topics, lines and the review date; a re-import leaves them.
+      const set_in_app = { domain_tags: { at: "2026-09-24", by: "nikki.parker" }, line_of_business_tags: { at: "2026-09-24", by: "nikki.parker" }, next_review_due_at: { at: "2026-09-24", by: "nikki.parker" } };
+      db.update(content_items)
+        .set({ domain_tags: ["finance"], line_of_business_tags: ["ARM"], next_review_due_at: "2027-01-01", metadata: { ...r.metadata, set_in_app } })
+        .where(eq(content_items.origin_ref, "ccc333"))
+        .run();
+      await importAll(db, opts);
+      const after = row();
+      expect(after.domain_tags).toEqual(["finance"]);
+      expect(after.line_of_business_tags).toEqual(["ARM"]);
+      expect(after.next_review_due_at).toBe("2027-01-01");
+      expect(after.metadata.set_in_app).toEqual(set_in_app);
+      expect(after.usage_conditions).toBe("Specific for Current Client Only");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
