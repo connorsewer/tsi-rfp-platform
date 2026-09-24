@@ -338,7 +338,7 @@ export default async function WriteAnswersPage({
                       </div>
                       {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-xs text-tertiary">
-                          Frozen set not recorded for this version, so citations
+                          The sources the draft saw weren&rsquo;t recorded for this version, so citations
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
