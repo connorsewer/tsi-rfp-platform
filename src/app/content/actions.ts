@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { decideChange, importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
-import { decideCandidate } from "@/lib/library/inbox";
+import { decideCandidate, readInboxMatches } from "@/lib/library/inbox";
+import { judge } from "@/lib/ai-gateway/judge";
+import { randomUUID } from "node:crypto";
 import { acceptOwnerSuggestions } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
@@ -46,8 +48,10 @@ export async function decideInboxCandidate(input: {
   as: "new" | "update" | "dismiss";
   text?: string;
   title?: string;
+  /** Why it was dismissed (audit L-19). */
+  note?: string;
 }): Promise<{ ok: boolean; message: string; id?: string }> {
-  const decision = input.as === "dismiss" ? ({ as: "dismiss" } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
+  const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
   const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: DEMO_ACTOR_ID, text: input.text, title: input.title });
   revalidatePath("/content", "layout");
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
@@ -67,4 +71,17 @@ export async function runLibraryCleanup(): Promise<{ ok: boolean; message: strin
   const r = startCleanup(getDb());
   revalidatePath("/content");
   return r;
+}
+
+/** Audit L-19: Jev reads the close matches word overlap can't settle (capped, stored reads reused). */
+export async function readInboxWithJev(): Promise<{ ok: boolean; message: string }> {
+  const db = getDb();
+  try {
+    const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);
+    revalidatePath("/content/inbox");
+    if (!r.read && r.failed) return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
+    return { ok: true, message: `Jev read ${r.read} close ${r.read === 1 ? "match" : "matches"}.${r.left ? ` ${r.left} left; read again to continue.` : ""}` };
+  } catch {
+    return { ok: false, message: "Jev couldn't read them just now. Try again in a minute." };
+  }
 }

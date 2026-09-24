@@ -1,11 +1,11 @@
-import { InboxReview } from "@/components/library/inbox-review";
+import { InboxRead, InboxReview } from "@/components/library/inbox-review";
 import { plural } from "@/components/library/labels";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { libraryInbox } from "@/lib/library/inbox";
-import { decideInboxCandidate } from "../actions";
+import { decideInboxCandidate, readInboxWithJev } from "../actions";
 
 export const metadata = { title: "Inbox · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * adds each one, updates the close entry with it, or dismisses it. Nothing enters on its own.
  */
 export default function LibraryInboxPage() {
-  const { open, in_library } = libraryInbox(getDb());
+  const { open, unread, in_library } = libraryInbox(getDb());
   return (
     <PageFrame width="pane">
       <PageHeader
@@ -31,6 +31,7 @@ export default function LibraryInboxPage() {
       />
       {open.length ? (
         <>
+          <InboxRead unread={unread} read={readInboxWithJev} />
           <InboxReview candidates={open} decide={decideInboxCandidate} />
           <p className="text-meta text-tertiary">Adding an answer starts it unreviewed. Updating an approved entry sends it back to review.</p>
         </>
