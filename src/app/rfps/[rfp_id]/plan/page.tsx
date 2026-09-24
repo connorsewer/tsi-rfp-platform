@@ -8,7 +8,10 @@ import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
+import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
+import { EmptyState } from "@/components/tsi/empty-state";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { KICKOFF_QUESTIONS, planFor } from "@/lib/decide/plan";
 import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib/decide/kickoff";
@@ -26,9 +29,6 @@ import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTask
 export const metadata = { title: "Plan · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const TH = "sticky top-0 z-10 h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-xs font-normal whitespace-nowrap text-muted-foreground";
-const TD = "h-(--row-h) border-b border-border px-(--cell-px) whitespace-nowrap";
-const H2 = "text-[13px] font-semibold";
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
 
@@ -62,16 +62,17 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const questionsFoundAt = questionsFound ? instantOrNull(questionsFound, rfp.submission_timezone) : null;
 
   return (
-    <div className="@container flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-[13px] text-muted-foreground">
-          {milestones.length
-            ? `${milestones.length} milestones and ${tasks.length} tasks, back-planned from the deadline. A new run replaces this plan.`
+    <PageFrame>
+      <SectionHeading
+        title="Project plan"
+        meta={
+          milestones.length
+            ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
             : tier
-              ? "Every milestone lands at or before the submission deadline."
-              : "The plan is generated after a support tier is assigned."}
-        </p>
-        <div className="ml-auto">
+              ? "Every milestone lands at or before the submission deadline"
+              : "Generated after a support tier is assigned"
+        }
+        actions={
           <ActionButton
             rfpId={rfp_id}
             run={runPlanGeneration}
@@ -80,22 +81,23 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             busyLabel="Back-planning from the deadline"
             running={isJobLive(latestStepJob(db, rfp_id, "plan"))}
             variant={milestones.length ? "outline" : "default"}
+            hint={milestones.length ? "Replaces this plan" : undefined}
           />
-        </div>
-      </div>
+        }
+      />
 
-      <dl className="grid gap-x-8 gap-y-3 text-[13px] @min-[720px]:grid-cols-4 @min-[480px]:grid-cols-2">
+      <dl className="grid gap-x-8 gap-y-3 text-table @min-[720px]:grid-cols-4 @min-[480px]:grid-cols-2">
         <div>
-          <dt className="text-xs text-muted-foreground">Client</dt>
+          <dt className="text-meta text-muted-foreground">Client</dt>
           <dd className="font-medium">{rfp.issuer_name}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Due date</dt>
+          <dt className="text-meta text-muted-foreground">Due date</dt>
           <dd className="font-medium tabular-nums">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, deadlineSource)}</dd>
-          <dd className="text-xs text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>
+          <dd className="text-meta text-muted-foreground">{dueInLabel(rfp.submission_deadline, undefined, rfp.submission_timezone)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Clarifying question deadline</dt>
+          <dt className="text-meta text-muted-foreground">Clarifying question deadline</dt>
           <dd className={cn("font-medium", !rfp.questions_deadline && !questionsFound && "font-normal text-muted-foreground")}>
             {rfp.questions_deadline
               ? formatDeadlineTime(rfp.questions_deadline, rfp.submission_timezone)
@@ -105,30 +107,26 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   : questionsFound
                 : "Not in the package"}
           </dd>
-          {questionsFound && <dd className="text-xs text-muted-foreground">Found in the package, not yet confirmed</dd>}
+          {questionsFound && <dd className="text-meta text-muted-foreground">Found in the package, not yet confirmed</dd>}
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Submission method and tier</dt>
+          <dt className="text-meta text-muted-foreground">Submission method and tier</dt>
           <dd className="flex flex-wrap items-center gap-1.5">
             <span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")} title={methodFound ? "Found in the package, not yet confirmed" : undefined}>
               {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
             </span>
             {tier ? <Tag>{label(tier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
           </dd>
-          {tier && <dd className="text-xs text-muted-foreground">{TIER_DELIVERABLES[tier].length} deliverables at this tier</dd>}
+          {tier && <dd className="text-meta text-muted-foreground">{TIER_DELIVERABLES[tier].length} deliverables at this tier</dd>}
         </div>
       </dl>
 
       {milestones.length === 0 ? (
-        <p className="rounded-md border border-border bg-surface px-4 py-8 text-[13px] text-muted-foreground">
-          No plan yet. Generate one after the tier is assigned. The submission milestone is the deadline itself.
-        </p>
+        <EmptyState variant="panel" title="No plan yet" body="Generate one after the tier is assigned. The submission milestone is the deadline itself." />
       ) : (
         <>
-          <section aria-labelledby="kickoff-h" className="flex flex-col gap-2">
-            <h2 id="kickoff-h" className={H2}>
-              Kick-off questions
-            </h2>
+          <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
+            <SectionHeading id="kickoff-h" title="Kick-off questions" />
             <KickoffAnswers
               rfpId={rfp_id}
               actorName={actorName(DEMO_ACTOR_ID)}
@@ -146,61 +144,56 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             />
           </section>
 
-          <section aria-labelledby="tasks-h" className="flex flex-col gap-2">
-            <h2 id="tasks-h" className={H2}>
-              Proposal gaps and assignments <span className="font-normal text-tertiary tabular-nums">{tasks.length}</span>
-            </h2>
-            <div className="overflow-x-auto rounded-md border border-border bg-surface">
-              <table className="w-full min-w-[860px] border-separate border-spacing-0 text-[13px] leading-[18px]" aria-label="Tasks with owner, dates, effort range and status">
-                <thead>
-                  <tr>
-                    {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-                      <th key={h} scope="col" className={cn(TH, h === "Effort" && "text-right")}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tasks.map((t) => (
-                    <tr key={t.task_id} className="hover:bg-surface-hover">
-                      <td className={cn(TD, "max-w-[360px] truncate font-medium")} title={t.title}>
-                        {t.title}
-                      </td>
-                      <td className={TD}>{label(t.task_type)}</td>
-                      <td className={cn(TD, "py-0")}>
-                        <TaskOwnerSelect
-                          taskId={t.task_id}
-                          title={t.title}
-                          ownerId={t.owner_id}
-                          roleText={roleLabel(t.owner_role)}
-                          people={owners}
-                          assign={submitTaskOwner.bind(null, rfp_id)}
-                        />
-                      </td>
-                      <td className={cn(TD, "tabular-nums")}>{day(t.start_at)}</td>
-                      <td className={cn(TD, "tabular-nums")}>{day(t.due_at)}</td>
-                      <td className={cn(TD, "text-right tabular-nums")}>
-                        {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
-                      </td>
-                      <td className={TD}>
-                        <StatePill state={t.status} />
-                      </td>
-                    </tr>
+          <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
+            <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasks.length} />
+            <Table className="min-w-[860px] border-t border-border" aria-label="Tasks with owner, dates, effort range and status">
+              <TableHeader>
+                <TableRow>
+                  {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
+                    <TableHead key={h} scope="col" className={cn(h === "Effort" && "text-right")}>
+                      {h}
+                    </TableHead>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tasks.map((t) => (
+                  <TableRow key={t.task_id}>
+                    <TableCell className="max-w-[360px] truncate font-medium" title={t.title}>
+                      {t.title}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{label(t.task_type)}</TableCell>
+                    <TableCell className="py-0">
+                      <TaskOwnerSelect
+                        taskId={t.task_id}
+                        title={t.title}
+                        ownerId={t.owner_id}
+                        roleText={roleLabel(t.owner_role)}
+                        people={owners}
+                        assign={submitTaskOwner.bind(null, rfp_id)}
+                      />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{day(t.start_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{day(t.due_at)}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">—</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {/* Exceptions only: the default state reads as plain text. */}
+                      {t.status === "not_started" ? <span className="text-muted-foreground">Not started</span> : <StatePill state={t.status} />}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </section>
 
-          <section aria-labelledby="forms-h" className="flex max-w-[68ch] flex-col gap-2">
-            <h2 id="forms-h" className={H2}>
-              Required forms
-            </h2>
+          <section aria-labelledby="forms-h" className="flex max-w-[68ch] flex-col gap-3">
+            <SectionHeading id="forms-h" title="Required forms" meta={artifacts.length || undefined} />
             {artifacts.length === 0 ? (
-              <p className="text-[13px] text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
+              <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
-              <ul className="flex flex-col text-[13px]">
+              <ul className="flex flex-col text-table">
                 {artifacts.map((a) => (
                   <li key={a.required_artifact_id} className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-0">
                     <span className="min-w-0 truncate">{a.name}</span>
@@ -211,11 +204,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             )}
           </section>
 
-          <section aria-labelledby="timeline-h" className="flex max-w-[68ch] flex-col gap-2">
-            <h2 id="timeline-h" className={H2}>
-              Timeline
-            </h2>
-            <ol className="flex flex-col text-[13px]">
+          <section aria-labelledby="timeline-h" className="flex max-w-[68ch] flex-col gap-3">
+            <SectionHeading id="timeline-h" title="Timeline" />
+            <ol className="flex flex-col text-table">
               {milestones.map((m) => {
                 const late = deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs;
                 return (
@@ -224,10 +215,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
                       {m.title}
-                      {m.source_deadline && <span className="text-xs font-medium">Deadline</span>}
-                      {m.owner_role && <span className="text-xs font-normal text-muted-foreground">{roleLabel(m.owner_role)}</span>}
+                      {m.source_deadline && <span className="text-meta font-medium">Deadline</span>}
+                      {m.owner_role && <span className="text-meta font-normal text-muted-foreground">{roleLabel(m.owner_role)}</span>}
                       {late && (
-                        <span className="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground">
+                        <span className="inline-flex items-center gap-1 text-meta font-normal text-muted-foreground">
                           <TriangleAlert aria-hidden className="size-3" />
                           Past the deadline
                         </span>
@@ -241,19 +232,17 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </section>
 
           <section aria-labelledby="approve-h" className="flex max-w-[68ch] flex-col gap-3 border-t border-border pt-5">
-            <h2 id="approve-h" className={H2}>
-              Approve the plan
-            </h2>
+            <SectionHeading id="approve-h" title="Approve the plan" />
             {canApprove ? (
               <ApprovePlanForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} actorName={actorName(DEMO_ACTOR_ID)} held={!!kickoff} submit={submitPlanApproval} />
             ) : (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-table text-muted-foreground">
                 {approved ? `Approved. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.` : `The plan is approved once a tier is assigned. This RFP reads ${label(rfp.lifecycle_state).toLowerCase()}.`}
               </p>
             )}
           </section>
         </>
       )}
-    </div>
+    </PageFrame>
   );
 }
