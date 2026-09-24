@@ -164,25 +164,27 @@ describe("response states", () => {
     expect(eventTypes(db)).toEqual(["response_item.approved"]);
   });
 
-  it("refuses to approve over a blocked flag, and records the override when one is given", () => {
+  it("refuses to approve while a blocked claim is in the text, even with a reason (design audit RF-18)", () => {
     const { db, items } = seed([{ text: "Claims HITRUST certified.", flags: [flag("green"), flag("blocked", "TSI is HITRUST certified.")] }]);
     const id = items[0].item.response_item_id;
 
     const refused = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" });
     expect(refused.ok).toBe(false);
-    expect(refused.ok === false && refused.error).toMatch(/blocked/i);
+    expect(refused.ok === false && refused.error).toMatch(/blocked claim.*“TSI is HITRUST certified”.*edit it out/i);
+
+    const reasoned = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Budish cleared the aligned wording on 2026-09-19." });
+    expect(reasoned.ok).toBe(false);
     expect(db.select().from(response_items).where(eq(response_items.response_item_id, id)).get()?.status).toBe("needs_domain_review");
     expect(eventTypes(db)).toEqual([]);
+  });
 
-    const approved = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Budish cleared the aligned wording on 2026-09-19." });
+  it("approves once the blocked claim is edited out", () => {
+    const { db, items } = seed([{ text: "TSI is HITRUST certified." }]);
+    const edited = editResponse(db, { response_item_id: items[0].item.response_item_id, response_text: "TSI keeps its security controls under an annual outside audit.", actor_id: "nikki.parker" });
+    if (!edited.ok) throw new Error(edited.error);
+    const approved = approveResponse(db, { response_item_id: edited.response_item.response_item_id, actor_id: "nikki.parker" });
     expect(approved.ok).toBe(true);
-    if (!approved.ok) return;
-    expect(approved.response_item.change_history.at(-1)?.action).toBe("approved_with_override");
-
-    const event = db.select().from(workflow_events).all().at(-1);
-    expect(event?.event_type).toBe("response_item.approved");
-    expect(event?.reason).toBe("Budish cleared the aligned wording on 2026-09-19.");
-    expect(event?.metadata.overridden_flags).toEqual(["TSI is HITRUST certified."]);
+    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual([]);
   });
 
   it("sends back with a reason and refuses an empty one", () => {
@@ -232,14 +234,12 @@ describe("triage", () => {
 });
 
 describe("SME questions", () => {
-  it("runs the D3 check itself, so a blocked claim with no stored flag still needs an override", () => {
+  it("runs the D3 check itself, so a blocked claim with no stored flag still can't be approved", () => {
     const { db, items } = seed([{ text: "TSI is HITRUST certified." }]);
     const id = items[0].item.response_item_id;
     const refused = approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" });
     expect(refused.ok === false && refused.error).toMatch(/1 blocked claim/);
-
-    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Compliance confirmed." }).ok).toBe(true);
-    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual(["HITRUST certified"]);
+    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "Compliance confirmed." }).ok).toBe(false);
   });
 
   it("refuses a dispatch approval with nobody named", async () => {

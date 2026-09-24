@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { DetailTabs } from "@/components/library/detail/detail-tabs";
+import { DetailPage } from "@/components/library/detail/detail-page";
 import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel, usageWords } from "@/components/library/detail/panels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EntryTags } from "@/components/library/detail/entry-tags";
@@ -56,7 +56,14 @@ function outcomeFact(s: OutcomeSignal): string | null {
   return parts.length ? parts.join(", ") : null;
 }
 
-/** WO-UI-11, docs/ui/pages/content-detail.md. */
+/** P5: what the entry has none of yet, said once under the answer instead of three empty tabs. */
+function emptyLine(sources: number, usage: number, reviews: number): string | null {
+  const none = [!sources && "sources", !reviews && "trust decisions"].filter(Boolean) as string[];
+  const parts = [none.length ? `No ${none.join(" or ")} recorded yet.` : null, !usage ? "No RFP in this tool has drawn on it yet." : null].filter(Boolean);
+  return parts.length ? parts.join(" ") : null;
+}
+
+/** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page since audit 2 P5. */
 export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
   const { id } = await params;
   const db = getDb();
@@ -126,10 +133,8 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
         }
       />
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
-      <DetailTabs
-        counts={{ evidence: sources.length, usage: usage.length, reviews: ledger.length + verdicts.length }}
-        panels={{
-          content: (
+      <DetailPage
+        content={
             <ContentEditor
               title={item.title}
               body={item.content_text_or_reference}
@@ -144,11 +149,13 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             >
               <ContentPanel item={item} />
             </ContentEditor>
-          ),
-          evidence: <EvidenceList sources={sources} />,
-          usage: <UsagePanel usage={usage} usageCount={item.usage_count} lastUsed={item.last_used_at} />,
-          reviews: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} />,
-        }}
+        }
+        sections={[
+          sources.length ? { id: "evidence", title: "Evidence", count: sources.length, body: <EvidenceList sources={sources} /> } : null,
+          usage.length ? { id: "usage", title: "Used in this tool", count: usage.length, body: <UsagePanel usage={usage} /> } : null,
+          ledger.length || verdicts.length ? { id: "reviews", title: "Reviews", count: ledger.length + verdicts.length, body: <ReviewsPanel ledger={ledger} roster={roster} verdicts={verdicts} /> } : null,
+        ].filter((s) => s !== null)}
+        empty={emptyLine(sources.length, usage.length, ledger.length + verdicts.length)}
         side={
           <SideFacts
             item={item}

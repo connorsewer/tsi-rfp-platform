@@ -147,6 +147,14 @@ export function EditableBody({
   );
 }
 
+/**
+ * Design audit RF-21: the editor claims Esc for itself (it selects the parent node), so
+ * the page never saw it and Esc didn't cancel. Esc typed in the answer editor still cancels.
+ */
+function editorEscape(e: KeyboardEvent) {
+  return e.key === "Escape" && !!(e.target as HTMLElement | null)?.isContentEditable;
+}
+
 function typing(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || !!el.closest("[role=dialog]"));
@@ -242,6 +250,11 @@ export function ActionBar(props: ActionBarProps) {
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
   const dirty = text !== original;
+  // Design audit RF-18: a blocked claim can't be approved over. It comes out of the text first.
+  const blocked = overrides.filter((f) => f.verdict === "blocked");
+  const contradicted = overrides.filter((f) => f.verdict === "red");
+  const mustEdit = canApprove && blocked.length > 0;
+  const blockedLine = `${blocked.map((f) => `“${f.claim_text.replace(/[.\s]+$/, "")}”`).join(", ")} can’t ship. Edit ${blocked.length === 1 ? "it" : "them"} out, then approve the new version.`;
 
   const twice = usePressTwice();
   const runChecks = useCallback(() => {
@@ -256,7 +269,11 @@ export function ActionBar(props: ActionBarProps) {
 
   const approve = useCallback(() => {
     if (!canApprove) return;
-    if (overrides.length > 0 && mode !== "approve") {
+    if (blocked.length > 0) {
+      toast.error(blockedLine);
+      return;
+    }
+    if (contradicted.length > 0 && mode !== "approve") {
       act.setError(null);
       setMode("approve");
       return;
@@ -265,14 +282,14 @@ export function ActionBar(props: ActionBarProps) {
       act.setError("Say why this can ship as written. The reason is kept with the approval.");
       return;
     }
-    // The server reads the text for blocked claims too; a refusal opens the reason field.
+    // The server reads the text for blocked claims too; its refusal names them in the bar.
     act.run(
       props.approve,
       { response_item_id: responseItemId, override_reason: reason.trim() },
-      (m) => /blocked/i.test(m) && setMode("approve"),
+      (m) => /blocked/i.test(m) && setMode("idle"),
       nextHref ? () => router.push(nextHref, { scroll: false }) : undefined,
     );
-  }, [canApprove, overrides.length, mode, reason, act, props.approve, responseItemId, setMode, nextHref, router]);
+  }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, responseItemId, setMode, nextHref, router]);
 
   const save = useCallback(() => {
     if (!dirty) return idle();
@@ -288,7 +305,7 @@ export function ActionBar(props: ActionBarProps) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       // Audit IX-09: ⌘↵ and Esc typed in the Ask an expert sheet or the palette stay there.
-      if (e.defaultPrevented || overlayOpen()) return;
+      if (overlayOpen() || (e.defaultPrevented && !editorEscape(e))) return;
       const mod = e.metaKey || e.ctrlKey;
       if (mod && e.key === "Enter") {
         if (mode === "edit") {
@@ -322,13 +339,13 @@ export function ActionBar(props: ActionBarProps) {
   }, [mode, save, approve, canApprove, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason, twice]);
 
   const nextVersion = latestVersion + 1;
-  const overrideCount = overrides.length;
+  const overrideCount = contradicted.length;
 
   usePaletteActs(
     mode !== "idle"
       ? []
       : [
-          ...(canApprove ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
+          ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
           { id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") },
           ...(!checking ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved ? [{ id: "sendback", label: "Send back to drafting", run: () => (act.setError(null), setMode("sendback")) }] : []),
@@ -355,9 +372,9 @@ export function ActionBar(props: ActionBarProps) {
               : `Approving version ${version} overrides what the checks found in its text.`}
           </p>
           <ul className="mt-1.5 flex flex-col gap-1 text-table text-muted-foreground">
-            {overrides.map((f, i) => (
+            {contradicted.map((f, i) => (
               <li key={i} className="flex gap-2">
-                <span className={cn("shrink-0 font-medium", f.verdict === "blocked" ? "text-foreground" : "text-gov-contradicts")}>{f.label}</span>
+                <span className="shrink-0 font-medium text-gov-contradicts">{f.label}</span>
                 <span className="min-w-0 truncate" title={f.claim_text}>
                   &ldquo;{f.claim_text}&rdquo;
                 </span>
@@ -396,16 +413,22 @@ export function ActionBar(props: ActionBarProps) {
                 {act.error}
               </p>
             )}
+            {mustEdit && (
+              <p id="blocked-line" className="max-w-md text-table text-pretty text-muted-foreground">
+                {blockedLine}
+              </p>
+            )}
             <Button
-              variant={canApprove ? "outline" : "default"}
+              variant={canApprove && !mustEdit ? "outline" : "default"}
               onClick={() => setMode("edit")}
+              aria-describedby={mustEdit ? "blocked-line" : undefined}
               title={approved ? `Saving writes version ${nextVersion} and clears this approval.` : `Saving writes version ${nextVersion}.`}
             >
               <Pencil aria-hidden />
               Edit answer
-              <KbdHint className={HINT} onDark={!canApprove}>E</KbdHint>
+              <KbdHint className={HINT} onDark={!canApprove || mustEdit}>E</KbdHint>
             </Button>
-            {canApprove && (
+            {canApprove && !mustEdit && (
               <Button onClick={approve} disabled={act.pending} aria-busy={act.pending}>
                 {act.pending && <LoaderCircle aria-hidden className="animate-spin" />}
                 {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
@@ -878,7 +901,7 @@ function WriteYourself({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented || overlayOpen()) return;
+      if (overlayOpen() || (e.defaultPrevented && !editorEscape(e))) return;
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         save();

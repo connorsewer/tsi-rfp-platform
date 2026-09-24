@@ -1,3 +1,4 @@
+import { clipAtWord } from "@/lib/text/clip";
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { eventLabel, objectHome } from "@/lib/activity/events";
@@ -287,7 +288,7 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       usage_count: c.usage_count, last_used_at: c.last_used_at, owner_id: c.owner_id,
       owner_name: c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
       last_reviewed_at: c.last_reviewed_at,
-      content_hash: c.content_hash, body: c.content_text_or_reference.slice(0, BODY_LIMIT), length: c.content_text_or_reference.length,
+      content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,
       conditions: conditionsForUse(db, c),
     },
   };

@@ -172,3 +172,8 @@ export function unbackedSentences(flags: ReadonlyArray<{ kind: string; verdict: 
     .filter((f) => f.kind === "citation_check" && f.verdict === "amber" && !/^Not checked|changed or was removed|out of date/.test(f.detail))
     .map((f) => ({ phrase: stripMarkers(f.claim_text).replace(/[.!?]+$/, ""), detail: f.detail.startsWith("New text") ? f.detail : `No source was read as backing this sentence. ${f.detail}` }));
 }
+
+/** Pills read in rank order ("1 2 3 6"); a source outside the frozen set goes last. */
+export function byRank<T extends { rank: number | null }>(targets: T[]): T[] {
+  return [...targets].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
+}

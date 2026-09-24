@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Flag, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
@@ -11,6 +12,7 @@ import { label } from "@/components/rfp/labels";
 import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
+import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { KICKOFF_QUESTIONS, planFor } from "@/lib/decide/plan";
@@ -56,6 +58,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const deadlineSource = rfpFrame(db, rfp_id)?.deadlineSource ?? null;
   const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
   const canApprove = rfp.lifecycle_state === "tier_assigned";
+  const tierReady = rfp.lifecycle_state === "pursue_approved";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
   const kickoff = kickoffAnswers(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
@@ -86,9 +89,17 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
             : tier
               ? "Every milestone lands at or before the submission deadline"
-              : "Generated after a support tier is assigned"
+              : tierReady
+                ? "Back-planned from the deadline once the support tier is assigned"
+                : "Back-planned from the deadline once the RFP is pursued and a support tier is assigned"
         }
         actions={
+          // Audit RF-14 (P2): with no tier there is nothing to back-plan, so the primary is the way to one.
+          !tier && !milestones.length ? (
+            <Link href={`/rfps/${rfp_id}/decision#${tierReady ? "tier-h" : "pursue-h"}`} className={buttonVariants({ variant: "default" })}>
+              {tierReady ? "Assign the support tier" : "Record the pursue decision"}
+            </Link>
+          ) : (
           <ActionButton
             rfpId={rfp_id}
             run={runPlanGeneration}
@@ -99,6 +110,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             variant={milestones.length ? "outline" : "default"}
             hint={milestones.length ? "Replaces this plan" : undefined}
           />
+          )
         }
       />
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
+import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
-import { citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
+import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
 
@@ -21,7 +22,7 @@ export function CitationRef({ target, responseItemId, className }: { target: Cit
       aria-label={`${name}. Open in the evidence panel`}
       aria-pressed={active}
       className={cn(
-        "mx-px inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums",
+        "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
         "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:focus-ring",
         target.rank === null && "text-tertiary italic",
         active && "border-link bg-selection text-link",
@@ -90,17 +91,21 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
       s.kind === "text" ? (
         markPhrases(s.text, flagged).map((piece, k) =>
           piece.mark ? (
-            <mark key={`${key}-${j}-${k}`} title={piece.detail} className={cn("bg-transparent text-inherit", MARK_CLASS[piece.mark])}>
+            <FlagMark key={`${key}-${j}-${k}`} tone={piece.mark} detail={piece.detail}>
               {piece.text}
-            </mark>
+            </FlagMark>
           ) : (
             <span key={`${key}-${j}-${k}`}>{piece.text}</span>
           ),
         )
       ) : (
         <span key={`${key}-${j}`} className="whitespace-nowrap">
-          {s.targets.map((t) => (
-            <CitationRef key={t.content_item_id} target={t} responseItemId={responseItemId} />
+          {byRank(s.targets).map((t, n) => (
+            <span key={t.content_item_id}>
+              {/* Design audit RF-23: "Source 1, Source 3" to a screen reader, not "13". */}
+              {n > 0 && <span className="sr-only">, </span>}
+              <CitationRef target={t} responseItemId={responseItemId} />
+            </span>
           ))}
         </span>
       ),
@@ -110,6 +115,32 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
     <div className="reading flex flex-col gap-4 text-reading text-pretty">
       <RichBlocks text={text} leaf={leaf} blockClassName="" />
     </div>
+  );
+}
+
+/**
+ * A flagged phrase and what the check found. Design audit CS-18: the detail was a
+ * `title`, out of reach of keyboard, touch and screen readers. The mark takes focus
+ * (a tap focuses it too), shows the detail beside it, and describes itself with it.
+ */
+function FlagMark({ tone, detail, children }: { tone: MarkTone; detail?: string; children: React.ReactNode }) {
+  const id = useId();
+  if (!detail) return <mark className={cn("bg-transparent text-inherit", MARK_CLASS[tone])}>{children}</mark>;
+  return (
+    <mark
+      tabIndex={0}
+      aria-describedby={id}
+      className={cn("group/mark relative rounded-[2px] bg-transparent text-inherit outline-none focus-visible:focus-ring", MARK_CLASS[tone])}
+    >
+      {children}
+      <span
+        id={id}
+        role="tooltip"
+        className="pointer-events-none invisible absolute top-full left-0 z-20 mt-1.5 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-meta leading-5 font-normal text-background no-underline opacity-0 shadow-raised transition-opacity group-hover/mark:visible group-hover/mark:opacity-100 group-focus/mark:visible group-focus/mark:opacity-100"
+      >
+        {plainDetail(detail)}
+      </span>
+    </mark>
   );
 }
 
