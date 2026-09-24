@@ -68,7 +68,7 @@ function Tool({ editor, label, keys, active, onRun, children }: { editor: Editor
       onMouseDown={(e) => e.preventDefault()}
       onClick={onRun}
       className={cn(
-        "grid size-7 place-items-center rounded-xs text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:opacity-50",
+        "grid size-7 place-items-center rounded-xs text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring disabled:opacity-50",
         active && "bg-selection text-foreground",
       )}
     >

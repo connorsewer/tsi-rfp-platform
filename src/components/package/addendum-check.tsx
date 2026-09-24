@@ -7,7 +7,7 @@ import { formatDateTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import type { AddendumImpact } from "@/lib/ingest/addendum-impact";
 
-const CHECKBOX = "size-4 shrink-0 accent-accent outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+const CHECKBOX = "size-4 shrink-0 accent-foreground focus-visible:focus-ring";
 
 const FIELD: Record<string, string> = { submission_deadline: "Submission deadline", questions_deadline: "Questions deadline" };
 

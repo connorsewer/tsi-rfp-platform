@@ -10,7 +10,7 @@ import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 
 const LABEL = "text-[13px] font-medium";
-const CHECKBOX = "size-4 shrink-0 accent-accent outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring";
+const CHECKBOX = "size-4 shrink-0 accent-foreground focus-visible:focus-ring";
 
 export interface ChecklistDefaults {
   portal_name: string | null;

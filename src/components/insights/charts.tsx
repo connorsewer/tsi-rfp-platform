@@ -21,7 +21,7 @@ function Tip({ active, payload, label }: TooltipContentProps) {
       <p className="font-medium text-foreground">{label}</p>
       {payload.map((p) => (
         <p key={String(p.dataKey)} className="flex items-center gap-1.5 text-muted-foreground tabular-nums">
-          <span aria-hidden className="size-2 rounded-[2px]" style={{ background: p.color }} />
+          <span aria-hidden className="size-2 rounded-bar" style={{ background: p.color }} />
           {p.name}: {p.value}
         </p>
       ))}

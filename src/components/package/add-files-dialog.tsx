@@ -58,7 +58,7 @@ export function AddFilesDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {asLink ? (
-        <DialogTrigger className="rounded-xs text-xs text-link underline-offset-2 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-focus">Add files</DialogTrigger>
+        <DialogTrigger className="rounded-xs text-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">Add files</DialogTrigger>
       ) : (
         <DialogTrigger render={<Button variant="outline" />}>
           <FilePlus2 aria-hidden />
