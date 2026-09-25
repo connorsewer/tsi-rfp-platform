@@ -53,7 +53,6 @@ export function ActionButton({
           {failure ?? <>The {what} didn&rsquo;t generate</>}: {error}
         </span>
       )}
-      {hint && !pending && !error && <span className="text-table text-muted-foreground">{hint}</span>}
       <Button
         type="button"
         variant={variant}
@@ -70,6 +69,8 @@ export function ActionButton({
       >
         {label}
       </Button>
+      {/* Audit U3-23: the consequence follows the act it describes, never reads as its label. */}
+      {hint && !pending && !error && <span className="text-table text-muted-foreground">{hint}</span>}
     </span>
   );
 }

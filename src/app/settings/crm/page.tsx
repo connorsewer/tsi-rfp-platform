@@ -38,7 +38,8 @@ export default function CrmSettingsPage() {
       />
       <div>
         <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
-          <div className="grid gap-x-10 gap-y-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          {/* Audit U3-39: the form, then what it does, in the group's one content column like every other group. */}
+          <div className="grid max-w-2xl gap-5">
             <CrmImportForm />
             <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">
               {WHAT_IT_DOES.map(([what, happens]) => (
