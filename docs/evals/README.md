@@ -65,6 +65,10 @@ The cap and the estimate print before the first call. A window that would take t
 
 The sentence check reads each sentence of a draft against its sources. Measuring it needs pairs a person has labeled.
 
+**In the app (D-116).** Settings › System › Check accuracy. "Sample pairs from the drafts" takes up to 200 pairs from the site's own drafts, spread over what the check showed. "Label N pairs" shows one pair at a time: Y supports, N says nothing, C contradicts, S skips, U undoes the last one. The screen never shows what the check read. "Measure" reads the labeled pairs with the check's own Jev question and shows agreement, wrong greens, wrong reds and where the green line would sit for the 2% target. "Download labels" is the sheet below; "Download reads" is the file CI scores (see Evals in CI).
+
+**From a script.**
+
 1. Sample the pairs from real drafts. This works on a copy of the database and makes no calls:
 
 ```
@@ -88,6 +92,24 @@ On the hosted site, run it through `railway ssh` against the volume's database, 
    - **wrong greens**: unsupported sentences shown green, the miss a reviewer never sees
 
 The sampler won't overwrite a sheet that has labels. Pass `--out` to start another.
+
+## Evals in CI
+
+`npm run eval:ci` (scripts/eval-ci.ts) runs in CI after the tests. It needs no key and spends nothing: it scores only what is committed.
+
+- Extraction: every case whose windows all have stored outputs under `replays/`. A case with a window missing (never run, or a prompt change moved its hash) prints a warning and passes.
+- The sentence check: `evals/judge/reads.json`, the reads of labeled pairs, re-coloured at today's citation line in `config/policy.ts`, so moving the line is measured against the labels.
+
+A number under its floor in `evals/floors.json` fails the build. The floors are starting points; raise them once real scores are in.
+
+Filling the stored outputs needs a key and calls that can run past 30 seconds, so run it on a Mac, not the cloud:
+
+```
+npx tsx scripts/eval-extraction.ts --live --cap 0.25
+git add evals/extraction/*/replays
+```
+
+For the sentence check, Measure in the app, click Download reads and commit the file as `evals/judge/reads.json` (or copy the `judge-eval-<time>.json` that scripts/eval-judge.ts writes).
 
 ## Policy lines
 

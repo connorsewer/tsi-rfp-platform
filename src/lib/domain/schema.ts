@@ -757,6 +757,25 @@ export const sme_questions = sqliteTable(
 );
 
 /**
+ * D-116 (AI gaps item 4). Sentence-check pairs a person labels in Settings › System: a sentence
+ * of a drafted answer and the passage the check reads it against. Sampled from the app's own
+ * drafts; `shown` is what the check read then, kept only to spread the sample and never shown to
+ * the labeler. `label` is supports, says_nothing, contradicts or skip; null until labeled.
+ */
+export const judge_labels = sqliteTable("judge_labels", {
+  pair_id: text().primaryKey(),
+  claim: text().notNull(),
+  passage: text().notNull(),
+  source: text().notNull(),
+  shown: text(),
+  label: text(),
+  note: text(),
+  labeled_by: text(),
+  labeled_at: text(),
+  sampled_at: now().notNull(),
+});
+
+/**
  * D-102. Questions to the buyer, before the questions deadline, and what came back. Nothing
  * sends: a person sends them (portal or email) and marks them sent. The answer arrives in an
  * addendum or an email and a person records it, with the file it came in when there is one.
