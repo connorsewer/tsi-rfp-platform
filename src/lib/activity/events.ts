@@ -36,6 +36,7 @@ const EVENT_LABEL: Record<string, string> = {
   "kickoff.waived": "Plan approved, kickoff waived",
   "kickoff.answers_recorded": "Kick-off answers recorded",
   "task.owner_assigned": "Plan task assigned",
+  "task.status_changed": "Plan task status changed",
   "retrieval.snapshot_created": "Library sources retrieved",
   "response_item.drafted": "Answer drafted",
   "response_item.governance_checked": "Answer checked",

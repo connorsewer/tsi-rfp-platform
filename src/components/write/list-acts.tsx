@@ -3,7 +3,7 @@
 import { count } from "@/lib/format/count";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { ActResult } from "@/components/tsi/human-act";
 import {
@@ -32,6 +32,7 @@ export function ListActs({
   actorId,
   status,
   remaining,
+  cost,
   running,
   draftAll,
   stop,
@@ -46,6 +47,8 @@ export function ListActs({
   /** "80 without a draft · about $8.00 · 12 of 83 with an owner". */
   status: string;
   remaining: number;
+  /** Audit M24: what Draft all spends, "about $8.20", asked before it starts. */
+  cost?: string | null;
   running: boolean;
   draftAll: Run;
   stop: Run;
@@ -68,6 +71,13 @@ export function ListActs({
   const [pending, start] = useTransition();
   const [ownersOpen, setOwnersOpen] = useState(false);
   const [confirmClean, setConfirmClean] = useState(false);
+  // Audit M24: Draft all spends money, so the first press asks and the second starts it.
+  const [askingAll, setAskingAll] = useState(false);
+  useEffect(() => {
+    if (!askingAll) return;
+    const t = setTimeout(() => setAskingAll(false), 4000);
+    return () => clearTimeout(t);
+  }, [askingAll]);
   const call = (fn: () => Promise<{ ok: boolean; message: string }>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -83,9 +93,20 @@ export function ListActs({
       Stop drafting
     </Button>
   ) : remaining > 0 ? (
-    <Button size="sm" variant="outline" disabled={pending} aria-busy={pending} onClick={() => call(() => draftAll(rfpId))}>
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={pending}
+      aria-busy={pending}
+      onBlur={() => setAskingAll(false)}
+      onClick={() => {
+        if (!askingAll) return setAskingAll(true);
+        setAskingAll(false);
+        call(() => draftAll(rfpId));
+      }}
+    >
       {pending && <Spinner />}
-      Draft all {remaining}
+      {askingAll ? `Draft ${remaining}${cost ? ` for ${cost}` : ""}?` : `Draft all ${remaining}`}
     </Button>
   ) : clean > 0 ? (
     <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirmClean(true)}>

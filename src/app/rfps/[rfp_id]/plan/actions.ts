@@ -6,7 +6,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { KICKOFF_QUESTIONS, approvePlan } from "@/lib/decide/plan";
 import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
-import { assignTaskOwner, recordKickoffAnswers } from "@/lib/decide/kickoff";
+import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -58,4 +58,12 @@ export async function submitTaskOwner(rfp_id: string, task_id: string, owner_id:
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   return { ok: true, message: owner_id ? "Task assigned." : "Task back to its role." };
+}
+
+/** Audit M5: a person moves a plan task along. */
+export async function submitTaskStatus(rfp_id: string, task_id: string, status: string): Promise<DecideActionResult> {
+  const result = setTaskStatus(getDb(), { rfp_id, task_id, status, actor_id: DEMO_ACTOR_ID });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: status === "complete" ? "Task done." : "Task status saved." };
 }

@@ -172,6 +172,12 @@ export function RequirementsView({
           {f.requirements} requirements · {f.questions} to answer ·{" "}
           {f.unresolved === 0 ? `${f.gates} gates` : <span className="font-semibold text-foreground">{f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}</span>}
         </p>
+        {/* Audit FX-04c: say what a gate is where one is first met, while any are still open. */}
+        {f.unresolved > 0 && (
+          <p className="max-w-measure text-meta text-pretty text-muted-foreground">
+            A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
+          </p>
+        )}
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Segmented

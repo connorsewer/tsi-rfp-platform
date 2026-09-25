@@ -1,6 +1,7 @@
 "use client";
 
-import { FilePlus2 } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import {FilePlus2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -163,7 +164,8 @@ export function AddFilesDialog({
             <DialogFooter className="items-center">
               <span className="mr-auto text-xs text-muted-foreground">Records as {actorName(actorId)}</span>
               <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
-                {pending ? "Adding" : "Add to package"}
+                {pending && <Spinner />}
+                Add to package
               </Button>
             </DialogFooter>
           </form>

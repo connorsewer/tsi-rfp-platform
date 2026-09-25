@@ -28,7 +28,9 @@ export const isChecking = (response_item_id: string) => running.has(response_ite
 /**
  * Starts the checks on a version a person just wrote and returns at once: saving never waits on
  * the judge. A failure is logged and leaves the version unchecked, which blocks approval, so
- * nothing unchecked can slip through; Run checks tries again.
+ * nothing unchecked can slip through; Run checks tries again. The request that started it is over
+ * by the time the checks land, so `onDone` must not revalidate: the Write page and Today re-read
+ * on their own while `isChecking` is true (audit D-03).
  */
 export function checkInBackground(db: Db, gateway: AiGateway, response_item_id: string, onDone?: () => void): void {
   if (running.has(response_item_id)) return;

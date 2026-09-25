@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO } from "@/components/tsi/human-act";
+import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, markRecorded } from "@/components/tsi/human-act";
 import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
 import { ActBar, DetailScroll } from "./act-parts";
 
@@ -50,6 +50,7 @@ export function PastDeadlineForm({
             return;
           }
           toast(result.message);
+          markRecorded();
           router.replace(nextHref, { scroll: false });
         });
       }}

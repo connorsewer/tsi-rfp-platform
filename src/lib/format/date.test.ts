@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthDay, monthDayTime, monthDayYear, timeOfDay, weekdayMonthDay } from "./date";
+import { monthDay, monthDayTime, monthDayYear, plannedDay, timeOfDay, weekdayMonthDay } from "./date";
 
 // 03:30 UTC on Sep 25 is still the evening of Sep 24 in Fort Washington (EDT, UTC-4).
 const LATE = "2026-09-25T03:30:00Z";
@@ -31,5 +31,13 @@ describe("TSI-clock date formats", () => {
       expect(monthDayTime(iso)).toBe(d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone }));
       expect(timeOfDay(iso)).toBe(d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone }));
     }
+  });
+});
+
+describe("plannedDay (audit CS-10)", () => {
+  it("keeps a bare planned day on its own date and reads instants on TSI's clock", () => {
+    expect(plannedDay("2026-11-10")).toBe("Nov 10");
+    expect(plannedDay("2026-11-10T00:00:00.000Z")).toBe("Nov 10");
+    expect(plannedDay(LATE)).toBe("Sep 24");
   });
 });

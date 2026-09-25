@@ -26,3 +26,12 @@ export const monthDayTime = (iso: string): string =>
 
 /** "2:05 PM". */
 export const timeOfDay = (iso: string): string => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
+
+/**
+ * "Sep 24" for a planned day (audit CS-10). A plan or SLA date the model wrote as a bare day
+ * ("2026-11-10", or midnight UTC) reads as that day; a real instant reads on TSI's clock.
+ */
+export const plannedDay = (iso: string): string =>
+  /^\d{4}-\d{2}-\d{2}(T00:00(:00(\.0+)?)?Z)?$/.test(iso)
+    ? new Date(iso.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+    : monthDay(iso);

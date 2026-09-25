@@ -52,7 +52,7 @@ export function RedraftButton({ rfpId, requirementId, cost, run }: { rfpId: stri
       className="inline-flex items-center gap-1 rounded-xs whitespace-nowrap text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:text-muted-foreground disabled:no-underline"
     >
       {pending && <Spinner className="size-3.5" />}
-      {pending ? "Redrafting" : asking ? (cost ? `Redraft for ${cost}?` : "Redraft now?") : "Redraft"}
+      {asking && !pending ? (cost ? `Redraft for ${cost}?` : "Redraft now?") : "Redraft"}
     </button>
   );
 }

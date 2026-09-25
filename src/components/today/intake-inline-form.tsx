@@ -1,5 +1,6 @@
 "use client";
 
+import { markRecorded } from "@/components/tsi/human-act";
 import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
 import { useRouter } from "next/navigation";
@@ -81,6 +82,7 @@ export function IntakeInlineForm({
             toast(d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"} as ${actorName}` : `${d.outcomeLabel} recorded as ${actorName}`, { description: item.subject });
           }
           if (rest.length === 0) {
+            markRecorded();
             router.replace(nextHref, { scroll: false });
             return;
           }

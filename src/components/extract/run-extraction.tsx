@@ -1,5 +1,7 @@
 "use client";
 
+
+import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +41,8 @@ export function RunExtraction({
           })
         }
       >
-        {pending ? "Starting…" : running ? "Running" : label}
+        {(pending || running) && <Spinner />}
+        {running ? "Running" : label}
       </Button>
       {result && !result.ok && (
         <p role="alert" className="text-table text-gov-contradicts">

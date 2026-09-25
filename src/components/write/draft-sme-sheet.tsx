@@ -39,12 +39,12 @@ export function DraftSmeSheet({
   return (
     <>
       <Button type="button" variant="outline" onClick={() => setOpen(true)}>
-        Draft SME question
+        Draft question
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="right">
           <SheetHeader>
-            <SheetTitle>Draft SME question</SheetTitle>
+            <SheetTitle>Draft question</SheetTitle>
             <SheetDescription>AI writes the question. It waits for you to approve it; nothing is sent.</SheetDescription>
           </SheetHeader>
           <form
@@ -81,7 +81,7 @@ export function DraftSmeSheet({
           <SheetFooter className="flex-row items-center gap-3">
             <Button type="submit" form={`${ids}-form`} disabled={!!missing || pending} aria-busy={pending}>
               {pending && <Spinner />}
-              {pending ? "Drafting the question" : "Draft SME question"}
+              Draft question
             </Button>
             {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
           </SheetFooter>

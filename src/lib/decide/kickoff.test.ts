@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { debriefs, extracted_fields, outcome_records, people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
-import { assignTaskOwner, foundField, kickoffAnswers, kickoffPrefill, recordKickoffAnswers } from "./kickoff";
+import { assignTaskOwner, setTaskStatus, foundField, kickoffAnswers, kickoffPrefill, recordKickoffAnswers } from "./kickoff";
 import { KICKOFF_QUESTIONS } from "./plan";
 
 function setup() {
@@ -77,5 +77,28 @@ describe("assignTaskOwner (D-066)", () => {
     const evs = db.select().from(workflow_events).where(eq(workflow_events.event_type, "task.owner_assigned")).all();
     expect(evs).toHaveLength(2);
     expect(evs[0].metadata).toMatchObject({ owner_role: "sme_pricing", owner_id: person.person_id });
+  });
+});
+
+describe("setTaskStatus (audit M5)", () => {
+  it("moves a task along, stamps done, clears it when reopened, and records each change", () => {
+    const { db, rfp_id } = setup();
+    const task = db.insert(tasks).values({ rfp_id, task_type: "pricing", title: "Build the price sheet", start_at: "2026-11-01", due_at: "2026-11-10" }).returning().get();
+    const read = () => db.select().from(tasks).where(eq(tasks.task_id, task.task_id)).get()!;
+
+    expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "finished", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That isn't a task status." });
+    expect(setTaskStatus(db, { rfp_id: "other", task_id: task.task_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: false, error: "That task isn't on this plan." });
+    expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "not_started", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: false });
+
+    expect(setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "complete", actor_id: "nikki.parker" })).toEqual({ ok: true, changed: true });
+    expect(read().status).toBe("complete");
+    expect(read().completed_at).not.toBeNull();
+
+    setTaskStatus(db, { rfp_id, task_id: task.task_id, status: "in_progress", actor_id: "nikki.parker" });
+    expect(read().completed_at).toBeNull();
+
+    const evs = db.select().from(workflow_events).where(eq(workflow_events.event_type, "task.status_changed")).all();
+    expect(evs.map((e) => e.new_state)).toEqual(["complete", "in_progress"]);
+    expect(evs[0].metadata).toMatchObject({ previous_status: "not_started", title: "Build the price sheet" });
   });
 });

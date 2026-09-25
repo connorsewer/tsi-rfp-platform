@@ -1,5 +1,8 @@
 "use client";
 
+
+import { Spinner } from "@/components/ui/spinner";
+import { markRecorded } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -55,6 +58,7 @@ export function OwnerInlineForm({
             return;
           }
           toast(`Assigned ${owner && lead ? "an owner and lead" : owner ? "an owner" : "a lead"} as ${actorName}`);
+          markRecorded();
           router.replace(nextHref, { scroll: false });
         });
       }}
@@ -98,7 +102,8 @@ export function OwnerInlineForm({
       <ActBar actor={actorName}>
         {!ready && <span className="text-meta text-muted-foreground">Choose an owner, a lead, or both</span>}
         <Button type="submit" data-primary-act disabled={pending || !ready} aria-busy={pending}>
-          {pending ? "Assigning…" : "Assign"}
+          {pending && <Spinner />}
+          Assign
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

@@ -25,7 +25,7 @@ function jumpToForm(): boolean {
 export function DecideKeys({ hasForm }: { hasForm: boolean }) {
   const [, setEv] = useQueryState("ev");
 
-  usePaletteActs(hasForm ? [{ id: "decide.form", label: "Record the pursue decision", shortcut: "D", run: () => void jumpToForm() }] : []);
+  usePaletteActs(hasForm ? [{ id: "decide.form", label: "Record pursue decision", shortcut: "D", run: () => void jumpToForm() }] : []);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
-import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, markRecorded } from "@/components/tsi/human-act";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -75,7 +75,7 @@ export function AnswersInlineForm({
         setError(r.message);
         return;
       }
-      toast(`Checked ${item.label}`, { description: r.message });
+      toast(`Checking ${item.label}`, { description: r.message });
       router.refresh();
     });
   }
@@ -95,6 +95,7 @@ export function AnswersInlineForm({
       toast(kind === "approve" ? `Approved ${item.label} as ${actorName}` : `Sent ${item.label} back to drafting`, { description: r.message });
       const rest = answers.filter((a) => a.id !== item.id);
       if (rest.length === 0) {
+        markRecorded();
         router.replace(nextHref, { scroll: false });
         return;
       }
@@ -116,7 +117,9 @@ export function AnswersInlineForm({
         e.preventDefault();
         if (returning) {
           if (reason.trim()) act("send_back");
-        } else if (unchecked) check();
+        } else if (unchecked) {
+          if (!item.checking) check();
+        }
         else if (!flagged) act("approve");
       }}
     >
@@ -148,6 +151,10 @@ export function AnswersInlineForm({
                 ))}
               </ul>
             </div>
+          ) : unchecked && item.checking ? (
+            <p className={HELP} role="status">
+              The checks are reading this version now. This updates when they finish.
+            </p>
           ) : unchecked ? (
             <p className={HELP}>
               Checks haven&rsquo;t run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
@@ -186,7 +193,7 @@ export function AnswersInlineForm({
             </Button>
             <Button type="submit" data-primary-act disabled={!reason.trim() || pending} aria-busy={pending}>
               {pending && <Spinner />}
-              Send back to drafting
+              Send back
               <KbdHint onDark>⌘↵</KbdHint>
             </Button>
           </>
@@ -196,9 +203,9 @@ export function AnswersInlineForm({
               Send back
             </Button>
             {unchecked ? (
-              <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <Spinner />}
-                Run checks
+              <Button type="submit" data-primary-act disabled={pending || item.checking} aria-busy={pending || item.checking}>
+                {(pending || item.checking) && <Spinner />}
+                {item.checking ? "Checking" : "Run checks"}
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
             ) : flagged ? (

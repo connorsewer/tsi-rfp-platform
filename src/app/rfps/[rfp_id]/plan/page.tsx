@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/decide/action-button";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
 import { KickoffAnswers } from "@/components/decide/kickoff-answers";
 import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
+import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
 import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -26,10 +27,10 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
-import { monthDay } from "@/lib/format/date";
+import { monthDay, plannedDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner } from "./actions";
+import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner, submitTaskStatus } from "./actions";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -52,6 +53,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) notFound();
   const { milestones, tasks } = planFor(db, rfp_id);
+  const tasksDone = tasks.filter((t) => t.status === "complete").length;
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   const tier = rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier ?? null;
   // The header's reading of the deadline, offset included, so the two never disagree.
@@ -97,7 +99,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           // Audit RF-14 (P2): with no tier there is nothing to back-plan, so the primary is the way to one.
           !tier && !milestones.length ? (
             <Link href={`/rfps/${rfp_id}/decision#${tierReady ? "tier-h" : "pursue-h"}`} className={buttonVariants({ variant: "default" })}>
-              {tierReady ? "Assign the support tier" : "Record the pursue decision"}
+              {tierReady ? "Assign the support tier" : "Record pursue decision"}
             </Link>
           ) : (
           <ActionButton
@@ -173,7 +175,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </section>
 
           <section aria-labelledby="tasks-h" className="flex flex-col gap-3">
-            <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasks.length} />
+            <SectionHeading id="tasks-h" title="Proposal gaps and assignments" meta={tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length} />
             <Table className="border-t border-border @min-[40rem]:min-w-[860px]" aria-label="Tasks with owner, dates, effort range and status">
               <TableHeader>
                 <TableRow>
@@ -201,14 +203,13 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         assign={submitTaskOwner.bind(null, rfp_id)}
                       />
                     </TableCell>
-                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{monthDay(t.start_at)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{monthDay(t.due_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap @max-[40rem]:hidden">{plannedDay(t.start_at)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{plannedDay(t.due_at)}</TableCell>
                     <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">
                       {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">—</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {/* Exceptions only: the default state reads as plain text. */}
-                      {t.status === "not_started" ? <span className="text-muted-foreground">Not started</span> : <StatePill state={t.status} />}
+                    <TableCell className="py-0 whitespace-nowrap">
+                      <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -239,7 +240,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 const late = deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs;
                 return (
                   <li key={m.milestone_id} className={cn("grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-3 border-b border-border py-1.5 last:border-0", m.source_deadline && "font-semibold")}>
-                    <span className="tabular-nums text-muted-foreground">{monthDay(m.planned_at)}</span>
+                    <span className="tabular-nums text-muted-foreground">{plannedDay(m.planned_at)}</span>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
                       {m.title}

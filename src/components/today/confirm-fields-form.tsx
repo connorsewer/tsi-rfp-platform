@@ -1,6 +1,8 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+import { markRecorded } from "@/components/tsi/human-act";
+import {CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -67,8 +69,10 @@ export function ConfirmFieldsForm({
       }
       setErrors(failed);
       if (done > 0) toast(`Confirmed ${done} ${done === 1 ? "field" : "fields"} as ${actorName}`);
-      if (Object.keys(failed).length === 0 && done === fields.length) router.replace(nextHref, { scroll: false });
-      else {
+      if (Object.keys(failed).length === 0 && done === fields.length) {
+        markRecorded();
+        router.replace(nextHref, { scroll: false });
+      } else {
         setValues((v) => Object.fromEntries(Object.entries(v).filter(([id]) => failed[id])));
         router.refresh();
       }
@@ -157,7 +161,8 @@ export function ConfirmFieldsForm({
         }
       >
         <Button type="submit" data-primary-act disabled={pending || filled.length === 0} aria-busy={pending}>
-          {pending ? "Confirming…" : "Confirm fields"}
+          {pending && <Spinner />}
+          Confirm fields
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

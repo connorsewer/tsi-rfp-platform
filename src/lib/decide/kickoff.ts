@@ -5,6 +5,7 @@ import { extracted_fields, people, requirements, rfp_opportunities, tasks, workf
 import { lastBid, lastBidPhrase } from "@/lib/write/last-time";
 import { emit } from "./context";
 import { KICKOFF_QUESTIONS } from "./plan";
+import { TASK_STATUS_CHOICES, type TaskStatusChoice } from "./task-status";
 
 /**
  * D-066 (audit D-07, D-08). The kick-off call's answers, captured on the plan page. They are
@@ -178,6 +179,37 @@ export function assignTaskOwner(db: Db, input: { rfp_id: string; task_id: string
     related_object_type: "task",
     related_object_id: task.task_id,
     metadata: { previous_owner_id: task.owner_id ?? null, owner_id, owner_role: task.owner_role, title: task.title },
+  });
+  return { ok: true, changed: true };
+}
+
+
+/**
+ * Audit M5 (backlog M2). A person moves a plan task along: started, at risk, blocked, done or
+ * dropped. Done stamps `completed_at`; moving it back clears it. One `task.status_changed` event.
+ */
+export function setTaskStatus(db: Db, input: { rfp_id: string; task_id: string; status: string; actor_id: string }): { ok: true; changed: boolean } | { ok: false; error: string } {
+  const actor_id = input.actor_id.trim();
+  if (!actor_id) return { ok: false, error: "A person has to make this change." };
+  if (!(TASK_STATUS_CHOICES as readonly string[]).includes(input.status)) return { ok: false, error: "That isn't a task status." };
+  const status = input.status as TaskStatusChoice;
+  const task = db.select().from(tasks).where(and(eq(tasks.task_id, input.task_id), eq(tasks.rfp_id, input.rfp_id))).get();
+  if (!task) return { ok: false, error: "That task isn't on this plan." };
+  if (task.status === status) return { ok: true, changed: false };
+  const completed_at = status === "complete" ? new Date().toISOString() : null;
+  db.update(tasks).set({ status, completed_at }).where(eq(tasks.task_id, task.task_id)).run();
+  emit(db, {
+    rfp_id: input.rfp_id,
+    correlation_id: `task-status-${task.task_id}-${Date.now()}`,
+    event_type: "task.status_changed",
+    actor_type: "user",
+    actor_id,
+    previous_state: task.status,
+    new_state: status,
+    reason: null,
+    related_object_type: "task",
+    related_object_id: task.task_id,
+    metadata: { previous_status: task.status, status, title: task.title },
   });
   return { ok: true, changed: true };
 }

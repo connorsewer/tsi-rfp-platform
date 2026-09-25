@@ -209,7 +209,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       {canDecide && (
         <section aria-labelledby="pursue-h" className="flex flex-col gap-3 border-t border-border pt-5">
           <h2 id="pursue-h" className="text-title-sm font-semibold">
-            Record the pursue decision
+            Record pursue decision
           </h2>
           <DecisionForm
             rfpId={rfp_id}
@@ -355,6 +355,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
 
             <Section n={7} id="s-tier" title="Support tier" ev={tierRec ? `run:${tierRec.ai_run_id}` : undefined}>
+              {/* Audit FX-04c: what the tier decides, where it is first met. */}
+              {tiers.length === 0 && <Quiet>The tier sets how much of the team this bid gets. White glove has a dedicated lead and custom work, Standard an assigned lead and templates, Automated lead oversight only.</Quiet>}
               {tierRec ? (
                 <>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table">
