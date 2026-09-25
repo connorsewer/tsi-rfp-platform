@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
@@ -78,3 +79,6 @@ export function rfpFrame(db: Db, rfpId: string) {
 }
 
 export type RfpFrame = NonNullable<ReturnType<typeof rfpFrame>>;
+
+/** rfpFrame once per page load: the RFP layout and its page both read it. Pages use this; acts call rfpFrame. */
+export const rfpFrameForPage = cache(rfpFrame);

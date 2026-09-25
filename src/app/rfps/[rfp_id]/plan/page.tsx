@@ -28,7 +28,7 @@ import { latestPackage } from "@/lib/decide/context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
 import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
-import { rfpFrame } from "@/lib/rfp/frame";
+import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpAssignments } from "@/lib/rfp/assignments";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
@@ -87,7 +87,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const planned = planTier(db, rfp_id) ?? tier;
   const shownTier = tier ?? planned ?? suggested;
   // The header's reading of the deadline, offset included, so the two never disagree.
-  const deadlineSource = rfpFrame(db, rfp_id)?.deadlineSource ?? null;
+  const deadlineSource = rfpFrameForPage(db, rfp_id)?.deadlineSource ?? null;
   const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
   // AE-2: the deadline day on the RFP's clock is the latest day a plan date picker offers.
   const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);

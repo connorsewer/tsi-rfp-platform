@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { nextStagePath } from "@/components/rfp/stages";
 import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
-import { rfpFrame } from "@/lib/rfp/frame";
+import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { myViewer } from "@/lib/shell/me";
 
 /**
@@ -13,7 +13,7 @@ import { myViewer } from "@/lib/shell/me";
 export default async function RfpIndex({ params, searchParams }: PageProps<"/rfps/[rfp_id]">) {
   const { rfp_id } = await params;
   const db = getDb();
-  const frame = rfpFrame(db, rfp_id);
+  const frame = rfpFrameForPage(db, rfp_id);
   if (!frame) notFound();
   const query = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const one of [v].flat()) if (one !== undefined) query.append(k, one);

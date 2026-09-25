@@ -100,12 +100,16 @@ export function lastBidPhrase(b: LastBid): string {
 // ------------------------------------------------------------------ matching questions
 
 const STOP = new Set(["a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "your", "you", "please", "provide", "describe", "any", "all", "is", "are", "be", "with", "this", "that", "if", "how", "what", "do", "does"]);
-const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w)));
+/** A question's words for matching, stop words dropped. Build once when one question meets many. */
+export const questionWords = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w)));
 
 /** Word overlap of two questions, 0 to 1. The same question reworded a little scores high. */
 export function questionSimilarity(a: string, b: string): number {
-  const wa = words(a);
-  const wb = words(b);
+  return wordSimilarity(questionWords(a), questionWords(b));
+}
+
+/** questionSimilarity over word sets already built. */
+export function wordSimilarity(wa: Set<string>, wb: Set<string>): number {
   if (!wa.size || !wb.size) return 0;
   let shared = 0;
   for (const w of wa) if (wb.has(w)) shared += 1;
@@ -186,7 +190,10 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   const questions = (id: string) =>
     db.select().from(requirements).where(and(eq(requirements.rfp_id, id), eq(requirements.kind, "question"))).orderBy(asc(requirements.ordinal)).all();
   const mine = questions(rfp_id);
-  const theirs = questions(bid.rfp_id).map((q) => ({ q, text: q.normalized_requirement || q.requirement_text }));
+  const theirs = questions(bid.rfp_id).map((q) => {
+    const text = q.normalized_requirement || q.requirement_text;
+    return { q, text, words: questionWords(text) };
+  });
   const priorIds = theirs.map((t) => t.q.requirement_id);
 
   // Backlog M6, adversarial M12: the answers that went out (shippedAnswers); else the latest approved.
@@ -206,9 +213,10 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   const matches: LastTimeMatch[] = [];
   for (const q of mine) {
     const text = q.normalized_requirement || q.requirement_text;
+    const words = questionWords(text);
     let best: { id: string; score: number } | null = null;
     for (const t of theirs) {
-      const score = t.text === text ? 1 : questionSimilarity(text, t.text);
+      const score = t.text === text ? 1 : wordSimilarity(words, t.words);
       if (score >= SAME_QUESTION && (!best || score > best.score)) best = { id: t.q.requirement_id, score };
     }
     if (!best) continue;

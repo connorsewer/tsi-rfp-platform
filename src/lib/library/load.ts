@@ -102,8 +102,22 @@ const IN_CIRCULATION = sql`${content_items.trust_status} NOT IN (${sql.join(
 )}) AND json_extract(${content_items.metadata}, '$.refine.duplicate_of') IS NULL`;
 
 export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
-  const one = (where?: SQL) => db.select({ n: count() }).from(content_items).where(and(IN_CIRCULATION, where)).get()?.n ?? 0;
   const horizon = new Date(now.getTime() + EXPIRING_DAYS * 86_400_000).toISOString();
+  // One pass over the entries in circulation; each count is a CASE over the same rows.
+  const tally = (cond: SQL) => sql<number>`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
+  const counts = db
+    .select({
+      total: count(),
+      approved: tally(sql`${content_items.trust_status} IN ('approved_trusted', 'approved_with_conditions')`),
+      owned: tally(sql`${content_items.owner_id} IS NOT NULL`),
+      stale: tally(sql`${content_items.trust_status} = 'stale'`),
+      withReviewDates: tally(sql`${content_items.next_review_due_at} IS NOT NULL`),
+      reviewNeeded: tally(sql`${content_items.trust_status} = 'review_needed'`),
+      expiring: tally(sql`${content_items.next_review_due_at} IS NOT NULL AND ${content_items.next_review_due_at} <= ${horizon}`),
+    })
+    .from(content_items)
+    .where(IN_CIRCULATION)
+    .get();
   const reviewedAt = db
     .select({ at: content_items.last_reviewed_at })
     .from(content_items)
@@ -122,15 +136,15 @@ export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
     .limit(1)
     .get();
   return {
-    total: one(),
-    approved: one(sql`${content_items.trust_status} IN ('approved_trusted', 'approved_with_conditions')`),
-    owned: one(isNotNull(content_items.owner_id)),
+    total: counts?.total ?? 0,
+    approved: counts?.approved ?? 0,
+    owned: counts?.owned ?? 0,
     reviewed: reviewedAt.length,
     medianDaysSinceReview: median,
-    stale: one(eq(content_items.trust_status, "stale")),
-    withReviewDates: one(isNotNull(content_items.next_review_due_at)),
-    reviewNeeded: one(eq(content_items.trust_status, "review_needed")),
-    expiring: one(and(isNotNull(content_items.next_review_due_at), sql`${content_items.next_review_due_at} <= ${horizon}`)),
+    stale: counts?.stale ?? 0,
+    withReviewDates: counts?.withReviewDates ?? 0,
+    reviewNeeded: counts?.reviewNeeded ?? 0,
+    expiring: counts?.expiring ?? 0,
     lastImportAt: lastImport?.at ?? null,
   };
 }
