@@ -11,11 +11,14 @@ import { Toaster } from "@/components/ui/sonner";
 import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { actorName } from "@/lib/shell/people";
-import { isReviewPath } from "@/lib/shell/site-gate";
+import { ROLE_LABEL } from "@/lib/auth/accounts";
+import { signInOn } from "@/lib/shell/actor";
+import { me, myActs, myViewer, READ_ONLY } from "@/lib/shell/me";
+import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
+import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
+import { signOutAction } from "./sign-in/actions";
+import { shellState } from "@/lib/shell/state";
 import { isStagingCopy } from "@/lib/shell/site-env";
-import { requestActs, shellState } from "@/lib/shell/state";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -41,7 +44,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046, audit E-02).
   const path = (await headers()).get("x-pathname") ?? "/";
   const review = isReviewPath(path);
-  if (review) {
+  // Sign-in pages stand alone too: nobody is signed in yet (D-089).
+  if (review || isSignInPath(path)) {
     return (
       <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
         {themeHead}
@@ -52,13 +56,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </html>
     );
   }
-  const shell = shellState(getDb(), path, DEMO_ACTOR_ID, requestActs(DEMO_ACTOR_ID));
-  const name = actorName(DEMO_ACTOR_ID);
+  const who = await me();
+  const shell = shellState(getDb(), path, await myViewer(), await myActs());
+  const name = who.name;
+  const account = signInOn() ? { role: ROLE_LABEL[who.role], signOut: signOutAction } : undefined;
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       {themeHead}
-      <body className="h-full overflow-hidden">
+      <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
@@ -69,7 +75,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <TooltipProvider>
             <Suspense>
               <AppShell
-                rail={{ actorName: name }}
+                rail={{ actorName: name, account }}
                 initialState={shell}
                 initialCollapsed={collapsed}
                 initialDensity={density}
@@ -82,6 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </TooltipProvider>
         </NuqsAdapter>
         <AdminPrompt />
+        {signInOn() && who.role === "viewer" && <ReadOnlyNotice message={READ_ONLY} />}
         <Toaster />
       </body>
     </html>

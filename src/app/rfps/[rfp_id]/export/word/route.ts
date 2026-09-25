@@ -6,7 +6,7 @@ import { exportApprovedDocx } from "@/lib/export/docx";
 import { docxResponse } from "@/lib/export/download";
 import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
 import { answersWorkingCopy } from "@/lib/export/word";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { actorId } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
   const db = getDb();
   try {
     if (url.searchParams.get("copy") === "approved") {
-      const file = await exportApprovedDocx(db, rfp_id, DEMO_ACTOR_ID, { reuse: true });
+      const file = await exportApprovedDocx(db, rfp_id, (await actorId()), { reuse: true });
       return docxResponse(fs.readFileSync(file), path.basename(file));
     }
     const requirement_ids = url.searchParams.getAll("requirement").filter(Boolean);
@@ -32,7 +32,7 @@ export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/ex
       recordEvent(db, {
         rfp_id,
         event_type: "export.word_downloaded",
-        actor_id: DEMO_ACTOR_ID,
+        actor_id: (await actorId()),
         actor_type: "user",
         correlation_id: `export-${rfp_id}`,
         related_object_type: requirement_ids.length === 1 ? "requirement" : "export_file",

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, reviewIntake } from "@/lib/intake/intake";
@@ -62,7 +62,7 @@ export async function createIntake(formData: FormData): Promise<ActionResult> {
     portal: { name: cleanLine(formData.get("portal_name")) || null, url: cleanLine(formData.get("portal_url"), 2048) || null },
     notes: String(formData.get("notes") ?? "").trim() || null,
     files,
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
   });
 
   findDuplicateCandidates(db, row.intake_event_id);
@@ -96,7 +96,7 @@ export async function review(formData: FormData): Promise<ActionResult> {
   if (outcome === "converted_to_rfp_opportunity" || outcome === "added_to_rfp") {
     return { ok: false, error: "That outcome moves files, so it has its own fields. Pick it again and fill them in." };
   }
-  const reviewed_by = DEMO_ACTOR_ID;
+  const reviewed_by = (await acting());
   const reason = String(formData.get("reason") ?? "").trim();
   // Set-aside M17: a routed item goes to someone by name.
   const routed_to = String(formData.get("routed_to") ?? "").trim();
@@ -131,7 +131,7 @@ export async function addToRfp(formData: FormData): Promise<ActionResult> {
   const rfp_id = String(formData.get("rfp_id") ?? "");
   if (!rfp_id) return { ok: false, error: "Pick the RFP this belongs to." };
   try {
-    const r = await addIntakeToRfp(getDb(), { intake_event_id, rfp_id, added_by: DEMO_ACTOR_ID, reason: String(formData.get("reason") ?? "").trim() || null });
+    const r = await addIntakeToRfp(getDb(), { intake_event_id, rfp_id, added_by: (await acting()), reason: String(formData.get("reason") ?? "").trim() || null });
     // An addendum's files re-run the inventory, as adding files on Package does.
     if (r.files > 0) continueChain(getDb(), gateway, r.rfp_id, "files_added");
     refresh(intake_event_id);
@@ -150,7 +150,7 @@ export async function convert(formData: FormData): Promise<ActionResult> {
   const lob = String(formData.get("line_of_business") ?? "");
   const entity = String(formData.get("entity") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
-  const converted_by = DEMO_ACTOR_ID;
+  const converted_by = (await acting());
 
   if (!rfp_name) return { ok: false, error: "Name the RFP." };
   if (!issuer_name) return { ok: false, error: "Name the issuer." };
@@ -223,7 +223,7 @@ export async function importEmailFiles(formData: FormData): Promise<MailboxActio
   }
   if (emails.length === 0) return { ok: false, error: "Pick at least one .eml file.", ...EMPTY };
 
-  const summary = await importEmails(getDb(), emails, { source_channel: channel as MailboxChannel, actor_id: DEMO_ACTOR_ID, actor_type: "user" });
+  const summary = await importEmails(getDb(), emails, { source_channel: channel as MailboxChannel, actor_id: (await acting()), actor_type: "user" });
   readOnArrival(importedIds(summary));
   refresh();
   return { ok: true, imported: summary.imported, duplicates: summary.duplicates, failed: summary.failed, lines: resultLines(summary) };

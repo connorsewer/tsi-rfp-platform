@@ -6,17 +6,11 @@ import { cookies } from "next/headers";
  * Everyone shares SITE_PASSWORD and every write is attributed to the demo actor, so the app
  * can't tell who is an admin. A second password, ADMIN_PASSWORD, unlocks these edits in one
  * browser for ADMIN_HOURS. Off unless the variable is set, so a laptop copy runs as before.
- * With sign-in, `isAdmin` becomes "the signed-in person is a super admin" and nothing else moves.
+ * With sign-in on (D-089) this password no longer unlocks anything: a super admin is a role
+ * (`superAdmin()` in src/lib/shell/me.ts, which acts call). It still sets up the first account.
  */
 export const ADMIN_COOKIE = "rfx_admin";
 export const ADMIN_HOURS = 12;
-
-export interface AdminRefusal {
-  ok: false;
-  message: string;
-  /** Tells the client to ask for the admin password and try again. */
-  admin: true;
-}
 
 export const adminGateOn = (password = process.env.ADMIN_PASSWORD) => Boolean(password);
 
@@ -41,9 +35,4 @@ export function passwordMatches(given: string, password = process.env.ADMIN_PASS
 export async function isAdmin(): Promise<boolean> {
   if (!adminGateOn()) return true;
   return tokenMatches((await cookies()).get(ADMIN_COOKIE)?.value);
-}
-
-/** Null when the edit may go ahead; otherwise the refusal the action returns as is. */
-export async function adminRefusal(): Promise<AdminRefusal | null> {
-  return (await isAdmin()) ? null : { ok: false, message: "Only a super admin can make this change.", admin: true };
 }

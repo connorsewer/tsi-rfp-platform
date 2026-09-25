@@ -14,7 +14,7 @@ export type GateResult = "open" | "allowed" | "challenge";
 
 export function checkSiteGate(pathname: string, authorization: string | null, password = process.env.SITE_PASSWORD): GateResult {
   if (!password) return "open";
-  if (isReviewPath(pathname) || isAgentPath(pathname) || pathname === HEALTH_PATH) return "open";
+  if (isReviewPath(pathname) || isAgentPath(pathname) || pathname === HEALTH_PATH || pathname.startsWith("/welcome/")) return "open";
   return hasSiteAccess(authorization, password) ? "allowed" : "challenge";
 }
 
@@ -24,6 +24,9 @@ export function checkSiteGate(pathname: string, authorization: string | null, pa
  */
 export const AGENT_PATH = "/api/mcp";
 export const isAgentPath = (pathname: string) => pathname === AGENT_PATH;
+
+/** D-089. Signing in, and the one-time link that sets a password, open without a session. */
+export const isSignInPath = (pathname: string) => pathname === "/sign-in" || pathname.startsWith("/welcome/");
 
 /** D-107. Railway's deploy healthcheck carries no password; the route answers only "ok" or 503. */
 export const HEALTH_PATH = "/api/health";

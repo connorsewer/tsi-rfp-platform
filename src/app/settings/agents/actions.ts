@@ -7,7 +7,7 @@ import { decideRequest } from "@/lib/agent/requests";
 import type { OpKind } from "@/lib/agent/ops";
 import type { Playbook } from "@/lib/agent/playbooks";
 import { removeHook, removeRoutine, sendTest, setHook, setRoutine } from "@/lib/agent/routines";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 export type KeyActionResult = { ok: true; key: string; name: string } | { ok: false; error: string };
 
@@ -16,25 +16,25 @@ export async function createKeyAction(formData: FormData): Promise<KeyActionResu
   const lanes = formData.getAll("lanes").map(String) as OpKind[];
   const result = createAgentKey(getDb(), {
     name: String(formData.get("name") ?? ""),
-    on_behalf_of: DEMO_ACTOR_ID,
+    on_behalf_of: (await acting()),
     lanes,
     daily_cap_usd: Number(formData.get("cap") ?? "1"),
     days: Number(formData.get("days") ?? "7"),
-    created_by: DEMO_ACTOR_ID,
+    created_by: (await acting()),
   });
   revalidatePath("/settings/agents");
   return result.ok ? { ok: true, key: result.key, name: result.row.name } : { ok: false, error: result.error };
 }
 
 export async function revokeKeyAction(key_id: string): Promise<{ ok: boolean; message: string }> {
-  const done = revokeAgentKey(getDb(), key_id, DEMO_ACTOR_ID);
+  const done = revokeAgentKey(getDb(), key_id, (await acting()));
   revalidatePath("/settings/agents");
   return done ? { ok: true, message: "Revoked. The agent can't connect with that key any more." } : { ok: false, message: "That key is already revoked." };
 }
 
 /** A person closes an agent's request: approve its answers, mark it done, or decline it. */
 export async function decideRequestAction(input: { request_id: string; decision: "approve" | "done" | "decline"; note?: string }): Promise<{ ok: boolean; message: string }> {
-  const result = decideRequest(getDb(), { ...input, actor_id: DEMO_ACTOR_ID });
+  const result = decideRequest(getDb(), { ...input, actor_id: (await acting()) });
   revalidatePath("/settings/agents");
   revalidatePath("/today");
   if (!result.ok) return { ok: false, message: result.error };
@@ -49,19 +49,20 @@ export async function decideRequestAction(input: { request_id: string; decision:
 type Result = { ok: boolean; message: string; secret?: string | null };
 
 export async function setHookAction(input: { key_id: string; url: string; format: "signed_json" | "claude_routine"; token?: string }): Promise<Result> {
-  const res = setHook(getDb(), { ...input, actor_id: DEMO_ACTOR_ID });
+  const res = setHook(getDb(), { ...input, actor_id: (await acting()) });
   revalidatePath("/settings/agents");
   if (!res.ok) return { ok: false, message: res.error };
   return { ok: true, message: "Saved. Send a test to check it.", secret: res.secret };
 }
 
 export async function removeHookAction(key_id: string): Promise<Result> {
-  const done = removeHook(getDb(), key_id, DEMO_ACTOR_ID);
+  const done = removeHook(getDb(), key_id, (await acting()));
   revalidatePath("/settings/agents");
   return done ? { ok: true, message: "Removed. Nothing will wake this agent." } : { ok: false, message: "There was no address to remove." };
 }
 
 export async function testHookAction(key_id: string): Promise<Result> {
+  await acting();
   const res = sendTest(getDb(), key_id);
   revalidatePath("/settings/agents");
   return res.ok ? { ok: true, message: "Test queued. It goes out within a minute." } : { ok: false, message: res.error ?? "Couldn't queue a test." };
@@ -70,11 +71,11 @@ export async function testHookAction(key_id: string): Promise<Result> {
 export async function setRoutineAction(input: { key_id: string; playbook: Playbook; on: boolean; at_time?: string; days?: number[] }): Promise<Result> {
   const db = getDb();
   if (!input.on) {
-    removeRoutine(db, input.key_id, input.playbook, DEMO_ACTOR_ID);
+    removeRoutine(db, input.key_id, input.playbook, (await acting()));
     revalidatePath("/settings/agents");
     return { ok: true, message: "Turned off." };
   }
-  const res = setRoutine(db, { key_id: input.key_id, playbook: input.playbook, at_time: input.at_time, days: input.days, actor_id: DEMO_ACTOR_ID });
+  const res = setRoutine(db, { key_id: input.key_id, playbook: input.playbook, at_time: input.at_time, days: input.days, actor_id: (await acting()) });
   revalidatePath("/settings/agents");
   return res.ok ? { ok: true, message: "Saved." } : { ok: false, message: res.error };
 }

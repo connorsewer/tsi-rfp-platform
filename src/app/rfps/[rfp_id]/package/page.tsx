@@ -20,7 +20,7 @@ import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import { formatBytes } from "@/lib/ingest/upload-limits";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
@@ -47,6 +47,7 @@ function fileList(files: { original_filename: string; note: string | null }[]): 
  * the file table on the right; a file's text opens in the evidence panel.
  */
 export default async function FilesPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/package">) {
+  const signed = await me();
   const { rfp_id } = await params;
   // "Note as a gap" on a suspected-missing line: the attestation opens with that name in its known gaps.
   const gapParam = (await searchParams).gap;
@@ -152,7 +153,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               <AttestSheet
                 key={gap ?? "attest"}
                 rfpId={rfp_id}
-                actorId={DEMO_ACTOR_ID}
+                actorId={signed.actorId}
                 defaults={defaults}
                 submit={attest}
                 defaultOpen={attestOpen}
@@ -183,7 +184,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                       <span className="min-w-0 flex-1">
                         {name}
                         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-meta">
-                          <AddFilesDialog rfpId={rfp_id} actorId={DEMO_ACTOR_ID} submit={addFiles} defaultNote={name} asLink />
+                          <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} defaultNote={name} asLink />
                           {noted ? <span className="text-muted-foreground">Noted as a gap</span> : <TextLink href={`?gap=${encodeURIComponent(name)}`}>Note as a gap</TextLink>}
                         </span>
                       </span>
@@ -202,7 +203,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             meta={items.length}
             actions={
               <>
-                <AddFilesDialog rfpId={rfp_id} actorId={DEMO_ACTOR_ID} submit={addFiles} />
+                <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} />
                 <RunExtraction rfpId={rfp_id} start={inventory} running={isJobLive(latestStepJob(db, rfp_id, "inventory"))} label={items.length ? "Run inventory again" : "Run inventory"} />
               </>
             }

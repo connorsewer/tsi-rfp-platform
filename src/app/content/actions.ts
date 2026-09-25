@@ -9,7 +9,7 @@ import { judge } from "@/lib/ai-gateway/judge";
 import { randomUUID } from "node:crypto";
 import { acceptOwnerSuggestions, suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
 import { domainTagsFor } from "@/lib/retrieve/domains";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { startCleanup } from "@/lib/library/cleanup-run";
 
 /** A hand-written entry. Topics come from its words, the same keyword table the import uses. */
@@ -18,7 +18,7 @@ export async function createEntry(input: { title: string; body: string }): Promi
     title: input.title,
     body: input.body,
     domain_tags: domainTagsFor("", `${input.title} ${input.body}`),
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
   });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath("/content");
@@ -29,7 +29,7 @@ export async function createEntry(input: { title: string; body: string }): Promi
 export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boolean; message: string; href?: string }> {
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the edited .docx." };
-  const r = await importEditedDocument(getDb(), { rfp_id: null, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), actor_id: DEMO_ACTOR_ID });
+  const r = await importEditedDocument(getDb(), { rfp_id: null, file_name: file.name, buffer: Buffer.from(await file.arrayBuffer()), actor_id: (await acting()) });
   if (!r.ok) return { ok: false, message: r.message };
   revalidatePath("/content");
   const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
@@ -37,7 +37,7 @@ export async function uploadLibraryCopy(formData: FormData): Promise<{ ok: boole
 }
 
 export async function decideLibraryChange(input: { change_id: string; decision: "accepted" | "rejected" }): Promise<{ ok: boolean; message: string }> {
-  const r = decideChange(getDb(), { change_id: input.change_id, decision: input.decision, actor_id: DEMO_ACTOR_ID });
+  const r = decideChange(getDb(), { change_id: input.change_id, decision: input.decision, actor_id: (await acting()) });
   revalidatePath("/content", "layout");
   return { ok: r.ok, message: r.message };
 }
@@ -52,7 +52,7 @@ export async function decideInboxCandidate(input: {
   note?: string;
 }): Promise<{ ok: boolean; message: string; id?: string }> {
   const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : input.as === "update" ? ({ as: "update" } as const) : ({ as: "new" } as const);
-  const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: DEMO_ACTOR_ID, text: input.text, title: input.title });
+  const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: (await acting()), text: input.text, title: input.title });
   revalidatePath("/content", "layout");
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
 }
@@ -67,7 +67,7 @@ export async function suggestedEntriesFor(person_id: string): Promise<SuggestedE
  * with ids (L-18), only the entries left ticked.
  */
 export async function acceptSuggestedOwners(person_id: string, content_item_ids?: string[]): Promise<{ ok: boolean; message: string }> {
-  const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: DEMO_ACTOR_ID, content_item_ids });
+  const r = acceptOwnerSuggestions(getDb(), { person_id, actor_id: (await acting()), content_item_ids });
   if (!r.ok) return { ok: false, message: r.message };
   revalidatePath("/content");
   revalidatePath("/content/owners");
