@@ -22,6 +22,7 @@ import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import type { ArtifactView, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
@@ -187,14 +188,16 @@ export function RequirementsView({
         <p className="text-table text-muted-foreground tabular-nums">
           {/* Audit RF-36: counts a reader acts on, in plain words. */}
           {f.requirements} requirements · {f.questions} to answer ·{" "}
-          {f.unresolved === 0 ? `${f.gates} gates` : <span className="font-semibold text-foreground">{f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}</span>}
+          {/* Audit FX-04c, U3-24: what a gate is sits on the count itself rather than a paragraph under it. */}
+          <Tooltip>
+            <TooltipTrigger className={cn("rounded-xs underline decoration-dotted underline-offset-4 outline-none focus-visible:focus-ring", f.unresolved > 0 && "font-semibold text-foreground")}>
+              {f.unresolved === 0 ? `${f.gates} gates` : f.unresolved === f.gates ? `${f.gates} open gates` : `${f.unresolved} of ${f.gates} gates open`}
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-sm text-meta">
+              A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
+            </TooltipContent>
+          </Tooltip>
         </p>
-        {/* Audit FX-04c: say what a gate is where one is first met, while any are still open. */}
-        {f.unresolved > 0 && (
-          <p className="max-w-measure text-meta text-pretty text-muted-foreground">
-            A gate is a must-have that can rule TSI out on its own, like a license, a bond or a certification. A person passes or fails each one before the pursue decision.
-          </p>
-        )}
         {f.questions > 0 && <LibraryCoverage rfpId={rfpId} coverage={data.coverage} read={readCoverage} onPick={(level) => void setP({ library: level, filter: null })} />}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Segmented
@@ -205,7 +208,8 @@ export function RequirementsView({
           />
           {p.filter !== "artifacts" && (
             <>
-              <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />
+              {/* Audit U3-24: no Kind filter when every requirement is the same kind. */}
+              {(varies.kind || p.kind) && <FacetMenu name="Kind" value={p.kind} options={KINDS} onChange={(v) => void setP({ kind: v })} />}
               <FacetMenu name="How required" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
               {data.coverage?.at && (
                 <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
