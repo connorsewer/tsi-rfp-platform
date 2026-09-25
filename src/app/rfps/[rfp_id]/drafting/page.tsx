@@ -25,6 +25,8 @@ import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
 import { RedraftButton } from "@/components/write/redraft-button";
+import { RevisedLine, ReviseButton, RevisionNotes, type NoteLine } from "@/components/write/revise-answer";
+import { kindsPhrase, revisedFrom, revisionNotes } from "@/lib/draft/revise";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { VersionSelect } from "@/components/write/version-select";
@@ -65,7 +67,7 @@ import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { approveCleanAnswersAction, draftOneAnswer, draftRemainingAnswers, startFromLastTimeAction, stopDraftingRun } from "./actions";
+import { approveCleanAnswersAction, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { checkedVersions } from "@/lib/governance/run";
@@ -194,6 +196,21 @@ export default async function WriteAnswersPage({
     ? `${decline.reason_code === "no_relevant_source" ? "Drafting found no library entry that matches this question, so nothing was written." : `The drafter read the closest library entries and stopped: “${decline.reason.replace(/[.\s]+$/, "")}.”`} Last tried ${day(decline.at)}.`
     : null;
   const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;
+  // D-115: what asks the latest version to change, and whether it is itself a revision.
+  const isLatest = !!item && item.version === detail.latestVersion;
+  const asksForChange: NoteLine[] = (isLatest ? revisionNotes(db, r.requirement_id) : []).map((n) => ({
+    key: n.id,
+    who:
+      n.kind === "sent_back"
+        ? `Sent back by ${actorName(n.by ?? "", rosterNames)}`
+        : n.kind === "expert_reply"
+          ? `${n.by ? actorName(n.by, rosterNames) : "The expert"} replied`
+          : n.kind === "buyer_answer"
+            ? "The buyer answered"
+            : null,
+    quote: n.quote ?? "",
+  }));
+  const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
   // Audit W-08: the expert questions on this question, and what came back.
   const asks: ExpertAsk[] = smeView(db, rfp_id)
     .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
@@ -464,7 +481,9 @@ export default async function WriteAnswersPage({
                         </Settle>
                       )}
 
-                    {sentBack && (
+                    {asksForChange.length > 0 ? (
+                      <RevisionNotes rfpId={rfp_id} requirementId={r.requirement_id} notes={asksForChange} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />
+                    ) : sentBack && (
                       <p className="-mb-3 text-table text-pretty text-attention">
                         Sent back by {actorName(sentBack.actor_id, rosterNames)} on {day(sentBack.at)}
                         {sentBack.reason ? `: “${sentBack.reason.replace(/[.\s]+$/, "")}.”` : "."} Edit it or redraft it, and it comes back for review.
@@ -493,6 +512,8 @@ export default async function WriteAnswersPage({
                           </span>
                         )}
                         <span className="flex-1" />
+                        {revision && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
+                        {isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
                         {item.version === detail.latestVersion && (
                           <RedraftButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} run={draftOneAnswer} />
                         )}

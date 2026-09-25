@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { draftResponse, draftingRefusal } from "@/lib/draft/draft";
+import { draftResponse, draftVersions, draftingRefusal } from "@/lib/draft/draft";
+import { personNote, revisedFrom, revisionNotes } from "@/lib/draft/revise";
+import { restoreVersion } from "@/lib/review/states";
 import { checkInBackground } from "@/lib/draft/check-answer";
 import { eq } from "drizzle-orm";
 import { response_items } from "@/lib/domain/schema";
@@ -92,4 +94,48 @@ export async function approveCleanAnswersAction(rfp_id: string): Promise<DraftAc
   return approved
     ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as Nikki Parker, each on its own record.` }
     : { ok: false, message: "None could be approved. Open them one at a time." };
+}
+
+/**
+ * D-115. Revise with a note: the next version of the answer as it stands, changing what the
+ * notes on it ask (send-back, expert reply, buyer answer, the limit) and what the writer typed.
+ * The checks read it after, as after a draft.
+ */
+export async function reviseAnswer(rfp_id: string, fd: FormData): Promise<DraftActionResult> {
+  const requirement_id = String(fd.get("requirement_id") ?? "");
+  if (!requirement_id) return { ok: false, message: "Pick a question first." };
+  const db = getDb();
+  try {
+    const actor_id = await acting();
+    const typed = personNote(String(fd.get("note") ?? ""), actor_id);
+    const notes = [...revisionNotes(db, requirement_id), ...(typed ? [typed] : [])];
+    if (!notes.length) return { ok: false, message: "Say what to change. Nothing on this answer asks for a change yet." };
+    const drafted = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: `revise-${requirement_id}-${Date.now()}`, revise: { notes } });
+    revalidatePath(`/rfps/${rfp_id}/drafting`);
+    if (drafted.status !== "ok" || !drafted.response_item) return { ok: false, message: drafted.reason ?? "No revision." };
+    checkInBackground(db, gateway, drafted.response_item.response_item_id);
+    return { ok: true, message: `Revised into version ${drafted.response_item.version}. The checks are reading it now; Undo puts the previous words back.` };
+  } catch (err) {
+    return { ok: false, message: plainError(err) };
+  }
+}
+
+/** D-115. Undo a revision: the version it revised comes back as the next version. */
+export async function undoRevision(rfp_id: string, response_item_id: string): Promise<DraftActionResult> {
+  const db = getDb();
+  try {
+    const actor_id = await acting();
+    const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
+    const from = item && revisedFrom(db, item.response_item_id);
+    if (!item || !from) return { ok: false, message: "This version isn't a revision." };
+    const older = draftVersions(db, rfp_id, item.requirement_id).find((v) => v.version === from.from_version);
+    if (!older) return { ok: false, message: `Version ${from.from_version} is gone.` };
+    const r = restoreVersion(db, { response_item_id: older.response_item_id, actor_id });
+    revalidatePath(`/rfps/${rfp_id}/drafting`);
+    if (!r.ok) return { ok: false, message: r.error };
+    checkInBackground(db, gateway, r.response_item.response_item_id);
+    return { ok: true, message: `Version ${from.from_version}'s words are back, as version ${r.response_item.version}.` };
+  } catch (err) {
+    return { ok: false, message: plainError(err) };
+  }
 }
