@@ -15,6 +15,7 @@ import { PRIORITY_FORMULA, PRIORITY_LEVELS, RISK_EXPLAIN } from "@/lib/shell/pri
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
@@ -24,24 +25,25 @@ const features = tableFeatures({ columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, PortfolioRow>();
 
 /**
- * Widths and alignment. Fixed layout: the header row sets the widths. Audit 2 SH-06: Tier, Gates
- * and SME step aside below an 80rem container, so Name keeps room and nothing scrolls sideways.
+ * Widths, drop points and alignment. Fixed layout: the header row sets the widths. Audit 2 SH-06
+ * and IX-47: Tier, Gates and SME step aside below an 80rem container, then Next action and Owner,
+ * so Name keeps room and nothing scrolls sideways. The optional columns are a table the user
+ * widened on purpose, so they keep their width and the frame scrolls.
  */
-const NARROW = "@max-[80rem]:hidden";
-const COL: Record<string, { th: string; td?: string }> = {
-  priority: { th: "w-[104px]" },
-  name: { th: "w-auto" },
-  owner: { th: "w-[120px]" },
-  state: { th: "w-[160px]" },
-  tier: { th: `w-[96px] ${NARROW}`, td: NARROW },
-  deadline: { th: "w-[176px]", td: "tabular-nums" },
-  next: { th: "w-[196px]" },
-  gates: { th: `w-[56px] text-right ${NARROW}`, td: `text-right tabular-nums ${NARROW}` },
-  sme: { th: `w-[48px] text-right ${NARROW}`, td: `text-right tabular-nums ${NARROW}` },
-  package: { th: "w-[140px]" },
-  milestones: { th: "w-[88px] text-right", td: "text-right tabular-nums" },
-  spend: { th: "w-[96px] text-right", td: "text-right tabular-nums" },
-  menu: { th: "w-[44px] !px-1", td: "!px-1 text-right" },
+const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?: string }> = {
+  priority: { w: "w-[104px]" },
+  name: { w: "w-auto" },
+  owner: { w: "w-[120px]", hide: "4xl" },
+  state: { w: "w-[160px]" },
+  tier: { w: "w-[96px]", hide: "7xl" },
+  deadline: { w: "w-[176px]", td: "tabular-nums" },
+  next: { w: "w-[196px]", hide: "5xl" },
+  gates: { w: "w-[56px]", hide: "7xl", numeric: true },
+  sme: { w: "w-[48px]", hide: "7xl", numeric: true },
+  package: { w: "w-[140px]" },
+  milestones: { w: "w-[88px]", numeric: true },
+  spend: { w: "w-[96px]", numeric: true },
+  menu: { w: "w-[44px] !px-1", td: "!px-1 text-right" },
 };
 
 const Count = ({ n, unit }: { n: number; unit: string }) =>
@@ -260,56 +262,42 @@ export function PortfolioTable({
 }) {
   const columns = useColumns(nowIso, acts);
   const table = useTable({ features, columns, data: rows, getRowId: (r) => r.rfp_id, state: { columnVisibility: visible } });
+  const widened = OPTIONAL_COLUMNS.some((c) => visible[c]);
   return (
-    <table className="w-full min-w-[930px] @min-[80rem]:min-w-[1110px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label="RFPs in priority order">
+    <Table scroll={widened ? "x" : "page"} fixed inset="page" frameClassName="border-t border-border @max-2xl:hidden" className={cn("tabular-nums", widened && "min-w-[1110px]")} aria-label="RFPs in priority order">
       <caption className="sr-only">RFPs in priority order. {PRIORITY_FORMULA}</caption>
-      <thead>
+      <TableHeader sticky>
         {table.getHeaderGroups().map((group) => (
-          <tr key={group.id}>
-            {group.headers.map((header) => (
-              <th
-                key={header.id}
-                scope="col"
-                className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground", COL[header.column.id]?.th)}
-              >
-                <table.FlexRender header={header} />
-              </th>
-            ))}
-          </tr>
+          <TableRow key={group.id}>
+            {group.headers.map((header) => {
+              const c = COL[header.column.id];
+              return (
+                <TableHead key={header.id} hide={c?.hide} numeric={c?.numeric} className={c?.w}>
+                  <table.FlexRender header={header} />
+                </TableHead>
+              );
+            })}
+          </TableRow>
         ))}
-      </thead>
-      <tbody>
+      </TableHeader>
+      <TableBody>
         {table.getRowModel().rows.map((row, index) => {
           const selected = row.id === selectedId;
           return (
-            <tr
-              key={row.id}
-              data-index={index}
-              aria-current={selected || undefined}
-              data-selected={selected || undefined}
-              onClick={(e) => {
-                if ((e.target as HTMLElement).closest("a,button,[role=menu]")) return;
-                onOpen(row.id);
-              }}
-              className="group cursor-pointer transition-colors duration-(--dur-1) hover:bg-surface-hover data-selected:bg-surface-selected"
-            >
-              {row.getVisibleCells().map((cell, ci) => (
-                <td
-                  key={cell.id}
-                  className={cn(
-                    "max-w-0 border-b border-border px-(--cell-px) py-2 align-top whitespace-nowrap",
-                    COL[cell.column.id]?.td,
-                    ci === 0 && "group-data-selected:shadow-[inset_2px_0_0_var(--activity)]",
-                  )}
-                >
-                  <table.FlexRender cell={cell} />
-                </td>
-              ))}
-            </tr>
+            <TableRow key={row.id} data-index={index} aria-current={selected || undefined} selected={selected} onOpen={() => onOpen(row.id)}>
+              {row.getVisibleCells().map((cell) => {
+                const c = COL[cell.column.id];
+                return (
+                  <TableCell key={cell.id} top hide={c?.hide} numeric={c?.numeric} className={cn("max-w-0 py-2 whitespace-nowrap", c?.td)}>
+                    <table.FlexRender cell={cell} />
+                  </TableCell>
+                );
+              })}
+            </TableRow>
           );
         })}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 

@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableFullRow, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { FieldView } from "@/lib/extract/fields-view";
 import { cn } from "@/lib/utils";
@@ -105,56 +106,56 @@ export function FieldsView({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 sm:px-6">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-4 pb-3 @2xl:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
           {fields.length
             ? `${fields.length - missing} of ${fields.length} found · ${confirmed} confirmed${needs > missing ? ` · ${needs - missing} to settle` : ""}`
             : "Only a found field above the confidence bar reaches the RFP on its own."}
         </p>
-        <div className="@min-[40rem]:ml-auto">{toolbar}</div>
+        <div className="@2xl:ml-auto">{toolbar}</div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        {fields.length === 0 ? (
-          <EmptyState variant="panel" className="px-4 sm:px-6" title="Nothing extracted yet" body="Attest the package, then run extraction." />
-        ) : (
-          <table className="w-full table-fixed @min-[40rem]:min-w-[640px] border-separate border-spacing-0 text-table tabular-nums" aria-label="Extracted fields">
-            <thead>
-              <tr>
-                {[
-                  ["Field", "w-[8.5rem] pl-4 sm:pl-6 @min-[40rem]:w-[200px]"],
-                  ["Value", "w-auto"],
-                  ["Confidence", "w-[148px] @max-[46rem]:hidden"],
-                  ["Status", "w-[7.5rem] @min-[40rem]:w-[200px]"],
-                  ...(showSource ? [["Source", "w-[132px] pr-6 @max-[40rem]:hidden"]] : []),
-                ].map(([h, c]) => (
-                  <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground", c)}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {listed.map((f, i) => {
-                const on = f.id === active;
-                const value = shown(f);
-                const firstMissing = f.status === "missing" && listed[i - 1]?.status !== "missing";
-                return (
-                  <Fragment key={f.id}>
+      {fields.length === 0 ? (
+        <div className="min-h-0 flex-1 overflow-auto border-t border-border">
+          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing extracted yet" body="Attest the package, then run extraction." />
+        </div>
+      ) : (
+        <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">
+          <TableHeader sticky>
+            <TableRow>
+              <TableHead className="w-[8.5rem] @2xl:w-[200px]">Field</TableHead>
+              <TableHead className="w-auto">Value</TableHead>
+              <TableHead hide="3xl" className="w-[148px]">
+                Confidence
+              </TableHead>
+              <TableHead className="w-[7.5rem] @2xl:w-[200px]">Status</TableHead>
+              {showSource && (
+                <TableHead hide="2xl" className="w-[132px]">
+                  Source
+                </TableHead>
+              )}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {listed.map((f, i) => {
+              const on = f.id === active;
+              const value = shown(f);
+              const firstMissing = f.status === "missing" && listed[i - 1]?.status !== "missing";
+              return (
+                <Fragment key={f.id}>
                   {firstMissing && missing > 1 && !open && (
-                    <tr>
-                      <td colSpan={columns + 1} className="h-(--row-h) border-b border-border px-(--cell-px) pl-4 sm:pl-6">
+                    <TableFullRow colSpan={columns + 1}>
                         <button type="button" onClick={() => setShowMissing(false)} className="rounded-xs text-meta text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
                           Hide the {missing} fields not in the package
                         </button>
-                      </td>
-                    </tr>
+                    </TableFullRow>
                   )}
                   {/* CS-13: a row is a tab stop and opens on Enter or Space, not only on a click. */}
-                  <tr
+                  <TableRow
                     data-row={f.id}
                     tabIndex={0}
+                    selected={on}
                     aria-current={f.id === p.field || undefined}
-                    onClick={() => openRow(f.id)}
+                    onOpen={() => openRow(f.id)}
                     onFocus={() => setCursor(f.id)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
@@ -163,51 +164,48 @@ export function FieldsView({
                         openRow(f.id);
                       }
                     }}
-                    className={cn("cursor-pointer outline-none focus-visible:focus-ring focus-visible:-outline-offset-2", on ? "bg-surface-selected" : "hover:bg-surface-hover")}
+                    className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
                   >
-                    <td className={cn("h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-4 whitespace-nowrap sm:pl-6", on && "shadow-[inset_2px_0_0_var(--activity)]")}>{fieldLabel(f.name)}</td>
-                    <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
+                    <TableCell className="max-w-0 truncate whitespace-nowrap">{fieldLabel(f.name)}</TableCell>
+                    <TableCell className={cn("max-w-0 truncate whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? (f.status === "missing" ? "Not in the package" : "Not found")}
-                    </td>
-                    <td className="border-b border-border px-(--cell-px) whitespace-nowrap @max-[46rem]:hidden">
+                    </TableCell>
+                    <TableCell hide="3xl" className="whitespace-nowrap">
                       {/* Once a person confirmed the value, the model's confidence says nothing more. */}
                       {f.status === "missing" || f.status === "human_confirmed" ? null : <ConfidenceMeter value={f.confidence} />}
-                    </td>
-                    <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) whitespace-nowrap">
+                    </TableCell>
+                    <TableCell className="max-w-0 overflow-hidden whitespace-nowrap">
                       {/* The value cell already says "Not in the package"; the status column carries only real states. */}
                       {f.status === "missing" ? null : <StatusChip f={f} />}
-                    </td>
+                    </TableCell>
                     {showSource && (
-                    <td className="max-w-0 truncate border-b border-border px-(--cell-px) pr-6 whitespace-nowrap @max-[40rem]:hidden" onClick={(e) => f.citations.length && e.stopPropagation()}>
-                      {f.citations.length ? (
-                        <>
-                          <Citation packageItemId={f.citations[0].package_item_id} locator={f.citations[0].locator}>
-                            {f.citations[0].locator}
-                          </Citation>
-                          {f.citations.length > 1 && <span className="text-meta text-muted-foreground"> +{f.citations.length - 1}</span>}
-                        </>
-                      ) : (
-                        f.status !== "missing" && <span className="text-tertiary">Not cited</span>
-                      )}
-                    </td>
+                      <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
+                        {f.citations.length ? (
+                          <>
+                            <Citation packageItemId={f.citations[0].package_item_id} locator={f.citations[0].locator}>
+                              {f.citations[0].locator}
+                            </Citation>
+                            {f.citations.length > 1 && <span className="text-meta text-muted-foreground"> +{f.citations.length - 1}</span>}
+                          </>
+                        ) : (
+                          f.status !== "missing" && <span className="text-tertiary">Not cited</span>
+                        )}
+                      </TableCell>
                     )}
-                  </tr>
-                  </Fragment>
-                );
-              })}
-              {missing > 0 && !missingOpen && (
-                <tr>
-                  <td colSpan={columns + 1} className="h-(--row-h) border-b border-border px-(--cell-px) pl-4 sm:pl-6">
-                    <button type="button" onClick={() => setShowMissing(true)} className="rounded-xs text-left text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
-                      {missing === 1 ? "1 more field isn\u2019t" : `${missing} more fields aren\u2019t`} in the package: {fields.filter((f) => f.status === "missing").map((f) => fieldLabel(f.name)).join(", ")}
-                    </button>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        )}
-      </div>
+                  </TableRow>
+                </Fragment>
+              );
+            })}
+            {missing > 0 && !missingOpen && (
+              <TableFullRow colSpan={columns + 1}>
+                  <button type="button" onClick={() => setShowMissing(true)} className="rounded-xs text-left text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
+                    {missing === 1 ? "1 more field isn\u2019t" : `${missing} more fields aren\u2019t`} in the package: {fields.filter((f) => f.status === "missing").map((f) => fieldLabel(f.name)).join(", ")}
+                  </button>
+              </TableFullRow>
+            )}
+          </TableBody>
+        </Table>
+      )}
 
       {open && (
         <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} onClose={() => openRow(null)}>

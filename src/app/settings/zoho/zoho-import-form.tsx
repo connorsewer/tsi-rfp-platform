@@ -115,8 +115,8 @@ export function ZohoImportForm() {
               <Table aria-label="Records skipped or matched to RFPs already in the app">
                 <TableHeader>
                   <TableRow>
-                    <TableHead scope="col">Zoho record</TableHead>
-                    <TableHead scope="col">What happens</TableHead>
+                    <TableHead>Zoho record</TableHead>
+                    <TableHead>What happens</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
