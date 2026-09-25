@@ -9,6 +9,18 @@ import { proseText } from "@/lib/text/rich";
 /** Citation markers the drafter leaves in the text, e.g. "[3f80…-…]". */
 const MARKER = /\[[0-9a-f]{8}-[0-9a-f-]{27}(?:\s*[;,]\s*[0-9a-f]{8}-[0-9a-f-]{27})*\]/g;
 
+const ID = String.raw`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`;
+const PAREN_MARKER = new RegExp(String.raw`\((${ID}(?:\s*[;,]\s*${ID})*)\)`, "gi");
+
+/**
+ * DT-5: now and then the drafter cites in parentheses, "(3f80…)", which no reader turns into a
+ * citation, so the raw id showed in the answer and in what a person copied. Ids in parentheses
+ * become the bracket marker every reader knows. Pure.
+ */
+export function bracketMarkers(text: string): string {
+  return text.replace(PAREN_MARKER, (_m, ids: string) => `[${ids.toLowerCase()}]`);
+}
+
 /** Words that carry no claim. */
 const STOP = new Set(
   "a an and are as at be been by can for from has have in into is it its of on or our over such that the their them these this those to was we were which will with within who whom tsi tsi's".split(" "),

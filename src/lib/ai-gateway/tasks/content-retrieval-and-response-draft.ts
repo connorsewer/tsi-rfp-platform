@@ -38,7 +38,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
         required: [
           "Answer every part of the requirement.",
           "Use the client's terminology without changing what TSI actually commits to.",
-          "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only.",
+          "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only, in square brackets right after it: [id] or [id; id], never in parentheses.",
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],

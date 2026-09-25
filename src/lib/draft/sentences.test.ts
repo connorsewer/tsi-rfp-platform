@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerSentences, bestPassage, contentWords, isNewText } from "./sentences";
+import { answerSentences, bestPassage, contentWords, isNewText, bracketMarkers } from "./sentences";
 
 describe("answerSentences", () => {
   it("splits prose, drops marks, markers, lead-ins and fragments", () => {
@@ -32,5 +32,16 @@ describe("bestPassage", () => {
 
   it("ignores words that carry no claim", () => {
     expect(contentWords("The TSI team will be there for the client")).toEqual(["team", "there", "client"]);
+  });
+});
+
+describe("bracketMarkers (DT-5)", () => {
+  const a = "9d4bc1b3-dbb6-4856-bb5b-b9a5b42df36d";
+  const b = "a80f7864-60c7-4ab9-b25d-77436a55adf0";
+  it("turns ids cited in parentheses into bracket markers", () => {
+    expect(bracketMarkers(`It holds a licence (${a}). And more (${a}; ${b}).`)).toBe(`It holds a licence [${a}]. And more [${a}; ${b}].`);
+  });
+  it("leaves brackets and ordinary parentheses alone", () => {
+    expect(bracketMarkers(`Yes [${a}] (see Schedule A).`)).toBe(`Yes [${a}] (see Schedule A).`);
   });
 });

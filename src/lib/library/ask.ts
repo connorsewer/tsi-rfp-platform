@@ -8,6 +8,7 @@ import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
 import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
 import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
+import { bracketMarkers } from "@/lib/draft/sentences";
 
 /**
  * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
@@ -114,7 +115,7 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
   if (run.output.status !== "ok" || !run.output.result) return { refused: run.output.failure?.summary ?? "The library doesn't answer this safely. Ask the entry's owner." };
   const out = run.output.result;
   return {
-    text: out.response_text,
+    text: bracketMarkers(out.response_text),
     sources: ordered.map((r, i) => ({ content_item_id: r.content_item_id, rank: i + 1 })),
     open_questions: out.open_questions,
     cost_usd,
