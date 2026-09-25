@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
-import { smeReplyNote, type SmeReplyNote, type SmeReplyRead } from "./sme-check";
+import { smeReplyNote, type SmeReplyRead } from "./sme-check";
+import type { SmeRow } from "./sme-rows";
 
 /**
  * write-sme.md (WO-UI-25). One row per expert question on the RFP with what the list
@@ -11,61 +12,7 @@ import { smeReplyNote, type SmeReplyNote, type SmeReplyRead } from "./sme-check"
  * record and the answer record. Read-only.
  */
 
-export const SME_FILTERS = [
-  { key: "all", label: "All", empty: "No expert questions on this RFP." },
-  { key: "approval", label: "Needs approval", empty: "Nothing is waiting for dispatch approval." },
-  { key: "waiting", label: "Waiting", empty: "Nothing is waiting on an expert." },
-  { key: "overdue", label: "Overdue", empty: "Nothing is overdue." },
-  { key: "answered", label: "Answered", empty: "No answers recorded yet." },
-] as const;
-export type SmeFilter = (typeof SME_FILTERS)[number]["key"];
-
-export interface SmeRow {
-  id: string;
-  subject: string;
-  body: string;
-  status: string;
-  domain: string;
-  due_at: string | null;
-  created_at: string;
-  requirement_id: string | null;
-  requirement_label: string | null;
-  response_item_id: string | null;
-  response_version: number | null;
-  person: { id: string; name: string; department: string | null; title: string | null; away_until: string | null } | null;
-  /** Audit E-06. Only when nobody is on file: the people Nikki can pick from, directory-listed first. */
-  candidates: Array<{ id: string; name: string; department: string | null }> | null;
-  /** D-022. Who else covers the subject area (the backup, or the owner when a backup was asked), for an overdue or away answer. */
-  alternate: { name: string; role: "backup" | "owner"; phone: string | null; email: string | null } | null;
-  /** The domain's routing today: primary owner, their backup, another owner, or nobody on file. */
-  routing: "primary" | "backup" | "fallback" | "unassigned";
-  dispatch: { by: string; at: string } | null;
-  answer: { text: string; at: string | null; by: string | null; note: SmeReplyNote | null } | null;
-}
-
-/** Overdue is a state the sweep sets, or an open question past its due time. */
-export function isOverdue(r: Pick<SmeRow, "status" | "due_at" | "answer">, now: Date): boolean {
-  if (r.answer || r.status === "answered" || r.status === "withdrawn") return false;
-  return r.status === "overdue" || (r.status === "awaiting_response" && !!r.due_at && Date.parse(r.due_at) < now.getTime());
-}
-
-export function inFilter(r: SmeRow, f: SmeFilter, now: Date): boolean {
-  switch (f) {
-    case "approval":
-      return r.status === "pending_dispatch_approval";
-    case "waiting":
-      return (r.status === "approved_for_dispatch" || r.status === "awaiting_response") && !isOverdue(r, now);
-    case "overdue":
-      return isOverdue(r, now);
-    case "answered":
-      return r.status === "answered";
-    default:
-      return r.status !== "withdrawn";
-  }
-}
-
-/** Open questions: the sub-nav count. */
-export const isOpen = (r: Pick<SmeRow, "status">) => !["answered", "withdrawn", "draft"].includes(r.status);
+export { SME_FILTERS, inFilter, isOpen, isOverdue, type SmeFilter, type SmeRow } from "./sme-rows";
 
 const ORDER: Record<string, number> = { pending_dispatch_approval: 0, overdue: 1, awaiting_response: 2, approved_for_dispatch: 2, draft: 3, answered: 4, withdrawn: 5 };
 
