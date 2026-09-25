@@ -105,12 +105,10 @@ function useColumns(nowIso: string, acts: RowActs) {
         cell: (c) => {
           const meta = PRIORITY_LEVELS.find((l) => l.level === c.getValue());
           return (
-            <span className="flex items-baseline gap-1.5" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
-              <span className="font-semibold tabular-nums">{c.getValue()}</span>
-              <span className="truncate text-meta text-muted-foreground">
-                {meta?.short}
-                <span className="sr-only">: {meta?.label}</span>
-              </span>
+            // P4 (audit U3-16): the word carries the priority; the rows are already in order, so no rank digit. "No risk" stays quiet.
+            <span className={cn("block truncate", c.getValue() === 8 ? "text-muted-foreground" : "text-foreground")} title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
+              {meta?.short}
+              <span className="sr-only">: {meta?.label}</span>
             </span>
           );
         },
@@ -320,7 +318,7 @@ export function PortfolioList({ rows, nowIso }: { rows: PortfolioRow[]; nowIso: 
               <span className="flex items-baseline gap-2">
                 <span className="min-w-0 flex-1 truncate">{r.short_name}</span>
                 <span className="shrink-0 text-meta text-muted-foreground tabular-nums" title={meta ? `${meta.label}. ${meta.explain}` : undefined}>
-                  <span className="font-semibold text-foreground">{r.priority}</span> {meta?.short}
+                  <span className={r.priority === 8 ? undefined : "text-foreground"}>{meta?.short}</span>
                 </span>
               </span>
               <span className="truncate text-meta text-muted-foreground">

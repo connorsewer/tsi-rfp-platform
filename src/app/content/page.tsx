@@ -1,8 +1,6 @@
 import { LibraryView } from "@/components/library/library-view";
 import Link from "next/link";
-import { UploadCopy } from "@/components/export/upload-copy";
-import { NewEntry } from "@/components/library/new-entry";
-import { AddDocument } from "@/components/library/add-document";
+import { AddMenu } from "@/components/library/add-menu";
 import { documentImportsFor } from "@/lib/export/upload";
 import { addDocument, createEntry, runLibraryCleanup, uploadLibraryCopy } from "./actions";
 import { CleanupLine } from "@/components/library/cleanup-line";
@@ -47,11 +45,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
           </Link>
         )),
-        <span key="upload" className="@max-xl:hidden">
-          <UploadCopy upload={uploadLibraryCopy} label="Upload from Word" labelClassName="@max-3xl:sr-only" />
-        </span>,
-        <AddDocument key="add-document" add={addDocument} />,
-        <NewEntry key="new-entry" create={createEntry} />,
+        <AddMenu key="add" create={createEntry} add={addDocument} upload={uploadLibraryCopy} />,
       ]}
     />
   );

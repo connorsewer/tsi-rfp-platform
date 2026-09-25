@@ -69,7 +69,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
   const views = active ? (active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null) : activeSub ? { label: "The RFP", items: RFP_VIEWS } : null;
   return (
     <>
-      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-6">
+      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-rfp">
         <nav ref={navRef} aria-label="Stages" className="relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2">
           <ol className="flex items-center gap-0.5">
             {STAGES.map((s, i) => {
@@ -120,7 +120,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
       </div>
       {/* Audit 2 RF-12: a stage's views always sit in one place, on their own row under the stages. */}
       {views && (
-        <div className="flex min-w-0 border-b border-border px-4 py-1.5 @xl:px-6">
+        <div className="flex min-w-0 border-b border-border px-4 py-1.5 @xl:px-rfp">
           <SubNav
             label={views.label}
             className="h-7"
