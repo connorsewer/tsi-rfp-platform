@@ -22,12 +22,12 @@ export async function register() {
 }
 
 /** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
-function scheduleSweep(maybeSweep: () => import("@/lib/retrieve/sweep").SweepReport | null) {
+function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").SweepReport | null>) {
   if (process.env.LIBRARY_SWEEP === "off") return;
-  const tick = () => {
+  const tick = async () => {
     try {
-      const r = maybeSweep();
-      if (r) console.log(`[sweep] fixed ${r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links}; ${r.facts.due} facts due, ${r.facts.proposed} proposed`);
+      const r = await maybeSweep();
+      if (r) console.log(`[sweep] fixed ${r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links}; ${r.facts.due} facts due, ${r.facts.proposed} proposed; ${r.edits?.proposals ?? 0} repeated edits`);
     } catch (err) {
       console.error("[sweep]", err);
     }
