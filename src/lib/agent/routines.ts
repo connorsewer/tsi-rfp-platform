@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
-import { agent_deliveries, agent_hooks, agent_keys, agent_requests, agent_routines, workflow_events } from "@/lib/domain/schema";
+import { agent_deliveries, agent_hooks, agent_keys, agent_requests, agent_routines, requirements, workflow_events } from "@/lib/domain/schema";
+import { questionApproval } from "@/lib/export/final-qa";
 import { eventLabel } from "@/lib/activity/events";
 import { dayInZone, TSI_ZONE, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
@@ -29,6 +30,12 @@ export const WAKE_EVENT_TYPES: Record<Exclude<WakeEvent, "schedule">, EventType[
   answer_sent_back: ["response_item.sent_back"],
   request_decided: ["agent_request.decided"],
   expert_overdue: ["sme_question.overdue"],
+  // D-122. A file counts as an addendum when its RFP's questions were read before it came (wakeFilter).
+  addendum_arrived: ["package_item.captured"],
+  buyer_answered: ["buyer_question.answered"],
+  // Only the approval that leaves nothing unapproved wakes it (wakeFilter).
+  all_approved: ["response_item.approved"],
+  outcome_recorded: ["outcome.recorded"],
 };
 
 /** Events listed in one wake-up. More than this and the agent reads the rest with activity_since. */
@@ -353,6 +360,45 @@ export function sendTest(db: Db, key_id: string, now = new Date(), env: Record<s
   return { ok: true };
 }
 
+type EventRow = typeof workflow_events.$inferSelect;
+
+/** Events of the right type that still aren't what the routine waits for are dropped here. */
+function wakeFilter(db: Db, wake_on: WakeEvent, key: AgentKeyRow, rows: EventRow[]): EventRow[] {
+  if (wake_on === "request_decided") {
+    // Only this agent's own requests wake it.
+    const ids = rows.map((r) => r.related_object_id).filter((x): x is string => !!x);
+    const own = new Set(
+      ids.length
+        ? db
+            .select({ id: agent_requests.request_id })
+            .from(agent_requests)
+            .where(and(inArray(agent_requests.request_id, ids), eq(agent_requests.agent_name, key.name)))
+            .all()
+            .map((r) => r.id)
+        : [],
+    );
+    return rows.filter((r) => r.related_object_id && own.has(r.related_object_id));
+  }
+  if (wake_on === "addendum_arrived") {
+    // A file captured with the package, before its questions were read, is not an addendum.
+    return rows.filter((r) => {
+      if (!r.rfp_id) return false;
+      const first = db.select({ at: requirements.created_at }).from(requirements).where(eq(requirements.rfp_id, r.rfp_id)).orderBy(asc(requirements.created_at)).get();
+      return !!first && first.at < r.event_at;
+    });
+  }
+  if (wake_on === "all_approved") {
+    // One wake per RFP, and only while every question still has an approved answer.
+    const last = new Map<string, EventRow>();
+    for (const r of rows) if (r.rfp_id) last.set(r.rfp_id, r);
+    return [...last.values()].filter((r) => {
+      const { questions, unapproved } = questionApproval(db, r.rfp_id!);
+      return questions > 0 && unapproved === 0;
+    });
+  }
+  return rows;
+}
+
 function eventsAfter(db: Db, routine: RoutineRow, key: AgentKeyRow, now: Date): { events: WakeEventView[]; more: boolean; last: number } {
   const types = WAKE_EVENT_TYPES[routine.wake_on as Exclude<WakeEvent, "schedule">];
   const after = routine.cursor_sequence ?? 0;
@@ -363,20 +409,7 @@ function eventsAfter(db: Db, routine: RoutineRow, key: AgentKeyRow, now: Date): 
     .orderBy(asc(workflow_events.sequence))
     .limit(200)
     .all();
-  let mine = rows;
-  if (routine.wake_on === "request_decided" && rows.length) {
-    // Only this agent's own requests wake it.
-    const ids = rows.map((r) => r.related_object_id).filter((x): x is string => !!x);
-    const own = new Set(
-      db
-        .select({ id: agent_requests.request_id })
-        .from(agent_requests)
-        .where(and(inArray(agent_requests.request_id, ids), eq(agent_requests.agent_name, key.name)))
-        .all()
-        .map((r) => r.id),
-    );
-    mine = rows.filter((r) => r.related_object_id && own.has(r.related_object_id));
-  }
+  let mine = rows.length ? wakeFilter(db, routine.wake_on as WakeEvent, key, rows) : rows;
   // After a long pause (the switch was off, the server was down) old events don't wake the agent.
   const cutoff = new Date(now.getTime() - 24 * 3_600_000).toISOString();
   mine = mine.filter((r) => r.event_at >= cutoff);
