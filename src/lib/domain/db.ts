@@ -17,8 +17,14 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   const sqlite = new Database(file);
   sqlite.pragma("journal_mode = WAL");
   sqlite.pragma("foreign_keys = ON");
+  // A background job and a person writing at once wait for each other instead of failing with "database is locked".
+  sqlite.pragma("busy_timeout = 5000");
+  // The WAL default: a commit is safe if the app crashes; only a power cut can lose the last one.
+  sqlite.pragma("synchronous = NORMAL");
   const db = drizzle(sqlite, { schema });
   migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
+  sqlite.pragma("optimize = 0x10002");
   storeDatesAsInstants(sqlite);
   return db;
 }

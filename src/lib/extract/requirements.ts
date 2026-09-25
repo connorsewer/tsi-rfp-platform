@@ -227,6 +227,7 @@ export function replacedWordings(db: Db, rfp_id: string): Array<{ requirement_id
     .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.edited")))
+    .orderBy(workflow_events.sequence)
     .all()
     .flatMap((e) => {
       const before = (e.metadata.before ?? {}) as { requirement_text?: string; normalized_requirement?: string | null };

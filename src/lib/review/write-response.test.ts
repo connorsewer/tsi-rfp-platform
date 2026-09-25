@@ -83,7 +83,7 @@ describe("restoring an older version (backlog M7)", () => {
       [2, "Second words.", "approved"],
       [3, "First words.", "needs_domain_review"],
     ]);
-    const event = db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.edited")).all().at(-1)!;
+    const event = db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.edited")).orderBy(workflow_events.sequence).all().at(-1)!;
     expect(event).toMatchObject({ actor_id: "connor.laughlin", previous_state: "approved", new_state: "needs_domain_review" });
     expect(event.metadata).toMatchObject({ from_version: 2, version: 3, restored_from: 1 });
   });
