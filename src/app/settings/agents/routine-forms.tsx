@@ -5,6 +5,7 @@ import { Copy } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormField } from "@/components/tsi/form-field";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Playbook } from "@/lib/agent/playbooks";
@@ -54,6 +55,7 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
 
   function save(event: React.FormEvent) {
     event.preventDefault();
+    if (pending) return;
     setError(null);
     start(async () => {
       const res = await setHookAction({ key_id: keyId, url, format, token });
@@ -65,12 +67,16 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
     });
   }
 
-  const act = (fn: () => Promise<{ ok: boolean; message: string }>) =>
+  // Which act is running, so its button alone shows the Spinner.
+  const [busy, setBusy] = useState<"test" | "remove" | null>(null);
+  const act = (which: "test" | "remove", fn: () => Promise<{ ok: boolean; message: string }>) => {
+    setBusy(which);
     start(async () => {
       const res = await fn();
       if (res.ok) toast.success(res.message);
       else toast.error(res.message);
     });
+  };
 
   if (secret) {
     return (
@@ -105,13 +111,13 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
         </p>
         <p className={cn("text-meta", current.off_reason ? "text-gov-contradicts" : "text-muted-foreground")}>{current.off_reason ?? current.status_line}</p>
         <div className="flex flex-wrap gap-2">
-          <Button size="xs" variant="secondary" disabled={pending || !!current.off_reason} onClick={() => act(() => testHookAction(keyId))}>
+          <Button size="xs" variant="secondary" disabled={(pending && busy !== "test") || !!current.off_reason} pending={pending && busy === "test"} onClick={() => act("test", () => testHookAction(keyId))}>
             Send a test
           </Button>
           <Button size="xs" variant="ghost" disabled={pending} onClick={() => setEditing(true)}>
             {current.off_reason ? "Save again" : "Change"}
           </Button>
-          <Button size="xs" variant="ghost" disabled={pending} onClick={() => act(() => removeHookAction(keyId))}>
+          <Button size="xs" variant="ghost" disabled={pending && busy !== "remove"} pending={pending && busy === "remove"} onClick={() => act("remove", () => removeHookAction(keyId))}>
             Remove
           </Button>
         </div>
@@ -161,9 +167,9 @@ export function WakeAddressForm({ keyId, current }: { keyId: string; current: Wa
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={pending || !url.trim()} aria-busy={pending}>
+        <SubmitButton missing={url.trim() ? null : "Enter the address."} pending={pending} keys={null} primary={false} className="h-7">
           Save address
-        </Button>
+        </SubmitButton>
         {current && (
           <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
             Cancel

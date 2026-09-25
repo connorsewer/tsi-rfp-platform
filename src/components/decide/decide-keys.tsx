@@ -1,8 +1,7 @@
 "use client";
 
 import { useQueryState } from "nuqs";
-import { useEffect } from "react";
-import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { scrollBehavior } from "@/lib/shell/motion";
 
@@ -20,44 +19,43 @@ function jumpToForm(): boolean {
 
 /**
  * decide.md Keyboard. J and K move between the numbered sections, D jumps to the pursue
- * form, E opens the focused section's evidence. 1 to 5 and ⌘↵ belong to the form itself.
+ * form, ↵ on a focused section opens its evidence. 1 to 5 and ⌘↵ belong to the form itself.
  */
 export function DecideKeys({ hasForm }: { hasForm: boolean }) {
   const [, setEv] = useQueryState("ev");
 
   usePaletteActs(hasForm ? [{ id: "decide.form", label: "Record pursue decision", shortcut: "D", run: () => void jumpToForm() }] : []);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      if ((e.target as HTMLElement | null)?.closest?.("form")) return;
-      const key = e.key.toLowerCase();
-      if (key === "d") {
-        if (jumpToForm()) e.preventDefault();
-        return;
-      }
-      const list = sections();
-      if (!list.length) return;
-      const at = list.findIndex((s) => s === document.activeElement || s.contains(document.activeElement));
-      if (key === "j" || key === "k") {
-        e.preventDefault();
-        const next = at < 0 ? (key === "j" ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + (key === "j" ? 1 : -1)));
-        // The full package is folded while an act waits; walking into it opens it.
-        const fold = list[next].closest("details");
-        if (fold && !fold.open) fold.open = true;
-        list[next].focus({ preventScroll: true });
-        list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
-      } else if (key === "e" && at >= 0) {
-        const ev = list[at].dataset.ev;
-        if (ev) {
-          e.preventDefault();
-          void setEv(ev);
-        }
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [setEv]);
+  const move = (step: 1 | -1) => {
+    const list = sections();
+    if (!list.length) return false;
+    const at = list.findIndex((s) => s === document.activeElement || s.contains(document.activeElement));
+    const next = at < 0 ? (step === 1 ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + step));
+    // The full package is folded while an act waits; walking into it opens it.
+    const fold = list[next].closest("details");
+    if (fold && !fold.open) fold.open = true;
+    list[next].focus({ preventScroll: true });
+    list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  };
+
+  useKeys(
+    [
+      { keys: "d", label: "Go to the pursue decision", enabled: hasForm, run: () => (jumpToForm() ? undefined : false) },
+      { keys: "j", label: "Next section", run: () => move(1) },
+      { keys: "k", label: "Previous section", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the section's source",
+        run: (e) => {
+          // D-100: E means edit everywhere; a focused section opens its evidence with Enter.
+          const section = e.target as HTMLElement | null;
+          if (!section?.matches?.("[data-section]") || !section.dataset.ev) return false;
+          void setEv(section.dataset.ev);
+        },
+      },
+    ],
+    { group: "Triage" },
+  );
 
   return null;
 }

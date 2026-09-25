@@ -1,5 +1,6 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { count } from "@/lib/format/count";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -9,8 +10,6 @@ import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActR
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
-import { Optional } from "@/components/tsi/form-field";
 
 export interface OwnerPerson {
   id: string;
@@ -106,8 +105,8 @@ export function OwnerSheet({
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={unassigned === 0 || filling}
-                aria-busy={filling}
+                disabled={unassigned === 0}
+                pending={filling}
                 onClick={() =>
                   startFill(async () => {
                     const r = await fill(rfpId);
@@ -120,7 +119,6 @@ export function OwnerSheet({
                   })
                 }
               >
-                {filling && <Spinner />}
                 Fill {count(unassigned, "question")} from domain owners
               </Button>
               <span className="text-meta text-muted-foreground">

@@ -6,7 +6,6 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Diff } from "@/components/export/changes-review";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { DismissWhy } from "./inbox-review";
@@ -29,7 +28,11 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
   const router = useRouter();
   const [pending, start] = useTransition();
   const [dismissing, setDismissing] = useState(false);
-  const act = (as: "accept" | "dismiss", note?: string) =>
+  // D-100: which act is running, so its button alone shows it.
+  const [busy, setBusy] = useState<string | null>(null);
+  const on = (key: string) => pending && busy === key;
+  const act = (as: "accept" | "dismiss", note?: string) => {
+    setBusy(note ? `${as}:${note}` : as);
     start(async () => {
       const r = await decide({ proposal_id: p.id, as, ...(note ? { note } : {}) });
       if (r.ok) {
@@ -38,6 +41,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
       } else toast.error(r.message);
       router.refresh();
     });
+  };
 
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
@@ -69,7 +73,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="outline" disabled={pending} onClick={() => act("accept")}>
+        <Button size="sm" variant="outline" disabled={pending && !on("accept")} pending={on("accept")} onClick={() => act("accept")}>
           Update the entry
         </Button>
         {!dismissing && (
@@ -77,9 +81,8 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
             Dismiss
           </Button>
         )}
-        {pending && <Spinner className="size-3.5 text-muted-foreground" />}
       </div>
-      {dismissing && <DismissWhy reasons={DISMISS_REASONS} pending={pending} onDismiss={(note) => act("dismiss", note)} onCancel={() => setDismissing(false)} />}
+      {dismissing && <DismissWhy reasons={DISMISS_REASONS} pending={pending} pendingOn={(note) => on(`dismiss:${note}`)} onDismiss={(note) => act("dismiss", note)} onCancel={() => setDismissing(false)} />}
     </li>
   );
 }

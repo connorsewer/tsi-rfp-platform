@@ -16,7 +16,9 @@ type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
 const areaName = (g: DirectoryGap) => [g.subject ?? label(g.domain), g.line_of_business ? label(g.line_of_business) : null].filter(Boolean).join(" · ");
 
 /** One gap: the area, what it lacks, and a person picker that names them in one click. */
-function GapRow({ gap, people, name, busy, run }: { gap: DirectoryGap; people: Array<{ id: string; name: string }>; name: Act; busy: boolean; run: (act: Act, fd: FormData) => void }) {
+const gapKey = (g: DirectoryGap) => `${g.domain}|${g.subject}|${g.line_of_business}`;
+
+function GapRow({ gap, people, name, busy, mine, run }: { gap: DirectoryGap; people: Array<{ id: string; name: string }>; name: Act; busy: boolean; mine: boolean; run: (act: Act, fd: FormData, key: string) => void }) {
   const [person, setPerson] = useState("");
   const role = gap.need === "owner" ? "primary" : "backup";
   const detail = gap.need === "owner" ? (gap.left.length ? `${gap.left.join(" and ")} left` : "no owner") : `owner ${gap.owner}, no backup`;
@@ -37,7 +39,8 @@ function GapRow({ gap, people, name, busy, run }: { gap: DirectoryGap; people: A
         type="button"
         size="xs"
         variant="outline"
-        disabled={busy || !person}
+        disabled={!person || (busy && !mine)}
+        pending={mine}
         onClick={() => {
           const fd = new FormData();
           fd.set("domain", gap.domain);
@@ -45,7 +48,7 @@ function GapRow({ gap, people, name, busy, run }: { gap: DirectoryGap; people: A
           fd.set("line_of_business", gap.line_of_business ?? "");
           fd.set("role", role);
           fd.set("person_id", person);
-          run(name, fd);
+          run(name, fd, gapKey(gap));
         }}
       >
         Name {gap.need === "owner" ? "owner" : "backup"}
@@ -80,8 +83,12 @@ export function DirectoryGapsForm({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const run = (act: Act, fd: FormData) => {
+  // The row whose act is running, so its button alone shows the Spinner.
+  const [running, setRunning] = useState("");
+  const mine = (key: string) => pending && running === key;
+  const run = (act: Act, fd: FormData, key: string) => {
     setError(null);
+    setRunning(key);
     start(async () => {
       const r = await act(fd);
       if (!r.ok) return setError(r.message);
@@ -118,11 +125,12 @@ export function DirectoryGapsForm({
                       type="button"
                       size="xs"
                       variant="outline"
-                      disabled={pending}
+                      disabled={pending && !mine(l.person_id)}
+                      pending={mine(l.person_id)}
                       onClick={() => {
                         const fd = new FormData();
                         fd.set("person_id", l.person_id);
-                        run(move, fd);
+                        run(move, fd, l.person_id);
                       }}
                     >
                       Move to {l.successor.name}
@@ -140,7 +148,7 @@ export function DirectoryGapsForm({
             <h3 className="text-table font-semibold">No owner</h3>
             <ul className="mt-1">
               {owners.map((g) => (
-                <GapRow key={`${g.domain}|${g.subject}|${g.line_of_business}`} gap={g} people={people} name={name} busy={pending} run={run} />
+                <GapRow key={gapKey(g)} gap={g} people={people} name={name} busy={pending} mine={mine(gapKey(g))} run={run} />
               ))}
             </ul>
           </section>
@@ -150,7 +158,7 @@ export function DirectoryGapsForm({
             <h3 className="text-table font-semibold">No backup</h3>
             <ul className="mt-1">
               {backups.map((g) => (
-                <GapRow key={`${g.domain}|${g.subject}|${g.line_of_business}`} gap={g} people={people} name={name} busy={pending} run={run} />
+                <GapRow key={gapKey(g)} gap={g} people={people} name={name} busy={pending} mine={mine(gapKey(g))} run={run} />
               ))}
             </ul>
           </section>

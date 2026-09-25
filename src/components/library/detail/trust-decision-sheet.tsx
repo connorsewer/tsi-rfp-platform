@@ -1,5 +1,6 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { CircleX } from "lucide-react";
@@ -10,6 +11,8 @@ import { toast } from "sonner";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
+import { submitOnModEnter } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,9 +20,8 @@ import type { BeforeApprove } from "@/lib/library/before-approve";
 import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/library/trust-decision";
 import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
-import { typingIn } from "../keys";
+import { useKeys } from "@/components/shell/keymap";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
-import { Optional } from "@/components/tsi/form-field";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -75,15 +77,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   }
   const sheetOpen = open || !!decide;
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key.toLowerCase() !== "t" || e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
-      e.preventDefault();
-      setOpen(true);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useKeys([{ keys: "t", label: "Record a trust decision", run: () => setOpen(true) }], { group: "Library entry" });
 
   const reset = () => {
     setChoice(null);
@@ -148,7 +142,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
         <SheetContent side="right" className="gap-0 p-0">
-          <form ref={formRef} onSubmit={submit} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()} className="flex h-full flex-col">
+          <form ref={formRef} onSubmit={submit} onKeyDown={(e) => submitOnModEnter(e)} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
               <SheetTitle className="text-title-sm font-semibold">Trust decision</SheetTitle>
               <SheetDescription className="mt-1 line-clamp-2 text-table text-muted-foreground" title={title}>
@@ -238,15 +232,9 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
                 Records as <span className="text-foreground">{actorName}</span>
               </p>
               <div className="flex items-center gap-3">
-                <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${id}-why` : undefined}>
-                  {pending ? "Recording" : (spec?.act ?? "Record trust decision")}
-                  {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
-                </Button>
-                {missing && (
-                  <span id={`${id}-why`} className="text-meta text-muted-foreground">
-                    {missing}
-                  </span>
-                )}
+                <SubmitButton missing={missing} pending={pending} primary={false}>
+                  {spec?.act ?? "Record trust decision"}
+                </SubmitButton>
               </div>
             </div>
           </form>

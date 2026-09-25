@@ -1,0 +1,179 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
+import { parseKeys, type Chord } from "@/lib/keys/chord";
+import { candidates, type Layer } from "@/lib/keys/resolve";
+
+/**
+ * D-100, docs/ui/interaction.md. The app's one keyboard listener. Pages, regions and the shell
+ * register what their keys do with `useKeys`; this reads every keydown once and hands it to the
+ * binding that owns it (resolve.ts has the order). The `?` sheet lists what is registered, so it
+ * is always true for the page it opens on.
+ */
+
+export interface KeyBinding {
+  /** As a Mac user reads them, in words: "j", "mod+enter", "shift+/", "g t". Several: "j | arrowdown". */
+  keys: string;
+  /** Shown in the `?` sheet. A binding without one works but isn't listed (an alias, an arrow). */
+  label?: string;
+  /** Return false to pass the key on to the next binding in line. */
+  run: (e: KeyboardEvent) => boolean | void;
+  enabled?: boolean;
+}
+
+export interface KeysOptions {
+  /** "page" by default. "region" needs `within`; so does anything inside a dialog or sheet. */
+  layer?: Layer;
+  within?: RefObject<HTMLElement | null>;
+  /** The heading this set prints under in the `?` sheet: "Everywhere", "Today", "Draft › Answers". */
+  group?: string;
+}
+
+export interface Entry {
+  id: number;
+  keys: string;
+  label?: string;
+  group: string;
+  layer: Layer;
+  order: number;
+  enabled: boolean;
+  within: RefObject<HTMLElement | null> | undefined;
+  run: (e: KeyboardEvent) => boolean | void;
+}
+
+const SEQUENCE_MS = 1200;
+
+class Registry {
+  private entries = new Map<number, Entry>();
+  private next = 1;
+  private listeners = new Set<() => void>();
+  private snapshot: Entry[] = [];
+
+  add(e: Omit<Entry, "id" | "order">): number {
+    const id = this.next++;
+    this.entries.set(id, { ...e, id, order: id });
+    this.changed();
+    return id;
+  }
+
+  remove(id: number) {
+    if (this.entries.delete(id)) this.changed();
+  }
+
+  all(): Entry[] {
+    return this.snapshot;
+  }
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => void this.listeners.delete(fn);
+  };
+
+  private changed() {
+    this.snapshot = [...this.entries.values()];
+    for (const fn of this.listeners) fn();
+  }
+}
+
+const RegistryContext = createContext<Registry | null>(null);
+
+const TEXT_INPUTS = new Set(["text", "search", "email", "url", "tel", "password", "number", "date", "datetime-local", "month", "time", "week"]);
+
+function typingIn(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el?.tagName) return false;
+  if (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT") return true;
+  return el.tagName === "INPUT" && TEXT_INPUTS.has((el as HTMLInputElement).type || "text");
+}
+
+/** The topmost open dialog, sheet, menu or list popup: the last one in the document, since popups portal to the end of the body. */
+function topOverlay(): HTMLElement | null {
+  const open = [...document.querySelectorAll<HTMLElement>("[role=dialog],[role=alertdialog],[role=menu],[role=listbox][data-open]")].filter(
+    (el) => el.getClientRects().length > 0 && !el.closest("[hidden]"),
+  );
+  return open.at(-1) ?? null;
+}
+
+/** Mounted once, in the root layout: the only window keydown listener in the app. */
+export function KeymapProvider({ children }: { children: React.ReactNode }) {
+  const registry = useMemo(() => new Registry(), []);
+
+  useEffect(() => {
+    let prefix: Chord[] = [];
+    let prefixAt = 0;
+    function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing) return;
+      if (prefix.length && Date.now() - prefixAt > SEQUENCE_MS) prefix = [];
+      // Each binding with alternatives ("j | arrowdown") is tried as its own spec.
+      const specs = registry.all().flatMap((b) =>
+        b.keys.split("|").map((keys) => ({ keys: keys.trim(), layer: b.layer, order: b.order, enabled: b.enabled, within: b.within?.current ?? null, entry: b })),
+      );
+      const found = candidates(e, specs, {
+        overlay: topOverlay(),
+        focus: document.activeElement,
+        typing: typingIn(e.target),
+        form: (e.target as HTMLElement | null)?.closest?.("form") ?? null,
+        prefix,
+      });
+      for (const { binding, full } of found) {
+        if (!full) continue;
+        if (binding.entry.run(e) === false) continue;
+        e.preventDefault();
+        prefix = [];
+        return;
+      }
+      if (found.some((c) => !c.full)) {
+        prefix = [...prefix, ...parseKeys(found.find((c) => !c.full)!.binding.keys).slice(prefix.length, prefix.length + 1)];
+        prefixAt = Date.now();
+        return;
+      }
+      prefix = [];
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [registry]);
+
+  return <RegistryContext.Provider value={registry}>{children}</RegistryContext.Provider>;
+}
+
+/**
+ * Registers a set of keys while the component is mounted. The functions may change every
+ * render; the set re-registers only when its keys, labels or enabled flags change.
+ */
+export function useKeys(bindings: KeyBinding[], options: KeysOptions = {}) {
+  const registry = useContext(RegistryContext);
+  const latest = useRef(bindings);
+  useEffect(() => {
+    latest.current = bindings;
+  });
+  const { layer = options.within ? "region" : "page", within, group = "This page" } = options;
+  const signature = bindings.map((b) => `${b.keys}\u0000${b.label ?? ""}\u0000${b.enabled !== false}`).join("\u0001");
+
+  useEffect(() => {
+    if (!registry) return;
+    const ids = latest.current.map((b, i) =>
+      registry.add({
+        keys: b.keys,
+        label: b.label,
+        group,
+        layer,
+        enabled: b.enabled !== false,
+        within,
+        run: (e) => latest.current[i]?.run(e),
+      }),
+    );
+    return () => ids.forEach((id) => registry.remove(id));
+    // The signature stands for the bindings' keys, labels and enabled flags.
+  }, [registry, signature, layer, within, group]);
+}
+
+/** What the `?` sheet lists: every labelled, enabled binding now registered, in mount order. */
+export function useKeymapEntries(): Entry[] {
+  const registry = useContext(RegistryContext);
+  const empty = useMemo<Entry[]>(() => [], []);
+  return useSyncExternalStore(
+    registry?.subscribe ?? (() => () => {}),
+    () => registry?.all() ?? empty,
+    () => empty,
+  );
+}

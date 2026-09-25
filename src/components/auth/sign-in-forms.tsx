@@ -5,7 +5,6 @@ import type { SignInState } from "@/app/sign-in/actions";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 
 /** D-089. The three forms that stand between a person and the workspace: sign in, set a password, set up the first admin. */
 type Act = (state: SignInState, fd: FormData) => Promise<SignInState>;
@@ -30,8 +29,7 @@ function Shell({
           {state.message}
         </p>
       )}
-      <Button type="submit" className="mt-1 w-full" disabled={pending}>
-        {pending && <Spinner />}
+      <Button type="submit" className="mt-1 w-full" pending={pending}>
         {submit}
       </Button>
     </form>

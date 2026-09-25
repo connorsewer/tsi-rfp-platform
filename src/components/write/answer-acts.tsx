@@ -11,6 +11,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -20,7 +21,10 @@ import { plainText } from "@/lib/text/rich";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
-import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { useKeys } from "@/components/shell/keymap";
+import { useHeld, useUndo } from "@/components/shell/undo";
+import { focusWhenReady } from "@/components/shell/focus";
 import { citationAtoms, stripMarkers } from "./citations";
 import { LinkBox } from "./link-box";
 import { ReviewLinkForm } from "./review-link-form";
@@ -69,6 +73,8 @@ interface ActsState {
   seed: string | null;
   startFrom: (words: string) => void;
   clearSeed: () => void;
+  /** What Esc typed in the answer editor does: the bar sets it to its Cancel. */
+  editorEscapeRef: React.RefObject<(() => void) | null>;
 }
 
 const ActsContext = createContext<ActsState | null>(null);
@@ -93,6 +99,7 @@ export function ActsProvider({ text, domain = null, children }: { text: string; 
   const [draft, setDraft] = useState(text);
   const [asking, setAsking] = useState<AskPrefill | null>(null);
   const [seed, setSeed] = useState<string | null>(null);
+  const editorEscapeRef = useRef<(() => void) | null>(null);
   // A new version or a different answer resets the editor.
   const [seen, setSeen] = useState(text);
   if (seen !== text) {
@@ -119,6 +126,7 @@ export function ActsProvider({ text, domain = null, children }: { text: string; 
         } else setSeed(words.trim());
       },
       clearSeed: () => setSeed(null),
+      editorEscapeRef,
     }),
     [mode, draft, text, asking, seed, domain],
   );
@@ -135,12 +143,12 @@ export function EditableBody({
   characterLimit: number | null;
   sourceSet?: ReadonlyArray<{ content_item_id: string; rank: number }> | null;
 }) {
-  const { mode, text, setText } = useActs();
+  const { mode, text, setText, editorEscapeRef } = useActs();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
   if (mode !== "edit") return <>{children}</>;
   const count = stripMarkers(plainText(text)).length;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
       <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} />
       <p className={cn("text-xs tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
         {count.toLocaleString()} characters
@@ -151,16 +159,19 @@ export function EditableBody({
 }
 
 /**
- * Design audit RF-21: the editor claims Esc for itself (it selects the parent node), so
- * the page never saw it and Esc didn't cancel. Esc typed in the answer editor still cancels.
+ * Design audit RF-21: the editor claims Esc for itself (it selects the parent node), so the
+ * keymap never sees it. Esc typed in an answer editor still cancels, from the editor's wrapper.
  */
-function editorEscape(e: KeyboardEvent) {
-  return e.key === "Escape" && !!(e.target as HTMLElement | null)?.isContentEditable;
+function onEditorEscape(e: React.KeyboardEvent, cancel: (() => void) | null | undefined) {
+  if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) cancel?.();
 }
 
-function typing(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  return !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || !!el.closest("[role=dialog]"));
+/** A text field outside the answer's act area (the bar and the editor): ⌘↵ there isn't the bar's. */
+function typingElsewhere(e: KeyboardEvent, bar: HTMLElement | null) {
+  const t = e.target as HTMLElement | null;
+  if (!t?.tagName) return false;
+  const field = t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
+  return field && !bar?.contains(t) && !t.closest("[data-answer-editor]");
 }
 
 function useAct(onDone?: () => void) {
@@ -207,6 +218,8 @@ export interface ActionBarProps {
   rfpId: string;
   responseItemId: string;
   requirementId: string;
+  /** The question's label ("3.02"), for the Undo toast. */
+  label?: string;
   version: number;
   latestVersion: number;
   status: string;
@@ -248,13 +261,14 @@ const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref } = props;
-  const { mode, setMode, text, original, asking, ask, closeAsk } = useActs();
+  const { mode, setMode, text, original, asking, ask, closeAsk, editorEscapeRef } = useActs();
   const [reason, setReason] = useState("");
   const idle = useCallback(() => {
     setMode("idle");
     setReason("");
   }, [setMode]);
   const act = useAct(idle);
+  const { hold } = useUndo();
   const [starting, startChecks] = useTransition();
   const checking = starting || !!props.checkingNow;
   // The background checks just landed: the evidence panel re-reads the new verdicts.
@@ -266,7 +280,9 @@ export function ActionBar(props: ActionBarProps) {
   }, [checkingNow]);
   const router = useRouter();
 
-  const approved = status === "approved" || status === "final";
+  // An approval held for Undo reads as approved here too (D-100).
+  const heldApproval = useHeld(`approve:${props.requirementId}`);
+  const approved = status === "approved" || status === "final" || heldApproval;
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
   // Backlog M7: an older version is read, not edited. Its one act is to come back as the next version.
@@ -304,14 +320,31 @@ export function ActionBar(props: ActionBarProps) {
       act.setError("Say why this can ship as written. The reason is kept with the approval.");
       return;
     }
-    // The server reads the text for blocked claims too; its refusal names them in the bar.
-    act.run(
-      props.approve,
-      { response_item_id: responseItemId, override_reason: reason.trim() },
-      (m) => /blocked/i.test(m) && setMode("idle"),
-      nextHref ? () => router.push(nextHref, { scroll: false }) : undefined,
-    );
-  }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, responseItemId, setMode, nextHref, router]);
+    // Audit IX-07, IX-08, D-100: with a next answer to read, the approval is held for Undo and
+    // the next answer opens at once. The server still reads the text for blocked claims; a refusal
+    // comes back as a toast whose Open returns here.
+    if (nextHref) {
+      const fd = new FormData();
+      fd.set("response_item_id", responseItemId);
+      fd.set("override_reason", reason.trim());
+      const approveNow = props.approve;
+      hold({
+        key: `approve:${props.requirementId}`,
+        message: `Approved ${props.label ?? "the answer"}`,
+        back: `${window.location.pathname}${window.location.search}`,
+        commit: () => approveNow(fd),
+        onCommitted: clearEvidenceCache,
+      });
+      idle();
+      router.push(nextHref, { scroll: false });
+      // Focus rule 1: on the next answer's row, so J, K and ⌘↵ carry on from there.
+      const next = new URL(nextHref, window.location.href).searchParams.get("requirement");
+      focusWhenReady(() => document.querySelector<HTMLElement>(`[data-rid="${next}"][aria-current=page]`));
+      return;
+    }
+    // The last answer to read: approving stays here, so it is written now and the bar shows the result.
+    act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
+  }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
   const save = useCallback(() => {
     if (!dirty) return idle();
@@ -329,41 +362,38 @@ export function ActionBar(props: ActionBarProps) {
     idle();
   }, [mode, dirty, act, idle, discard]);
 
+  const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      // Audit IX-09: ⌘↵ and Esc typed in the Ask an expert sheet or the palette stay there.
-      if (overlayOpen() || (e.defaultPrevented && !editorEscape(e))) return;
-      const mod = e.metaKey || e.ctrlKey;
-      if (mod && e.key === "Enter") {
-        if (mode === "edit") {
-          e.preventDefault();
-          save();
-        } else if (mode === "sendback") {
-          e.preventDefault();
-          act.run(props.sendBack, { response_item_id: responseItemId, reason });
-        } else if (canApprove) {
-          e.preventDefault();
-          approve();
-        }
-        return;
-      }
-      if (e.key === "Escape" && mode !== "idle") {
-        e.preventDefault();
-        leave();
-        return;
-      }
-      if (mod || e.altKey || typing(e.target)) return;
-      if (e.key.toLowerCase() === "e" && mode === "idle" && isLatest) {
-        e.preventDefault();
-        setMode("edit");
-      } else if (e.key.toLowerCase() === "c" && mode === "idle" && !checking) {
-        e.preventDefault();
-        twice("c", "Press C again to run the checks on this answer.", runChecks);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mode, save, approve, canApprove, isLatest, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason, twice]);
+    editorEscapeRef.current = () => void leave();
+    return () => {
+      editorEscapeRef.current = null;
+    };
+  }, [editorEscapeRef, leave]);
+
+  useKeys(
+    [
+      {
+        keys: "mod+enter",
+        label: mode === "edit" ? "Save the new version" : mode === "sendback" ? "Send back" : "Approve the answer",
+        enabled: mode !== "idle" || canApprove,
+        run: (e) => {
+          if (typingElsewhere(e, barRef.current)) return false;
+          if (mode === "edit") save();
+          else if (mode === "sendback") act.run(props.sendBack, { response_item_id: responseItemId, reason });
+          else approve();
+        },
+      },
+      { keys: "escape", label: mode === "edit" ? "Stop editing" : "Cancel", enabled: mode !== "idle", run: () => void leave() },
+      { keys: "e", label: "Edit the answer", enabled: mode === "idle" && isLatest, run: () => setMode("edit") },
+      {
+        keys: "c",
+        label: "Run the checks (press twice)",
+        enabled: mode === "idle" && !checking,
+        run: () => twice("c", "Press C again to run the checks on this answer.", runChecks),
+      },
+    ],
+    { group: "Draft › Answers" },
+  );
 
   const nextVersion = latestVersion + 1;
   const overrideCount = contradicted.length;
@@ -382,7 +412,7 @@ export function ActionBar(props: ActionBarProps) {
   );
 
   return (
-    <div className="@container/acts sticky bottom-0 z-10 border-t border-border bg-surface">
+    <div ref={barRef} className="@container/acts sticky bottom-0 z-10 border-t border-border bg-surface">
       {discard.dialog}
       {mode === "sendback" && (
         <InlineForm
@@ -431,10 +461,10 @@ export function ActionBar(props: ActionBarProps) {
                 Send back
               </Button>
             )}
-            <Button variant="outline" onClick={runChecks} disabled={checking} aria-busy={checking} className={WIDE}>
-              {checking ? <Spinner /> : <RefreshCw aria-hidden />}
-              {checking ? "Checking claims" : "Run checks"}
-              {!checking && <KbdHint className={HINT}>C</KbdHint>}
+            <Button variant="outline" onClick={runChecks} pending={checking} className={WIDE}>
+              {!checking && <RefreshCw aria-hidden />}
+              Run checks
+              <KbdHint className={HINT}>C</KbdHint>
             </Button>
             {/* Audit RF-28: on a phone the three secondary acts fold into one menu, so the bar keeps one row. */}
             <DropdownMenu>
@@ -446,7 +476,7 @@ export function ActionBar(props: ActionBarProps) {
                 <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
                 {!approved && isLatest && <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>}
                 <DropdownMenuItem disabled={checking} onClick={runChecks}>
-                  {checking ? "Checking claims" : "Run checks"}
+                  Run checks
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -476,17 +506,15 @@ export function ActionBar(props: ActionBarProps) {
             {canRestore && (
               <Button
                 onClick={restore}
-                disabled={act.pending}
-                aria-busy={act.pending}
+                pending={act.pending}
                 title={`Saves these words as version ${nextVersion}${props.latestApproved ? " and clears the approval on the latest" : ""}. Every version stays.`}
               >
-                {act.pending ? <Spinner /> : <History aria-hidden />}
+                {!act.pending && <History aria-hidden />}
                 Restore this version
               </Button>
             )}
             {canApprove && !mustEdit && (
-              <Button onClick={approve} disabled={act.pending} aria-busy={act.pending}>
-                {act.pending && <Spinner />}
+              <Button onClick={approve} pending={act.pending}>
                 {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button>
@@ -502,8 +530,7 @@ export function ActionBar(props: ActionBarProps) {
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
-            <Button onClick={save} disabled={act.pending || !dirty} aria-busy={act.pending}>
-              {act.pending && <Spinner />}
+            <Button onClick={save} disabled={!dirty} pending={act.pending}>
               Save as version {nextVersion}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
@@ -517,8 +544,8 @@ export function ActionBar(props: ActionBarProps) {
             </Button>
             <Button
               onClick={() => act.run(props.sendBack, { response_item_id: responseItemId, reason })}
-              disabled={act.pending || !reason.trim()}
-              aria-busy={act.pending}
+              disabled={!reason.trim()}
+              pending={act.pending}
             >
               Send back
             </Button>
@@ -530,8 +557,7 @@ export function ActionBar(props: ActionBarProps) {
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
-            <Button onClick={approve} disabled={act.pending || !reason.trim()} aria-busy={act.pending}>
-              {act.pending && <Spinner />}
+            <Button onClick={approve} disabled={!reason.trim()} pending={act.pending}>
               {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve with this reason"}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
@@ -615,7 +641,6 @@ export function AskExpertSheet({
   const [shown, setShown] = useState<AskPrefill | null>(null);
   // Audit RF-24: one form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
   const [kind, setKind] = useState<"question" | "review">("question");
-  const [missing, setMissing] = useState(false);
   if (prefill !== shown) {
     setShown(prefill);
     if (prefill) {
@@ -626,7 +651,6 @@ export function AskExpertSheet({
   const close = () => {
     onClose();
     setKind("question");
-    setMissing(false);
     if (drafted) {
       setQuestion("");
       setDomain("");
@@ -703,8 +727,7 @@ export function AskExpertSheet({
             ) : drafted.to ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button
-                  disabled={linking.pending}
-                  aria-busy={linking.pending}
+                  pending={linking.pending}
                   onClick={() =>
                     linking.run(link, { sme_question_id: drafted.id }, undefined, (r) => {
                       if (r.path) setMade({ path: r.path, expires_at: r.expires_at });
@@ -712,7 +735,6 @@ export function AskExpertSheet({
                     })
                   }
                 >
-                  {linking.pending && <Spinner />}
                   Approve and make link for {who}
                 </Button>
                 <Button variant="ghost" onClick={close}>
@@ -745,7 +767,7 @@ export function AskExpertSheet({
             className="flex flex-col gap-4 px-5 py-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!question.trim() || !domain) return setMissing(true);
+              if (!question.trim() || !domain || act.pending) return;
               act.run(action, { ...fields, open_question: question, domain }, undefined, (r) => {
                 if (r.question) setDrafted(r.question);
                 else close();
@@ -753,7 +775,7 @@ export function AskExpertSheet({
               });
             }}
             onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !act.pending && question.trim() && domain) {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !act.pending) {
                 e.preventDefault();
                 e.currentTarget.requestSubmit();
               }
@@ -799,15 +821,9 @@ export function AskExpertSheet({
               </p>
             )}
             <div className="flex items-center gap-3">
-              <Button type="submit" disabled={act.pending} aria-busy={act.pending}>
-                {act.pending && <Spinner />}
+              <SubmitButton missing={!question.trim() ? "Write the question first." : !domain ? "Pick a subject area first." : null} pending={act.pending} keys={null} primary={false}>
                 Draft question
-              </Button>
-              {missing && (!question.trim() || !domain) && (
-                <span role="alert" className="text-meta text-gov-contradicts">
-                  {!question.trim() ? "Write the question first." : "Pick a subject area first."}
-                </span>
-              )}
+              </SubmitButton>
             </div>
           </form>
         )}
@@ -877,21 +893,18 @@ export function DraftThisAnswer({
         ],
   );
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || pending || writing || overlayOpen()) return;
-      const key = e.key.toLowerCase();
-      if (key === "d") {
-        e.preventDefault();
-        twice("d", `Press D again to draft this answer${declined ? " again" : ""}.${costLine ? ` ${costLine}` : ""}`, draft);
-      } else if (key === "w") {
-        e.preventDefault();
-        setWriting(true);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [draft, pending, writing, twice, costLine, declined]);
+  useKeys(
+    [
+      {
+        keys: "d",
+        label: declined ? "Draft this answer again (press twice)" : "Draft this answer (press twice)",
+        enabled: !pending && !writing,
+        run: () => twice("d", `Press D again to draft this answer${declined ? " again" : ""}.${costLine ? ` ${costLine}` : ""}`, draft),
+      },
+      { keys: "w", label: "Write it yourself", enabled: !pending && !writing, run: () => setWriting(true) },
+    ],
+    { group: "Draft › Answers" },
+  );
 
   if (writing)
     return (
@@ -1010,26 +1023,29 @@ function WriteYourself({
     onCancel();
   }, [text, onCancel, discard]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (overlayOpen() || (e.defaultPrevented && !editorEscape(e))) return;
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        save();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        cancel();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [save, cancel]);
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys(
+    [
+      { keys: "mod+enter", label: "Save as version 1", run: () => formRef.current?.requestSubmit() },
+      { keys: "escape", label: "Stop writing", run: () => void cancel() },
+    ],
+    { layer: "page", within: formRef, group: "Draft › Answers" },
+  );
   useUnsavedGuard(!!text.trim(), "Discard what you wrote?", leavesAnswer);
 
   const count = plainText(text).length;
   const over = characterLimit !== null && count > characterLimit;
   return (
-    <section aria-label="Your answer" className="rounded-md border border-border bg-surface px-6 pt-4 pb-5">
+    <form
+      ref={formRef}
+      aria-label="Your answer"
+      className="rounded-md border border-border bg-surface px-6 pt-4 pb-5"
+      onKeyDown={(e) => onEditorEscape(e, () => void cancel())}
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+    >
       {discard.dialog}
       <label id={id} className="mb-2 block text-table text-muted-foreground">
         Your answer, saved as version 1 under your name
@@ -1045,15 +1061,13 @@ function WriteYourself({
         </p>
       )}
       <div className="mt-3 flex items-center justify-end gap-2">
-        <Button variant="ghost" onClick={cancel}>
+        <Button type="button" variant="ghost" onClick={cancel}>
           Cancel
         </Button>
-        <Button onClick={save} disabled={act.pending || !text.trim()} aria-busy={act.pending}>
-          {act.pending && <Spinner />}
+        <SubmitButton missing={text.trim() ? null : "Write the answer first."} pending={act.pending} primary={false} hintClassName="order-first">
           Save as version 1
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        </SubmitButton>
       </div>
-    </section>
+    </form>
   );
 }

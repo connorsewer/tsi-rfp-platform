@@ -68,8 +68,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
           </p>
           <Button
             size="sm"
-            disabled={pending}
-            aria-busy={pending}
+            pending={pending}
             onClick={() =>
               start(async () => {
                 const r = await run();

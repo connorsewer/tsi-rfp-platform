@@ -5,7 +5,6 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 
 /** Withdrawing stops the link at once, so it asks first and names who loses it (design audit). */
 export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId: string; reviewer?: string; withdraw: (review_id: string) => Promise<{ ok: boolean; message: string }> }) {
@@ -29,8 +28,7 @@ export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId:
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <Button
               variant="destructive"
-              disabled={pending}
-              aria-busy={pending}
+              pending={pending}
               onClick={() =>
                 start(async () => {
                   const r = await withdraw(reviewId);
@@ -41,7 +39,6 @@ export function WithdrawLinkButton({ reviewId, reviewer, withdraw }: { reviewId:
                 })
               }
             >
-              {pending && <Spinner />}
               Withdraw
             </Button>
           </AlertDialogFooter>

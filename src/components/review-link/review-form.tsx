@@ -1,18 +1,18 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { CHOICE_INPUT } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState, useTransition } from "react";
-import { overlayOpen } from "@/components/tsi/unsaved-guard";
+import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { useKeys } from "@/components/shell/keymap";
 import { markersForEditing } from "@/components/write/citations";
 import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
-import { Optional } from "@/components/tsi/form-field";
 
 const ACTIONS = [
   ["approve_accurate", "Approve as written"],
@@ -102,30 +102,26 @@ export function ReviewLinkForm({
   };
 
   // 1 to 5 pick one of the other outcomes, E jumps to the editor, ⌘↵ records (desktop).
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented || overlayOpen()) return;
-      const t = e.target as HTMLElement | null;
-      const typing = !!t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        submit();
-        return;
-      }
-      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^[1-5]$/.test(e.key)) pick(order[Number(e.key) - 1][0]);
-      else if (e.key.toLowerCase() === "e") {
-        e.preventDefault();
-        pick("edit_and_approve");
-        setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys(
+    [
+      { keys: "mod+enter", label: "Record your review", run: () => formRef.current?.requestSubmit() },
+      ...order.slice(0, 5).map(([value], i) => ({ keys: String(i + 1), label: i === 0 ? "Pick what's wrong (1 to 5)" : undefined, run: () => pick(value) })),
+      {
+        keys: "e",
+        label: "Edit the answer",
+        run: () => {
+          pick("edit_and_approve");
+          setTimeout(() => document.getElementById(ids.edit)?.focus(), 0);
+        },
+      },
+    ],
+    { layer: "page", within: formRef, group: "Review link" },
+  );
 
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -135,8 +131,7 @@ export function ReviewLinkForm({
       {!wrong ? (
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
-          <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" disabled={pending} aria-busy={pending} onClick={() => submit("approve_accurate")}>
-            {pending && <Spinner />}
+          <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>
             Approve as written
           </Button>
           <button type="button" onClick={() => setWrong(true)} className="inline-flex min-h-11 items-center self-start rounded-xs text-body text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
@@ -156,7 +151,7 @@ export function ReviewLinkForm({
             >
               <input type="radio" name="action" value={value} checked={action === value} onChange={() => setAction(value)} className={`size-4 ${CHOICE_INPUT}`} />
               <span className="flex-1">{text}</span>
-              <kbd aria-hidden className="kbd hidden sm:inline-flex">{i + 1}</kbd>
+              <KbdHint>{String(i + 1)}</KbdHint>
             </label>
           ))}
           <button
@@ -229,14 +224,12 @@ export function ReviewLinkForm({
       )}
       {wrong && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" className="h-11 px-4 text-body pointer-fine:h-control" disabled={!!missing || pending} aria-busy={pending}>
-            {pending && <Spinner />}
+          <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-11 px-4 text-body pointer-fine:h-control">
             Record your review
             <KbdHint onDark className="hidden sm:inline-flex">
               ⌘↵
             </KbdHint>
-          </Button>
-          {missing && <span className="text-meta text-tertiary">{missing}</span>}
+          </SubmitButton>
         </div>
       )}
     </form>

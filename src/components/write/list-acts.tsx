@@ -88,16 +88,16 @@ export function ListActs({
     });
 
   const primary = running ? (
-    <Button size="sm" variant="outline" disabled={pending} aria-busy={pending} onClick={() => call(() => stop(rfpId))}>
-      <Spinner />
+    <Button size="sm" variant="outline" pending={pending} onClick={() => call(() => stop(rfpId))}>
+      {/* The drafting run's own Spinner; while Stop is pending, the button's takes its place. */}
+      {!pending && <Spinner />}
       Stop drafting
     </Button>
   ) : remaining > 0 ? (
     <Button
       size="sm"
       variant="outline"
-      disabled={pending}
-      aria-busy={pending}
+      pending={pending}
       onBlur={() => setAskingAll(false)}
       onClick={() => {
         if (!askingAll) return setAskingAll(true);
@@ -105,7 +105,6 @@ export function ListActs({
         call(() => draftAll(rfpId));
       }}
     >
-      {pending && <Spinner />}
       {askingAll ? `Draft ${remaining}${cost ? ` for ${cost}` : ""}?` : `Draft all ${remaining}`}
     </Button>
   ) : clean > 0 ? (
@@ -159,8 +158,7 @@ export function ListActs({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button disabled={pending} aria-busy={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
-              {pending && <Spinner />}
+            <Button pending={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
               Approve {clean}
             </Button>
           </AlertDialogFooter>

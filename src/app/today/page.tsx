@@ -1,5 +1,6 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { ActSettle } from "@/components/today/act-settle";
+import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
@@ -447,7 +448,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
         {selectedAct ? (
           <ActSettle key={selectedAct.id}>
-            <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} />
+            {/* D-100: a record here moves on at once and waits for Undo; each form names what it recorded. */}
+            <AfterAct href={nextHref} actId={selectedAct.id} object={selectedAct.rfpName ?? (selectedAct.objectLabel.split(" · ")[0] || undefined)}>
+              <ActDetail act={selectedAct} now={now} actor={actor} actorId={signed.actorId} nextHref={nextHref} />
+            </AfterAct>
           </ActSettle>
         ) : selectedDone ? (
           <DoneDetail done={selectedDone} actor={actor} />

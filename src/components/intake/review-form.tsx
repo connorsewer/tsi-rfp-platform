@@ -1,18 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Avatar } from "@/components/tsi/avatar";
-import { submitOnModEnter, typingInField } from "@/components/tsi/human-act";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { submitOnModEnter } from "@/components/tsi/human-act";
+import { useKeys } from "@/components/shell/keymap";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { addToRfp, classify, convert, review } from "@/app/intake/actions";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
@@ -29,8 +29,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
       <Button
         type="button"
         variant="outline"
-        disabled={pending}
-        aria-busy={pending}
+        pending={pending}
         onClick={() =>
           start(async () => {
             setNotice(null);
@@ -42,8 +41,7 @@ export function ClassifyButton({ intake_event_id, retry = false }: { intake_even
           })
         }
       >
-        {pending && <Spinner />}
-        {pending ? "Reading" : retry ? "Try the classifier again" : "Read it now"}
+        {retry ? "Try the classifier again" : "Read it now"}
       </Button>
       {notice && (
         <span role="status" className="text-table text-pretty text-muted-foreground">
@@ -66,23 +64,21 @@ export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Park
   const router = useRouter();
   const setOutcome = d.setOutcome;
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingInField(e.target)) return;
-      if ((e.target as HTMLElement | null)?.closest?.("[role=dialog]")) return;
-      const n = Number(e.key);
-      if (n >= 1 && n <= INTAKE_DECISIONS.length) {
-        e.preventDefault();
-        setOutcome(INTAKE_DECISIONS[n - 1].value);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [setOutcome]);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useKeys(
+    INTAKE_DECISIONS.map((o, i) => ({
+      keys: String(i + 1),
+      label: i === 0 ? `Pick an outcome (1 to ${INTAKE_DECISIONS.length})` : undefined,
+      run: () => setOutcome(o.value),
+    })),
+    { layer: "page", within: formRef, group: "Intake" },
+  );
 
   return (
     <form
       id="outcome-form"
+      ref={formRef}
       className="flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
@@ -121,12 +117,9 @@ export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Park
           </span>
         </span>
         <span className="ml-auto flex flex-wrap items-center gap-2">
-          {d.missing && <span className="text-meta text-muted-foreground">{d.missing}</span>}
-          <Button type="submit" data-primary-act disabled={!!d.missing || pending} aria-busy={pending}>
-            {pending && <Spinner />}
+          <SubmitButton hintBefore missing={d.missing && `${d.missing}.`} pending={pending}>
             {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
-            <KbdHint onDark>⌘↵</KbdHint>
-          </Button>
+          </SubmitButton>
         </span>
       </div>
     </form>
