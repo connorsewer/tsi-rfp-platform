@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { answerRows } from "./answers";
-import { clientKey, lastBid, lastBidPhrase, lastTime, questionSimilarity, reusedFrom, startFromLastTime } from "./last-time";
+import { recordEvent } from "@/lib/export/paths";
+import { clientKey, lastBid, lastBidPhrase, lastTime, questionSimilarity, reusedFrom, shippedAnswers, startFromLastTime } from "./last-time";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -18,6 +19,11 @@ function question(db: Db, rfp_id: string, text: string, ordinal: number) {
 
 function answer(db: Db, q: { rfp_id: string; requirement_id: string }, text: string, status: "approved" | "drafted" = "approved") {
   return db.insert(S.response_items).values({ rfp_id: q.rfp_id, requirement_id: q.requirement_id, response_text: text, status, source_content_item_ids: ["lib-1"] }).returning().get();
+}
+
+/** A package export, as the Word and questionnaire exports record it: the answer versions the file carries. */
+function exported(db: Db, rfp_id: string, event_type: "export.docx_created" | "export.xlsx_filled", ids: string[], related_object_id: string | null = null) {
+  recordEvent(db, { rfp_id, event_type, actor_id: NIKKI, correlation_id: "x", related_object_id, metadata: { path: "f", response_item_ids: ids } });
 }
 
 function seed() {
@@ -94,6 +100,47 @@ describe("start from last time", () => {
     // A second click has nothing left to do.
     expect(startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW).ok).toBe(false);
     expect(lastTime(db, now.rfp_id)!.ready).toBe(0);
+  });
+
+  it("reuses the version that went out, not a later approved one (backlog M6)", () => {
+    const { db, old, now, exp } = seed();
+    const oldExp = lastTime(db, now.rfp_id)!.matches.find((m) => m.requirement_id === exp.requirement_id)!;
+    const sent = oldExp.sent!;
+    // The package went out with version 1; version 2 was approved after the bid, and exported after it.
+    exported(db, old.rfp_id, "export.docx_created", [sent.response_item_id]);
+    recordEvent(db, { rfp_id: old.rfp_id, event_type: "submission.authorized", actor_id: NIKKI, correlation_id: "x", metadata: {} });
+    const later = db
+      .insert(S.response_items)
+      .values({ rfp_id: old.rfp_id, requirement_id: oldExp.prior_requirement_id, version: 2, response_text: "TSI has collected for 50 cities since 1990.", status: "approved" })
+      .returning()
+      .get();
+    exported(db, old.rfp_id, "export.docx_created", [later.response_item_id]);
+
+    expect(shippedAnswers(db, old.rfp_id)).toEqual(new Set([sent.response_item_id]));
+    const lt = lastTime(db, now.rfp_id)!;
+    expect(lt.matches.find((m) => m.requirement_id === exp.requirement_id)?.sent?.response_text).toBe("TSI has collected for 40 cities since 1990.");
+    // An approved answer the package didn't carry wasn't sent.
+    expect(lt.matches.filter((m) => m.sent).map((m) => m.requirement_id)).toEqual([exp.requirement_id]);
+  });
+
+  it("reads each file of the package: the Word document and every questionnaire, the last export of each", () => {
+    const { db, old } = seed();
+    exported(db, old.rfp_id, "export.docx_created", ["a"]);
+    exported(db, old.rfp_id, "export.docx_created", ["b"]);
+    exported(db, old.rfp_id, "export.xlsx_filled", ["c"], "sheet-1");
+    exported(db, old.rfp_id, "export.xlsx_filled", ["d"], "sheet-2");
+    expect(shippedAnswers(db, old.rfp_id)).toEqual(new Set(["b", "c", "d"]));
+  });
+
+  it("falls back to the latest approved version when no export recorded what went out", () => {
+    const { db, old, now, exp } = seed();
+    const prior = lastTime(db, now.rfp_id)!.matches.find((m) => m.requirement_id === exp.requirement_id)!.prior_requirement_id;
+    // An export from before exports kept their answers.
+    recordEvent(db, { rfp_id: old.rfp_id, event_type: "export.docx_created", actor_id: NIKKI, correlation_id: "x", metadata: { path: "f" } });
+    db.insert(S.response_items).values({ rfp_id: old.rfp_id, requirement_id: prior, version: 2, response_text: "Version two.", status: "approved" }).run();
+    db.insert(S.response_items).values({ rfp_id: old.rfp_id, requirement_id: prior, version: 3, response_text: "Version three, never approved.", status: "drafted" }).run();
+    expect(shippedAnswers(db, old.rfp_id)).toBeNull();
+    expect(lastTime(db, now.rfp_id)!.matches.find((m) => m.requirement_id === exp.requirement_id)?.sent?.response_text).toBe("Version two.");
   });
 
   it("waits for the pursue decision like any drafting", () => {

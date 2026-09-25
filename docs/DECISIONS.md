@@ -533,6 +533,12 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Background jobs.** When a job finishes, the shell refreshes the page, because a job writes after its action returned.
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
 
+## D-092 · 2026-09-25 · An answer's versions: restore one, read each on its own words, reuse what went out (backlog M7, M3, M6)
+- **Restore.** Write shows an older version with one act, Restore this version. It writes the next version with those words, under the person who restored it, and never touches the versions before it. It is an edit in every other way: it clears an approval, the checks start from nothing and run by themselves, and the event is `response_item.edited` with `restored_from`. The header says "restored from version N". Edit answer and Send back leave an older version, since saving over one was already refused. `restoreVersion` in `lib/review/states.ts`.
+- **Each version's own read.** The commits-TSI read (D-044) was found by falling back to the version an answer was edited from, so an edit that added a fee still read as not committing TSI until the checks came back. A version now has only the read of its own words: until it lands, Today shows it as not yet checked rather than as committing TSI or not, and bulk approve leaves it out. The check after an edit reads the new words. Words read before, as a restored version's are, keep their read.
+- **What went out.** Start from last time reused the highest approved version of each past answer, which can be one approved after the bid went out. The Word export and each questionnaire fill now record the answer versions they wrote. The package is the last of each up to the submission's authorization, and last time reuses those versions. A question the package didn't answer isn't offered. When no export recorded its answers (sent outside the app, or exported before this), it falls back to the latest approved version, as before.
+- No migration, no new event type.
+
 ## D-100 · 2026-09-25 · One interaction model: one keymap, held Undo, pending buttons, focus after every act (Connor, after-demo push)
 - **Why.** Connor asked to build everything held for after the demo, clean and cohesive. The audits found 24 key listeners with collisions, Undo in a few places for a few seconds, disabled submits that didn't say why, verbs swapped for "Saving…", and focus left on `<body>` after most acts (T-12, IX-01, IX-04, IX-05, IX-07, IX-08, IX-11, IX-15, U2, U3). The model is written once in `docs/ui/interaction.md`.
 - **Keys.** One window listener (`KeymapProvider`). Components register with `useKeys`; the order is focused control, open overlay, region, page, global. Single keys never fire while typing; inside a form only the form's own single keys run. The `?` sheet lists the live registry, so it can't drift.
@@ -547,3 +553,32 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
 
+
+## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
+- **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
+- **What.** A person sets them up in Settings › Agents. Each live key gets one wake address and any of seven playbooks (`lib/agent/playbooks.ts`):
+  - Brief me each morning: a weekday time you pick.
+  - Look at each new RFP: `intake_event.created`.
+  - Draft once we pursue: `bid_decision.recorded`.
+  - Use each expert reply: `sme_question.answered`.
+  - Fix what a reviewer sends back: `response_item.sent_back`.
+  - Carry on after I decide: `agent_request.decided`, for that agent's own requests only.
+  - Chase late expert questions: `sme_question.overdue`.
+- **How a playbook works.** Each playbook is the TSI way of doing that job, written for an agent. Every one ends with `ask_person` for anything on the always-human list. The same texts are served as the MCP server's prompts.
+- **Waking.** Once a minute (`lib/agent/ticker.ts`, started from `instrumentation.ts`, and only while `AGENT_ACCESS=on`):
+  - Due schedules become one delivery each.
+  - New log events become one delivery per routine, holding up to 20 events. Events more than a day old don't wake anyone.
+  - The routine cursor starts at the moment a routine is turned on, and it keeps moving while there is no address, so nothing old is replayed.
+- **Delivery.** Deliveries sit in the `agent_deliveries` outbox and are posted by `lib/agent/deliver.ts`. There are two formats:
+  - Signed JSON to an https address. The signature is `X-RFX-Signature: v1=` followed by the HMAC-SHA256 of the timestamp, a dot and the body, using a `whsec_` secret shown once.
+  - A Claude routine's API trigger (`api.anthropic.com/.../routines/trig_…/fire`, with the routine's own token). This sends a short `text` that the routine reads as untrusted context.
+- **What a delivery carries.** Event names, ids and links only, never buyer or answer text. The agent reads the rest through its key, within its lanes.
+- **Guards on posting.**
+  - No redirects are followed, and every post opens a fresh connection that may reach only a public address. The check runs at connect time.
+  - Retries come at 1, 5, 30 and 120 minutes. A 4xx other than 408 or 429 stops at once.
+  - Posts are capped at 20 per address per hour.
+  - A 401 or 404, or 20 failures in a row, turn the address off until a person saves it again.
+  - A revoked key or a removed address drops what is pending.
+- **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
+- **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
+- Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.

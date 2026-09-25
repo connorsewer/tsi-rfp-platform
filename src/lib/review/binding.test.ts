@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { ai_runs, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
+import { checkCitations } from "@/lib/draft/citation-check";
 import { answersInReview } from "@/lib/today/detail";
+import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { bindingCheck, bindingPromptHash, storedBinding } from "./binding";
+import { editResponse, writeResponse } from "./states";
 
 const FEE = "State your contingency fee.";
 const HISTORY = "Provide a brief history of your company.";
@@ -46,15 +49,70 @@ describe("commits-TSI read (D-044)", () => {
     expect(await bindingCheck({ judge: async () => Promise.reject(new Error("down")) }, FEE, "x", { rfp_id: null, correlation_id: "c" })).toBeNull();
   });
 
-  it("finds the stored read, falling back to the version an edit came from", () => {
+  it("finds the stored read of these words only, never the version an edit came from (backlog M3)", () => {
     const db = openDb(":memory:");
     logRead(db, FEE, "14.5% of amounts collected.", 0.93);
     const reads = storedBinding(db, [
-      { key: "edited", requirement: FEE, answers: ["14.5%, fixed for the term.", "14.5% of amounts collected."] },
-      { key: "unread", requirement: HISTORY, answers: ["Founded in 1981."] },
+      { key: "read", requirement: FEE, answer: "14.5% of amounts collected." },
+      { key: "edited", requirement: FEE, answer: "14.5%, fixed for the term." },
+      { key: "unread", requirement: HISTORY, answer: "Founded in 1981." },
     ]);
-    expect(reads.get("edited")).toBe(0.93);
+    expect(reads.get("read")).toBe(0.93);
+    expect(reads.has("edited")).toBe(false);
     expect(reads.has("unread")).toBe(false);
+  });
+
+  it("an edited answer is unread on Today until its own read lands, and the check after an edit reads the new words (backlog M3)", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review" }).returning().get();
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: FEE, normalized_requirement: FEE.toLowerCase(), category: "pricing", source_label: "Q1" }).returning().get();
+    const first = writeResponse(db, { rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "14.5% of amounts collected.", actor_id: "nikki.parker" });
+    if (!first.ok) throw new Error(first.error);
+    logRead(db, FEE, "14.5% of amounts collected.", 0.93);
+    expect(answersInReview(db, rfp.rfp_id)[0].binding).toBe(true);
+
+    const edited = editResponse(db, { response_item_id: first.response_item.response_item_id, response_text: "12% of amounts collected, fixed for the term.", actor_id: "nikki.parker" });
+    if (!edited.ok) throw new Error(edited.error);
+    const [item] = answersInReview(db, rfp.rfp_id);
+    expect(item).toMatchObject({ version: 2, binding: false, checked: false });
+
+    const states: Array<Record<string, unknown>> = [];
+    const reads = stub(0.95);
+    const gateway: Pick<AiGateway, "judge"> = { judge: (state, questions, opts) => (states.push(state), reads.judge(state, questions, opts)) };
+    await checkCitations(db, gateway as AiGateway, edited.response_item.response_item_id, "c");
+    expect(states).toContainEqual({ requirement: FEE, draft: "12% of amounts collected, fixed for the term." });
+  });
+
+  it("leaves an edited answer out of bulk approve until its own words are read (backlog M3)", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review" }).returning().get();
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: HISTORY, normalized_requirement: HISTORY.toLowerCase(), category: "general", source_label: "Q1" }).returning().get();
+    // A version the checks read clean: every sentence supported, confidence above every line.
+    const version = (n: number, text: string) => {
+      const row = db
+        .insert(response_items)
+        .values({
+          rfp_id: rfp.rfp_id,
+          requirement_id: req.requirement_id,
+          version: n,
+          response_text: text,
+          status: "drafted",
+          claims: [{ claim_text: text, source_ids: ["lib-1"], support_class: "direct_source" }],
+          confidence_profile: { source_support: 1, requirement_coverage: 1, freshness: 1, promise_risk: 1, overall: 1 },
+        })
+        .returning()
+        .get();
+      db.insert(workflow_events)
+        .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: row.response_item_id })
+        .run();
+      return row;
+    };
+    const first = version(1, "Founded in 1981.");
+    logRead(db, HISTORY, "Founded in 1981.", 0.06);
+    expect(cleanAnswerIds(db, rfp.rfp_id)).toEqual([first.response_item_id]);
+    // An edit that added a commitment: the old "doesn't commit TSI" read is not its own.
+    version(2, "Founded in 1981. Fees fixed at 12% for the term.");
+    expect(cleanAnswerIds(db, rfp.rfp_id)).toEqual([]);
   });
 
   it("puts the answers that commit TSI first on Today, clean ones still ahead of flagged", () => {
