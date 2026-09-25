@@ -33,8 +33,9 @@ export function requestHref(r: Pick<AgentRequestRow, "kind" | "rfp_id" | "object
     case "send_review_link":
       return rfp ? `${rfp}/drafting` : "/today";
     case "pursue_decision":
-    case "tier_assignment":
       return rfp ? `${rfp}/decision` : "/today";
+    case "tier_assignment":
+      return rfp ? `${rfp}/plan#confirm-h` : "/today";
     case "authorize_submission":
       return rfp ? `${rfp}/submission` : "/today";
     case "promote_to_trusted":
@@ -49,7 +50,7 @@ export const REQUEST_STAGE: Record<AgentRequestKind, string> = {
   approve_answers: "Write",
   send_review_link: "Write",
   pursue_decision: "Decide",
-  tier_assignment: "Decide",
+  tier_assignment: "Plan & assign",
   authorize_submission: "Submit",
   promote_to_trusted: "Library",
   other: "RFP",
