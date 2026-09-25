@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
+import { Recorder } from "@/components/shell/signed-in";
 
 const LABEL = "text-table";
 
@@ -133,7 +134,7 @@ export function AttestForm({
           Attest package
         </Button>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
         {result && !result.ok && (
           <p role="alert" className="basis-full text-table text-gov-contradicts">

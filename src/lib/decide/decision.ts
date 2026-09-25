@@ -19,6 +19,22 @@ export type BidDecisionRow = typeof bid_decisions.$inferSelect;
 /** A decision can be recorded while pre-decision work is running; that is the point of that state. */
 const DECIDABLE_STATES = ["decision_pending", "work_started_decision_pending"] as const;
 
+/**
+ * D-091. A super admin may revise a recorded decision until the plan starts. Later, closing and
+ * reopening the RFP is the way back. A revision is a new row; the one it replaces stays.
+ */
+export const REVISABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "no_pursue_closed"] as const satisfies readonly E.RfpLifecycleState[];
+export const canRevise = (state: string) => (REVISABLE_STATES as readonly string[]).includes(state);
+
+/** Where a revision lands: a pursue keeps its tier and kickoff, a reopened no-pursue starts at pursue approved. */
+function revisionLanding(decision: PursuitDecision, from: E.RfpLifecycleState): E.RfpLifecycleState {
+  if (decision === "no_pursue") return "no_pursue_closed";
+  if (decision === "needs_diligence" || decision === "park_pending_information") return "decision_pending";
+  return from === "no_pursue_closed" ? "pursue_approved" : from;
+}
+
+const CONDITIONS = "Conditions to settle:";
+
 /** Which lifecycle state each decision lands in. `null` = the RFP stays where it is. */
 const LANDING: Record<PursuitDecision, E.RfpLifecycleState | null> = {
   pursue: "pursue_approved",
@@ -61,6 +77,8 @@ export interface RecordBidDecisionInput {
   /** What the person says happens next. Falls back to the decision's default next step. */
   next_action?: string | null;
   correlation_id?: string;
+  /** D-091. Set when a super admin revises the decision in force; the gate is the caller's. */
+  revises?: boolean;
 }
 
 export interface RecordBidDecisionResult {
@@ -79,7 +97,13 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   if (!rationale) throw new Error("A bid decision needs a rationale.");
 
   const rfp = loadRfp(db, input.rfp_id);
-  requireState(rfp, DECIDABLE_STATES, "A bid decision");
+  const revised = input.revises ? decisionHistory(db, input.rfp_id)[0] : undefined;
+  if (input.revises) {
+    if (!revised) throw new Error("There's no decision to revise yet. Record one first.");
+    if (!canRevise(rfp.lifecycle_state)) throw new Error("The plan has started, so the decision can't be revised here. Close the RFP, or reopen it, from its details.");
+  } else {
+    requireState(rfp, DECIDABLE_STATES, "A bid decision");
+  }
 
   const pkg = input.decision_package_id ? packageById(db, input.decision_package_id) : latestPackage(db, input.rfp_id);
   if (!pkg) throw new Error("Generate the decision package before recording a decision.");
@@ -136,10 +160,27 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
       decision_package_id: pkg.decision_package_id,
       decision_package_version: pkg.version,
       lifecycle_state_at_decision: rfp.lifecycle_state,
+      ...(revised ? { revises_bid_decision_id: revised.bid_decision_id, revised_decision: revised.decision } : {}),
     },
   });
+  if (revised) {
+    emit(db, {
+      rfp_id: input.rfp_id,
+      correlation_id,
+      event_type: "bid_decision.revised",
+      actor_id: decision_owner_id,
+      actor_type: "user",
+      previous_state: revised.decision,
+      new_state: input.decision,
+      reason: rationale,
+      related_object_type: "bid_decision",
+      related_object_id: row.bid_decision_id,
+      metadata: { revises_bid_decision_id: revised.bid_decision_id },
+    });
+  }
 
-  const landing = LANDING[input.decision];
+  const target = revised ? revisionLanding(input.decision, rfp.lifecycle_state) : LANDING[input.decision];
+  const landing = target === rfp.lifecycle_state ? null : target;
   const decision_state = DECISION_STATE[input.decision];
 
   if (landing) {
@@ -156,14 +197,20 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
         decision_state,
         next_action,
         next_action_due_at: null,
-        blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `Conditions to settle: ${row.conditions.join("; ")}` : null,
+        blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `${CONDITIONS} ${row.conditions.join("; ")}` : null,
       },
     });
   } else {
-    // needs_diligence and park_pending_information leave the RFP where it is;
-    // only the decision state and the next action move.
+    // needs_diligence and park_pending_information leave the RFP where it is, and so does a
+    // revision between pursue and conditional pursue: only the decision state and the next action move.
     db.update(rfp_opportunities)
-      .set({ decision_state, next_action, updated_at: new Date().toISOString() })
+      .set({
+        decision_state,
+        next_action,
+        updated_at: new Date().toISOString(),
+        // A revision swaps the conditions line and leaves any other blocker alone.
+        ...(revised && (input.decision === "conditional_pursue" || rfp.blocker?.startsWith(CONDITIONS)) ? { blocker: input.decision === "conditional_pursue" && row.conditions.length > 0 ? `${CONDITIONS} ${row.conditions.join("; ")}` : null } : {}),
+      })
       .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
       .run();
   }

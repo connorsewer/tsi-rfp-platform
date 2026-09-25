@@ -14,6 +14,10 @@ export interface PolicyValue<T> {
   /** Who must approve. Shown in the UI. */
   approver: string;
   note: string;
+  /** D-090. Set when a super admin approved or changed the value on /policy. */
+  approved_by?: string;
+  approved_at?: string;
+  approved_note?: string | null;
 }
 
 const pending = <T>(value: T, approver: string, note: string): PolicyValue<T> => ({
