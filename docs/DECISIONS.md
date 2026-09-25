@@ -541,7 +541,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Roles.** Super admin (everything, plus People, roles, RFP details, closing, policy values), Writer (RFP and Library work), Viewer (sees everything, changes nothing, for leadership). SMEs need no account; they answer through review links. Only a super admin changes roles, and the last super admin can't be demoted or turned off. Marking someone as left turns off their sign-in.
 - **Where it's enforced.** `acting()` (`lib/shell/me.ts`) gives every act its actor id and refuses a viewer; `superAdmin()` replaces `adminRefusal()`. Acts no longer read `decided_by`, `confirmed_by`, `approved_by`, `authorized_by`, `assigned_by`, `attested_by` or `actor_id` from the form; the executive named on an override is kept. Today keeps every RFP's acts for everyone and adds the person's own (assigned drafts, agent asks, their Library entries); a Mine chip narrows to those and the RFPs they lead. Only a super admin gets the keeper's upkeep (directory gaps, freshness, the whole Library). "Done today" is the person's own.
 - **Entra later.** Signing in with TSI accounts (Nikki ask A2) only replaces how a person proves who they are; accounts, roles and sessions stay.
-- Migration 0013 (`accounts`, `sessions`). Events `account.invited`, `account.activated`, `account.role_changed`, `account.turned_off`, `account.signed_out_everywhere`. `lib/auth/accounts.ts`, `lib/shell/me.ts`, `app/sign-in`, `app/welcome/[token]`, `components/people/sign-in-cell.tsx`.
+- Migration 0014 (`accounts`, `sessions`). Events `account.invited`, `account.activated`, `account.role_changed`, `account.turned_off`, `account.signed_out_everywhere`. `lib/auth/accounts.ts`, `lib/shell/me.ts`, `app/sign-in`, `app/welcome/[token]`, `components/people/sign-in-cell.tsx`.
 
 ## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
@@ -550,3 +550,32 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
 
+
+## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
+- **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
+- **What.** A person sets them up in Settings › Agents. Each live key gets one wake address and any of seven playbooks (`lib/agent/playbooks.ts`):
+  - Brief me each morning: a weekday time you pick.
+  - Look at each new RFP: `intake_event.created`.
+  - Draft once we pursue: `bid_decision.recorded`.
+  - Use each expert reply: `sme_question.answered`.
+  - Fix what a reviewer sends back: `response_item.sent_back`.
+  - Carry on after I decide: `agent_request.decided`, for that agent's own requests only.
+  - Chase late expert questions: `sme_question.overdue`.
+- **How a playbook works.** Each playbook is the TSI way of doing that job, written for an agent. Every one ends with `ask_person` for anything on the always-human list. The same texts are served as the MCP server's prompts.
+- **Waking.** Once a minute (`lib/agent/ticker.ts`, started from `instrumentation.ts`, and only while `AGENT_ACCESS=on`):
+  - Due schedules become one delivery each.
+  - New log events become one delivery per routine, holding up to 20 events. Events more than a day old don't wake anyone.
+  - The routine cursor starts at the moment a routine is turned on, and it keeps moving while there is no address, so nothing old is replayed.
+- **Delivery.** Deliveries sit in the `agent_deliveries` outbox and are posted by `lib/agent/deliver.ts`. There are two formats:
+  - Signed JSON to an https address. The signature is `X-RFX-Signature: v1=` followed by the HMAC-SHA256 of the timestamp, a dot and the body, using a `whsec_` secret shown once.
+  - A Claude routine's API trigger (`api.anthropic.com/.../routines/trig_…/fire`, with the routine's own token). This sends a short `text` that the routine reads as untrusted context.
+- **What a delivery carries.** Event names, ids and links only, never buyer or answer text. The agent reads the rest through its key, within its lanes.
+- **Guards on posting.**
+  - No redirects are followed, and every post opens a fresh connection that may reach only a public address. The check runs at connect time.
+  - Retries come at 1, 5, 30 and 120 minutes. A 4xx other than 408 or 429 stops at once.
+  - Posts are capped at 20 per address per hour.
+  - A 401 or 404, or 20 failures in a row, turn the address off until a person saves it again.
+  - A revoked key or a removed address drops what is pending.
+- **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
+- **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
+- Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
