@@ -170,22 +170,29 @@ export function leaversWithWork(db: Db): LeaverWork[] {
   const leftIds = [...new Set(all.filter((r) => r.effective_to && !current.has(r.person_id)).map((r) => r.person_id))];
   if (!leftIds.length) return [];
   const roster = peopleById(db, leftIds);
+  // One read each for everyone who left, grouped by person, rather than two per person.
+  const questionsBy = new Map<string, Array<{ requirement_id: string; rfp_id: string }>>();
+  for (const { owner, ...q } of db
+    .select({ owner: requirements.proposed_domain_owner_id, requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
+    .from(requirements)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
+    // D-132: practice RFPs stay out of a leaver's work.
+    .where(and(inArray(requirements.proposed_domain_owner_id, leftIds), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
+    .all())
+    (questionsBy.get(owner!) ?? questionsBy.set(owner!, []).get(owner!)!).push(q);
+  const smeBy = new Map<string, number>();
+  for (const { person } of db
+    .select({ person: sme_questions.sme_person_id })
+    .from(sme_questions)
+    .where(and(inArray(sme_questions.sme_person_id, leftIds), notInArray(sme_questions.status, ["answered", "withdrawn"]), notPractice(sme_questions.rfp_id)))
+    .all())
+    smeBy.set(person!, (smeBy.get(person!) ?? 0) + 1);
   const out: LeaverWork[] = [];
   for (const id of leftIds) {
     const p = roster.get(id);
     if (!p) continue;
-    const questions = db
-      .select({ requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
-      .from(requirements)
-      .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
-      // D-132: practice RFPs stay out of a leaver's work.
-      .where(and(eq(requirements.proposed_domain_owner_id, id), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
-      .all();
-    const sme = db
-      .select({ id: sme_questions.sme_question_id })
-      .from(sme_questions)
-      .where(and(eq(sme_questions.sme_person_id, id), notInArray(sme_questions.status, ["answered", "withdrawn"]), notPractice(sme_questions.rfp_id)))
-      .all().length;
+    const questions = questionsBy.get(id) ?? [];
+    const sme = smeBy.get(id) ?? 0;
     if (!questions.length && !sme) continue;
     // Their successor: whoever now covers the first area they held.
     const theirs = all.find((r) => r.person_id === id && r.role_type === "primary") ?? all.find((r) => r.person_id === id);

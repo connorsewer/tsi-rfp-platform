@@ -100,6 +100,35 @@ describe("gaps and leavers", () => {
   });
 });
 
+describe("leaversWithWork with more than one leaver", () => {
+  it("keeps each leaver's questions and open expert questions to themselves", () => {
+    const { db } = seed();
+    const lee = person(db, "Lee Left");
+    const ada = person(db, "Ada Gone");
+    owns(db, lee, "pricing", "contributor", "Pricing: rate cards", { effective_to: "2026-09-20T00:00:00Z" });
+    owns(db, ada, "legal", "primary", "Legal: contracts", { effective_to: "2026-09-20T00:00:00Z" });
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const ask = (i: number, owner: { person_id: string }) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: `Q${i}`, normalized_requirement: `q${i}`, category: "pricing", kind: "question", ordinal: i, proposed_domain_owner_id: owner.person_id }).returning().get();
+    const l1 = ask(0, lee);
+    const l2 = ask(1, lee);
+    const a1 = ask(2, ada);
+    const expert = (person_id: string, status: "awaiting_response" | "answered") =>
+      db.insert(S.sme_questions).values({ rfp_id: rfp.rfp_id, sme_person_id: person_id, domain: "legal", subject: "S", body: "B", status }).run();
+    expert(ada.person_id, "awaiting_response");
+    expert(ada.person_id, "awaiting_response");
+    expert(ada.person_id, "answered");
+    expert(lee.person_id, "answered");
+
+    const byName = new Map(leaversWithWork(db).map((l) => [l.name, l]));
+    expect(byName.get("Lee Left")!.questions.map((q) => q.requirement_id).sort()).toEqual([l1.requirement_id, l2.requirement_id].sort());
+    expect(byName.get("Lee Left")!.sme_questions).toBe(0);
+    expect(byName.get("Ada Gone")!.questions.map((q) => q.requirement_id)).toEqual([a1.requirement_id]);
+    expect(byName.get("Ada Gone")!.sme_questions).toBe(2);
+    expect([...byName.keys()]).toEqual(["Ada Gone", "Lee Left"]);
+  });
+});
+
 describe("the expert line in Write", () => {
   it("reads the question's subject area for the RFP", () => {
     const { db } = seed();
