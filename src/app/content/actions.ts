@@ -61,7 +61,7 @@ export async function decideInboxCandidate(input: {
 /** AI plan 4.3: a repeated edit offered to its library entry. Accepting writes the entry's next version. */
 export async function decideRepeatedEdit(input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }): Promise<{ ok: boolean; message: string; id?: string }> {
   const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : ({ as: "accept" } as const);
-  const r = decideEditProposal(getDb(), { proposal_id: input.proposal_id, decision, actor_id: DEMO_ACTOR_ID });
+  const r = decideEditProposal(getDb(), { proposal_id: input.proposal_id, decision, actor_id: await acting() });
   revalidatePath("/content", "layout");
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
 }
