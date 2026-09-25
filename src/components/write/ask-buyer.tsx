@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,10 +53,9 @@ export function AskBuyer({
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={!text.trim() || pending} aria-busy={pending}>
-              {pending && <Spinner />}
+            <SubmitButton missing={text.trim() ? null : "Write the question first."} pending={pending} keys={null} primary={false} hintBefore className="h-7 px-2.5">
               Save question
-            </Button>
+            </SubmitButton>
           </div>
         </form>
       </PopoverContent>
