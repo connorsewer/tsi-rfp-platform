@@ -6,7 +6,7 @@ import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { ai_runs, jobs, requirements, response_items } from "@/lib/domain/schema";
 import { startJob, withExpiry } from "@/lib/extract/jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { draftDeclines, draftResponse, draftingRefusal } from "./draft";
+import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
 
 /**
@@ -24,6 +24,12 @@ export interface DraftAllOptions {
   only?: ReadonlySet<string>;
   /** Carried on the job's payload, so the page can tell an autopilot run from a person's. */
   payload?: Record<string, unknown>;
+  /**
+   * AI plan 3.1: runs after each question, drafted or declined, inside the run (so Stop and the
+   * ceiling end it too). Autopilot asks an expert here where the library covers a question only in part.
+   * Returns the SME question it drafted, if any, and what that cost.
+   */
+  afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
 }
 
 /**
@@ -37,6 +43,8 @@ export interface DraftAllResult {
   skipped: Array<{ requirement_id: string; reason: string }>;
   /** Question requirements still without a draft when the run ended. */
   remaining: number;
+  /** AI plan 3.1: SME questions `afterEach` drafted, each waiting for a person to approve it. */
+  asked: string[];
   stopped_reason: string | null;
   cost_usd: number;
 }
@@ -74,6 +82,7 @@ export async function draftAll(
   const job_id = opts.job_id ?? startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
   const skipped: DraftAllResult["skipped"] = [];
   let drafted = 0;
+  const asked: string[] = [];
   let cost_usd = 0;
   let stopped_reason: string | null = null;
   let batchSize = 0;
@@ -111,12 +120,17 @@ export async function draftAll(
             console.warn(`[draft-batch] checks failed on ${requirement.requirement_id}: ${plainError(err)}`);
           }
         } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
+        if (opts.afterEach) {
+          const after = await opts.afterEach({ requirement_id: requirement.requirement_id, draft: result });
+          cost_usd += after.cost_usd;
+          if (after.sme_question_id) asked.push(after.sme_question_id);
+        }
       } catch (err) {
         stopped_reason = `${plainError(err)} ${batch.length - i} of ${batch.length} were not drafted.`;
         break;
       }
       db.update(jobs)
-        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, batch.length), payload: { ...opts.payload, queued: batch.length, heartbeat_at: new Date().toISOString() } })
+        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length), payload: { ...opts.payload, queued: batch.length, heartbeat_at: new Date().toISOString() } })
         .where(eq(jobs.job_id, job_id))
         .run();
     }
@@ -128,23 +142,26 @@ export async function draftAll(
       .set({
         status: cancelled ? "cancelled" : stopped_reason ? "failed" : "succeeded",
         progress: stopped_reason || cancelled ? (drafted + skipped.length) / Math.max(batchSize, 1) : 1,
-        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
+        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length, asked.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
         error: stopped_reason,
-        result: { drafted, skipped: skipped.length, remaining, cost_usd },
+        result: { drafted, skipped: skipped.length, remaining, cost_usd, asked },
         finished_at: new Date().toISOString(),
       })
       .where(eq(jobs.job_id, job_id))
       .run();
   }
 
-  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd };
+  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd, asked };
 }
 
-/** "12 of 40 drafted, 3 the library couldn't answer". */
-function progressLine(drafted: number, declined: number, of?: number): string {
+/** "12 of 40 drafted, 3 the library couldn't answer, 2 expert questions to approve". */
+function progressLine(drafted: number, declined: number, asked: number, of?: number): string {
   const d = of ? `${drafted} of ${of} drafted` : `${drafted} drafted`;
-  return declined ? `${d}, ${declined} the library couldn't answer` : d;
+  return [d, declined ? `${declined} the library couldn't answer` : null, asked ? expertLine(asked) : null].filter(Boolean).join(", ");
 }
+
+/** AI plan 3.1, said plainly: nothing goes to an expert until a person approves it (rule 8). */
+export const expertLine = (n: number) => `${n} expert ${n === 1 ? "question" : "questions"} to approve`;
 
 /** Stop a drafting run between drafts. Its drafts so far stay. */
 export function stopDrafting(db: Db, rfp_id: string): boolean {
@@ -174,20 +191,25 @@ export function latestDraftingJob(db: Db, rfp_id: string) {
  * ponytail: one flat average, no per-requirement estimate. Good enough to warn,
  * and the real number lands in the header's cost line either way.
  */
-const ASSUMED_INPUT_TOKENS = 6_000;
-const ASSUMED_OUTPUT_TOKENS = 1_200;
-
 export async function estimatedDraftCostUsd(db: Db = getDb(), rfp_id?: string): Promise<number | null> {
+  return estimatedTaskCostUsd(db, "AI-TASK-009", { input: 6_000, output: 1_200 }, rfp_id);
+}
+
+/**
+ * The same estimate for any reasoning-tier task: its observed average, or the tier's price against
+ * an assumed shape. AI plan 3.1 prices an SME question (AI-TASK-011) with it.
+ */
+export async function estimatedTaskCostUsd(db: Db, task_id: string, assumed: { input: number; output: number }, rfp_id?: string): Promise<number | null> {
   // Audit W-14: the average in SQL, not every run loaded to take it. avg() skips null costs.
   const observed = db
     .select({ avg: sql<number | null>`avg(${ai_runs.cost_usd})` })
     .from(ai_runs)
-    .where(and(eq(ai_runs.task_id, "AI-TASK-009"), eq(ai_runs.status, "ok"), ...(rfp_id ? [eq(ai_runs.rfp_id, rfp_id)] : [])))
+    .where(and(eq(ai_runs.task_id, task_id), eq(ai_runs.status, "ok"), ...(rfp_id ? [eq(ai_runs.rfp_id, rfp_id)] : [])))
     .get()?.avg;
   if (observed !== null && observed !== undefined) return observed;
 
   const tiers = await getTiers(db);
   const price = (await getPrices(db))[tiers.reasoning.model_id];
   if (!price) return null;
-  return (ASSUMED_INPUT_TOKENS * price.input_per_million_usd + ASSUMED_OUTPUT_TOKENS * price.output_per_million_usd) / 1_000_000;
+  return (assumed.input * price.input_per_million_usd + assumed.output * price.output_per_million_usd) / 1_000_000;
 }
