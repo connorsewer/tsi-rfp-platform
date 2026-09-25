@@ -120,7 +120,7 @@ function dismissedKeys(db: Db): Set<string> {
 }
 
 function scan(db: Db): Scan {
-  const key = rawClient(db) as unknown as object;
+  const key = rawClient(db);
   const cached = scans.get(key);
   if (cached && Date.now() - cached.at < SCAN_TTL_MS) return cached;
 
@@ -183,7 +183,7 @@ export function proposalMentions(db: Db, key: string): ProposalMention[] {
 
 /** After the registry or the dismissals change, the next read scans again. */
 export function forgetProposals(db: Db): void {
-  scans.delete(rawClient(db) as unknown as object);
+  scans.delete(rawClient(db));
 }
 
 export function dismissProposal(db: Db, input: { key: string; actor_id: string; reason?: string }): { ok: boolean; message: string } {

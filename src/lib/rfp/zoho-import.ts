@@ -9,6 +9,7 @@ import { readRfxType } from "./rfx-type";
 import { isClosed, WENT_OUT_STATES } from "./lifecycle";
 import { deletedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * Settings › CRM, the Zoho side (D-135). The app says "CRM" everywhere a person reads it; this
@@ -493,7 +494,7 @@ export function applyZohoImport(
   opts: { actor_type?: "user" | "integration"; source?: "export" | "crm" } = {},
 ): CrmImportResult {
   return db.transaction((tx) => {
-    const plan = planZohoImport(tx as unknown as Db, rows, headers);
+    const plan = planZohoImport(txDb(tx), rows, headers);
     const at = new Date().toISOString();
 
     let people_added = 0;
@@ -563,7 +564,7 @@ export function applyZohoImport(
         if (!row.app_owned) Object.assign(patch, state);
         // D-087: the bid went out, won or lost in Zoho. The stored next step was about getting it out.
         if (row.moves_forward) Object.assign(patch, { lifecycle_state: p.lifecycle_state, submission_state: p.submission_state, next_action: null, blocker: null });
-        if (row.duplicate_rfp_id) closeDuplicate(tx as unknown as Db, row.duplicate_rfp_id, rfp_id, actor_id, at, opts.actor_type ?? "user");
+        if (row.duplicate_rfp_id) closeDuplicate(txDb(tx), row.duplicate_rfp_id, rfp_id, actor_id, at, opts.actor_type ?? "user");
         tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
         if (row.moves_forward) {
           tx.insert(workflow_events)
@@ -584,7 +585,7 @@ export function applyZohoImport(
       }
       if (!rfp_id) continue;
 
-      if (!row.app_owned || row.moves_forward) writeDecisionAndOutcome(tx as unknown as Db, rfp_id, r, p, lead ?? owner, at);
+      if (!row.app_owned || row.moves_forward) writeDecisionAndOutcome(txDb(tx), rfp_id, r, p, lead ?? owner, at);
 
       const snapshot = {
         rfp_id,

@@ -5,6 +5,7 @@ import { outcomeSignals } from "@/lib/outcomes/signals";
 import { expandQuery, expansionText } from "./expand";
 import { appMeaningSearch } from "./embeddings";
 import { searchContent, type SearchHit, type SearchOptions } from "./search";
+import { rawClient } from "./fts";
 
 /**
  * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search
@@ -140,7 +141,7 @@ export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): 
 /** Entries the tagging pass marked as written for one client, on their current text. */
 export function oneClientIds(db: Db, ids: string[]): Set<string> {
   if (!ids.length) return new Set();
-  const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+  const client = rawClient(db);
   const rows = client
     .prepare(
       `SELECT content_item_id FROM content_items
@@ -154,7 +155,7 @@ export function oneClientIds(db: Db, ids: string[]): Set<string> {
 
 /** SearchHit fields for entries only the meaning search found. */
 function meaningRows(db: Db, ids: string[]): Map<string, SearchHit> {
-  const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
+  const client = rawClient(db);
   const rows = client
     .prepare(
       `SELECT content_item_id, title, content_hash, trust_status, usage_count, origin, line_of_business_tags, domain_tags,

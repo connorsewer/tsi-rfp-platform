@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * D-145. A super admin erases an RFP record that should never have been one: a test, a mistake,
@@ -114,7 +115,7 @@ export function deleteRfp(
   const tables = rfpTables(db);
 
   db.transaction((tx) => {
-    const t = tx as unknown as Db;
+    const t = txDb(tx);
     // Source references carry no rfp_id: the ones captured from this RFP's files and the ones its rows cite.
     t.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id = ${id})`);
     for (const table of ["extracted_fields", "requirements", "required_artifacts", "requirement_gates", "triage_decision_packages", "response_items"])

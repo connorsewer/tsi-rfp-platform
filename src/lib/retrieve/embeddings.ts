@@ -135,7 +135,7 @@ interface VectorIndex {
 const indexes = new WeakMap<object, VectorIndex>();
 
 function clientKey(db: Db): object {
-  return rawClient(db) as unknown as object;
+  return rawClient(db);
 }
 
 export function invalidateIndex(db: Db): void {

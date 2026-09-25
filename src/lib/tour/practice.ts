@@ -14,6 +14,7 @@ import {
 } from "@/lib/domain/schema";
 import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * D-132. A practice RFP: made from the app for one person when they ask for it, so the tour can
@@ -154,7 +155,7 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
     found.forEach((m, i) => {
       if (!m) return;
       const top = m.hits[0].content_item_id;
-      const snapshot = createRetrievalSnapshot(tx as unknown as Db, { rfp_id, requirement_id: reqIds[i], query: SEEDS[i].text, filters: { practice: true }, hits: m.hits });
+      const snapshot = createRetrievalSnapshot(txDb(tx), { rfp_id, requirement_id: reqIds[i], query: SEEDS[i].text, filters: { practice: true }, hits: m.hits });
       tx.insert(response_items)
         .values({
           rfp_id,
