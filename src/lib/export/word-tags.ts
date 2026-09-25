@@ -111,6 +111,19 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 /** A whole paragraph (`<w:p>…</w:p>`) holding `needle`, without crossing into the next one. */
 const paragraphHolding = (needle: string) => new RegExp(`<w:p\\b(?:(?!</w:p>)[\\s\\S])*?${needle}(?:(?!</w:p>)[\\s\\S])*?</w:p>`, "g");
 
+const CONTROL = /<w:sdt><w:sdtPr>((?:(?!<\/w:sdtPr>)[\s\S])*)<\/w:sdtPr><w:sdtContent>((?:(?!<\/w:sdtContent>)[\s\S])*)<\/w:sdtContent><\/w:sdt>/g;
+const HAS_TEXT = /<w:t(?:\s[^>]*)?>[^<]*\S[^<]*<\/w:t>/;
+export const PLACEHOLDER = "Write the answer here.";
+
+/**
+ * An empty box shows grey placeholder words, as Word's own controls do. Without them Word
+ * can collapse the empty box to nothing, and what a person types lands beside it, not in it
+ * (DT-5). Clicking the words selects them, so typing replaces them inside the box; upload.ts
+ * reads a box still showing them as empty.
+ */
+const placeholder = (pr: string) =>
+  `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent><w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:color w:val="8A94A3"/></w:rPr><w:t>${PLACEHOLDER}</w:t></w:r></w:p></w:sdtContent></w:sdt>`;
+
 export async function wrapControls(docx: Buffer): Promise<Buffer> {
   const zip = await JSZip.loadAsync(docx);
   const file = zip.file("word/document.xml");
@@ -122,6 +135,7 @@ export async function wrapControls(docx: Buffer): Promise<Buffer> {
     return `<w:sdt><w:sdtPr><w:alias w:val="${esc(name)}"/><w:tag w:val="${esc(tag)}"/><w:id w:val="${id++}"/><w:lock w:val="sdtLocked"/></w:sdtPr><w:sdtContent>`;
   });
   xml = xml.replace(paragraphHolding(END), "</w:sdtContent></w:sdt>");
+  xml = xml.replace(CONTROL, (whole, pr: string, content: string) => (HAS_TEXT.test(content) ? whole : placeholder(pr)));
   zip.file("word/document.xml", xml);
   return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }

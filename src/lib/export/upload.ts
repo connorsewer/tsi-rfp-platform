@@ -29,7 +29,7 @@ export interface ReadItem {
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
-type XNode = { nodeType: number; nodeName: string; localName?: string | null; namespaceURI?: string | null; childNodes: ArrayLike<XNode>; getAttributeNS?(ns: string, n: string): string; getAttribute?(n: string): string | null; data?: string };
+type XNode = { nodeType: number; nodeName: string; localName?: string | null; namespaceURI?: string | null; childNodes: ArrayLike<XNode>; parentNode?: XNode | null; nextSibling?: XNode | null; getAttributeNS?(ns: string, n: string): string; getAttribute?(n: string): string | null; data?: string };
 
 const isW = (n: XNode, name: string) => n.nodeType === 1 && n.localName === name && n.namespaceURI === W;
 const attr = (n: XNode, name: string) => n.getAttributeNS?.(W, name) || n.getAttribute?.(`w:${name}`) || "";
@@ -75,6 +75,17 @@ function paragraphs(n: XNode, acc: XNode[] = []): XNode[] {
   return acc;
 }
 
+/**
+ * DT-5: Word can collapse an empty box into a zero-width control inside a paragraph, and
+ * what a person then types lands right after it. When the box itself is empty, the words
+ * that follow it in the same paragraph, up to any next box, are its answer.
+ */
+function typedBeside(sdt: XNode, authors: Set<string>): string {
+  const rest: XNode[] = [];
+  for (let n = sdt.nextSibling; n && !isW(n, "sdt"); n = n.nextSibling) rest.push(n);
+  return paragraphText({ nodeType: 1, nodeName: "w:p", childNodes: rest }, authors);
+}
+
 /** Reads the tagged controls out of a .docx. Controls without a TSI tag are ignored. */
 export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[]; unknownTags: number }> {
   // D-054: measured before JSZip unpacks it; a zip bomb would otherwise take the process down.
@@ -107,7 +118,14 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
     seen.add(key);
     const content = children(sdt).find((c) => isW(c, "sdtContent"));
     const authors = new Set<string>();
-    const text = content ? paragraphs(content).map((p) => paragraphText(p, authors)).join("\n\n") : "";
+    // A box still showing its placeholder words (word-tags.ts) is empty.
+    const showing = !!pr && children(pr).some((c) => isW(c, "showingPlcHdr"));
+    const text =
+      showing || !content
+        ? ""
+        : isW(sdt.parentNode ?? sdt, "p")
+          ? paragraphText(content, authors) || typedBeside(sdt, authors)
+          : paragraphs(content).map((p) => paragraphText(p, authors)).join("\n\n");
     items.push({ tag, text: normalizeText(text), authors: [...authors] });
   }
   return { items, unknownTags };
