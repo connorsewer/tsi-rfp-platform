@@ -1,0 +1,159 @@
+import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import { outcome_records, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import type { ZohoRow } from "@/lib/rfp/zoho-import";
+import type { CrmAdapter, CrmUpdate } from "./adapter";
+import { autoCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
+import { applyCrmWriteBack, crmStatusOf, crmWriteStarted, planCrmWriteBack } from "./write-back";
+import { zohoAdapter } from "./zoho";
+
+const HEADERS = ["Record Id", "RFP Name", "Client / Prospect Name", "Status", "Disposition (Won / Lost)", "Due Date"];
+
+/** A CRM held in memory: fictional records, as the reader hands them over. */
+function fakeCrm(cells: Array<Record<string, string>>) {
+  const records = cells.map((c) => ({ ...c }));
+  const sent: CrmUpdate[][] = [];
+  const labelOf: Record<string, string> = { Status_Determining_In_Progress: "Status", Disposition_Won_Lost: "Disposition (Won / Lost)", Due_Date: "Due Date", Submission_Date: "Submission Date" };
+  const adapter: CrmAdapter = {
+    name: "zoho",
+    configured: () => true,
+    check: async () => ({ org: "Fictional Co", user: null }),
+    readRfps: async () => ({ rows: records.map((c, i): ZohoRow => ({ cells: { ...c }, line: i + 1 })), headers: HEADERS }),
+    updateRfps: async (updates) => {
+      sent.push([...updates]);
+      for (const u of updates) {
+        const r = records.find((x) => x["Record Id"] === u.id);
+        if (r) for (const [api, v] of Object.entries(u.fields)) r[labelOf[api] ?? api] = v;
+      }
+      return updates.map((u) => ({ id: u.id, ok: true }));
+    },
+  };
+  return { adapter, records, sent };
+}
+
+const LIVE = { "Record Id": "900002", "RFP Name": "Valley Transit Fines", "Client / Prospect Name": "Valley Transit", Status: "Determining Whether to Respond", "Due Date": "2026-10-02T15:00:00-05:00" };
+const WON = { "Record Id": "900001", "RFP Name": "Harbor County Collections", "Client / Prospect Name": "Harbor County", Status: "Submitted", "Disposition (Won / Lost)": "Won", "Due Date": "2026-02-10T17:00:00-05:00" };
+
+/** Someone works the RFP in the app, which makes its stage and dates the app's. */
+const work = (db: ReturnType<typeof openDb>, rfp_id: string) =>
+  db.insert(workflow_events).values({ correlation_id: rfp_id, rfp_id, event_type: "rfp.details_edited", actor_type: "user", actor_id: "nikki.parker" }).run();
+
+const rfpOf = (db: ReturnType<typeof openDb>, record: string) => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, record)).get()!;
+
+describe("CRM write-back (D-139)", () => {
+  beforeEach(() => resetCrmSyncState());
+
+  it("maps every app stage to a CRM status, and leaves a cancelled bid's alone", () => {
+    expect(crmStatusOf("decision_pending")).toBe("Determining Whether to Respond");
+    expect(crmStatusOf("drafting")).toBe("In Progress - Analyst Assigned");
+    expect(crmStatusOf("owner_review")).toBe("In Progress - Draft with Sales");
+    expect(crmStatusOf("final_qa")).toBe("In Progress - Final Review");
+    expect(crmStatusOf("awaiting_outcome")).toBe("Submitted");
+    expect(crmStatusOf("no_pursue_closed")).toBe("Pass");
+    expect(crmStatusOf("cancelled_closed")).toBeNull();
+  });
+
+  it("previews the app's stage and dates, writes them only when a person says so, then keeps them in step", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE, WON]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const quiet = await crm.adapter.readRfps();
+    expect(planCrmWriteBack(db, quiet.rows).counts).toEqual({ records: 0, fields: 0, held: 0 });
+
+    // The team moves the bid on in the app and the buyer moves the due date.
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting", submission_deadline: "2026-10-05T20:00:00.000Z", submission_timezone: "America/Chicago" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+
+    const plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.counts).toEqual({ records: 1, fields: 2, held: 0 });
+    expect(plan.rows[0].changes).toEqual([
+      expect.objectContaining({ label: "Status", from: "Determining Whether to Respond", to: "In Progress - Analyst Assigned" }),
+      expect.objectContaining({ label: "Due Date", value: "2026-10-05T20:00:00+00:00", to: expect.stringMatching(/Oct 5, 2026.*3:00 PM CDT/) }),
+    ]);
+    // Nothing goes to the CRM from a preview, or from the timer before a person has written.
+    expect(crm.sent).toHaveLength(0);
+    await autoCrmSync(db, crm.adapter, { write: true });
+    expect(crm.sent).toHaveLength(0);
+
+    const r = await applyCrmWriteBack(db, crm.adapter, plan, "connor");
+    expect(r).toMatchObject({ records: 1, fields: 2, failed: [] });
+    expect(crm.sent[0]).toEqual([{ id: "900002", fields: { Status_Determining_In_Progress: "In Progress - Analyst Assigned", Due_Date: "2026-10-05T20:00:00+00:00" } }]);
+    expect(crmWriteStarted(db)).toBe(true);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).get()).toMatchObject({ rfp_id: rfp.rfp_id, actor_type: "user" });
+
+    // Now the timer writes what changes, as the integration.
+    db.update(rfp_opportunities).set({ lifecycle_state: "final_qa" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const run = await autoCrmSync(db, crm.adapter, { write: true });
+    expect(run?.message).toMatch(/1 field on 1 record written/);
+    expect(crm.sent[1]).toEqual([{ id: "900002", fields: { Status_Determining_In_Progress: "In Progress - Final Review" } }]);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "crm.fields_written")).all().at(-1)).toMatchObject({ actor_type: "integration", actor_id: "crm.sync" });
+  });
+
+  it("never moves the CRM's status back, and holds a field someone changed in the CRM since the app wrote it", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([LIVE]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    db.update(rfp_opportunities).set({ submission_deadline: "2026-10-05T20:00:00.000Z" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    await applyCrmWriteBack(db, crm.adapter, planCrmWriteBack(db, (await crm.adapter.readRfps()).rows), "connor");
+
+    // Someone moves the date in the CRM and the status ahead of the app.
+    crm.records[0]["Due Date"] = "2026-10-09T15:00:00-05:00";
+    crm.records[0].Status = "In Progress - Final Review";
+    const plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.counts).toMatchObject({ fields: 0, held: 1 });
+    expect(plan.rows[0].held[0]).toMatchObject({ label: "Due Date", reason: expect.stringMatching(/Changed in the CRM/) });
+  });
+
+  it("writes a person's outcome, but holds one the CRM records differently", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([{ ...LIVE, Status: "Submitted" }, WON]);
+    await runCrmSync(db, crm.adapter, "connor");
+    // The imported Won stays as the CRM has it: nothing to write.
+    expect(planCrmWriteBack(db, (await crm.adapter.readRfps()).rows).rows.find((r) => r.record_id === "900001")).toBeUndefined();
+
+    const live = rfpOf(db, "900002");
+    expect(live.lifecycle_state).toBe("awaiting_outcome");
+    // A bid only the CRM knows is left as the CRM has it.
+    expect(planCrmWriteBack(db, (await crm.adapter.readRfps()).rows).rows).toEqual([]);
+    // Submitted from the app with no outcome yet: the CRM hears it's awaiting a response.
+    work(db, live.rfp_id);
+    let plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.rows[0].changes).toEqual([expect.objectContaining({ label: "Disposition", to: "Awaiting Response from Client/Prospect" })]);
+
+    db.insert(outcome_records).values({ rfp_id: live.rfp_id, final_outcome: "lost", reconciliation_status: "aligned", confirmed_by: "nikki.parker", confirmed_at: "2026-11-01" }).run();
+    const won = rfpOf(db, "900001");
+    db.insert(outcome_records).values({ rfp_id: won.rfp_id, final_outcome: "lost", reconciliation_status: "mismatch", confirmed_by: "nikki.parker", confirmed_at: "2026-03-01" }).run();
+    plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    const byId = new Map(plan.rows.map((r) => [r.record_id, r]));
+    expect(byId.get("900002")?.changes).toEqual([expect.objectContaining({ label: "Disposition", to: "Lost" })]);
+    expect(byId.get("900001")?.changes).toEqual([]);
+    expect(byId.get("900001")?.held).toEqual([expect.objectContaining({ from: "Won", to: "Lost", reason: expect.stringMatching(/different outcome/) })]);
+  });
+
+  it("the Zoho adapter sends one update per hundred records and reads each record's answer", async () => {
+    const bodies: unknown[] = [];
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/oauth/v2/token") return json({ access_token: "tok", api_domain: "https://api.test", expires_in: 3600 });
+      expect(init?.method).toBe("PUT");
+      expect(url.pathname).toBe("/crm/v8/RFPS_Details");
+      const body = JSON.parse(String(init?.body)) as { data: Array<{ id: string }> };
+      bodies.push(body);
+      // Zoho turns a whole batch down record by record with a 400.
+      const bad = body.data.some((d) => d.id === "bad");
+      return json({ data: body.data.map((d) => (d.id === "bad" ? { code: "INVALID_DATA", details: { api_name: "Due_Date" }, status: "error" } : { code: "SUCCESS", details: { id: d.id }, status: "success" })) }, bad ? 400 : 200);
+    }) as typeof fetch;
+    const a = zohoAdapter({ env: { CRM_CLIENT_ID: "id", CRM_CLIENT_SECRET: "secret", CRM_REFRESH_TOKEN: "refresh" }, fetch: f });
+    const updates = Array.from({ length: 101 }, (_, i) => ({ id: i === 100 ? "bad" : String(i), fields: { Status_Determining_In_Progress: "Submitted" } }));
+    const answers = await a.updateRfps(updates);
+    expect(bodies).toHaveLength(2);
+    expect((bodies[0] as { data: unknown[] }).data[0]).toEqual({ id: "0", Status_Determining_In_Progress: "Submitted" });
+    expect(answers.filter((x) => x.ok)).toHaveLength(100);
+    expect(answers.at(-1)).toEqual({ id: "bad", ok: false, message: "INVALID_DATA on Due_Date" });
+  });
+});

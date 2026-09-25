@@ -48,8 +48,9 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `OPENAI_SPEND_CEILING_USD` | `10` |
    | `TYPESAFE_API_KEY` | optional; the judge falls back to the LLM without it |
    | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
-   | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a read-only refresh token. Without them Settings › CRM offers only the Excel import |
+   | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a refresh token (read scopes for D-136, `ZohoCRM.modules.ALL` to write back, D-139). Without them Settings › CRM offers only the Excel import |
    | `CRM_SYNC` | `off` stops the five-minute CRM sync; Sync now still works |
+   | `CRM_WRITE` | `off` stops the sync writing app-owned fields back to the CRM (D-139); the Write button still works. Writing needs a refresh token with `ZohoCRM.modules.ALL` |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
 
