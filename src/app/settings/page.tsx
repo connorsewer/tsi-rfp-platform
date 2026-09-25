@@ -1,6 +1,6 @@
 import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { CircleCheck, OctagonX } from "lucide-react";
+import { CircleCheck, Gauge } from "lucide-react";
 import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import { rfpShortName } from "@/components/rfp/short-name";
@@ -11,7 +11,7 @@ import { PageFrame, PageHeader, SectionHeading } from "@/components/tsi/page-hea
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { policy } from "@/config/policy";
 import { MODEL_CATALOG, defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
 import { getDb } from "@/lib/domain/db";
@@ -145,20 +145,20 @@ export default async function SettingsPage() {
           <Table aria-label="Spend against each provider's ceiling">
             <TableHeader>
               <TableRow>
-                <TableHead scope="col">Provider</TableHead>
-                <TableHead scope="col">Spent of ceiling</TableHead>
-                <TableHead scope="col" className="text-right">
+                <TableHead>Provider</TableHead>
+                <TableHead>Spent of ceiling</TableHead>
+                <TableHead hide="xl" numeric>
                   Left
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {view.spend.map((s) => (
-                <TableRow key={s.provider} className="hover:bg-transparent">
-                  <TableHead scope="row" className="h-auto bg-transparent text-table font-normal text-foreground">
+                <TableRow key={s.provider}>
+                  <TableRowHead>
                     {label(s.provider)}
                     {s.ceiling_source === "env" && <span className="ml-1.5 text-meta text-muted-foreground">ceiling set on the server</span>}
-                  </TableHead>
+                  </TableRowHead>
                   <TableCell>
                     {s.ceiling_usd > 0 ? (
                       <Meter value={s.spent_usd} max={s.ceiling_usd} label={`${label(s.provider)} spend against its ceiling`} valueText={`${usd(s.spent_usd)} of ${usd(s.ceiling_usd)}`} />
@@ -168,10 +168,10 @@ export default async function SettingsPage() {
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell hide="xl" numeric>
                     {s.reached ? (
                       <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
-                        <OctagonX aria-hidden className="size-3.5" />
+                        <Gauge aria-hidden className="size-3.5" />
                         Ceiling reached
                       </span>
                     ) : s.ceiling_usd === 0 ? (
@@ -182,18 +182,18 @@ export default async function SettingsPage() {
                   </TableCell>
                 </TableRow>
               ))}
-              <TableRow className="hover:bg-transparent">
-                <TableHead scope="row" className="h-auto bg-transparent text-table font-normal text-foreground">
+              <TableRow>
+                <TableRowHead>
                   Jev checks
                   <span className="ml-1.5 text-meta text-muted-foreground">last 24 hours</span>
-                </TableHead>
+                </TableRowHead>
                 <TableCell>
                   <Meter value={view.jev.calls} max={view.jev.limit} label="Jev checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} />
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell hide="xl" numeric>
                   {view.jev.calls >= view.jev.limit ? (
                     <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
-                      <OctagonX aria-hidden className="size-3.5" />
+                      <Gauge aria-hidden className="size-3.5" />
                       Limit reached
                     </span>
                   ) : (
@@ -203,12 +203,12 @@ export default async function SettingsPage() {
               </TableRow>
             </TableBody>
             <TableFooter className="bg-transparent">
-              <TableRow className="hover:bg-transparent">
-                <TableHead scope="row" className="h-auto bg-transparent text-table font-normal text-foreground">
+              <TableRow>
+                <TableRowHead>
                   Total, all time
-                </TableHead>
-                <TableCell className="font-semibold">{usd(view.total_usd)}</TableCell>
-                <TableCell />
+                </TableRowHead>
+                <TableCell className="font-semibold tabular-nums">{usd(view.total_usd)}</TableCell>
+                <TableCell hide="xl" />
               </TableRow>
             </TableFooter>
           </Table>
@@ -223,11 +223,11 @@ export default async function SettingsPage() {
             <Table aria-label="Model spend by RFP">
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">RFP</TableHead>
-                  <TableHead scope="col" className="w-20 text-right">
+                  <TableHead>RFP</TableHead>
+                  <TableHead numeric className="w-20">
                     Runs
                   </TableHead>
-                  <TableHead scope="col" className="w-24 text-right">
+                  <TableHead numeric className="w-24">
                     Spent
                   </TableHead>
                 </TableRow>
@@ -240,8 +240,8 @@ export default async function SettingsPage() {
                         {rfpShortName(r)}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-right">{r.runs}</TableCell>
-                    <TableCell className="text-right">{usd(r.total_usd)}</TableCell>
+                    <TableCell numeric>{r.runs}</TableCell>
+                    <TableCell numeric>{usd(r.total_usd)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

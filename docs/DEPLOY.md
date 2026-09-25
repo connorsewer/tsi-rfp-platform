@@ -65,6 +65,28 @@ Both put TSI RFP content on Railway's servers.
 
   On boot the start script unpacks it over the hosted data and deletes the pack once it has loaded (the volume is only 500 MB, so keep your own copy). Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
 
+## Staging copy (D-104)
+
+Merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.
+
+```
+PR ──merge──▶ main ──Railway──▶ staging  (own volume, fixture or a pack, "Staging" marker on every page)
+                 └─Promote to live─▶ production ──Railway──▶ live site
+```
+
+- **Promote to live** (`.github/workflows/promote.yml`) fast-forwards `production` to the tip of `main`, or to a commit you name. It refuses a commit that isn't on `main` or whose CI isn't green. The live site restarts for about a minute, so run it when no one is mid-task.
+- **Staging's data** is its own: a separate volume, database and spend ceiling. Uploading a pack to staging (`railway volume files --environment staging --volume <staging volume> upload …`) never touches the live data.
+- **The marker.** Railway sets `RAILWAY_ENVIRONMENT_NAME`; any environment but `production` shows a Staging tag in the top bar (`src/lib/shell/site-env.ts`). A laptop shows nothing.
+
+### One-time Railway setup (Connor)
+
+1. GitHub › Actions › **Promote to live** › Run workflow. This creates the `production` branch at today's `main`.
+2. Railway › TSI RFX Platform › production › tsi-rfp-platform › **Settings › Source › Branch**: `production`.
+3. Environment menu › **New environment** › *Duplicate* production, name it `staging`. In staging, set the service's branch to `main`.
+4. In staging, check the service has its **own new volume** at `/app/data`, not `rfx-data`.
+5. Staging variables: its own `SITE_PASSWORD`, `OPENAI_SPEND_CEILING_USD` = `3`, `SEED_FIXTURE_ON_EMPTY` = `1` (or upload a pack instead). Keep `OPENAI_API_KEY`, `TYPESAFE_API_KEY`, `AI_DEFAULT_PROVIDER`.
+6. Staging › Settings › Networking › **Generate Domain**. Optional: turn on **Serverless** so staging sleeps when idle.
+
 ## Later: Vercel
 
 Turso with the async Drizzle libSQL driver, Vercel Blob for files, Vercel Pro, `maxDuration` on the routes that run model calls. `SITE_PASSWORD` and the spend ceiling carry over unchanged.

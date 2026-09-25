@@ -18,6 +18,7 @@ import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
 import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { signOutAction } from "./sign-in/actions";
 import { shellState } from "@/lib/shell/state";
+import { isStagingCopy } from "@/lib/shell/site-env";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -79,7 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 initialCollapsed={collapsed}
                 initialDensity={density}
                 initialEvidenceWidth={evidenceWidth}
-                topBar={<TopBar />}
+                topBar={<TopBar staging={isStagingCopy()} />}
               >
                 {children}
               </AppShell>

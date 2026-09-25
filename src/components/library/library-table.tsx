@@ -6,6 +6,7 @@ import Link from "next/link";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { encode } from "@/components/tsi/governance-map";
 import type { LibraryRow } from "@/lib/library/facets";
 import { actorName } from "@/lib/shell/people";
@@ -35,26 +36,27 @@ export interface LibraryTableRow extends LibraryRow {
 const features = tableFeatures({ columnVisibilityFeature });
 const helper = createColumnHelper<typeof features, LibraryTableRow>();
 
-/** Width and alignment per column. Table layout is fixed, so the header row sets the widths. */
-const COL: Record<string, { th: string; td?: string }> = {
-  // Below 36rem (a phone, or the evidence panel open) the row stacks: the title wraps to two
-  // lines and the trust, topic and match text move under it (StackedFacts), so they aren't columns.
-  title: { th: "w-auto", td: "@max-[36rem]:h-auto @max-[36rem]:py-2 @max-[36rem]:whitespace-normal" },
-  match: { th: "w-[30%] @max-[36rem]:hidden", td: "text-muted-foreground @max-[36rem]:hidden" },
-  summary: { th: "w-[36%] @max-[40rem]:hidden", td: "text-muted-foreground @max-[40rem]:hidden" },
-  trust: { th: "w-[128px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
-  // Container queries: a narrower table (the preview open) drops LOB, then topic, so the
-  // fixed-width columns never squeeze the title to nothing.
-  topic: { th: "w-[118px] @min-[80rem]:w-[180px] @max-[44rem]:hidden", td: "@max-[44rem]:hidden" },
-  lob: { th: "w-[84px] @max-[52rem]:hidden", td: "@max-[52rem]:hidden" },
-  used: { th: "w-[56px] text-right", td: "text-right tabular-nums" },
-  // The optional columns have no room on a stacked row; the Columns menu hides there too.
-  owner: { th: "w-[120px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
-  lastUsed: { th: "w-[92px] @max-[36rem]:hidden", td: "tabular-nums @max-[36rem]:hidden" },
-  lastReviewed: { th: "w-[108px] @max-[36rem]:hidden", td: "tabular-nums @max-[36rem]:hidden" },
-  origin: { th: "w-[132px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
-  type: { th: "w-[112px] @max-[36rem]:hidden", td: "@max-[36rem]:hidden" },
-  length: { th: "w-[76px] text-right @max-[36rem]:hidden", td: "text-right tabular-nums @max-[36rem]:hidden" },
+/**
+ * Width, drop point and alignment per column. Table layout is fixed, so the header row sets the
+ * widths. Below `xl` (36rem: a phone, or the evidence panel open) the row stacks: the title wraps
+ * to two lines and the trust, topic and match text move under it (StackedFacts), so they aren't
+ * columns. A narrower table (the preview open) drops LOB, then topic, so the fixed-width columns
+ * never squeeze the title to nothing. The optional columns have no room on a stacked row.
+ */
+const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?: string }> = {
+  title: { w: "w-auto", td: "@max-xl:h-auto @max-xl:py-2 @max-xl:whitespace-normal" },
+  match: { w: "w-[30%]", hide: "xl", td: "text-muted-foreground" },
+  summary: { w: "w-[36%]", hide: "2xl", td: "text-muted-foreground" },
+  trust: { w: "w-[128px]", hide: "xl" },
+  topic: { w: "w-[118px] @7xl:w-[180px]", hide: "2xl" },
+  lob: { w: "w-[84px]", hide: "3xl" },
+  used: { w: "w-[56px]", numeric: true },
+  owner: { w: "w-[120px]", hide: "xl" },
+  lastUsed: { w: "w-[92px]", hide: "xl", td: "tabular-nums" },
+  lastReviewed: { w: "w-[108px]", hide: "xl", td: "tabular-nums" },
+  origin: { w: "w-[132px]", hide: "xl" },
+  type: { w: "w-[112px]", hide: "xl" },
+  length: { w: "w-[76px]", hide: "xl", numeric: true },
 };
 
 /**
@@ -89,7 +91,7 @@ const plainSnippet = (s: string) => s.replace(/[\u0002\u0003]/g, "");
 function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: string[]; stacked?: boolean }) {
   if (row.snippet) {
     return (
-      <span className={cn("mt-0.5 text-meta text-muted-foreground", stacked ? "line-clamp-2" : "hidden @max-[36rem]:line-clamp-2")}>
+      <span className={cn("mt-0.5 text-meta text-muted-foreground", stacked ? "line-clamp-2" : "hidden @max-xl:line-clamp-2")}>
         {row.near && <span className="text-tertiary">Some of the words · </span>}
         <Highlight text={row.snippet} words={words} />
       </span>
@@ -98,7 +100,7 @@ function StackedFacts({ row, words, stacked }: { row: LibraryTableRow; words: st
   const e = encode("trust", row.trust);
   const facts = [row.trust === "imported_unreviewed" ? null : e.label, row.topic.length ? row.topic.map(topicLabel).join(", ") : null].filter(Boolean);
   if (!facts.length) return null;
-  return <span className="mt-0.5 hidden truncate text-meta text-muted-foreground @max-[36rem]:block">{facts.join(" · ")}</span>;
+  return <span className="mt-0.5 hidden truncate text-meta text-muted-foreground @max-xl:block">{facts.join(" · ")}</span>;
 }
 
 function useColumns(roster: Record<string, string>, words: string[]) {
@@ -276,12 +278,12 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0 text-table" aria-label="Library entries" aria-rowcount={rowModel.length + 1}>
-      <thead>
+    <Table scroll="page" fixed aria-label="Library entries" aria-rowcount={rowModel.length + 1}>
+      <TableHeader sticky>
         {table.getHeaderGroups().map((group) => (
-          <tr key={group.id} className="group/head">
+          <TableRow key={group.id} className="group/head">
             {pickable && (
-              <th scope="col" className="sticky top-0 z-10 h-row-head w-8 cursor-pointer border-b border-border bg-surface-subtle pl-3 text-left @max-[36rem]:hidden" onClick={(e) => e.target === e.currentTarget && onPickAll?.()}>
+              <TableHead className="w-8 cursor-pointer pl-3" hide="xl" onClick={(e) => e.target === e.currentTarget && onPickAll?.()}>
                 <Checkbox
                   aria-label={pickedHere === rowModel.length ? "Unpick every entry shown" : `Pick all ${fmt(rowModel.length)} entries shown`}
                   title={pickedHere === rowModel.length ? "Unpick all" : `Pick all ${fmt(rowModel.length)} shown (Shift X)`}
@@ -290,23 +292,19 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                   onCheckedChange={() => onPickAll?.()}
                   className={cn(BOX, quiet && "opacity-0 group-hover/head:opacity-100")}
                 />
-              </th>
+              </TableHead>
             )}
-            {group.headers.map((header) => (
-              <th
-                key={header.id}
-                scope="col"
-                className={cn(
-                  "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground",
-                  COL[header.column.id]?.th,
-                )}
-              >
-                <table.FlexRender header={header} />
-              </th>
-            ))}
-          </tr>
+            {group.headers.map((header) => {
+              const c = COL[header.column.id];
+              return (
+                <TableHead key={header.id} hide={c?.hide} numeric={c?.numeric} className={c?.w}>
+                  <table.FlexRender header={header} />
+                </TableHead>
+              );
+            })}
+          </TableRow>
         ))}
-      </thead>
+      </TableHeader>
       <tbody ref={bodyRef}>
         {padTop > 0 && (
           <tr aria-hidden>
@@ -319,23 +317,25 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
           const selected = row.id === selectedId;
           const isPicked = pickable && picked!.has(row.id);
           return (
-            <tr
+            <TableRow
               key={row.id}
               data-index={index}
               ref={virtual ? virtualizer.measureElement : undefined}
+              selected={selected}
               aria-current={selected || undefined}
               aria-rowindex={index + 2}
               onClick={() => onSelect(row.id)}
               onDoubleClick={() => onOpen(row.id)}
               aria-selected={pickable ? isPicked : selected}
               className={cn(
-                "group cursor-default scroll-mt-row-head has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus",
-                selected ? "row-selected" : isPicked ? "bg-selection" : "hover:bg-surface-hover",
+                "group scroll-mt-row-head has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-focus",
+                !selected && isPicked && "bg-selection hover:bg-selection",
               )}
             >
               {pickable && (
-                <td
-                  className="h-row w-8 cursor-pointer border-b border-border pl-3 @max-[36rem]:hidden"
+                <TableCell
+                  hide="xl"
+                  className="w-8 cursor-pointer py-0 pl-3"
                   // IX-20: the whole cell picks, not just the 14 px box. The box keeps its own handler.
                   onClick={(e) => {
                     e.stopPropagation();
@@ -349,43 +349,40 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
                     onClick={(e) => onPick!(row.id, index, e.shiftKey)}
                     className={cn(BOX, quiet && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
                   />
-                </td>
+                </TableCell>
               )}
-              {row.getVisibleCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  className={cn(
-                    "h-row max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap",
-                    COL[cell.column.id]?.td,
-                    stacked && cell.column.id === "title" && "h-auto py-2 whitespace-normal",
-                  )}
-                >
-                  {cell.column.id === "title" ? (
-                    <Link
-                      href={`/content/${row.id}`}
-                      title={row.original.title}
-                      className={cn("block truncate text-foreground outline-none @max-[36rem]:line-clamp-2 @max-[36rem]:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
-                      // L-21: Tab reaches each row through its title, and focus selects it like a click does.
-                      onFocus={() => {
-                        if (!selected) onSelect(row.id);
-                      }}
-                      onClick={(e) => {
-                        // A mouse click selects (the preview follows); a keyboard Enter or a modified click opens the item.
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.detail === 0) return;
-                        e.preventDefault();
-                      }}
-                    >
-                      {row.original.title}
-                    </Link>
-                  ) : null}
-                  {cell.column.id === "title" ? (
-                    <StackedFacts row={row.original} words={words} stacked={stacked} />
-                  ) : (
-                    <table.FlexRender cell={cell} />
-                  )}
-                </td>
-              ))}
-            </tr>
+              {row.getVisibleCells().map((cell) => {
+                const c = COL[cell.column.id];
+                return (
+                  <TableCell
+                    key={cell.id}
+                    hide={c?.hide}
+                    numeric={c?.numeric}
+                    className={cn("max-w-0 truncate py-0 whitespace-nowrap", c?.td, stacked && cell.column.id === "title" && "h-auto py-2 whitespace-normal")}
+                  >
+                    {cell.column.id === "title" ? (
+                      <Link
+                        href={`/content/${row.id}`}
+                        title={row.original.title}
+                        className={cn("block truncate text-foreground outline-none @max-xl:line-clamp-2 @max-xl:whitespace-normal", stacked && "line-clamp-2 whitespace-normal")}
+                        // L-21: Tab reaches each row through its title, and focus selects it like a click does.
+                        onFocus={() => {
+                          if (!selected) onSelect(row.id);
+                        }}
+                        onClick={(e) => {
+                          // A mouse click selects (the preview follows); a keyboard Enter or a modified click opens the item.
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.detail === 0) return;
+                          e.preventDefault();
+                        }}
+                      >
+                        {row.original.title}
+                      </Link>
+                    ) : null}
+                    {cell.column.id === "title" ? <StackedFacts row={row.original} words={words} stacked={stacked} /> : <table.FlexRender cell={cell} />}
+                  </TableCell>
+                );
+              })}
+            </TableRow>
           );
         })}
         {padBottom > 0 && (
@@ -394,6 +391,6 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
           </tr>
         )}
       </tbody>
-    </table>
+    </Table>
   );
 });

@@ -247,24 +247,24 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
             <Table className="border-t border-border" aria-label="Package files">
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">File</TableHead>
-                  <TableHead scope="col">Type</TableHead>
-                  {showVersion && <TableHead scope="col">Version</TableHead>}
-                  {showRequired && <TableHead scope="col">Required</TableHead>}
+                  <TableHead>File</TableHead>
+                  <TableHead hide="xl">Type</TableHead>
+                  {showVersion && <TableHead>Version</TableHead>}
+                  {showRequired && <TableHead>Required</TableHead>}
                   {showPages && (
-                    <TableHead scope="col" className="text-right @max-[40rem]:hidden">
+                    <TableHead hide="2xl" numeric>
                       Pages
                     </TableHead>
                   )}
                   {showSize && (
-                    <TableHead scope="col" className="text-right @max-[40rem]:hidden">
+                    <TableHead hide="2xl" numeric>
                       Size
                     </TableHead>
                   )}
-                  <TableHead scope="col" className="text-right @max-[40rem]:hidden">
+                  <TableHead hide="2xl" numeric>
                     Passages
                   </TableHead>
-                  <TableHead scope="col">
+                  <TableHead>
                     <span className="sr-only">Text</span>
                   </TableHead>
                 </TableRow>
@@ -276,21 +276,21 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const superseded = changes.superseded_by.has(item.package_item_id);
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
-                      <TableCell className="max-w-[12rem] truncate font-semibold @min-[40rem]:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
+                      <TableCell className="max-w-[12rem] truncate font-semibold @2xl:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                         {name}
                       </TableCell>
-                      <TableCell className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && "text-tertiary")}>
+                      <TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && "text-tertiary")}>
                         {notInventoried.has(item.package_item_id) ? "Not inventoried yet" : label(item.document_type)}
                       </TableCell>
                       {showVersion && (
                         <TableCell className="whitespace-nowrap" title={superseded ? "A later file with the same name replaces this one. Both are kept." : undefined}>
-                          {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">—</span> : label(item.version_status)}
+                          {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell>
                       )}
                       {showRequired && <TableCell className="whitespace-nowrap">{item.required_for_response ? "Required" : ""}</TableCell>}
-                      {showPages && <TableCell className="text-right @max-[40rem]:hidden">{item.page_count ?? <span className="text-tertiary">—</span>}</TableCell>}
-                      {showSize && <TableCell className="text-right whitespace-nowrap @max-[40rem]:hidden">{fileSize(item.size_bytes)}</TableCell>}
-                      <TableCell className={cn("text-right @max-[40rem]:hidden", !chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
+                      {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
+                      {showSize && <TableCell hide="2xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
+                      <TableCell hide="2xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         {chunks?.first ? (
                           <Citation packageItemId={item.package_item_id} locator={chunks.first}>
