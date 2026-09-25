@@ -186,10 +186,15 @@ export function TourCard() {
           style={{ top: anchor.top, left: anchor.left, width: anchor.width, height: anchor.height }}
         />
       )}
+      {/* Screen readers hear each step once, as it arrives: its place, title and words. The card itself
+          isn't live, so its buttons and the task line changing don't re-read it. Empty until placed, so
+          the first step is announced as it appears. */}
+      <p role="status" aria-atomic className="sr-only">
+        {placed ? `${ch.title}, ${tour.step + 1} of ${ch.steps.length}. ${step.title}. ${step.body}` : ""}
+      </p>
       <aside
         ref={cardRef}
         aria-label="Tour"
-        aria-live="polite"
         style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
         className="fixed z-40 flex w-[340px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay transition-[top,left] duration-(--dur-3) ease-(--ease-out-ui) max-sm:gap-1.5 max-sm:p-3"
       >
