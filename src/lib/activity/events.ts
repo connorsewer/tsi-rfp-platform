@@ -110,6 +110,28 @@ export const eventLabel = (type: string) => EVENT_LABEL[type] ?? sentence(type);
 export const familyOf = (type: string) => type.split(".")[0];
 export const familyLabel = (family: string) => FAMILY_LABEL[family] ?? sentence(family);
 
+const AI_WORK_NAME: Record<string, string> = {
+  "AI-TASK-001": "Sorting incoming email",
+  "AI-TASK-002": "Reading the package",
+  "AI-TASK-003": "Extracting the details",
+  "AI-TASK-004": "Splitting out requirements",
+  "AI-TASK-005": "Go/no-go gate read",
+  "AI-TASK-006": "Writing the decision package",
+  "AI-TASK-007": "Recommending a support tier",
+  "AI-TASK-008": "Drafting the kick-off plan",
+  "AI-TASK-009": "Drafting answers",
+  "AI-TASK-010": "Proposing library changes",
+  "AI-TASK-011": "Drafting expert questions",
+  "AI-TASK-012": "Summarizing library items",
+  "AI-TASK-013": "Finding related words",
+  "AI-TASK-014": "Meaning search",
+  JUDGE: "Jev reads (checks and ranking)",
+};
+
+/** What an AI call was for, in plain words. Every judge read is one kind of work. */
+export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? "JUDGE" : task_id);
+export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? key;
+
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and Zoho. */
 export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
 
