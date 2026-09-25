@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, review_requests, workflow_events } from "@/lib/domain/schema";
 import { createReviewRequest, hashToken, resolveReviewLink, reviewPath, type LinkState, type ReviewRequestRow } from "@/lib/review/review-links";
@@ -10,9 +10,12 @@ import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadenc
  * D-029. Recheck packets. Instead of the library holder rechecking every answer that comes
  * due (D-023), each owner gets one review link covering all of theirs. The packet is plain
  * review links (D-018), one per entry at its current version, whose tokens derive from one
- * packet token: `<packet>.1`, `<packet>.2`... The packet link lists them; each opens the usual
- * review page. An owner who approves an entry as still accurate has done the recheck, so its
- * next date moves on by the cadence. An edit is a new version and goes back to review (#13).
+ * packet token: entry i's token is HMAC-SHA256(key = packet, "entry:i"), base64url (D-125). The
+ * packet link lists them and opens each on the usual review page (`/r/<packet>?entry=<i>`), with a
+ * way back to the list. An entry's own link opens only that entry: it can't be turned back into
+ * the packet or a sibling. Links made before D-125 used `<packet>.<i>` and still work. An
+ * owner who approves an entry as still accurate has done the recheck, so its next date moves
+ * on by the cadence. An edit is a new version and goes back to review (#13).
  * Nothing sends (rule 8): the holder copies the link into their own email.
  */
 
@@ -23,13 +26,17 @@ export const RECHECK_MAX = 25;
 /** Most entries one packet link can carry (D-048: a bulk send from the Library uses the same link). */
 export const PACKET_MAX = REVIEW_LINK_MAX;
 
-export const packetChildToken = (packet: string, i: number) => `${packet}.${i}`;
+/**
+ * Entry i's own token (D-125). Keyed by the packet token, so holding an entry's link reveals
+ * nothing about the packet or its other entries, while the packet still finds every entry.
+ */
+export const packetChildToken = (packet: string, i: number) => createHmac("sha256", packet).update(`entry:${i}`).digest("base64url");
 
-/** "<packet>.3" -> { packet, index: 3 }; anything else -> null. Base64url tokens never contain a dot. */
-export function parseChildToken(token: string): { packet: string; index: number } | null {
-  const m = /^([A-Za-z0-9_-]{20,})\.(\d{1,3})$/.exec(token);
-  return m ? { packet: m[1], index: Number(m[2]) } : null;
-}
+/** Entry i as its packet shows it: the packet's link with the entry picked, so the list and Next stay a tap away. */
+export const packetEntryPath = (packet: string, i: number) => `${reviewPath(packet)}?entry=${i}`;
+
+/** Before D-125 an entry's token was the packet's plus a suffix. Links still out keep working. */
+const legacyChildToken = (packet: string, i: number) => `${packet}.${i}`;
 
 export interface OwnerPacket {
   owner_id: string;
@@ -126,11 +133,17 @@ export interface PacketEntry {
   link: LinkState;
 }
 
-/** The entries behind a packet link, in order, each with its own link state. Empty when it isn't one. */
+/**
+ * The entries behind a packet link, in order, each with its own link state. Empty when it isn't
+ * one. The first entry says which scheme the packet was made with: D-125's HMAC or the legacy suffix.
+ */
 export function packetEntries(db: Db, packet: string, now: Date = new Date()): PacketEntry[] {
+  if (!packet || packet.length < 20) return [];
+  const derive = [packetChildToken, legacyChildToken].find((d) => resolveReviewLink(db, d(packet, 1), now).state !== "unknown");
+  if (!derive) return [];
   const out: PacketEntry[] = [];
   for (let i = 1; i <= PACKET_MAX; i++) {
-    const token = packetChildToken(packet, i);
+    const token = derive(packet, i);
     const link = resolveReviewLink(db, token, now);
     if (link.state === "unknown") break;
     const title = db.select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, link.request.target_id)).get()?.title ?? "Library entry";

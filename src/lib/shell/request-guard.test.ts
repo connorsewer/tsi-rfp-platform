@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REQUEST_LIMITS, WindowCounter, clientAddress, formRefusal, sizeRefusal } from "./request-guard";
+import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, formRefusal, sizeRefusal } from "./request-guard";
 import { cleanLine } from "./clean-text";
 import { xmlSafe } from "@/lib/export/word";
 
@@ -120,5 +120,17 @@ describe("site password with emoji and accents", () => {
     expect(checkSiteGate("/today", basic("tsi🔒rfx"), "tsi🔒rfx")).toBe("allowed");
     expect(checkSiteGate("/today", basic("café"), "café")).toBe("allowed");
     expect(checkSiteGate("/today", basic("tsi🔓rfx"), "tsi🔒rfx")).toBe("challenge");
+  });
+});
+
+describe("agentCallRefusal", () => {
+  it("counts each key on its own and refuses past the rate until the window ends", () => {
+    const t = 1_000_000;
+    counters.agentCalls.reset("k1");
+    counters.agentCalls.reset("k2");
+    for (let i = 0; i < RATE_LIMITS.agentCalls.max; i++) expect(agentCallRefusal("k1", t)).toBeNull();
+    expect(agentCallRefusal("k1", t + 1000)).toEqual({ status: 429, message: "Too many calls with this key. Wait a minute, then try again.", retryAfter: 59 });
+    expect(agentCallRefusal("k2", t + 1000)).toBeNull();
+    expect(agentCallRefusal("k1", t + RATE_LIMITS.agentCalls.windowMs)).toBeNull();
   });
 });

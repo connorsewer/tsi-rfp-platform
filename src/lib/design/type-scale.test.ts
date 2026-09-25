@@ -30,7 +30,7 @@ describe("type scale", () => {
   it("keeps 500 to button and tab labels", () => {
     const allowed = new Set([
       "app/global-error.tsx",
-      "app/r/[token]/page.tsx",
+      "app/r/[token]/entry-view.tsx",
       "app/rfps/[rfp_id]/decision/page.tsx",
       "components/evidence/evidence-panel.tsx",
       "components/intake/mailbox-actions.tsx",

@@ -200,6 +200,7 @@ export function agentForKey(db: Db, authorization: string | null, now = new Date
   db.update(agent_keys).set({ last_used_at: now.toISOString() }).where(eq(agent_keys.key_id, row.key_id)).run();
   return {
     name: row.name,
+    key_id: row.key_id,
     actor_id: `agent.${row.name}`,
     on_behalf_of: row.on_behalf_of,
     lanes: new Set(row.lanes),
