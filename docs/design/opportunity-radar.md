@@ -51,7 +51,7 @@ The thresholds (3 peer bids, 2 losses for a theme, 10 questions for a library sh
 
 ### Phase 2: watching public portals (built, D-143)
 
-Built as D-143: SAM.gov, CanadaBuys and the NYC City Record are read each morning once a person starts the watch in Settings › System, and matching notices land in Intake with a package saying why each came in. The research on which portals to watch is in `/mnt/project-files/buyer-portals/`. The original design follows.
+Built as D-143: SAM.gov, CanadaBuys, the NYC City Record and (D-146) Quebec's SEAO are read each morning once a person starts the watch in Settings › System, and matching notices land in Intake with a package saying why each came in. The research on which portals to watch is in `/mnt/project-files/buyer-portals/`. The original design follows.
 
 Rule 8 permits reading a public procurement portal (MERX, Bonfire, SAM.gov, state portals), because rule 8 forbids only sending. The shape:
 

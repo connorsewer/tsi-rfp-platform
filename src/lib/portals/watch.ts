@@ -10,6 +10,7 @@ import { noticeNotes, packageFor } from "./package";
 import { canadaBuysSource } from "./sources/canadabuys";
 import { cityRecordSource } from "./sources/nyc";
 import { samSource } from "./sources/sam";
+import { seaoSource } from "./sources/seao";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSourceId } from "./types";
 
@@ -35,7 +36,7 @@ export const RUN_AT_UTC_HOUR = 10;
 const DAY = 86_400_000;
 
 export function portalSources(): PortalSource[] {
-  return [samSource(), canadaBuysSource(), cityRecordSource()];
+  return [samSource(), canadaBuysSource(), cityRecordSource(), seaoSource()];
 }
 
 export const reference = (n: Pick<PortalNotice, "source" | "notice_id">) => `portal:${n.source}:${n.notice_id}`;

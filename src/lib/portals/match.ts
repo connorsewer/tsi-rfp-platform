@@ -32,9 +32,12 @@ export const SAVED_SEARCHES: SavedSearch[] = [
       "default resolution", "private collection agency", "debt recovery", "debt collector", "tax collection services", "collections placement", "cost recovery services",
       "collections", "collections agency", "debt collections", "tax collections", "delinquent account", "account recovery", "accounts receivable",
       "accounts receivables", "ar outsourcing", "ar recovery", "pre default", "first placement", "court debt",
-      "agence de recouvrement", "services de recouvrement", "recouvrement de creances", "recouvrement des creances",
+      "agence de recouvrement", "services de recouvrement", "service de recouvrement", "recouvrement de creances", "recouvrement des creances",
+      "collection de creances", "recouvrement de dette", "recouvrement de dettes", "recouvrement des comptes", "comptes impayes", "comptes en souffrance",
+      "perception des amendes", "creances fiscales",
     ],
-    codes: [{ scheme: "naics", code: "561440" }, { scheme: "psc", code: "R705" }],
+    // UNSPSC 84101704 is debt collection services, as SEAO and CanadaBuys tag it.
+    codes: [{ scheme: "naics", code: "561440" }, { scheme: "psc", code: "R705" }, { scheme: "unspsc", code: "84101704" }],
   },
   {
     line_of_business: "HCRCM",
@@ -56,9 +59,11 @@ export const SAVED_SEARCHES: SavedSearch[] = [
       "customer contact center", "customer care center", "311 call", "business process outsourcing", "inbound call", "outbound call",
       "call answering", "phone answering", "customer contact", "support line", "crisis line", "hotline", "message processing",
       "citation processing", "automated call",
-      "centre d appels", "centre de contact", "service de reponse telephonique",
+      "centre d appels", "centre d appel", "centre de contact", "service de reponse telephonique", "prise des appels", "prise d appels",
+      "reception des appels", "reception et gestion des appels", "centre de relations avec la clientele",
     ],
-    codes: [{ scheme: "naics", code: "561422" }, { scheme: "naics", code: "561421" }],
+    // UNSPSC 83111507 is call centres.
+    codes: [{ scheme: "naics", code: "561422" }, { scheme: "naics", code: "561421" }, { scheme: "unspsc", code: "83111507" }],
   },
   {
     line_of_business: "LOAN_SERVICING",
@@ -84,10 +89,18 @@ const EXCLUDE = [
   "art collections", "museum collections", "library collections", "special collections", "permanent collections", "waste collections", "garbage collections",
   "recycling collections", "refuse collections", "curbside collections", "trash collections", "bulk collections", "sample collections", "data collections",
   "911 call center", "911 center", "emergency communications center", "e911", "call center furniture", "call center console",
+  "logiciel de centre d appels", "logiciel de centre d appel", "equipement de telephonie", "collections des bibliotheques", "collections patrimoniales",
+  "collections museales",
 ];
 
 /** A title with one of these words is buying a thing or a building, not a service TSI runs. */
-const TITLE_VETO = ["construction", "renovation", "furniture", "hvac", "roofing", "paving", "carts", "containers", "equipment", "consoles", "radio", "radios"];
+const TITLE_VETO = [
+  "construction", "renovation", "furniture", "hvac", "roofing", "paving", "carts", "containers", "equipment", "consoles", "radio", "radios",
+  // Emergency dispatch is 911 work, not a contact center TSI runs.
+  "911", "9 1 1", "repartition", "travaux", "equipement", "mobilier",
+  // Buying a contact-center system or cloud software, in French, not a service TSI runs.
+  "systeme", "logiciel", "logiciels", "infonuagique", "infonuagiques", "plateforme",
+];
 
 /** Buyers whose contact centers TSI's healthcare line runs: hospitals and VA medical centers. */
 const HOSPITAL = ["hospital", "hospitals", "vamc", "medical center", "health system", "health care", "healthcare", "clinic", "clinics"];
