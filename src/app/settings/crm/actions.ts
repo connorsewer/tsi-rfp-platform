@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { acting } from "@/lib/shell/me";
+import { acting, writer } from "@/lib/shell/me";
 import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
+import { crm } from "@/lib/crm/zoho";
+import { previewCrmSync as planSync, runCrmSync as applySync, summary } from "@/lib/crm/sync";
 
 /** What the preview shows: the plan without each record's full row. */
 export type CrmImportPreview = Omit<CrmImportPlan, "rows"> & {
@@ -25,8 +27,7 @@ export async function previewCrmImport(formData: FormData): Promise<{ ok: true; 
   try {
     const { rows, headers } = await read(formData);
     const plan = planZohoImport(getDb(), rows, headers);
-    // The full rows stay on the server; the preview needs only what each row will do.
-    return { ok: true, preview: { ...plan, rows: plan.rows.map((r) => ({ ...r, record: undefined })) } };
+    return { ok: true, preview: forClient(plan) };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) };
   }
@@ -48,5 +49,46 @@ export async function runCrmImport(formData: FormData): Promise<{ ok: boolean; m
     return { ok: true, message: `Imported from the CRM: ${parts.join(", ") || "nothing to change"}.` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** The full rows stay on the server; the preview needs only what each row will do. */
+function forClient(plan: CrmImportPlan): CrmImportPreview {
+  return { ...plan, rows: plan.rows.map((r) => ({ ...r, record: undefined })) };
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** D-136. Signs in to the CRM and says who the connection acts as. Reads no records. */
+export async function checkCrmConnection(): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  try {
+    const c = await crm().check();
+    return { ok: true, message: `Connected to ${c.org}${c.user ? ` as ${c.user}` : ""}.` };
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
+}
+
+/** D-136. Reads every RFP record from the CRM and says what syncing would do; writes nothing. */
+export async function previewCrmSync(): Promise<{ ok: true; preview: CrmImportPreview } | { ok: false; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  try {
+    return { ok: true, preview: forClient(await planSync(getDb(), crm())) };
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
+}
+
+/** D-136. Only from the preview's Sync button. Reads the CRM again and writes it in one go. */
+export async function runCrmSync(): Promise<{ ok: boolean; message: string }> {
+  try {
+    const r = await applySync(getDb(), crm(), await acting());
+    for (const path of ["/rfps", "/insights", "/today", "/settings/crm"]) revalidatePath(path);
+    return { ok: true, message: summary(r) };
+  } catch (error) {
+    return { ok: false, message: message(error) };
   }
 }

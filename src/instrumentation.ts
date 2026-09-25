@@ -21,6 +21,20 @@ export async function register() {
   }
   // D-103: agent routines tick once a minute, and only while AGENT_ACCESS is on.
   if (process.env.AGENT_ROUTINES !== "off") (await import("@/lib/agent/ticker")).startAgentTicker(getDb);
+  // D-136: the CRM sync, every five minutes once a person has run the first one.
+  if (process.env.CRM_SYNC !== "off") void scheduleCrmSync(getDb);
+}
+
+/** D-136. Reads the CRM every five minutes; each run writes only when the CRM changed something. */
+async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
+  const [{ crm }, { autoCrmSync, SYNC_EVERY_MS }] = await Promise.all([import("@/lib/crm/zoho"), import("@/lib/crm/sync")]);
+  if (!crm().configured()) return;
+  const tick = async () => {
+    const r = await autoCrmSync(getDb(), crm());
+    if (r && !r.ok) console.error("[crm]", r.message);
+  };
+  setTimeout(tick, 30_000).unref();
+  setInterval(tick, SYNC_EVERY_MS).unref();
 }
 
 /** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */

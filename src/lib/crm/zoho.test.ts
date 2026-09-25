@@ -1,0 +1,200 @@
+import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { applyZohoImport } from "@/lib/rfp/zoho-import";
+import { autoCrmSync, crmSyncStarted, lastCrmSync, previewCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
+import { zohoAdapter, zohoRecordToRow, zohoText } from "./zoho";
+
+const ENV = { CRM_CLIENT_ID: "id", CRM_CLIENT_SECRET: "secret", CRM_REFRESH_TOKEN: "refresh" };
+
+const FIELDS = [
+  { api_name: "Tag", field_label: "Tag", data_type: "text" },
+  { api_name: "Name", field_label: "Zoho RFP Number", data_type: "autonumber" },
+  { api_name: "Owner", field_label: "RFP Record Owner", data_type: "ownerlookup" },
+  { api_name: "id", field_label: "Record Id", data_type: "bigint" },
+  { api_name: "Client_Prospect_Name", field_label: "Client / Prospect Name", data_type: "lookup" },
+  { api_name: "RFP_Name", field_label: "RFP Name", data_type: "text" },
+  { api_name: "Status_Determining_In_Progress", field_label: "Status", data_type: "picklist" },
+  { api_name: "Disposition_Won_Lost", field_label: "Disposition (Won / Lost)", data_type: "picklist" },
+  { api_name: "Due_Date", field_label: "Due Date", data_type: "datetime" },
+  { api_name: "TCV", field_label: "TCV", data_type: "currency" },
+  { api_name: "Pricing_Review", field_label: "Pricing Review", data_type: "boolean" },
+  { api_name: "Deal_Owner", field_label: "Deal Owner", data_type: "multiuserlookup" },
+];
+
+/** Fictional records in the API's shape: no TSI data. */
+const RECORDS = [
+  {
+    id: "900001",
+    Name: "RFPS - 01",
+    Owner: { name: "Pat Lead", id: "1", email: "pat@example.com" },
+    Client_Prospect_Name: { name: "Harbor County", id: "5" },
+    RFP_Name: "Harbor County Collections",
+    Status_Determining_In_Progress: "Submitted",
+    Disposition_Won_Lost: "Won",
+    Due_Date: "2026-02-10T17:00:00-05:00",
+    TCV: 1200000,
+    Pricing_Review: true,
+    Deal_Owner: [{ Deal_Owner: { name: "Sam Seller", id: "2" }, id: "9" }],
+  },
+  {
+    id: "900002",
+    Name: "RFPS - 02",
+    Owner: { name: "Pat Lead", id: "1" },
+    Client_Prospect_Name: { name: "Valley Transit", id: "6" },
+    RFP_Name: "Valley Transit Fines",
+    Status_Determining_In_Progress: "Determining Whether to Respond",
+    Disposition_Won_Lost: null,
+    Due_Date: "2026-10-02T15:00:00-05:00",
+    TCV: 0,
+    Pricing_Review: false,
+    Deal_Owner: null,
+  },
+];
+
+function fakeZoho(opts: { records?: typeof RECORDS; pageSize?: number; tokenError?: string; expireOnce?: boolean } = {}) {
+  const calls: string[] = [];
+  let expired = opts.expireOnce ?? false;
+  const records = opts.records ?? RECORDS;
+  const size = opts.pageSize ?? 200;
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const f = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    calls.push(`${init?.method ?? "GET"} ${url.pathname}`);
+    if (url.pathname === "/oauth/v2/token") {
+      if (opts.tokenError) return json({ error: opts.tokenError });
+      return json({ access_token: "tok", api_domain: "https://api.test", expires_in: 3600 });
+    }
+    expect((init?.headers as Record<string, string>)?.Authorization).toBe("Zoho-oauthtoken tok");
+    if (expired) {
+      expired = false;
+      return json({ code: "INVALID_TOKEN" }, 401);
+    }
+    if (url.pathname === "/crm/v8/org") return json({ org: [{ company_name: "Fictional Co" }] });
+    if (url.pathname === "/crm/v8/users") return json({ users: [{ full_name: "RFX Platform" }] });
+    if (url.pathname === "/crm/v8/settings/fields") return json({ fields: FIELDS });
+    if (url.pathname === "/crm/v8/RFPS_Details") {
+      const fields = url.searchParams.get("fields")!.split(",");
+      expect(fields).not.toContain("Tag");
+      expect(fields[0]).toBe("id");
+      const start = Number(url.searchParams.get("page_token") ?? 0);
+      const page = records.slice(start, start + size);
+      if (!page.length) return new Response(null, { status: 204 });
+      const more = start + size < records.length;
+      return json({ data: page, info: { more_records: more, next_page_token: more ? String(start + size) : null } });
+    }
+    return json({ code: "INVALID_URL_PATTERN" }, 404);
+  }) as typeof fetch;
+  return { fetch: f, calls };
+}
+
+describe("Zoho CRM adapter (D-136)", () => {
+  it("reads values as the export shows them", () => {
+    expect(zohoText({ name: "Harbor County", id: "5" })).toBe("Harbor County");
+    expect(zohoText([{ Deal_Owner: { name: "Sam Seller", id: "2" }, id: "9" }])).toBe("Sam Seller");
+    expect(zohoText(["Portal", "Email"])).toBe("Portal, Email");
+    expect(zohoText(1200000)).toBe("1200000");
+    expect(zohoText(false)).toBe("No");
+    expect(zohoText(null)).toBe("");
+    const row = zohoRecordToRow(RECORDS[1], FIELDS, 3);
+    expect(row).toEqual({
+      line: 3,
+      cells: {
+        "Zoho RFP Number": "RFPS - 02",
+        "RFP Record Owner": "Pat Lead",
+        "Record Id": "900002",
+        "Client / Prospect Name": "Valley Transit",
+        "RFP Name": "Valley Transit Fines",
+        Status: "Determining Whether to Respond",
+        "Due Date": "2026-10-02T15:00:00-05:00",
+        TCV: "0",
+        "Pricing Review": "No",
+      },
+    });
+  });
+
+  it("is configured only with all three keys, and says so plainly when one is missing", async () => {
+    expect(zohoAdapter({ env: ENV }).configured()).toBe(true);
+    const missing = zohoAdapter({ env: { ...ENV, CRM_REFRESH_TOKEN: " " }, fetch: fakeZoho().fetch });
+    expect(missing.configured()).toBe(false);
+    await expect(missing.check()).rejects.toThrow(/CRM_REFRESH_TOKEN/);
+  });
+
+  it("checks the connection without reading records", async () => {
+    const z = fakeZoho();
+    await expect(zohoAdapter({ env: ENV, fetch: z.fetch }).check()).resolves.toEqual({ org: "Fictional Co", user: "RFX Platform" });
+    expect(z.calls.some((c) => c.includes("RFPS_Details"))).toBe(false);
+  });
+
+  it("turns a refused token into a sentence that names the variable to fix", async () => {
+    const z = fakeZoho({ tokenError: "invalid_code" });
+    await expect(zohoAdapter({ env: ENV, fetch: z.fetch }).check()).rejects.toThrow(/CRM_REFRESH_TOKEN/);
+  });
+
+  it("reads every page, signs in once, and signs in again when Zoho says the token ended", async () => {
+    const z = fakeZoho({ pageSize: 1, expireOnce: true });
+    const a = zohoAdapter({ env: ENV, fetch: z.fetch });
+    const { rows, headers } = await a.readRfps();
+    expect(rows.map((r) => r.cells["Record Id"])).toEqual(["900001", "900002"]);
+    expect(headers).toContain("RFP Name");
+    expect(headers).not.toContain("Tag");
+    await a.readRfps();
+    expect(z.calls.filter((c) => c === "POST /oauth/v2/token")).toHaveLength(2);
+    // Only GETs, apart from the token.
+    expect(z.calls.filter((c) => !c.startsWith("GET ") && c !== "POST /oauth/v2/token")).toEqual([]);
+  });
+});
+
+describe("CRM sync (D-136)", () => {
+  beforeEach(() => resetCrmSyncState());
+
+  it("previews, then a person's sync writes by the import's rules and starts the timer", async () => {
+    const db = openDb(":memory:");
+    const a = zohoAdapter({ env: ENV, fetch: fakeZoho().fetch });
+    // Before the first sync, the timer does nothing.
+    expect(await autoCrmSync(db, a)).toBeNull();
+    const plan = await previewCrmSync(db, a);
+    expect(plan.counts).toEqual({ new: 2, update: 0, unchanged: 0, skip: 0 });
+    expect(db.select().from(rfp_opportunities).all()).toHaveLength(0);
+
+    expect(await runCrmSync(db, a, "connor")).toMatchObject({ created: 2 });
+    expect(crmSyncStarted(db)).toBe(true);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900001")).get()).toMatchObject({ lifecycle_state: "won_closed" });
+    expect(lastCrmSync()).toMatchObject({ ok: true, message: expect.stringMatching(/2 added/) });
+  });
+
+  it("the timer writes only when the CRM changed, as the integration", async () => {
+    const db = openDb(":memory:");
+    await runCrmSync(db, zohoAdapter({ env: ENV, fetch: fakeZoho().fetch }), "connor");
+    const events = () => db.select().from(workflow_events).where(eq(workflow_events.event_type, "zoho.rfps_imported")).all();
+    expect(events()).toHaveLength(1);
+
+    const quiet = await autoCrmSync(db, zohoAdapter({ env: ENV, fetch: fakeZoho().fetch }));
+    expect(quiet).toMatchObject({ ok: true, message: expect.stringMatching(/No changes/) });
+    expect(events()).toHaveLength(1);
+
+    const moved = RECORDS.map((r) => (r.id === "900002" ? { ...r, Status_Determining_In_Progress: "Submitted" } : r));
+    const run = await autoCrmSync(db, zohoAdapter({ env: ENV, fetch: fakeZoho({ records: moved }).fetch }));
+    expect(run).toMatchObject({ ok: true, message: expect.stringMatching(/1 updated/) });
+    expect(events()).toHaveLength(2);
+    expect(events()[1]).toMatchObject({ actor_type: "integration", actor_id: "crm.sync", metadata: expect.objectContaining({ source: "crm" }) });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900002")).get()).toMatchObject({ lifecycle_state: "awaiting_outcome" });
+  });
+
+  it("a record the Excel import brought in reads as unchanged, though the export had Last Activity Time", async () => {
+    const db = openDb(":memory:");
+    const a = zohoAdapter({ env: ENV, fetch: fakeZoho().fetch });
+    const { rows, headers } = await a.readRfps();
+    const exported = rows.map((r) => ({ ...r, cells: { "Last Activity Time": "2026-09-18T14:12:51-05:00", ...r.cells } }));
+    applyZohoImport(db, exported, "nikki.parker", ["Last Activity Time", ...headers]);
+    expect((await previewCrmSync(db, a)).counts).toEqual({ new: 0, update: 0, unchanged: 2, skip: 0 });
+  });
+
+  it("a failed read is reported, not thrown, and writes nothing", async () => {
+    const db = openDb(":memory:");
+    await runCrmSync(db, zohoAdapter({ env: ENV, fetch: fakeZoho().fetch }), "connor");
+    const r = await autoCrmSync(db, zohoAdapter({ env: ENV, fetch: fakeZoho({ tokenError: "invalid_client" }).fetch }));
+    expect(r).toMatchObject({ ok: false, message: expect.stringMatching(/CRM_CLIENT_ID/) });
+  });
+});

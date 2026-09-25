@@ -332,6 +332,20 @@ export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: s
   };
 }
 
+/**
+ * Columns that move without the RFP changing: Last Activity Time moves on every note or email.
+ * The CRM sync doesn't read it (D-136), so a row the export gave doesn't look changed to a sync.
+ */
+const VOLATILE = new Set(["Last Activity Time"]);
+
+/** The same record, apart from the volatile columns. */
+function sameRow(a: Record<string, string> | null | undefined, b: Record<string, string>): boolean {
+  if (!a) return false;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) if (!VOLATILE.has(k) && a[k] !== b[k]) return false;
+  return true;
+}
+
 /** Records Zoho's system users, not people: a Zoho integration account owns a few records. */
 const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
 
@@ -396,7 +410,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     const app_owned = worked.has(existing.rfp_id);
     const moves_forward = app_owned && crmMovesForward(existing.lifecycle_state, placement);
     const prev = imported.get(record.record_id);
-    const same = prev && prev.rfp_id === existing.rfp_id && JSON.stringify(prev.row) === JSON.stringify(record.row);
+    const same = prev && prev.rfp_id === existing.rfp_id && sameRow(prev.row as Record<string, string>, record.row);
     if (same && !moves_forward) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, record };
     const note = [
       duplicate_rfp_id ? `Links to "${existing.rfp_name}", worked in the app; the copy an earlier import added closes as a duplicate` : null,
@@ -443,7 +457,14 @@ export interface CrmImportResult {
  * Writes the plan in one transaction. Re-plans first, so what's written matches the database
  * as it is now, not as it was when the preview was drawn.
  */
-export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: string, headers: readonly string[] = []): CrmImportResult {
+export function applyZohoImport(
+  db: Db,
+  rows: readonly ZohoRow[],
+  actor_id: string,
+  headers: readonly string[] = [],
+  /** D-136: who ran it (the CRM sync is an integration) and where the rows came from. */
+  opts: { actor_type?: "user" | "integration"; source?: "export" | "crm" } = {},
+): CrmImportResult {
   return db.transaction((tx) => {
     const plan = planZohoImport(tx as unknown as Db, rows, headers);
     const at = new Date().toISOString();
@@ -515,7 +536,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
         if (!row.app_owned) Object.assign(patch, state);
         // D-087: the bid went out, won or lost in Zoho. The stored next step was about getting it out.
         if (row.moves_forward) Object.assign(patch, { lifecycle_state: p.lifecycle_state, submission_state: p.submission_state, next_action: null, blocker: null });
-        if (row.duplicate_rfp_id) closeDuplicate(tx as unknown as Db, row.duplicate_rfp_id, rfp_id, actor_id, at);
+        if (row.duplicate_rfp_id) closeDuplicate(tx as unknown as Db, row.duplicate_rfp_id, rfp_id, actor_id, at, opts.actor_type ?? "user");
         tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
         if (row.moves_forward) {
           tx.insert(workflow_events)
@@ -523,7 +544,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
               correlation_id: rfp_id,
               rfp_id,
               event_type: "rfp.state_changed",
-              actor_type: "user",
+              actor_type: opts.actor_type ?? "user",
               actor_id,
               previous_state: current.lifecycle_state,
               new_state: p.lifecycle_state,
@@ -565,9 +586,9 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
         correlation_id: `zoho-import-${at}`,
         rfp_id: null,
         event_type: "zoho.rfps_imported",
-        actor_type: "user",
+        actor_type: opts.actor_type ?? "user",
         actor_id,
-        metadata: { ...result, rows: rows.length },
+        metadata: { ...result, rows: rows.length, source: opts.source ?? "export" },
       })
       .run();
     return result;
@@ -578,7 +599,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
  * A Zoho-only copy of an RFP worked in the app: closed as a duplicate, like a hand close for that
  * reason, and its imported decision and outcome removed so the bid counts once.
  */
-function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: string, at: string) {
+function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: string, at: string, actor_type: "user" | "integration") {
   const dup = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, dup_id)).get();
   if (!dup) return;
   db.delete(bid_decisions).where(and(eq(bid_decisions.rfp_id, dup_id), inArray(bid_decisions.next_action, IMPORTED_DECISIONS))).run();
@@ -592,7 +613,7 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
       correlation_id: dup_id,
       rfp_id: dup_id,
       event_type: "rfp.state_changed",
-      actor_type: "user",
+      actor_type,
       actor_id,
       previous_state: dup.lifecycle_state,
       new_state: "cancelled_closed",
