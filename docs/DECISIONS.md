@@ -532,3 +532,24 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Stored copy.** A sent or closed RFP's stored next action and blocker are no longer shown in the portfolio, handoff or agent ops.
 - **Background jobs.** When a job finishes, the shell refreshes the page, because a job writes after its action returned.
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
+
+## D-089 · 2026-09-25 · Documents are added in the app (backlog M14, adversarial H11)
+- **Why.** Certificates, insurance forms, policies, resumes and bios reached the library only through `scripts/import-library-docs.ts` on Connor's Mac. Nobody on Nikki's team could add the renewed certificate or a new hire's resume.
+- **Add document.** The Library header has Add document: pick or drop one file (PDF, Word, Excel, PowerPoint, image or text, up to 40 MB). The dialog reads the name the way the folder import does (`document-classify.ts`, now client-safe) and fills in what it is, the entity and the valid-through date; a person corrects anything that's off. The file is stored by its hash under `data/library`, its text is read and indexed, and it lands on its shelf unreviewed, recorded under the person's name (`content.created`, `via: document_upload`). The same bytes a second time open the copy already there.
+- **Replace file.** A document's page has Replace file. The new copy joins the old one's family and the old one is marked superseded with a pointer to it (`metadata.replaced_in_app`), which the folder import's version rule then leaves alone.
+- **People.** A person's edit dialog lists their resumes and bios (matched by name the way key personnel packs match, D-024) and adds one, behind the admin gate like other People edits.
+- **Folder import.** One shared row builder (`documentRow`) writes both, so an upload reads the same as an imported file. A folder copy with the same bytes as an upload keeps the upload's corrections, and uploads never count as missing from the folder.
+- `lib/library/document-upload.ts`, `components/library/add-document.tsx`, `lib/people/files.ts`. No migration, no new event type.
+
+## D-090 · 2026-09-25 · One row per answer version, and "Start from last time" reuses what shipped (adversarial H8, M12; backlog M6)
+- **Why.** Two saves of one answer could both write the same version number; a guard caught it in code but nothing in the database did. And Start from last time (D-025) reused the prior bid's highest approved version, which could be an edit approved after the bid went out.
+- **Index.** Migration 0013 adds a unique index on `response_items (requirement_id, version)`. Before it does, it moves any second row of a pair to the next free version for that question (oldest keeps its number) and notes the move in the row's change history, so the index can't fail on live data. `scripts/fix-response-versions.ts` previews the same moves without writing, and `--apply` records a `response_item.renumbered` event for each. Every write of a version runs in a transaction (`writeVersion`); losing the race returns the plain "Version N was saved… Reload" refusal and leaves nothing behind.
+- **Shipped.** Recording the submission receipt stores the answers that went out: each question's latest approved version, the set the Word export ships (`submission_receipts.shipped_response_item_ids`). Start from last time reuses those. For receipts recorded before this, it uses the latest version approved at or before the submission time; with no receipt, the highest approved version as before.
+- One event type: `response_item.renumbered`.
+
+## D-091 · 2026-09-25 · Importer leftovers from Neil's export (backlog M13)
+- **Merged cells.** A cell merged down a column repeats the text above it (up to 120 characters; longer reads "(as above)"), so each table row still reads on its own.
+- **Nested tables.** A table inside a cell reads one line per inner row, cells joined with commas, instead of one line per paragraph.
+- **Links.** A hyperlink keeps its target after the words, `text (url)`, unless the words already are the address. A mailto link whose address differs from the words keeps both, so the mismatch shows.
+- **Pictures.** An answer with pictures and little text beside them, or text that points at them ("see below", "as shown"), is marked `image_dependent`; the Library's Cleanup facet lists it as "Needs its pictures" and Before you approve says so. It never holds an entry back.
+- These reach the live library on its next rebuild and upload, which is Connor's to run.
