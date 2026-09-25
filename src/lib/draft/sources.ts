@@ -7,6 +7,7 @@ import { plainText } from "@/lib/text/rich";
 import { relevantSlice } from "@/lib/retrieve/passages";
 import { retrieval_snapshots } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
+import type { SourceNote } from "./source-notes";
 
 /**
  * WO-draft item 1. The only door from a frozen retrieval snapshot into the
@@ -64,10 +65,19 @@ export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenS
 }
 
 /** D-077. Each source's standing (as the snapshot froze it, when drafting), for the drafter's JSON half. */
-export function sourceStanding(used: Array<{ content_item_id: string; trust_status: string }>, own: Set<string>): NonNullable<ContentRetrievalAndResponseDraftInput["source_standing"]> {
-  return used.map((s) => ({
-    id: s.content_item_id,
-    standing: s.trust_status === "approved_trusted" ? "approved" : s.trust_status === "approved_with_conditions" ? "approved_with_conditions" : "unreviewed",
-    ...(own.has(s.content_item_id) ? { written_for_this_requirement: true as const } : {}),
-  }));
+export function sourceStanding(
+  used: Array<{ content_item_id: string; trust_status: string }>,
+  own: Set<string>,
+  notes: Map<string, SourceNote> = new Map(),
+): NonNullable<ContentRetrievalAndResponseDraftInput["source_standing"]> {
+  return used.map((s) => {
+    const note = notes.get(s.content_item_id);
+    return {
+      id: s.content_item_id,
+      standing: s.trust_status === "approved_trusted" ? "approved" : s.trust_status === "approved_with_conditions" ? "approved_with_conditions" : "unreviewed",
+      ...(own.has(s.content_item_id) ? { written_for_this_requirement: true as const } : {}),
+      ...(note?.conditions ? { conditions: note.conditions } : {}),
+      ...(note?.one_client ? { written_for_one_client: true as const } : {}),
+    };
+  });
 }

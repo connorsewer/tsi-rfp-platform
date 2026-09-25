@@ -1,0 +1,193 @@
+import { randomUUID } from "node:crypto";
+import { eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { extractNumbers, type FactRow } from "@/lib/governance/numbers";
+import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
+
+/**
+ * D-101. Every registry fact has a person who keeps it true and a date they last said it still
+ * is. A fact nobody has confirmed within its review period is due; the weekly sweep counts them
+ * and the registry shows them first. Facts people add here (source "app") live beside the KB's
+ * rows: the import rewrites KB rows by id and never touches these, or this table.
+ */
+
+export { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_CHOICES } from "./terms";
+
+export type StewardState = "current" | "due" | "unowned";
+
+export interface Stewardship {
+  fact_id: string;
+  owner: { person_id: string; name: string } | null;
+  backup: { person_id: string; name: string } | null;
+  review_every_days: number;
+  /** The last time a person said the value still holds: a confirmation, else the fact's as-of date. */
+  checked_at: string | null;
+  checked_by: string | null;
+  /** When the next check falls due. Null when the fact was never dated or confirmed. */
+  due_at: string | null;
+  state: StewardState;
+}
+
+export interface FactActResult {
+  ok: boolean;
+  message: string;
+  fact_id?: string;
+}
+
+const DAY = 86_400_000;
+
+/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. */
+const at = (s: string | null | undefined) => {
+  const t = s ? Date.parse(s.length === 10 ? `${s}T00:00:00Z` : s) : NaN;
+  return Number.isFinite(t) ? t : null;
+};
+
+export function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fact_stewardship.$inferSelect | undefined, names: Map<string, string>, now = Date.now()): Stewardship {
+  const review_every_days = row?.review_every_days ?? DEFAULT_REVIEW_DAYS;
+  const confirmed = at(row?.confirmed_at);
+  const dated = at(fact.as_of);
+  const checked = confirmed ?? dated;
+  const due = checked === null ? null : checked + review_every_days * DAY;
+  const person = (id: string | null | undefined) => (id && names.has(id) ? { person_id: id, name: names.get(id)! } : null);
+  const owner = person(row?.owner_id);
+  return {
+    fact_id: fact.fact_id,
+    owner,
+    backup: person(row?.backup_id),
+    review_every_days,
+    checked_at: checked === null ? null : new Date(checked).toISOString(),
+    checked_by: confirmed !== null ? (row?.confirmed_by ?? null) : null,
+    due_at: due === null ? null : new Date(due).toISOString(),
+    state: !owner ? "unowned" : due === null || due <= now ? "due" : "current",
+  };
+}
+
+/** Per fact id, who keeps it and whether it is due for a check. */
+export function factStewardship(db: Db, now = Date.now()): Map<string, Stewardship> {
+  const facts = db.select({ fact_id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all();
+  const rows = new Map(db.select().from(fact_stewardship).all().map((r) => [r.fact_id, r] as const));
+  const ids = [...new Set([...rows.values()].flatMap((r) => [r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
+  const names = new Map(ids.length ? db.select({ id: people.person_id, name: people.name }).from(people).where(inArray(people.person_id, ids)).all().map((p) => [p.id, p.name] as const) : []);
+  return new Map(facts.map((f) => [f.fact_id, stewardshipOf(f, rows.get(f.fact_id), names, now)] as const));
+}
+
+export interface StewardCounts {
+  facts: number;
+  due: number;
+  unowned: number;
+}
+
+export function stewardCounts(db: Db, now = Date.now()): StewardCounts {
+  const all = [...factStewardship(db, now).values()];
+  return { facts: all.length, due: all.filter((s) => s.state === "due").length, unowned: all.filter((s) => s.state === "unowned").length };
+}
+
+function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string) {
+  db.insert(workflow_events)
+    .values({ correlation_id: randomUUID(), event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason })
+    .run();
+}
+
+const factRow = (db: Db, fact_id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
+
+function upsertSteward(db: Db, fact_id: string, set: Partial<typeof fact_stewardship.$inferInsert>) {
+  const updated_at = new Date().toISOString();
+  db.insert(fact_stewardship)
+    .values({ fact_id, ...set, updated_at })
+    .onConflictDoUpdate({ target: fact_stewardship.fact_id, set: { ...set, updated_at } })
+    .run();
+}
+
+const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id }).from(people).where(eq(people.person_id, id)).get();
+
+/** Names who keeps the fact, their backup, and how often it is checked. */
+export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string }): FactActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };
+  if (!factRow(db, input.fact_id)) return { ok: false, message: "No registry fact with this id." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Pick an owner from the directory." };
+  if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Pick a backup from the directory." };
+  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
+  const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
+  if (!Number.isInteger(days) || days < 7 || days > 730) return { ok: false, message: "Check it every 7 to 730 days." };
+  upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
+  event(db, "fact.owner_set", input.actor_id, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
+  return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
+}
+
+/** The owner (or an admin) says the value still holds today. */
+export function confirmFact(db: Db, input: { fact_id: string; actor_id: string }): FactActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person confirms a fact." };
+  const fact = factRow(db, input.fact_id);
+  if (!fact) return { ok: false, message: "No registry fact with this id." };
+  upsertSteward(db, input.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
+  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text });
+  return { ok: true, message: "Confirmed as still true.", fact_id: input.fact_id };
+}
+
+/** The number check's numeric form of a written value: "10,000+" is 10000, "$44B" is 44e9. */
+export function numericValue(value_text: string): { value: number | null; unit: string | null } {
+  const m = extractNumbers(value_text)[0];
+  return m ? { value: m.value, unit: m.unit } : { value: null, unit: null };
+}
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48) || "fact";
+
+/**
+ * A new fact, added by a named person, confirmed as of today. `where` says where the value comes
+ * from (a document, a person); it is kept as the fact's note.
+ */
+export function addFact(db: Db, input: { label: string; value_text: string; unit?: string | null; where: string; owner_id: string | null; actor_id: string }): FactActResult {
+  const label = input.label.trim();
+  const value_text = input.value_text.trim();
+  const where = input.where.trim();
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person adds a fact." };
+  if (!label || !value_text) return { ok: false, message: "A fact needs a name and a value." };
+  if (!where) return { ok: false, message: "Say where the value comes from, so the next person can check it." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Pick an owner from the directory." };
+  const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
+  if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
+
+  const parsed = numericValue(value_text);
+  let fact_id = `${APP_SOURCE}-${slug(label)}`;
+  for (let n = 2; factRow(db, fact_id); n++) fact_id = `${APP_SOURCE}-${slug(label)}-${n}`;
+  const today = new Date().toISOString().slice(0, 10);
+  db.insert(facts_registry)
+    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: today, note: where })
+    .run();
+  upsertSteward(db, fact_id, { owner_id: input.owner_id, confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
+  event(db, "fact.added", input.actor_id, fact_id, { label, value_text, owner_id: input.owner_id }, where);
+  return { ok: true, message: `Added ${label}.`, fact_id };
+}
+
+/**
+ * A new value for a fact added in the app. Every library answer that states it is read again
+ * against the new value (D-085). A KB row changes in the KB, or the next import would undo it.
+ */
+export function changeFactValue(db: Db, input: { fact_id: string; value_text: string; where: string; actor_id: string }): FactActResult {
+  const fact = factRow(db, input.fact_id);
+  const value_text = input.value_text.trim();
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person changes a fact." };
+  if (!fact) return { ok: false, message: "No registry fact with this id." };
+  if (fact.source !== APP_SOURCE) return { ok: false, message: "This fact comes from the KB registry file. Change it there, or the next import puts the old value back." };
+  if (!value_text) return { ok: false, message: "Give the new value." };
+  if (value_text === fact.value_text) return { ok: false, message: "That is the value it already has." };
+  if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
+  const before = db.select().from(facts_registry).all();
+  const parsed = numericValue(value_text);
+  db.update(facts_registry)
+    .set({ value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: new Date().toISOString().slice(0, 10), note: input.where.trim() })
+    .where(eq(facts_registry.fact_id, fact.fact_id))
+    .run();
+  upsertSteward(db, fact.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
+  event(db, "fact.value_changed", input.actor_id, fact.fact_id, { from: fact.value_text, to: value_text }, input.where.trim());
+  const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id });
+  const reread = report?.answers ? ` ${report.answers} library ${report.answers === 1 ? "answer was" : "answers were"} read again${report.now_disagree ? `; ${report.now_disagree} now disagree` : ""}.` : "";
+  return { ok: true, message: `Changed to ${value_text}.${reread}`, fact_id: fact.fact_id };
+}

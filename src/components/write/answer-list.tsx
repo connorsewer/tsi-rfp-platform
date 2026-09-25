@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Avatar } from "@/components/tsi/avatar";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
-import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
+import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
 import { rovingKeys } from "@/components/tsi/roving";
