@@ -169,7 +169,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
                 <span>
                   <span className="font-semibold">{f.rfp_name}</span> <span className="text-muted-foreground">{f.text}</span>
                 </span>
-                <Link href={f.href} className="shrink-0 text-activity hover:underline">
+                <Link href={f.href} className="shrink-0 text-activity hover:underline focus-visible:focus-ring">
                   Open
                 </Link>
               </li>

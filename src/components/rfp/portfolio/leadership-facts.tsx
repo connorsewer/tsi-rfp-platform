@@ -12,7 +12,7 @@ export function LeadershipFacts({ outcomes: o }: { outcomes: WinRate }) {
   return (
     <>
       {" · "}
-      <Link href="/insights" className="underline-offset-2 hover:text-foreground hover:underline">
+      <Link href="/insights" className="underline-offset-2 hover:text-foreground hover:underline focus-visible:focus-ring">
         {o.won} won, {o.lost} lost{o.rate === null ? "" : ` (${Math.round(o.rate * 100)}% win rate)`}
       </Link>
     </>

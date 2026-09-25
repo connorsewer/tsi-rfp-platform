@@ -27,7 +27,7 @@ function Row({ e, pending, busy, act }: { e: FactEdit; pending: boolean; busy: s
   return (
     <li className="flex flex-col gap-2 border-t border-border py-3 first:border-t-0">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Link href={`/content/${e.content_item_id}`} className="text-table font-semibold text-pretty hover:underline">
+        <Link href={`/content/${e.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
           {e.title}
         </Link>
         <TrustChip status={e.trust_status} />
@@ -77,7 +77,7 @@ function Group({ g, decide, onDone }: { g: FactEditGroup; decide: Decide; onDone
     <li className="flex flex-col gap-1 border-t border-border py-4 first:border-t-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <p className="text-pretty">
-          <Link href={`?ev=fact:${g.fact_id}`} scroll={false} className="text-table font-semibold hover:underline">
+          <Link href={`?ev=fact:${g.fact_id}`} scroll={false} className="text-table font-semibold hover:underline focus-visible:focus-ring">
             {g.label}
           </Link>
           <span className="text-meta text-muted-foreground">

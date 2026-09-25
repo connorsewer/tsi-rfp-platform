@@ -57,7 +57,7 @@ export function SameQuestionLine({ rfpId, requirementId, others, from, canUse, d
   const links = others.map((o, i) => (
     <span key={o.id}>
       {i > 0 && (i === others.length - 1 ? " and " : ", ")}
-      <Link href={o.href} scroll={false} className="font-semibold text-foreground underline-offset-2 hover:underline">
+      <Link href={o.href} scroll={false} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
         {o.label}
       </Link>
     </span>
@@ -79,7 +79,7 @@ export function SameQuestionLine({ rfpId, requirementId, others, from, canUse, d
       {said ? ` ${said}` : ""}{" "}
       <span className="inline-flex gap-3">
         {canUse && (
-          <Button variant="link" size="xs" className="h-auto px-0 text-[length:inherit] font-normal" pending={pending && busy === "use"} disabled={pending} onClick={() => act("use")}>
+          <Button variant="link" size="xs" className="h-auto px-0 text-[length:inherit] font-normal" pending={pending && busy === "use"} disabled={pending && busy !== "use"} onClick={() => act("use")}>
             {behind ? "Use its new answer" : "Use its answer"}
           </Button>
         )}
@@ -88,7 +88,7 @@ export function SameQuestionLine({ rfpId, requirementId, others, from, canUse, d
           size="xs"
           className="h-auto px-0 text-[length:inherit] font-normal"
           pending={pending && busy === "unlink"}
-          disabled={pending}
+          disabled={pending && busy !== "unlink"}
           title={`Unlink this question from ${list(others.map((o) => o.label))}. Each keeps its own answer.`}
           onClick={() => act("unlink")}
         >

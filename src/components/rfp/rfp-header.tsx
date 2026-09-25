@@ -127,7 +127,7 @@ export function RfpHeader({
               {due && <span className="text-muted-foreground"> · {due}</span>}
             </span>
           ) : (
-            <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline">
+            <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
               No deadline yet
             </a>
           )}

@@ -9,12 +9,12 @@ import { label } from "@/components/rfp/labels";
  */
 const ROLE_OVERRIDES: Record<string, string> = {
   rfp_lead: "RFP lead",
-  sme_infosec: "InfoSec SME",
-  sme_legal: "Legal SME",
-  sme_pricing: "Pricing SME",
-  sme_compliance: "Compliance SME",
-  sme_operations: "Operations SME",
-  sme_technology: "Technology SME",
+  sme_infosec: "InfoSec expert",
+  sme_legal: "Legal expert",
+  sme_pricing: "Pricing expert",
+  sme_compliance: "Compliance expert",
+  sme_operations: "Operations expert",
+  sme_technology: "Technology expert",
   proposal_writer: "Proposal writer",
   executive_sponsor: "Executive sponsor",
 };

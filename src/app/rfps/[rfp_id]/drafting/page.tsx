@@ -293,7 +293,7 @@ export default async function WriteAnswersPage({
       urgent: false,
       node: (
         <p key={`addendum-${n.name}`} className="mt-1 text-table text-pretty text-muted-foreground">
-          <Link href={`/rfps/${rfp_id}/package`} className="font-semibold text-foreground underline-offset-2 hover:underline">
+          <Link href={`/rfps/${rfp_id}/package`} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
             {n.name}
           </Link>{" "}
           mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
@@ -308,14 +308,14 @@ export default async function WriteAnswersPage({
         <p key={`buyer-${q.buyer_question_id}`} className="mt-1 text-table text-pretty text-muted-foreground">
           {q.status === "answered" ? (
             <>
-              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline">
+              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
                 The buyer answered
               </Link>
               {q.source_name ? ` in ${q.source_name}` : ""}: <span className="text-foreground">&ldquo;{q.answer_text}&rdquo;</span>
             </>
           ) : (
             <>
-              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline">
+              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
                 {q.status === "sent" ? `Asked the buyer${q.sent_at ? ` ${day(q.sent_at)}` : ""}` : "A question for the buyer, not sent yet"}
               </Link>
               : &ldquo;{q.question_text}&rdquo;
@@ -337,7 +337,7 @@ export default async function WriteAnswersPage({
                 {item.restricted.map((x, i) => (
                   <span key={x.id}>
                     {i > 0 && (i === item.restricted.length - 1 ? " and " : ", ")}
-                    <Link href={`/content/${x.id}`} className="font-semibold text-foreground underline-offset-2 hover:underline">
+                    <Link href={`/content/${x.id}`} className="font-semibold text-foreground underline-offset-2 hover:underline focus-visible:focus-ring">
                       {x.title.replace(/[.\s]+$/, "")}
                     </Link>{" "}
                     ({x.words})

@@ -228,7 +228,7 @@ function GapList({ groups }: { groups: GapGroup[] }) {
           <ul className="flex min-w-0 flex-1 flex-col gap-1">
             {g.questions.map((q) => (
               <li key={q.requirement_id} className="min-w-0 text-table">
-                <Link href={`/rfps/${q.rfp_id}/drafting?requirement=${q.requirement_id}`} className="line-clamp-2 text-pretty hover:underline" title={`${q.label}, ${q.rfp_name}`}>
+                <Link href={`/rfps/${q.rfp_id}/drafting?requirement=${q.requirement_id}`} className="line-clamp-2 text-pretty hover:underline focus-visible:focus-ring" title={`${q.label}, ${q.rfp_name}`}>
                   {q.text}
                 </Link>
                 <span className="text-meta text-muted-foreground">
