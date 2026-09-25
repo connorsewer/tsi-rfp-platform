@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { factProposals, forgetProposals } from "@/lib/facts/proposals";
 import { stewardCounts } from "@/lib/facts/stewardship";
+import { runEditProposalSweep } from "@/lib/library/edit-proposals";
 import { refreshFactLinks } from "@/lib/library/fact-links";
 import { invalidateIndex } from "./embeddings";
 import { reindexAll, rawClient } from "./fts";
@@ -12,8 +13,10 @@ import { libraryHealth, type LibraryHealth } from "./health";
  * D-101 (AI plan 4.4). The weekly library sweep. Model-free: it puts back in step what drifts
  * without a person (the word index, leftover vectors, fact links for gone entries or facts) and
  * counts what needs one: facts due for a check or with no owner, facts the library proposes, and
- * facts checks on changed text (those need Jev, so the Library's cleanup runs them). One event
- * records each sweep; Settings shows the last one.
+ * facts checks on changed text (those need Jev, so the Library's cleanup runs them). It also
+ * compares drafted answers with the words people left (D-096, learn from edits), so repeated
+ * edits reach the Inbox without anyone pressing Compare. One event records each sweep; Settings
+ * shows the last one.
  */
 
 export const SWEEP_EVERY_DAYS = 7;
@@ -24,6 +27,8 @@ export interface SweepReport {
   after: LibraryHealth;
   fixed: { word_index: number; vectors: number; fact_links: number };
   facts: { total: number; due: number; unowned: number; proposed: number };
+  /** D-096: edits people made again across RFPs, offered back to their entries. Null when the step failed. */
+  edits: { compared: number; proposals: number } | null;
 }
 
 export interface LastSweep {
@@ -31,7 +36,7 @@ export interface LastSweep {
   report: SweepReport;
 }
 
-export function runLibrarySweep(db: Db, opts: { actor_id?: string; correlation_id?: string } = {}): SweepReport {
+export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correlation_id?: string; now?: Date } = {}): Promise<SweepReport> {
   const before = libraryHealth(db);
   const client = rawClient(db);
   const fixed = { word_index: 0, vectors: 0, fact_links: 0 };
@@ -61,12 +66,21 @@ export function runLibrarySweep(db: Db, opts: { actor_id?: string; correlation_i
     fixed.fact_links += refreshFactLinks(db).changed;
   }
 
+  let edits: SweepReport["edits"] = null;
+  try {
+    const r = await runEditProposalSweep(db, opts.now);
+    edits = { compared: r.compared, proposals: r.proposals };
+  } catch (err) {
+    console.error("[sweep] edit comparison", err);
+  }
+
   forgetProposals(db);
   const steward = stewardCounts(db);
   const report: SweepReport = {
     before,
     after: libraryHealth(db),
     fixed,
+    edits,
     facts: { total: steward.facts, due: steward.due, unowned: steward.unowned, proposed: factProposals(db).length },
   };
   db.insert(workflow_events)
@@ -87,8 +101,8 @@ export function lastSweep(db: Db): LastSweep | null {
 }
 
 /** Runs the sweep when the last one is a week old (or there never was one). Cheap to call often. */
-export function maybeSweep(db: Db, now = Date.now()): SweepReport | null {
+export async function maybeSweep(db: Db, now = Date.now()): Promise<SweepReport | null> {
   const last = lastSweep(db);
   if (last && now - Date.parse(last.at) < SWEEP_EVERY_DAYS * DAY) return null;
-  return runLibrarySweep(db);
+  return runLibrarySweep(db, { now: new Date(now) });
 }
