@@ -133,7 +133,7 @@ export function DecisionForm({
 
       <fieldset>
         <legend className={LEGEND}>Who decided</legend>
-        <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
+        <div className="grid gap-1.5 @lg:grid-cols-3">
           {LANES.map((l, i) => (
             <label key={l.value} className={choiceClass(lane === l.value)}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
@@ -164,7 +164,7 @@ export function DecisionForm({
 
       <fieldset>
         <legend className={LEGEND}>Decision</legend>
-        <div className="grid gap-1.5 @min-[26rem]:grid-cols-2">
+        <div className="grid gap-1.5 @md:grid-cols-2">
           {PURSUIT_DECISION.map((d, i) => (
             <label key={d} className={choiceClass(decision === d)}>
               <input type="radio" name="decision_choice" value={d} checked={decision === d} onChange={() => choose(d)} className={RADIO} />

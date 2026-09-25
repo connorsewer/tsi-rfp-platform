@@ -79,7 +79,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
   return (
     <div data-bleed className="flex h-full min-h-0">
-      <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border lg:flex">
+      <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border @3xl:flex">
         <div className="flex shrink-0 items-center gap-2 px-4 pt-4 pb-2">
           <Link href="/intake" className="rounded-xs text-title-sm font-semibold outline-none hover:underline focus-visible:focus-ring">
             Intake

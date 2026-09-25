@@ -67,7 +67,7 @@ export function OwnerInlineForm({
       <input type="hidden" name="actor_id" value={actorId} />
       <DetailScroll>
         {head}
-        <div className="mt-5 grid max-w-xl gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid max-w-xl gap-4 @xl:grid-cols-2">
           {(
             [
               ["opportunity_owner_id", "Opportunity owner", "Accountable for the pursuit", owner, setOwner],

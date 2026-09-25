@@ -47,7 +47,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
           </Link>
         )),
-        <span key="upload" className="max-sm:hidden">
+        <span key="upload" className="@max-xl:hidden">
           <UploadCopy upload={uploadLibraryCopy} label="Upload from Word" labelClassName="@max-3xl:sr-only" />
         </span>,
         <AddDocument key="add-document" add={addDocument} />,

@@ -71,7 +71,7 @@ export function PreDecisionForm({
           <PendingApproval approver={capApprover} href="/policy#decision.pre_decision_effort_cap_hours" />
         </div>
       </div>
-      <dl className="grid gap-x-6 gap-y-1 text-table @min-[26rem]:grid-cols-[max-content_minmax(0,1fr)]">
+      <dl className="grid gap-x-6 gap-y-1 text-table @md:grid-cols-[max-content_minmax(0,1fr)]">
         <dt className="text-muted-foreground">Permitted</dt>
         <dd className="text-pretty">{words(permitted)}</dd>
         <dt className="text-muted-foreground">Never before the decision</dt>

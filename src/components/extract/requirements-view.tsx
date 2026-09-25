@@ -48,7 +48,7 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="font-semibold">Open</span>
-      <span className="truncate text-meta text-muted-foreground @max-[40rem]:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
+      <span className="truncate text-meta text-muted-foreground @max-2xl:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
     </span>
   );
 }
@@ -167,7 +167,7 @@ export function RequirementsView({
 
   return (
     <div data-page-bleed data-owns-number-keys={open?.gate ? "" : undefined} className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 sm:px-6">
+      <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
           {/* Audit RF-36: counts a reader acts on, in plain words. */}
           {f.requirements} requirements · {f.questions} to answer ·{" "}
@@ -213,7 +213,7 @@ export function RequirementsView({
       </div>
 
       {p.filter === "gates" && passes.length > 1 && (
-        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 sm:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
+        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-6" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
       )}
 
       {p.filter === "artifacts" ? (
@@ -335,7 +335,7 @@ function Detail({
         </>
       }
     >
-      <div className="grid gap-5 px-4 py-4 sm:px-6 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 px-4 py-4 @xl:px-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           <p className="max-w-measure text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
@@ -376,7 +376,7 @@ function Detail({
 
 function Artifacts({ artifacts, rfpId, actorId }: { artifacts: ArtifactView[]; rfpId: string; actorId: string }) {
   if (!artifacts.length) {
-    return <EmptyState className="border-t border-border px-4 sm:px-6" title="No forms or attachments named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />;
+    return <EmptyState className="border-t border-border px-4 @xl:px-6" title="No forms or attachments named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />;
   }
   return (
     <ul className="min-h-0 flex-1 overflow-auto border-t border-border">

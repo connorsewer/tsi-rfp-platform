@@ -1,0 +1,30 @@
+{
+  "name": "City of Regina RFP-2026-41",
+  "source": "Made-up test RFP (testing/sample-rfp, the one testing/ai-test-guide.md walks through): one Word file with mandatory requirements and a questionnaire.",
+  "files": {
+    "Regina-RFP-2026-41.docx": "solicitation"
+  },
+  "requirements": [
+    { "id": "1-submit", "text": "Proposals must be submitted electronically through SaskTenders by October 21, 2026", "mandatory": true },
+    { "id": "1-late", "text": "Late proposals will not be accepted", "optional": true },
+    { "id": "1-questions", "text": "Deadline for questions October 2, 2026", "optional": true },
+    { "id": "1-term", "text": "Contract term three years with two optional one-year extensions", "optional": true },
+    { "id": "M-1", "text": "licensed as a collection agency under The Collection Agents Act of Saskatchewan", "mandatory": true },
+    { "id": "M-2", "text": "commercial general liability insurance of not less than CAD $5,000,000 per occurrence", "mandatory": true },
+    { "id": "M-2-eo", "text": "errors and omissions insurance of not less than CAD $2,000,000", "optional": true },
+    { "id": "M-3", "text": "current SOC 2 Type II report issued within the last twelve months", "mandatory": true },
+    { "id": "M-4", "text": "City debtor data must be stored and processed within Canada", "mandatory": true },
+    { "id": "M-5", "text": "maintain a staffed office within the Province of Saskatchewan", "mandatory": true },
+    { "id": "Q-1", "text": "Describe your company's experience providing third-party collection services to Canadian municipalities or other public-sector clients" },
+    { "id": "Q-2", "text": "Describe how you comply with The Collection Agents Act, PIPEDA and the City's privacy requirements" },
+    { "id": "Q-3", "text": "Describe your approach to handling complaints and disputes from debtors" },
+    { "id": "Q-4", "text": "Describe your data security program, including encryption, access controls and incident response" },
+    { "id": "Q-5", "text": "Describe the reporting you will provide to the City" },
+    { "id": "Q-6", "text": "Describe your capacity to provide service in both English and French" },
+    { "id": "Q-7", "text": "Describe how you will transition accounts from the incumbent agency within 60 days" },
+    { "id": "Q-8", "text": "Provide your proposed contingency fee as a percentage of amounts collected" },
+    { "id": "form-pricing", "text": "pricing form", "form": true },
+    { "id": "4-evaluation", "text": "scored experience and references, approach and compliance, data security, reporting, price", "optional": true },
+    { "id": "5-contact", "text": "questions must be directed in writing to the Procurement Officer", "optional": true }
+  ]
+}
