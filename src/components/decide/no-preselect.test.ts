@@ -1,10 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { ApprovePlanForm } from "./approve-plan-form";
+import { ConfirmTierPlanForm } from "./confirm-tier-plan-form";
 import { DecisionForm } from "./decision-form";
 import { PreDecisionForm } from "./predecision-form";
-import { TierForm } from "./tier-form";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {}, push() {}, replace() {} }) }));
 
@@ -44,8 +43,8 @@ describe("DecisionForm", () => {
   });
 });
 
-describe("TierForm", () => {
-  const html = renderToStaticMarkup(createElement(TierForm, { rfpId: "r", actorId: "nikki.parker", recommendedTier: "standard", submit }));
+describe("ConfirmTierPlanForm (AI plan 3.5)", () => {
+  const html = renderToStaticMarkup(createElement(ConfirmTierPlanForm, { rfpId: "r", recommendedTier: "standard", plannedTier: "standard", submit }));
 
   it("preselects no tier and marks the suggested one", () => {
     expect(html.match(/type="radio"/g)).toHaveLength(3);
@@ -54,25 +53,28 @@ describe("TierForm", () => {
     expect(html).not.toMatch(/gov-/);
   });
 
-  it("keeps submit disabled with the reason", () => {
-    expect(submitButton(html)).toMatch(/disabled/);
-    expect(submitButton(html)).toContain("Assign tier");
+  it("is one act that stays live and says what it needs; the kick-off reason is optional (D-066, D-100)", () => {
+    expect(submitButton(html)).not.toMatch(/\sdisabled(=""|\s|>)/);
+    expect(submitButton(html)).toContain("Confirm tier and plan");
     expect(html).toContain("Choose a tier.");
+    expect(html).toContain("(optional)");
+    const held = renderToStaticMarkup(createElement(ConfirmTierPlanForm, { rfpId: "r", recommendedTier: "standard", plannedTier: "standard", held: true, submit }));
+    expect(held).not.toContain("(optional)");
+  });
+
+  it("shows a tier a person already recorded as chosen", () => {
+    const mine = renderToStaticMarkup(createElement(ConfirmTierPlanForm, { rfpId: "r", recommendedTier: "standard", plannedTier: "white_glove", assignedTier: "white_glove", submit }));
+    expect(mine.match(/<input[^>]*value="white_glove"[^>]*>/)?.[0]).toMatch(/\schecked/);
+    expect(submitButton(mine)).not.toMatch(/\sdisabled(=""|\s|>)/);
   });
 });
 
-describe("PreDecisionForm and ApprovePlanForm", () => {
-  it("pre-decision work needs a rationale; plan approval's kick-off reason is optional (D-066)", () => {
+describe("PreDecisionForm", () => {
+  it("pre-decision work needs a rationale", () => {
     const pre = renderToStaticMarkup(
       createElement(PreDecisionForm, { rfpId: "r", actorId: "nikki.parker", defaultCapHours: 8, capApprover: "CRO", permitted: ["package_capture"], prohibited: ["pricing"], submit }),
     );
     expect(submitButton(pre)).toMatch(/disabled/);
     expect(submitButton(pre)).toContain("Authorize pre-decision work");
-    const plan = renderToStaticMarkup(createElement(ApprovePlanForm, { rfpId: "r", actorId: "nikki.parker", submit }));
-    expect(submitButton(plan)).not.toMatch(/\sdisabled(=""|\s|>)/);
-    expect(submitButton(plan)).toContain("Approve the plan and start drafting");
-    expect(plan).toContain("(optional)");
-    const held = renderToStaticMarkup(createElement(ApprovePlanForm, { rfpId: "r", actorId: "nikki.parker", held: true, submit }));
-    expect(held).not.toContain("kickoff_waiver_reason");
   });
 });

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
+import { FitCell } from "@/components/radar/fit-line";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -226,6 +227,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                     {r.recommended_action && <span className="truncate">{label(r.recommended_action)}</span>}
                   </span>
                 )}
+                <FitCell fit={r.fit} className="mt-0.5" />
               </TableCell>
               {show === "all" && (
                 <TableCell top hide="5xl" className="max-w-0">

@@ -1,11 +1,12 @@
-import { asc, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { answer_outcome_marks, debriefs, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { answer_outcome_marks, debriefs, outcome_records, requirements, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
 import { latestOutcomes } from "./signals";
+import { questionWords, sharedQuestions, similarity } from "./similar";
 import { proseText } from "@/lib/text/rich";
 
 export { outcomePrior, outcomeSignals, type OutcomeSignal } from "./signals";
@@ -213,79 +214,221 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
 
 // ---------------------------------------------------------------- feeding forward
 
-type Outcome = (typeof E.FINAL_OUTCOME)[number];
+/** A counted outcome is a win or a loss; nothing else says how a bid like this went. */
+export type CountedOutcome = "won" | "lost";
 
-export interface TrackRecordLine {
+type OutcomeRow = typeof outcome_records.$inferSelect;
+type CountedRow = OutcomeRow & { final_outcome: CountedOutcome };
+
+/**
+ * The one rule for which outcomes count wherever the app says how past bids went: the
+ * decision package's similar bids, the plan's win themes and the radar's fit line (D-108,
+ * D-109). Reconciled means both sides agree: the app's outcome and Zoho's disposition matched
+ * (or the Zoho import wrote it, which is Zoho's own record), or a person resolved the mismatch
+ * (AGENTS.md rule 12). An outcome still waiting on Zoho, or an open mismatch, doesn't count.
+ * Of those, only a win or a loss counts.
+ */
+export function countedOutcomes(db: Db): Map<string, CountedRow> {
+  const latest = latestOutcomes(db);
+  const mismatched = [...latest.values()].filter((o) => o.reconciliation_status === "mismatch").map((o) => o.outcome_record_id);
+  const resolved = new Set(
+    mismatched.length
+      ? db
+          .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+          .from(workflow_events)
+          .where(and(eq(workflow_events.event_type, "outcome.recorded"), inArray(workflow_events.related_object_id, mismatched)))
+          .all()
+          .filter((e) => (e.metadata as Record<string, unknown> | null)?.resolution === "mismatch_resolved")
+          .map((e) => e.id)
+      : [],
+  );
+  const counted = new Map<string, CountedRow>();
+  for (const [rfp_id, o] of latest) {
+    const agreed = o.reconciliation_status === "aligned" || (o.reconciliation_status === "mismatch" && resolved.has(o.outcome_record_id));
+    if (agreed && (o.final_outcome === "won" || o.final_outcome === "lost")) counted.set(rfp_id, o as CountedRow);
+  }
+  return counted;
+}
+
+/** Zoho columns that would name a sector, if the export carries one. The current export doesn't. */
+const SECTOR_COLUMNS = ["Sector", "Industry", "Vertical", "Client Sector"];
+
+export function sectorOf(row: Record<string, string> | null | undefined): string | null {
+  for (const c of SECTOR_COLUMNS) {
+    const v = row?.[c]?.trim();
+    if (v && v !== "-") return v;
+  }
+  return null;
+}
+
+/** A past bid with a counted outcome: what it was, how it ended and what its debrief said. */
+export interface CountedBid {
   rfp_id: string;
   rfp_name: string;
   issuer_name: string;
-  final_outcome: Outcome;
-  same_issuer: boolean;
-  same_line: boolean;
+  entity: E.Entity | null;
+  line_of_business: E.LineOfBusiness;
+  rfx_type: E.RfxType | null;
+  /** From Zoho's row, when the export names one (it doesn't yet). */
+  sector: string | null;
+  final_outcome: CountedOutcome;
   reason: string | null;
   what_to_change: string | null;
+  what_worked: string | null;
   awarded_to: string | null;
+  /** When the outcome came (Zoho's submission date for an imported bid). Null when nobody said. */
+  at: string | null;
+  /** The bid came in from Zoho's RFP module (D-082). */
+  from_zoho: boolean;
 }
 
-export interface TrackRecord {
-  issuer: { won: number; lost: number; other: number };
-  line_of_business: { won: number; lost: number; other: number };
-  lines: TrackRecordLine[];
-}
-
-const tally = (rows: TrackRecordLine[]) => ({
-  won: rows.filter((r) => r.final_outcome === "won").length,
-  lost: rows.filter((r) => r.final_outcome === "lost").length,
-  other: rows.filter((r) => r.final_outcome !== "won" && r.final_outcome !== "lost").length,
-});
-
-/** Past results with the same issuer or in the same line of business, this RFP excluded. */
-export function trackRecord(db: Db, rfp_id: string, limit = 6): TrackRecord {
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) return { issuer: tally([]), line_of_business: tally([]), lines: [] };
-  const outcomes = latestOutcomes(db);
-  const issuer = rfp.issuer_name.trim().toLowerCase();
-  const lines = db
+/**
+ * Every past bid with a counted outcome: the one source of past results for the similar bids
+ * (`trackRecord`) and the radar's fit line (radar/history.ts). A few whole-table reads, so a
+ * page loads it once and reads every row against it.
+ */
+export function countedBids(db: Db): CountedBid[] {
+  const counted = countedOutcomes(db);
+  if (!counted.size) return [];
+  const ids = [...counted.keys()];
+  const debrief = new Map<string, DebriefRow>();
+  for (const d of db.select().from(debriefs).where(inArray(debriefs.rfp_id, ids)).orderBy(asc(debriefs.recorded_at)).all()) debrief.set(d.rfp_id, d);
+  const zoho = new Map(
+    db
+      .select({ rfp_id: zoho_rfp_records.rfp_id, at: zoho_rfp_records.submission_date, row: zoho_rfp_records.row })
+      .from(zoho_rfp_records)
+      .where(inArray(zoho_rfp_records.rfp_id, ids))
+      .all()
+      .map((z) => [z.rfp_id, z] as const),
+  );
+  return db
     .select()
     .from(rfp_opportunities)
-    .where(ne(rfp_opportunities.rfp_id, rfp_id))
+    .where(inArray(rfp_opportunities.rfp_id, ids))
     .all()
-    .flatMap((r) => {
-      const o = outcomes.get(r.rfp_id);
-      if (!o?.final_outcome || o.final_outcome === "unknown") return [];
-      const same_issuer = r.issuer_name.trim().toLowerCase() === issuer;
-      const same_line = r.line_of_business === rfp.line_of_business;
-      if (!same_issuer && !same_line) return [];
-      const d = latestDebrief(db, r.rfp_id);
-      const line: TrackRecordLine & { at: string } = {
+    .map((r) => {
+      const o = counted.get(r.rfp_id)!;
+      const d = debrief.get(r.rfp_id);
+      const z = zoho.get(r.rfp_id);
+      return {
         rfp_id: r.rfp_id,
         rfp_name: r.rfp_name,
         issuer_name: r.issuer_name,
+        entity: r.entity,
+        line_of_business: r.line_of_business,
+        rfx_type: r.rfx_type,
+        sector: sectorOf(z?.row),
         final_outcome: o.final_outcome,
-        same_issuer,
-        same_line,
         reason: o.outcome_reason,
         what_to_change: d?.what_to_change ?? null,
+        what_worked: d?.what_worked ?? null,
         awarded_to: d?.awarded_to ?? null,
-        at: o.confirmed_at ?? "",
+        at: o.confirmed_at ?? z?.at ?? null,
+        from_zoho: !!z,
       };
-      return [line];
-    })
-    .sort((a, b) => Number(b.same_issuer) - Number(a.same_issuer) || b.at.localeCompare(a.at))
-    .map(({ at, ...line }) => (void at, line));
+    });
+}
+
+export interface TrackRecordLine extends Omit<CountedBid, "entity" | "line_of_business" | "rfx_type" | "sector"> {
+  same_issuer: boolean;
+  same_line: boolean;
+  /** AI plan 6.1: the rest of what makes a bid similar (similar.ts). */
+  same_entity: boolean;
+  same_type: boolean;
+  shared_questions: number;
+  /** Approved answers on file for the bid: the answers it used. Zero for a bid known only from Zoho. */
+  answers: number;
+}
+
+export interface Tally {
+  won: number;
+  lost: number;
+}
+
+export interface TrackRecord {
+  issuer: Tally;
+  line_of_business: Tally;
+  /** AI plan 6.1: every similar bid with a counted outcome, the sample the headline counts. */
+  all: Tally;
+  /** The year of the earliest similar result, or null with none dated. */
+  since: string | null;
+  /** This RFP's questions, for "12 of its 84 questions". */
+  questions: number;
+  lines: TrackRecordLine[];
+}
+
+export const tally = (rows: Array<{ final_outcome: CountedOutcome }>): Tally => ({
+  won: rows.filter((r) => r.final_outcome === "won").length,
+  lost: rows.filter((r) => r.final_outcome === "lost").length,
+});
+
+const emptyRecord = (): TrackRecord => ({ issuer: tally([]), line_of_business: tally([]), all: tally([]), since: null, questions: 0, lines: [] });
+
+/**
+ * Past results like this RFP, this RFP excluded, closest first. AI plan 6.1: similar means the
+ * same buyer, the same line of business, or enough of the same questions (outcomes/similar.ts);
+ * the same entity and RFP type move a bid up. Only counted outcomes (`countedBids`), the same
+ * past bids the radar reads. Bids imported from Zoho count like any other.
+ */
+export function trackRecord(db: Db, rfp_id: string, limit = 6): TrackRecord {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return emptyRecord();
+  const past = countedBids(db).filter((b) => b.rfp_id !== rfp_id);
+  const asked = new Map<string, Set<string>[]>();
+  for (const q of db
+    .select({ rfp_id: requirements.rfp_id, text: requirements.normalized_requirement })
+    .from(requirements)
+    .where(and(inArray(requirements.rfp_id, [rfp_id, ...past.map((r) => r.rfp_id)]), eq(requirements.kind, "question")))
+    .all()) {
+    const list = asked.get(q.rfp_id) ?? [];
+    list.push(questionWords(q.text));
+    asked.set(q.rfp_id, list);
+  }
+  const mine = asked.get(rfp_id) ?? [];
+
+  const scored = past.flatMap((b) => {
+    const s = similarity(rfp, b, mine.length ? sharedQuestions(mine, asked.get(b.rfp_id) ?? []) : 0);
+    if (!s.similar) return [];
+    const line: TrackRecordLine = {
+      rfp_id: b.rfp_id,
+      rfp_name: b.rfp_name,
+      issuer_name: b.issuer_name,
+      final_outcome: b.final_outcome,
+      reason: b.reason,
+      what_to_change: b.what_to_change,
+      what_worked: b.what_worked,
+      awarded_to: b.awarded_to,
+      at: b.at,
+      from_zoho: b.from_zoho,
+      same_issuer: s.same_buyer,
+      same_line: s.same_line,
+      same_entity: s.same_entity,
+      same_type: s.same_type,
+      shared_questions: s.shared_questions,
+      answers: 0,
+    };
+    return [{ line, score: s.score }];
+  });
+  const lines = scored.sort((a, b) => b.score - a.score || (b.line.at ?? "").localeCompare(a.line.at ?? "")).map((x) => x.line);
+  const shown = lines.slice(0, limit);
+  for (const l of shown) l.answers = latestResponses(db, l.rfp_id, { approvedOnly: true }).size;
+  const years = lines.map((l) => l.at?.slice(0, 4)).filter((y): y is string => !!y && /^\d{4}$/.test(y));
   return {
     issuer: tally(lines.filter((l) => l.same_issuer)),
     line_of_business: tally(lines.filter((l) => l.same_line)),
-    lines: lines.slice(0, limit),
+    all: tally(lines),
+    since: years.length ? years.sort()[0] : null,
+    questions: mine.length,
+    lines: shown,
   };
 }
 
 /** Prompt text for AI-TASK-006. TSI's own records, so it sits in the trusted half. */
 export function trackRecordSummary(t: TrackRecord, lineOfBusiness: string): string {
-  if (t.lines.length === 0) return "No past outcome is on record for this issuer or this line of business.";
-  const count = (c: { won: number; lost: number; other: number }) => `${c.won} won, ${c.lost} lost, ${c.other} other`;
+  if (t.lines.length === 0) return "No past outcome is on record for this issuer, this line of business or bids asking the same questions.";
+  const count = (c: Tally) => `${c.won} won, ${c.lost} lost`;
   return [
-    `Same issuer: ${count(t.issuer)}. Same line of business (${lineOfBusiness}): ${count(t.line_of_business)}.`,
+    `Similar bids${t.since ? ` since ${t.since}` : ""}: ${count(t.all)}. Same issuer: ${count(t.issuer)}. Same line of business (${lineOfBusiness}): ${count(t.line_of_business)}.`,
     ...t.lines.map(
       (l) =>
         `- ${l.rfp_name} (${l.issuer_name}): ${l.final_outcome}${l.reason ? `. Why: ${l.reason}` : ""}${l.awarded_to ? `. Awarded to ${l.awarded_to}` : ""}${l.what_to_change ? `. Debrief, what to change: ${l.what_to_change}` : ""}`,

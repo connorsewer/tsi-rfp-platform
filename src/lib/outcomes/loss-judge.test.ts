@@ -26,9 +26,29 @@ function stub(probs: Record<string, number>, calls: JudgeQuestion[][] = []): Pic
 }
 
 const record = (reasons: string[]): TrackRecord => ({
-  issuer: { won: 0, lost: reasons.length, other: 0 },
-  line_of_business: { won: 0, lost: reasons.length, other: 0 },
-  lines: reasons.map((reason, i) => ({ rfp_id: `r${i}`, rfp_name: `R${i}`, issuer_name: "I", final_outcome: "lost", same_issuer: true, same_line: true, reason, what_to_change: null, awarded_to: null })),
+  issuer: { won: 0, lost: reasons.length },
+  line_of_business: { won: 0, lost: reasons.length },
+  all: { won: 0, lost: reasons.length },
+  since: null,
+  questions: 0,
+  lines: reasons.map((reason, i) => ({
+    rfp_id: `r${i}`,
+    rfp_name: `R${i}`,
+    issuer_name: "I",
+    final_outcome: "lost",
+    same_issuer: true,
+    same_line: true,
+    same_entity: false,
+    same_type: false,
+    shared_questions: 0,
+    reason,
+    what_to_change: null,
+    what_worked: null,
+    awarded_to: null,
+    at: null,
+    answers: 0,
+    from_zoho: false,
+  })),
 });
 
 describe("readLossThemes (D-040)", () => {

@@ -51,6 +51,7 @@ src/lib/
   today/         the Today queue: one act per thing waiting on a person
   people/        SME directory: owners, backups, away, leavers
   insights/      Leadership, Library and Team rollups (read-only)
+  radar/         opportunity radar: the fit read at triage (past bids like this, library share), deterministic
   agent/         MCP tools (hosted /api/mcp and stdio), agent keys, work and propose lanes, caps
   shell/         nav, counts, actor, site and admin gates
   domain/        schema, enums, db, workflow events

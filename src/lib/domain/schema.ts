@@ -727,6 +727,8 @@ export const response_items = sqliteTable(
   (t) => [
     index("response_items_rfp_idx").on(t.rfp_id),
     index("response_items_req_idx").on(t.requirement_id),
+    // Adversarial H8: one row per version of an answer. Two saves racing for the same number can't both land.
+    uniqueIndex("response_items_req_version_idx").on(t.requirement_id, t.version),
   ],
 );
 

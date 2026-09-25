@@ -20,7 +20,7 @@ import { generateDecisionPackage } from "./package";
 import { recordBidDecision } from "./decision";
 import { authorizePreDecisionWork } from "./predecision";
 import { assignTier, recommendTier } from "./tier";
-import { approvePlan, generatePlan, planFor } from "./plan";
+import { approvePlan, confirmTierAndPlan, generatePlan, planFor, planTier } from "./plan";
 import { recordKickoffAnswers } from "./kickoff";
 import { createDecideStubGateway, stubPackage } from "./stub-gateway";
 import { transition } from "./context";
@@ -442,6 +442,70 @@ describe("plan", () => {
     approvePlan(db, { rfp_id, approved_by: "nikki.parker" });
     expect(() => approvePlan(db, { rfp_id, approved_by: "nikki.parker" })).toThrow(/Plan approval runs from tier assigned/);
     expect(planFor(db, rfp_id).milestones.length).toBeGreaterThan(0);
+  });
+});
+
+describe("confirm tier and plan (AI plan 3.5)", () => {
+  async function drafted() {
+    const { db, rfp_id } = setup();
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() } });
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Good fit." });
+    return { db, rfp_id, gateway };
+  }
+  const assignments = (db: Db, rfp_id: string) => db.select().from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp_id)).all();
+
+  it("drafts the plan for the suggested tier once pursued, suggesting the tier first, and assigns nothing", async () => {
+    const { db, rfp_id, gateway } = await drafted();
+    const plan = await generatePlan(db, gateway, rfp_id, "c2");
+    expect(plan.status).toBe("ok");
+    expect(gateway.calls.map((c) => c.task_id)).toEqual(["AI-TASK-006", "AI-TASK-007", "AI-TASK-008"]);
+    expect(planTier(db, rfp_id)).toBe("standard");
+    expect(state(db, rfp_id)).toBe("pursue_approved");
+    expect(assignments(db, rfp_id)).toHaveLength(0);
+  });
+
+  it("records the suggested tier and approves the plan in one act", async () => {
+    const { db, rfp_id, gateway } = await drafted();
+    await generatePlan(db, gateway, rfp_id, "c2");
+    const result = confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: "nikki.parker" });
+    expect(result.status).toBe("approved");
+    expect(state(db, rfp_id)).toBe("drafting");
+    expect(assignments(db, rfp_id)).toMatchObject([{ assigned_tier: "standard", override_flag: false, assigned_by: "nikki.parker" }]);
+    const kinds = events(db, rfp_id).map((e) => e.event_type);
+    expect(kinds).toContain("support_tier.assigned");
+    expect(kinds.filter((k) => k === "rfp.state_changed").length).toBeGreaterThan(0);
+  });
+
+  it("keeps an override a recorded human act: no reason, nothing written", async () => {
+    const { db, rfp_id, gateway } = await drafted();
+    await generatePlan(db, gateway, rfp_id, "c2");
+    expect(() => confirmTierAndPlan(db, { rfp_id, tier: "white_glove", confirmed_by: "nikki.parker" })).toThrow(/override of the recommended standard tier/);
+    expect(assignments(db, rfp_id)).toHaveLength(0);
+    expect(state(db, rfp_id)).toBe("pursue_approved");
+  });
+
+  it("records an override with its reason and asks for the plan to be redrawn before approving it", async () => {
+    const { db, rfp_id, gateway } = await drafted();
+    await generatePlan(db, gateway, rfp_id, "c2");
+    const first = confirmTierAndPlan(db, { rfp_id, tier: "white_glove", confirmed_by: "nikki.parker", override_reason: "An executive is sponsoring it." });
+    expect(first.status).toBe("replan");
+    expect(state(db, rfp_id)).toBe("tier_assigned");
+    expect(assignments(db, rfp_id)).toMatchObject([{ assigned_tier: "white_glove", recommended_tier: "standard", override_flag: true, override_reason: "An executive is sponsoring it." }]);
+
+    await generatePlan(db, gateway, rfp_id, "c3");
+    expect(planTier(db, rfp_id)).toBe("white_glove");
+    const second = confirmTierAndPlan(db, { rfp_id, tier: "white_glove", confirmed_by: "nikki.parker" });
+    expect(second).toMatchObject({ status: "approved", tier: null });
+    expect(state(db, rfp_id)).toBe("drafting");
+    expect(assignments(db, rfp_id)).toHaveLength(1);
+  });
+
+  it("refuses before a plan is drafted, and without the person confirming", async () => {
+    const { db, rfp_id, gateway } = await drafted();
+    expect(() => confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: "nikki.parker" })).toThrow(/isn't drafted yet/);
+    await generatePlan(db, gateway, rfp_id, "c2");
+    expect(() => confirmTierAndPlan(db, { rfp_id, tier: "standard", confirmed_by: " " })).toThrow(/person confirming/);
   });
 });
 

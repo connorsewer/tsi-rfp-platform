@@ -7,8 +7,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import * as E from "@/lib/domain/enums";
 import { recordBidDecision, type DecisionSource, type PursuitDecision } from "@/lib/decide/decision";
 import { authorizePreDecisionWork } from "@/lib/decide/predecision";
-import { assignTier, type SupportTier } from "@/lib/decide/tier";
-import { continueChain, startStep } from "@/lib/chain/steps";
+import { startStep } from "@/lib/chain/steps";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface DecideActionResult {
@@ -81,7 +80,8 @@ async function decide(rfp_id: string, formData: FormData, revises: boolean): Pro
       revises,
     });
     const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP moves to ${result.new_state.replace(/_/g, " ")}.`;
-    const next = continueChain(getDb(), gateway, rfp_id, "pursued") ? " A tier suggestion is on its way." : "";
+    // AI plan 3.5: a pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
+    const next = result.new_state === "pursue_approved" && startStep(getDb(), gateway, rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
     return `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}`;
   });
 }
@@ -110,25 +110,6 @@ export async function runTierRecommendation(rfp_id: string): Promise<DecideActio
   const r = startStep(getDb(), gateway, rfp_id, "tier_recommendation");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };
-}
-
-export async function submitTierAssignment(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
-  const assigned_tier = String(formData.get("assigned_tier") ?? "") as SupportTier;
-  if (!E.SUPPORT_TIER.includes(assigned_tier)) return { ok: false, message: "Choose a tier." };
-
-  const actor = await acting();
-  return attempt(rfp_id, () => {
-    const result = assignTier(getDb(), {
-      rfp_id,
-      assigned_tier,
-      assigned_by: actor,
-      override_reason: String(formData.get("override_reason") ?? ""),
-      correlation_id: correlation(rfp_id),
-    });
-    const tier = result.assignment.assigned_tier.replace(/_/g, " ");
-    const next = continueChain(getDb(), gateway, rfp_id, "tier_assigned") ? " The plan is being drafted." : "";
-    return `${tier[0].toUpperCase()}${tier.slice(1)} assigned${result.override_flag ? ` over the suggested ${result.assignment.recommended_tier.replace(/_/g, " ")}` : ""}. ${result.assignment.deliverables.length} deliverables.${next}`;
-  });
 }
 
 function splitLines(value: FormDataEntryValue | null): string[] {

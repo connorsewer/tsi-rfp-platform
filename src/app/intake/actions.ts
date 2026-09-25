@@ -6,6 +6,7 @@ import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type Li
 import { gateway } from "@/lib/ai-gateway/index";
 import { acting } from "@/lib/shell/me";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
+import { readRfxType } from "@/lib/rfp/rfx-type";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, reviewIntake } from "@/lib/intake/intake";
 import { MAILBOX_CHANNELS, importEmails, type ImportSummary, type MailboxChannel } from "@/lib/intake/mailbox/import";
@@ -150,12 +151,14 @@ export async function convert(formData: FormData): Promise<ActionResult> {
   const lob = String(formData.get("line_of_business") ?? "");
   const entity = String(formData.get("entity") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
-  const converted_by = (await acting());
+  const due = String(formData.get("due") ?? "").trim();
+  const converted_by = await acting();
 
   if (!rfp_name) return { ok: false, error: "Name the RFP." };
   if (!issuer_name) return { ok: false, error: "Name the issuer." };
   if (!LINE_OF_BUSINESS.includes(lob as LineOfBusiness)) return { ok: false, error: "Pick a line of business." };
   if (!reason) return { ok: false, error: "Say why this one is worth a record. It goes on the audit trail." };
+  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return { ok: false, error: "Enter the due date as a day, or leave it blank." };
 
   const db = getDb();
   try {
@@ -168,6 +171,9 @@ export async function convert(formData: FormData): Promise<ActionResult> {
       line_of_business: lob as LineOfBusiness,
       entity: isEntity(entity) ? entity : entityForLine(lob),
       solicitation_number: cleanLine(formData.get("solicitation_number")) || null,
+      // AI plan 3.5: what the person kept of intake's draft. A blank type is nobody's read.
+      rfx_type: readRfxType(String(formData.get("rfx_type") ?? "")),
+      submission_deadline: due || null,
     });
     // The files that came with the notice are the package's first files: classify them now, as adding files does.
     if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, result.rfp_id)).limit(1).get()) {

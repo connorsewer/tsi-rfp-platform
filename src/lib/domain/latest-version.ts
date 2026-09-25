@@ -27,8 +27,7 @@ export function currentResponse(db: Db, requirement_id: string): ResponseItem | 
 
 /**
  * The plain refusal when someone else saved first. The stale-version guard says it before a
- * write; once the unique index on (requirement_id, version) is in (a follow-up, since it renumbers
- * live rows), a write that loses the race says it after.
+ * write; a write that loses the race on `response_items_req_version_idx` says it after.
  * `open` is the version the person had open, when they had one.
  */
 export function savedMeanwhile(latest: ResponseItem, open?: number): string {

@@ -1,11 +1,12 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { project_milestones, tasks, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { kickoffAndProjectPlanGeneratorTask, type KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
-import { decisionInputs, emit, loadRfp, requireState, transition, type DecisionInputs } from "./context";
-import { TIER_DELIVERABLES, tierHistory } from "./tier";
+import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition, type DecisionInputs } from "./context";
+import { assignTier, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
+import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
 
 /**
  * WO-decide items 6. AI-TASK-008 back-plans from the submission deadline; this
@@ -15,13 +16,17 @@ import { TIER_DELIVERABLES, tierHistory } from "./tier";
  *
  * `approvePlan` is the human act. When kick-off answers are on the record the kick-off
  * was held; otherwise approval records a waiver, with the person's reason when they gave one.
+ *
+ * AI plan 3.5: the plan is drafted as soon as the RFP is pursued, for the suggested tier, and
+ * `confirmTierAndPlan` records the tier and approves the plan in one act. A different tier is
+ * still a recorded override with its reason (AGENTS.md rule 12), and redraws the plan for it.
  */
 
 export const ACTOR_ID = "decide.generatePlan";
 export type MilestoneRow = typeof project_milestones.$inferSelect;
 export type TaskRow = typeof tasks.$inferSelect;
 
-const PLANNABLE_STATES = ["tier_assigned", "kickoff_pending", "planning", "drafting"] as const;
+const PLANNABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "planning", "drafting"] as const;
 
 /** The submission milestone is the deadline itself and is never moved by a model. */
 export const SUBMISSION_MILESTONE_TYPE = "submission";
@@ -50,38 +55,51 @@ export interface GeneratePlanResult {
   /** True when no submission milestone came back and one was added at the deadline. */
   submission_milestone_added: boolean;
   cost_usd: number;
+  /** AI plan 6.2: the win themes drafted with the plan. Empty when there was nothing to draft from. */
+  win_themes: WinTheme[];
+}
+
+/** The tier a plan is drafted for: the assigned one, else the suggestion (AI-TASK-007, then the package's). */
+export function tierForPlan(db: Db, rfp_id: string): { tier: SupportTier; assigned: boolean } | null {
+  const rfp = loadRfp(db, rfp_id);
+  const assigned = rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier;
+  if (assigned) return { tier: assigned, assigned: true };
+  const suggested = latestTierRecommendation(db, rfp_id)?.recommendation.recommended_tier ?? latestPackage(db, rfp_id)?.recommended_support_tier;
+  return suggested ? { tier: suggested, assigned: false } : null;
+}
+
+/** The tier the current plan was drafted for, from its `project_plan.generated` event. */
+export function planTier(db: Db, rfp_id: string): SupportTier | null {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "project_plan.generated")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return (ev?.metadata as { tier?: SupportTier } | undefined)?.tier ?? null;
 }
 
 export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<GeneratePlanResult> {
   const inputs = decisionInputs(db, rfp_id);
   requireState(inputs.rfp, PLANNABLE_STATES, "A project plan");
+  const skipped = (reason: string, cost_usd = 0): GeneratePlanResult => ({ status: "skipped", reason, milestones: [], tasks: [], clamped: 0, submission_milestone_added: false, cost_usd, win_themes: [] });
+
+  // AI plan 3.5: a pursued RFP is planned for the suggested tier, suggested here first when nothing has been yet.
+  // The package's tier stands in only when the tier suggestion itself doesn't come back.
+  let cost = 0;
+  if (inputs.rfp.lifecycle_state === "pursue_approved" && !inputs.rfp.support_tier && !latestTierRecommendation(db, rfp_id)) {
+    cost += (await recommendTier(db, gateway, rfp_id, correlation_id)).cost_usd;
+  }
+  const planned = tierForPlan(db, rfp_id);
+  if (!planned) return skipped("There is no support tier to plan for yet. The tier suggestion didn't come back; run it again from Decision.", cost);
+  const tier = planned.tier;
 
   const deadline = inputs.rfp.submission_deadline;
   if (!deadline || Number.isNaN(new Date(deadline).getTime())) {
-    return {
-      status: "skipped",
-      reason: "There is no submission deadline to plan backward from. Confirm the deadline on the extraction page first.",
-      milestones: [],
-      tasks: [],
-      clamped: 0,
-      submission_milestone_added: false,
-      cost_usd: 0,
-    };
+    return skipped("There is no submission deadline to plan backward from. Confirm the deadline on the extraction page first.", cost);
   }
 
-  const tier = inputs.rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier;
-  if (!tier) {
-    return {
-      status: "skipped",
-      reason: "Assign a support tier before planning — the tier decides what the plan has to cover.",
-      milestones: [],
-      tasks: [],
-      clamped: 0,
-      submission_milestone_added: false,
-      cost_usd: 0,
-    };
-  }
-
+  const themeInputs = winThemeInputs(db, rfp_id);
   const deadlineField = inputs.fields.find((f) => f.field_name === "submission_deadline");
   const taskInput: KickoffAndProjectPlanInput = {
     submission_deadline: deadline,
@@ -93,23 +111,19 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     owner_input: null,
     domain_owner_roles: smeDomainRoles(inputs),
     working_calendar_notes: `${TIER_DELIVERABLES[tier].length} tier deliverables to cover. No working-calendar system is connected; assume standard business days and say what you assumed.`,
+    past_bids: pastBidNotes(themeInputs),
+    scoring: scoringText(themeInputs),
   };
 
   const run = await gateway.generate(kickoffAndProjectPlanGeneratorTask, taskInput, { rfp_id, correlation_id });
   const out = run.output;
+  cost += run.usage.cost_usd ?? 0;
   if (out.status !== "ok" || !out.result) {
-    return {
-      status: "skipped",
-      reason: out.failure ? `${out.failure.reason_code}: ${out.failure.summary}` : "The model returned no plan.",
-      milestones: [],
-      tasks: [],
-      clamped: 0,
-      submission_milestone_added: false,
-      cost_usd: run.usage.cost_usd ?? 0,
-    };
+    return skipped(out.failure ? `${out.failure.reason_code}: ${out.failure.summary}` : "The model returned no plan.", cost);
   }
 
   const plan = out.result;
+  const win_themes = keepWinThemes(plan.win_themes, themeInputs);
   const deadlineMs = new Date(deadline).getTime();
   let clamped = 0;
   /** No date in the plan may sit past the deadline. An unparseable one becomes the deadline. */
@@ -206,10 +220,14 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
       tasks: taskRows.length,
       deadline,
       tier,
+      tier_assigned: planned.assigned,
       clamped_dates: clamped,
       submission_milestone_added,
       assumptions: plan.assumptions,
       ai_run_id: run.ai_run_id,
+      // AI plan 6.2: a suggestion until a person saves it as a kick-off answer.
+      win_themes,
+      win_theme_basis: { bids: themeInputs.bids.length, scoring: themeInputs.weights.length + themeInputs.criteria.length },
     },
   });
 
@@ -219,7 +237,8 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     tasks: taskRows,
     clamped,
     submission_milestone_added,
-    cost_usd: run.usage.cost_usd ?? 0,
+    cost_usd: cost,
+    win_themes,
   };
 }
 
@@ -305,6 +324,52 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
   });
 
   return { states: ["kickoff_pending", "planning", "drafting"], kickoff_waived: !!waiver };
+}
+
+export interface ConfirmTierAndPlanInput {
+  rfp_id: string;
+  /** The tier the person confirms. Nothing is preselected on the form. */
+  tier: SupportTier;
+  confirmed_by: string;
+  /** Required when the tier differs from the suggestion: an override is always-human (rule 12). */
+  override_reason?: string | null;
+  kickoff_waiver_reason?: string;
+  correlation_id?: string;
+}
+
+export type ConfirmTierAndPlanResult =
+  /** The tier is on the record and the plan approved: the RFP is drafting. */
+  | { status: "approved"; tier: AssignTierResult | null; plan: ApprovePlanResult }
+  /** The tier differs from the one the plan was drafted for: it is recorded, and the plan needs redrawing for it. */
+  | { status: "replan"; tier: AssignTierResult };
+
+/**
+ * AI plan 3.5: "Confirm tier and plan", one act. From pursue approved it records the tier
+ * (assigned, or overridden with its reason) and approves the plan drafted for it, together.
+ * When the chosen tier isn't the one the plan was drafted for, only the tier is recorded and
+ * the caller redraws the plan; the person then approves the redrawn one. From tier assigned
+ * (a tier recorded earlier) it approves the plan, recording a changed tier first.
+ */
+export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): ConfirmTierAndPlanResult {
+  const confirmed_by = input.confirmed_by?.trim();
+  if (!confirmed_by) throw new Error("Confirming the tier and plan needs the person confirming them.");
+  const rfp = loadRfp(db, input.rfp_id);
+  requireState(rfp, ["pursue_approved", "tier_assigned"], "Confirming the tier and plan");
+  if (!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get()) {
+    throw new Error("The plan isn't drafted yet. Draft it from this page, then confirm.");
+  }
+  // A plan drafted before the tier was recorded on its event was drafted for the tier assigned then.
+  const drafted = planTier(db, input.rfp_id) ?? rfp.support_tier;
+  const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
+  const changesTier = rfp.lifecycle_state === "pursue_approved" || rfp.support_tier !== input.tier;
+  return db.transaction(() => {
+    const tier = changesTier
+      ? assignTier(db, { rfp_id: input.rfp_id, assigned_tier: input.tier, assigned_by: confirmed_by, override_reason: input.override_reason, correlation_id })
+      : null;
+    if (tier && drafted !== input.tier) return { status: "replan" as const, tier };
+    const plan = approvePlan(db, { rfp_id: input.rfp_id, approved_by: confirmed_by, kickoff_waiver_reason: input.kickoff_waiver_reason, correlation_id });
+    return { status: "approved" as const, tier, plan };
+  });
 }
 
 export function planFor(db: Db, rfp_id: string): { milestones: MilestoneRow[]; tasks: TaskRow[] } {

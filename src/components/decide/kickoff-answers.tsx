@@ -72,6 +72,14 @@ export function KickoffAnswers({
                   <div className="mt-0.5 text-foreground">
                     <RichBlocks text={answer} blockClassName="mb-1 last:mb-0" />
                   </div>
+                ) : hint && !hint.text ? (
+                  // AI plan 6.2: nothing to draft from, said plainly instead of a suggestion.
+                  <p className="mt-0.5 text-meta text-tertiary">{hint.from}.</p>
+                ) : hint?.text.includes("\n") ? (
+                  <div className="mt-0.5 text-muted-foreground">
+                    <span className="text-tertiary">Suggested</span> <span className="text-meta text-tertiary">{hint.from}</span>
+                    <RichBlocks text={hint.text} blockClassName="mb-1 last:mb-0" />
+                  </div>
                 ) : hint ? (
                   <p className="mt-0.5 text-muted-foreground">
                     <span className="text-tertiary">Suggested:</span> {hint.text} <span className="text-meta text-tertiary">{hint.from}</span>
@@ -116,7 +124,7 @@ export function KickoffAnswers({
             </Button>
           )}
           <span className="text-meta text-muted-foreground">
-            {recorded?.line ?? (suggestions.some(Boolean) ? "Suggestions come from extraction, the requirements and the last bid. Nothing is recorded until you save." : "Captured on the call.")}
+            {recorded?.line ?? (suggestions.some((s) => s?.text) ? "Suggestions come from extraction, the requirements, past bids and the plan. Nothing is recorded until you save." : "Captured on the call.")}
           </span>
         </div>
       </>
@@ -137,7 +145,7 @@ export function KickoffAnswers({
       }}
     >
       {questions.map((q, i) => {
-        const suggested = !recorded?.answers[i] && suggestions[i];
+        const suggested = !recorded?.answers[i] && suggestions[i]?.text ? suggestions[i] : null;
         return (
           <div key={q.id} className="flex flex-col gap-1.5">
             <span id={`${ids}-${i}-label`} className={FIELD_LABEL}>
