@@ -1,0 +1,237 @@
+import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, facts_registry, workflow_events } from "@/lib/domain/schema";
+import { countGrouped } from "@/lib/format/count";
+import { effectiveFacts, extractNumbers, normalizeUnit, type FactRow } from "@/lib/governance/numbers";
+import { editContentItem } from "@/lib/library/edit";
+import { decidedIds } from "@/lib/library/inbox";
+import { rawClient } from "@/lib/retrieve/fts";
+import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
+import type { DiffPart } from "@/lib/export/changes-view";
+
+/**
+ * D-123 (AI plan 4.1, review item 13). A registry fact that a library answer states differently
+ * comes with the edit, not only the red flag: "Company headcount: 12 answers say 4,900. The
+ * registry says 10,000+." Each answer's words are shown with the figure changed, and a person
+ * updates them one at a time or all at once. Model-free: the facts check already linked the
+ * figure to the fact (fact_links), so the edit is the figure swapped for the registry's value,
+ * keeping the answer's own unit word and hedge.
+ *
+ * Proposals only. Accepting writes the entry's next version through `editContentItem`, so an
+ * approved entry goes back to review and nothing raises trust (rule 12). Dismissing writes
+ * `content.candidate_dismissed`. A proposal stands while the link does: a new registry value
+ * or new words make a new one. No table: the proposals are read from the links each time.
+ */
+
+const CANDIDATE_PREFIX = "fact_edit:";
+
+export interface FactEdit {
+  /** Candidate id, shared with the Inbox's decided set. */
+  id: string;
+  content_item_id: string;
+  title: string;
+  version: number;
+  trust_status: string;
+  /** The words the answer states, and what they become. */
+  from: string;
+  to: string;
+  parts: DiffPart[];
+}
+
+export interface FactEditGroup {
+  fact_id: string;
+  label: string;
+  value_text: string;
+  /** The figures the answers state instead, most common first. */
+  stated: string[];
+  edits: FactEdit[];
+}
+
+/** Hedges written before a figure ("about 4,900"). Kept when the registry's value has none of its own. */
+const HEDGE = /^(over|more than|at least|under|less than|fewer than|up to|about|approximately|nearly|roughly)\s+/i;
+
+/**
+ * The words that replace a stated figure: the registry's value, with the answer's own unit word
+ * ("employees") and hedge ("about") kept where the value has none. Null when the value isn't a
+ * single figure ("$25.7B primary / $19.7B lower bound"), or states a different unit.
+ */
+export function replacementFor(mention: string, value_text: string): string | null {
+  const said = extractNumbers(mention)[0];
+  const vals = extractNumbers(value_text);
+  const val = vals[0];
+  if (!said || !val || vals.length !== 1) return null;
+  // The value is the figure and nothing else ("10,000+", "~$454M", "99.9%").
+  if (value_text.replace(val.text, "").replace(/[\s.,;:()]/g, "") !== "") return null;
+  const saidUnit = normalizeUnit(said.unit);
+  const valUnit = normalizeUnit(val.unit);
+  if (saidUnit && valUnit && saidUnit !== valUnit) return null;
+
+  let figure = val.text;
+  // "4,900 employees" keeps "employees" when the registry writes "10,000+".
+  const word = said.unit && said.unit !== "%" && said.unit !== "USD" ? /\s+([A-Za-z][A-Za-z-]+)$/.exec(said.text)?.[1] : undefined;
+  if (word && !valUnit) figure = `${figure} ${word}`;
+  const hedge = HEDGE.exec(said.text)?.[0];
+  if (hedge && val.modifier === "exact") figure = `${hedge}${figure}`;
+  return figure === said.text ? null : figure;
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The stated words as a whole token: not inside a longer number or word. */
+const tokenPattern = (words: string) => new RegExp(`(?<![\\w$~.,])${escape(words)}(?![\\w%+]|[.,]\\d)`, "g");
+
+const CONTEXT_WORDS = 12;
+const firstWords = (text: string, n: number) => text.match(new RegExp(`^\\s*(?:\\S+\\s+){0,${n - 1}}\\S+`))?.[0] ?? text;
+const lastWords = (text: string, n: number) => text.match(new RegExp(`\\S+(?:\\s+\\S+){0,${n - 1}}\\s*$`))?.[0] ?? text;
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * The answer's words around each change, the old figure struck and the new one added. Built
+ * from the known swap, not a word diff, which would split "4,900" against "10,000+" by digit.
+ */
+export function factEditParts(body: string, from: string, to: string): DiffPart[] {
+  const pieces = body.split(tokenPattern(from));
+  const parts: DiffPart[] = [];
+  pieces.forEach((text, i) => {
+    const first = i === 0;
+    const last = i === pieces.length - 1;
+    let same = text;
+    if (first && words(text) > CONTEXT_WORDS) same = `…${lastWords(text, CONTEXT_WORDS)}`;
+    else if (last && words(text) > CONTEXT_WORDS) same = `${firstWords(text, CONTEXT_WORDS)}…`;
+    else if (!first && !last && words(text) > CONTEXT_WORDS * 2) same = `${firstWords(text, CONTEXT_WORDS)} … ${lastWords(text, CONTEXT_WORDS)}`;
+    if (same) parts.push({ kind: "same", text: same });
+    // Struck words would run straight into the new ones ("4,90010,000+").
+    if (!last) parts.push({ kind: "del", text: `${from} ` }, { kind: "add", text: to });
+  });
+  return parts;
+}
+
+/** The answer's words with every place it states `from` changed to `to`. The same words when it doesn't. */
+export function applyFactEdit(body: string, from: string, to: string): string {
+  return body.replace(tokenPattern(from), () => to);
+}
+
+const editId = (content_item_id: string, fact_id: string, from: string, to: string) =>
+  `${CANDIDATE_PREFIX}${createHash("sha1").update(`${content_item_id}\u0000${fact_id}\u0000${from}\u0000${to}`).digest("hex").slice(0, 20)}`;
+
+interface LinkRow {
+  content_item_id: string;
+  fact_id: string;
+  mention: string;
+  title: string;
+  version: number;
+  trust_status: string;
+  body: string;
+}
+
+/** Every registry fact a usable library answer states differently, with the edit that brings it in line. */
+export function factEdits(db: Db): FactEditGroup[] {
+  const rows = db.select().from(facts_registry).all();
+  // A superseded row's links point at the value that won (D1: 4,900 read against 10,000+).
+  const current = new Map<string, FactRow>();
+  for (const c of effectiveFacts(rows)) for (const r of rows.filter((x) => x.label === c.label)) current.set(r.fact_id, c.fact);
+
+  const links = rawClient(db)
+    .prepare(
+      `SELECT l.content_item_id, l.fact_id, l.mention, c.title, c.version, c.trust_status, coalesce(c.content_text_or_reference, '') AS body
+         FROM fact_links l JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
+        WHERE l.verdict = 'red' AND c.trust_status NOT IN (${UNUSABLE_TRUST.map(() => "?").join(", ")})
+        ORDER BY c.title`,
+    )
+    .all(...UNUSABLE_TRUST) as LinkRow[];
+
+  const decided = decidedIds(db);
+  const groups = new Map<string, FactEditGroup & { counts: Map<string, number> }>();
+  const seen = new Set<string>();
+  for (const l of links) {
+    const fact = current.get(l.fact_id);
+    if (!fact) continue;
+    const to = replacementFor(l.mention, fact.value_text);
+    if (!to) continue;
+    const id = editId(l.content_item_id, fact.fact_id, l.mention, to);
+    if (decided.has(id) || seen.has(id)) continue;
+    const after = applyFactEdit(l.body, l.mention, to);
+    if (after === l.body) continue;
+    seen.add(id);
+    const g = groups.get(fact.fact_id) ?? { fact_id: fact.fact_id, label: fact.label, value_text: fact.value_text, stated: [], edits: [], counts: new Map<string, number>() };
+    g.counts.set(l.mention, (g.counts.get(l.mention) ?? 0) + 1);
+    g.edits.push({ id, content_item_id: l.content_item_id, title: l.title, version: l.version, trust_status: l.trust_status, from: l.mention, to, parts: factEditParts(l.body, l.mention, to) });
+    groups.set(fact.fact_id, g);
+  }
+  return [...groups.values()]
+    .map(({ counts, ...g }) => ({ ...g, stated: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([m]) => m) }))
+    .sort((a, b) => b.edits.length - a.edits.length || a.label.localeCompare(b.label));
+}
+
+export const factEditCount = (db: Db) => factEdits(db).reduce((n, g) => n + g.edits.length, 0);
+
+/** "Company headcount: 12 answers say 4,900. The registry says 10,000+." */
+export function factEditSummary(g: Pick<FactEditGroup, "label" | "value_text" | "stated" | "edits">): string {
+  const said = g.stated.length === 1 ? g.stated[0] : `${g.stated.slice(0, -1).join(", ")} or ${g.stated.at(-1)}`;
+  return `${countGrouped(g.edits.length, "answer")} ${g.edits.length === 1 ? "says" : "say"} ${said}. The registry says ${g.value_text}.`;
+}
+
+export type FactEditDecision = { as: "accept" } | { as: "dismiss"; note?: string };
+
+export interface FactEditResult {
+  ok: boolean;
+  message: string;
+  content_item_id?: string;
+}
+
+/** A person's decision on the edits in `ids`: each accepted edit writes its entry's next version. */
+export function decideFactEdits(db: Db, input: { ids: string[]; decision: FactEditDecision; actor_id: string }): FactEditResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to decide these edits." };
+  const byId = new Map(factEdits(db).flatMap((g) => g.edits.map((e) => [e.id, { e, g }] as const)));
+  const picked = input.ids.map((id) => byId.get(id)).filter((x): x is NonNullable<typeof x> => !!x);
+  if (!picked.length) return { ok: false, message: "Those edits were already decided, or the answers no longer say that." };
+
+  if (input.decision.as === "dismiss") {
+    for (const { e, g } of picked) {
+      db.insert(workflow_events)
+        .values({
+          correlation_id: `library-fact-edit-${e.id.slice(CANDIDATE_PREFIX.length)}`,
+          rfp_id: null,
+          event_type: "content.candidate_dismissed",
+          actor_type: "user",
+          actor_id: input.actor_id,
+          reason: input.decision.note?.trim() || null,
+          related_object_type: "content_item",
+          related_object_id: e.content_item_id,
+          metadata: { candidate: e.id, kind: "fact_edit", fact_id: g.fact_id, from: e.from, to: e.to },
+        })
+        .run();
+    }
+    return { ok: true, message: picked.length === 1 ? "Dismissed. The answer is unchanged." : `Dismissed ${picked.length}. The answers are unchanged.` };
+  }
+
+  let saved = 0;
+  let demoted = 0;
+  let last: string | undefined;
+  const failed: string[] = [];
+  for (const { e, g } of picked) {
+    const item = db.select().from(content_items).where(eq(content_items.content_item_id, e.content_item_id)).get();
+    if (!item) continue;
+    const r = editContentItem(db, {
+      content_item_id: e.content_item_id,
+      body: applyFactEdit(item.content_text_or_reference ?? "", e.from, e.to),
+      actor_id: input.actor_id,
+      via: "app",
+      base_version: e.version,
+      note: `The registry says ${g.value_text} for ${g.label}; the answer said ${e.from}.`,
+      candidate: e.id,
+    });
+    if (!r.ok) {
+      failed.push(e.title);
+      continue;
+    }
+    saved++;
+    if (r.demoted) demoted++;
+    last = r.item.content_item_id;
+  }
+  if (!saved) return { ok: false, message: failed.length ? `Nothing saved. "${failed[0]}" changed since this was read; reload and try again.` : "Nothing saved." };
+  const what = saved === 1 ? "Updated 1 answer" : `Updated ${saved} answers`;
+  const back = !demoted ? "" : demoted === saved ? ` ${saved === 1 ? "It goes" : "They go"} back to review.` : ` ${demoted} ${demoted === 1 ? "goes" : "go"} back to review.`;
+  const skipped = failed.length ? ` ${failed.length} changed since this was read and ${failed.length === 1 ? "was" : "were"} left alone.` : "";
+  return { ok: true, message: `${what}.${back}${skipped}`, content_item_id: saved === 1 ? last : undefined };
+}
