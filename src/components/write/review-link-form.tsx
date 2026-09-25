@@ -29,11 +29,12 @@ function dayWords(ymd: string): string {
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
-type Result = { ok: boolean; message: string; path?: string; expires_at?: string };
+type Result = { ok: boolean; message: string; path?: string; expires_at?: string; emailed_to?: string | null };
 
 /**
  * D-018. A review link for one answer version and one named reviewer. The link is shown
- * once; nothing sends. The reviewer is chosen by a person, never preselected.
+ * once; with email on (D-142) it also goes to the reviewer by email. The reviewer is chosen by a
+ * person, never preselected.
  */
 export function ReviewLinkForm({
   people,
@@ -83,7 +84,7 @@ export function ReviewLinkForm({
           </Button>
         </div>
         <p role="status" className="text-meta text-muted-foreground">
-          You send it: paste it into your own email. It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
+          {result.emailed_to ? `Emailed to ${result.emailed_to}.` : "You send it: paste it into your own email."} It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
         </p>
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(""), setAsk(""), setDue(""), setCopied(false))}>
           Make another

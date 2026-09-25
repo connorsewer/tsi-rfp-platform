@@ -412,6 +412,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "zoho.rfps_imported", "crm.fields_written",
   "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
   "policy.approved", "policy.changed", "policy.reset",
+  "email.sent", "email.failed", "email.setting_changed",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 

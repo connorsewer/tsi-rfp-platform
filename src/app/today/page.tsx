@@ -53,6 +53,7 @@ import { assignOwner, settlePastDeadlineAction } from "@/app/work/actions";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
+import { emailOn } from "@/lib/email/setting";
 import { openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
@@ -273,6 +274,8 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
     }
   }
   if (act.formKind === "readonly" || (act.formKind === "stage_form" && act.waitingOn)) {
+    // D-142: an expert question the app emailed gets its reminder from the app too.
+    const mailing = act.kind === "waiting_sme" && emailOn(db);
     return (
       <>
         <DetailScroll>{head}</DetailScroll>
@@ -280,7 +283,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
           actor={act.waitingOn?.name ?? actor}
           note={
             <>
-              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>. You send it from your own email.
+              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>.{mailing ? "" : " You send it from your own email."}
             </>
           }
         />

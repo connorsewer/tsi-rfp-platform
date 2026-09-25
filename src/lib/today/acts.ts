@@ -13,6 +13,7 @@ import {
   requirement_gates,
   requirements,
   response_items,
+  review_requests,
   rfp_opportunities,
   sme_questions,
   submission_authorizations,
@@ -45,6 +46,7 @@ import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle"
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { monthDay } from "@/lib/format/date";
+import { emailOn } from "@/lib/email/setting";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -740,6 +742,19 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
     // approve_dispatch, waiting_sme
     const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
+    // D-142: the questions whose link went out by email, and whether approving would email one.
+    const emailed = questions.length
+      ? new Set(
+          db
+            .select({ id: review_requests.sme_question_id })
+            .from(workflow_events)
+            .innerJoin(review_requests, eq(review_requests.review_id, workflow_events.correlation_id))
+            .where(and(eq(workflow_events.rfp_id, rfp.rfp_id), eq(workflow_events.event_type, "email.sent")))
+            .all()
+            .map((r) => r.id),
+        )
+      : new Set<string | null>();
+    const mailing = questions.length > 0 && emailOn(db);
     for (const q of questions) {
       const who = q.sme_person_id ? spokenName(roster.get(q.sme_person_id) ?? "the expert") : "the expert";
       const req = q.requirement_id ? db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
@@ -753,7 +768,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           objectLabel: `${short}${reqPart} · ${q.subject}`,
           dueAt: q.due_at,
           dueLabel: null,
-          evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
+          evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name.${mailing ? ` The app then emails ${who} the question and a link to answer.` : " Nothing is sent from this app."}`,
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Review › Expert questions",
           formKind: "stage_form",
@@ -767,11 +782,11 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           id: `waiting_sme:${q.sme_question_id}`,
           kind: "waiting_sme",
           title: `${who}: ${subjectTail(q.subject)}`,
-          objectLabel: `${short}${reqPart} · ${approver} approved dispatch, nothing was sent`,
+          objectLabel: `${short}${reqPart} · ${approver} approved dispatch, ${emailed.has(q.sme_question_id) ? "emailed" : "nothing was sent"}`,
           dueAt: q.due_at,
           dueLabel: null,
           evidenceSummary:
-            `${byYou ? "You" : approver} approved dispatch${q.dispatch_approved_at ? ` on ${shortDate(q.dispatch_approved_at)}` : ""}. Nothing was sent from this app: the question waits on ${who}` +
+            `${byYou ? "You" : approver} approved dispatch${q.dispatch_approved_at ? ` on ${shortDate(q.dispatch_approved_at)}` : ""}. ${emailed.has(q.sme_question_id) ? "The app emailed it" : "Nothing was sent from this app"}: the question waits on ${who}` +
             (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
           href: `${root}/review?q=${q.sme_question_id}`,
           stage: "Review › Expert questions",

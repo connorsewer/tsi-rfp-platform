@@ -5,6 +5,7 @@ import { endOfDayOrNull } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, type TagField } from "@/lib/library/bulk";
 import { createReviewPacket } from "@/lib/library/recheck-packets";
+import { emailLink, linkNote } from "@/lib/email/send";
 import { applyReplace, previewReplace, type ReplaceOptions, type ReplacePreview } from "@/lib/library/replace";
 import { acting } from "@/lib/shell/me";
 
@@ -21,6 +22,8 @@ export interface BulkActionResult {
   undoable?: boolean;
   held?: Array<{ id: string; title: string; why: string }>;
   path?: string;
+  /** D-142: who the link went to by email, when it did. */
+  emailed_to?: string | null;
 }
 
 const done = <T extends { ok: boolean; message: string }>(r: T): T => {
@@ -52,21 +55,24 @@ export async function undoBulk(batch_id: string): Promise<BulkActionResult> {
   return done(undoBulkChange(getDb(), { batch_id, actor_id: (await acting()) }));
 }
 
-/** One review link for one reviewer over every picked entry (D-018 links, packet form). Nothing sends. */
+/** One review link for one reviewer over every picked entry (D-018 links, packet form). With email on (D-142) it goes by email. */
 export async function bulkSendForReview(input: { ids: string[]; reviewer_person_id: string; note: string; due_at?: string }): Promise<BulkActionResult> {
   const note = input.note.trim().replace(/\.?$/, ".");
   if (!input.reviewer_person_id) return { ok: false, message: "Choose a reviewer." };
   if (note === ".") return { ok: false, message: "Say what the reviewer should check." };
-  const r = createReviewPacket(getDb(), {
+  const db = getDb();
+  const requested_by = await acting();
+  const r = createReviewPacket(db, {
     content_item_ids: input.ids,
     reviewer_person_id: input.reviewer_person_id,
-    requested_by: (await acting()),
+    requested_by,
     ask: (i, n) => `${note} It is ${i} of ${n} in this review.`,
     due_at: endOfDayOrNull(input.due_at),
   });
   if (!r.ok) return r;
   revalidatePath("/content", "layout");
-  return { ok: true, message: `One link for ${r.count} ${r.count === 1 ? "entry" : "entries"}. Nothing was emailed.`, path: r.path };
+  const mailed = await emailLink(db, { kind: "library_review", person_id: input.reviewer_person_id, path: r.path, requested_by, review_ids: r.review_ids, count: r.count, due_at: endOfDayOrNull(input.due_at), expires_at: r.expires_at });
+  return { ok: true, message: `One link for ${r.count} ${r.count === 1 ? "entry" : "entries"}. ${linkNote(mailed, "Nothing was emailed.")}`, path: r.path, emailed_to: mailed.sent ? mailed.to : null };
 }
 
 export async function replacePreview(input: ReplaceOptions & { ids: string[] }): Promise<ReplacePreview | { error: string }> {

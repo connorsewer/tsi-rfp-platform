@@ -15,6 +15,8 @@ import { LeaveConfirmHost } from "@/components/tsi/unsaved-guard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { PolicyProvider } from "@/components/policy/policy-provider";
+import { EmailProvider } from "@/components/shell/email-provider";
+import { emailOn } from "@/lib/email/setting";
 import { SignedInProvider } from "@/components/shell/signed-in";
 import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
@@ -86,22 +88,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <UndoProvider>
             <NuqsAdapter>
               <PolicyProvider values={clientPolicy()}>
-                <SignedInProvider name={name}>
-                  <TooltipProvider>
-                    <Suspense>
-                      <AppShell
-                        rail={{ actorName: name, account }}
-                        initialState={shell}
-                        initialCollapsed={collapsed}
-                        initialDensity={density}
-                        initialEvidenceWidth={evidenceWidth}
-                        topBar={<TopBar staging={isStagingCopy()} />}
-                      >
-                        {children}
-                      </AppShell>
-                    </Suspense>
-                  </TooltipProvider>
-                </SignedInProvider>
+                <EmailProvider on={emailOn(getDb())}>
+                  <SignedInProvider name={name}>
+                    <TooltipProvider>
+                      <Suspense>
+                        <AppShell
+                          rail={{ actorName: name, account }}
+                          initialState={shell}
+                          initialCollapsed={collapsed}
+                          initialDensity={density}
+                          initialEvidenceWidth={evidenceWidth}
+                          topBar={<TopBar staging={isStagingCopy()} />}
+                        >
+                          {children}
+                        </AppShell>
+                      </Suspense>
+                    </TooltipProvider>
+                  </SignedInProvider>
+                </EmailProvider>
               </PolicyProvider>
             </NuqsAdapter>
           </UndoProvider>

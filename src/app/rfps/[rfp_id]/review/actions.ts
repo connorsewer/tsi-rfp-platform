@@ -9,6 +9,7 @@ import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse 
 import { approveDispatch, draftSmeQuestion, recordAnswer, setQuestionDue } from "@/lib/review/sme";
 import { monthDay } from "@/lib/format/date";
 import { createReviewRequest } from "@/lib/review/review-links";
+import { emailLink, linkNote } from "@/lib/email/send";
 import { readSmeReply } from "@/lib/review/sme-check";
 import { sme_questions } from "@/lib/domain/schema";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -23,6 +24,8 @@ export interface ReviewActionResult {
   /** A review link, shown once: the token is never stored in clear. */
   path?: string;
   expires_at?: string;
+  /** D-142: who the link went to by email, when it did. */
+  emailed_to?: string | null;
 }
 
 // The stage bar counts expert questions and approved answers, so the whole RFP layout refreshes.
@@ -135,8 +138,9 @@ export async function draftQuestion(rfp_id: string, formData: FormData): Promise
 
 /**
  * Audit E-01. Approving a question makes its review link: the expert opens the question on any
- * device and answers under their own name, and the answer comes back recorded. Nothing sends;
- * the link is shown once for the approver to paste. An already approved question gets a new link.
+ * device and answers under their own name, and the answer comes back recorded. With email on
+ * (D-142) the expert gets it by email; either way the link is shown once for the approver to copy.
+ * An already approved question gets a new link.
  */
 export async function approveQuestionDispatch(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
   const db = getDb();
@@ -154,7 +158,20 @@ export async function approveQuestionDispatch(rfp_id: string, formData: FormData
   const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: (await acting()), requested_action: q.subject, due_at: q.due_at });
   refresh(rfp_id);
   if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
-  return { ok: true, message: "Link made. Nothing was sent: paste it into your own email or text.", path: link.path, expires_at: link.request.expires_at };
+  // D-142: with email on, the expert gets the approved question and the link by email.
+  const mailed = await emailLink(db, {
+    kind: "expert_question",
+    person_id: q.sme_person_id,
+    path: link.path,
+    requested_by: link.request.requested_by,
+    review_ids: [link.request.review_id],
+    rfp_id: q.rfp_id,
+    due_at: q.due_at,
+    expires_at: link.request.expires_at,
+    topic: q.subject,
+    body: q.body,
+  });
+  return { ok: true, message: `Link made. ${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`, path: link.path, expires_at: link.request.expires_at, emailed_to: mailed.sent ? mailed.to : null };
 }
 
 /**

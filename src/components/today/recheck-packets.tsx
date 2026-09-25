@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useEmailOn } from "@/components/shell/email-provider";
 
 export interface PacketOwner {
   owner_id: string;
@@ -14,10 +15,11 @@ export interface PacketOwner {
 
 /**
  * D-029. Under the recheck act: instead of rechecking every entry yourself, make one link per
- * owner that covers all of theirs. The link shows once, to paste into your own email.
+ * owner that covers all of theirs. The link shows once; with email on (D-142) it has gone to them by email, otherwise it is to paste into your own.
  */
-export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: (owner_id: string) => Promise<{ ok: boolean; message: string; path?: string }> }) {
-  const [links, setLinks] = useState<Record<string, { name: string; count: number; url: string }>>({});
+export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: (owner_id: string) => Promise<{ ok: boolean; message: string; path?: string; emailed_to?: string | null }> }) {
+  const [links, setLinks] = useState<Record<string, { name: string; count: number; url: string; emailed: boolean }>>({});
+  const emailOn = useEmailOn();
   const [copied, setCopied] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // The owner whose link is being made, so that row alone shows the Spinner.
@@ -42,7 +44,7 @@ export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: 
                 {o.owner_name}
                 <span className="text-muted-foreground">
                   {" "}
-                  · {url ? `${o.count} in this link` : `${o.count} due`}
+                  · {url ? `${o.count} in this link${links[o.owner_id]?.emailed ? ", emailed" : ""}` : `${o.count} due`}
                   {!url && o.out ? `, ${o.out} already out` : ""}
                 </span>
               </span>
@@ -73,11 +75,11 @@ export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: 
                       const r = await make(o.owner_id);
                       if (!r.ok || !r.path) return void toast.error(r.message);
                       toast(r.message);
-                      setLinks((l) => ({ ...l, [o.owner_id]: { name: o.owner_name, count: o.count, url: `${window.location.origin}${r.path}` } }));
+                      setLinks((l) => ({ ...l, [o.owner_id]: { name: o.owner_name, count: o.count, url: `${window.location.origin}${r.path}`, emailed: Boolean(r.emailed_to) } }));
                     });
                   }}
                 >
-                  Make link
+                  {emailOn ? "Email link" : "Make link"}
                 </Button>
               )}
             </li>

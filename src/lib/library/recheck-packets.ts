@@ -16,7 +16,7 @@ import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadenc
  * the packet or a sibling. Links made before D-125 used `<packet>.<i>` and still work. An
  * owner who approves an entry as still accurate has done the recheck, so its next date moves
  * on by the cadence. An edit is a new version and goes back to review (#13).
- * Nothing sends (rule 8): the holder copies the link into their own email.
+ * With email on (D-142) the act that makes the link emails it; otherwise the holder copies it.
  */
 
 /** Marks a review link as a recheck, so recording it can restamp the date. */
@@ -72,7 +72,7 @@ export function packetsToSend(db: Db, now: Date = new Date()): OwnerPacket[] {
   return [...byOwner.values()].filter((p) => p.items.length > 0).sort((a, b) => b.items.length - a.items.length || a.owner_name.localeCompare(b.owner_name));
 }
 
-export type PacketResult = { ok: true; token: string; path: string; count: number } | { ok: false; message: string };
+export type PacketResult = { ok: true; token: string; path: string; count: number; review_ids: string[]; expires_at: string | null } | { ok: false; message: string };
 
 /** One link for one owner covering every entry of theirs that is due. The token is returned once. */
 export function createRecheckPacket(db: Db, input: { owner_id: string; requested_by: string; now?: Date }): PacketResult {
@@ -103,6 +103,8 @@ export function createReviewPacket(
   if (ids.length > PACKET_MAX) return { ok: false, message: `One link carries up to ${PACKET_MAX} entries. ${ids.length} are picked.` };
   const token = randomBytes(32).toString("base64url");
   try {
+    const review_ids: string[] = [];
+    let expires_at: string | null = null;
     const made = db.transaction(() => {
       ids.forEach((id, i) => {
         const r = createReviewRequest(db, {
@@ -115,12 +117,14 @@ export function createReviewPacket(
           now: input.now,
         });
         if (!r.ok) throw new Error(r.message);
+        review_ids.push(r.request.review_id);
+        expires_at = r.request.expires_at;
         // Re-key the link to the packet's derived token, so one packet link reaches every entry.
         db.update(review_requests).set({ token_hash: hashToken(packetChildToken(token, i + 1)) }).where(eq(review_requests.review_id, r.request.review_id)).run();
       });
       return ids.length;
     });
-    return { ok: true, token, path: reviewPath(token), count: made };
+    return { ok: true, token, path: reviewPath(token), count: made, review_ids, expires_at };
   } catch (err) {
     return { ok: false, message: (err as Error).message };
   }
