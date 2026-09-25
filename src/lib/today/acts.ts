@@ -28,6 +28,7 @@ import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
+import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
@@ -41,6 +42,7 @@ import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
+import { monthDay } from "@/lib/format/date";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -51,8 +53,8 @@ import { freshnessChecks } from "@/lib/freshness/checks";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "send_buyer_questions", "classify_intake", "start_final_qa",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -592,6 +594,50 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       });
     }
 
+    // send_buyer_questions, waiting_buyer (D-102): questions written for the buyer and not sent,
+    // due by the questions deadline; the sent ones wait on the buyer until an answer is recorded.
+    const buyer = buyerQa(db, rfp.rfp_id);
+    if (buyer.drafts.length) {
+      const due = buyer.questions_deadline;
+      const passed = !!due && new Date(due).getTime() < now.getTime();
+      drafts.push({
+        ...base,
+        id: `send_buyer_questions:${rfp.rfp_id}`,
+        kind: "send_buyer_questions",
+        title: passed ? `Send or drop ${count(buyer.drafts.length, "question")} for the buyer` : `Send ${count(buyer.drafts.length, "question")} to the buyer`,
+        objectLabel: `${short} · ${due ? `${passed ? "questions deadline passed" : "questions due"} ${monthDay(due)}` : "no questions deadline stated"}`,
+        dueAt: due,
+        dueLabel: null,
+        evidenceSummary:
+          `${count(buyer.drafts.length, "question")} for the buyer ${buyer.drafts.length === 1 ? "is" : "are"} written and not sent. ` +
+          (passed ? "The questions deadline has passed: send them if the buyer still takes questions, or drop them. " : "") +
+          "Copy them on The RFP › Q&A, send them the way the RFP asks, and mark them sent. Nothing sends from this app.",
+        href: `${root}/qa`,
+        stage: "The RFP › Q&A",
+        formKind: "link",
+        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
+      });
+    }
+    if (buyer.sent.length) {
+      const oldest = buyer.sent.reduce((a, b) => ((a.sent_at ?? "") <= (b.sent_at ?? "") ? a : b));
+      drafts.push({
+        ...base,
+        id: `waiting_buyer:${rfp.rfp_id}`,
+        kind: "waiting_buyer",
+        title: `Buyer's answers to ${count(buyer.sent.length, "question")}`,
+        objectLabel: `${short} · sent${oldest.sent_at ? ` ${monthDay(oldest.sent_at)}` : ""}`,
+        dueAt: null,
+        dueLabel: null,
+        evidenceSummary: `${count(buyer.sent.length, "question")} went to the buyer and no answer is recorded yet. When the answers come, in an addendum or an email, record them on The RFP › Q&A.`,
+        href: `${root}/qa`,
+        stage: "The RFP › Q&A",
+        formKind: "link",
+        priority: "informational",
+        group: "waiting",
+        waitingOn: { name: rfp.issuer_name || "The buyer", status: "Awaiting answers" },
+      });
+    }
+
     // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
     const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
     if (qa?.state === "ready") {
@@ -1088,6 +1134,8 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "person.away_set": "Marked someone away or back",
   "domain_owner.named": "Named an owner or backup in the SME directory",
   "package_item.addendum_checked": "Checked what an addendum changes",
+  "buyer_question.sent": "Sent questions to the buyer",
+  "buyer_question.answered": "Recorded the buyer's answer",
   "final_qa.started": "Started final QA",
   "final_qa.signed_off": "Signed off final QA",
   "submission.authorized": "Authorized the submission",

@@ -2,10 +2,11 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act } from "@/lib/today/acts";
+import { buyerQaCounts } from "./buyer-questions";
 import { fieldLabel } from "@/lib/today/fields";
 
 /** Where the full views of The RFP live, under /rfps/[id]/. */
-const RFP_PATHS = /\/(package|extraction|requirements)(?:[?#]|$)/;
+const RFP_PATHS = /\/(package|extraction|requirements|qa)(?:[?#]|$)/;
 
 /** The fields worth a glance, in reading order. Anything else stays on Fields. */
 const KEY_FIELDS = ["issuer_name", "solicitation_number", "submission_method", "questions_deadline", "pre_bid_datetime", "contract_term", "estimated_value", "page_limit", "required_certifications"];
@@ -20,6 +21,8 @@ export interface RfpBrief {
   files: { name: string; type: string }[];
   attested: boolean;
   requirements: { questions: number; instructions: number; mandatory: number };
+  /** D-102: questions to the buyer, by where they stand, and the questions deadline. */
+  qa: { drafts: number; sent: number; answered: number; questions_deadline: string | null };
 }
 
 /**
@@ -28,7 +31,7 @@ export interface RfpBrief {
  * person and keeps the rest to a glance; the full views stay one click away.
  */
 export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
-  const rfp = db.select({ state: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const rfp = db.select({ state: rfp_opportunities.package_completeness_state, questions_deadline: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
   const byName = new Map(rows.map((r) => [r.field_name, r] as const));
   const fields = KEY_FIELDS.flatMap((name) => {
@@ -46,7 +49,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   const count = (where: ReturnType<typeof and>) => Number(db.select({ n: sql<number>`count(*)` }).from(requirements).where(where).get()?.n ?? 0);
   return {
     confirm: acts
-      .filter((a) => a.rfpId === rfp_id && RFP_PATHS.test(a.href))
+      .filter((a) => a.rfpId === rfp_id && a.group !== "waiting" && RFP_PATHS.test(a.href))
       .map((a) => ({ title: a.title, detail: a.objectLabel.split(" · ").slice(1).join(" · "), href: a.href })),
     fields,
     fieldsOpen: rows.filter((r) => !SETTLED.has(r.status) && r.status !== "not_applicable").length,
@@ -57,5 +60,6 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
       instructions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"))),
       mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"))),
     },
+    qa: { ...buyerQaCounts(db, rfp_id), questions_deadline: rfp?.questions_deadline ?? null },
   };
 }

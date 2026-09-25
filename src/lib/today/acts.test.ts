@@ -134,6 +134,11 @@ describe("openActs", () => {
     db.insert(S.agent_requests).values({ agent_name: "claude", on_behalf_of: NIKKI, kind: "pursue_decision", rfp_id: sgiId, summary: "Record the pursue decision on SGI" }).run();
     // check_freshness needs a Zoho record whose deadline disagrees with the app's (D-088).
     db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z1", rfp_id: sgiId, row: { "Record Id": "z1", "RFP Name": "SGI", "Due Date": "2026-09-14T14:00:00-05:00" } }).run();
+    // send_buyer_questions and waiting_buyer need a question for the buyer written, and one sent (D-102).
+    db.insert(S.buyer_questions).values([
+      { rfp_id: sgiId, question_text: "Is a bid bond required?", asked_by: NIKKI },
+      { rfp_id: sgiId, question_text: "Is MFA required for service accounts?", asked_by: NIKKI, status: "sent", sent_by: NIKKI, sent_at: "2026-09-10T00:00:00.000Z" },
+    ]).run();
     // confirm_sent needs an open RFP whose deadline passed (D-088).
     db.insert(S.rfp_opportunities).values({ rfp_name: "Overdue bid", issuer_name: "Issuer", opportunity_owner_id: "someone", lifecycle_state: "drafting", submission_deadline: at(-2) }).run();
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));

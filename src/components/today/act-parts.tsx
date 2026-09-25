@@ -1,4 +1,6 @@
 import {
+  MessageSquareShare,
+  MessagesSquare,
   BadgeCheck,
   CalendarCheck,
   CalendarX2,
@@ -42,6 +44,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   approve_dispatch: MessageCircleQuestion,
   attest_package: FolderOpen,
   addendum_review: FileSearch,
+  send_buyer_questions: MessageSquareShare,
   classify_intake: Inbox,
   start_final_qa: ClipboardList,
   sign_off_final_qa: ClipboardCheck,
@@ -56,6 +59,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   renew_documents: CalendarClock,
   directory_gaps: UsersRound,
   waiting_sme: UserRound,
+  waiting_buyer: MessagesSquare,
   agent_request: Bot,
 };
 

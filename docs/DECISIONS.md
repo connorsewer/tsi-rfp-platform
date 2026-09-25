@@ -532,3 +532,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Stored copy.** A sent or closed RFP's stored next action and blocker are no longer shown in the portfolio, handoff or agent ops.
 - **Background jobs.** When a job finishes, the shell refreshes the page, because a job writes after its action returned.
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
+
+## D-102 · 2026-09-25 · The buyer Q&A log (M18, roadmap G2; second part of D-032)
+- **Why.** Questions to the buyer lived in email. Nobody could see what TSI had asked, what the buyer had answered, or which drafted answer an answer changed. D-032 said the log needed its own table.
+- **Table.** `buyer_questions` (migration 0019): the question, the RFP question it is about (optional), draft → sent → answered, or withdrawn, with who and when at each step, and the file the answer came in when it came in an addendum. Five event types: `buyer_question.drafted`, `.edited`, `.sent`, `.answered`, `.withdrawn`. A dropped question stays on the record.
+- **Nothing sends.** A person copies the questions as one numbered list (each line names the RFP's question number), sends them the way the RFP asks and marks them sent. The wording is fixed once sent. An answer recorded for a draft counts it as sent, since it went out some other way.
+- **Where it shows.** Write has "Ask the buyer" on each question until the questions deadline passes, and the question's own lines say what was asked and what the buyer answered. The RFP gets a fourth view, Q&A (`/rfps/[id]/qa`): to send, waiting on the buyer, answered, and the addenda with who checked them (D-032). The RFP drawer says where the questions stand. Today has `send_buyer_questions`, due by the questions deadline and a deadline risk inside three days, and `waiting_buyer` under Waiting on others.
+- **An answer that changes a draft.** Recording an answer about a question with a drafted answer offers to send that answer back, with the buyer's words as the reason, as a checked addendum does.
+- `lib/rfp/buyer-questions.ts`. The drafter does not read buyer answers yet; the drafting thread can add them to the question it drafts from.

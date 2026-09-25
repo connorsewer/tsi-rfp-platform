@@ -37,6 +37,9 @@ import {
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
 import { addendumMentionsFor } from "@/lib/ingest/addendum-impact";
+import { buyerQuestionsFor } from "@/lib/rfp/buyer-questions";
+import { AskBuyer } from "@/components/write/ask-buyer";
+import { askBuyerAction } from "../qa/actions";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import {
@@ -210,6 +213,11 @@ export default async function WriteAnswersPage({
     href: `/rfps/${rfp_id}/review?view=packets`,
   }));
   const addendumNotes = addendumMentionsFor(db, rfp_id, r.requirement_id);
+  // D-102: what TSI asked the buyer about this question, and what came back.
+  const buyerQs = buyerQuestionsFor(db, rfp_id, r.requirement_id);
+  const questionsDue = db.select({ d: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.d ?? null;
+  const canAskBuyer = !questionsDue || new Date(questionsDue).getTime() > now.getTime();
+  const qaHref = `/rfps/${rfp_id}/qa`;
   const term = contractTermFor(db, rfp_id, r.requirement_id);
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
   const approvedNow = item?.status === "approved" || item?.status === "final";
@@ -253,6 +261,30 @@ export default async function WriteAnswersPage({
             {n.name}
           </Link>{" "}
           mentions this question and nobody has checked it yet: &ldquo;{n.excerpt}&rdquo;
+        </p>
+      ),
+    })),
+    ...buyerQs.map((q) => ({
+      key: `buyer-${q.buyer_question_id}`,
+      kind: q.status === "answered" ? "the buyer answered" : q.status === "sent" ? "asked the buyer" : "a question for the buyer",
+      urgent: false,
+      node: (
+        <p key={`buyer-${q.buyer_question_id}`} className="mt-1 text-table text-pretty text-muted-foreground">
+          {q.status === "answered" ? (
+            <>
+              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline">
+                The buyer answered
+              </Link>
+              {q.source_name ? ` in ${q.source_name}` : ""}: <span className="text-foreground">&ldquo;{q.answer_text}&rdquo;</span>
+            </>
+          ) : (
+            <>
+              <Link href={qaHref} className="font-semibold text-foreground underline-offset-2 hover:underline">
+                {q.status === "sent" ? `Asked the buyer${q.sent_at ? ` ${day(q.sent_at)}` : ""}` : "A question for the buyer, not sent yet"}
+              </Link>
+              : &ldquo;{q.question_text}&rdquo;
+            </>
+          )}
         </p>
       ),
     })),
@@ -374,6 +406,9 @@ export default async function WriteAnswersPage({
                       />
                     </div>
                     {cover && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} today={today} setAway={setPersonAway} />}
+                    {canAskBuyer && (
+                      <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
+                    )}
                   </div>
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
