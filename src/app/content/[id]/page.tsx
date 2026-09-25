@@ -12,7 +12,10 @@ import { lobLabel, shortDate, topicLabel, typeLabel } from "@/components/library
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
-import { me } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { DeleteRecord } from "@/components/shell/delete-record";
+import { deleteContentAction } from "@/app/work/delete-actions";
+import { contentDeletePreview } from "@/lib/library/delete";
 import { actorName } from "@/lib/shell/people";
 import { suggestOwner } from "@/lib/library/owner-suggest";
 import { openVerdict, verdictsFor } from "@/lib/library/expert-verdicts";
@@ -108,6 +111,8 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   // Audit U3-33: type, topics, line of business, use and "also review" live in the side column, so the
   // line keeps what the side column doesn't lead with: who keeps it, how it did and when it was checked.
   const alsoReview = mustAlsoReview(item.domain_tags);
+  // D-145: only a super admin is offered Delete.
+  const deletable = (await seesSuperAdminEdits()) ? contentDeletePreview(db, id) : null;
   const facts = [
     item.owner_id ? `Owned by ${actorName(item.owner_id, roster)}` : "No owner yet",
     outcomes ? outcomeFact(outcomes) : null,
@@ -171,6 +176,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
         ].filter((s) => s !== null)}
         empty={emptyLine(sources.length, usage.length, ledger.length + verdicts.length)}
         side={
+          <>
           <SideFacts
             item={item}
             roster={roster}
@@ -218,6 +224,24 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             unfold={<NotDuplicate keep={keepSeparateEntry.bind(null, item.content_item_id)} />}
             owner={<OwnerPicker ownerName={item.owner_id ? actorName(item.owner_id, roster) : null} people={detail.people} assign={assignOwner.bind(null, item.content_item_id)} suggestion={suggestOwner(db, item)} />}
           />
+          {deletable && (
+            <DeleteRecord
+              what="library entry"
+              name={deletable.title}
+              goes={deletable.goes.map((g) => `${g.count.toLocaleString()} ${g.label}`)}
+              stays={
+                deletable.cited_by
+                  ? `${deletable.cited_by.toLocaleString()} RFP ${deletable.cited_by === 1 ? "answer cites" : "answers cite"} it and ${deletable.cited_by === 1 ? "keeps its" : "keep their"} words; a revision drafts without it. To keep it findable but out of drafting, retire it instead.`
+                  : "To keep it findable but out of drafting, retire it instead."
+              }
+              id={id}
+              idField="content_item_id"
+              act={deleteContentAction}
+              after="/content"
+              className="mt-2 self-start px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+            />
+          )}
+          </>
         }
       />
     </PageFrame>

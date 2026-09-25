@@ -1,0 +1,160 @@
+import fs from "node:fs";
+import path from "node:path";
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { intake_events, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rawClient } from "@/lib/retrieve/fts";
+
+/**
+ * D-145. A super admin erases an RFP record that should never have been one: a test, a mistake,
+ * junk from an import. Closing (close.ts) keeps the record and its history; deleting removes the
+ * RFP and everything made for it (files, questions, drafts, expert questions, reviews, tasks,
+ * decisions, the CRM link), so it leaves every list, Insights count, retrieval read and AI context
+ * at once. What stays: the spend ledger (`ai_runs`, the money was spent), library entries a person
+ * filed from its answers (each is the library's now, deleted on its own), and the Intake notice it
+ * came from, unlinked. Nothing is sent to the CRM: a linked record stays as it is there, and the
+ * sync leaves it out from then on. One `rfp.deleted` event, with no rfp_id, is what's left to say
+ * who deleted what and when (rule 7's one exception, like reset-demo's).
+ */
+
+/** The word a person types to confirm. */
+export const DELETE_WORD = "delete";
+
+export interface RfpDeletePreview {
+  rfp_id: string;
+  rfp_name: string;
+  crm_record_id: string | null;
+  practice: boolean;
+  /** Plain counts of what goes with it, in the order the dialog lists them; zero counts are left out. */
+  goes: Array<{ label: string; count: number }>;
+  /** Why it can't be deleted right now, when it can't. */
+  blocked: string | null;
+}
+
+/** Tables whose rows name the RFP, children before parents so foreign keys hold at every step. */
+function rfpTables(db: Db): string[] {
+  const client = rawClient(db);
+  const tables = (
+    client.prepare(`select name from sqlite_master where type = 'table' and name not like 'sqlite_%' and name not like '%fts%' and name not like '__drizzle%'`).all() as Array<{ name: string }>
+  ).map((t) => t.name);
+  const withRfp = tables.filter(
+    (t) => t !== "rfp_opportunities" && KEEP.every((k) => k !== t) && (client.prepare(`select 1 from pragma_table_info(?) where name = 'rfp_id'`).get(t) as unknown) !== undefined,
+  );
+  // Anything that points at another of these tables goes first.
+  const parentsOf = (t: string) => (client.prepare(`select "table" as parent from pragma_foreign_key_list(?)`).all(t) as Array<{ parent: string }>).map((r) => r.parent);
+  const ordered: string[] = [];
+  const visit = (t: string, seen = new Set<string>()) => {
+    if (ordered.includes(t) || seen.has(t)) return;
+    seen.add(t);
+    for (const child of withRfp) if (child !== t && parentsOf(child).includes(t)) visit(child, seen);
+    ordered.push(t);
+  };
+  for (const t of withRfp) visit(t);
+  return ordered;
+}
+
+/** Kept on purpose: the spend ledger. */
+const KEEP = ["ai_runs"];
+
+const COUNTED: Array<{ table: string; one: string; many: string }> = [
+  { table: "package_items", one: "package file", many: "package files" },
+  { table: "requirements", one: "question or requirement", many: "questions and requirements" },
+  { table: "response_items", one: "answer draft", many: "answer drafts and versions" },
+  { table: "sme_questions", one: "expert question", many: "expert questions" },
+  { table: "buyer_questions", one: "question for the buyer", many: "questions for the buyer" },
+  { table: "review_requests", one: "review link", many: "review links" },
+  { table: "tasks", one: "plan task", many: "plan tasks" },
+  { table: "bid_decisions", one: "bid decision", many: "bid decisions" },
+  { table: "outcome_records", one: "outcome", many: "outcomes" },
+  { table: "workflow_events", one: "history event", many: "history events" },
+];
+
+export function rfpDeletePreview(db: Db, rfp_id: string): RfpDeletePreview | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return null;
+  const count = (table: string) => db.all<{ n: number }>(sql`select count(*) as n from ${sql.identifier(table)} where rfp_id = ${rfp_id}`)[0]?.n ?? 0;
+  const goes = COUNTED.map(({ table, one, many }) => ({ n: count(table), one, many }))
+    .filter((g) => g.n > 0)
+    .map(({ n, one, many }) => ({ label: n === 1 ? one : many, count: n }));
+  const crm = count("zoho_rfp_records");
+  if (rfp.zoho_rfp_record_id || crm) goes.push({ label: "link to its CRM record", count: 1 });
+  const practice = count("practice_rfps") > 0;
+  const running = db.all<{ n: number }>(sql`select count(*) as n from ${jobs} where ${jobs.rfp_id} = ${rfp_id} and ${jobs.status} = 'running'`)[0]?.n ?? 0;
+  return {
+    rfp_id,
+    rfp_name: rfp.rfp_name,
+    crm_record_id: rfp.zoho_rfp_record_id,
+    practice,
+    goes,
+    blocked: running ? "Work is running on this RFP. Delete it once that finishes." : null,
+  };
+}
+
+export type DeleteResult = { ok: true; message: string } | { ok: false; message: string };
+
+export function deleteRfp(
+  db: Db,
+  input: { rfp_id: string; confirm: string; actor_id: string },
+  /** Where package, export and upload files live. Null leaves files alone (tests, copies of the database). */
+  dataDir: string | null = path.join(process.cwd(), "data"),
+): DeleteResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const preview = rfpDeletePreview(db, input.rfp_id);
+  if (!preview) return { ok: false, message: "That RFP doesn't exist." };
+  if (input.confirm.trim().toLowerCase() !== DELETE_WORD) return { ok: false, message: `Type "${DELETE_WORD}" to confirm.` };
+  if (preview.blocked) return { ok: false, message: preview.blocked };
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
+  const crmRecords = db
+    .all<{
+      id: string;
+    }>(sql`select zoho_record_id as id from zoho_rfp_records where rfp_id = ${rfp.rfp_id}`)
+    .map((r) => r.id);
+  const crm_record_ids = [...new Set([rfp.zoho_rfp_record_id, ...crmRecords].filter((x): x is string => !!x))];
+  const id = rfp.rfp_id;
+  const tables = rfpTables(db);
+
+  db.transaction((tx) => {
+    const t = tx as unknown as Db;
+    // Source references carry no rfp_id: the ones captured from this RFP's files and the ones its rows cite.
+    t.run(sql`delete from source_references where source_object_type = 'package_item' and source_object_id in (select package_item_id from package_items where rfp_id = ${id})`);
+    for (const table of ["extracted_fields", "requirements", "required_artifacts", "requirement_gates", "triage_decision_packages", "response_items"])
+      t.run(
+        sql`delete from source_references where source_reference_id in (select value from ${sql.identifier(table)}, json_each(${sql.identifier(table)}.source_reference_ids) where ${sql.identifier(table)}.rfp_id = ${id})`,
+      );
+    // An upload's proposed changes hang off the upload, which is the row with the rfp_id.
+    t.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id = ${id})`);
+    for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
+    tx.update(intake_events).set({ converted_rfp_id: null }).where(eq(intake_events.converted_rfp_id, id)).run();
+    tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
+    tx.insert(workflow_events)
+      .values({
+        correlation_id: id,
+        rfp_id: null,
+        event_type: "rfp.deleted",
+        previous_state: rfp.lifecycle_state,
+        actor_type: "user",
+        actor_id: input.actor_id,
+        reason: `Deleted "${rfp.rfp_name}".`,
+        related_object_type: "rfp_opportunity",
+        related_object_id: id,
+        metadata: {
+          rfp_name: rfp.rfp_name,
+          issuer_name: rfp.issuer_name,
+          solicitation_number: rfp.solicitation_number,
+          crm_record_ids,
+          practice: preview.practice,
+          removed: Object.fromEntries(preview.goes.map((g) => [g.label, g.count])),
+        },
+      })
+      .run();
+  });
+
+  if (dataDir) for (const dir of ["packages", "exports", "uploads"]) fs.rmSync(path.join(dataDir, dir, id), { recursive: true, force: true });
+  return { ok: true, message: `Deleted "${rfp.rfp_name}".` };
+}
+
+/** CRM record ids whose RFP a person deleted here. The CRM sync leaves them out (D-145). */
+export function deletedCrmRecordIds(db: Db): Set<string> {
+  const rows = db.all<{ id: string }>(sql`select value as id from ${workflow_events}, json_each(${workflow_events.metadata}, '$.crm_record_ids') where ${workflow_events.event_type} = 'rfp.deleted'`);
+  return new Set(rows.map((r) => r.id));
+}

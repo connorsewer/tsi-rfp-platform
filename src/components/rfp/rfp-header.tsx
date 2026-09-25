@@ -51,6 +51,7 @@ export function RfpHeader({
   theRfp,
   crm,
   closeState = "open",
+  remove,
 }: {
   frame: RfpFrame;
   actorId: string;
@@ -58,6 +59,8 @@ export function RfpHeader({
   crm?: CrmLine | null;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
+  /** D-145: a super admin's Delete, shown in the details dialog. */
+  remove?: React.ReactNode;
 }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -98,6 +101,7 @@ export function RfpHeader({
           save={saveRfpDetails}
           close={setRfpClosed}
           closeState={closeState}
+          remove={remove}
         />
         {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
         {rfp.lifecycle_state?.endsWith("_closed") && <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />}

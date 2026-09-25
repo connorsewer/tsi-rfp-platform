@@ -94,6 +94,7 @@ export function RfpDetailsDialog({
   save,
   close,
   closeState,
+  remove,
 }: {
   values: RfpDetailsValues;
   lines: readonly string[];
@@ -104,6 +105,8 @@ export function RfpDetailsDialog({
   close: Act;
   /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
   closeState: "open" | "by_hand" | "outcome";
+  /** D-145: a super admin's Delete, when the page offers one. */
+  remove?: React.ReactNode;
 }) {
   const [closing, setClosing] = useState(false);
   const [why, setWhy] = useState<string>("withdrawn");
@@ -237,7 +240,7 @@ export function RfpDetailsDialog({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="text-muted-foreground sm:mr-auto"
+                  className={remove ? "text-muted-foreground" : "text-muted-foreground sm:mr-auto"}
                   disabled={pending && !busy("reopen")}
                   pending={busy("reopen")}
                   onClick={() => {
@@ -255,6 +258,7 @@ export function RfpDetailsDialog({
                   {closeState === "open" ? "Close this RFP" : "Reopen"}
                 </Button>
               )}
+              {remove}
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>

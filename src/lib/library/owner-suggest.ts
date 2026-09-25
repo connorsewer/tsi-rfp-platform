@@ -1,4 +1,4 @@
-import { and, isNotNull, isNull, notInArray } from "drizzle-orm";
+import { and, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners } from "@/lib/domain/schema";
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
@@ -82,7 +82,8 @@ function unowned(db: Db): Item[] {
   return db
     .select({ id: content_items.content_item_id, title: content_items.title, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags, metadata: content_items.metadata })
     .from(content_items)
-    .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED])))
+    // D-145: a folded copy follows the entry it was folded into; it is not an entry to own.
+    .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED]), sql`json_extract(${content_items.metadata}, '$.refine.duplicate_of') is null`))
     .all()
     .map(({ metadata, ...r }) => ({ ...r, domains: r.domains ?? [], lobs: r.lobs ?? [], subject: subjectOf(metadata) }));
 }
