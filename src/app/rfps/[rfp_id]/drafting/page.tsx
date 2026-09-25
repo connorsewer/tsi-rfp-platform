@@ -324,6 +324,31 @@ export default async function WriteAnswersPage({
         </p>
       ),
     })),
+    // D-141: a restricted library entry may be cited; the reviewer is always told which and why.
+    ...(item?.restricted.length
+      ? [
+          {
+            key: "restricted",
+            kind: item.restricted.length === 1 ? "cites a restricted entry" : `cites ${item.restricted.length} restricted entries`,
+            urgent: true,
+            node: (
+              <p key="restricted" className="mt-1 text-table text-pretty text-gov-unverified">
+                Cites {item.restricted.length === 1 ? "a restricted library entry" : "restricted library entries"}:{" "}
+                {item.restricted.map((x, i) => (
+                  <span key={x.id}>
+                    {i > 0 && (i === item.restricted.length - 1 ? " and " : ", ")}
+                    <Link href={`/content/${x.id}`} className="font-semibold text-foreground underline-offset-2 hover:underline">
+                      {x.title.replace(/[.\s]+$/, "")}
+                    </Link>{" "}
+                    ({x.words})
+                  </span>
+                ))}
+                . Check it belongs in this bid, and that anyone named agreed to be, before it goes out.
+              </p>
+            ),
+          },
+        ]
+      : []),
     ...(same
       ? [
           {
