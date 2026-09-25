@@ -143,6 +143,10 @@ describe("exportApprovedDocx", () => {
     // The long company name appears once, in the footer, not in the body.
     expect(xml).not.toContain("Transworld Systems Inc.");
     expect(execFileSync("unzip", ["-p", file, "word/footer1.xml"], { encoding: "utf8" })).toContain("Transworld Systems Inc.");
+    // Backlog M6: the event names the answer versions the file carries, and only those.
+    const approved = db.select().from(response_items).all().find((r) => r.status === "approved")!;
+    const event = db.select().from(workflow_events).all().find((e) => e.event_type === "export.docx_created")!;
+    expect(event.metadata.response_item_ids).toEqual([approved.response_item_id]);
   });
 });
 
