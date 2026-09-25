@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "df1b619f-4f7f-442e-b7c3-b621b9ed09ce",
+  "id": "5cda54b4-7e39-4d42-93e3-96669221709d",
   "prevId": "a2086d0e-f8be-499c-81d9-76375ce12351",
   "tables": {
     "agent_keys": {
@@ -3450,14 +3450,6 @@
             "requirement_id"
           ],
           "isUnique": false
-        },
-        "response_items_req_version_idx": {
-          "name": "response_items_req_version_idx",
-          "columns": [
-            "requirement_id",
-            "version"
-          ],
-          "isUnique": true
         }
       },
       "foreignKeys": {

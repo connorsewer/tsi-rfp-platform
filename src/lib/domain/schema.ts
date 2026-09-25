@@ -664,8 +664,6 @@ export const response_items = sqliteTable(
   (t) => [
     index("response_items_rfp_idx").on(t.rfp_id),
     index("response_items_req_idx").on(t.requirement_id),
-    // Adversarial H8: one row per version of an answer. Two saves racing for the same number can't both land.
-    uniqueIndex("response_items_req_version_idx").on(t.requirement_id, t.version),
   ],
 );
 
@@ -810,7 +808,7 @@ export const submission_receipts = sqliteTable("submission_receipts", {
   /**
    * The answers that went out: each requirement's latest approved version when the receipt
    * was recorded, which is what the Word export ships. "Start from last time" reuses these.
-   * Empty on receipts recorded before it was kept (migration response_versions_shipped).
+   * Empty on receipts recorded before it was kept (migration shipped_response_items).
    */
   shipped_response_item_ids: json<string[]>().notNull().default([]),
   delivery_status: text({ enum: E.DELIVERY_STATUS }).notNull().default("unknown"),
