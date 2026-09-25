@@ -59,16 +59,13 @@ export const SAVED_SEARCHES: SavedSearch[] = [
       "customer contact center", "customer care center", "311 call", "business process outsourcing", "inbound call", "outbound call",
       "call answering", "phone answering", "customer contact", "support line", "crisis line", "hotline", "message processing",
       "citation processing", "automated call",
-      "centre d appels", "centre d appel", "centre de contact", "service de reponse telephonique", "prise des appels", "prise d appels",
-      "reception des appels", "reception et gestion des appels", "centre de relations avec la clientele",
     ],
-    // UNSPSC 83111507 is call centres.
-    codes: [{ scheme: "naics", code: "561422" }, { scheme: "naics", code: "561421" }, { scheme: "unspsc", code: "83111507" }],
+    codes: [{ scheme: "naics", code: "561422" }, { scheme: "naics", code: "561421" }],
   },
   {
     line_of_business: "LOAN_SERVICING",
     name: "Loan servicing",
-    phrases: ["loan servicing", "loan servicer", "student loan", "student loans", "student financial assistance", "loan portfolio servicing", "loan administration services", "loss mitigation", "defaulted loan", "defaulted loans", "pret etudiant", "prets etudiants"],
+    phrases: ["loan servicing", "loan servicer", "student loan", "student loans", "student financial assistance", "loan portfolio servicing", "loan administration services", "loss mitigation", "defaulted loan", "defaulted loans"],
   },
   {
     line_of_business: "DEBTNEXT",
@@ -128,14 +125,19 @@ function strip(text: string): string {
   return t;
 }
 
+/** TSI Canada is a small operation that bids debt collection only (Connor, 25 Sep): a Canadian notice is kept only on the collections search. */
+const CANADA_SEARCHES: ReadonlySet<LineOfBusiness> = new Set(["ARM"]);
+
 /** The search a notice matches best, or null when it isn't TSI's kind of work. */
-export function matchNotice(n: Pick<PortalNotice, "title" | "description" | "buyer" | "codes">): PortalMatch | null {
+export function matchNotice(n: Pick<PortalNotice, "title" | "description" | "buyer" | "codes"> & { country?: PortalNotice["country"] }): PortalMatch | null {
+  const canada = n.country === "CA";
   const title = norm(n.title);
   if (TITLE_VETO.some((w) => title.includes(norm(w)))) return null;
   const t = strip(title);
   const d = strip(norm(n.description.slice(0, 8000)));
   let best: PortalMatch | null = null;
   for (const s of SAVED_SEARCHES) {
+    if (canada && !CANADA_SEARCHES.has(s.line_of_business)) continue;
     let score = 0;
     const matched: string[] = [];
     for (const p of s.phrases) {
@@ -155,6 +157,8 @@ export function matchNotice(n: Pick<PortalNotice, "title" | "description" | "buy
     if (score >= KEEP_AT && (!best || score > best.score)) best = { line_of_business: s.line_of_business, search: s.name, matched, score };
   }
   if (!best) return null;
+  // TSI Canada's collections stay collections, whoever the buyer.
+  if (canada) return best;
   // Collections for a hospital or an EMS service is healthcare revenue cycle work.
   const who = norm(`${n.buyer} ${n.title}`);
   if (best.line_of_business === "ARM" && HEALTH.some((w) => who.includes(norm(w)))) return { ...best, line_of_business: "HCRCM", search: "Healthcare collections" };

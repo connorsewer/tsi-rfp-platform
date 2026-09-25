@@ -79,14 +79,19 @@ describe("matchNotice (D-143 saved searches)", () => {
   it("reads Quebec's French tenders and leaves out their look-alikes (D-146)", () => {
     expect(matchNotice(notice({ title: "SERVICES DE COLLECTION DE CRÉANCES", buyer: "Université Concordia" }))?.line_of_business).toBe("ARM");
     expect(matchNotice(notice({ title: "Service de recouvrement des comptes impayés", buyer: "Centre de services scolaire de Laval" }))?.line_of_business).toBe("ARM");
-    expect(matchNotice(notice({ title: "Service d'un centre d'appel en dehors des heures de bureau", buyer: "SHDM" }))?.line_of_business).toBe("CXBPO");
     expect(matchNotice(notice({ title: "Huissiers", codes: { unspsc: ["84101704"] } }))?.line_of_business).toBe("ARM");
-    expect(matchNotice(notice({ title: "Acquisition d'un système de centre d'appel virtuel" }))).toBeNull();
-    expect(matchNotice(notice({ title: "Gestion des communications 9-1-1 et prise des appels" }))).toBeNull();
+    expect(matchNotice(notice({ title: "Services de recouvrement : logiciel infonuagique" }))).toBeNull();
     expect(matchNotice(notice({ title: "Solution infonuagique de découverte pour les collections des Bibliothèques" }))).toBeNull();
   });
   it("reads student loan administration as loan servicing", () => {
-    expect(matchNotice(notice({ title: "Canada Student Financial Assistance (CSFA) Program - Request for Information (RFI)" }))?.line_of_business).toBe("LOAN_SERVICING");
+    expect(matchNotice(notice({ title: "Student Loan Servicing Support" }))?.line_of_business).toBe("LOAN_SERVICING");
+  });
+  it("keeps only debt collection from Canada, whoever the buyer", () => {
+    const ca = (o: Partial<PortalNotice>) => notice({ country: "CA", source: "canadabuys", ...o });
+    expect(matchNotice(ca({ title: "Canada Student Financial Assistance (CSFA) Program - Request for Information (RFI)" }))).toBeNull();
+    expect(matchNotice(ca({ title: "After-Hours Answering Services" }))).toBeNull();
+    expect(matchNotice(ca({ title: "Service d'un centre d'appel en dehors des heures de bureau" }))).toBeNull();
+    expect(matchNotice(ca({ title: "Collection Agency Services", buyer: "Alberta Health Services" }))).toMatchObject({ line_of_business: "ARM", search: "Collections" });
   });
 });
 
