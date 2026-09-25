@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, History, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
+import { ChevronDown, History, MessageCircleQuestion, Pencil, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
@@ -245,6 +245,9 @@ export interface ActionBarProps {
   runChecks: (rfp_id: string, response_item_id: string) => Promise<{ ok: boolean; message: string }>;
   /** Audit D-03: the checks are reading this version in the background. */
   checkingNow?: boolean;
+  /** The checks have read this version. They start by themselves after every draft and edit, so
+   * Run checks is only offered while they haven't (Connor 2026-09-25, AG-S4). */
+  checked?: boolean;
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
@@ -389,7 +392,7 @@ export function ActionBar(props: ActionBarProps) {
       {
         keys: "c",
         label: "Run the checks (press twice)",
-        enabled: mode === "idle" && !checking,
+        enabled: mode === "idle" && !checking && !props.checked,
         run: () => twice("c", "Press C again to run the checks on this answer.", runChecks),
       },
     ],
@@ -406,7 +409,7 @@ export function ActionBar(props: ActionBarProps) {
           ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
           ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
-          ...(!checking ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
+          ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
           ...(!approved && isLatest ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
           { id: "ask", label: "Ask an expert", run: () => ask() },
         ],
@@ -452,35 +455,35 @@ export function ActionBar(props: ActionBarProps) {
       <div className="flex flex-wrap items-center gap-2 px-6 py-2.5 @max-xl/acts:px-4">
         {mode === "idle" && (
           <>
-            <Button variant="outline" onClick={() => ask()} className={WIDE}>
-              <MessageCircleQuestion aria-hidden />
-              Ask an expert
-            </Button>
             {!approved && isLatest && (
               <Button variant="outline" onClick={() => (act.setError(null), setMode("sendback"))} className={WIDE}>
                 <Undo2 aria-hidden />
                 Send back
               </Button>
             )}
-            <Button variant="outline" onClick={runChecks} pending={checking} className={WIDE}>
-              {!checking && <RefreshCw aria-hidden />}
-              Run checks
-              <KbdHint className={HINT}>C</KbdHint>
-            </Button>
-            {/* Audit RF-28: on a phone the three secondary acts fold into one menu, so the bar keeps one row. */}
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" className={NARROW} />}>
-                More
-                <ChevronDown aria-hidden />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" side="top" className="min-w-48">
-                <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
-                {!approved && isLatest && <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>}
-                <DropdownMenuItem disabled={checking} onClick={runChecks}>
-                  Run checks
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* Connor 2026-09-25 (AG-S4): the checks run by themselves and Ask an expert is an
+                override, so both live in More. Run checks shows only while the checks haven't read
+                this version. On a phone Send back folds into More too, so the bar keeps one row
+                (audit RF-28). The two triggers swap by the bar's width; the menus open in a portal. */}
+            {[false, true].map((narrow) => (
+              <DropdownMenu key={narrow ? "narrow" : "wide"}>
+                <DropdownMenuTrigger render={<Button variant="outline" className={narrow ? NARROW : WIDE} />}>
+                  More
+                  <ChevronDown aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" side="top" className="min-w-48">
+                  <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
+                  {narrow && !approved && isLatest && (
+                    <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>
+                  )}
+                  {!props.checked && (
+                    <DropdownMenuItem disabled={checking} onClick={runChecks}>
+                      {checking ? "Checking now" : "Run checks"}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ))}
             <span className="flex-1" />
             {act.error && (
               <p role="alert" className="max-w-sm text-table text-gov-contradicts">
