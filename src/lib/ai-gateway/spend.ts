@@ -52,13 +52,33 @@ export function estimateCostUsd(
   return (inputTokens / 1_000_000) * price.input_per_million_usd + (outputTokens / 1_000_000) * price.output_per_million_usd;
 }
 
-/** For the persisted `ai_runs.cost_usd`: null when the model is unpriced (contract requires this, not 0). */
+/** Tokens the provider read from or wrote to its prompt cache (D-128). Both are inside the input count. */
+export interface CacheTokens {
+  read: number;
+  write: number;
+}
+
+/**
+ * For the persisted `ai_runs.cost_usd`: null when the model is unpriced (contract requires this, not 0).
+ * D-128: cached reads and cache writes bill at their own prices where the table has them, and at the
+ * input price where it doesn't, so an unknown cache price never under-counts against the ceiling.
+ */
 export function actualCostUsd(
   inputTokens: number,
   outputTokens: number,
-  price: { input_per_million_usd: number; output_per_million_usd: number } | null,
+  price: { input_per_million_usd: number; output_per_million_usd: number; cache_read_per_million_usd?: number; cache_write_per_million_usd?: number } | null,
+  cache: CacheTokens = { read: 0, write: 0 },
 ): number | null {
-  return price ? estimateCostUsd(inputTokens, outputTokens, price) : null;
+  if (!price) return null;
+  const read = Math.min(cache.read, inputTokens);
+  const write = Math.min(cache.write, inputTokens - read);
+  const plain = inputTokens - read - write;
+  return (
+    (plain / 1_000_000) * price.input_per_million_usd +
+    (read / 1_000_000) * (price.cache_read_per_million_usd ?? price.input_per_million_usd) +
+    (write / 1_000_000) * (price.cache_write_per_million_usd ?? price.input_per_million_usd) +
+    (outputTokens / 1_000_000) * price.output_per_million_usd
+  );
 }
 
 async function windowStart(db: Db): Promise<string> {

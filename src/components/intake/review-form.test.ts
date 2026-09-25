@@ -13,6 +13,7 @@ const item = {
   suggestedLob: null,
   lineBeside: null,
   addendumFor: { rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health", why: "It mentions Unity Health." },
+  noticeFor: null,
   convert: { rfp_name: "Addendum 1", issuer_name: "Unity Health", solicitation_number: "", rfx_type: "", due: "", due_said: null },
   fit: null,
 };

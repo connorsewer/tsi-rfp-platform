@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { editDebriefAction, readNotesAction, submitAnswerMark, submitDebrief } from "./actions";
 import { ReadNotes } from "@/components/submission/read-notes";
 import { pendingNotes } from "@/lib/outcomes/notes-reader";
+import { noticeText } from "@/lib/intake/addenda";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -46,9 +47,10 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
  * what to change, and a reuse or rework mark per approved answer. The debrief feeds the
  * next decision package; the marks feed library ranking.
  */
-export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/submission/debrief">) {
+export default async function DebriefPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/submission/debrief">) {
   const signed = await signedIn();
   const { rfp_id } = await params;
+  const { notice } = await searchParams;
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) notFound();
@@ -68,6 +70,8 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
   const notes = canEdit ? pendingNotes(db, rfp_id) : null;
   const p = notes?.proposal;
   const readKey = p?.read_at ?? "none";
+  // D-126: "Read it in Debrief" from an intake notice opens the paste box with the notice in it.
+  const noticeWords = canEdit && typeof notice === "string" ? noticeText(db, notice, rfp_id) : null;
   const leftToFill = !outcome || !debrief || answers.some((a) => !a.mark);
   const ev = (type: Parameters<typeof lastEvent>[2]) => {
     const e = lastEvent(db, rfp_id, type);
@@ -81,9 +85,11 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
 
       {canEdit && receipt && leftToFill && (
         <ReadNotes
+          key={noticeWords ? `notice:${notice}` : "paste"}
           rfpId={rfp_id}
           read={readNotesAction}
-          hint={!outcome ? "Got the award or regret notice? Paste it here and the outcome fills in." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
+          initial={noticeWords ?? ""}
+          hint={noticeWords ? "The notice from Intake is below. Fill in from it, then check each form and record it." : !outcome ? "Got the award or regret notice? Paste it here and the outcome fills in." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
         />
       )}
 

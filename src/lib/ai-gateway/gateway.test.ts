@@ -6,7 +6,8 @@ import { ai_runs } from "@/lib/domain/schema";
 import { SpendCeilingError } from "./contracts";
 import { NoObjectGeneratedError } from "ai";
 import { GenerateError, MODEL_CALL_MAX_RETRIES, generate } from "./gateway";
-import { modelMismatch } from "./settings";
+import { DEFAULT_PRICES, modelMismatch } from "./settings";
+import { actualCostUsd } from "./spend";
 import { metadataExtractorTask } from "./tasks/metadata-extractor";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 
@@ -100,9 +101,32 @@ describe("gateway.generate", () => {
   });
 });
 
+describe("prompt caching (D-128)", () => {
+  it("marks the instructions for Anthropic's cache and bills a cached read at the cache price", async () => {
+    generateObjectMock.mockResolvedValue({
+      object: { status: "ok", result: { fields: [] }, failure: null },
+      usage: { inputTokens: 10_000, outputTokens: 100, inputTokenDetails: { cacheReadTokens: 8_000, cacheWriteTokens: 0 } },
+    });
+    await generate(metadataExtractorTask, input, { rfp_id: null, correlation_id: "k1" }, db);
+    const call = generateObjectMock.mock.calls[0][0];
+    expect(call.instructions).toMatchObject({ role: "system", providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } } });
+    const row = db.select().from(ai_runs).where(eq(ai_runs.correlation_id, "k1")).get()!;
+    const price = DEFAULT_PRICES[row.model_id];
+    expect(row.cost_usd).toBeCloseTo((2_000 * price.input_per_million_usd + 8_000 * price.cache_read_per_million_usd! + 100 * price.output_per_million_usd) / 1_000_000, 10);
+    expect(row.cost_usd!).toBeLessThan(actualCostUsd(10_000, 100, price, { read: 0, write: 0 })!);
+    expect((row.output as { cache?: unknown }).cache).toEqual({ read: 8_000, write: 0 });
+  });
+
+  it("bills a cache price the table lacks at the input price, and a write at its own", () => {
+    const price = { input_per_million_usd: 2, output_per_million_usd: 10 };
+    expect(actualCostUsd(1_000_000, 0, price, { read: 500_000, write: 0 })).toBe(2);
+    expect(actualCostUsd(1_000_000, 0, { ...price, cache_write_per_million_usd: 2.5 }, { read: 0, write: 1_000_000 })).toBe(2.5);
+  });
+});
+
 describe("modelMismatch", () => {
   it("refuses a model id that belongs to another provider, and allows the provider's own", () => {
-    expect(modelMismatch("anthropic", "gpt-6-sol", "reasoning")).toContain("claude-fable-5-1");
+    expect(modelMismatch("anthropic", "gpt-6-sol", "reasoning")).toContain("claude-opus-5-5");
     expect(modelMismatch("anthropic", "o4-mini", "fast")).not.toBeNull();
     expect(modelMismatch("openai", "claude-haiku-4-5-20251001", "fast")).toContain("gpt-6-luna");
     expect(modelMismatch("anthropic", "claude-fable-5-1", "reasoning")).toBeNull();

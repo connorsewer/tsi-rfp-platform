@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
+import { FirstDraftsNote } from "@/components/decide/first-drafts-note";
 import { KickoffAnswers } from "@/components/decide/kickoff-answers";
 import { AddTask, MilestoneRow, TaskRow } from "@/components/decide/plan-rows";
 import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
@@ -359,6 +360,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                   assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
                   held={!!kickoff}
                   submit={submitTierAndPlan}
+                  firstDrafts={<FirstDraftsNote db={db} rfpId={rfp_id} />}
                 />
               </>
             ) : (

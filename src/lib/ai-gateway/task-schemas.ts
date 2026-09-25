@@ -332,7 +332,7 @@ export const QueryExpansionSchema = z.object({
 });
 export const QueryExpansionOutput = taskOutput(QueryExpansionSchema);
 
-// ------------------------------------------ AI-TASK-015 outcome_notes_reader (D-118)
+// ------------------------------------------ AI-TASK-028 outcome_notes_reader (D-118)
 export const OutcomeNotesReadSchema = z.object({
   kind: z.enum(["award_notice", "regret_notice", "debrief_notes", "other"]),
   final_outcome: z.enum(["won", "lost", "cancelled", "no_decision", "unknown"]),
@@ -414,7 +414,7 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-011": SmeQuestionDraftOutput,
   "AI-TASK-012": LibraryItemSummaryOutput,
   "AI-TASK-013": QueryExpansionOutput,
-  "AI-TASK-015": OutcomeNotesReadOutput,
+  "AI-TASK-028": OutcomeNotesReadOutput,
   "AI-TASK-016": ResponseReadOutput,
   "AI-TASK-017": BuyerQuestionSuggestionOutput,
   "AI-TASK-029": CompliancePlacementOutput,

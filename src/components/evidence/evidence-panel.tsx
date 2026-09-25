@@ -10,6 +10,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { citedPassageFor, passageLeaf, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
@@ -370,6 +371,8 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
   const a = data.answer!;
   const i = data.item;
   const cited = a.snapshot?.filter((s) => s.cited).length ?? 0;
+  const passage = citedPassageFor(i.content_item_id);
+  const bodyRef = useScrollToPassage(`${i.content_item_id}:${passage ?? ""}`);
   return (
     <div className="flex min-h-full flex-col">
       <div role="tablist" aria-label="Evidence views" onKeyDown={(e) => rovingKeys(e)} className="flex gap-1 border-b border-border px-3">
@@ -419,8 +422,8 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               />
             </div>
             <div className="border-t border-border p-4">
-              <div className="text-body leading-6">
-                <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
+              <div ref={bodyRef} className="text-body leading-6">
+                <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} leaf={passageLeaf(passage)} blockClassName="mb-3 last:mb-0" />
               </div>
             </div>
             {a.snapshot && (

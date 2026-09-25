@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Optional } from "@/components/tsi/form-field";
 import { FitLine } from "@/components/radar/fit-line";
@@ -42,7 +43,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   const [due, setDue] = useState(item?.convert.due ?? "");
   const [lob, setLob] = useState(splitSuggestedLine(item?.suggestedLob).lob || (item?.lineBeside ?? ""));
   const [entity, setEntity] = useState<string>(splitSuggestedLine(item?.suggestedLob).entity);
-  const [rfp, setRfp] = useState(item?.addendumFor?.rfp_id ?? "");
+  const [rfp, setRfp] = useState(item?.addendumFor?.rfp_id ?? item?.noticeFor?.rfp_id ?? "");
   const [owner, setOwner] = useState("");
 
   const converting = outcome === CONVERT_OUTCOME;
@@ -83,7 +84,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     const split = splitSuggestedLine(next?.suggestedLob);
     setLob(split.lob || (next?.lineBeside ?? ""));
     setEntity(split.entity);
-    setRfp(next?.addendumFor?.rfp_id ?? "");
+    setRfp(next?.addendumFor?.rfp_id ?? next?.noticeFor?.rfp_id ?? "");
     setOwner("");
   }
 
@@ -174,13 +175,21 @@ export function IntakeDecisionFields({
             Reads as an addendum to <span className="text-foreground">{item.addendumFor.rfp_name}</span>. {item.addendumFor.why}
           </p>
         )}
+        {item.noticeFor && (
+          <p className={`${HELP} mt-1.5`}>
+            Reads as the award or regret notice for <span className="text-foreground">{item.noticeFor.rfp_name}</span>. {item.noticeFor.why}{" "}
+            <Link href={`/rfps/${item.noticeFor.rfp_id}/submission/debrief?notice=${item.id}`} className="text-link hover:underline">
+              Read it in Debrief
+            </Link>
+          </p>
+        )}
       </fieldset>
 
       {d.adding && (
         <label className="flex flex-col gap-1.5">
-          <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP {tag(!!d.rfp && d.rfp === item.addendumFor?.rfp_id)}</span>
+          <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP {tag(!!d.rfp && d.rfp === (item.addendumFor ?? item.noticeFor)?.rfp_id)}</span>
           <ChoiceSelect value={d.rfp} onValueChange={d.setRfp} options={rfps.map((r) => ({ value: r.rfp_id, label: r.rfp_name }))} />
-          <span className={HELP}>The files join that RFP&rsquo;s package, where the addenda check reads them.</span>
+          <span className={HELP}>{item.noticeFor && d.rfp === item.noticeFor.rfp_id ? "The notice joins that RFP\u2019s files. Debrief reads it into the outcome." : "The files join that RFP\u2019s package, where the addenda check reads them."}</span>
         </label>
       )}
 
