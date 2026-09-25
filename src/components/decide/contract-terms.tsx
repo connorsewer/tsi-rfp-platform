@@ -27,7 +27,7 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
         <ul className="flex flex-col gap-1 text-table">
           {known.map((t) => (
             <li key={t.requirement_id} className="flex gap-3">
-              <Link href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className="w-12 shrink-0 font-mono text-link underline-offset-2 hover:underline">
+              <Link href={`/rfps/${rfpId}/drafting?requirement=${t.requirement_id}`} className="w-12 shrink-0 font-mono text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
                 {t.label ?? "Term"}
               </Link>
               <span className="min-w-0 flex-1 text-pretty">

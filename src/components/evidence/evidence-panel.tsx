@@ -164,12 +164,12 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">
-              Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
+              Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
             </p>
           )}
           {data.superseded_by && (
             <p className="text-table">
-              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
+              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
             </p>
           )}
           {!data.superseded_by && data.steward && <FactSteward data={data} />}
@@ -209,12 +209,12 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           )}
           <div className="flex flex-wrap gap-3 text-table">
             {data.home && (
-              <Link href={data.home.href} className="text-link underline underline-offset-2">
+              <Link href={data.home.href} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
                 Open in {data.home.stage}
               </Link>
             )}
             {data.run_id && (
-              <Link href={`?ev=run:${data.run_id}`} scroll={false} className="text-link underline underline-offset-2">
+              <Link href={`?ev=run:${data.run_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
                 Open the AI run
               </Link>
             )}

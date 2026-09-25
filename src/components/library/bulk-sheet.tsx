@@ -111,7 +111,7 @@ function Picked({ items }: { items: LibraryRow[] }) {
         ))}
       </ul>
       {items.length > 5 && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-meta text-link hover:underline">
+        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-meta text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
           {all ? "Show fewer" : `and ${fmt(items.length - 5)} more`}
         </button>
       )}
@@ -289,7 +289,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         <ul className="flex flex-col gap-1 overflow-y-auto px-4 text-table">
           {held.map((h) => (
             <li key={h.id} className="flex items-baseline gap-2">
-              <Link href={`/content/${h.id}`} className="min-w-0 flex-1 truncate text-link hover:underline" title={h.title}>
+              <Link href={`/content/${h.id}`} className="min-w-0 flex-1 truncate text-link hover:underline outline-none focus-visible:focus-ring rounded-xs" title={h.title}>
                 {h.title}
               </Link>
               <span className="shrink-0 text-meta text-muted-foreground">{h.why}</span>

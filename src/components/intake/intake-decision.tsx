@@ -178,7 +178,7 @@ export function IntakeDecisionFields({
         {item.noticeFor && (
           <p className={`${HELP} mt-1.5`}>
             Reads as the award or regret notice for <span className="text-foreground">{item.noticeFor.rfp_name}</span>. {item.noticeFor.why}{" "}
-            <Link href={`/rfps/${item.noticeFor.rfp_id}/submission/debrief?notice=${item.id}`} className="text-link hover:underline">
+            <Link href={`/rfps/${item.noticeFor.rfp_id}/submission/debrief?notice=${item.id}`} className="text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
               Read it in Debrief
             </Link>
           </p>

@@ -117,7 +117,7 @@ export function LibraryReviewForm({
           </div>
           <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
             Now <GovernanceChip family={trust.family} label={trust.label} icon={trust.icon} />
-            <Link href={`/content/${item.id}`} className="text-link underline-offset-2 hover:underline">
+            <Link href={`/content/${item.id}`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
               Open the item
             </Link>
           </div>

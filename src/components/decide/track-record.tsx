@@ -7,7 +7,7 @@ import { COUNTED_OUTCOMES, LOSS_THEME_WORDS } from "@/lib/outcomes/loss-themes";
 import { SHARED_QUESTIONS_MIN } from "@/lib/outcomes/similar";
 import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
 
-const LINK = "text-link underline decoration-link/40 underline-offset-2 hover:decoration-link";
+const LINK = "rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring";
 
 /** Library titles are often the question itself: drop the closing stop and keep it to a line. */
 const shortTitle = (t: string) => {

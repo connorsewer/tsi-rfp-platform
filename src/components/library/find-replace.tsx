@@ -156,7 +156,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                 {fmt(preview.occurrences)} {preview.occurrences === 1 ? "place" : "places"} in {entries(preview.entries)}
                 {preview.matches.length < preview.entries ? `, first ${fmt(preview.matches.length)} shown` : ""}
               </span>
-              <button type="button" onClick={() => setOff(off.size ? new Set() : new Set(preview.matches.map((m) => m.id)))} className="ml-auto text-link hover:underline">
+              <button type="button" onClick={() => setOff(off.size ? new Set() : new Set(preview.matches.map((m) => m.id)))} className="ml-auto text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
                 {off.size ? "Tick all" : "Untick all"}
               </button>
             </div>
