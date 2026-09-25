@@ -15,7 +15,7 @@ import { isClosed } from "./lifecycle";
  * with `by_hand`, which is what Reopen looks for and what makes a CRM re-import leave it be.
  *
  * A duplicate names the RFP it copies. When only the copy is linked to the CRM, the link moves
- * to the RFP kept, so the kept one goes on getting the CRM's changes and write-back (D-143).
+ * to the RFP kept, so the kept one goes on getting the CRM's changes and write-back (D-144).
  */
 
 export const CLOSE_REASONS = {

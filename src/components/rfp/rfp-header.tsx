@@ -59,7 +59,7 @@ export function RfpHeader({
   crm?: CrmLine | null;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
-  /** D-143. What Close as a duplicate offers to keep. */
+  /** D-144. What Close as a duplicate offers to keep. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
 }) {
   const { rfp, decision, tier, roster } = frame;

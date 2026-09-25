@@ -33,7 +33,7 @@ describe("closing an RFP by hand", () => {
     expect(ev).toMatchObject({ event_type: "rfp.state_changed", previous_state: "drafting", new_state: "cancelled_closed", metadata: { by_hand: true, close_reason: "duplicate" } });
   });
 
-  it("offers the same buyer's RFPs to keep, and moves the copy's CRM link to the one kept (D-143)", () => {
+  it("offers the same buyer's RFPs to keep, and moves the copy's CRM link to the one kept (D-144)", () => {
     const db = openDb(":memory:");
     const worked = db.insert(S.rfp_opportunities).values({ rfp_name: "Saskatchewan Government Insurance RFP 26-26 Collections Services", issuer_name: "Saskatchewan Government Insurance", solicitation_number: "RFP 26-26", lifecycle_state: "awaiting_outcome" }).returning().get();
     const copy = db.insert(S.rfp_opportunities).values({ rfp_name: "Saskatchewan Government Insurance - Collections Services", issuer_name: "Saskatchewan Government Insurance", lifecycle_state: "awaiting_outcome", zoho_rfp_record_id: "900201", zoho_deal_id: "d9" }).returning().get();

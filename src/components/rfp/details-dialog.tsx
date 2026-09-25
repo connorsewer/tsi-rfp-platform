@@ -105,7 +105,7 @@ export function RfpDetailsDialog({
   close: Act;
   /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
   closeState: "open" | "by_hand" | "outcome";
-  /** D-143. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
+  /** D-144. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
 }) {
   const [closing, setClosing] = useState(false);
