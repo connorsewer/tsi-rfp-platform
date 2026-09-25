@@ -1,5 +1,9 @@
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { jobs, response_items } from "@/lib/domain/schema";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import { withExpiry } from "@/lib/extract/jobs";
 import { runGovernance, type GovernanceRunResult } from "@/lib/governance/run";
 import { checkCitations, type CitationCheckResult } from "./citation-check";
 
@@ -20,25 +24,41 @@ export async function checkAnswer(
   return { citations, governance };
 }
 
-/** Versions whose checks are running in this process, so the page can say "checking". */
-const running = new Set<string>();
+export const CHECKS_KIND = "checks";
 
-export const isChecking = (response_item_id: string) => running.has(response_item_id);
+const forVersion = sql<string>`json_extract(${jobs.payload}, '$.response_item_id')`;
+
+/** Versions whose checks are waiting or running, so a page can say "checking". */
+export function checkingIds(db: Db, response_item_ids?: readonly string[]): Set<string> {
+  if (response_item_ids && !response_item_ids.length) return new Set();
+  const rows = db
+    .select()
+    .from(jobs)
+    .where(and(eq(jobs.kind, CHECKS_KIND), inArray(jobs.status, ["queued", "running"]), response_item_ids ? inArray(forVersion, [...response_item_ids]) : undefined))
+    .all();
+  return new Set(rows.filter((j) => withExpiry(j)?.status !== "failed").map((j) => (j.payload as { response_item_id: string }).response_item_id));
+}
+
+export const isChecking = (db: Db, response_item_id: string) => checkingIds(db, [response_item_id]).has(response_item_id);
 
 /**
  * Starts the checks on a version a person just wrote and returns at once: saving never waits on
- * the judge. A failure is logged and leaves the version unchecked, which blocks approval, so
- * nothing unchecked can slip through; Run checks tries again. The request that started it is over
- * by the time the checks land, so `onDone` must not revalidate: the Write page and Today re-read
- * on their own while `isChecking` is true (audit D-03).
+ * the judge. AI plan 2.6: the run is a queued row, so a restart picks it back up (the judge's
+ * reads are cached, so a second pass costs little) and a passing failure tries again. A failure
+ * that stays leaves the version unchecked, which blocks approval, so nothing unchecked can slip
+ * through; Run checks tries again. The Write page and Today re-read on their own while
+ * `isChecking` is true (audit D-03).
  */
-export function checkInBackground(db: Db, gateway: AiGateway, response_item_id: string, onDone?: () => void): void {
-  if (running.has(response_item_id)) return;
-  running.add(response_item_id);
-  checkAnswer(db, gateway, response_item_id, `autocheck-${response_item_id}-${Date.now()}`)
-    .catch((err) => console.error("[checks]", response_item_id, err))
-    .finally(() => {
-      running.delete(response_item_id);
-      onDone?.();
-    });
+export function checkInBackground(db: Db, gateway: AiGateway, response_item_id: string): void {
+  if (isChecking(db, response_item_id)) return;
+  const rfp_id = db.select({ rfp_id: response_items.rfp_id }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get()?.rfp_id ?? null;
+  enqueue(db, { kind: CHECKS_KIND, rfp_id, correlation_id: `autocheck-${response_item_id}-${Date.now()}`, progress_message: "Checking an answer", payload: { response_item_id } }, { gateway });
 }
+
+defineJobKind(CHECKS_KIND, {
+  run: async ({ db, gateway, job }) => {
+    await checkAnswer(db, gateway, (job.payload as { response_item_id: string }).response_item_id, job.correlation_id);
+    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: "Checked", finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
+  },
+  again: (_db, job) => job.payload,
+});

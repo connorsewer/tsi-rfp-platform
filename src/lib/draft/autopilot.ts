@@ -3,11 +3,11 @@ import { policy } from "@/config/policy";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, requirements, response_items, sme_questions } from "@/lib/domain/schema";
-import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
+import { isJobLive } from "@/lib/extract/jobs";
 import { latestCoverage } from "@/lib/library/coverage";
 import { draftSmeQuestion } from "@/lib/review/sme";
 import { questionCover, questionDomains } from "@/lib/write/owners";
-import { draftAll, estimatedDraftCostUsd, estimatedTaskCostUsd, latestDraftingJob, requirementsNeedingDraft } from "./batch";
+import { enqueueDrafting, estimatedDraftCostUsd, estimatedTaskCostUsd, latestDraftingJob, requirementsNeedingDraft } from "./batch";
 import { draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
 
 /**
@@ -130,18 +130,9 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   if (plan.fits === 0) return { started: false, reason: plan.draft.length ? "The first-draft budget doesn't cover one draft." : "The library covers none of the questions." };
 
   const correlation_id = `autopilot-${rfp_id}-${Date.now()}`;
-  const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"} the library covers` });
-  const only = new Set(plan.draft.slice(0, plan.fits));
-  const ask = new Set(plan.ask);
-  runDetached(db, job.job_id, () =>
-    draftAll(db, gateway, rfp_id, correlation_id, {
-      job_id: job.job_id,
-      limit: plan.fits,
-      only,
-      payload: { autopilot: true, gaps: plan.gaps.length, only: [...only], ask: plan.ask.length },
-      afterEach: async ({ requirement_id, draft }) => (ask.has(requirement_id) ? askAboutThinDraft(db, gateway, { requirement_id, draft, correlation_id }) : { sme_question_id: null, cost_usd: 0 }),
-    }),
-  );
+  const only = plan.draft.slice(0, plan.fits);
+  // AI plan 3.1: the thin questions ride on the row, so a run picked up after a restart still asks.
+  const job = enqueueDrafting(db, gateway, rfp_id, correlation_id, `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"} the library covers`, { autopilot: true, gaps: plan.gaps.length, only, limit: plan.fits, ask: plan.ask });
   return { started: true, job_id: job.job_id, plan };
 }
 

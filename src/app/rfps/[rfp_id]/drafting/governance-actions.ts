@@ -18,7 +18,7 @@ export interface GovernanceActionResult {
  */
 export async function runGovernanceChecks(rfp_id: string, response_item_id: string): Promise<GovernanceActionResult> {
   try {
-    if (isChecking(response_item_id)) return { ok: true, message: "The checks are already reading this version." };
+    if (isChecking(getDb(), response_item_id)) return { ok: true, message: "The checks are already reading this version." };
     checkInBackground(getDb(), gateway, response_item_id);
     revalidatePath(`/rfps/${rfp_id}/drafting`);
     return { ok: true, message: "Checking each sentence against its sources, then the numbers and promises." };

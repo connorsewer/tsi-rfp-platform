@@ -4,7 +4,8 @@ import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
 import { ai_runs, jobs, requirements, response_items } from "@/lib/domain/schema";
-import { startJob, withExpiry } from "@/lib/extract/jobs";
+import { startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
@@ -95,7 +96,7 @@ export async function draftAll(
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
     db.update(jobs)
-      .set({ payload: { ...opts.payload, queued: batch.length, outstanding: queue.length, heartbeat_at: new Date().toISOString() }, progress_message: `${batch.length} to draft` })
+      .set({ payload: { ...opts.payload, queued: batch.length, outstanding: queue.length }, progress_message: `${batch.length} to draft`, heartbeat_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job_id))
       .run();
 
@@ -130,7 +131,7 @@ export async function draftAll(
         break;
       }
       db.update(jobs)
-        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length), payload: { ...opts.payload, queued: batch.length, heartbeat_at: new Date().toISOString() } })
+        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length), payload: { ...opts.payload, queued: batch.length }, heartbeat_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job_id))
         .run();
     }
@@ -163,11 +164,64 @@ function progressLine(drafted: number, declined: number, asked: number, of?: num
 /** AI plan 3.1, said plainly: nothing goes to an expert until a person approves it (rule 8). */
 export const expertLine = (n: number) => `${n} expert ${n === 1 ? "question" : "questions"} to approve`;
 
+/** What a drafting row carries: its cap and, for first drafts, the questions it may draft. */
+export interface DraftingPayload extends Record<string, unknown> {
+  limit?: number;
+  only?: string[];
+  /** AI plan 3.1: thin questions whose draft then asks an expert. */
+  ask?: string[];
+}
+
+/**
+ * AI plan 2.6: a drafting run goes in the queue. Draft all, first drafts and a run picked up after
+ * a restart all start here, and the row alone is enough to run it.
+ */
+export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow {
+  return enqueue(db, { kind: "drafting", rfp_id, correlation_id, progress_message, payload }, { gateway });
+}
+
+/** How many drafts an interrupted run still had to do, from its plan and its progress. */
+export function draftsLeft(job: Pick<JobRow, "payload" | "progress">): number {
+  const queued = Number((job.payload as { queued?: number }).queued ?? 0);
+  return Math.max(0, queued - Math.round(job.progress * queued));
+}
+
+defineJobKind("drafting", {
+  run: async ({ db, gateway, job }) => {
+    const p = job.payload as DraftingPayload;
+    const ask = new Set(Array.isArray(p.ask) ? p.ask : []);
+    // Loaded here, not at the top: autopilot imports this module.
+    const { askAboutThinDraft } = await import("./autopilot");
+    await draftAll(db, gateway, job.rfp_id!, job.correlation_id, {
+      job_id: job.job_id,
+      limit: p.limit,
+      only: Array.isArray(p.only) ? new Set(p.only) : undefined,
+      payload: p,
+      afterEach: ask.size
+        ? async ({ requirement_id, draft }) => (ask.has(requirement_id) ? askAboutThinDraft(db, gateway, { requirement_id, draft, correlation_id: job.correlation_id }) : { sme_question_id: null, cost_usd: 0 })
+        : undefined,
+    });
+  },
+  // Never more than it planned and never an answered question: what it had left, under its own filter.
+  again: (db, job) => {
+    if (!job.rfp_id || draftingRefusal(db, job.rfp_id)) return null;
+    const p = job.payload as DraftingPayload;
+    if (p.queued === undefined) return p;
+    const left = draftsLeft(job);
+    return left > 0 ? { ...p, limit: left } : null;
+  },
+});
+
 /** Stop a drafting run between drafts. Its drafts so far stay. */
 export function stopDrafting(db: Db, rfp_id: string): boolean {
   const job = latestDraftingJob(db, rfp_id);
   if (!job || (job.status !== "running" && job.status !== "queued")) return false;
-  db.update(jobs).set({ status: "cancelled", progress_message: "Stopping after the draft in progress" }).where(eq(jobs.job_id, job.job_id)).run();
+  // A run still waiting its turn (AI plan 2.6) never starts; a running one ends after its current draft.
+  const waiting = job.status === "queued";
+  db.update(jobs)
+    .set(waiting ? { status: "cancelled", progress_message: "Stopped before it started.", finished_at: new Date().toISOString() } : { status: "cancelled", progress_message: "Stopping after the draft in progress" })
+    .where(eq(jobs.job_id, job.job_id))
+    .run();
   return true;
 }
 
