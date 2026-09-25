@@ -128,7 +128,7 @@ export function LibraryReviewForm({
 
           <fieldset className="border-t border-border pt-4">
             <legend className={LEGEND}>Decision</legend>
-            <div className="grid gap-1.5 sm:grid-cols-2">
+            <div className="grid gap-1.5 @xl:grid-cols-2">
               {TRUST_CHOICES.map((c) => (
                 <label key={c} className={choiceClass(choice === c)} title={TRUST_CHOICE_SPEC[c].hint}>
                   <input type="radio" name="today_trust_choice" value={c} checked={choice === c} onChange={() => setChoice(c)} className={RADIO} />

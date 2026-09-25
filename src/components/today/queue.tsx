@@ -177,7 +177,7 @@ export function OrderRule() {
 
 export function KeyHints() {
   return (
-    <div className="hidden shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-meta text-muted-foreground lg:flex">
+    <div className="hidden shrink-0 flex-wrap gap-3 border-t border-border px-4 py-2 text-meta text-muted-foreground @3xl/today:flex">
       <span className="inline-flex items-center gap-1">
         <KbdHint announce>J</KbdHint>
         <KbdHint announce>K</KbdHint> move

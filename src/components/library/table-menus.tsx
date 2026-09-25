@@ -24,7 +24,7 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={`Sort: ${labelFor(value)}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
-        <span className="font-normal text-muted-foreground @max-[36rem]:sr-only">Sort</span>
+        <span className="font-normal text-muted-foreground @max-xl:sr-only">Sort</span>
         {labelFor(value)}
         <ChevronDown aria-hidden className="text-muted-foreground" />
       </DropdownMenuTrigger>
@@ -45,7 +45,7 @@ export function SortMenu({ value, searching, onChange }: { value: LibrarySort | 
 export function ColumnsMenu({ shown, onToggle }: { shown: OptionalColumn[]; onToggle: (col: OptionalColumn, on: boolean) => void }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Columns" className={buttonVariants({ variant: "ghost", size: "sm", className: "@max-[36rem]:hidden" })}>
+      <DropdownMenuTrigger aria-label="Columns" className={buttonVariants({ variant: "ghost", size: "sm", className: "@max-xl:hidden" })}>
         <Columns3 aria-hidden />
         <span>Columns</span>
         {shown.length > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">+{shown.length}</span>}

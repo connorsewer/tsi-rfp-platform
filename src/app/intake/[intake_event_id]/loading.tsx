@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function IntakeDetailLoading() {
   return (
     <div data-bleed className="flex h-full min-h-0" aria-busy="true" aria-label="Loading this intake item">
-      <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border lg:flex">
+      <aside className="hidden w-[360px] shrink-0 flex-col border-r border-border @3xl:flex">
         <div className="px-4 pt-4 pb-2">
           <Skeleton className="h-5 w-20" />
         </div>

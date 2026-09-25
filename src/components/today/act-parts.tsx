@@ -66,7 +66,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
 export function ActBar({ actor, note, children }: { actor: string; note?: React.ReactNode; children?: React.ReactNode }) {
   return (
     // Audit SH-04: the bar runs edge to edge, its row keeps the form's measure so Record sits under the form.
-    <div className="shrink-0 border-t border-border bg-surface px-6 py-2.5 max-sm:px-4 max-sm:[&_kbd]:hidden">
+    <div className="shrink-0 border-t border-border bg-surface px-6 py-2.5 @max-xl:px-4 @max-xl:[&_kbd]:hidden">
       <div className="flex max-w-3xl flex-wrap items-center gap-2">
       <div className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
         <Avatar name={actor} size="xs" decorative />
@@ -88,7 +88,7 @@ export function ActBar({ actor, note, children }: { actor: string; note?: React.
 export function DetailScroll({ children }: { children: React.ReactNode }) {
   // One measure for the head, the explanation and the form, so their right edges line up (design audit UI, Today).
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 max-sm:px-4">
+    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6 @max-xl:px-4">
       <div className="max-w-3xl">{children}</div>
     </div>
   );

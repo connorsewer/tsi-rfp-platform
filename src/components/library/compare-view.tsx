@@ -46,7 +46,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
           <span className={MARK}>Underlined</span>: {shared ? "the words both answers share. Most of the wording differs." : "words only that answer has."}
         </p>
       )}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 @2xl:grid-cols-2">
         <Side side={c.a} caption="This entry" shared={shared} keep={open && !merging ? () => act("keep_a") : undefined} pending={pending} />
         <Side side={c.b} caption="The other entry" shared={shared} keep={open && !merging ? () => act("keep_b") : undefined} pending={pending} />
       </div>
