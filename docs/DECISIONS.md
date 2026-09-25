@@ -553,3 +553,9 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Links.** A hyperlink keeps its target after the words, `text (url)`, unless the words already are the address. A mailto link whose address differs from the words keeps both, so the mismatch shows.
 - **Pictures.** An answer with pictures and little text beside them, or text that points at them ("see below", "as shown"), is marked `image_dependent`; the Library's Cleanup facet lists it as "Needs its pictures" and Before you approve says so. It never holds an entry back.
 - These reach the live library on its next rebuild and upload, which is Connor's to run.
+
+## D-092 · 2026-09-25 · An expert's "can't support" verdict holds the entry out of drafts (adversarial H9, backlog M1)
+- **Why.** D-071 shows an expert's review-link verdict on the entry until its owner records a decision, but drafting kept citing an entry an expert had just said TSI can't support.
+- **Rule.** When an expert marks a library entry "We can't support or deliver this", the entry carries `metadata.expert_hold`, and drafting's retrieval (`usableOnly`) leaves it out. The owner's next trust decision, whichever way it goes, clears the hold (`promoteContentItem`); undoing that decision puts it back. The Library's own search still shows the entry, and its page says drafts leave it out until a decision is recorded.
+- A conditional approval through a recheck packet still moves the recheck date (D-071 chose that on purpose). No migration, no new event type.
+- Also on this change: Library › Cleanup has **No recorded use**, answers imported from Responsive with no use in its history (audit L-22), so a reviewer can pick and Retire them in bulk. It never holds an entry back. The import scripts read `RFX_DATA_ROOT` and `RFX_KNOWLEDGE_ROOT` for their source folders (audit DT-3).
