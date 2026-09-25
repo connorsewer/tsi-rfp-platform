@@ -53,7 +53,6 @@ export function CrmImportForm() {
   };
 
   const writes = preview ? preview.counts.new + preview.counts.update : 0;
-  const exceptions = preview?.rows.filter((r) => r.action === "skip" || (r.action === "update" && r.note)) ?? [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -92,55 +91,7 @@ export function CrmImportForm() {
             {preview.counts.skip > 0 && `, ${preview.counts.skip} skipped`}. Nothing is written until you import.
           </p>
 
-          {preview.by_stage.length > 0 && (
-            <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 text-table">
-              {preview.by_stage.map((s) => (
-                <div key={s.stage} className="contents">
-                  <dt className="border-b border-border py-1.5 text-muted-foreground">{s.stage}</dt>
-                  <dd className="border-b border-border py-1.5 text-right tabular-nums">{s.count}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {preview.new_people.length > 0 && (
-            <p className="text-meta text-pretty text-muted-foreground">
-              Added to People so leads and analysts show by name: {preview.new_people.join(", ")}.
-            </p>
-          )}
-
-          {exceptions.length > 0 && (
-            <div className="overflow-x-auto">
-              <Table aria-label="Records skipped or matched to RFPs already in the app">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>CRM record</TableHead>
-                    <TableHead>What happens</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {exceptions.map((r) => (
-                    <TableRow key={`${r.line}-${r.record_id}`}>
-                      <TableCell className="max-w-72">
-                        <span className="block truncate">{r.name}</span>
-                        <span className="block text-meta text-muted-foreground">{[r.crm_number, r.crm_status].filter(Boolean).join(" · ")}</span>
-                      </TableCell>
-                      <TableCell className="text-pretty">{r.action === "skip" ? `Skipped. ${r.note}` : r.note}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-
-          {(preview.missing_columns.length > 0 || preview.kept_columns.length > 0) && (
-            <details className="text-meta text-muted-foreground">
-              <summary className="cursor-pointer rounded-xs outline-none focus-visible:focus-ring">Columns</summary>
-              <p className="mt-2 text-pretty">Read into the app: {preview.mapped_columns.join(", ")}.</p>
-              {preview.kept_columns.length > 0 && <p className="mt-1 text-pretty">Kept with the CRM record only: {preview.kept_columns.join(", ")}.</p>}
-              {preview.missing_columns.length > 0 && <p className="mt-1 text-pretty">Not in this export: {preview.missing_columns.join(", ")}.</p>}
-            </details>
-          )}
+          <PlanView preview={preview} />
 
           <span className="inline-flex flex-wrap items-center gap-3">
             <Button type="button" disabled={writes === 0} pending={importing} onClick={run}>
@@ -153,5 +104,63 @@ export function CrmImportForm() {
         </div>
       )}
     </div>
+  );
+}
+
+/** What a plan will do, beside its button: stages, new people, the exceptions and the columns. Shared by the file import and the CRM sync (D-136). */
+export function PlanView({ preview }: { preview: CrmImportPreview }) {
+  const exceptions = preview.rows.filter((r) => r.action === "skip" || (r.action === "update" && r.note));
+  return (
+    <>
+      {preview.by_stage.length > 0 && (
+        <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 text-table">
+          {preview.by_stage.map((s) => (
+            <div key={s.stage} className="contents">
+              <dt className="border-b border-border py-1.5 text-muted-foreground">{s.stage}</dt>
+              <dd className="border-b border-border py-1.5 text-right tabular-nums">{s.count}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {preview.new_people.length > 0 && (
+        <p className="text-meta text-pretty text-muted-foreground">
+          Added to People so leads and analysts show by name: {preview.new_people.join(", ")}.
+        </p>
+      )}
+
+      {exceptions.length > 0 && (
+        <div className="overflow-x-auto">
+          <Table aria-label="Records skipped or matched to RFPs already in the app">
+            <TableHeader>
+              <TableRow>
+                <TableHead>CRM record</TableHead>
+                <TableHead>What happens</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {exceptions.map((r) => (
+                <TableRow key={`${r.line}-${r.record_id}`}>
+                  <TableCell className="max-w-72">
+                    <span className="block truncate">{r.name}</span>
+                    <span className="block text-meta text-muted-foreground">{[r.crm_number, r.crm_status].filter(Boolean).join(" · ")}</span>
+                  </TableCell>
+                  <TableCell className="text-pretty">{r.action === "skip" ? `Skipped. ${r.note}` : r.note}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {(preview.missing_columns.length > 0 || preview.kept_columns.length > 0) && (
+        <details className="text-meta text-muted-foreground">
+          <summary className="cursor-pointer rounded-xs outline-none focus-visible:focus-ring">Columns</summary>
+          <p className="mt-2 text-pretty">Read into the app: {preview.mapped_columns.join(", ")}.</p>
+          {preview.kept_columns.length > 0 && <p className="mt-1 text-pretty">Kept with the CRM record only: {preview.kept_columns.join(", ")}.</p>}
+          {preview.missing_columns.length > 0 && <p className="mt-1 text-pretty">Not in this export: {preview.missing_columns.join(", ")}.</p>}
+        </details>
+      )}
+    </>
   );
 }
