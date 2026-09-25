@@ -1,0 +1,148 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { draftsLeft } from "@/lib/draft/batch";
+import { claimNext, defineJobKind, drain, enqueue, interruptStale, isPassingFailure, MAX_ATTEMPTS, RESTARTED, startWorker, STALE_MS } from "./queue";
+
+const offline = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
+
+// Test kinds: one that succeeds, one the AI service never answers, one that fails for good.
+defineJobKind("t_ok", {
+  run: async ({ db, job }) => {
+    db.update(S.jobs).set({ status: "succeeded", progress: 1, finished_at: new Date().toISOString() }).where(eq(S.jobs.job_id, job.job_id)).run();
+  },
+});
+defineJobKind("t_flaky", { run: async () => { throw new Error("fetch failed"); }, again: (_db, job) => job.payload });
+defineJobKind("t_broken", { run: async () => { throw new Error("The package has no text."); }, again: (_db, job) => job.payload });
+defineJobKind("t_once", { run: async () => {} });
+
+const row = (db: Db, id: string) => db.select().from(S.jobs).where(eq(S.jobs.job_id, id)).get()!;
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+function seed(state = "drafting") {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: state as never }).returning().get();
+  for (const i of [0, 1, 2]) {
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, source_label: `1.0${i}`, category: "security", requirement_text: `q${i}`, normalized_requirement: `q${i}` }).run();
+  }
+  return { db, rfp };
+}
+
+describe("the job queue (AI plan 2.6)", () => {
+  it("claims a queued row once, oldest first, and only when its wait is over", () => {
+    const { db } = seed();
+    const later = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "b", status: "queued", run_after: new Date(Date.now() + 60_000).toISOString(), created_at: ago(2_000) }).returning().get();
+    const first = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "a", status: "queued", created_at: ago(1_000) }).returning().get();
+    db.insert(S.jobs).values({ kind: "unknown_kind", correlation_id: "c", status: "queued", created_at: ago(3_000) }).run();
+
+    const claimed = claimNext(db, ["t_once"])!;
+    expect(claimed.job_id).toBe(first.job_id);
+    expect(claimed).toMatchObject({ status: "running", attempts: 1 });
+    expect(claimed.heartbeat_at).toBeTruthy();
+    // Claimed once: the next claim doesn't see it, and the delayed row waits.
+    expect(claimNext(db, ["t_once"])).toBeUndefined();
+    expect(claimNext(db, ["t_once"], { now: new Date(Date.now() + 61_000) })!.job_id).toBe(later.job_id);
+  });
+
+  it("leaves rows made before the worker started alone when told to (RECOVER_JOBS=off)", () => {
+    const { db } = seed();
+    db.insert(S.jobs).values({ kind: "t_once", correlation_id: "a", status: "queued", created_at: ago(60_000) }).run();
+    expect(claimNext(db, ["t_once"], { since: ago(1_000) })).toBeUndefined();
+    expect(claimNext(db, ["t_once"])).toBeDefined();
+  });
+
+  it("starts a run at once when there's room, and records its end", async () => {
+    const { db } = seed();
+    const job = enqueue(db, { kind: "t_ok", rfp_id: null, correlation_id: "c", progress_message: "Working" });
+    expect(job.status).toBe("running");
+    await drain(db);
+    expect(row(db, job.job_id)).toMatchObject({ status: "succeeded", attempts: 1 });
+  });
+
+  it("closes a run that ends without saying how", async () => {
+    const { db } = seed();
+    const job = enqueue(db, { kind: "t_once", rfp_id: null, correlation_id: "c", progress_message: "Working" });
+    await drain(db);
+    expect(row(db, job.job_id)).toMatchObject({ status: "failed", error: "Stopped without finishing." });
+  });
+
+  it("runs a passing failure again after a wait, up to three attempts, then fails in words", async () => {
+    const { db } = seed();
+    const job = enqueue(db, { kind: "t_flaky", rfp_id: null, correlation_id: "c", progress_message: "Working" }, { gateway: offline });
+    await drain(db);
+    let r = row(db, job.job_id);
+    expect(r).toMatchObject({ status: "queued", attempts: 1, error: null });
+    expect(r.progress_message).toBe("The AI service couldn't be reached, so nothing was run. Trying again in 30 seconds.");
+    expect(Date.parse(r.run_after!) - Date.now()).toBeGreaterThan(25_000);
+
+    for (let attempt = 2; attempt <= MAX_ATTEMPTS; attempt++) {
+      db.update(S.jobs).set({ run_after: ago(1) }).where(eq(S.jobs.job_id, job.job_id)).run();
+      startWorker(db, offline, { recover: false });
+      await drain(db);
+      r = row(db, job.job_id);
+      expect(r.attempts).toBe(attempt);
+    }
+    expect(r.status).toBe("failed");
+    expect(r.error).toBe("The AI service couldn't be reached, so nothing was run. Try again in a minute.");
+  });
+
+  it("doesn't repeat a failure a wait won't fix", async () => {
+    const { db } = seed();
+    const job = enqueue(db, { kind: "t_broken", rfp_id: null, correlation_id: "c", progress_message: "Working" });
+    await drain(db);
+    expect(row(db, job.job_id)).toMatchObject({ status: "failed", attempts: 1, error: "The package has no text." });
+    expect(isPassingFailure("The AI took too long to answer, so nothing was saved. Try again.")).toBe(true);
+    expect(isPassingFailure("The AI spend limit for this site has been reached, so nothing was run.")).toBe(false);
+  });
+
+  it("never starts a run stopped while it waited", async () => {
+    const { db } = seed();
+    const job = db.insert(S.jobs).values({ kind: "t_ok", correlation_id: "c", status: "cancelled" }).returning().get();
+    expect(claimNext(db, ["t_ok"])).toBeUndefined();
+    expect(row(db, job.job_id).status).toBe("cancelled");
+  });
+
+  it("puts a run whose heartbeat went quiet back in line when its kind can resume it, and closes the rest", () => {
+    const { db } = seed();
+    const quiet = ago(STALE_MS + 60_000);
+    const resumable = db.insert(S.jobs).values({ kind: "t_flaky", correlation_id: "a", status: "running", attempts: 1, heartbeat_at: quiet, payload: { n: 1 } }).returning().get();
+    const once = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "b", status: "running", attempts: 1, heartbeat_at: quiet }).returning().get();
+    const spent = db.insert(S.jobs).values({ kind: "t_flaky", correlation_id: "c", status: "running", attempts: MAX_ATTEMPTS, heartbeat_at: quiet }).returning().get();
+    const live = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "d", status: "running", attempts: 1, heartbeat_at: ago(1_000) }).returning().get();
+    const mine = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "e", status: "running", attempts: 1, heartbeat_at: quiet }).returning().get();
+
+    const r = interruptStale(db, ago(STALE_MS), { exclude: new Set([mine.job_id]) });
+    expect(r.resumed.map((x) => x.job_id)).toEqual([resumable.job_id]);
+    expect(r.closed).toBe(2);
+    expect(row(db, resumable.job_id)).toMatchObject({ status: "queued", payload: { n: 1 }, progress_message: `${RESTARTED} It started again on its own.` });
+    expect(row(db, once.job_id)).toMatchObject({ status: "failed", error: `${RESTARTED} Run it again.` });
+    // A run that already used its attempts isn't tried a fourth time.
+    expect(row(db, spent.job_id).status).toBe("failed");
+    expect(row(db, live.job_id).status).toBe("running");
+    expect(row(db, mine.job_id).status).toBe("running");
+  });
+
+  it("with `since`, leaves alone runs last seen before the worker started", () => {
+    const { db } = seed();
+    const old = db.insert(S.jobs).values({ kind: "t_once", correlation_id: "a", status: "running", heartbeat_at: ago(STALE_MS * 3) }).returning().get();
+    expect(interruptStale(db, ago(STALE_MS), { since: ago(STALE_MS * 2) })).toEqual({ closed: 0, resumed: [] });
+    expect(row(db, old.job_id).status).toBe("running");
+  });
+
+  it("at start-up picks an interrupted drafting run back up for what it had left", async () => {
+    const { db, rfp } = seed();
+    expect(draftsLeft({ payload: { queued: 10 }, progress: 0.3 })).toBe(7);
+    const old = db
+      .insert(S.jobs)
+      .values({ kind: "drafting", rfp_id: rfp.rfp_id, correlation_id: "c", status: "running", attempts: 1, progress: 1 / 3, payload: { queued: 3, autopilot: true }, heartbeat_at: ago(60_000) })
+      .returning()
+      .get();
+    const r = startWorker(db, offline, { recover: true });
+    expect(r.resumed.map((x) => x.job_id)).toEqual([old.job_id]);
+    await drain(db);
+    // Same row, second attempt, capped at the two it had left. The offline gateway then stops it.
+    expect(row(db, old.job_id)).toMatchObject({ attempts: 2, payload: { autopilot: true, limit: 2, queued: 2 } });
+  });
+});

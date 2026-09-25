@@ -1,0 +1,10 @@
+/**
+ * AI plan 2.6: every kind of background run, loaded together so the worker started at boot can
+ * run any row it finds. Each module defines its own kind (`defineJobKind`) when it loads.
+ */
+import "./steps";
+import "@/lib/draft/batch";
+import "@/lib/draft/check-answer";
+import "@/lib/library/cleanup-run";
+
+export { startWorker } from "./queue";

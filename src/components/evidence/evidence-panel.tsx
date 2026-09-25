@@ -1,6 +1,6 @@
 "use client";
 
-import { monthDayYear } from "@/lib/format/date";
+import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { rovingKeys } from "@/components/tsi/roving";
 import { clipAtWord } from "@/lib/text/clip";
 import { Check, ExternalLink, PanelRight, X } from "lucide-react";
@@ -12,7 +12,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
-import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
+import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
 import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
@@ -175,12 +175,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
         </div>
       );
     case "run":
-      return (
-        <div className="flex flex-col gap-3 p-4">
-          <Tag>AI run</Tag>
-          <RunFacts run={data.run} />
-        </div>
-      );
+      return <RunCard data={data} />;
     case "event": {
       const meta = Object.entries(data.event.metadata ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0));
       return (
@@ -245,6 +240,83 @@ function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) 
         ["Prompt", <span key="p" className="font-mono text-xs break-all">{run.prompt_hash.slice(0, 16)}</span>],
       ]}
     />
+  );
+}
+
+const TEXT_LINK = "rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring";
+
+/** AI plan phase 2. One run from Activity: what ran, on what, how it ended, and what people did with it after. */
+function RunCard({ data }: { data: RunEvidence }) {
+  const { detail: d, run } = data;
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-1.5">
+        <Tag>AI run</Tag>
+        <p className="text-sm font-semibold">{d.name}</p>
+        <p className="text-table text-pretty">{d.outcome}</p>
+      </div>
+      <Facts
+        rows={[
+          ...(d.on.length
+            ? ([
+                [
+                  "On",
+                  <span key="on" className="flex flex-col gap-0.5">
+                    {d.on.map((s) => (
+                      <Link key={s.label} href={s.href} className={cn(TEXT_LINK, "w-fit")}>
+                        {s.label}
+                      </Link>
+                    ))}
+                  </span>,
+                ],
+              ] as Array<[string, React.ReactNode]>)
+            : []),
+          ["Tier", d.tier],
+          ["Cost", run.cost_usd === null ? "Not priced" : <span key="c" className="tabular-nums">{usd(run.cost_usd, 4)}</span>],
+          ["Time", <span key="l" className="tabular-nums">{(run.latency_ms / 1000).toFixed(1)} s</span>],
+          ["When", monthDayTime(run.generated_at)],
+        ]}
+      />
+      {d.on.length > 0 && (
+        <section className="flex flex-col gap-1.5 border-t border-border pt-3">
+          <h3 className="text-table text-muted-foreground">What people did after</h3>
+          {d.after.length === 0 ? (
+            <p className="text-table">Nothing yet.</p>
+          ) : (
+            <ol className="flex flex-col gap-1 text-table">
+              {d.after.map((a, i) => (
+                <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3">
+                  <span className="min-w-0 truncate">
+                    {a.what} <span className="text-muted-foreground">· {a.who}</span>
+                  </span>
+                  <span className="text-muted-foreground tabular-nums">{monthDayTime(a.at)}</span>
+                </li>
+              ))}
+              {d.after_more > 0 && <li className="text-muted-foreground">and {d.after_more} more</li>}
+            </ol>
+          )}
+        </section>
+      )}
+      <details className="border-t border-border pt-3 text-table">
+        <summary className="w-fit cursor-default rounded-xs text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">Run record</summary>
+        <div className="mt-2">
+          <Facts
+            rows={[
+              ["Task", `${run.task_id} v${run.task_version}`],
+              ["Model", `${label(run.provider)} ${run.model_id}`],
+              ["Tokens", <span key="t" className="tabular-nums">{run.input_tokens.toLocaleString()} in · {run.output_tokens.toLocaleString()} out</span>],
+              ["Prompt", <span key="p" className="font-mono text-xs break-all">{run.prompt_hash.slice(0, 16)}</span>],
+              ["Run", <span key="r" className="font-mono text-xs break-all">{run.ai_run_id}</span>],
+            ]}
+          />
+        </div>
+      </details>
+      {d.events_href && (
+        <Link href={d.events_href} className={cn(TEXT_LINK, "w-fit text-table")}>
+          Show this run&apos;s events
+        </Link>
+      )}
+    </div>
   );
 }
 

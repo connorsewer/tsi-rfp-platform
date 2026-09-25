@@ -2,7 +2,8 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, people, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { eventLabel, familyOf, objectHome } from "./events";
+import { aiRunRows, type AiRunRow } from "./ai-run";
+import { aiWorkKey, aiWorkName, eventLabel, familyOf, objectHome } from "./events";
 
 export interface ActivityRun {
   ai_run_id: string;
@@ -43,6 +44,8 @@ export interface AiWorkRow {
   stand_in: number;
   avg_seconds: number;
   cost_usd: number;
+  /** AI plan phase 2: the newest runs of this kind, each one opens in the evidence panel. */
+  runs: AiRunRow[];
 }
 
 export interface ActivityView {
@@ -52,28 +55,12 @@ export interface ActivityView {
   work: AiWorkRow[];
 }
 
-const TASK_NAME: Record<string, string> = {
-  "AI-TASK-001": "Sorting incoming email",
-  "AI-TASK-002": "Reading the package",
-  "AI-TASK-003": "Extracting the details",
-  "AI-TASK-004": "Splitting out requirements",
-  "AI-TASK-005": "Go/no-go gate read",
-  "AI-TASK-006": "Writing the decision package",
-  "AI-TASK-007": "Recommending a support tier",
-  "AI-TASK-008": "Drafting the kick-off plan",
-  "AI-TASK-009": "Drafting answers",
-  "AI-TASK-010": "Proposing library changes",
-  "AI-TASK-011": "Drafting expert questions",
-  "AI-TASK-012": "Summarizing library items",
-  JUDGE: "Jev reads (checks and ranking)",
-};
-
 /** Groups this RFP's AI calls by what they were for: how many, how many failed, how long, what they cost. */
-export function aiWork(runList: Array<typeof ai_runs.$inferSelect>): AiWorkRow[] {
+export function aiWork(runList: Array<typeof ai_runs.$inferSelect>, runs: Map<string, { rows: AiRunRow[] }> = new Map()): AiWorkRow[] {
   const by = new Map<string, AiWorkRow & { ms: number }>();
   for (const r of runList) {
-    const key = r.kind === "judge" ? "JUDGE" : r.task_id;
-    const row = by.get(key) ?? { key, name: TASK_NAME[key] ?? key, calls: 0, failed: 0, stand_in: 0, avg_seconds: 0, cost_usd: 0, ms: 0 };
+    const key = aiWorkKey(r.task_id, r.kind);
+    const row = by.get(key) ?? { key, name: aiWorkName(key), calls: 0, failed: 0, stand_in: 0, avg_seconds: 0, cost_usd: 0, ms: 0, runs: [] };
     row.calls++;
     if (r.status !== "ok") row.failed++;
     if (r.kind === "judge" && r.judge_adapter === "llm-fallback") row.stand_in++;
@@ -82,7 +69,7 @@ export function aiWork(runList: Array<typeof ai_runs.$inferSelect>): AiWorkRow[]
     by.set(key, row);
   }
   return [...by.values()]
-    .map(({ ms, ...row }) => ({ ...row, avg_seconds: row.calls ? ms / row.calls / 1000 : 0 }))
+    .map(({ ms, ...row }) => ({ ...row, avg_seconds: row.calls ? ms / row.calls / 1000 : 0, runs: runs.get(row.key)?.rows ?? [] }))
     .sort((a, b) => b.cost_usd - a.cost_usd || b.calls - a.calls);
 }
 
@@ -116,5 +103,5 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       run: r ? { ai_run_id: r.ai_run_id, provider: r.provider, model_id: r.model_id, tokens: r.input_tokens + r.output_tokens, cost_usd: r.cost_usd } : null,
     };
   });
-  return { rows, runs: runList.length, spend: runList.reduce((s, r) => s + (r.cost_usd ?? 0), 0), work: aiWork(runList) };
+  return { rows, runs: runList.length, spend: runList.reduce((s, r) => s + (r.cost_usd ?? 0), 0), work: aiWork(runList, aiRunRows(db, runList)) };
 }

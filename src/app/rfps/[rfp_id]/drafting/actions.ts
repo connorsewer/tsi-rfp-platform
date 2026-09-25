@@ -7,8 +7,8 @@ import { draftResponse, draftingRefusal } from "@/lib/draft/draft";
 import { checkInBackground } from "@/lib/draft/check-answer";
 import { eq } from "drizzle-orm";
 import { response_items } from "@/lib/domain/schema";
-import { draftAll, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
-import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
+import { enqueueDrafting, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
+import { isJobLive } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
@@ -54,8 +54,7 @@ export async function draftRemainingAnswers(rfp_id: string): Promise<DraftAction
     if (count === 0) return { ok: false, message: "Every question the library can answer has a draft." };
 
     const correlation_id = `draft-all-${rfp_id}-${Date.now()}`;
-    const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `${count} to draft` });
-    runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id }));
+    enqueueDrafting(db, gateway, rfp_id, correlation_id, `${count} to draft`);
     return { ok: true, message: `Drafting ${count} in the background. This page updates as each one lands, and Stop ends the run after the current draft.` };
   } catch (err) {
     return { ok: false, message: plainError(err) };

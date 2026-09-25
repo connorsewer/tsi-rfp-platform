@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs } from "@/lib/domain/schema";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { track } from "@/lib/chain/queue";
 
 /**
  * The `jobs` row is the only record of a long run. A run dies with the server
@@ -16,18 +17,23 @@ const STALE_MESSAGE = "Stopped without finishing. Nothing reported back for 15 m
 
 export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | undefined {
   if (!job || (job.status !== "running" && job.status !== "queued")) return job;
-  // A long run reports a heartbeat in its payload (W-04: the whole drafting queue runs as one job).
-  const beat = (job.payload as { heartbeat_at?: string } | null)?.heartbeat_at ?? job.started_at ?? job.created_at;
+  // AI plan 2.6: the worker running a job vouches for it every few seconds (src/lib/chain/queue.ts).
+  const beat = job.heartbeat_at ?? job.started_at ?? job.created_at;
   if (now - Date.parse(beat) < JOB_STALE_MS) return job;
   return { ...job, status: "failed", error: job.error ?? STALE_MESSAGE, progress_message: job.progress_message ?? STALE_MESSAGE };
 }
 
 export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "running" || job?.status === "queued";
 
+/**
+ * Opens a running row for work the caller runs itself or hands to `runDetached`. The app's own
+ * background runs go through `enqueue` (src/lib/chain/queue.ts) instead.
+ */
 export function startJob(db: Db, values: { kind: string; rfp_id: string | null; correlation_id: string; progress_message: string }): JobRow {
+  const at = new Date().toISOString();
   return db
     .insert(jobs)
-    .values({ ...values, status: "running", progress: 0, started_at: new Date().toISOString() })
+    .values({ ...values, status: "running", progress: 0, attempts: 1, started_at: at, heartbeat_at: at })
     .returning()
     .get();
 }
@@ -44,9 +50,11 @@ export function failJobIfOpen(db: Db, job_id: string, error: unknown): void {
     .run();
 }
 
-/** Starts `work` without awaiting it. Whatever it throws lands on the job row, never on the request. */
+/**
+ * Starts `work` without awaiting it. Whatever it throws lands on the job row, never on the
+ * request. AI plan 2.6: the queue's worker vouches for it while it runs and settles it when it
+ * ends, and a passing failure runs again through its kind.
+ */
 export function runDetached(db: Db, job_id: string, work: () => Promise<unknown>): void {
-  void work()
-    .catch((err) => failJobIfOpen(db, job_id, err))
-    .finally(() => failJobIfOpen(db, job_id, "Stopped without finishing."));
+  track(db, job_id, work);
 }

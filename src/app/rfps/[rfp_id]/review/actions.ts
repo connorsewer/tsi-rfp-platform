@@ -79,7 +79,7 @@ export async function approveAnswer(rfp_id: string, formData: FormData): Promise
   if (!checkedVersions(db, [response_item_id]).has(response_item_id)) {
     return {
       ok: false,
-      message: isChecking(response_item_id)
+      message: isChecking(db, response_item_id)
         ? "The checks are still reading this version. Approve it once they finish."
         : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.",
     };

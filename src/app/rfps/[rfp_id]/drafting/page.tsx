@@ -151,7 +151,7 @@ export default async function WriteAnswersPage({
   const job = latestDraftingJob(db, rfp_id);
   const drafting = isJobLive(job);
   // Audit D-03: checks after a draft, an edit or Run checks go on in the background; re-read until they land.
-  const checkingNow = item ? isChecking(item.response_item_id) : false;
+  const checkingNow = item ? isChecking(db, item.response_item_id) : false;
   const domains = ownedDomains(db);
   const lob = rfpLob(db, rfp_id);
   // Audit W-13: the sheet says who a question goes to before it is drafted.
