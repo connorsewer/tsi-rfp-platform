@@ -307,7 +307,7 @@ describe("tier", () => {
     expect(result.assignment.recommended_tier).toBe("standard");
     expect(result.assignment.assigned_tier).toBe("white_glove");
     expect(result.assignment.deliverables.length).toBeGreaterThan(5);
-    expect(result.assignment.service_package_version).toBe("proposed-1.0.0");
+    expect(result.assignment.service_package_version).toBe("proposed-1.1.0");
     expect(state(db, rfp_id)).toBe("tier_assigned");
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.support_tier).toBe("white_glove");
     expect(events(db, rfp_id).map((e) => e.event_type)).toContain("support_tier.overridden");

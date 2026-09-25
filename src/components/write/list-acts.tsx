@@ -3,7 +3,7 @@
 import { count } from "@/lib/format/count";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { ActResult } from "@/components/tsi/human-act";
 import {
@@ -23,9 +23,9 @@ import { Spinner } from "@/components/ui/spinner";
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 
 /**
- * Audit W-12. The list's whole-RFP acts in one place: the next act as a button (Draft all, Stop,
- * or Approve the clean answers once nothing is left to draft), the rest in one menu, and one
- * line that says where the list stands. Replaces three stacked rows.
+ * Audit W-12. The list's whole-RFP acts in one place: the next act as a button (Stop, or Approve
+ * the clean answers), the rest in More (Draft all is an override there, AG-S4), and one line that
+ * says where the list stands. Replaces three stacked rows.
  */
 export function ListActs({
   rfpId,
@@ -71,13 +71,8 @@ export function ListActs({
   const [pending, start] = useTransition();
   const [ownersOpen, setOwnersOpen] = useState(false);
   const [confirmClean, setConfirmClean] = useState(false);
-  // Audit M24: Draft all spends money, so the first press asks and the second starts it.
+  // Audit M24: Draft all spends money, so it asks with the estimate before it starts.
   const [askingAll, setAskingAll] = useState(false);
-  useEffect(() => {
-    if (!askingAll) return;
-    const t = setTimeout(() => setAskingAll(false), 4000);
-    return () => clearTimeout(t);
-  }, [askingAll]);
   const call = (fn: () => Promise<{ ok: boolean; message: string }>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -87,25 +82,13 @@ export function ListActs({
       router.refresh();
     });
 
+  // Connor 2026-09-25 (AG-S4): first drafts start by themselves once the plan is approved, so
+  // Draft all is an override in More. The button is Stop while a run is going, or Approve clean.
   const primary = running ? (
     <Button size="sm" variant="outline" pending={pending} onClick={() => call(() => stop(rfpId))}>
       {/* The drafting run's own Spinner; while Stop is pending, the button's takes its place. */}
       {!pending && <Spinner />}
       Stop drafting
-    </Button>
-  ) : remaining > 0 ? (
-    <Button
-      size="sm"
-      variant="outline"
-      pending={pending}
-      onBlur={() => setAskingAll(false)}
-      onClick={() => {
-        if (!askingAll) return setAskingAll(true);
-        setAskingAll(false);
-        call(() => draftAll(rfpId));
-      }}
-    >
-      {askingAll ? `Draft ${remaining}${cost ? ` for ${cost}` : ""}?` : `Draft all ${remaining}`}
     </Button>
   ) : clean > 0 ? (
     <Button size="sm" variant="outline" disabled={pending} onClick={() => setConfirmClean(true)}>
@@ -117,37 +100,51 @@ export function ListActs({
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
         {primary}
-        {/* Audit RF-25: a menu of one is a button. */}
-        {!lastTime && !(clean > 0 && (remaining > 0 || running)) ? (
-          <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setOwnersOpen(true)}>
-            Assign owners
-          </Button>
-        ) : (
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
-              {primary ? "More" : "Acts"}
-              <ChevronDown aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-56">
-              {lastTime && (
-                <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
-                  Start {count(lastTime.ready, "question")} from the {lastTime.year} submission
-                </DropdownMenuItem>
-              )}
-              {clean > 0 && (remaining > 0 || running) && (
-                <DropdownMenuItem disabled={pending} onClick={() => setConfirmClean(true)}>
-                  Approve {count(clean, "clean answer")}
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={() => setOwnersOpen(true)}>Assign owners</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
+            More
+            <ChevronDown aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-56">
+            {remaining > 0 && !running && (
+              <DropdownMenuItem disabled={pending} onClick={() => setAskingAll(true)}>
+                Draft all {remaining}
+              </DropdownMenuItem>
+            )}
+            {lastTime && (
+              <DropdownMenuItem disabled={pending} onClick={() => call(() => startFromLastTime(rfpId, actorId))}>
+                Start {count(lastTime.ready, "question")} from the {lastTime.year} submission
+              </DropdownMenuItem>
+            )}
+            {clean > 0 && running && (
+              <DropdownMenuItem disabled={pending} onClick={() => setConfirmClean(true)}>
+                Approve {count(clean, "clean answer")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => setOwnersOpen(true)}>Assign owners</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
       <p className="truncate text-meta text-tertiary" title={status}>
         {status}
       </p>
       <OwnerSheet rfpId={rfpId} {...owners} open={ownersOpen} onOpenChange={setOwnersOpen} />
+      <AlertDialog open={askingAll} onOpenChange={setAskingAll}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Draft all {remaining}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {cost ? `This spends ${cost}. ` : ""}Every question without a draft gets one, and the checks read each draft as it lands. Nothing is approved.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button pending={pending} onClick={() => call(() => draftAll(rfpId), () => setAskingAll(false))}>
+              Draft {remaining}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={confirmClean} onOpenChange={setConfirmClean}>
         <AlertDialogContent>
           <AlertDialogHeader>

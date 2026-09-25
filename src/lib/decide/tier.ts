@@ -23,10 +23,12 @@ export type TierAssignmentRow = typeof support_tier_assignments.$inferSelect;
  * `approval_status: proposed`. Read as deliverables, not promises: the page
  * shows them under the same pending-approval mark the thresholds carry.
  */
-export const SERVICE_PACKAGE_VERSION = "proposed-1.0.0";
+// 1.1.0 (Connor, 2026-09-25): the kick-off is generated for every bid and can be waived; a live
+// call is mainly for white glove, which gets the higher touch from Nikki's team.
+export const SERVICE_PACKAGE_VERSION = "proposed-1.1.0";
 export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
   white_glove: [
-    "Live kickoff call (required unless the CRO waives it)",
+    "Live kick-off call with Nikki's team",
     "Dedicated RFP lead",
     "Custom strategy",
     "Custom research where justified",
@@ -38,7 +40,7 @@ export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
     "Debrief (required unless waived)",
   ],
   standard: [
-    "Live kickoff call (required unless the simple path is waived)",
+    "Kick-off on the plan; a call when the lead asks for one",
     "Assigned RFP lead",
     "Standard strategy",
     "Targeted research",
@@ -50,7 +52,7 @@ export const TIER_DELIVERABLES: Record<SupportTier, string[]> = {
     "Trigger-based debrief",
   ],
   automated: [
-    "Asynchronous kickoff by default",
+    "Kick-off on the plan, answered without a call",
     "RFP lead oversight only",
     "Structured strategy inputs",
     "Minimal research",

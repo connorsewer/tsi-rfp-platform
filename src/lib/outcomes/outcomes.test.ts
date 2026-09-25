@@ -156,7 +156,7 @@ describe("trackRecord and winRate", () => {
     expect(trackRecordSummary(t, "ARM")).toContain("Price year two separately.");
     expect(trackRecordSummary(trackRecord(db, "missing"), "ARM")).toMatch(/No past outcome/);
 
-    expect(winRate(db)).toEqual({ won: 1, lost: 1, other: 0, debriefed: 1, rate: 0.5 });
+    expect(winRate(db)).toEqual({ won: 1, lost: 1, unsettled: 0, other: 0, debriefed: 1, rate: 0.5 });
   });
 });
 
@@ -173,7 +173,7 @@ describe("D-132: practice RFPs", () => {
     markAnswer(db, { rfp_id: practice.rfp.rfp_id, requirement_id: practice.reqs[0].requirement_id, mark: "reuse", marked_by: "nikki.parker" });
     const now = rfpWith(db, "SGI 2026 collections", "SGI", [{ sources: [] }]).rfp;
 
-    expect(winRate(db)).toEqual({ won: 0, lost: 1, other: 0, debriefed: 0, rate: 0 });
+    expect(winRate(db)).toEqual({ won: 0, lost: 1, unsettled: 0, other: 0, debriefed: 0, rate: 0 });
     expect(trackRecord(db, now.rfp_id).lines.map((l) => l.rfp_id)).toEqual([real.rfp_id]);
     expect(outcomeSignals(db).has(cited.content_item_id)).toBe(false);
   });

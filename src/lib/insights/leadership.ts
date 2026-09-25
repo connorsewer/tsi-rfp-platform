@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { bid_decisions, intake_events, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
-import { latestOutcomes } from "@/lib/outcomes/signals";
+import { countedOutcomes } from "@/lib/outcomes/signals";
 import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { calendarDaysBetween, readInstant, zoneOr } from "@/lib/time/zone";
@@ -179,8 +179,9 @@ function cycleTime(db: Db, now: Date): CycleTime {
 
 function quarters(db: Db, now: Date): QuarterResult[] {
   const qs = lastQuarters(now).map((q) => ({ ...q, won: 0, lost: 0 }));
-  for (const o of latestOutcomes(db).values()) {
-    if ((o.final_outcome !== "won" && o.final_outcome !== "lost") || !o.confirmed_at) continue;
+  // Settled outcomes only, like the win rate (audit M7).
+  for (const o of countedOutcomes(db).values()) {
+    if (!o.confirmed_at) continue;
     const t = new Date(o.confirmed_at).getTime();
     const q = qs.find((x) => t >= x.start && t < x.end);
     if (q) q[o.final_outcome]++;

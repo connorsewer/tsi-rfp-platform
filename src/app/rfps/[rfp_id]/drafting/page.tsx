@@ -668,6 +668,7 @@ export default async function WriteAnswersPage({
                 linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                 runChecks={runGovernanceChecks}
                 checkingNow={checkingNow}
+                checked={checked}
                 people={roster}
                 createLink={createReviewLink.bind(null, rfp_id, item.response_item_id)}
               />

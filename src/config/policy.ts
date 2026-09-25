@@ -27,6 +27,16 @@ const pending = <T>(value: T, approver: string, note: string): PolicyValue<T> =>
   note,
 });
 
+/** A value its approver settled outside the app, recorded here with who and when (D-090 shows it as approved). */
+const approved = <T>(value: T, approver: string, at: string, note: string): PolicyValue<T> => ({
+  value,
+  status: "approved",
+  approver,
+  note,
+  approved_by: approver,
+  approved_at: at,
+});
+
 export const policy = {
   intake: {
     /** D-035. Jev's read of an inbound notice (fit, line of business, Canada, RFx type, urgency) counts at or above this. */
@@ -130,7 +140,7 @@ export const policy = {
       "OpenAI restricted until IT approval. Env vars OPENAI_SPEND_CEILING_USD / ANTHROPIC_SPEND_CEILING_USD override.",
     ),
     /** AI plan phase 1: Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
-    jev_daily_calls: pending(20000, "Connor Laughlin", "About five 150-question RFPs of drafting and checks a day. Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
+    jev_daily_calls: approved(20000, "Connor Laughlin", "2026-09-25T17:45:00Z", "About five 150-question RFPs of drafting and checks a day. Connor approved it on 25 Sep (audit H13, S4). Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
   },
 } as const;
 
