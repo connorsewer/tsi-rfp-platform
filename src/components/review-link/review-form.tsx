@@ -12,6 +12,7 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { Optional } from "@/components/tsi/form-field";
 
 const ACTIONS = [
   ["approve_accurate", "Approve as written"],
@@ -212,7 +213,7 @@ export function ReviewLinkForm({
       {wrong && action !== "" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.reason} className="text-table">
-            {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : "Reason (optional)"}
+            {action === "edit_and_approve" ? "What you changed and why" : reasonRequired ? "Reason" : <>Reason <Optional /></>}
           </label>
           <Textarea id={ids.reason} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-20 text-base pointer-fine:text-body" />
         </div>

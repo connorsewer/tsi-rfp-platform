@@ -198,7 +198,7 @@ export function RfpDetailsDialog({
               </Label>
             ))}
           </RadioGroup>
-          <FormField label={why === "duplicate" ? "Duplicate of (optional)" : "Why, for the record"}>
+          <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
             <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
           </FormField>
           {error && closing && (

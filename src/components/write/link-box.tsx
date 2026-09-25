@@ -37,7 +37,7 @@ export function LinkBox({ path, expiresAt, who }: { path: string; expiresAt?: st
         </Button>
       </div>
       <p role="status" className="text-meta text-pretty text-muted-foreground">
-        Nothing was sent. Paste it into an email or text to {who}. They answer on any device, under their own name, and the answer comes back here.
+        You send it: paste it into an email or text to {who}. They answer on any device, under their own name, and the answer comes back here.
         {expiresAt ? ` It stops working on ${formatDateTime(expiresAt)} or once they answer.` : ""} This is the only time it&rsquo;s shown.
       </p>
     </div>

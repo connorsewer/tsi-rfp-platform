@@ -272,7 +272,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
           actor={act.waitingOn?.name ?? actor}
           note={
             <>
-              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>. Nothing was sent from this app.
+              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>. You send it from your own email.
             </>
           }
         />
