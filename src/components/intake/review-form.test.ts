@@ -13,6 +13,7 @@ const item = {
   suggestedLob: null,
   lineBeside: null,
   addendumFor: { rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health", why: "It mentions Unity Health." },
+  noticeFor: null,
   convert: { rfp_name: "Addendum 1", issuer_name: "Unity Health", solicitation_number: "", rfx_type: "", due: "", due_said: null },
   fit: null,
 };
@@ -22,7 +23,7 @@ describe("Intake decision form (WO-UI-28, audit I-02)", () => {
 
   it("offers the same six outcomes as Today, none checked", () => {
     expect(html).not.toMatch(/<input[^>]*type="radio"[^>]*\schecked/);
-    for (const o of ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Close, not tracked", "Close, passed before Zoho"]) expect(html).toContain(o);
+    for (const o of ["Convert to an RFP", "Add to an RFP on file", "Route to an owner", "Park", "Close, not tracked", "Close, passed before the CRM"]) expect(html).toContain(o);
   });
 
   it("marks the RFP an addendum names, and says why submit is off", () => {

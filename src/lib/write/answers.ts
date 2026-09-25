@@ -1,6 +1,8 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, people, requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { citedPassages } from "@/lib/draft/sentences";
+import { plainText } from "@/lib/text/rich";
 import { draftVersions, openQuestionsFor } from "@/lib/draft/draft";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { routingFor } from "@/lib/draft/confidence";
@@ -157,12 +159,23 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
     approval: item ? approvalFor(db, item) : null,
     /** Null when the version has no recorded snapshot (old drafts). */
     sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank, title: s.title, trust_status: s.trust_status })) : null,
+    /** Per cited source, the passage backing the sentences that cite it: the pill's hover and the panel's highlight. */
+    passages: item ? passagesFor(db, item.response_text) : {},
     routing: item?.confidence_profile ? routingFor(item.confidence_profile, policy, { claims: item.claims.length }) : null,
     openQuestions: item ? openQuestionsFor(db, item.ai_run_id) : [],
   };
 }
 
 export type AnswerDetail = NonNullable<ReturnType<typeof answerDetail>>;
+
+const CITED = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+
+function passagesFor(db: Db, text: string): Record<string, string> {
+  const ids = [...new Set(text.match(CITED) ?? [])];
+  if (!ids.length) return {};
+  const rows = db.select({ id: content_items.content_item_id, text: content_items.content_text_or_reference }).from(content_items).where(inArray(content_items.content_item_id, ids)).all();
+  return Object.fromEntries(citedPassages(text, new Map(rows.map((r) => [r.id, plainText(r.text)] as const))));
+}
 
 /** Audit W-09. Why an answer is back with the writer: the latest send-back, as recorded. */
 export function sentBackNote(db: Db, response_item_id: string): { actor_id: string; at: string; reason: string | null } | null {

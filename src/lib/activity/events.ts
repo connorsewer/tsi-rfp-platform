@@ -29,7 +29,9 @@ const EVENT_LABEL: Record<string, string> = {
   "extraction.field_confirmed": "Field confirmed",
   "extraction.requirements_recorded": "Requirements extracted",
   "requirement_gate.disposition_recorded": "Gate disposition recorded",
-  "requirement.added": "Question added by hand",
+  "requirement.added": "Question added",
+  "requirement.compliance_reopened": "Compliance reopened by an addendum",
+  "package_item.addendum_requirements_read": "Addendum read for new questions",
   "requirement.edited": "Question corrected",
   "requirement.removed": "Question removed",
   "requirement.reworded_unlinked": "Questions marked as not the same",
@@ -77,7 +79,7 @@ const EVENT_LABEL: Record<string, string> = {
   "review_request.recorded": "Review recorded",
   "export.docx_created": "Word document exported",
   "export.xlsx_filled": "Questionnaire filled",
-  "export.zoho_csv_created": "Zoho CSV written",
+  "export.zoho_csv_created": "CRM CSV written",
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
   "content.owner_assigned": "Library owner assigned",
@@ -153,7 +155,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-012": "Summarizing library items",
   "AI-TASK-013": "Finding related words",
   "AI-TASK-014": "Meaning search",
-  "AI-TASK-015": "Reading outcome notes",
+  "AI-TASK-028": "Reading outcome notes",
   "AI-TASK-016": "Reading the whole response",
   "AI-TASK-017": "Suggesting questions for the buyer",
   "AI-TASK-029": "Finding where instructions are met",
@@ -165,7 +167,7 @@ const AI_WORK_NAME: Record<string, string> = {
 export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? "JUDGE" : task_id);
 export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? key;
 
-/** The three kinds of actor as a person reads them. Integrations are the AI gateway and Zoho. */
+/** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
 export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */

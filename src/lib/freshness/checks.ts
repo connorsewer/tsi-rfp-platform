@@ -36,11 +36,11 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
   );
   const items: FreshnessItem[] = [];
 
-  // The deadline here and in Zoho's record for the same bid are more than a day apart.
-  const zoho = db.all<{ rfp_id: string; zoho_record_id: string; zoho_number: string | null; row: string }>(
+  // The deadline here and in the CRM's record for the same bid are more than a day apart.
+  const crm = db.all<{ rfp_id: string; zoho_record_id: string; zoho_number: string | null; row: string }>(
     sql`select rfp_id, zoho_record_id, zoho_number, row from zoho_rfp_records`,
   );
-  for (const z of zoho) {
+  for (const z of crm) {
     const rfp = rfps.get(z.rfp_id);
     if (!rfp?.submission_deadline) continue;
     const cells = (typeof z.row === "string" ? JSON.parse(z.row) : z.row) as Record<string, string>;
@@ -52,7 +52,7 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
       rfp_id: rfp.rfp_id,
       rfp_name: rfpShortName(rfp),
       kind: "deadline_disagrees",
-      text: `The deadline here is ${formatDeadline(rfp.submission_deadline, null)}; Zoho${z.zoho_number ? ` (${z.zoho_number})` : ""} has ${formatDeadline(theirs, null)}.`,
+      text: `The deadline here is ${formatDeadline(rfp.submission_deadline, null)}; the CRM${z.zoho_number ? ` (${z.zoho_number})` : ""} has ${formatDeadline(theirs, null)}.`,
       href: `/rfps/${rfp.rfp_id}/extraction`,
     });
   }

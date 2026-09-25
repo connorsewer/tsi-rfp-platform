@@ -1,6 +1,6 @@
 import { label } from "@/components/rfp/labels";
 import type { Entity, LineOfBusiness, RfxType } from "@/lib/domain/enums";
-import { RFX_TYPE_ZOHO } from "@/lib/domain/enums";
+import { RFX_TYPE_CRM } from "@/lib/domain/enums";
 import { lossThemes, type LossTheme } from "@/lib/outcomes/lessons";
 import { LOSS_THEME_WORDS } from "@/lib/outcomes/loss-themes";
 import { tally, type CountedBid } from "@/lib/outcomes/outcomes";
@@ -85,7 +85,7 @@ const norm = (s: string | null | undefined) =>
 function typeNoun(t: RfxType | null): string | null {
   if (!t || t === "other") return null;
   if (t === "sources_sought") return "sources sought notices";
-  return `${RFX_TYPE_ZOHO[t]}s`;
+  return `${RFX_TYPE_CRM[t]}s`;
 }
 
 interface Group<B> {

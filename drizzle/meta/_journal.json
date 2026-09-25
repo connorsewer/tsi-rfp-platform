@@ -155,6 +155,13 @@
       "when": 1790312746705,
       "tag": "0021_judge_labels",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1790346060014,
+      "tag": "0022_onboarding",
+      "breakpoints": true
     }
   ]
 }

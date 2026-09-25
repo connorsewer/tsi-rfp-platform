@@ -4,7 +4,7 @@ import * as S from "@/lib/domain/schema";
 import { freshnessChecks } from "./checks";
 
 describe("freshnessChecks (D-088)", () => {
-  it("names a deadline Zoho disagrees with and a summary older than the files, on live RFPs only", () => {
+  it("names a deadline the CRM disagrees with and a summary older than the files, on live RFPs only", () => {
     const db = openDb(":memory:");
     const rfp = (values: Partial<typeof S.rfp_opportunities.$inferInsert>) =>
       db.insert(S.rfp_opportunities).values({ rfp_name: "Prairie Insurance RFP 26-26", issuer_name: "Prairie Insurance", ...values }).returning().get();

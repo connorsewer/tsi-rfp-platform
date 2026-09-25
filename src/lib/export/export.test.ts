@@ -10,7 +10,7 @@ import { content_items, package_items, required_artifacts, requirements, respons
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
-import { zohoCsv, zohoPreview } from "./zoho";
+import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
 import { signOffFinalQa } from "./final-qa";
@@ -159,8 +159,8 @@ describe("repeat downloads (S-04)", () => {
     expect(again).toBe(first);
     expect(count("export.docx_created")).toBe(1);
 
-    const csv = zohoCsv(db, rfp.rfp_id, "nikki.parker", { reuse: true });
-    expect(zohoCsv(db, rfp.rfp_id, "nikki.parker", { reuse: true })).toBe(csv);
+    const csv = crmCsv(db, rfp.rfp_id, "nikki.parker", { reuse: true });
+    expect(crmCsv(db, rfp.rfp_id, "nikki.parker", { reuse: true })).toBe(csv);
     expect(count("export.zoho_csv_created")).toBe(1);
 
     // A new approved version is a new export.
@@ -212,23 +212,23 @@ describe("fillQuestionnaire", () => {
   });
 });
 
-describe("zohoPreview", () => {
+describe("crmPreview", () => {
   it("maps what the template maps, marks the rest unmapped, and touches no network", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const { db, rfp } = seed([{ text: "An answer." }]);
-    const preview = zohoPreview(db, rfp.rfp_id);
+    const preview = crmPreview(db, rfp.rfp_id);
 
-    expect(preview.note).toBe("Preview only. Nothing is written to Zoho.");
+    expect(preview.note).toBe("Preview only. Nothing is written to the CRM.");
     expect(preview.rows.map((r) => r.field)).toEqual(["Name", "Issuer", "Entity", "Line of business", "RFP type", "Deadline", "State", "Decision", "Tier", "Owner", "Value"]);
-    expect(preview.rows.find((r) => r.field === "RFP type")).toMatchObject({ app_value: "not set", zoho_field: "RFP_Type" });
-    expect(preview.rows.every((r) => r.zoho_value.includes("unknown"))).toBe(true);
-    expect(preview.rows.find((r) => r.field === "Tier")).toMatchObject({ zoho_module: "RFPs", conflict_policy: "no_silent_overwrite", confirmed: false });
-    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ zoho_module: "RFPs", zoho_field: "Client_Prospect_Name" });
-    expect(preview.rows.find((r) => r.field === "Entity")).toMatchObject({ zoho_field: "Subsidiary" });
-    expect(preview.rows.find((r) => r.field === "Value")).toMatchObject({ zoho_module: "unmapped", zoho_field: "unmapped" });
+    expect(preview.rows.find((r) => r.field === "RFP type")).toMatchObject({ app_value: "not set", crm_field: "RFP_Type" });
+    expect(preview.rows.every((r) => r.crm_value.includes("unknown"))).toBe(true);
+    expect(preview.rows.find((r) => r.field === "Tier")).toMatchObject({ crm_module: "RFPs", conflict_policy: "no_silent_overwrite", confirmed: false });
+    expect(preview.rows.find((r) => r.field === "Issuer")).toMatchObject({ crm_module: "RFPs", crm_field: "Client_Prospect_Name" });
+    expect(preview.rows.find((r) => r.field === "Entity")).toMatchObject({ crm_field: "Subsidiary" });
+    expect(preview.rows.find((r) => r.field === "Value")).toMatchObject({ crm_module: "unmapped", crm_field: "unmapped" });
 
-    const csv = zohoCsv(db, rfp.rfp_id);
-    expect(fs.readFileSync(csv, "utf8").split("\n")[0]).toBe("# Preview only. Nothing is written to Zoho.");
+    const csv = crmCsv(db, rfp.rfp_id);
+    expect(fs.readFileSync(csv, "utf8").split("\n")[0]).toBe("# Preview only. Nothing is written to the CRM.");
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });
@@ -340,14 +340,14 @@ describe("submission", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
   });
 
-  it("reads Zoho's Pass as TSI withdrawing, so the RFP closes (adversarial M7)", () => {
+  it("reads the CRM's Pass as TSI withdrawing, so the RFP closes (adversarial M7)", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const pass = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Pass", final_outcome: "withdrawn", confirmed_by: "nikki.parker" });
     expect(pass.ok === true && pass.value).toMatchObject({ reconciliation_status: "aligned", final_outcome: "withdrawn" });
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("withdrawn_closed");
   });
 
-  it("reconciles the final outcome against Zoho's disposition (D-041)", () => {
+  it("reconciles the final outcome against the CRM's disposition (D-041)", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const state = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state;
     const waiting = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: null, final_outcome: "won", confirmed_by: "nikki.parker" });
@@ -437,7 +437,7 @@ describe("authorizeSubmission scope", () => {
     const { db, rfp, addItem } = seed([{ text: "Approved.", slot: { sheet: "Privacy & Security", cell: "D2" } }], { pricing: true, signed: true });
     const dir = exportDir(rfp.rfp_id);
     fs.writeFileSync(path.join(dir, "20000101-0000-responses.docx"), "an older export");
-    zohoCsv(db, rfp.rfp_id);
+    crmCsv(db, rfp.rfp_id);
     const docx = await exportApprovedDocx(db, rfp.rfp_id);
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
 

@@ -20,7 +20,7 @@ export const LANES = [
   { value: "executive_override", label: "Executive override", help: "An executive decides over the lane." },
 ] as const;
 
-/** Zoho RFP module "Reason for Pass" values (Connor's export, 2026-09-23). */
+/** The CRM's "Reason for Pass" values (Zoho's RFP module, Connor's export 2026-09-23). */
 const PASS_REASONS = ["Financially Inviable", "Services Not Offered", "RFP Requirement - TSI Can't Meet"] as const;
 
 export interface PersonOption {
@@ -204,7 +204,7 @@ export function DecisionForm({
             id={`${ids}-pass`}
             value={passReason}
             onValueChange={setPassReason}
-            placeholder="Choose the reason Zoho records"
+            placeholder="Choose the reason the CRM records"
             options={PASS_REASONS.map((r) => ({ value: r, label: r }))}
             className="max-w-sm"
           />

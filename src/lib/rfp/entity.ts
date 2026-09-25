@@ -1,7 +1,7 @@
 import { ENTITY, LINE_OF_BUSINESS, type Entity, type LineOfBusiness } from "@/lib/domain/enums";
 
 /**
- * D-041. Zoho keeps the bidding entity apart from the line of business, so the app does too.
+ * D-041. The CRM keeps the bidding entity apart from the line of business, so the app does too.
  * TSI Canada is an entity, not a line of business: a new RFP picks its line from the rest.
  * `TSI_CANADA` stays in LINE_OF_BUSINESS for library tags and older rows.
  */

@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Entity, LineOfBusiness, RfpLifecycleState, RfxType } from "@/lib/domain/enums";
 import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
@@ -10,7 +10,11 @@ import { isClosed, WENT_OUT_STATES } from "./lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
- * Settings › Import from Zoho. Reads an export of the Zoho CRM RFP module and turns each
+ * Settings › CRM, the Zoho side (D-135). The app says "CRM" everywhere a person reads it; this
+ * file is the one place that knows Zoho's export: its column heads, picklist words and Record Id.
+ * A Salesforce reader would sit beside it and produce the same plan.
+ *
+ * Reads an export of the Zoho CRM RFP module and turns each
  * record into an RFP: live bids at their stage, closed ones as outcomes and pass decisions,
  * so the pipeline, win rate and Insights read Nikki's real history.
  *
@@ -23,8 +27,12 @@ import { notPractice } from "@/lib/tour/practice-scope";
  */
 
 export const ZOHO_IMPORT_ACTOR = "zoho.import";
-/** The next action on a decision this importer wrote; how a re-import finds its own rows. */
-const IMPORTED_DECISION = "Recorded in Zoho";
+/**
+ * The next action on a decision this importer wrote; how a re-import finds its own rows. Rows
+ * written before D-135 say "Recorded in Zoho", so a re-import finds both and rewrites them.
+ */
+const IMPORTED_DECISION = "Recorded in the CRM";
+const IMPORTED_DECISIONS = [IMPORTED_DECISION, "Recorded in Zoho"];
 
 export interface ZohoRow {
   /** Header (trimmed) -> cell text, every column the export has. */
@@ -64,7 +72,7 @@ export interface ZohoRecord {
 }
 
 /** Where a Zoho record lands in the app. */
-export interface ZohoPlacement {
+export interface CrmPlacement {
   lifecycle_state: RfpLifecycleState;
   decision_state: "not_started" | "pursue" | "no_pursue";
   submission_state: "not_started" | "preparing" | "confirmed";
@@ -73,19 +81,19 @@ export interface ZohoPlacement {
   stage: string;
 }
 
-export type ZohoAction = "new" | "update" | "unchanged" | "skip";
+export type CrmImportAction = "new" | "update" | "unchanged" | "skip";
 
-export interface ZohoPlanRow {
+export interface CrmImportPlanRow {
   line: number;
   record_id: string;
-  zoho_number: string | null;
+  crm_number: string | null;
   name: string;
   issuer: string;
-  zoho_status: string;
-  action: ZohoAction;
+  crm_status: string;
+  action: CrmImportAction;
   /** Why a row is skipped, or what an update leaves alone. */
   note: string | null;
-  placement: ZohoPlacement | null;
+  placement: CrmPlacement | null;
   /** The app RFP this record updates. */
   rfp_id: string | null;
   /** True when the app RFP has its own work, so Zoho only fills blanks. */
@@ -97,9 +105,9 @@ export interface ZohoPlanRow {
   record: ZohoRecord | null;
 }
 
-export interface ZohoPlan {
-  rows: ZohoPlanRow[];
-  counts: Record<ZohoAction, number>;
+export interface CrmImportPlan {
+  rows: CrmImportPlanRow[];
+  counts: Record<CrmImportAction, number>;
   /** Live bids, submitted awaiting outcome, won, lost, passed, cancelled: what the pipeline will show. */
   by_stage: Array<{ stage: string; count: number }>;
   /** Names on the export not in People yet; import adds them so leads and analysts show. */
@@ -247,10 +255,10 @@ export function toRecord(row: ZohoRow): ZohoRecord | null {
  * over a status left behind (a "Draft with Sales" row later marked Pass was passed). A record
  * with neither is new and untriaged. Null only for a status this code doesn't know.
  */
-export function placeZohoRecord(r: Pick<ZohoRecord, "status" | "disposition">): ZohoPlacement | null {
+export function placeZohoRecord(r: Pick<ZohoRecord, "status" | "disposition">): CrmPlacement | null {
   const status = r.status?.toLowerCase() ?? "";
   const disposition = r.disposition?.toLowerCase() ?? "";
-  const closed = (lifecycle_state: RfpLifecycleState, final_outcome: ZohoPlacement["final_outcome"], stage: string): ZohoPlacement => ({
+  const closed = (lifecycle_state: RfpLifecycleState, final_outcome: CrmPlacement["final_outcome"], stage: string): CrmPlacement => ({
     lifecycle_state,
     decision_state: "pursue",
     submission_state: "confirmed",
@@ -301,7 +309,7 @@ const FORWARD_TO = WENT_OUT_STATES;
  * D-087. Zoho may move an RFP worked in the app forward to submitted, won or lost, never back.
  * A closed RFP stays as it is: a hand close, or an outcome recorded in the app, is the app's word.
  */
-export function zohoMovesForward(current: string, p: Pick<ZohoPlacement, "lifecycle_state">): boolean {
+export function crmMovesForward(current: string, p: Pick<CrmPlacement, "lifecycle_state">): boolean {
   return FORWARD_TO.has(p.lifecycle_state) && !isClosed(current) && current !== p.lifecycle_state;
 }
 
@@ -328,8 +336,8 @@ export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: s
 const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
 
 /** Read-only. What importing these rows would do, row by row. */
-export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): ZohoPlan {
-  // D-132: a Zoho record never matches a practice RFP, even one named the same.
+export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): CrmImportPlan {
+  // D-132: a CRM record never matches a practice RFP, even one named the same.
   const rfps = db.select().from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all();
   const byZoho = new Map(rfps.filter((r) => r.zoho_rfp_record_id).map((r) => [r.zoho_rfp_record_id as string, r] as const));
   const bySolicitation = new Map<string, (typeof rfps)[number] | null>();
@@ -351,22 +359,22 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
 
   const seen = new Set<string>();
   const newPeople = new Set<string>();
-  const out: ZohoPlanRow[] = rows.map((row) => {
+  const out: CrmImportPlanRow[] = rows.map((row) => {
     const record = toRecord(row);
     const base = {
       line: row.line,
       record_id: row.cells[COL.record_id] ?? "",
-      zoho_number: row.cells[COL.zoho_number] ?? null,
+      crm_number: row.cells[COL.zoho_number] ?? null,
       name: row.cells[COL.rfp_name] ?? "(no name)",
       issuer: row.cells[COL.issuer] ?? "",
-      zoho_status: [row.cells[COL.status], row.cells[COL.disposition]].filter(Boolean).join(" · ") || "(none)",
+      crm_status: [row.cells[COL.status], row.cells[COL.disposition]].filter(Boolean).join(" · ") || "(none)",
     };
-    const skip = (note: string): ZohoPlanRow => ({ ...base, action: "skip", note, placement: null, rfp_id: null, app_owned: false, record: null });
+    const skip = (note: string): CrmImportPlanRow => ({ ...base, action: "skip", note, placement: null, rfp_id: null, app_owned: false, record: null });
     if (!record) return skip("No Record Id or RFP name");
     if (seen.has(record.record_id)) return skip("Same Record Id as an earlier row");
     seen.add(record.record_id);
     const placement = placeZohoRecord(record);
-    if (!placement) return skip(`Zoho status "${record.status}" isn't one this import knows`);
+    if (!placement) return skip(`The CRM status "${record.status}" isn't one this import knows`);
 
     for (const name of [record.proposal_lead, record.analyst, record.record_owner]) {
       if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);
@@ -386,16 +394,16 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     if (!existing) return { ...base, action: "new", note: null, placement, rfp_id: null, app_owned: false, record };
 
     const app_owned = worked.has(existing.rfp_id);
-    const moves_forward = app_owned && zohoMovesForward(existing.lifecycle_state, placement);
+    const moves_forward = app_owned && crmMovesForward(existing.lifecycle_state, placement);
     const prev = imported.get(record.record_id);
     const same = prev && prev.rfp_id === existing.rfp_id && JSON.stringify(prev.row) === JSON.stringify(record.row);
     if (same && !moves_forward) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, record };
     const note = [
       duplicate_rfp_id ? `Links to "${existing.rfp_name}", worked in the app; the copy an earlier import added closes as a duplicate` : null,
       moves_forward
-        ? `Has work in the app: Zoho moves it to ${placement.stage.toLowerCase()} and fills blank fields only`
+        ? `Has work in the app: the CRM moves it to ${placement.stage.toLowerCase()} and fills blank fields only`
         : app_owned
-          ? `Matches "${existing.rfp_name}", which has work in the app: Zoho fills blank fields only; its stage and outcome stay`
+          ? `Matches "${existing.rfp_name}", which has work in the app: the CRM fills blank fields only; its stage and outcome stay`
           : byZoho.has(record.record_id)
             ? null
             : `Matches "${existing.rfp_name}" already in the app`,
@@ -405,7 +413,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, record };
   });
 
-  const counts: Record<ZohoAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
+  const counts: Record<CrmImportAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
   const stages = new Map<string, number>();
   for (const r of out) {
     counts[r.action]++;
@@ -423,7 +431,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   };
 }
 
-export interface ZohoImportResult {
+export interface CrmImportResult {
   created: number;
   updated: number;
   unchanged: number;
@@ -435,7 +443,7 @@ export interface ZohoImportResult {
  * Writes the plan in one transaction. Re-plans first, so what's written matches the database
  * as it is now, not as it was when the preview was drawn.
  */
-export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: string, headers: readonly string[] = []): ZohoImportResult {
+export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: string, headers: readonly string[] = []): CrmImportResult {
   return db.transaction((tx) => {
     const plan = planZohoImport(tx as unknown as Db, rows, headers);
     const at = new Date().toISOString();
@@ -476,7 +484,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
         submission_timezone: r.submission_timezone,
         submission_method: r.submission_method,
         estimated_total_value_usd: r.tcv_usd,
-        value_source: r.tcv_usd === null ? null : "Zoho TCV",
+        value_source: r.tcv_usd === null ? null : "CRM TCV",
         complexity_candidate: r.complexity,
       };
       const state = {
@@ -519,7 +527,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
               actor_id,
               previous_state: current.lifecycle_state,
               new_state: p.lifecycle_state,
-              reason: `Zoho says ${row.zoho_status}`,
+              reason: `The CRM says ${row.crm_status}`,
               metadata: { via: "zoho_import", zoho_record_id: r.record_id },
             })
             .run();
@@ -573,7 +581,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
 function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: string, at: string) {
   const dup = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, dup_id)).get();
   if (!dup) return;
-  db.delete(bid_decisions).where(sql`${bid_decisions.rfp_id} = ${dup_id} and ${bid_decisions.next_action} = ${IMPORTED_DECISION}`).run();
+  db.delete(bid_decisions).where(and(eq(bid_decisions.rfp_id, dup_id), inArray(bid_decisions.next_action, IMPORTED_DECISIONS))).run();
   db.delete(outcome_records).where(sql`${outcome_records.rfp_id} = ${dup_id} and ${outcome_records.confirmed_by} = ${ZOHO_IMPORT_ACTOR}`).run();
   db.update(rfp_opportunities)
     .set({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null, next_action: null, blocker: null, updated_at: at })
@@ -588,7 +596,7 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
       actor_id,
       previous_state: dup.lifecycle_state,
       new_state: "cancelled_closed",
-      reason: "It's a duplicate: the Zoho record belongs to the RFP worked in the app",
+      reason: "It's a duplicate: the CRM record belongs to the RFP worked in the app",
       metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
     })
     .run();
@@ -598,11 +606,11 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
  * The imported pursue or pass decision, and the outcome for a closed bid. Rows this importer
  * wrote before are replaced, so a re-import follows Zoho; a person's own rows are never touched.
  */
-function writeDecisionAndOutcome(db: Db, rfp_id: string, r: ZohoRecord, p: ZohoPlacement, owner: string | null, at: string) {
+function writeDecisionAndOutcome(db: Db, rfp_id: string, r: ZohoRecord, p: CrmPlacement, owner: string | null, at: string) {
   const count = (table: "bid_decisions" | "outcome_records") =>
     db.all<{ n: number }>(sql`select count(*) as n from ${sql.identifier(table)} where rfp_id = ${rfp_id}`)[0]?.n ?? 0;
   db.delete(bid_decisions)
-    .where(sql`${bid_decisions.rfp_id} = ${rfp_id} and ${bid_decisions.next_action} = ${IMPORTED_DECISION}`)
+    .where(and(eq(bid_decisions.rfp_id, rfp_id), inArray(bid_decisions.next_action, IMPORTED_DECISIONS)))
     .run();
   const hasPersonDecision = count("bid_decisions") > 0;
   if (!hasPersonDecision && p.decision_state !== "not_started") {
@@ -616,9 +624,9 @@ function writeDecisionAndOutcome(db: Db, rfp_id: string, r: ZohoRecord, p: ZohoP
         rationale:
           p.decision_state === "no_pursue"
             ? r.reason_for_pass
-              ? `Reason for pass: ${r.reason_for_pass}. Passed in Zoho.`
-              : "Passed in Zoho."
-            : "Pursued in Zoho, before this app.",
+              ? `Reason for pass: ${r.reason_for_pass}. Passed in the CRM.`
+              : "Passed in the CRM."
+            : "Pursued in the CRM, before this app.",
         system_recommendation: p.decision_state,
         next_action: IMPORTED_DECISION,
       })

@@ -1,5 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
+import { FirstDraftsNote } from "@/components/decide/first-drafts-note";
 import { DecisionForm } from "@/components/decide/decision-form";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
@@ -145,6 +146,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
               assignedTier={tier}
               held={!!kickoffAnswers(db, rfpId)}
               submit={submitTierAndPlan}
+              firstDrafts={<FirstDraftsNote db={db} rfpId={rfpId} />}
             />
           </div>
         </Context>

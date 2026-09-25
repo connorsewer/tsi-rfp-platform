@@ -40,7 +40,7 @@ import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { checkedVersions } from "@/lib/governance/run";
-import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
+import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
@@ -217,7 +217,7 @@ function subjectTail(subject: string): string {
   return i > 0 && i < 40 ? subject.slice(i + 2) : subject;
 }
 
-const FRESHNESS_WORDS = { deadline_disagrees: "deadline differs from Zoho", summary_before_files: "decision summary predates files" } as const;
+const FRESHNESS_WORDS = { deadline_disagrees: "deadline differs from the CRM", summary_before_files: "decision summary predates files" } as const;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ------------------------------------------------------------------ order
@@ -261,7 +261,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
 
-  // Zoho-imported bids with no work here are pipeline, not a to-do list (zoho-tracked.ts).
+  // CRM-imported bids with no work here are pipeline, not a to-do list (crm-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
   // D-132: someone's practice RFP is on their Today only.
   const hidden = hiddenPractice(db, viewer.ids);

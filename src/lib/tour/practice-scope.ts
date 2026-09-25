@@ -4,7 +4,7 @@ import type { Db } from "@/lib/domain/db";
 
 /**
  * D-132. Practice RFPs stay out of every shared view: other people's lists and Today, Insights,
- * outcomes, the Zoho and intake matchers, the library's usage and learning, retrieval, evals and
+ * outcomes, the CRM and intake matchers, the library's usage and learning, retrieval, evals and
  * agents. Only the person who made one sees it, in their own RFPs, Today and ⌘K.
  */
 

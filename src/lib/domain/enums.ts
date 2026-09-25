@@ -20,8 +20,8 @@ export const LINE_OF_BUSINESS = [
 export type LineOfBusiness = (typeof LINE_OF_BUSINESS)[number];
 
 /**
- * D-041. The legal entity that bids, Zoho's "Entity" (Subsidiary) picklist. Kept apart
- * from the line of business, as Zoho keeps it: a TSI Canada bid is still ARM work.
+ * D-041. The legal entity that bids, the CRM's "Entity" (Subsidiary) picklist. Kept apart
+ * from the line of business, as the CRM keeps it: a TSI Canada bid is still ARM work.
  */
 export const ENTITY = ["TSI", "TSI_CANADA", "DEBTNEXT", "UAS", "VETVANTAGE"] as const;
 export type Entity = (typeof ENTITY)[number];
@@ -115,11 +115,11 @@ export const PACKAGE_COMPLETENESS_STATE = [
   "complete_attested",
 ] as const;
 export const STRATEGIC_VALUE = ["unknown", "low", "moderate", "high", "critical"] as const;
-/** D-041, set-aside M15: Zoho's RFP Type picklist, kept on the RFP for the Zoho export. */
+/** D-041, set-aside M15: the CRM's RFP Type picklist, kept on the RFP for the CRM export. */
 export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_sought", "other"] as const;
 export type RfxType = (typeof RFX_TYPE)[number];
-/** Zoho's own words for each, in its picklist's order. */
-export const RFX_TYPE_ZOHO: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
+/** The CRM's own words for each, in its picklist's order. */
+export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
 export const COMPLEXITY = ["unknown", "low", "moderate", "high", "exceptional"] as const;
 export const SUPPORT_TIER = ["white_glove", "standard", "automated"] as const;
 export const RFP_LIFECYCLE_STATE = [
@@ -384,10 +384,10 @@ export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelle
 /** Workflow event types in use. The column is free text; new modules add here first (day-1 review S3). */
 export const WORKFLOW_EVENT_TYPES = [
   "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted", "intake_event.added_to_rfp",
-  "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.text_extracted", "package.inventory_recorded",
+  "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.text_extracted", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
+  "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",

@@ -43,6 +43,19 @@ export const MODEL_CALL_TIMEOUT_MS = 120_000;
 export const TIER_TIMEOUT_MS: Record<ModelTier, number> = { fast: 600_000, reasoning: 180_000 };
 /** One retry on a transient provider error, not the SDK's default two: a stalled tab costs more than a lost call. */
 export const MODEL_CALL_MAX_RETRIES = 1;
+/**
+ * D-128. Every call of one task opens with the same instructions and output schema, and Draft all
+ * makes eighty of them in a row. Anthropic caches that prefix when asked (a breakpoint on the
+ * instructions; the schema's tool definition sits before them in the prefix), and OpenAI caches it
+ * on its own, steadier when calls share a cache key. A prefix under the provider's minimum is simply
+ * not cached. Nothing about the answer changes; the read is billed at the cache price.
+ */
+export function cachedCall(provider: string, task_id: string, system: string) {
+  if (provider === "anthropic") return { instructions: { role: "system" as const, content: system, providerOptions: { anthropic: { cacheControl: { type: "ephemeral" as const } } } } };
+  if (provider === "openai") return { instructions: system, providerOptions: { openai: { promptCacheKey: `tsi-rfx-${task_id}` } } };
+  return { instructions: system };
+}
+
 export const callLimits = (timeoutMs = MODEL_CALL_TIMEOUT_MS) => ({ abortSignal: AbortSignal.timeout(timeoutMs), maxRetries: MODEL_CALL_MAX_RETRIES });
 
 function sha256(text: string): string {
@@ -99,14 +112,20 @@ export async function generate<TInput, TOutput>(
   const model = resolveModel(provider, modelId);
 
   let object: TOutput | undefined;
-  let usage = { input: 0, output: 0 };
+  let usage = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
   let status: "ok" | "cannot_complete_safely" | "schema_invalid" | "error" = "ok";
   let errorMessage: string | undefined;
 
   // A failed schema attempt was still billed; its tokens count toward cost and the ceiling (audit A16).
-  const addUsage = (u: { inputTokens?: number; outputTokens?: number } | undefined) => {
-    usage = { input: usage.input + (u?.inputTokens ?? 0), output: usage.output + (u?.outputTokens ?? 0) };
+  const addUsage = (u: { inputTokens?: number; outputTokens?: number; inputTokenDetails?: { cacheReadTokens?: number; cacheWriteTokens?: number } } | undefined) => {
+    usage = {
+      input: usage.input + (u?.inputTokens ?? 0),
+      output: usage.output + (u?.outputTokens ?? 0),
+      cache_read: usage.cache_read + (u?.inputTokenDetails?.cacheReadTokens ?? 0),
+      cache_write: usage.cache_write + (u?.inputTokenDetails?.cacheWriteTokens ?? 0),
+    };
   };
+  const cached = cachedCall(provider, task.id, system);
   const describe = (err: unknown) =>
     err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")
       ? `no answer within ${TIER_TIMEOUT_MS[task.tier] / 1000} seconds`
@@ -116,7 +135,7 @@ export async function generate<TInput, TOutput>(
 
   const t0 = performance.now();
   try {
-    const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: user, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
+    const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: user, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
     object = result.object;
     addUsage(result.usage);
   } catch (err) {
@@ -125,7 +144,7 @@ export async function generate<TInput, TOutput>(
       const validationMessage = err.cause instanceof Error ? err.cause.message : String(err.cause ?? err.message);
       try {
         const retryUser = `${user}\n\nYour previous response failed schema validation: ${validationMessage}\nReturn valid JSON only, matching the declared schema exactly.`;
-        const result = await generateObject({ model, schema: task.outputSchema, instructions: system, prompt: retryUser, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
+        const result = await generateObject({ model, schema: task.outputSchema, ...cached, prompt: retryUser, temperature: task.temperature, ...callLimits(TIER_TIMEOUT_MS[task.tier]) });
         object = result.object;
         addUsage(result.usage);
       } catch (err2) {
@@ -143,7 +162,7 @@ export async function generate<TInput, TOutput>(
   if (status === "ok" && reportedCannotComplete(object)) status = "cannot_complete_safely";
 
   const billed = usage.input + usage.output > 0;
-  const costUsd = status === "error" && !billed ? null : actualCostUsd(usage.input, usage.output, price);
+  const costUsd = status === "error" && !billed ? null : actualCostUsd(usage.input, usage.output, price, { read: usage.cache_read, write: usage.cache_write });
   const ai_run_id = randomUUID();
 
   await db.insert(ai_runs).values({
@@ -166,7 +185,8 @@ export async function generate<TInput, TOutput>(
     cost_usd: costUsd,
     latency_ms: latencyMs,
     status,
-    output: { result: object ?? null, injection_hints: injectionHints },
+    // D-128: what the prompt cache saved, beside the output (no column: it is telemetry, not a record).
+    output: { result: object ?? null, injection_hints: injectionHints, ...(usage.cache_read || usage.cache_write ? { cache: { read: usage.cache_read, write: usage.cache_write } } : {}) },
     error: errorMessage ?? null,
   });
 

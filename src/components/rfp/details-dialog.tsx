@@ -58,9 +58,9 @@ export interface RfpDetailsValues {
   submission_deadline: string;
   submission_timezone: string;
   questions_deadline: string;
-  /** Zoho's RFP Type (set-aside M15); blank when nobody said. */
+  /** The CRM's RFP Type (set-aside M15); blank when nobody said. */
   rfx_type: string;
-  /** AE-2: the fields that used to come only from Zoho. Choice fields hold the enum value. */
+  /** AE-2: the fields that used to come only from the CRM. Choice fields hold the enum value. */
   account_type: string;
   /** Dollars as a plain number ("1200000"), blank when unknown. */
   estimated_annual_value: string;
@@ -75,7 +75,7 @@ export interface RfpDetailsValues {
 
 /**
  * The RFP's own details, fixed in place from the header: a typo in the name, a due date
- * that moved, the wrong line or entity. Extraction and Zoho fill them first; a person
+ * that moved, the wrong line or entity. Extraction and the CRM import fill them first; a person
  * corrects them here, and the change is recorded under their name.
  */
 type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
@@ -165,7 +165,7 @@ export function RfpDetailsDialog({
           >
             <DialogHeader>
               <DialogTitle>RFP details</DialogTitle>
-              <DialogDescription>Recorded under your name. A later Zoho import won&rsquo;t overwrite what you set here.</DialogDescription>
+              <DialogDescription>Recorded under your name. A later CRM import won&rsquo;t overwrite what you set here.</DialogDescription>
             </DialogHeader>
             <FormField label="Name">
               <Input {...text("rfp_name")} autoComplete="off" />
@@ -196,7 +196,7 @@ export function RfpDetailsDialog({
                 <ChoiceSelect value={v.rfx_type} onValueChange={set("rfx_type")} placeholder="Not set" options={RFX_TYPE_OPTIONS} />
               </FormField>
             </div>
-            {/* AE-2: the deal fields Zoho used to be the only source of. */}
+            {/* AE-2: the deal fields the CRM used to be the only source of. */}
             <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
               <FormField label="Account type">
                 <ChoiceSelect value={v.account_type} onValueChange={set("account_type")} options={choices(ACCOUNT_TYPE)} />

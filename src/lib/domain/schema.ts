@@ -97,7 +97,7 @@ export const onboarding = sqliteTable("onboarding", {
 });
 
 /**
- * D-132. A practice RFP made for one person from the app. It stays out of Insights, Zoho,
+ * D-132. A practice RFP made for one person from the app. It stays out of Insights, CRM matching,
  * outcomes, the library's learning and everyone else's lists. Starting over retires it and
  * makes a new one; nothing is deleted.
  */
@@ -167,9 +167,9 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   account_id: text(),
   account_type: text({ enum: E.ACCOUNT_TYPE }).notNull().default("unknown"),
   line_of_business: text({ enum: E.LINE_OF_BUSINESS }).notNull().default("OTHER"),
-  /** D-041. Zoho's Entity. Null on rows the backfill couldn't place. */
+  /** D-041. The CRM's Entity. Null on rows the backfill couldn't place. */
   entity: text({ enum: E.ENTITY }),
-  /** Set-aside M15. Zoho's RFP Type; from the intake read, the Zoho import or a person. Null when nobody said. */
+  /** Set-aside M15. The CRM's RFP Type; from the intake read, the CRM import or a person. Null when nobody said. */
   rfx_type: text({ enum: E.RFX_TYPE }),
   service_scope: json<string[]>().notNull().default([]),
   opportunity_owner_id: text(),
@@ -975,9 +975,11 @@ export const outcome_records = sqliteTable("outcome_records", {
 });
 
 /**
- * The Zoho RFP module row an RFP came from, as last imported (Settings › Import from Zoho).
- * Zoho keeps fields the app has no column for (its own number, status, submission date,
- * pass reason, TCV); the pipeline view reads them here. One row per Zoho record id.
+ * The CRM's RFP record an RFP came from, as last imported (Settings › CRM).
+ * The CRM keeps fields the app has no column for (its own number, status, submission date,
+ * pass reason, TCV); the pipeline view reads them here. One row per CRM record id.
+ * D-135: stored names keep "zoho" (this table, `zoho_*` columns on rfp_opportunities); the
+ * app says "CRM" everywhere a person reads it. Renaming storage would rewrite live rows.
  */
 export const zoho_rfp_records = sqliteTable(
   "zoho_rfp_records",
@@ -992,7 +994,7 @@ export const zoho_rfp_records = sqliteTable(
     tcv_usd: real(),
     analyst: text(),
     proposal_lead: text(),
-    /** The whole row, header -> cell text, so nothing Zoho said is lost. */
+    /** The whole row, header -> cell text, so nothing the CRM said is lost. */
     row: json<Record<string, string>>().notNull().default({}),
     zoho_modified_at: text(),
     imported_at: now().notNull(),

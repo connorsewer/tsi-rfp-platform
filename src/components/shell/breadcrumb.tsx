@@ -27,7 +27,7 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
   return showSub ? [{ ...head, last: false }, { label: sub!.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
 }
 
-/** Audit SH-03: Policy is a Settings view, so it crumbs as Settings › Policy like Agents and Zoho. */
+/** Audit SH-03: Policy is a Settings view, so it crumbs as Settings › Policy like Agents and CRM. */
 function settingsPlace(segments: string[]): Crumb[] | null {
   return segments[0] === "policy" ? [{ label: "Settings", href: "/settings", last: false }, { label: "Policy", href: "/policy", last: true }] : null;
 }

@@ -7,23 +7,30 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
 import { useKeys } from "@/components/shell/keymap";
 import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
+import { citePassage } from "@/components/evidence/cited-passage";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
 
 /** A citation pill: the source's rank in the frozen set. Opens it in the evidence panel. */
-export function CitationRef({ target, responseItemId, className }: { target: CitationTarget; responseItemId: string; className?: string }) {
+export function CitationRef({ target, responseItemId, className, passage }: { target: CitationTarget; responseItemId: string; className?: string; passage?: string }) {
   const [ev, setEv] = useQueryState("ev");
+  const tip = useId();
   const ref = itemRef(target.content_item_id, responseItemId);
   const active = ev === ref;
   const name = target.rank !== null ? `Source ${target.rank}` : "A source added after drafting";
   return (
     <button
       type="button"
-      onClick={() => void setEv(ref)}
+      onClick={() => {
+        // Gaps review small fix: the panel marks the passage this pill stands for.
+        citePassage(target.content_item_id, passage);
+        void setEv(ref);
+      }}
       aria-label={`${name}. Open in the evidence panel`}
+      aria-describedby={passage ? tip : undefined}
       aria-pressed={active}
       className={cn(
-        "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
+        "group/cite relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
         "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:focus-ring",
         target.rank === null && "text-tertiary italic",
         active && "border-link bg-selection text-link",
@@ -31,6 +38,15 @@ export function CitationRef({ target, responseItemId, className }: { target: Cit
       )}
     >
       {target.rank ?? "source"}
+      {passage && (
+        <span
+          id={tip}
+          role="tooltip"
+          className="pointer-events-none invisible absolute top-full right-0 z-20 mt-1.5 w-max max-w-72 rounded-md bg-foreground px-3 py-1.5 text-left text-meta leading-5 font-normal whitespace-normal text-background not-italic opacity-0 shadow-raised transition-opacity group-hover/cite:visible group-hover/cite:opacity-100 group-focus-visible/cite:visible group-focus-visible/cite:opacity-100"
+        >
+          “{passage.length > 220 ? `${passage.slice(0, 219).trimEnd()}…` : passage}”
+        </span>
+      )}
     </button>
   );
 }
@@ -46,6 +62,8 @@ export interface BodyProps {
   responseItemId: string;
   sourceSet: Array<{ content_item_id: string; rank: number }> | null;
   flagged: Array<{ phrase: string; tone: MarkTone; detail?: string }>;
+  /** Per cited source, the passage backing the sentences that cite it (answerDetail). */
+  passages?: Record<string, string>;
 }
 
 /**
@@ -53,7 +71,7 @@ export interface BodyProps {
  * phrases carry a mark when the claim appears verbatim. Opens the first cited source
  * in the evidence panel when nothing is open yet, and owns 1 to 9.
  */
-export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyProps) {
+export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages }: BodyProps) {
   const [ev, setEv] = useQueryState("ev");
   const order = useMemo(() => citationOrder(mapCitationMarkers(text, sourceSet)), [text, sourceSet]);
   const opened = useRef<string | null>(null);
@@ -66,9 +84,11 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
     if (!window.matchMedia("(min-width: 1280px)").matches) return;
     const first = order.find((t) => t.rank !== null) ?? order[0] ?? (citedIds(text)[0] ? { content_item_id: citedIds(text)[0] } : null);
     if (!ev || (ev.startsWith("item:") && !ev.endsWith(`:${responseItemId}`))) {
-      if (first) void setEv(itemRef(first.content_item_id, responseItemId), { history: "replace" });
+      if (!first) return;
+      citePassage(first.content_item_id, passages?.[first.content_item_id]);
+      void setEv(itemRef(first.content_item_id, responseItemId), { history: "replace" });
     }
-  }, [responseItemId, order, text, ev, setEv]);
+  }, [responseItemId, order, text, ev, setEv, passages]);
 
   // 1 to 9 open citation N. They shadow the stage digits while an answer is open, even past the last citation.
   useKeys(
@@ -77,7 +97,9 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
       label: i === 0 ? "Open a citation (1 to 9)" : undefined,
       run: () => {
         const hit = order.find((o) => o.rank === i + 1) ?? order[i];
-        if (hit) void setEv(itemRef(hit.content_item_id, responseItemId));
+        if (!hit) return;
+        citePassage(hit.content_item_id, passages?.[hit.content_item_id]);
+        void setEv(itemRef(hit.content_item_id, responseItemId));
       },
     })),
     { group: "Draft › Answers" },
@@ -102,7 +124,7 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
             <span key={t.content_item_id}>
               {/* Design audit RF-23: "Source 1, Source 3" to a screen reader, not "13". */}
               {n > 0 && <span className="sr-only">, </span>}
-              <CitationRef target={t} responseItemId={responseItemId} />
+              <CitationRef target={t} responseItemId={responseItemId} passage={passages?.[t.content_item_id]} />
             </span>
           ))}
         </span>

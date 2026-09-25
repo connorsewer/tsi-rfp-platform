@@ -6,7 +6,7 @@ import { peopleWhoLeft } from "@/lib/people/directory";
 import type { FitHistory, FitText } from "@/lib/radar/fit";
 import { intakeFit, loadFitHistory } from "@/lib/radar/history";
 import { RFP_LINES } from "@/lib/rfp/entity";
-import { addendumTarget, type AddendumTarget } from "./addenda";
+import { addendumTarget, noticeTarget, type AddendumTarget } from "./addenda";
 import { classificationFailures, intakeDetail, intakeRfxType, routedOwners, stagedText, type IntakeEventRow } from "./intake";
 import { intakePrefill } from "./prefill";
 import { suggestedOutcome, ADD_TO_RFP_OUTCOME } from "./outcomes";
@@ -82,7 +82,7 @@ export function intakeList(db: Db): IntakeListRow[] {
     open: !r.review_outcome,
     fit:
       // The same items the decision form reads it for: open, read, not a duplicate, not an addendum to an RFP on file.
-      !r.review_outcome && r.classification !== "unclassified" && !failures.has(r.intake_event_id) && !r.duplicate_of_intake_event_id && !addendumTarget(db, r)
+      !r.review_outcome && r.classification !== "unclassified" && !failures.has(r.intake_event_id) && !r.duplicate_of_intake_event_id && !addendumTarget(db, r) && !noticeTarget(db, r)
         ? intakeFit(history, {
             issuer_name: issuerFromSender(r.sender_name ?? r.source_name ?? ""),
             suggested_line: r.recommended_line_of_business,
@@ -141,6 +141,8 @@ export interface IntakeDecisionItem {
   lineBeside: string | null;
   /** The open RFP this reads as an addendum to, when it does. */
   addendumFor: AddendumTarget | null;
+  /** D-126: the RFP waiting on its result that this reads as the award or regret notice for. */
+  noticeFor: AddendumTarget | null;
   /** Prefill for Convert to an RFP. AI plan 3.5: everything intake read, each a suggestion the person keeps or edits. */
   convert: {
     rfp_name: string;
@@ -161,20 +163,22 @@ export interface IntakeDecisionItem {
 export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean, history?: FitHistory): IntakeDecisionItem {
   const read = row.classification !== "unclassified" && !failed;
   const addendumFor = addendumTarget(db, row);
+  const noticeFor = addendumFor ? null : noticeTarget(db, row);
   const beside = read && row.recommended_line_of_business === "TSI_CANADA" ? lineBeside(db, row.intake_event_id) : null;
   const issuer_name = issuerFromSender(row.sender_name ?? row.source_name ?? "");
   const rfx_type = read ? intakeRfxType(db, row.intake_event_id) : null;
   return {
     id: row.intake_event_id,
     subject: row.subject_line ?? "No subject",
-    // A named RFP outranks the classifier: an addendum is never a new opportunity.
-    suggestedOutcome: addendumFor ? ADD_TO_RFP_OUTCOME : read ? suggestedOutcome(row.recommended_action) : null,
+    // A named RFP outranks the classifier: an addendum or an award notice is never a new opportunity.
+    suggestedOutcome: addendumFor || noticeFor ? ADD_TO_RFP_OUTCOME : read ? suggestedOutcome(row.recommended_action) : null,
     suggestedLob: read ? row.recommended_line_of_business : null,
     lineBeside: beside,
     addendumFor,
+    noticeFor,
     convert: convertPrefill(db, row, issuer_name, rfx_type),
     fit:
-      read && !addendumFor && !row.duplicate_of_intake_event_id && !row.review_outcome
+      read && !addendumFor && !noticeFor && !row.duplicate_of_intake_event_id && !row.review_outcome
         ? intakeFit(history ?? loadFitHistory(db), { issuer_name, suggested_line: row.recommended_line_of_business, line_beside: beside, rfx_type })
         : null,
   };

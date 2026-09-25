@@ -83,3 +83,21 @@ export function bestPassage(sentence: string, source: string, size = PASSAGE_CHA
 export const NEW_TEXT_OVERLAP = 0.4;
 
 export const isNewText = (bestOverlap: number) => bestOverlap < NEW_TEXT_OVERLAP;
+
+/**
+ * Gaps review small fix (citation hover). Per cited source, the passage that backs the sentences
+ * citing it: those sentences read together against the source, as the check reads them. Pure, so
+ * Write shows it on the pill and the evidence panel highlights the same words.
+ */
+export function citedPassages(md: string, sources: ReadonlyMap<string, string>, size = 240): Map<string, string> {
+  const out = new Map<string, string>();
+  // A marker after the full stop belongs to the sentence before it.
+  const pieces = proseText(md).split(/(?<=[.!?\]])\s+(?!\[)|\n+/);
+  for (const [id, source] of sources) {
+    const citing = pieces.filter((p) => p.toLowerCase().includes(id.toLowerCase())).map((p) => p.replace(MARKER, "").trim());
+    if (!citing.length || !source.trim()) continue;
+    const passage = bestPassage(citing.join(" "), source, size);
+    if (passage.overlap > 0) out.set(id, passage.text.trim());
+  }
+  return out;
+}

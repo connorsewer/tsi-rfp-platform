@@ -18,7 +18,7 @@ import {
   routedOwners,
 } from "./intake";
 import { seedIntakeQueue } from "./seed";
-import { addendumTarget, addIntakeToRfp } from "./addenda";
+import { addendumTarget, addIntakeToRfp, noticeTarget, noticeText } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
 import { decisionItem, intakeList, issuerFromSender, routeChoices } from "./intake-view";
 
@@ -380,6 +380,34 @@ describe("addenda (audit I-02)", () => {
     expect(db.select().from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).all().map((p) => p.original_filename)).toEqual(["Addendum 1.txt"]);
     expect(db.select().from(workflow_events).all().map((e) => e.event_type)).toContain("intake_event.added_to_rfp");
     await expect(addIntakeToRfp(db, { intake_event_id: row.intake_event_id, rfp_id: rfp.rfp_id, added_by: "nikki.parker" })).rejects.toThrow(/already/);
+  });
+});
+
+describe("award notices (D-126)", () => {
+  const unity = (lifecycle_state: "awaiting_outcome" | "drafting") =>
+    db.insert(rfp_opportunities).values({ rfp_name: "Unity Health Primary & Secondary Bad Debt RFP", issuer_name: "Unity Health Toronto", line_of_business: "ARM", solicitation_number: "UHT-2026-044", lifecycle_state }).returning().get();
+
+  it("names the RFP waiting on its result that a notice is for, and nothing else", () => {
+    const rfp = unity("awaiting_outcome");
+    expect(noticeTarget(db, notice("Notice of Award - UHT-2026-044", "Procurement desk", "2026-10-10T10:00:00.000Z"))).toMatchObject({ rfp_id: rfp.rfp_id });
+    expect(noticeTarget(db, notice("Bad Debt RFP: unsuccessful proponent letter", "Unity Health", "2026-10-10T10:00:00.000Z"))).toMatchObject({ rfp_id: rfp.rfp_id });
+    // An addendum is an addendum; an ordinary item is not a notice.
+    expect(noticeTarget(db, notice("Addendum 2 - Bad Debt RFP", "Unity Health", "2026-10-10T10:00:00.000Z"))).toBeNull();
+    expect(noticeTarget(db, notice("New Bad Debt RFP", "Unity Health", "2026-10-10T10:00:00.000Z"))).toBeNull();
+  });
+
+  it("leaves RFPs still being written alone", () => {
+    unity("drafting");
+    expect(noticeTarget(db, notice("Notice of Award - UHT-2026-044", "Procurement desk", "2026-10-10T10:00:00.000Z"))).toBeNull();
+  });
+
+  it("hands Debrief the notice's words, before and after it is filed on the RFP", async () => {
+    const rfp = unity("awaiting_outcome");
+    const row = notice("Notice of Award - UHT-2026-044", "Procurement desk", "2026-10-10T10:00:00.000Z", [{ original_filename: "award.txt", buffer: Buffer.from("The contract has been awarded to Acme Recovery Ltd.") }]);
+    expect(noticeText(db, row.intake_event_id, rfp.rfp_id)).toContain("awarded to Acme Recovery");
+    expect(noticeText(db, row.intake_event_id, "another-rfp")).toBeNull();
+    await addIntakeToRfp(db, { intake_event_id: row.intake_event_id, rfp_id: rfp.rfp_id, added_by: "nikki.parker" });
+    expect(noticeText(db, row.intake_event_id, rfp.rfp_id)).toContain("Notice of Award");
   });
 });
 

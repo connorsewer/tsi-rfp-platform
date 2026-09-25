@@ -17,6 +17,10 @@ export type Tiers = Record<ModelTier, TierConfig>;
 export interface PriceEntry {
   input_per_million_usd: number;
   output_per_million_usd: number;
+  /** D-128: what a prompt-cache read costs. Unset bills cached reads at the input price. */
+  cache_read_per_million_usd?: number;
+  /** D-128: what writing the prompt cache costs (Anthropic, 5 minutes). Unset bills it at the input price. */
+  cache_write_per_million_usd?: number;
 }
 /** Keyed by model_id. */
 export type PriceTable = Record<string, PriceEntry>;
@@ -30,8 +34,9 @@ const KEYS = {
 /**
  * The models the settings picker offers, with prices per model_id. Source and date named per model.
  *
- * Anthropic: https://platform.claude.com/docs/en/about-claude/pricing, fetched 2026-09-21.
- *   Haiku 4.5 is the cheapest current model; Fable 5.1 the strongest.
+ * Anthropic: https://platform.claude.com/docs/en/about-claude/pricing, fetched 2026-09-25 (D-128).
+ *   Haiku 4.5 is the cheapest current model; Sonnet 5 and Opus 5.5 sit between; Fable 5.1 is the strongest.
+ *   Cache reads and 5-minute cache writes carry their own prices (Opus 5.5 reads at 0.05x, Fable 5.1 at 0.025x).
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
@@ -43,8 +48,10 @@ export interface CatalogModel extends PriceEntry {
 }
 export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
   anthropic: [
-    { model_id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5", input_per_million_usd: 1, output_per_million_usd: 5 },
-    { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50 },
+    { model_id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 1.25 },
+    { model_id: "claude-sonnet-5", label: "Claude Sonnet 5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
+    { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
+    { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
   ],
   openai: [
     { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5 },
@@ -57,7 +64,8 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
 
 export const DEFAULT_TIERS: Tiers = {
   fast: { provider: "anthropic", model_id: "claude-haiku-4-5-20251001" },
-  reasoning: { provider: "anthropic", model_id: "claude-fable-5-1" },
+  // D-128: Opus 5.5 drafts at 40% of Fable 5.1's price; Fable stays in the picker for the hardest RFPs.
+  reasoning: { provider: "anthropic", model_id: "claude-opus-5-5" },
 };
 export const DEFAULT_OPENAI_TIERS: Tiers = {
   fast: { provider: "openai", model_id: "gpt-6-luna" },
@@ -66,7 +74,7 @@ export const DEFAULT_OPENAI_TIERS: Tiers = {
 export const DEFAULT_PRICES: PriceTable = Object.fromEntries(
   Object.values(MODEL_CATALOG)
     .flat()
-    .map(({ model_id, input_per_million_usd, output_per_million_usd }) => [model_id, { input_per_million_usd, output_per_million_usd }]),
+    .map(({ model_id, label: _label, ...price }) => [model_id, price]),
 );
 
 async function readSetting<T>(db: Db, key: string): Promise<T | undefined> {

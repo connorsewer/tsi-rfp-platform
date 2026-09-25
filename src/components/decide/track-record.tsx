@@ -49,7 +49,7 @@ function LastTime({ bid }: { bid: LastBid }) {
 }
 
 /**
- * AI plan 6.1. Past bids like this one, from the app's post-mortems and the Zoho pipeline (D-082):
+ * AI plan 6.1. Past bids like this one, from the app's post-mortems and the CRM pipeline (D-082):
  * how many, since when, how many won, then the closest few with their outcome, why they were lost,
  * and the answers they used. The sample size is always the first thing said. No odds, no model.
  */
@@ -135,8 +135,8 @@ export function TrackRecordList({ record, lineOfBusiness, lessons, lossThemes, l
                   <Link href={`/rfps/${l.rfp_id}/submission/debrief#d-answers`} className={LINK}>
                     {count(l.answers, "answer")} used
                   </Link>
-                ) : l.from_zoho ? (
-                  "from Zoho, no answers on file"
+                ) : l.from_crm ? (
+                  "from the CRM, no answers on file"
                 ) : (
                   "no approved answers on file"
                 )}

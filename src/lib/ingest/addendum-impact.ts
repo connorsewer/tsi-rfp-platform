@@ -11,6 +11,7 @@ import { bestPassage, contentWords } from "@/lib/draft/sentences";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
 import { dayInZone, timeInZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
+import { addFromAddendum, addendumAdditions, type ProposedRequirement } from "./addendum-requirements";
 
 /**
  * D-032. What an addendum changed. A file added after the requirements were read is checked
@@ -46,6 +47,10 @@ export interface AddendumImpact {
   dates: AddendumDate[];
   /** Answers already drafted for the questions it mentions: they need another look. */
   drafted: number;
+  /** D-130: what it asks that the RFP doesn't have yet, from the stored read. */
+  added: ProposedRequirement[];
+  /** D-130: mandatory instructions it names that a person already confirmed in the compliance matrix. */
+  rechecks: Array<{ requirement_id: string; label: string; excerpt: string; how: string }>;
 }
 
 /** "3:00 p.m. CST", "Addendum No. 2": a full stop that doesn't end the sentence. */
@@ -223,6 +228,24 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     });
   }
 
+  // D-130: a confirmed instruction the addendum names may no longer be met the way someone said.
+  const confirmed = confirmedInstructions(db, rfp_id);
+  const rechecks: AddendumImpact["rechecks"] = [];
+  if (confirmed.size) {
+    const instructions = db
+      .select()
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"), eq(requirements.mandatory_level, "mandatory")))
+      .orderBy(asc(requirements.ordinal))
+      .all();
+    for (const r of instructions) {
+      const how = confirmed.get(r.requirement_id);
+      const re = how && r.source_label ? labelPattern(r.source_label) : null;
+      const hit = re ? re.exec(text) : null;
+      if (hit) rechecks.push({ requirement_id: r.requirement_id, label: r.source_label!, excerpt: excerptAt(text, hit.index, hit[0].length), how: how! });
+    }
+  }
+
   const dates: AddendumDate[] = [];
   // D-052: "the same day" is the RFP's calendar day, not UTC's (11:59 PM Eastern is the next day in UTC).
   const zone = zoneOr(rfp.submission_timezone);
@@ -246,7 +269,26 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     mentions,
     dates,
     drafted: mentions.filter((m) => m.response_item_id).length,
+    added: addendumAdditions(db, rfp_id, package_item_id),
+    rechecks,
   };
+}
+
+/** Instructions whose latest compliance event is a confirmation, with how it's met (compliance-matrix.ts). */
+function confirmedInstructions(db: Db, rfp_id: string): Map<string, string> {
+  const events = db
+    .select({ type: workflow_events.event_type, id: workflow_events.related_object_id, reason: workflow_events.reason })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.compliance_confirmed", "requirement.compliance_reopened"])))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const out = new Map<string, string>();
+  for (const e of events) {
+    if (!e.id) continue;
+    if (e.type === "requirement.compliance_confirmed") out.set(e.id, e.reason ?? "");
+    else out.delete(e.id);
+  }
+  return out;
 }
 
 function sameDay(current: string, day: string, zone: string): boolean {
@@ -291,7 +333,7 @@ export function addendumMentionsFor(db: Db, rfp_id: string, requirement_id: stri
  */
 export function checkAddendum(
   db: Db,
-  input: { rfp_id: string; package_item_id: string; actor_id: string; apply_dates: AddendumDate["field"][]; send_back: string[] },
+  input: { rfp_id: string; package_item_id: string; actor_id: string; apply_dates: AddendumDate["field"][]; send_back: string[]; add?: string[]; reopen?: string[] },
 ): { ok: boolean; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "Checking an addendum needs a named person." };
   const impact = impactOf(db, input.rfp_id, input.package_item_id);
@@ -319,6 +361,27 @@ export function checkAddendum(
     if (sendBack(db, { response_item_id: m.response_item_id!, actor_id: input.actor_id, reason }).ok) sent += 1;
   }
 
+  // D-130: what it adds goes on the list; an instruction it changes goes back to open in the matrix.
+  const added = input.add?.length ? addFromAddendum(db, { rfp_id: input.rfp_id, package_item_id: input.package_item_id, file: impact.name, keys: input.add, actor_id: input.actor_id }) : 0;
+  let reopened = 0;
+  for (const r of impact.rechecks.filter((x) => input.reopen?.includes(x.requirement_id))) {
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.compliance_reopened",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id: `addendum-${input.package_item_id}`,
+      previous_state: "complete",
+      new_state: "open",
+      reason: `${impact.name} names ${r.label}. Confirm again how the response meets it.`,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      metadata: { file: impact.name, was: r.how },
+    });
+    db.update(requirements).set({ status: "confirmed" }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    reopened += 1;
+  }
+
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "package_item.addendum_checked",
@@ -328,8 +391,13 @@ export function checkAddendum(
     new_state: "checked",
     related_object_type: "package_item",
     related_object_id: input.package_item_id,
-    metadata: { file: impact.name, mentioned: impact.mentions.map((m) => m.label), sent_back: sent, moved },
+    metadata: { file: impact.name, mentioned: impact.mentions.map((m) => m.label), sent_back: sent, moved, added, reopened },
   });
-  const parts = [moved.length ? `${moved.length === 1 ? "one date" : `${moved.length} dates`} moved` : "", sent ? `${sent} ${sent === 1 ? "answer" : "answers"} sent back for another look` : ""].filter(Boolean);
+  const parts = [
+    moved.length ? `${moved.length === 1 ? "one date" : `${moved.length} dates`} moved` : "",
+    sent ? `${sent} ${sent === 1 ? "answer" : "answers"} sent back for another look` : "",
+    added ? `${added} ${added === 1 ? "question" : "questions"} added` : "",
+    reopened ? `${reopened} ${reopened === 1 ? "instruction" : "instructions"} reopened in the compliance matrix` : "",
+  ].filter(Boolean);
   return { ok: true, message: `${impact.name} checked${parts.length ? `: ${parts.join(", ")}` : ""}.` };
 }
