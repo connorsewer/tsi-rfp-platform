@@ -26,9 +26,11 @@ import { DirectoryGapsForm } from "@/components/today/directory-gaps-form";
 import { moveLeaverWork, nameDirectoryPerson } from "./directory-actions";
 import { content_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { SetupCard, type SetupStep } from "@/components/today/setup-card";
-import { TourInvite } from "@/components/today/tour-invite";
+import { TourResume, Welcome } from "@/components/today/welcome";
 import { tourSampleRfp } from "@/lib/tour/sample";
-import { tourHref } from "@/lib/tour/steps";
+import { onboardingFor } from "@/lib/tour/onboarding";
+import { chapter, chapterStart, chaptersFor, parseTour, tourResume, type ChapterKey } from "@/lib/tour/steps";
+import type { Me } from "@/lib/auth/accounts";
 import { count } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
@@ -357,6 +359,31 @@ function Empty({ view, nextDue }: { view: TodayView; nextDue: string | null }) {
   );
 }
 
+const ROLE_LINE: Record<Me["role"], string> = {
+  super_admin: "You run the workspace: the team, the rules the AI works to, and every RFP from intake to debrief. What needs you lands here, in the order it's due.",
+  writer: "You'll draft, review and approve answers. What needs you lands here on Today, in the order it's due, and you act on it right here.",
+  viewer: "You can see every RFP, the library and how bids are going. Nothing you open here can be changed by accident.",
+};
+
+const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
+
+/** D-131. The welcome for a first visit, then a line to pick the tour back up; nothing once neither applies. */
+function GettingStarted({ me: who, started, sample }: { me: Me; started: ReturnType<typeof onboardingFor>; sample: string | null }) {
+  if (!started.welcomed) {
+    const chapters = chaptersFor(who.role).flatMap((c) => {
+      const href = chapterStart(c.key, sample);
+      return href ? [{ key: c.key, title: c.title, minutes: c.minutes, href }] : [];
+    });
+    const extra = who.role === "viewer" ? { label: "See how bids are going in Insights", href: "/insights" } : undefined;
+    return <Welcome name={firstName(who.name)} line={ROLE_LINE[who.role]} chapters={chapters} extra={extra} />;
+  }
+  const at = parseTour(started.tourAt);
+  if (!at) return null;
+  const c = chapter(at.chapter as ChapterKey)!;
+  const href = tourResume({ role: who.role, tourAt: started.tourAt, done: started.chaptersDone, sampleRfp: sample });
+  return href ? <TourResume href={href} where={`${c.title}, ${at.step + 1} of ${c.steps.length}`} /> : null;
+}
+
 export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const query = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -365,11 +392,16 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const facet = view === "done" ? null : (one(query.rfp) ?? null);
 
   const db = getDb();
-  const sample = tourSampleRfp(db);
-  // ⌘K "Take the tour" lands here; the tour walks the sample RFP.
-  if (one(query.tour) === "start") redirect(sample ? tourHref(0, sample) : "/today");
-  const now = new Date();
   const signed = await me();
+  const started = onboardingFor(db, signed.actorId);
+  const sample = tourSampleRfp(db);
+  // ⌘K "Take the tour" lands here: the named chapter, else wherever the person left off (D-131).
+  if (one(query.tour) === "start") {
+    const named = chapter(one(query.chapter) ?? "");
+    const to = named ? chapterStart(named.key, sample) : tourResume({ role: signed.role, tourAt: started.tourAt, done: started.chaptersDone, sampleRfp: sample });
+    redirect(to ?? "/today");
+  }
+  const now = new Date();
   const actor = signed.name;
   const acts = await myActs();
   const allNeeds = acts.filter((a) => a.group !== "waiting");
@@ -412,7 +444,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const setup: SetupStep[] = [
     { key: "library", label: "Bring in the answer library", detail: entries ? `${entries.toLocaleString("en-US")} entries` : "Upload from Word", done: entries > 0, href: "/content" },
     { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "SME list", done: peopleCount > 0, href: "/people" },
-    { key: "rfp", label: "Bring in the first RFP", detail: rfpCount ? `${rfpCount} RFPs` : "Add, forward or try a sample", done: rfpCount > 0, href: "/rfps" },
+    { key: "rfp", label: "Bring in the first RFP", detail: rfpCount ? `${rfpCount} RFPs` : "Add one or forward the email", done: rfpCount > 0, href: "/rfps" },
   ];
   // Audit T-16: below a 48rem pane the list and the open act stack; an act picked from the list takes the screen.
   const picked = found >= 0;
@@ -425,9 +457,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       <section aria-label="Acts" className={cn("@container w-full min-w-0 shrink-0 flex-col border-border bg-surface @3xl/today:flex @3xl/today:w-[360px] @5xl/today:w-[420px] @3xl/today:border-r", picked ? "hidden" : "flex")}>
         <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
-          {view === "needs" && <SetupCard steps={setup} />}
+          {view === "needs" && signed.role === "super_admin" && <SetupCard steps={setup} />}
           {/* Audit SH-10: the invitation is the queue's first row while it stands, not below the fold. */}
-          {view === "needs" && sample && <TourInvite href={tourHref(0, sample)} />}
+          {view === "needs" && <GettingStarted me={signed} started={started} sample={sample} />}
           {list.length === 0 ? (
             <Empty view={view} nextDue={nextDueDate(db, now)} />
           ) : view === "done" ? (

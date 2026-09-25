@@ -17,6 +17,7 @@ import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TourCard } from "./tour-card";
+import { PageHint } from "./page-hint";
 import type { ShellState } from "@/lib/shell/state";
 
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
@@ -177,6 +178,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
           </button>
           {topBar}
         </div>
+        <Suspense>
+          <PageHint />
+        </Suspense>
         <div className="min-h-0 flex-1">
           {/* The page panel stays mounted when the evidence panel opens, so form state survives a citation click. */}
           <Group orientation="horizontal" className="h-full">

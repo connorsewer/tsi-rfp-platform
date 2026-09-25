@@ -1,6 +1,8 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { Compass, LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { resetOnboardingAction } from "@/app/onboarding-actions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/tsi/avatar";
 import { cn } from "@/lib/utils";
@@ -10,6 +12,13 @@ import { cn } from "@/lib/utils";
  * sign-in off the rail shows the name alone, as before.
  */
 export function PersonMenu({ name, role, narrow, signOut }: { name: string; role: string; narrow: boolean; signOut: () => Promise<void> }) {
+  const router = useRouter();
+  // D-131: the welcome, the tour and the page notes, from the start, for this person only.
+  const startOver = async () => {
+    await resetOnboardingAction();
+    router.push("/today");
+    router.refresh();
+  };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -28,6 +37,10 @@ export function PersonMenu({ name, role, narrow, signOut }: { name: string; role
             <span className="truncate text-foreground">{name}</span>
             <span className="font-normal">{role}</span>
           </DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => void startOver()}>
+            <Compass aria-hidden className="text-muted-foreground" />
+            Show the welcome again
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => void signOut()}>
             <LogOut aria-hidden className="text-muted-foreground" />
             Sign out

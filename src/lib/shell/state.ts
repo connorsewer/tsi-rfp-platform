@@ -6,6 +6,11 @@ import type { Act, Viewer } from "@/lib/today/acts";
 import { railCounts, type RailCounts } from "./counts";
 import { isDemoMode } from "./demo";
 import { QUIET_KINDS } from "@/lib/chain/queue";
+import { hintFor } from "@/lib/tour/hints";
+import { FRESH, onboardingFor } from "@/lib/tour/onboarding";
+import type { Me, Role } from "@/lib/auth/accounts";
+import { tourSampleRfp } from "@/lib/tour/sample";
+import { tourHref } from "@/lib/tour/steps";
 
 /**
  * Audit T-08. What the shell shows around a page: rail counts, the names behind the ids in
@@ -21,9 +26,27 @@ export interface ShellState {
   itemTitle: string | null;
   jobs: string[];
   demo: boolean;
+  /** D-131. The person's place in getting started, for the tour card and the page hint. */
+  onboarding: {
+    role: Role;
+    chaptersDone: string[];
+    /** The line that says what this page is for, the first time this person opens it. */
+    hint: { id: string; text: string; href: string | null } | null;
+  };
 }
 
-export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[]): ShellState {
+/** The page hint for this person on this path, with "Show me" pointed at the page's tour card. */
+export function pageHint(db: Db, path: string, seen: string[]): ShellState["onboarding"]["hint"] {
+  const found = hintFor(path, seen);
+  if (!found) return null;
+  const { hint } = found;
+  const rfpId = hint.chapter === "flow" ? (found.rfpId ?? tourSampleRfp(db)) : null;
+  const href = hint.chapter === "flow" && !rfpId ? null : tourHref({ chapter: hint.chapter, step: hint.step, rfpId });
+  return { id: hint.id, text: hint.text, href };
+}
+
+export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">): ShellState {
+  const started = me ? onboardingFor(db, me.actorId) : FRESH;
   const rfpId = /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
   const itemId = /^\/content\/([0-9a-f-]{36})/.exec(path)?.[1] ?? null;
   const rfp = rfpId ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;
@@ -44,5 +67,6 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     itemTitle: item ? (item.title.length > 60 ? `${item.title.slice(0, 58).trimEnd()}…` : item.title) : null,
     jobs: running.map((j) => j.progress_message ?? `${j.kind.replace(/_/g, " ")} running`),
     demo: isDemoMode(),
+    onboarding: { role: me?.role ?? "viewer", chaptersDone: started.chaptersDone, hint: me ? pageHint(db, path, started.hintsSeen) : null },
   };
 }
