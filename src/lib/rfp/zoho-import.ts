@@ -7,6 +7,7 @@ import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
 import { isClosed, WENT_OUT_STATES } from "./lifecycle";
+import { deletedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
@@ -386,6 +387,8 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     if (n) byName.set(n, byName.has(n) ? null : r);
   }
   const worked = workedRfpIds(db);
+  // D-145: a record whose RFP a person deleted here stays out; the CRM keeps it, the app doesn't.
+  const deleted = deletedCrmRecordIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
   const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
 
@@ -405,6 +408,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     const skip = (note: string): CrmImportPlanRow => ({ ...base, action: "skip", note, placement: null, rfp_id: null, app_owned: false, record: null });
     if (!record) return skip("No Record Id or RFP name");
     if (seen.has(record.record_id)) return skip("Same Record Id as an earlier row");
+    if (deleted.has(record.record_id)) return skip("Its RFP was deleted in the app");
     seen.add(record.record_id);
     const placement = placeZohoRecord(record);
     if (!placement) return skip(`The CRM status "${record.status}" isn't one this import knows`);

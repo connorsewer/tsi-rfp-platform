@@ -95,6 +95,7 @@ export function RfpDetailsDialog({
   close,
   closeState,
   duplicates = [],
+  remove,
 }: {
   values: RfpDetailsValues;
   lines: readonly string[];
@@ -107,6 +108,8 @@ export function RfpDetailsDialog({
   closeState: "open" | "by_hand" | "outcome";
   /** D-144. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
+  /** D-145: a super admin's Delete, when the page offers one. */
+  remove?: React.ReactNode;
 }) {
   const [closing, setClosing] = useState(false);
   const [keep, setKeep] = useState("");
@@ -241,7 +244,7 @@ export function RfpDetailsDialog({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="text-muted-foreground sm:mr-auto"
+                  className={remove ? "text-muted-foreground" : "text-muted-foreground sm:mr-auto"}
                   disabled={pending && !busy("reopen")}
                   pending={busy("reopen")}
                   onClick={() => {
@@ -259,6 +262,7 @@ export function RfpDetailsDialog({
                   {closeState === "open" ? "Close this RFP" : "Reopen"}
                 </Button>
               )}
+              {remove}
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>

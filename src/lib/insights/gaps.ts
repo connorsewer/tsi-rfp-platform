@@ -5,6 +5,7 @@ import { coverFor } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { latestCoverage } from "@/lib/library/coverage";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { isClosed, wentOut } from "@/lib/rfp/lifecycle";
 
 /**
  * D-028. Questions the library could not answer: drafting found no usable source (its latest
@@ -59,13 +60,15 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
 
   const groups = new Map<string, GapGroup>();
   const rows = db
-    .select({ q: requirements, rfp_name: rfp_opportunities.rfp_name })
+    .select({ q: requirements, rfp_name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state })
     .from(requirements)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
     .where(and(eq(requirements.kind, "question"), notPractice(requirements.rfp_id)))
     .orderBy(desc(requirements.created_at), requirements.ordinal)
     .all();
-  for (const { q, rfp_name } of rows) {
+  for (const { q, rfp_name, state } of rows) {
+    // D-145: a bid that closed without going out (passed, cancelled, withdrawn, a duplicate) asks nothing of the library.
+    if (isClosed(state) && !wentOut(state)) continue;
     const answer = latestAnswer.get(q.requirement_id);
     if (answer === "approved" || answer === "final") continue;
     const snap = latestSnapshot.get(q.requirement_id);

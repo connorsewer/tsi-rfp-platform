@@ -8,6 +8,7 @@ import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { withExpiry } from "@/lib/extract/jobs";
 import { searchContent } from "@/lib/retrieve/search";
+import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { openActs } from "@/lib/today/acts";
@@ -260,14 +261,14 @@ export const READ_OPS: Op[] = [
     name: "search_library",
     title: "Search the library",
     description:
-      "Search approved and imported answers the way the Library does. usable_only keeps to what drafting may cite (no rejected, retired, folded or empty entries).",
+      "Search approved and imported answers the way drafting does: by default only what drafting may cite (no rejected, retired, folded or empty entries). Pass usable_only false to include retired entries, which must never be cited.",
     kind: "read",
     input: {
       query: z.string().min(2),
       usable_only: z.boolean().optional(),
       limit: z.number().int().min(1).max(50).optional(),
     },
-    run: ({ db }, { query, usable_only = false, limit = 10 }) =>
+    run: ({ db }, { query, usable_only = true, limit = 10 }) =>
       searchContent(db, { query, usableOnly: usable_only, limit, mode: "library" }).map((h) => ({
         content_item_id: h.content_item_id,
         // A library title is usually the question a buyer once asked; the snippet is TSI's answer.
@@ -289,6 +290,10 @@ export const READ_OPS: Op[] = [
     run: ({ db }, { content_item_id }) => {
       const c = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
       if (!c) return { error: `No library entry ${content_item_id}.` };
+      // D-145: a retired or folded entry is named, never handed over to quote.
+      const folded = (c.metadata as { refine?: { duplicate_of?: string } }).refine?.duplicate_of ?? null;
+      if ((RETIRED_TRUST as readonly string[]).includes(c.trust_status) || folded)
+        return { content_item_id, title: untrusted(c.title), trust_status: c.trust_status, ...(folded ? { folded_into: folded } : {}), note: "Retired from the library. Don't cite it." };
       return {
         content_item_id,
         title: untrusted(c.title),

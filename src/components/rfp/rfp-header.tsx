@@ -52,6 +52,7 @@ export function RfpHeader({
   crm,
   closeState = "open",
   duplicates,
+  remove,
 }: {
   frame: RfpFrame;
   actorId: string;
@@ -61,6 +62,8 @@ export function RfpHeader({
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
+  /** D-145: a super admin's Delete, shown in the details dialog. */
+  remove?: React.ReactNode;
 }) {
   const { rfp, decision, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -102,6 +105,7 @@ export function RfpHeader({
           close={setRfpClosed}
           closeState={closeState}
           duplicates={duplicates}
+          remove={remove}
         />
         {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
         {rfp.lifecycle_state?.endsWith("_closed") && <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />}

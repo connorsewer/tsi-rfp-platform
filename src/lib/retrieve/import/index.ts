@@ -18,6 +18,7 @@ import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
@@ -657,6 +658,9 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   // Tallies straight from the tables, so a rerun reports the real state.
   const client = rawClient(db);
+  // D-145: an entry a person deleted doesn't come back with the export row it came from.
+  const redeleted = reapplyLibraryDeletes(db);
+  if (redeleted) say(`left out ${redeleted} entries deleted in the app`);
   counts.people = (client.prepare(`SELECT COUNT(*) AS n FROM people`).get() as { n: number }).n;
   counts.domain_owners = (client.prepare(`SELECT COUNT(*) AS n FROM domain_owners`).get() as { n: number }).n;
   for (const row of client.prepare(`SELECT origin, COUNT(*) AS n FROM content_items GROUP BY origin`).all() as Array<{ origin: string; n: number }>) {

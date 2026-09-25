@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { answer_outcome_marks, outcome_records, response_items, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { notDuplicate } from "@/lib/rfp/duplicates";
 
 /**
  * The read side of the post-mortem loop that library search uses. Kept apart from
@@ -98,8 +99,8 @@ export function outcomeSignals(db: Db): Map<string, OutcomeSignal> {
 
   for (const [rfp_id, o] of countedOutcomes(db)) for (const id of shippedSources(db, rfp_id)) bump(id, o.final_outcome);
 
-  // D-132: practice RFPs stay out; their marks never move real ranking.
-  const marks = db.select().from(answer_outcome_marks).where(notPractice(answer_outcome_marks.rfp_id)).orderBy(asc(answer_outcome_marks.marked_at)).all();
+  // D-132: practice RFPs stay out; their marks never move real ranking. D-145: nor do a duplicate's.
+  const marks = db.select().from(answer_outcome_marks).where(and(notPractice(answer_outcome_marks.rfp_id), notDuplicate(answer_outcome_marks.rfp_id))).orderBy(asc(answer_outcome_marks.marked_at)).all();
   const current = new Map(marks.map((m) => [`${m.rfp_id}:${m.requirement_id}`, m] as const));
   const ids = [...new Set([...current.values()].map((m) => m.response_item_id))];
   const cited = new Map(

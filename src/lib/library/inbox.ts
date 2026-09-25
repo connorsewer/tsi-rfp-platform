@@ -20,6 +20,7 @@ import { createContentItem, editContentItem } from "./edit";
 import { editProposals, lastEditSweep } from "./edit-proposals";
 import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { notDuplicate } from "@/lib/rfp/duplicates";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -143,8 +144,8 @@ function approvedAnswers(db: Db): Raw[] {
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    // D-132: practice RFPs stay out. Their answers are never offered to the library.
-    .where(notPractice(response_items.rfp_id))
+    // D-132: practice RFPs stay out. Their answers are never offered to the library. D-145: nor are a duplicate's.
+    .where(and(notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const latest = new Map<string, (typeof rows)[number]>();
@@ -182,7 +183,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, sme_questions.rfp_id))
     .leftJoin(requirements, eq(requirements.requirement_id, sme_questions.requirement_id))
     .leftJoin(people, eq(people.person_id, sme_questions.sme_person_id))
-    .where(and(eq(sme_questions.status, "answered"), isNotNull(sme_questions.answer_text), notPractice(sme_questions.rfp_id)))
+    .where(and(eq(sme_questions.status, "answered"), isNotNull(sme_questions.answer_text), notPractice(sme_questions.rfp_id), notDuplicate(sme_questions.rfp_id)))
     .all()
     .filter(({ s }) => !(s.requirement_id && approvedRequirements.has(s.requirement_id)))
     .map(({ s, q, rfp, name }) => ({

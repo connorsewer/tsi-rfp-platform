@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, retrieval_snapshots } from "@/lib/domain/schema";
-import type { SearchHit } from "./search";
+import { UNUSABLE_TRUST, type SearchHit } from "./search";
 import { expertReply, isExpertReplyId } from "./expert-replies";
 
 /**
@@ -60,6 +60,8 @@ export interface SnapshotSource extends SourceSetEntry {
   current_hash: string;
   stale: boolean;
   missing: boolean;
+  /** D-145. Retired, folded into another entry, or on an expert hold since it was frozen: counted as stale, so a revision drafts without it. */
+  retired?: boolean;
 }
 
 /** The only door into a frozen source set. */
@@ -77,12 +79,15 @@ export function loadSnapshotSources(db: Db, retrieval_snapshot_id: string): Snap
       return { ...entry, body: reply?.body ?? "", current_hash: reply?.hash ?? "", stale: !reply || reply.hash !== entry.content_hash, missing: !reply };
     }
     const item = db.select().from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get();
+    const meta = (item?.metadata ?? {}) as { refine?: { duplicate_of?: string }; expert_hold?: unknown };
+    const retired = !!item && ((UNUSABLE_TRUST as readonly string[]).includes(item.trust_status) || !!meta.refine?.duplicate_of || !!meta.expert_hold);
     return {
       ...entry,
       body: item?.content_text_or_reference ?? "",
       current_hash: item?.content_hash ?? "",
-      stale: !item || item.content_hash !== entry.content_hash,
+      stale: !item || item.content_hash !== entry.content_hash || retired,
       missing: !item,
+      ...(retired ? { retired } : {}),
     };
   });
 }

@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { bid_decisions, intake_events, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
@@ -9,6 +9,7 @@ import { calendarDaysBetween, readInstant, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
 import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { notDuplicate } from "@/lib/rfp/duplicates";
 
 /**
  * Insights › Leadership. Read-only rollups over what the app already records: where the open
@@ -156,8 +157,8 @@ function cycleTime(db: Db, now: Date): CycleTime {
     .select({ rfp_id: rfp_opportunities.rfp_id, created_at: rfp_opportunities.created_at, received: intake_events.received_datetime })
     .from(rfp_opportunities)
     .leftJoin(intake_events, sql`${intake_events.intake_event_id} = ${rfp_opportunities.intake_event_id}`)
-    // D-132: practice RFPs stay out.
-    .where(notPractice(rfp_opportunities.rfp_id))
+    // D-132: practice RFPs stay out. D-145: so do duplicates.
+    .where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id)))
     .all();
   const firstReceipt = new Map<string, string>();
   for (const r of db.select({ rfp_id: submission_receipts.rfp_id, at: submission_receipts.submitted_at }).from(submission_receipts).all()) {
@@ -195,8 +196,8 @@ const PASS_REASON = /^Reason for pass: ([^.]+)\./;
 
 /** Received, pursued, submitted, won; with the pass reasons and the submitted bids still unheard. */
 export function funnel(db: Db, now = new Date()): Funnel {
-  // D-132: practice RFPs stay out.
-  const rfps = db.select().from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all();
+  // D-132: practice RFPs stay out. D-145: an RFP entered twice counts once.
+  const rfps = db.select().from(rfp_opportunities).where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id))).all();
   const step = (key: FunnelStep["key"], label: string, rows: typeof rfps): FunnelStep => {
     const vals = rows.map((r) => r.estimated_total_value_usd).filter((v): v is number => typeof v === "number");
     return { key, label, count: rows.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
