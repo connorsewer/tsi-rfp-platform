@@ -84,6 +84,7 @@ const EVENT_LABEL: Record<string, string> = {
   "export.docx_created": "Word document exported",
   "export.xlsx_filled": "Questionnaire filled",
   "export.zoho_csv_created": "CRM CSV written",
+  "crm.fields_written": "Written to the CRM",
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
   "content.owner_assigned": "Library owner assigned",

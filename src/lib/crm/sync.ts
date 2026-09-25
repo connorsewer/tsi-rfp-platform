@@ -2,7 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { applyZohoImport, planZohoImport, type CrmImportPlan, type CrmImportResult } from "@/lib/rfp/zoho-import";
-import type { CrmAdapter } from "./adapter";
+import { CRM_SYNC_ACTOR, type CrmAdapter } from "./adapter";
+import { applyCrmWriteBack, crmWriteStarted, planCrmWriteBack, writeSummary } from "./write-back";
 
 /**
  * D-136 phase 1: the CRM feeds the app. A sync reads every RFP record from the CRM and runs
@@ -12,9 +13,12 @@ import type { CrmAdapter } from "./adapter";
  * A person runs the first sync from Settings › CRM, after seeing its preview, because it changes
  * live data. From then on the site syncs every five minutes on its own and writes only when the
  * CRM changed something. CRM_SYNC=off stops the timer; the Sync now button still works.
+ *
+ * D-139: once a person has written to the CRM from Settings, each run then writes back what the
+ * app changed (write-back.ts). CRM_WRITE=off stops that part.
  */
 
-export const CRM_SYNC_ACTOR = "crm.sync";
+export { CRM_SYNC_ACTOR };
 export const SYNC_EVERY_MS = 5 * 60_000;
 
 export interface CrmSyncRun {
@@ -62,7 +66,7 @@ export async function runCrmSync(db: Db, adapter: CrmAdapter, actor_id: string):
  * The timer's sync. Does nothing until a person has run the first one. Writes only when the
  * plan has something to add or update, so a quiet CRM leaves no trace in Activity.
  */
-export async function autoCrmSync(db: Db, adapter: CrmAdapter): Promise<CrmSyncRun | null> {
+export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: boolean } = {}): Promise<CrmSyncRun | null> {
   if (running || !adapter.configured() || !crmSyncStarted(db)) return null;
   running = true;
   const at = new Date().toISOString();
@@ -74,6 +78,14 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter): Promise<CrmSyncR
     } else {
       const result = applyZohoImport(db, rows, CRM_SYNC_ACTOR, headers, { actor_type: "integration", source: "crm" });
       lastRun = { at, ok: true, message: summary(result) };
+    }
+    // D-139. The rows just read are what the CRM holds now; the app writes only what differs.
+    if ((opts.write ?? process.env.CRM_WRITE !== "off") && crmWriteStarted(db)) {
+      const writePlan = planCrmWriteBack(db, rows);
+      if (writePlan.counts.fields > 0) {
+        const wrote = await applyCrmWriteBack(db, adapter, writePlan, CRM_SYNC_ACTOR, "integration");
+        lastRun = { at, ok: wrote.failed.length === 0, message: `${lastRun.message} ${writeSummary(wrote)}` };
+      }
     }
   } catch (err) {
     lastRun = { at, ok: false, message: err instanceof Error ? err.message : String(err) };
