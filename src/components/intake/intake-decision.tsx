@@ -10,7 +10,7 @@ import type { ActionResult } from "@/app/intake/actions";
 import { ENTITY } from "@/lib/domain/enums";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
-import { ADD_TO_RFP_OUTCOME, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
+import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { Optional } from "@/components/tsi/form-field";
 
@@ -137,6 +137,7 @@ export function IntakeDecisionFields({
             </label>
           ))}
         </div>
+        {CLOSING_HELP[d.outcome] && <p className={`${HELP} mt-1.5`}>{CLOSING_HELP[d.outcome]}</p>}
         {item.addendumFor && (
           <p className={`${HELP} mt-1.5`}>
             Reads as an addendum to <span className="text-foreground">{item.addendumFor.rfp_name}</span>. {item.addendumFor.why}

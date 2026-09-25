@@ -22,6 +22,12 @@ export const INTAKE_DECISIONS = [
 ] as const;
 
 export const CLOSING_OUTCOMES: readonly string[] = ["deleted_untracked", "passed_before_zoho"];
+
+/** Backlog M19: what the two ways to close mean, said under the choices once one is picked. */
+export const CLOSING_HELP: Record<string, string> = {
+  deleted_untracked: "Not an opportunity: junk, or no fit for TSI.",
+  passed_before_zoho: "A real bid TSI chose not to pursue, closed before it reached Zoho.",
+};
 export const outcomeLabel = (v: string | null) =>
   v === CONVERT_OUTCOME ? "Converted to an RFP" : v === ADD_TO_RFP_OUTCOME ? "Added to an RFP" : (INTAKE_OUTCOMES.find((o) => o.value === v)?.label ?? v);
 

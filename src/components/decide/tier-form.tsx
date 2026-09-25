@@ -12,6 +12,13 @@ import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEn
  * verdict: the suggestion is a dashed neutral mark, nothing is preselected, and a
  * different tier asks why.
  */
+/** Backlog M19: what the picked tier buys, in one line (the full list is TIER_DELIVERABLES in lib/decide/tier.ts). */
+const TIER_SUMMARY: Record<string, string> = {
+  white_glove: "A dedicated lead, a live kickoff, and custom strategy, research and design.",
+  standard: "An assigned lead, a live kickoff, and standard strategy and templates.",
+  automated: "An asynchronous kickoff, lead oversight only, and template design.",
+};
+
 export function TierForm({
   rfpId,
   actorId,
@@ -59,6 +66,7 @@ export function TierForm({
             </label>
           ))}
         </div>
+        {TIER_SUMMARY[tier] && <p className="mt-1.5 text-meta text-muted-foreground">{TIER_SUMMARY[tier]}</p>}
       </fieldset>
       {differs && (
         <div className="flex flex-col gap-1.5">
