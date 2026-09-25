@@ -4,7 +4,7 @@ import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useState } from "react";
 import { typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
-import { CitationList, Dock, rowKeys } from "@/components/package/dock";
+import { CitationList, Dock, RowLink, rowKeys } from "@/components/package/dock";
 import { Citation } from "@/components/rfp/citation";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { fieldLabel } from "@/lib/today/fields";
@@ -170,7 +170,11 @@ export function FieldsView({
                     }}
                     className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
                   >
-                    <TableCell className="max-w-0 truncate whitespace-nowrap">{fieldLabel(f.name)}</TableCell>
+                    <TableCell className="max-w-0 truncate whitespace-nowrap">
+                      <RowLink param="field" id={f.id} onOpen={() => openRow(f.id)}>
+                        {fieldLabel(f.name)}
+                      </RowLink>
+                    </TableCell>
                     <TableCell className={cn("max-w-0 truncate whitespace-nowrap", !value && "text-tertiary")} title={value ?? undefined}>
                       {value ?? (f.status === "missing" ? "Not in the package" : "Not found")}
                     </TableCell>
