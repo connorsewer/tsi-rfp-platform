@@ -68,7 +68,7 @@ export async function retrieveForRequirement(
         .from(content_items)
         .where(inArray(content_items.content_item_id, missing))
         .all()
-        .filter((c) => !usableOnly || (!(UNUSABLE_TRUST as readonly string[]).includes(c.trust_status) && !(c.metadata as { refine?: { duplicate_of?: string } } | null)?.refine?.duplicate_of))
+        .filter((c) => !usableOnly || (!(UNUSABLE_TRUST as readonly string[]).includes(c.trust_status) && !(c.metadata as { refine?: { duplicate_of?: string } } | null)?.refine?.duplicate_of && !(c.metadata as { expert_hold?: unknown } | null)?.expert_hold))
         .map((c) => ({
           content_item_id: c.content_item_id,
           title: c.title,

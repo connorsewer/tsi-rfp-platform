@@ -3,6 +3,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
+import { holdForVerdict } from "@/lib/library/expert-verdicts";
 import { content_items, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
@@ -230,6 +231,11 @@ export function recordReview(
   });
   // D-029: approving a recheck-packet entry is the recheck; its next date moves on.
   afterRecheckReview(db, done, now);
+  // H9: "we can't support this" keeps the entry out of drafts until its owner decides.
+  if (done.target_type === "content_item" && action === "mark_unsupported") {
+    const who = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? reviewer;
+    holdForVerdict(db, { content_item_id: done.target_id, review_id: done.review_id, reviewer: who, reason: reason || null, at: now.toISOString() });
+  }
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? "you";
   const first = name.replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/)[0];
   return {

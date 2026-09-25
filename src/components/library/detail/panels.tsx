@@ -13,7 +13,7 @@ import { stalenessOf, type Staleness } from "@/lib/library/staleness";
 import { withTables } from "@/lib/library/answer-tables";
 import { splitFillIns } from "@/lib/library/copy-answer";
 import { actorName } from "@/lib/shell/people";
-import type { ExpertVerdict } from "@/lib/library/expert-verdicts";
+import { expertHold, type ExpertVerdict } from "@/lib/library/expert-verdicts";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, originLabel, shelfLabel, shortDate } from "../labels";
@@ -586,7 +586,8 @@ export function EntryNotices({
       {verdict && (
         <p role="note" className="rounded-sm border border-border bg-surface-subtle px-3 py-2">
           Through a review link, {shortDate(verdict.at)}: {verdictLine(verdict)}
-          {verdict.version && verdict.version !== item.version ? ` The entry is now at version ${item.version}.` : ""} Nothing changes until the owner records a decision.{" "}
+          {verdict.version && verdict.version !== item.version ? ` The entry is now at version ${item.version}.` : ""}{" "}
+          {expertHold(item.metadata as Record<string, unknown> | null) ? "Drafts leave it out until the owner records a decision." : "Nothing changes until the owner records a decision."}{" "}
           <TextLink href="?decide=1" scroll={false}>
             Record it
           </TextLink>

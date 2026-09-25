@@ -30,8 +30,10 @@ export function promoteContentItem(
     // Documents keep the valid-through date from their filename (D-021).
     const next_review_due_at =
       item.content_type === "attachment" ? item.next_review_due_at : IN_USE.has(input.to) ? nextRecheckAfter(ledger.at, item.domain_tags) : null;
+    // A trust decision settles an expert's "can't support" verdict (H9), whichever way it went.
+    const { expert_hold: hold, ...metadata } = (item.metadata ?? {}) as Record<string, unknown>;
     tx.update(content_items)
-      .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at })
+      .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at, ...(hold ? { metadata } : {}) })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
     tx.insert(workflow_events)
@@ -46,7 +48,7 @@ export function promoteContentItem(
         related_object_type: "content_item",
         related_object_id: item.content_item_id,
         // What the act replaced, so a person can undo it straight after (D-049).
-        metadata: { ledger_id: ledger.ledger_id, before: { last_reviewed_at: item.last_reviewed_at, approver_id: item.approver_id, next_review_due_at: item.next_review_due_at } },
+        metadata: { ledger_id: ledger.ledger_id, before: { last_reviewed_at: item.last_reviewed_at, approver_id: item.approver_id, next_review_due_at: item.next_review_due_at, ...(hold ? { expert_hold: hold } : {}) } },
       })
       .run();
     return ledger;
