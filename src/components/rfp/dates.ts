@@ -66,3 +66,18 @@ export function formatDeadlineTime(iso: string | null, timezone: string | null, 
   // No zone named: TSI's clock, said out loud (D-052).
   return d.toLocaleString("en-US", { ...opts, timeZone: TSI_ZONE, timeZoneName: "short" });
 }
+
+/**
+ * Audit U3-08: the deadline on TSI's clock ("4:00 PM EDT") when the header shows it on the buyer's
+ * clock at a different hour, so one deadline never reads as two. Null when both clocks agree.
+ */
+export function tsiDeadlineTime(iso: string | null, timezone: string | null, source?: string | null): string | null {
+  if (!iso) return null;
+  const d = readInstant(iso, timezone);
+  if (!d) return null;
+  const shown = formatDeadlineTime(iso, timezone, source);
+  const opts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE, timeZoneName: "short" };
+  const tsi = d.toLocaleString("en-US", opts);
+  const tsiFull = d.toLocaleString("en-US", { ...opts, month: "short", day: "numeric" });
+  return shown === tsiFull || shown.startsWith(`${tsiFull},`) ? null : tsi;
+}

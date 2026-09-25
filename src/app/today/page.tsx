@@ -7,7 +7,7 @@ import { ArrowUpRight, ChevronLeft, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { formatDeadlineTime } from "@/components/rfp/dates";
+import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
 import { nextStage, STAGES } from "@/components/rfp/stages";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { StatePill } from "@/components/tsi/state-pill";
@@ -79,6 +79,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   const stageKey = frame ? nextStage(frame.facts) : null;
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
+  const tsiAt = rfp ? tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource) : null;
   return (
     <>
       <div className="flex items-start gap-3">
@@ -88,7 +89,8 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
             {rfp ? <span className="min-w-0">{rfp.rfp_name}</span> : <span>{act.stage}</span>}
             {rfp?.submission_deadline && (
               <span className="tabular-nums">
-                Submission <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span> · {countdown(rfp.submission_deadline, now)}
+                Submission <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span>
+                {tsiAt && ` (${tsiAt})`} · {countdown(rfp.submission_deadline, now)}
               </span>
             )}
             {stage && (
@@ -444,10 +446,18 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   // Audit T-06: one RFP at a time, or the library's upkeep on its own.
   const facetKey = (a: Act) => a.rfpId ?? "library";
   const pool = view === "waiting" ? allWaiting : allNeeds;
-  const shortNames = new Map(db.select().from(rfp_opportunities).all().map((r) => [r.rfp_id, rfpShortName(r)] as const));
+  const rfpRows = db.select().from(rfp_opportunities).all();
+  const shortNames = new Map(rfpRows.map((r) => [r.rfp_id, rfpShortName(r)] as const));
+  // Audit U3-12: a chip never shows a clipped name. With no number to go by, the buyer's name is enough when it's their only RFP.
+  const issuers = Map.groupBy(rfpRows, (r) => r.issuer_name.trim());
+  const chipName = (id: string) => {
+    const short = shortNames.get(id);
+    const rfp = rfpRows.find((r) => r.rfp_id === id);
+    return short?.endsWith("…") && rfp && issuers.get(rfp.issuer_name.trim())?.length === 1 ? rfp.issuer_name.trim() : short;
+  };
   const facets = [...Map.groupBy(pool, facetKey).entries()].map(([key, xs]) => ({
     key,
-    label: key === "library" ? "Library" : (shortNames.get(key) ?? xs[0].rfpName ?? "RFP"),
+    label: key === "library" ? "Library" : (chipName(key) ?? xs[0].rfpName ?? "RFP"),
     count: xs.length,
   }));
   // "Mine" (audit T-06): what the person leads, owns or keeps. Only worth a chip when it narrows the list.
