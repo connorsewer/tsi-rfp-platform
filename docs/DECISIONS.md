@@ -553,3 +553,33 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Judge labels (2.3).** `scripts/sample-judge-pairs.ts` samples about 200 of the (sentence, passage) pairs the check actually reads, from a copy of the database, into `data/evals/judge-labels.csv` (id, claim, passage, supported, note, source). At least a third are pairs the check didn't show green, but the sheet never says what it showed. `scripts/eval-judge.ts` reads the sheet when it has labeled rows (yes, no or contradicts; blanks skipped) and otherwise builds pairs from the library as before. It now also reports wrong greens.
 - **Policy lines (2.4).** `scripts/eval-policy-lines.ts` takes the judge eval's reads, and labeled reads for any other line, and writes `docs/evals/policy-lines.md`: for each judged line, wrong acts and missed acts at today's value and the value that keeps wrong acts under a target (2% by default). No value changes, and the policy page doesn't show these: they are evidence for the approval.
 - No migration, no schema or contract change. `citationPairs` is now exported from `draft/citation-check.ts` so the sampler reads the same pairs. How to run and extend each: `docs/evals/README.md`.
+
+
+## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
+- **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
+- **What.** A person sets them up in Settings › Agents. Each live key gets one wake address and any of seven playbooks (`lib/agent/playbooks.ts`):
+  - Brief me each morning: a weekday time you pick.
+  - Look at each new RFP: `intake_event.created`.
+  - Draft once we pursue: `bid_decision.recorded`.
+  - Use each expert reply: `sme_question.answered`.
+  - Fix what a reviewer sends back: `response_item.sent_back`.
+  - Carry on after I decide: `agent_request.decided`, for that agent's own requests only.
+  - Chase late expert questions: `sme_question.overdue`.
+- **How a playbook works.** Each playbook is the TSI way of doing that job, written for an agent. Every one ends with `ask_person` for anything on the always-human list. The same texts are served as the MCP server's prompts.
+- **Waking.** Once a minute (`lib/agent/ticker.ts`, started from `instrumentation.ts`, and only while `AGENT_ACCESS=on`):
+  - Due schedules become one delivery each.
+  - New log events become one delivery per routine, holding up to 20 events. Events more than a day old don't wake anyone.
+  - The routine cursor starts at the moment a routine is turned on, and it keeps moving while there is no address, so nothing old is replayed.
+- **Delivery.** Deliveries sit in the `agent_deliveries` outbox and are posted by `lib/agent/deliver.ts`. There are two formats:
+  - Signed JSON to an https address. The signature is `X-RFX-Signature: v1=` followed by the HMAC-SHA256 of the timestamp, a dot and the body, using a `whsec_` secret shown once.
+  - A Claude routine's API trigger (`api.anthropic.com/.../routines/trig_…/fire`, with the routine's own token). This sends a short `text` that the routine reads as untrusted context.
+- **What a delivery carries.** Event names, ids and links only, never buyer or answer text. The agent reads the rest through its key, within its lanes.
+- **Guards on posting.**
+  - No redirects are followed, and every post opens a fresh connection that may reach only a public address. The check runs at connect time.
+  - Retries come at 1, 5, 30 and 120 minutes. A 4xx other than 408 or 429 stops at once.
+  - Posts are capped at 20 per address per hour.
+  - A 401 or 404, or 20 failures in a row, turn the address off until a person saves it again.
+  - A revoked key or a removed address drops what is pending.
+- **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
+- **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
+- Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
