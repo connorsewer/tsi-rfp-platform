@@ -78,6 +78,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
     return e ? `event:${e.sequence}` : undefined;
   };
 
+  // Audit RF-40: before an outcome the rest of the debrief has nothing to hold.
+  const outcomeOnly = !outcome && !debrief && marked === 0;
   return (
     <div className="@container flex w-full max-w-split flex-col gap-4">
       {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
@@ -95,7 +97,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
 
       <div className="flex flex-col">
         <Section
-          n={1}
+          n={outcomeOnly ? undefined : 1}
           id="d-outcome"
           title="Outcome"
           ev={ev("outcome.recorded")}
@@ -140,7 +142,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
         </Section>
 
         {/* Audit RF-40: before an outcome the rest of the debrief has nothing to hold, so it waits in one line. */}
-        {!outcome && !debrief && marked === 0 ? (
+        {outcomeOnly ? (
           null
         ) : (
         <>

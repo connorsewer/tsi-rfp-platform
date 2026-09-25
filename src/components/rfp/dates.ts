@@ -2,7 +2,7 @@ import { calendarDaysBetween, readInstant, TSI_ZONE, validZone, zoneOr } from "@
 
 /** Deadline display. The timezone is part of the answer, never dropped (BR-021). The day is the deadline's own (D-052). */
 export function formatDeadline(iso: string | null, timezone: string | null): string {
-  if (!iso) return "Not extracted";
+  if (!iso) return "No deadline yet";
   const d = readInstant(iso, timezone);
   if (!d) return iso;
   const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: zoneOr(timezone) });
@@ -43,7 +43,7 @@ export function formatDateTime(iso: string | null): string {
  * otherwise TSI's zone, said out loud. The timezone is never dropped (BR-021).
  */
 export function formatDeadlineTime(iso: string | null, timezone: string | null, source?: string | null): string {
-  if (!iso) return "Not extracted";
+  if (!iso) return "No deadline yet";
   const d = readInstant(iso, timezone);
   if (!d) return iso;
   const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };

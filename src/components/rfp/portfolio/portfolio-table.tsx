@@ -185,7 +185,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         header: "Deadline",
         cell: (c) => {
           const r = c.row.original;
-          if (!r.submission_deadline) return <span className="text-muted-foreground">Not extracted</span>;
+          if (!r.submission_deadline) return <span className="text-muted-foreground">No deadline yet</span>;
           return (
             <>
               {/* Audit P-02: an unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}

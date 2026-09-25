@@ -118,7 +118,7 @@ export function RfpHeader({
             </span>
           ) : (
             <a href={`/rfps/${rfp.rfp_id}/extraction`} className="text-muted-foreground underline-offset-2 hover:underline">
-              Not extracted
+              No deadline yet
             </a>
           )}
         </Fact>

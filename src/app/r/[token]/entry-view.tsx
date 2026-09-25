@@ -1,3 +1,4 @@
+import { expertDetail } from "@/lib/governance/expert-text";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
 import { ChevronRight } from "lucide-react";
@@ -193,7 +194,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
                   .filter((f) => f.verdict === "blocked" || f.verdict === "red")
                   .map((f, i) => (
                     <li key={i} className="text-pretty text-muted-foreground">
-                      <span className="text-foreground">&ldquo;{stripMarkers(f.claim_text)}&rdquo;</span> {f.detail}
+                      <span className="text-foreground">&ldquo;{stripMarkers(f.claim_text)}&rdquo;</span> {expertDetail(f.detail)}
                     </li>
                   ))}
               </ul>
