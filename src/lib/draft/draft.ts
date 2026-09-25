@@ -1,10 +1,11 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { writeVersion } from "@/lib/domain/latest-version";
+import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
+import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
 import {
@@ -12,6 +13,7 @@ import {
   pre_decision_work_authorizations,
   requirements,
   response_items,
+  retrieval_snapshots,
   rfp_opportunities,
   source_references,
   workflow_events,
@@ -41,6 +43,8 @@ export interface DraftInput {
   rfp_id: string;
   requirement_id: string;
   correlation_id: string;
+  /** D-115: write the next version of the latest one, changing what these notes ask. */
+  revise?: { notes: RevisionNote[] };
 }
 
 export interface DraftResult {
@@ -196,19 +200,28 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   if (refusal) return { status: "skipped", reason: refusal, ...empty };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()!;
 
+  // D-115: a revision keeps the sources its answer was drafted from, so its citations still resolve.
+  const revising = input.revise ? currentResponse(db, input.requirement_id) : undefined;
+  if (input.revise && !revising) return { status: "skipped", reason: "There is no answer to revise yet.", ...empty };
+  const kept = revising?.retrieval_snapshot_id ? db.select().from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, revising.retrieval_snapshot_id)).get() : undefined;
+
   // Phase 1.
-  const { snapshot } = await retrieveForRequirement(db, gateway, {
-    rfp_id: input.rfp_id,
-    requirement_id: input.requirement_id,
-    requirement_text: requirement.requirement_text,
-    lob: lobFilter(rfp.line_of_business, rfp.entity),
-    correlation_id: input.correlation_id,
-  });
+  const snapshot =
+    kept ??
+    (
+      await retrieveForRequirement(db, gateway, {
+        rfp_id: input.rfp_id,
+        requirement_id: input.requirement_id,
+        requirement_text: requirement.requirement_text,
+        lob: lobFilter(rfp.line_of_business, rfp.entity),
+        correlation_id: input.correlation_id,
+      })
+    ).snapshot;
   const frozen = frozenSourcesFor(db, snapshot.retrieval_snapshot_id);
   const stale_source_ids = frozen.stale.map((s) => s.content_item_id);
   if (frozen.sources.length === 0) {
     const reason = `${NO_RELEVANT_SOURCE}${stale_source_ids.length ? ` ${stale_source_ids.length} retrieved items changed since the snapshot.` : ""}`;
-    recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
+    if (!revising) recordDecline(db, input, { reason_code: "no_relevant_source", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: null });
     return {
       status: "cannot_complete_safely",
       reason,
@@ -234,6 +247,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids)),
       ...(hasBidContext(context) ? { bid_context: context } : {}),
+      ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
     },
     {
       rfp_id: input.rfp_id,
@@ -247,7 +261,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     const failure = run.output.failure;
     // W-04: the decline is kept, so a batch run skips this question instead of paying for it again.
     const reason = failure?.summary?.trim() || "The model returned no draft.";
-    recordDecline(db, input, { reason_code: failure?.reason_code ?? "no_draft", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id });
+    if (!revising) recordDecline(db, input, { reason_code: failure?.reason_code ?? "no_draft", reason, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id });
     return {
       status: "skipped",
       reason,
@@ -316,7 +330,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
         retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
         ai_run_id: run.ai_run_id,
-        change_history: previous ? [{ at: captured_at, actor_id: "draft.draftResponse", action: "redrafted", from_version: previous.version }] : [],
+        change_history: previous ? [{ at: captured_at, actor_id: "draft.draftResponse", action: revising ? "revised" : "redrafted", from_version: previous.version }] : [],
       })
       .returning()
       .get();
@@ -338,6 +352,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
           rejected_source_ids: rejected,
           stale_source_ids,
           required_reviews: routing.required_reviews,
+          ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
         },
       })
       .run();
