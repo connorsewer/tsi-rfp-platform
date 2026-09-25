@@ -6,6 +6,9 @@ import { SettingsGroup } from "@/components/tsi/settings-group";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { CrmImportForm } from "./crm-import-form";
+import { CrmSyncForm } from "./crm-sync-form";
+import { crm } from "@/lib/crm/zoho";
+import { crmSyncStarted, lastCrmSync } from "@/lib/crm/sync";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -19,14 +22,19 @@ const WHAT_IT_DOES = [
 ] as const;
 
 /**
- * Brings the CRM's RFP records in as RFP history and live pipeline (D-135). The CRM is Zoho today,
- * read from an export of its RFP module; the CRM itself is never called.
+ * Brings the CRM's RFP records in as RFP history and live pipeline (D-135). The CRM is Zoho today.
+ * D-136: with the connection's keys set, the page reads the CRM directly, and after the first
+ * sync the site reads it every five minutes. The Excel import stays for when it isn't connected.
+ * Nothing is written to the CRM.
  */
 export default function CrmSettingsPage() {
   const db = getDb();
   const linked = db.select({ n: sql<number>`count(*)` }).from(rfp_opportunities).where(isNotNull(rfp_opportunities.zoho_rfp_record_id)).get()?.n ?? 0;
   const last = db.select().from(workflow_events).where(eq(workflow_events.event_type, "zoho.rfps_imported")).orderBy(desc(workflow_events.sequence)).limit(1).get();
 
+  const connected = crm().configured();
+  const started = connected && crmSyncStarted(db);
+  const auto = lastCrmSync();
   const run = last?.metadata as { created?: number; updated?: number; unchanged?: number; skipped?: number; people_added?: number; rows?: number } | null | undefined;
 
   return (
@@ -37,6 +45,26 @@ export default function CrmSettingsPage() {
         meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"}
       />
       <div>
+        {connected && (
+          <SettingsGroup
+            id="sync"
+            title="Sync with the CRM"
+            description={
+              started
+                ? "The site reads the CRM every five minutes and brings in what changed, by the same rules as the import. Nothing is written to the CRM."
+                : "Read the CRM's RFP records and see what syncing would do. After the first sync the site reads the CRM every five minutes. Nothing is written to the CRM."
+            }
+          >
+            <div className="grid max-w-2xl gap-3">
+              <CrmSyncForm started={started} />
+              {auto && (
+                <p className={auto.ok ? "text-meta text-pretty text-muted-foreground" : "text-meta text-pretty text-gov-contradicts"}>
+                  Last automatic sync {monthDayTime(auto.at)}: {auto.message}
+                </p>
+              )}
+            </div>
+          </SettingsGroup>
+        )}
         <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
           {/* Audit U3-39: the form, then what it does, in the group's one content column like every other group. */}
           <div className="grid max-w-2xl gap-5">

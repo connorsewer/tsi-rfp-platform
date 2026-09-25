@@ -1,0 +1,184 @@
+import type { ZohoRow } from "@/lib/rfp/zoho-import";
+import type { CrmAdapter, CrmCheck } from "./adapter";
+
+/**
+ * D-136 phase 1: the Zoho CRM adapter. A server-side Self Client connection that reads the RFP
+ * module (API name RFPS_Details) and hands each record over as the row the Excel export would
+ * give: Zoho's field labels are the export's column heads, so the import reads both the same way.
+ *
+ * Keys live in Railway variables and nowhere else: CRM_CLIENT_ID, CRM_CLIENT_SECRET and
+ * CRM_REFRESH_TOKEN. CRM_ACCOUNTS_URL is for an org outside Zoho's US data center.
+ *
+ * Only GETs, apart from the token call. Nothing here writes to the CRM (AGENTS.md rule 8).
+ */
+
+export const RFP_MODULE = "RFPS_Details";
+const API_VERSION = "v8";
+/**
+ * Zoho reads at most 50 fields a call. These are system fields the import has no use for.
+ * Last Activity Time moves on every note or email, which would make a quiet record look changed.
+ */
+const SKIP_FIELDS = new Set(["Tag", "Unsubscribed_Mode", "Unsubscribed_Time", "Last_Activity_Time"]);
+const MAX_FIELDS = 50;
+const PER_PAGE = 200;
+/** 197 records today; this stops a paging bug from reading forever. */
+const MAX_PAGES = 50;
+/** Refresh an access token this long before Zoho says it ends. */
+const EARLY_MS = 5 * 60_000;
+
+type Env = Record<string, string | undefined>;
+type Fetch = typeof fetch;
+
+interface Token {
+  access_token: string;
+  api_domain: string;
+  expires_at: number;
+}
+
+interface ZohoField {
+  api_name: string;
+  field_label: string;
+}
+
+/** Plain words for a failed call. The response body can carry ids, so only its code is kept. */
+export class CrmError extends Error {}
+
+export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number } = {}): CrmAdapter {
+  const env = opts.env ?? process.env;
+  const doFetch = opts.fetch ?? fetch;
+  const now = opts.now ?? Date.now;
+  let token: Token | null = null;
+  let pending: Promise<Token> | null = null;
+  let fields: ZohoField[] | null = null;
+
+  const keys = () => ({ id: env.CRM_CLIENT_ID?.trim(), secret: env.CRM_CLIENT_SECRET?.trim(), refresh: env.CRM_REFRESH_TOKEN?.trim() });
+
+  async function signIn(): Promise<Token> {
+    const k = keys();
+    if (!k.id || !k.secret || !k.refresh) throw new CrmError("The CRM connection isn't set up: CRM_CLIENT_ID, CRM_CLIENT_SECRET and CRM_REFRESH_TOKEN are needed in Railway.");
+    const accounts = (env.CRM_ACCOUNTS_URL?.trim() || "https://accounts.zoho.com").replace(/\/+$/, "");
+    const body = new URLSearchParams({ grant_type: "refresh_token", client_id: k.id, client_secret: k.secret, refresh_token: k.refresh });
+    let res: Response;
+    try {
+      res = await doFetch(`${accounts}/oauth/v2/token`, { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded" } });
+    } catch {
+      throw new CrmError("Couldn't reach the CRM's sign-in service.");
+    }
+    const json = (await res.json().catch(() => ({}))) as { access_token?: string; api_domain?: string; expires_in?: number; error?: string };
+    if (!res.ok || !json.access_token) {
+      const code = json.error ?? `HTTP ${res.status}`;
+      if (code === "invalid_client") throw new CrmError("The CRM turned down the client ID or secret (invalid_client). Check CRM_CLIENT_ID and CRM_CLIENT_SECRET in Railway.");
+      if (code === "invalid_code") throw new CrmError("The CRM turned down the refresh token (invalid_code). Generate a new one and put it in CRM_REFRESH_TOKEN.");
+      if (code === "Access Denied") throw new CrmError("The CRM is limiting sign-ins right now (too many token refreshes). It clears within ten minutes.");
+      throw new CrmError(`The CRM's sign-in failed (${code}).`);
+    }
+    return { access_token: json.access_token, api_domain: (json.api_domain || "https://www.zohoapis.com").replace(/\/+$/, ""), expires_at: now() + (json.expires_in ?? 3600) * 1000 };
+  }
+
+  /** One access token per process, shared: Zoho allows ten refreshes per token in ten minutes. */
+  async function access(): Promise<Token> {
+    if (token && token.expires_at - EARLY_MS > now()) return token;
+    pending ??= signIn().finally(() => (pending = null));
+    token = await pending;
+    return token;
+  }
+
+  async function get<T>(path: string, retried = false): Promise<T | null> {
+    const t = await access();
+    let res: Response;
+    try {
+      res = await doFetch(`${t.api_domain}/crm/${API_VERSION}${path}`, { headers: { Authorization: `Zoho-oauthtoken ${t.access_token}` } });
+    } catch {
+      throw new CrmError("Couldn't reach the CRM.");
+    }
+    if (res.status === 204) return null;
+    const json = (await res.json().catch(() => null)) as (T & { code?: string }) | null;
+    if (res.status === 401 && !retried) {
+      token = null;
+      return get<T>(path, true);
+    }
+    if (!res.ok) {
+      const code = json?.code ?? `HTTP ${res.status}`;
+      if (code === "OAUTH_SCOPE_MISMATCH") throw new CrmError("The CRM token is missing a permission this read needs (OAUTH_SCOPE_MISMATCH). Generate a new one with the scopes in the plan.");
+      if (code === "NO_PERMISSION") throw new CrmError("The CRM user this connection acts as can't read the RFP module (NO_PERMISSION).");
+      throw new CrmError(`The CRM answered with an error (${code}).`);
+    }
+    return json;
+  }
+
+  async function rfpFields(): Promise<ZohoField[]> {
+    if (fields) return fields;
+    const json = await get<{ fields?: Array<ZohoField & { data_type?: string }> }>(`/settings/fields?module=${RFP_MODULE}`);
+    const all = (json?.fields ?? []).filter((f) => f.api_name && f.field_label && !SKIP_FIELDS.has(f.api_name) && f.data_type !== "subform");
+    // The Record Id first, so it's always among the 50.
+    all.sort((a, b) => Number(b.api_name === "id") - Number(a.api_name === "id"));
+    fields = all.slice(0, MAX_FIELDS);
+    return fields;
+  }
+
+  return {
+    name: "zoho",
+    configured: () => Boolean(keys().id && keys().secret && keys().refresh),
+    async check(): Promise<CrmCheck> {
+      const org = await get<{ org?: Array<{ company_name?: string }> }>("/org");
+      const me = await get<{ users?: Array<{ full_name?: string; email?: string }> }>("/users?type=CurrentUser").catch(() => null);
+      const u = me?.users?.[0];
+      return { org: org?.org?.[0]?.company_name ?? "the CRM", user: u?.full_name ?? u?.email ?? null };
+    },
+    async readRfps() {
+      const f = await rfpFields();
+      if (!f.some((x) => x.api_name === "id")) throw new CrmError("The CRM's RFP module didn't list its Record Id field.");
+      const list = f.map((x) => x.api_name).join(",");
+      const records: Array<Record<string, unknown>> = [];
+      let page_token: string | undefined;
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const q = new URLSearchParams({ fields: list, per_page: String(PER_PAGE), sort_by: "id", sort_order: "asc" });
+        if (page_token) q.set("page_token", page_token);
+        const json = await get<{ data?: Array<Record<string, unknown>>; info?: { more_records?: boolean; next_page_token?: string | null } }>(`/${RFP_MODULE}?${q}`);
+        records.push(...(json?.data ?? []));
+        if (!json?.info?.more_records || !json.info.next_page_token) break;
+        page_token = json.info.next_page_token;
+      }
+      return { rows: records.map((r, i) => zohoRecordToRow(r, f, i + 1)), headers: f.map((x) => x.field_label) };
+    },
+  };
+}
+
+/**
+ * One API record as an export row: each field under its label, as text. Lookups and users give
+ * their name, a checkbox is Yes or No, lists join with ", ", and an empty value is left out, as
+ * in the export. So a record that hasn't changed since the last import or sync reads as unchanged.
+ * Fields go in field order, so the same record gives the same row every time.
+ */
+export function zohoRecordToRow(record: Record<string, unknown>, fields: readonly ZohoField[], line: number): ZohoRow {
+  const cells: Record<string, string> = {};
+  for (const f of fields) {
+    const text = zohoText(record[f.api_name]);
+    if (text) cells[f.field_label] = text;
+  }
+  return { cells, line };
+}
+
+export function zohoText(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  // The export writes a checkbox as Yes or No.
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (Array.isArray(v)) return v.map(zohoText).filter(Boolean).join(", ");
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (typeof o.name === "string") return o.name.trim();
+    if (typeof o.full_name === "string") return o.full_name.trim();
+    // A multi-user lookup row: { Deal_Owner: { name, id }, id }.
+    for (const inner of Object.values(o)) if (inner && typeof inner === "object" && typeof (inner as { name?: unknown }).name === "string") return zohoText(inner);
+  }
+  return "";
+}
+
+let shared: CrmAdapter | null = null;
+/** The site's one CRM connection, so the access token is shared by every read. */
+export function crm(): CrmAdapter {
+  shared ??= zohoAdapter();
+  return shared;
+}
