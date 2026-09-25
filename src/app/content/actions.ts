@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { decideChange, importEditedDocument } from "@/lib/export/upload";
 import { createContentItem } from "@/lib/library/edit";
 import { decideCandidate, readInboxMatches } from "@/lib/library/inbox";
+import { decideEditProposal, runEditProposalSweep } from "@/lib/library/edit-proposals";
 import { judge } from "@/lib/ai-gateway/judge";
 import { randomUUID } from "node:crypto";
 import { acceptOwnerSuggestions, suggestedEntries, type SuggestedEntry } from "@/lib/library/owner-suggest";
@@ -55,6 +56,21 @@ export async function decideInboxCandidate(input: {
   const r = decideCandidate(getDb(), { candidate_id: input.candidate_id, decision, actor_id: (await acting()), text: input.text, title: input.title });
   revalidatePath("/content", "layout");
   return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
+}
+
+/** AI plan 4.3: a repeated edit offered to its library entry. Accepting writes the entry's next version. */
+export async function decideRepeatedEdit(input: { proposal_id: string; as: "accept" | "dismiss"; note?: string }): Promise<{ ok: boolean; message: string; id?: string }> {
+  const decision = input.as === "dismiss" ? ({ as: "dismiss", note: input.note } as const) : ({ as: "accept" } as const);
+  const r = decideEditProposal(getDb(), { proposal_id: input.proposal_id, decision, actor_id: DEMO_ACTOR_ID });
+  revalidatePath("/content", "layout");
+  return r.ok ? { ok: true, message: r.message, id: r.content_item_id } : { ok: false, message: r.message };
+}
+
+/** AI plan 4.3: compare drafted answers with the words people left, now (free, no model). */
+export async function compareEdits(): Promise<{ ok: boolean; message: string }> {
+  const r = await runEditProposalSweep(getDb());
+  revalidatePath("/content", "layout");
+  return { ok: true, message: r.message };
 }
 
 /** L-18: the entries behind one person's suggestion, read when a person opens the group. */

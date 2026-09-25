@@ -38,7 +38,6 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
   const held = c.flags.length > 0 && !editing;
 
   const [dismissing, setDismissing] = useState(false);
-  const [other, setOther] = useState<string | null>(null);
   const act = (as: "new" | "update" | "dismiss", note?: string) => {
     setBusy(as);
     start(async () => {
@@ -173,51 +172,56 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
         {busy && <Spinner className="size-3.5 text-muted-foreground" />}
       </div>
       {dismissing && (
-        <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
-          <span>Why?</span>
-          {DISMISS_REASONS.map((r) => (
-            <Button key={r} size="sm" variant="outline" disabled={pending} onClick={() => act("dismiss", r)}>
-              {r}
-            </Button>
-          ))}
-          {other === null ? (
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOther("")}>
-              Something else
-            </Button>
-          ) : (
-            <form
-              className="flex items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (other.trim()) act("dismiss", other.trim());
-              }}
-            >
-              <input
-                aria-label="Why dismiss it"
-                autoFocus
-                value={other}
-                onChange={(e) => setOther(e.target.value)}
-                className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
-              />
-              <Button size="sm" type="submit" variant="outline" disabled={pending || !other.trim()}>
-                Dismiss
-              </Button>
-            </form>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => {
-              setDismissing(false);
-              setOther(null);
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
+        <DismissWhy
+          reasons={DISMISS_REASONS}
+          pending={pending}
+          onDismiss={(note) => act("dismiss", note)}
+          onCancel={() => setDismissing(false)}
+        />
       )}
     </li>
+  );
+}
+
+/** Audit L-19: why something stays out, in one click, or in the person's own words. Shared by the Inbox's cards. */
+export function DismissWhy({ reasons, pending, onDismiss, onCancel }: { reasons: readonly string[]; pending: boolean; onDismiss: (note: string) => void; onCancel: () => void }) {
+  const [other, setOther] = useState<string | null>(null);
+  return (
+    <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
+      <span>Why?</span>
+      {reasons.map((r) => (
+        <Button key={r} size="sm" variant="outline" disabled={pending} onClick={() => onDismiss(r)}>
+          {r}
+        </Button>
+      ))}
+      {other === null ? (
+        <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOther("")}>
+          Something else
+        </Button>
+      ) : (
+        <form
+          className="flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (other.trim()) onDismiss(other.trim());
+          }}
+        >
+          <input
+            aria-label="Why dismiss it"
+            autoFocus
+            value={other}
+            onChange={(e) => setOther(e.target.value)}
+            className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
+          />
+          <Button size="sm" type="submit" variant="outline" disabled={pending || !other.trim()}>
+            Dismiss
+          </Button>
+        </form>
+      )}
+      <Button size="sm" variant="ghost" disabled={pending} onClick={onCancel}>
+        Cancel
+      </Button>
+    </div>
   );
 }
 
