@@ -69,7 +69,7 @@ export function WhoIsOnIt({
               <TableHead>Person</TableHead>
               <TableHead numeric>Writes</TableHead>
               <TableHead hide="xl">Approved</TableHead>
-              <TableHead>SME questions waiting</TableHead>
+              <TableHead>Expert questions waiting</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

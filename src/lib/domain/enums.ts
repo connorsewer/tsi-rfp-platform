@@ -321,10 +321,10 @@ export const SUPPORT_CLASS = [
   "unsupported",
 ] as const;
 
-// SME questions (not in the vault; demo addition, see DECISIONS.md)
+// expert questions (not in the vault; demo addition, see DECISIONS.md)
 /** D-018 review links: what a link opens, where it stands, and the six reviewer actions (vault UX-REV-001). */
 export const REVIEW_TARGET_TYPE = ["response_item", "content_item"] as const;
-/** Audit E-01: a review link can also carry a drafted SME question; the expert answers it in their own words. */
+/** Audit E-01: a review link can also carry a drafted expert question; the expert answers it in their own words. */
 export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question"] as const;
 /** Where a library text version came from (content_item_versions.via). */
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import"] as const;

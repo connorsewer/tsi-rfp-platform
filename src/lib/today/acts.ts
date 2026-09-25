@@ -741,7 +741,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     // approve_dispatch, waiting_sme
     const questions = db.select().from(sme_questions).where(eq(sme_questions.rfp_id, rfp.rfp_id)).all();
     for (const q of questions) {
-      const who = q.sme_person_id ? spokenName(roster.get(q.sme_person_id) ?? "the SME") : "the SME";
+      const who = q.sme_person_id ? spokenName(roster.get(q.sme_person_id) ?? "the expert") : "the expert";
       const req = q.requirement_id ? db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
       const reqPart = req?.source_label ? ` · ${req.source_label}` : "";
       if (q.status === "pending_dispatch_approval") {
@@ -749,13 +749,13 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           ...base,
           id: `approve_dispatch:${q.sme_question_id}`,
           kind: "approve_dispatch",
-          title: `Approve SME question to ${who}`,
+          title: `Approve expert question to ${who}`,
           objectLabel: `${short}${reqPart} · ${q.subject}`,
           dueAt: q.due_at,
           dueLabel: null,
           evidenceSummary: `The question to ${who} is drafted: "${q.subject}". Approving records the go-ahead with your name. Nothing is sent from this app.`,
           href: `${root}/review?q=${q.sme_question_id}`,
-          stage: "Review › SME questions",
+          stage: "Review › Expert questions",
           formKind: "stage_form",
           priority: "authorization",
         });
@@ -774,7 +774,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
             `${byYou ? "You" : approver} approved dispatch${q.dispatch_approved_at ? ` on ${shortDate(q.dispatch_approved_at)}` : ""}. Nothing was sent from this app: the question waits on ${who}` +
             (q.due_at ? `, due ${shortDate(q.due_at)}.` : "."),
           href: `${root}/review?q=${q.sme_question_id}`,
-          stage: "Review › SME questions",
+          stage: "Review › Expert questions",
           formKind: "stage_form",
           priority: "informational",
           group: "waiting",
@@ -1172,7 +1172,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "response_item.edited": "Edited an answer",
   "response_item.approved": "Approved an answer",
   "response_item.sent_back": "Sent an answer back",
-  "sme_question.dispatch_approved": "Approved an SME question for dispatch",
+  "sme_question.dispatch_approved": "Approved an expert question for dispatch",
   "intake_event.reviewed": "Reviewed an intake item",
   "intake_event.converted": "Converted an intake item to an RFP",
   "content.trust_status_changed": "Changed a library item's trust status",

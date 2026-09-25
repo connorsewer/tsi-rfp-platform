@@ -6,15 +6,15 @@ import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyNote, type SmeReplyRead } from "./sme-check";
 
 /**
- * write-sme.md (WO-UI-25). One row per SME question on the RFP with what the list
+ * write-sme.md (WO-UI-25). One row per expert question on the RFP with what the list
  * and the detail show: who it's routed to, the answer it hangs off, the dispatch
  * record and the answer record. Read-only.
  */
 
 export const SME_FILTERS = [
-  { key: "all", label: "All", empty: "No SME questions on this RFP." },
+  { key: "all", label: "All", empty: "No expert questions on this RFP." },
   { key: "approval", label: "Needs approval", empty: "Nothing is waiting for dispatch approval." },
-  { key: "waiting", label: "Waiting", empty: "Nothing is waiting on an SME." },
+  { key: "waiting", label: "Waiting", empty: "Nothing is waiting on an expert." },
   { key: "overdue", label: "Overdue", empty: "Nothing is overdue." },
   { key: "answered", label: "Answered", empty: "No answers recorded yet." },
 ] as const;

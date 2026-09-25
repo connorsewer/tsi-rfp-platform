@@ -53,7 +53,7 @@ export const PORTFOLIO_VIEWS = [
   { key: "pre-decision", label: "Started before decision", empty: "No work has started ahead of a pursuit decision." },
   { key: "white-glove", label: "White glove", empty: "No pursuit is on the white glove tier." },
   { key: "awaiting-decision", label: "Awaiting decision", empty: "No pursuit decision is waiting." },
-  { key: "awaiting-sme", label: "Awaiting SME", empty: "No SME question is waiting on an answer." },
+  { key: "awaiting-sme", label: "Awaiting an expert", empty: "No expert question is waiting on an answer." },
   { key: "awaiting-outcome", label: "Awaiting outcome", empty: "No submitted bid is waiting on an outcome." },
   { key: "closed", label: "Closed", empty: "No RFP is closed yet." },
 ] as const;
@@ -142,7 +142,7 @@ export const CSV_COLUMNS: Array<[string, (r: PortfolioRow) => unknown]> = [
   ["Package", (r) => label(r.package_completeness_state)],
   ["Unresolved gates", (r) => r.open_gate_count],
   ["Milestones at risk", (r) => r.at_risk_milestone_count],
-  ["SME questions waiting", (r) => r.awaiting_sme_count],
+  ["Expert questions waiting", (r) => r.awaiting_sme_count],
   ["Model spend USD", (r) => r.spend_usd.toFixed(2)],
 ];
 

@@ -14,7 +14,7 @@ import { normalize } from "./requirements";
  * boilerplate (every question list filters on kind "question") with status
  * "not_applicable", so drafting, owners, exports and gates leave it alone, and the row
  * stays so a re-run of extraction still sees its text and doesn't add it back. A question
- * with a draft, an SME question or a settled gate is refused, with a sentence saying why.
+ * with a draft, an expert question or a settled gate is refused, with a sentence saying why.
  *
  * A correction survives a re-run the same way: extraction only adds rows, never rewrites
  * one, and it reads the wording a person replaced (from `requirement.edited` events) as
@@ -98,7 +98,7 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   return { ok: true, message: row.source_label ? `${row.source_label} added.` : "Question added.", requirement_id: row.requirement_id };
 }
 
-/** What still hangs off a question: drafts and SME questions. Plain words for a refusal. */
+/** What still hangs off a question: drafts and expert questions. Plain words for a refusal. */
 export function requirementDependents(db: Db, requirement_id: string): { drafts: number; sme_questions: number; gate: string | null } {
   const drafts = db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).all().length;
   const sme = db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, requirement_id)).all().length;
@@ -110,11 +110,11 @@ export function requirementDependents(db: Db, requirement_id: string): { drafts:
   return { drafts, sme_questions: sme, gate: gate?.d ?? null };
 }
 
-/** "It has a draft answer and an SME question", or null when nothing needs it. */
+/** "It has a draft answer and an expert question", or null when nothing needs it. */
 function hangsOff(d: ReturnType<typeof requirementDependents>): string | null {
   const parts: string[] = [];
   if (d.drafts) parts.push(d.drafts === 1 ? "a draft answer" : `${d.drafts} draft answers`);
-  if (d.sme_questions) parts.push(d.sme_questions === 1 ? "an SME question" : `${d.sme_questions} SME questions`);
+  if (d.sme_questions) parts.push(d.sme_questions === 1 ? "an expert question" : `${d.sme_questions} expert questions`);
   return parts.length ? `It has ${parts.join(" and ")}` : null;
 }
 

@@ -30,7 +30,7 @@ describe("libraryGaps", () => {
     snap(pen, 0, "2026-09-20T00:00:00Z");
     snap(soc, 0, "2026-09-20T00:00:00Z");
     snap(fixed, 0, "2026-09-20T00:00:00Z");
-    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: fixed.requirement_id, response_text: "From the SME.", status: "approved" }).run();
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: fixed.requirement_id, response_text: "From the expert.", status: "approved" }).run();
     // Empty once, then found a source.
     snap(later, 0, "2026-09-19T00:00:00Z");
     snap(later, 2, "2026-09-21T00:00:00Z");

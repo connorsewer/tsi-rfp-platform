@@ -195,7 +195,7 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
 export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null }): SmeUpdate {
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
-  if (!input.answer_text.trim()) return { ok: false, error: "Paste what the SME said." };
+  if (!input.answer_text.trim()) return { ok: false, error: "Paste what the expert said." };
 
   const at = new Date().toISOString();
   const question = db

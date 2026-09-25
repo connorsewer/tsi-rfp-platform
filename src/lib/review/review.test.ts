@@ -234,7 +234,7 @@ describe("triage", () => {
   });
 });
 
-describe("SME questions", () => {
+describe("Expert questions", () => {
   it("runs the D3 check itself, so a blocked claim with no stored flag still can't be approved", () => {
     const { db, items } = seed([{ text: "TSI is HITRUST certified." }]);
     const id = items[0].item.response_item_id;

@@ -22,7 +22,7 @@ import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
- * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an SME
+ * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
  * sent, is the newest thing TSI has said on that question, but until now it stayed on its RFP.
  * The inbox offers each one to the library: close to an existing entry, it proposes that
  * entry's next version; otherwise a new entry. A person decides every one. Accepting writes
@@ -172,7 +172,7 @@ function approvedAnswers(db: Db): Raw[] {
 }
 
 /**
- * SME answers. One whose question has an approved answer is left out: the approved answer is
+ * expert answers. One whose question has an approved answer is left out: the approved answer is
  * what the SME's words became, and it is offered instead.
  */
 function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
@@ -366,7 +366,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
 const counted = new WeakMap<Db, { key: string; n: number }>();
 
 /**
- * The rail's Inbox count. Every write that can change the inbox (an approval, an SME answer,
+ * The rail's Inbox count. Every write that can change the inbox (an approval, an expert answer,
  * a library edit or import, a decision here) appends a workflow event, so the count is kept
  * until the event log moves on instead of re-matching every answer on every page. AI plan 4.3:
  * repeated edits count too; a new sweep or a new day (a proposal can lapse) reads them again.
@@ -395,7 +395,7 @@ export function decideCandidate(
   const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
   const [type, source_id] = c.id.split(":");
-  const from = c.source === "approved_answer" ? `the approved answer to ${c.label} in ${c.rfp_name}` : `${c.by ?? "an SME"}'s answer for ${c.rfp_name}`;
+  const from = c.source === "approved_answer" ? `the approved answer to ${c.label} in ${c.rfp_name}` : `${c.by ?? "an expert"}'s answer for ${c.rfp_name}`;
 
   if (input.decision.as === "dismiss") {
     db.insert(workflow_events)

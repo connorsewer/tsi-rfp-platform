@@ -7,7 +7,7 @@ const row = (over: Partial<SmeRow>): SmeRow => ({
   requirement_id: null, requirement_label: null, response_item_id: null, response_version: null, person: null, candidates: null, alternate: null, routing: "primary", dispatch: null, answer: null, ...over,
 });
 
-describe("SME question filters", () => {
+describe("Expert question filters", () => {
   it("reads an open question past its due time as overdue before the sweep marks it", () => {
     const late = row({ due_at: "2026-09-25T00:00:00.000Z" });
     expect(isOverdue(late, now)).toBe(true);

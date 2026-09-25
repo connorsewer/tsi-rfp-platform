@@ -13,7 +13,7 @@ describe("activity words", () => {
 
   it("names families in words", () => {
     expect(familyLabel(familyOf("package_item.captured"))).toBe("Package item");
-    expect(familyLabel("sme_question")).toBe("SME question");
+    expect(familyLabel("sme_question")).toBe("Expert question");
     expect(familyLabel("bid_decision")).toBe("Bid decision");
   });
 

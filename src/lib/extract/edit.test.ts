@@ -135,14 +135,14 @@ describe("removeRequirement", () => {
     expect(removeRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "a.b" }).ok).toBe(false);
   });
 
-  it("refuses when a draft or an SME question depends on it, and says so", () => {
+  it("refuses when a draft or an expert question depends on it, and says so", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
     db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft." }).run();
     db.insert(sme_questions).values({ rfp_id, requirement_id: requirement_id!, domain: "security", subject: "S", body: "B" }).run();
     expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({
       ok: false,
-      message: "It has a draft answer and an SME question that depend on it, so it can't be removed.",
+      message: "It has a draft answer and an expert question that depend on it, so it can't be removed.",
     });
     expect(db.select().from(requirements).get()!.kind).toBe("question");
   });

@@ -7,15 +7,15 @@ export interface PersonLoad {
   questions: number;
   /** Of those, how many have an approved or final latest version. */
   approved: number;
-  /** SME questions sent to them and not answered yet. */
+  /** expert questions sent to them and not answered yet. */
   asked: number;
-  /** The earliest due date among their open SME questions. */
+  /** The earliest due date among their open expert questions. */
   nextDue: string | null;
 }
 
 /**
  * Flow review Phase 2 (FX-03): who owns what on one RFP, in one read. Question owners
- * (requirements.proposed_domain_owner_id) and the experts with open SME questions, one row a person.
+ * (requirements.proposed_domain_owner_id) and the experts with open expert questions, one row a person.
  */
 export function rfpAssignments(db: Db, rfp_id: string): { people: PersonLoad[]; unowned: number; questions: number } {
   const owned = db.all<{ person_id: string | null; questions: number; approved: number }>(sql`

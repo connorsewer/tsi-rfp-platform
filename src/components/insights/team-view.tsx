@@ -9,12 +9,12 @@ import { BarList, BarRow, Card, Key, Quiet, Tile, Tiles } from "./parts";
  * function first and the people in it second, the way Nikki assigns work.
  */
 
-/** Days an SME has to answer before the question reads as slow. */
+/** Days an expert has to answer before the question reads as slow. */
 export const REPLY_TARGET_DAYS = 3;
 
 const KIND_WORDS: Record<WorkKind, [string, string]> = {
   tasks: ["task", "tasks"],
-  sme: ["SME question", "SME questions"],
+  sme: ["expert question", "expert questions"],
   reviews: ["review", "reviews"],
 };
 
@@ -40,12 +40,12 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
             )
           }
         />
-        <Tile label="SME questions waiting" value={d.sme_waiting} href={d.sme_waiting ? "/rfps?view=awaiting-sme" : undefined} sub={d.oldest_wait_days === null ? "No question is waiting" : d.oldest_wait_days === 0 ? "All sent today" : `Oldest sent ${days(d.oldest_wait_days)} ago`} />
+        <Tile label="Expert questions waiting" value={d.sme_waiting} href={d.sme_waiting ? "/rfps?view=awaiting-sme" : undefined} sub={d.oldest_wait_days === null ? "No question is waiting" : d.oldest_wait_days === 0 ? "All sent today" : `Oldest sent ${days(d.oldest_wait_days)} ago`} />
         <Tile
-          label="SME reply time"
+          label="Expert reply time"
           value={d.reply_median_days}
           unit={d.reply_median_days === 1 ? "day" : "days"}
-          sub={d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an SME answers"}
+          sub={d.answered ? `Median of ${count(d.answered, "answer")}` : "Measured once an expert answers"}
         />
         <Tile label="Reviews waiting" value={d.reviews_waiting} sub={d.reviews_waiting ? "Open review links not yet answered" : "No review link is open"} />
       </Tiles>
@@ -69,11 +69,11 @@ export function TeamView({ data: d }: { data: TeamInsights }) {
       )}
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
-        <Card title="Open work by function" note="Tasks, SME questions and reviews waiting, and who holds them">
+        <Card title="Open work by function" note="Tasks, expert questions and reviews waiting, and who holds them">
           {d.work.length === 0 ? <Quiet>Nothing is waiting on anyone.</Quiet> : <WorkBars work={d.work} />}
         </Card>
-        <Card title="SME reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`}>
-          {d.replies.length === 0 ? <Quiet>No SME has answered a question yet. Reply times appear here with the first answer.</Quiet> : <ReplyBars replies={d.replies} />}
+        <Card title="Expert reply time by function" note={`Median days from sending a question to its answer. The line marks ${days(REPLY_TARGET_DAYS)}.`}>
+          {d.replies.length === 0 ? <Quiet>No expert has answered a question yet. Reply times appear here with the first answer.</Quiet> : <ReplyBars replies={d.replies} />}
         </Card>
       </div>
     </div>
@@ -111,7 +111,7 @@ function WorkBars({ work }: { work: FunctionWork[] }) {
 function ReplyBars({ replies }: { replies: FunctionReply[] }) {
   const scale = Math.max(REPLY_TARGET_DAYS * 1.25, ...replies.map((r) => r.median_days)) * 1.05;
   return (
-    <BarList label="SME reply time by function">
+    <BarList label="Expert reply time by function">
       {replies.map((r) => {
         const slow = r.median_days > REPLY_TARGET_DAYS;
         return (
