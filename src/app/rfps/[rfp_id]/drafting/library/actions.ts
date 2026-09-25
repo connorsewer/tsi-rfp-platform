@@ -7,7 +7,7 @@ import { createReviewRequest } from "@/lib/review/review-links";
 import { createReviewPacket } from "@/lib/library/recheck-packets";
 import { content_items, people } from "@/lib/domain/schema";
 import { inArray } from "drizzle-orm";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 export interface SendForReviewResult {
   ok: boolean;
@@ -34,7 +34,7 @@ export async function sendForReview(rfp_id: string, input: { content_item_ids: s
   const links: NonNullable<SendForReviewResult["links"]> = [];
   const failed: NonNullable<SendForReviewResult["failed"]> = [];
   for (const id of input.content_item_ids) {
-    const r = createReviewRequest(db, { target_type: "content_item", target_id: id, reviewer_person_id: input.reviewer_person_id, requested_by: DEMO_ACTOR_ID, requested_action: note, due_at: due });
+    const r = createReviewRequest(db, { target_type: "content_item", target_id: id, reviewer_person_id: input.reviewer_person_id, requested_by: (await acting()), requested_action: note, due_at: due });
     if (r.ok) links.push({ content_item_id: id, path: r.path });
     else failed.push({ content_item_id: id, message: r.message });
   }
@@ -78,7 +78,7 @@ export async function sendToOwners(
   const packets: NonNullable<SendForReviewResult["packets"]> = [];
   const failed: string[] = [];
   for (const [who, ids] of byOwner) {
-    const r = createReviewPacket(db, { content_item_ids: ids, reviewer_person_id: who, requested_by: DEMO_ACTOR_ID, ask: (i, n) => (n > 1 ? `${note} It is ${i} of ${n} in this review.` : note), due_at: due });
+    const r = createReviewPacket(db, { content_item_ids: ids, reviewer_person_id: who, requested_by: (await acting()), ask: (i, n) => (n > 1 ? `${note} It is ${i} of ${n} in this review.` : note), due_at: due });
     if (r.ok) packets.push({ reviewer: names.get(who) ?? "Owner", path: r.path, count: r.count });
     else failed.push(`${names.get(who) ?? "An owner"}: ${r.message}`);
   }

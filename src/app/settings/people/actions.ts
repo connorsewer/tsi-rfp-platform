@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { addPerson, addSubjectArea, markLeft, markRejoined, removeSubjectArea, renameSubjectArea, setAreaPerson, updatePerson, type AreaKey } from "@/lib/people/directory";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { adminRefusal } from "@/lib/shell/admin-gate";
+import { turnOff } from "@/lib/auth/accounts";
+import { superAdmin } from "@/lib/shell/me";
 
 /**
  * Settings › People: the roster and the subject-area map, edited in place. Routing reads the
@@ -34,41 +34,45 @@ const person = (fd: FormData) => ({
 const area = (fd: FormData): AreaKey => ({ domain: field(fd, "domain"), subject: field(fd, "subject") || null, line_of_business: field(fd, "line_of_business") || null });
 
 export async function savePerson(fd: FormData): Promise<PeopleActionResult> {
-  const refused = await adminRefusal();
-  if (refused) return refused;
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
   const id = field(fd, "person_id");
-  return refresh(id ? updatePerson(getDb(), { ...person(fd), person_id: id, actor_id: DEMO_ACTOR_ID }) : addPerson(getDb(), { ...person(fd), actor_id: DEMO_ACTOR_ID }));
+  return refresh(id ? updatePerson(getDb(), { ...person(fd), person_id: id, actor_id: gate.me.actorId }) : addPerson(getDb(), { ...person(fd), actor_id: gate.me.actorId }));
 }
 
 export async function setPersonLeft(fd: FormData): Promise<PeopleActionResult> {
-  const refused = await adminRefusal();
-  if (refused) return refused;
-  const input = { person_id: field(fd, "person_id"), actor_id: DEMO_ACTOR_ID };
-  return refresh(field(fd, "left") === "0" ? markRejoined(getDb(), input) : markLeft(getDb(), input));
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const input = { person_id: field(fd, "person_id"), actor_id: gate.me.actorId };
+  if (field(fd, "left") === "0") return refresh(markRejoined(getDb(), input));
+  const r = markLeft(getDb(), input);
+  // D-089: someone who has left can't sign in any more.
+  if (r.ok) turnOff(getDb(), input);
+  return refresh(r);
 }
 
 export async function setAreaCover(fd: FormData): Promise<PeopleActionResult> {
-  const refused = await adminRefusal();
-  if (refused) return refused;
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
   const role = field(fd, "role");
   if (role !== "primary" && role !== "backup") return { ok: false, message: "Choose owner or backup." };
-  return refresh(setAreaPerson(getDb(), { ...area(fd), role, person_id: field(fd, "person_id") || null, actor_id: DEMO_ACTOR_ID }));
+  return refresh(setAreaPerson(getDb(), { ...area(fd), role, person_id: field(fd, "person_id") || null, actor_id: gate.me.actorId }));
 }
 
 export async function createSubjectArea(fd: FormData): Promise<PeopleActionResult> {
-  const refused = await adminRefusal();
-  if (refused) return refused;
-  return refresh(addSubjectArea(getDb(), { ...area(fd), owner_id: field(fd, "owner_id"), backup_id: field(fd, "backup_id") || null, actor_id: DEMO_ACTOR_ID }));
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  return refresh(addSubjectArea(getDb(), { ...area(fd), owner_id: field(fd, "owner_id"), backup_id: field(fd, "backup_id") || null, actor_id: gate.me.actorId }));
 }
 
 export async function renameArea(fd: FormData): Promise<PeopleActionResult> {
-  const refused = await adminRefusal();
-  if (refused) return refused;
-  return refresh(renameSubjectArea(getDb(), { ...area(fd), to: field(fd, "to"), actor_id: DEMO_ACTOR_ID }));
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  return refresh(renameSubjectArea(getDb(), { ...area(fd), to: field(fd, "to"), actor_id: gate.me.actorId }));
 }
 
 export async function removeArea(fd: FormData): Promise<PeopleActionResult> {
-  const refused = await adminRefusal();
-  if (refused) return refused;
-  return refresh(removeSubjectArea(getDb(), { ...area(fd), actor_id: DEMO_ACTOR_ID }));
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  return refresh(removeSubjectArea(getDb(), { ...area(fd), actor_id: gate.me.actorId }));
 }

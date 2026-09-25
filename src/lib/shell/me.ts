@@ -1,0 +1,102 @@
+import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { sessionPerson, type Me, type Role } from "@/lib/auth/accounts";
+import { getDb } from "@/lib/domain/db";
+import { people } from "@/lib/domain/schema";
+import { isAdmin } from "./admin-gate";
+import { openActs, type Act, type Viewer } from "@/lib/today/acts";
+import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
+import { actorName } from "./people";
+
+/**
+ * D-089. The person behind this request, for pages, acts and routes. Server only. With sign-in
+ * off it is the demo actor, as before; with it on, the session cookie's person (src/proxy.ts has
+ * already turned away a request without one). Once per request.
+ */
+export const currentMe = cache(async (): Promise<Me | null> => {
+  if (!signInOn()) return demoMe();
+  return sessionPerson(getDb(), (await cookies()).get(SESSION_COOKIE)?.value);
+});
+
+function demoMe(): Me {
+  const name = actorName(DEMO_ACTOR_ID);
+  const row = getDb().select().from(people).where(eq(people.name, name)).get();
+  return { personId: row?.person_id ?? DEMO_ACTOR_ID, actorId: DEMO_ACTOR_ID, name, email: row?.email ?? null, role: "super_admin" };
+}
+
+/** For pages and read paths: the person, or the demo actor when nobody is signed in (the proxy stops that on a signed-in site). */
+export async function me(): Promise<Me> {
+  return (await currentMe()) ?? demoMe();
+}
+
+/**
+ * Whose Today this is (D-089). With sign-in off, the team queue exactly as before. Signed in: the
+ * person's own ids, their People row first (library owners are People rows), and whether they keep
+ * the library and directory (a super admin).
+ */
+export async function myViewer(): Promise<string | Viewer> {
+  if (!signInOn()) return TEAM_QUEUE;
+  const m = await me();
+  return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin" };
+}
+
+/** Audit T-07. One Today computation per request: the layout's rail count and the Today page share it. */
+export const myActs = cache(async (): Promise<Act[]> => openActs(getDb(), await myViewer()));
+
+/** The actor id for reads ("my" acts, "you" labels). */
+export const actorId = async () => (await me()).actorId;
+
+export const READ_ONLY = "Your role can see this but not change it. Ask a super admin if you need to.";
+
+/**
+ * The actor id an act records. Every act that changes something asks for it, so this is where a
+ * viewer's change stops, whatever act it is. It throws rather than returning a refusal because
+ * acts return many shapes; the shell turns the error into a note for a viewer. Acts with a
+ * result to show use `writer()` first.
+ */
+export async function acting(): Promise<string> {
+  const m = await currentMe();
+  if (!m) throw new Error("Sign in again to make this change.");
+  if (!CAN_WRITE.includes(m.role)) throw new Error(READ_ONLY);
+  return m.actorId;
+}
+
+/**
+ * What an act returns when the person may not do it. It carries `error` and `message` both, so
+ * it fits every act's result shape as is; `admin` asks the client for the admin password (D-075).
+ */
+export interface Refusal {
+  ok: false;
+  error: string;
+  message: string;
+  admin?: true;
+}
+const refuse = (message: string, admin?: true): Refusal => ({ ok: false, error: message, message, ...(admin ? { admin } : {}) });
+
+export type Gate = { ok: true; me: Me } | Refusal;
+
+const CAN_WRITE: Role[] = ["super_admin", "writer"];
+
+/** Every act that changes something: the person, if their role lets them. */
+export async function writer(): Promise<Gate> {
+  const m = await currentMe();
+  if (!m) return refuse("Sign in again to make this change.");
+  if (!CAN_WRITE.includes(m.role)) return refuse("Your role can see this but not change it. Ask a super admin if you need to.");
+  return { ok: true, me: m };
+}
+
+/** Super-admin edits (People, roles, RFP details, closing, policy values, bid revisions). */
+export async function superAdmin(): Promise<Gate> {
+  if (!signInOn()) return (await isAdmin()) ? { ok: true, me: demoMe() } : refuse("Only a super admin can make this change.", true);
+  const m = await currentMe();
+  if (!m) return refuse("Sign in again to make this change.");
+  if (m.role !== "super_admin") return refuse("Only a super admin can make this change.");
+  return { ok: true, me: m };
+}
+
+/** Read paths a shell bundle can reach from anywhere (⌘K, the shell poll): a person with access. */
+export async function canRead(authorizedBySite: boolean): Promise<boolean> {
+  if (!signInOn()) return authorizedBySite;
+  return (await currentMe()) !== null;
+}

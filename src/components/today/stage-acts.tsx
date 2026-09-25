@@ -26,7 +26,6 @@ import { latestAuthorization, packageChecksum, submissionChecklist } from "@/lib
 import { sourceChanges } from "@/lib/library/source-changes";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { smeView } from "@/lib/review/sme-view";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import type { Act, ActKind } from "@/lib/today/acts";
 import { CopyText } from "./copy-text";
 import { DetailScroll } from "./act-parts";
@@ -74,7 +73,7 @@ function Context({ children }: { children: React.ReactNode }) {
   return <div className="mt-5 flex flex-col gap-3">{children}</div>;
 }
 
-function body(db: Db, act: Act, actor: string): React.ReactNode {
+function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode {
   const rfpId = act.rfpId!;
   const objectId = act.id.slice(act.id.indexOf(":") + 1);
 
@@ -103,7 +102,7 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
           <section aria-label="Record pursue decision" className="border-t border-border pt-4">
             <DecisionForm
               rfpId={rfpId}
-              actorId={DEMO_ACTOR_ID}
+              actorId={actorId}
               actorName={actor}
               systemRecommendation={pkg.recommended_decision}
               decisionPackageId={pkg.decision_package_id}
@@ -122,7 +121,7 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
       if (!v || !suggested) return null;
       return (
         <Context>
-          <TierForm rfpId={rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} recommendedTier={suggested} submit={submitTierAssignment} />
+          <TierForm rfpId={rfpId} actorId={actorId} actorName={actor} recommendedTier={suggested} submit={submitTierAssignment} />
         </Context>
       );
     }
@@ -141,7 +140,7 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
             ))}
           </ol>
           <div className="border-t border-border pt-4">
-            <ApprovePlanForm rfpId={rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} submit={submitPlanApproval} />
+            <ApprovePlanForm rfpId={rfpId} actorId={actorId} actorName={actor} submit={submitPlanApproval} />
           </div>
         </Context>
       );
@@ -233,9 +232,9 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
 }
 
 /** The act's own stage form under its evidence, or null when the rows behind it are gone. */
-export function StageActDetail({ db, act, actor, nextHref, head }: { db: Db; act: Act; actor: string; nextHref: string; head: React.ReactNode }) {
+export function StageActDetail({ db, act, actor, actorId, nextHref, head }: { db: Db; act: Act; actor: string; actorId: string; nextHref: string; head: React.ReactNode }) {
   if (!act.rfpId || !STAGE_FORM_KINDS.has(act.kind)) return null;
-  const content = body(db, act, actor);
+  const content = body(db, act, actor, actorId);
   if (!content) return null;
   return (
     <AfterAct href={nextHref}>

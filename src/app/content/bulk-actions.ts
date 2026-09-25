@@ -6,7 +6,7 @@ import { getDb } from "@/lib/domain/db";
 import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, type TagField } from "@/lib/library/bulk";
 import { createReviewPacket } from "@/lib/library/recheck-packets";
 import { applyReplace, previewReplace, type ReplaceOptions, type ReplacePreview } from "@/lib/library/replace";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 /**
  * D-048. The Library's bulk changes. Every one records under the demo actor, entry by entry,
@@ -29,27 +29,27 @@ const done = <T extends { ok: boolean; message: string }>(r: T): T => {
 };
 
 export async function bulkOwner(input: { ids: string[]; owner_id: string | null; reason?: string }): Promise<BulkActionResult> {
-  const r = done(bulkAssignOwner(getDb(), { ...input, actor_id: DEMO_ACTOR_ID }));
+  const r = done(bulkAssignOwner(getDb(), { ...input, actor_id: (await acting()) }));
   return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id, undoable: true } : r;
 }
 
 export async function bulkTags(input: { ids: string[]; field: TagField; add: string[]; remove: string[]; reason?: string }): Promise<BulkActionResult> {
-  const r = done(bulkRetag(getDb(), { ...input, actor_id: DEMO_ACTOR_ID }));
+  const r = done(bulkRetag(getDb(), { ...input, actor_id: (await acting()) }));
   return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id, undoable: true } : r;
 }
 
 export async function bulkReviewDate(input: { ids: string[]; date: string | null; reason?: string }): Promise<BulkActionResult> {
-  const r = done(bulkSetReviewDate(getDb(), { ...input, actor_id: DEMO_ACTOR_ID }));
+  const r = done(bulkSetReviewDate(getDb(), { ...input, actor_id: (await acting()) }));
   return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id, undoable: true } : r;
 }
 
 export async function bulkDecision(input: { ids: string[]; choice: string; note?: string; conditions?: string }): Promise<BulkActionResult> {
-  const r = done(bulkTrustDecision(getDb(), { ...input, actor_id: DEMO_ACTOR_ID }));
+  const r = done(bulkTrustDecision(getDb(), { ...input, actor_id: (await acting()) }));
   return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id, held: r.held, undoable: true } : r;
 }
 
 export async function undoBulk(batch_id: string): Promise<BulkActionResult> {
-  return done(undoBulkChange(getDb(), { batch_id, actor_id: DEMO_ACTOR_ID }));
+  return done(undoBulkChange(getDb(), { batch_id, actor_id: (await acting()) }));
 }
 
 /** One review link for one reviewer over every picked entry (D-018 links, packet form). Nothing sends. */
@@ -60,7 +60,7 @@ export async function bulkSendForReview(input: { ids: string[]; reviewer_person_
   const r = createReviewPacket(getDb(), {
     content_item_ids: input.ids,
     reviewer_person_id: input.reviewer_person_id,
-    requested_by: DEMO_ACTOR_ID,
+    requested_by: (await acting()),
     ask: (i, n) => `${note} It is ${i} of ${n} in this review.`,
     due_at: endOfDayOrNull(input.due_at),
   });
@@ -74,6 +74,6 @@ export async function replacePreview(input: ReplaceOptions & { ids: string[] }):
 }
 
 export async function replaceApply(input: ReplaceOptions & { items: Array<{ id: string; version: number }>; note?: string }): Promise<BulkActionResult> {
-  const r = done(applyReplace(getDb(), { ...input, actor_id: DEMO_ACTOR_ID }));
+  const r = done(applyReplace(getDb(), { ...input, actor_id: (await acting()) }));
   return r.ok ? { ok: true, message: r.message, batch_id: r.batch_id } : r;
 }

@@ -16,7 +16,10 @@ export type TodayView = "needs" | "waiting" | "done";
 
 export const VIEW_LABEL: Record<TodayView, string> = { needs: "Needs me", waiting: "Waiting", done: "Done today" };
 
-/** `rfp` narrows the queue to one RFP, or "library" to acts outside any RFP (audit T-06). */
+/** The facet that keeps only the person's own acts (audit T-06, D-089). */
+export const MINE = "mine";
+
+/** `rfp` narrows the queue to one RFP, "library" to acts outside any RFP, or "mine" to the person's own (audit T-06). */
 export function todayHref(view: TodayView, act?: string | null, rfp?: string | null) {
   const q = new URLSearchParams();
   if (view !== "needs") q.set("view", view);
@@ -35,7 +38,9 @@ export interface Facet {
   count: number;
 }
 
-export function QueueHead({ dateLine, view, counts, facets, facet }: { dateLine: string; view: TodayView; counts: Record<TodayView, number>; facets: Facet[]; facet: string | null }) {
+export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dateLine: string; view: TodayView; counts: Record<TodayView, number>; facets: Facet[]; facet: string | null; mine?: number | null }) {
+  const all = { key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) };
+  const chips = [all, ...(mine ? [{ key: MINE, label: "Mine", count: mine }] : []), ...facets];
   return (
     <div className="border-b border-border px-4 pt-4 pb-3">
       <PageHeader
@@ -43,10 +48,10 @@ export function QueueHead({ dateLine, view, counts, facets, facet }: { dateLine:
         meta={dateLine}
         nav={<SubNav label="Show" items={(Object.keys(VIEW_LABEL) as TodayView[]).map((v) => ({ href: todayHref(v), label: VIEW_LABEL[v], count: counts[v], active: view === v }))} />}
       />
-      {view !== "done" && facets.length > 1 && (
+      {view !== "done" && (facets.length > 1 || !!mine) && (
         // Audit SH-05: the chips wrap, so no RFP hides past the edge.
-        <nav aria-label="Filter by RFP" className="mt-2 flex flex-wrap gap-1">
-          {[{ key: "", label: "All", count: facets.reduce((n, f) => n + f.count, 0) }, ...facets].map((f) => {
+        <nav aria-label={mine ? "Filter: mine or by RFP" : "Filter by RFP"} className="mt-2 flex flex-wrap gap-1">
+          {chips.map((f) => {
             const on = (facet ?? "") === f.key;
             return (
               <Link
