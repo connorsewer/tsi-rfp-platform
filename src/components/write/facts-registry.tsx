@@ -306,9 +306,9 @@ function OwnerCell({ steward }: { steward: Stewardship }) {
   const line = checkLine(steward);
   return (
     <>
-      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner"}</span>
+      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
       {/* An unowned fact has nobody to ask yet, so its check date says nothing new. */}
-      {steward.owner && <span className={cn("block truncate text-meta", line.due ? "text-gov-unverified" : "text-muted-foreground")}>{line.text}</span>}
+      {steward.owner && <span className={cn("block truncate text-meta", line.due ? "text-foreground" : "text-muted-foreground")}>{line.text}</span>}
     </>
   );
 }
