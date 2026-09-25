@@ -131,10 +131,10 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         helper.accessor("trust", {
           header: "Trust",
           cell: (c) => {
-            // Exceptions only: nearly every imported entry is unreviewed, so that state leaves the cell
-            // empty (LI-13: "Unreviewed" on 72 of 78 rows said nothing) and the chip marks the ones that differ.
+            // Nearly every imported entry is unreviewed, so that state stays quiet grey text and the chip marks
+            // the ones that differ (LI-13). P9 (audit U3-30): the word is shown, so the column never reads as broken.
             const e = encode("trust", c.getValue());
-            if (c.getValue() === "imported_unreviewed") return <span className="sr-only">{e.label}</span>;
+            if (c.getValue() === "imported_unreviewed") return <span className="text-meta text-tertiary">{e.label}</span>;
             return <GovernanceChip family={e.family} label={e.label} icon={e.icon} title={e.label} />;
           },
         }),

@@ -2,9 +2,10 @@
 
 import { FileUp } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type RefObject } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
 
@@ -19,6 +20,7 @@ export function UploadCopy({
   variant = "outline",
   size,
   labelClassName,
+  inputRef,
 }: {
   upload: Upload;
   label?: string;
@@ -26,8 +28,11 @@ export function UploadCopy({
   size?: "sm";
   /** For a header that folds to icons when narrow: the label goes screen-reader-only there. */
   labelClassName?: string;
+  /** Given, a menu opens the file picker through this ref (P2) and the button is left out. */
+  inputRef?: RefObject<HTMLInputElement | null>;
 }) {
-  const input = useRef<HTMLInputElement>(null);
+  const ownInput = useRef<HTMLInputElement>(null);
+  const input = inputRef ?? ownInput;
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -60,10 +65,19 @@ export function UploadCopy({
           if (file) send(file);
         }}
       />
-      <Button type="button" variant={variant} size={size} pending={pending} onClick={() => input.current?.click()}>
-        {!pending && <FileUp aria-hidden className="size-3.5" />}
-        <span className={labelClassName}>{label}</span>
-      </Button>
+      {inputRef ? (
+        pending && (
+          <span role="status" className="inline-flex items-center gap-1.5 text-table text-muted-foreground">
+            <Spinner />
+            Reading {label === "Upload from Word" ? "the Word file" : "the file"}…
+          </span>
+        )
+      ) : (
+        <Button type="button" variant={variant} size={size} pending={pending} onClick={() => input.current?.click()}>
+          {!pending && <FileUp aria-hidden className="size-3.5" />}
+          <span className={labelClassName}>{label}</span>
+        </Button>
+      )}
       {error && (
         <span role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
           {error}

@@ -45,15 +45,22 @@ export function AddDocument({
   person,
   trigger = "button",
   onAdded,
+  open: openProp,
+  onOpenChange,
 }: {
   add: Add;
   replaces?: { id: string; title: string; doc_type: DocType; entity: "TSI" | "TSI Canada" };
   person?: string;
-  trigger?: "button" | "quiet";
+  /** "none": no button of its own; a menu opens it through `open` and `onOpenChange` (P2). */
+  trigger?: "button" | "quiet" | "none";
   onAdded?: (id: string) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = (next: boolean) => (onOpenChange ? onOpenChange(next) : setOwnOpen(next));
   const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -121,7 +128,7 @@ export function AddDocument({
           <FilePlus2 aria-hidden className="size-3.5" />
           <span className="@max-3xl:sr-only">{replaces ? "Replace file" : "Add document"}</span>
         </Button>
-      ) : (
+      ) : trigger === "none" ? null : (
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(true)}>
           <FilePlus2 aria-hidden />
           {replaces ? "Replace file" : person ? "Add a file" : "Add document"}

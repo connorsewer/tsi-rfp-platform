@@ -11,9 +11,20 @@ import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
-export function NewEntry({ create }: { create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }> }) {
+export function NewEntry({
+  create,
+  open: openProp,
+  onOpenChange,
+}: {
+  create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
+  /** Given, a menu opens the sheet (P2) and the button is left out. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = (next: boolean) => (onOpenChange ? onOpenChange(next) : setOwnOpen(next));
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -38,10 +49,12 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
   return (
     <>
       {dialog}
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        <Plus aria-hidden className="size-3.5" />
-        New entry
-      </Button>
+      {openProp === undefined && (
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          <Plus aria-hidden className="size-3.5" />
+          New entry
+        </Button>
+      )}
       <Sheet
         open={open}
         onOpenChange={async (next) => {

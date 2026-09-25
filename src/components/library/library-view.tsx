@@ -71,7 +71,7 @@ export interface LibraryViewProps {
   /** Server time, so the expiring queue reads the same on server and client. */
   nowIso: string;
   initialSearch: LibrarySearch | null;
-  /** The New entry button, rendered by the page with its server action bound. */
+  /** The Add menu (P2), rendered by the page with its server actions bound. */
   newEntry?: React.ReactNode;
   /** D-070: the AI cleanup line under the health figures. */
   cleanup?: React.ReactNode;
@@ -332,7 +332,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             <>
               {newEntry}
               {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
-              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "outline", className: "@max-xl:hidden" })}>
+              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
                 <FileOutput aria-hidden className="size-3.5" />
                 <span className="@max-3xl:sr-only">Export CSV</span>
               </a>
@@ -375,7 +375,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
       {total === 0 ? (
         <div className="px-6">
-          <EmptyState variant="panel" title="The library is empty" body="Use Upload from Word above to bring in the answer library, or add entries one at a time with New entry." />
+          <EmptyState variant="panel" title="The library is empty" body="Use Add above: Upload from Word brings in the answer library, and New entry adds one answer at a time." />
         </div>
       ) : (
         <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">

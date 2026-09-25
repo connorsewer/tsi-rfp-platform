@@ -65,7 +65,7 @@ export function RfpHeader({
   const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
   const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
   return (
-    <div className="flex flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
+    <div className="flex flex-col gap-1 px-4 pt-4 pb-3 @xl:px-rfp">
       <div className="flex min-w-0 items-center gap-x-3 @max-xl:flex-wrap @max-xl:gap-y-1.5">
         {/* Phones: the name takes two lines and the state wraps under it, rather than a clipped name. */}
         <h1 className="min-w-0 truncate text-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
@@ -99,8 +99,8 @@ export function RfpHeader({
           close={setRfpClosed}
           closeState={closeState}
         />
-        {/* Audit C-01: the lifecycle is a state, not the viewer's move, so the pill stays neutral. */}
-        <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />
+        {/* U3-18: the stage bar's dot already names the stage, so the pill shows only a closed RFP's outcome. Audit C-01: neutral. */}
+        {rfp.lifecycle_state?.endsWith("_closed") && <LifecyclePill state={rfp.lifecycle_state} className="shrink-0" />}
         {rfp.support_tier ? (
           <span className="shrink-0" title={tier?.override_flag ? `Assigned by ${actorName(tier.assigned_by, names)}; suggested ${label(tier.recommended_tier).toLowerCase()}` : undefined}>
             <Tag>{label(rfp.support_tier)}</Tag>

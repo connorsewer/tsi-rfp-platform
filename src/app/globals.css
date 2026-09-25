@@ -476,3 +476,11 @@
   background-color: var(--surface-selected);
   box-shadow: inset 2px 0 0 var(--activity);
 }
+
+/*
+ * P6 (audit U3-28): the RFP frame's side gutter. 24 px, growing on very wide screens so the
+ * header, stage bar and page content sit in a 96rem column while borders still run edge to edge.
+ */
+@utility px-rfp {
+  padding-inline: max(1.5rem, calc(50% - 46.5rem));
+}
