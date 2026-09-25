@@ -540,3 +540,8 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
 
+
+## D-105 · 2026-09-25 · A deploy healthcheck that opens the database
+- **Why.** Migrations run when the database first opens. A deploy whose migration failed took traffic and errored on every page until a revert deployed.
+- **Shape.** `GET /api/health` opens the database (running the migrations), runs `select 1` and answers `ok`, or 503 when the open fails. `railway.json` sets it as Railway's healthcheck with a 300-second timeout, which also covers a library pack restore at start. The path is open without the site password and says nothing about the workspace.
+- **Limit.** The service has a volume, so Railway stops the old container before starting the new one: a failed healthcheck marks the deploy failed and keeps traffic off it, but the site is down until a rollback (Deployments › last good one › Rollback). The staging copy (D-104) is where a bad migration should show up first.

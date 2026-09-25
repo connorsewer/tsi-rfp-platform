@@ -14,7 +14,7 @@ export type GateResult = "open" | "allowed" | "challenge";
 
 export function checkSiteGate(pathname: string, authorization: string | null, password = process.env.SITE_PASSWORD): GateResult {
   if (!password) return "open";
-  if (isReviewPath(pathname) || isAgentPath(pathname)) return "open";
+  if (isReviewPath(pathname) || isAgentPath(pathname) || pathname === HEALTH_PATH) return "open";
   return hasSiteAccess(authorization, password) ? "allowed" : "challenge";
 }
 
@@ -24,6 +24,9 @@ export function checkSiteGate(pathname: string, authorization: string | null, pa
  */
 export const AGENT_PATH = "/api/mcp";
 export const isAgentPath = (pathname: string) => pathname === AGENT_PATH;
+
+/** D-105. Railway's deploy healthcheck carries no password; the route answers only "ok" or 503. */
+export const HEALTH_PATH = "/api/health";
 
 /** The paths an outside reviewer opens without the site password. */
 export function isReviewPath(pathname: string): boolean {
