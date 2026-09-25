@@ -1,7 +1,7 @@
 "use client";
 
 import { CHECKBOX } from "@/components/tsi/human-act";
-import { Copy } from "lucide-react";
+import { Copy, Ellipsis } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ import { useKeys } from "@/components/shell/keymap";
 import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
-import { TableCell, TableRow } from "@/components/ui/table";
+import { TableCell, TableFullRow, TableRow } from "@/components/ui/table";
 import { MAX_KEY_CAP_USD as MAX_CAP, MAX_KEY_DAYS as MAX_DAYS } from "@/lib/agent/key-limits";
 import {
   AlertDialog,
@@ -23,6 +23,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { createKeyAction, revokeKeyAction, updateKeyAction } from "./actions";
 
@@ -130,11 +131,16 @@ export function NewKeyForm() {
 
 /** DESIGN "Buttons": a destructive act is a secondary button that opens a confirmation naming the consequence (audit DS-16). */
 export function RevokeButton({ keyId, name }: { keyId: string; name: string }) {
-  const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
+  return <RevokeDialog keyId={keyId} name={name} open={open} setOpen={setOpen} trigger />;
+}
+
+/** The confirmation, opened by its own button or, for a super admin, from the row's menu. */
+function RevokeDialog({ keyId, name, open, setOpen, trigger = false }: { keyId: string; name: string; open: boolean; setOpen: (open: boolean) => void; trigger?: boolean }) {
+  const [pending, start] = useTransition();
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button size="xs" variant="secondary" aria-label={`Revoke ${name}`} />}>Revoke</AlertDialogTrigger>
+      {trigger && <AlertDialogTrigger render={<Button size="xs" variant="secondary" aria-label={`Revoke ${name}`} />}>Revoke</AlertDialogTrigger>}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Revoke {name}?</AlertDialogTitle>
@@ -183,33 +189,61 @@ const dayWord = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month
 
 /**
  * D-113 (AE-4). A key's row. A super admin changes a live key's name, lanes, daily cap and
- * expiry in place: Change opens the row as a form, Save keeps it, Esc puts it back. The secret
- * never comes back to the page. Revoke stays where it was, for anyone who could revoke before.
+ * expiry in place: the row menu opens the row as a form, Save keeps it, Esc puts it back. The secret
+ * never comes back to the page. A super admin revokes from the same menu; anyone else who may revoke keeps the Revoke button.
  */
 export function KeyRow({ k, canEdit }: { k: KeyRowView; canEdit: boolean }) {
   const [editing, setEditing] = useState(false);
-  if (editing) return <KeyEditRow k={k} close={() => setEditing(false)} />;
+  const [revoking, setRevoking] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  if (editing)
+    return (
+      <KeyEditRow
+        k={k}
+        close={() => {
+          setEditing(false);
+          // Focus goes back to the row's menu, which opened the edit (interaction.md, Focus 4).
+          requestAnimationFrame(() => menuRef.current?.focus());
+        }}
+      />
+    );
   return (
     <TableRow className={k.live ? undefined : "text-muted-foreground"}>
       <TableCell>
         <span className="font-semibold whitespace-nowrap">{k.name}</span>
         <span className="block font-mono text-meta text-muted-foreground">{k.hint}…</span>
+        {/* While the Last used column is off, the name carries it. */}
+        <span className="block text-meta whitespace-nowrap text-muted-foreground @xl:hidden">{k.last_used === "Never" ? "Never used" : `Used ${k.last_used}`}</span>
       </TableCell>
       <TableCell>{k.lanes.join(", ")}</TableCell>
       <TableCell className="text-right whitespace-nowrap tabular-nums">{k.today}</TableCell>
       <TableCell>{k.expires}</TableCell>
-      <TableCell>{k.last_used}</TableCell>
+      <TableCell hide="xl">{k.last_used}</TableCell>
       <TableCell className="text-right">
-        {k.live && (
-          <div className="flex justify-end gap-1.5">
-            {canEdit && (
-              <Button size="xs" variant="ghost" aria-label={`Change ${k.name}`} onClick={() => setEditing(true)}>
-                Change
-              </Button>
-            )}
+        {k.live &&
+          (canEdit ? (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  ref={menuRef}
+                  aria-label={`More for ${k.name}`}
+                  render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}
+                >
+                  <Ellipsis aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-auto min-w-44">
+                  <DropdownMenuItem onClick={() => setEditing(true)}>Change name, lanes, cap or expiry</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onClick={() => setRevoking(true)}>
+                    Revoke key
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <RevokeDialog keyId={k.key_id} name={k.name} open={revoking} setOpen={setRevoking} />
+            </>
+          ) : (
             <RevokeButton keyId={k.key_id} name={k.name} />
-          </div>
-        )}
+          ))}
       </TableCell>
     </TableRow>
   );
@@ -226,7 +260,7 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
   const [lanes, setLanes] = useState<string[]>(k.lanes.filter((l) => l !== "read"));
   const [cap, setCap] = useState(String(k.cap_usd));
   const [days, setDays] = useState(String(daysLeft));
-  const ref = useRef<HTMLTableRowElement>(null);
+  const ref = useRef<HTMLFormElement>(null);
   const ids = useId();
 
   const daysChanged = days.trim() !== String(daysLeft);
@@ -259,59 +293,57 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
   }
 
   return (
-    <TableRow ref={ref} className="hover:bg-transparent">
-      <TableCell colSpan={6} className="py-3">
-        <form onSubmit={onSubmit} aria-label={`Change ${k.name}`} className="flex flex-col gap-4">
-          <div className="grid gap-4 @lg:grid-cols-3">
-            <FormField label="Name" hint={`Its key starts ${k.hint}. It isn't shown again.`}>
-              <Input aria-required maxLength={40} autoComplete="off" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-            </FormField>
-            <FormField label="Daily cap, USD" hint={`$0 to $${MAX_CAP}.`}>
-              <Input type="number" inputMode="decimal" min={0} max={MAX_CAP} step={0.5} value={cap} onChange={(e) => setCap(e.target.value)} />
-            </FormField>
-            <FormField label="Lasts, days from today" hint={`1 to ${MAX_DAYS}. ${endsOn}`}>
-              <Input type="number" inputMode="numeric" min={1} max={MAX_DAYS} step={1} value={days} onChange={(e) => setDays(e.target.value)} />
-            </FormField>
-          </div>
-          <fieldset className="flex flex-col gap-2" aria-describedby={`${ids}-lanes`}>
-            <legend className="mb-1 text-table font-semibold">What the agent may do</legend>
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <label className="flex items-center gap-2 text-table text-muted-foreground">
-                <input type="checkbox" checked disabled className={CHECKBOX} />
-                Read
+    <TableFullRow colSpan={6} className="py-3">
+      <form ref={ref} onSubmit={onSubmit} aria-label={`Change ${k.name}`} className="flex flex-col gap-4">
+        <div className="grid gap-4 @md:grid-cols-2">
+          <FormField label="Name" hint={`Its key starts ${k.hint}. It isn't shown again.`} className="@md:col-span-2">
+            <Input aria-required maxLength={40} autoComplete="off" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+          </FormField>
+          <FormField label="Daily cap, USD" hint={`$0 to $${MAX_CAP}.`}>
+            <Input type="number" inputMode="decimal" min={0} max={MAX_CAP} step={0.5} value={cap} onChange={(e) => setCap(e.target.value)} />
+          </FormField>
+          <FormField label="Lasts, days from today" hint={`1 to ${MAX_DAYS}. ${endsOn}`}>
+            <Input type="number" inputMode="numeric" min={1} max={MAX_DAYS} step={1} value={days} onChange={(e) => setDays(e.target.value)} />
+          </FormField>
+        </div>
+        <fieldset className="flex flex-col gap-2" aria-describedby={`${ids}-lanes`}>
+          <legend className="mb-1 text-table font-semibold">What the agent may do</legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <label className="flex items-center gap-2 text-table text-muted-foreground">
+              <input type="checkbox" checked disabled className={CHECKBOX} />
+              Read
+            </label>
+            {LANE_CHOICES.map((c) => (
+              <label key={c.lane} className="flex items-center gap-2 text-table" title={c.hint}>
+                <input
+                  type="checkbox"
+                  className={CHECKBOX}
+                  checked={lanes.includes(c.lane)}
+                  onChange={(e) => setLanes((prev) => (e.target.checked ? [...prev, c.lane] : prev.filter((l) => l !== c.lane)))}
+                />
+                {c.label}
               </label>
-              {LANE_CHOICES.map((c) => (
-                <label key={c.lane} className="flex items-center gap-2 text-table" title={c.hint}>
-                  <input
-                    type="checkbox"
-                    className={CHECKBOX}
-                    checked={lanes.includes(c.lane)}
-                    onChange={(e) => setLanes((prev) => (e.target.checked ? [...prev, c.lane] : prev.filter((l) => l !== c.lane)))}
-                  />
-                  {c.label}
-                </label>
-              ))}
-            </div>
-            <p id={`${ids}-lanes`} className="text-meta text-muted-foreground">
-              A lane taken away stops at the agent&apos;s next call.
-            </p>
-          </fieldset>
-          {error && (
-            <p role="alert" className="text-table text-gov-contradicts">
-              {error}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton missing={missing} pending={pending} keys={null} primary={false}>
-              Save changes
-            </SubmitButton>
-            <Button type="button" size="sm" variant="ghost" onClick={close}>
-              Cancel
-            </Button>
+            ))}
           </div>
-        </form>
-      </TableCell>
-    </TableRow>
+          <p id={`${ids}-lanes`} className="text-meta text-muted-foreground">
+            A lane taken away stops at the agent&apos;s next call.
+          </p>
+        </fieldset>
+        {error && (
+          <p role="alert" className="text-table text-gov-contradicts">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <SubmitButton missing={missing} pending={pending} keys={null} primary={false}>
+            Save changes
+          </SubmitButton>
+          <Button type="button" size="sm" variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </TableFullRow>
   );
 }
 

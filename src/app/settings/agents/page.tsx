@@ -206,7 +206,7 @@ export default async function AgentsPage() {
                     <TableHead>May</TableHead>
                     <TableHead className="text-right">Today</TableHead>
                     <TableHead>Expires</TableHead>
-                    <TableHead>Last used</TableHead>
+                    <TableHead hide="xl">Last used</TableHead>
                     <TableHead>
                       <span className="sr-only">Actions</span>
                     </TableHead>
