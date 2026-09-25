@@ -69,8 +69,8 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
   const views = active ? (active.sub.length > 1 ? { label: `${active.label} views`, items: active.sub } : null) : activeSub ? { label: "The RFP", items: RFP_VIEWS } : null;
   return (
     <>
-      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 sm:px-6">
-        <nav ref={navRef} aria-label="Stages" className="relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] max-sm:-mx-4 max-sm:px-2">
+      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border px-4 @xl:px-6">
+        <nav ref={navRef} aria-label="Stages" className="relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2">
           <ol className="flex items-center gap-0.5">
             {STAGES.map((s, i) => {
               const on = s.key === active?.key;
@@ -116,11 +116,11 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
           )}
         </nav>
         {/* "Waiting on you" sits right of the stages; on phones it takes its own row, left-aligned. */}
-        {status && <div className="ml-auto flex min-w-64 flex-1 justify-end max-sm:ml-0 max-sm:min-w-0 max-sm:basis-full max-sm:justify-start max-sm:py-1.5">{status}</div>}
+        {status && <div className="ml-auto flex min-w-64 flex-1 justify-end @max-xl:ml-0 @max-xl:min-w-0 @max-xl:basis-full @max-xl:justify-start @max-xl:py-1.5">{status}</div>}
       </div>
       {/* Audit 2 RF-12: a stage's views always sit in one place, on their own row under the stages. */}
       {views && (
-        <div className="flex min-w-0 border-b border-border px-4 py-1.5 sm:px-6">
+        <div className="flex min-w-0 border-b border-border px-4 py-1.5 @xl:px-6">
           <SubNav
             label={views.label}
             className="h-7"

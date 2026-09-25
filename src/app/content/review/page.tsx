@@ -70,8 +70,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
     : [];
 
   return (
-    <div data-bleed className="grid min-h-full md:grid-cols-[352px_minmax(0,1fr)]">
-      <aside aria-label="Review queue" className="flex min-h-0 flex-col border-border max-md:border-b md:border-r">
+    <div data-bleed className="grid min-h-full @2xl:grid-cols-[352px_minmax(0,1fr)]">
+      <aside aria-label="Review queue" className="flex min-h-0 flex-col border-border @max-2xl:border-b @2xl:border-r">
         <PageHeader
           className="px-4 pt-5 pb-3"
           title="To review"
@@ -88,7 +88,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
             />
           }
         />
-        <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border text-table max-md:max-h-64">
+        <ol className="min-h-0 flex-1 overflow-y-auto border-t border-border text-table @max-2xl:max-h-64">
           {start > 0 && <li className="px-4 py-2 text-meta text-tertiary">{fmt(start)} before this</li>}
           {shown.map((r) => (
             <li key={r.id}>
@@ -110,7 +110,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         </ol>
       </aside>
 
-      <section aria-label="Entry" className="min-w-0 px-4 py-5 md:px-6">
+      <section aria-label="Entry" className="min-w-0 px-4 py-5 @2xl:px-6">
         {!detail || !item ? (
           <EmptyState
             variant="panel"
@@ -136,7 +136,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               )}
             </header>
             {/* D-060: the words can be edited right here; saving writes the next version, as on the entry's page. */}
-            <div className="rounded-md border border-border bg-surface px-4 py-4 text-body md:px-5">
+            <div className="rounded-md border border-border bg-surface px-4 py-4 text-body @2xl:px-5">
               <ContentEditor
                 key={`${item.content_item_id}:${item.version}`}
                 title={item.title}

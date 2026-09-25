@@ -32,7 +32,7 @@ export function WeightSliders({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-x-4 gap-y-2 text-table sm:w-fit sm:grid-cols-[10rem_16rem_3rem]">
+      <div className="grid gap-x-4 gap-y-2 text-table @xl:w-fit @xl:grid-cols-[10rem_16rem_3rem]">
         {DIMENSIONS.map((dimension) => {
           const score = scores[dimension];
           const id = `weight_${dimension}`;

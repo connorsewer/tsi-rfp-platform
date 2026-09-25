@@ -125,9 +125,9 @@ function TopicBars({ topics }: { topics: TopicTrust[] }) {
             value={
               <>
                 {fmt(t.counts.approved)} of {fmt(live)}
-                <span className="max-sm:hidden"> approved</span>
+                <span className="@max-xl:hidden"> approved</span>
                 {/* Audit 2 IN-07: green and amber are close for color-blind readers, so in review is printed too. */}
-                {t.counts.review > 0 && <span className="max-sm:hidden"> · {fmt(t.counts.review)} in review</span>}
+                {t.counts.review > 0 && <span className="@max-xl:hidden"> · {fmt(t.counts.review)} in review</span>}
               </>
             }
           />
@@ -217,8 +217,8 @@ function GapList({ groups }: { groups: GapGroup[] }) {
   return (
     <ul className="flex flex-col divide-y divide-border">
       {groups.map((g) => (
-        <li key={g.domain ?? "none"} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:gap-4">
-          <div className="shrink-0 sm:w-44">
+        <li key={g.domain ?? "none"} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 @xl:flex-row @xl:gap-4">
+          <div className="shrink-0 @xl:w-44">
             <p className="text-table font-semibold">{g.domain ? topicLabel(g.domain) : "No subject area"}</p>
             <p className="text-meta text-muted-foreground">
               {countGrouped(g.count, "question")}

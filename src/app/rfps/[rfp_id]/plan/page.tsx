@@ -118,7 +118,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         }
       />
 
-      <dl className="grid gap-x-8 gap-y-3 text-table @3xl:grid-cols-4 @md:grid-cols-2">
+      <dl className="grid gap-x-8 gap-y-3 text-table @2xl:grid-cols-4 @md:grid-cols-2">
         <div>
           <dt className="text-meta text-muted-foreground">Client</dt>
           <dd>{rfp.issuer_name}</dd>
