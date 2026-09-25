@@ -2,6 +2,7 @@ import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
@@ -255,37 +256,45 @@ export function EvidenceList({ sources }: { sources: SourceRow[] }) {
  */
 export function UsagePanel({ usage }: { usage: UsageRow[] }) {
   return (
-        <div className="overflow-hidden rounded-md border border-border">
-          <table className="w-full table-fixed border-separate border-spacing-0 text-table">
-            <thead>
-              <tr>
-                {["RFP", "Requirement", "Cited", "Edited after", "Date"].map((h, i) => (
-                  <th key={h} scope="col" className={`h-[30px] border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal text-muted-foreground ${["w-auto", "w-[34%]", "w-[130px]", "w-[96px]", "w-[92px]"][i]}`}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="bg-surface">
-              {usage.map((u) => (
-                <tr key={u.retrieval_snapshot_id} className="hover:bg-surface-hover">
-                  <td className="h-(--row-h) truncate border-b border-border px-(--cell-px)">
-                    <Link href={`/rfps/${u.rfp_id}/drafting`} className="text-link hover:underline">
-                      {u.rfp ? rfpShortName(u.rfp) : "Unknown RFP"}
-                    </Link>
-                  </td>
-                  <td className="truncate border-b border-border px-(--cell-px)" title={u.requirement_text ?? undefined}>
-                    {u.requirement_label && <span className="mr-1.5 font-mono text-meta">{u.requirement_label}</span>}
-                    <span className="text-muted-foreground">{u.requirement_text ?? ""}</span>
-                  </td>
-                  <td className="truncate border-b border-border px-(--cell-px)">{u.cited ? "Cited" : "Seen, not cited"}</td>
-                  <td className="truncate border-b border-border px-(--cell-px)">{u.edited === null ? <span className="text-tertiary">No answer</span> : u.edited ? "Yes" : "No"}</td>
-                  <td className="truncate border-b border-border px-(--cell-px) tabular-nums">{shortDate(u.at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <Table fixed frameClassName="rounded-md border border-border bg-surface" aria-label="RFPs that drew on this entry">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-auto">RFP</TableHead>
+          <TableHead hide="xl" className="w-[34%]">
+            Requirement
+          </TableHead>
+          <TableHead hide="2xl" className="w-[130px]">
+            Cited
+          </TableHead>
+          <TableHead hide="3xl" className="w-[96px]">
+            Edited after
+          </TableHead>
+          <TableHead className="w-[92px]">Date</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {usage.map((u) => (
+          <TableRow key={u.retrieval_snapshot_id}>
+            <TableCell className="truncate">
+              <Link href={`/rfps/${u.rfp_id}/drafting`} className="rounded-xs text-link outline-none hover:underline focus-visible:focus-ring">
+                {u.rfp ? rfpShortName(u.rfp) : "Unknown RFP"}
+              </Link>
+            </TableCell>
+            <TableCell hide="xl" className="truncate" title={u.requirement_text ?? undefined}>
+              {u.requirement_label && <span className="mr-1.5 font-mono text-meta">{u.requirement_label}</span>}
+              <span className="text-muted-foreground">{u.requirement_text ?? ""}</span>
+            </TableCell>
+            <TableCell hide="2xl" className="truncate">
+              {u.cited ? "Cited" : "Seen, not cited"}
+            </TableCell>
+            <TableCell hide="3xl" className="truncate">
+              {u.edited === null ? <span className="text-tertiary">No answer</span> : u.edited ? "Yes" : "No"}
+            </TableCell>
+            <TableCell className="truncate tabular-nums">{shortDate(u.at)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 

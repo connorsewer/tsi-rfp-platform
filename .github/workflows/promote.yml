@@ -1,0 +1,46 @@
+# Promote to live: moves the `production` branch to what `main` is now. Railway's live site
+# deploys `production`; merges to `main` land on the staging copy first (docs/DEPLOY.md, D-104).
+# Run it from Actions › Promote to live when staging looks right and no one is mid-task on the site.
+name: Promote to live
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit to put live (blank = the tip of main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check the commit is on main and passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          sha="${INPUT_SHA:-$(git rev-parse origin/main)}"
+          git merge-base --is-ancestor "$sha" origin/main || { echo "$sha is not on main." >&2; exit 1; }
+          state=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$sha/check-runs?check_name=check" --jq '[.check_runs[].conclusion] | if length == 0 then "none" elif all(. == "success") then "success" else "failed" end')
+          [ "$state" = success ] || { echo "CI on $sha is '$state', not green. Wait for CI or pick another commit." >&2; exit 1; }
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+      - name: Move production (fast-forward only)
+        run: |
+          if git ls-remote --exit-code --heads origin production >/dev/null; then
+            git fetch origin production
+            git merge-base --is-ancestor origin/production "$SHA" || { echo "production has commits main doesn't; fix by hand." >&2; exit 1; }
+          fi
+          git push origin "$SHA:refs/heads/production"
+          echo "Live site now deploys $(git log -1 --format='%h %s' "$SHA")." >> "$GITHUB_STEP_SUMMARY"
