@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * One numbered section of the Decision column (decide.md Layout). Focusable, so J and
- * K can land on it; `ev` is what E opens in the evidence panel.
+ * K can land on it; `ev` is what E opens in the evidence panel. A lone section goes
+ * unnumbered (`n` left out): "1" with nothing after it counts nothing (audit U3-26).
  */
-export function Section({ n, id, title, aside, ev, children }: { n: number; id: string; title: React.ReactNode; aside?: React.ReactNode; ev?: string; children: React.ReactNode }) {
+export function Section({ n, id, title, aside, ev, children }: { n?: number; id: string; title: React.ReactNode; aside?: React.ReactNode; ev?: string; children: React.ReactNode }) {
   return (
     <section
       id={id}

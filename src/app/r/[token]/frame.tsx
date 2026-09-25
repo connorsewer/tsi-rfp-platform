@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-/** The review link's own shell: no workspace nav, since the link can open nothing else. */
+/**
+ * The review link's own shell: no workspace nav, since the link can open nothing else. The privacy
+ * promise is said once, under the ask (audit U3-42), not again in a footer.
+ */
 export function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-measure flex-col gap-6 px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
@@ -10,7 +13,6 @@ export function Frame({ children }: { children: ReactNode }) {
         <span className="text-muted-foreground">Review request</span>
       </p>
       {children}
-      <footer className="border-t border-border pt-4 text-meta text-tertiary">Your review goes only to the person who asked. Nothing here is sent anywhere else.</footer>
     </div>
   );
 }
