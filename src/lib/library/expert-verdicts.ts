@@ -115,3 +115,24 @@ export function verdictsToConfirm(db: Db): VerdictToConfirm[] {
   return out.sort((a, b) => a.at.localeCompare(b.at));
 }
 
+
+/**
+ * Adversarial H9 / backlog M1. An expert said TSI can't support what the entry says. Until its
+ * owner records a trust decision (promoteContentItem clears it), drafting leaves the entry out:
+ * the verdict is a strong enough signal not to paste the words into another bid, while the owner
+ * still makes the call (D-071). The mark rides on the entry so retrieval reads it with the row.
+ */
+export const EXPERT_HOLD = "expert_hold";
+
+export function holdForVerdict(db: Db, input: { content_item_id: string; review_id: string; reviewer: string; reason: string | null; at: string }) {
+  const item = db.select({ metadata: content_items.metadata }).from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!item) return;
+  const metadata = { ...(item.metadata ?? {}), [EXPERT_HOLD]: { review_id: input.review_id, reviewer: input.reviewer, reason: input.reason, at: input.at } };
+  db.update(content_items).set({ metadata }).where(eq(content_items.content_item_id, input.content_item_id)).run();
+}
+
+/** The hold on an entry, when an expert's "can't support" verdict is still waiting on its owner. */
+export function expertHold(metadata: Record<string, unknown> | null | undefined): { reviewer: string; reason: string | null; at: string } | null {
+  const h = metadata?.[EXPERT_HOLD] as { reviewer?: unknown; reason?: unknown; at?: unknown } | undefined;
+  return h && typeof h.at === "string" ? { reviewer: String(h.reviewer ?? ""), reason: typeof h.reason === "string" ? h.reason : null, at: h.at } : null;
+}

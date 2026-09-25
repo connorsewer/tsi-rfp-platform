@@ -138,6 +138,8 @@ export function filterClauses(opts: Pick<SearchOptions, "lob" | "domains" | "tru
     where.push(`c.trust_status NOT IN (${placeholders(UNUSABLE_TRUST.length)})`);
     params.push(...UNUSABLE_TRUST);
     where.push(`json_extract(c.metadata, '$.refine.duplicate_of') IS NULL`);
+    // H9: an expert said TSI can't support it, and its owner hasn't decided yet (library/expert-verdicts.ts).
+    where.push(`json_extract(c.metadata, '$.expert_hold') IS NULL`);
     where.push(`NOT EXISTS (SELECT 1 FROM json_each(c.metadata, '$.refine.quality') WHERE value IN (${placeholders(UNUSABLE_QUALITY.length)}))`);
     params.push(...UNUSABLE_QUALITY);
   }

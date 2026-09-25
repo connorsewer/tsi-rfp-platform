@@ -11,6 +11,7 @@ import {
   submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
+import { writeVersion } from "@/lib/domain/latest-version";
 import { draftingRefusal } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
@@ -113,13 +114,17 @@ export function questionSimilarity(a: string, b: string): number {
 export const SAME_QUESTION = 0.8;
 
 /**
- * Backlog M6: the answer versions a past RFP went out with. Each package export records the
- * versions it wrote. The package is the last Word export and the last fill of each questionnaire
- * up to the submission's authorization (the files it covers), or up to now when it went out
- * without one. Null when no export recorded them: a bid sent outside the app, or exported before
- * exports kept them.
+ * Backlog M6, adversarial M12: the answer versions a past RFP went out with, the one answer to
+ * "what went out".
+ * 1. The latest submission receipt names them (recordReceipt fills `shipped_response_item_ids`).
+ * 2. A receipt from before those were kept, or none: each package export records the versions it
+ *    wrote. The package is the last Word export and the last fill of each questionnaire up to the
+ *    submission's authorization (the files it covers), or up to now when it went out without one.
+ * Null when neither recorded them: a bid sent outside the app, or exported before exports kept them.
  */
 export function shippedAnswers(db: Db, rfp_id: string): Set<string> | null {
+  const receipt = db.select().from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
+  if (receipt?.shipped_response_item_ids.length) return new Set(receipt.shipped_response_item_ids);
   const authorized = db
     .select({ sequence: workflow_events.sequence })
     .from(workflow_events)
@@ -155,7 +160,7 @@ export function shippedAnswers(db: Db, rfp_id: string): Set<string> | null {
 export interface LastTimeMatch {
   requirement_id: string;
   prior_requirement_id: string;
-  /** What was sent: the version the package went out with, or else the latest approved one. Null when neither exists. */
+  /** What was sent: the answers the bid went out with (shippedAnswers), or else the latest approved one. Null when neither exists. */
   sent: { response_item_id: string; response_text: string } | null;
   /** The post-mortem said to rework this answer before reusing it. */
   rework: boolean;
@@ -182,7 +187,7 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   const theirs = questions(bid.rfp_id).map((q) => ({ q, text: q.normalized_requirement || q.requirement_text }));
   const priorIds = theirs.map((t) => t.q.requirement_id);
 
-  // Backlog M6: the version that went out, when the package exports recorded it; else the latest approved.
+  // Backlog M6, adversarial M12: the answers that went out (shippedAnswers); else the latest approved.
   const shipped = shippedAnswers(db, bid.rfp_id);
   const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
   if (priorIds.length) {
@@ -247,52 +252,62 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
       .all()
       .map((r) => [r.response_item_id, r] as const),
   );
+  let started = 0;
+  const refused: string[] = [];
   for (const m of todo) {
     const prior = priors.get(m.sent!.response_item_id)!;
-    const row = db
-      .insert(response_items)
-      .values({
+    // Someone may have drafted this question since lastTime read it: then version 1 is theirs, and it stays.
+    const written = writeVersion(db, { requirement_id: m.requirement_id }, () => {
+      const row = db
+        .insert(response_items)
+        .values({
+          rfp_id: input.rfp_id,
+          requirement_id: m.requirement_id,
+          version: 1,
+          response_text: prior.response_text,
+          status: "drafted",
+          source_content_item_ids: prior.source_content_item_ids,
+          source_reference_ids: prior.source_reference_ids,
+          claims: prior.claims,
+          unsupported_inferences: [],
+          required_domain_reviews: prior.required_domain_reviews,
+          edited_by: input.actor_id,
+          edited_at: at,
+          change_history: [{ at, actor_id: input.actor_id, action: REUSED_ACTION }],
+        })
+        .returning()
+        .get();
+      recordEvent(db, {
         rfp_id: input.rfp_id,
-        requirement_id: m.requirement_id,
-        version: 1,
-        response_text: prior.response_text,
-        status: "drafted",
-        source_content_item_ids: prior.source_content_item_ids,
-        source_reference_ids: prior.source_reference_ids,
-        claims: prior.claims,
-        unsupported_inferences: [],
-        required_domain_reviews: prior.required_domain_reviews,
-        edited_by: input.actor_id,
-        edited_at: at,
-        change_history: [{ at, actor_id: input.actor_id, action: REUSED_ACTION }],
-      })
-      .returning()
-      .get();
-    recordEvent(db, {
-      rfp_id: input.rfp_id,
-      event_type: "response_item.drafted",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      correlation_id,
-      new_state: "drafted",
-      related_object_type: "response_item",
-      related_object_id: row.response_item_id,
-      metadata: {
-        requirement_id: m.requirement_id,
-        version: 1,
-        via: "last_time",
-        from_rfp_id: lt.bid.rfp_id,
-        from_rfp_name: lt.bid.rfp_name,
-        from_year: lt.bid.year,
-        from_response_item_id: prior.response_item_id,
-      },
+        event_type: "response_item.drafted",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        new_state: "drafted",
+        related_object_type: "response_item",
+        related_object_id: row.response_item_id,
+        metadata: {
+          requirement_id: m.requirement_id,
+          version: 1,
+          via: "last_time",
+          from_rfp_id: lt.bid.rfp_id,
+          from_rfp_name: lt.bid.rfp_name,
+          from_year: lt.bid.year,
+          from_response_item_id: prior.response_item_id,
+        },
+      });
+      db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, m.requirement_id)).run();
     });
-    db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, m.requirement_id)).run();
+    if (written.ok) started++;
+    else refused.push(written.error);
   }
+  if (!started) return { ok: false, message: refused[0] ?? "Nothing was started." };
   const rest = lt.new_questions;
   return {
     ok: true,
-    message: `${todo.length} ${todo.length === 1 ? "answer starts" : "answers start"} from the ${lt.bid.year} submission. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.`,
+    message: `${started} ${started === 1 ? "answer starts" : "answers start"} from the ${lt.bid.year} submission. ${rest} new ${rest === 1 ? "question is" : "questions are"} left to draft.${
+      refused.length ? ` ${refused.length} ${refused.length === 1 ? "question was" : "questions were"} drafted by someone else meanwhile and kept their version.` : ""
+    }`,
   };
 }
 

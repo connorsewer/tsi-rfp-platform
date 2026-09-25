@@ -17,22 +17,31 @@ import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./an
 
 export { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 
+/** AI plan 3.6: the answers waiting on review, riskiest first; unranked ones keep list order. */
+function reviewQueue(rows: AnswerRow[]): AnswerRow[] {
+  return rows
+    .filter((r) => filterOf(r) === "review")
+    .map((row, i) => ({ row, i }))
+    .sort((a, b) => (a.row.risk_rank ?? Infinity) - (b.row.risk_rank ?? Infinity) || a.i - b.i)
+    .map((x) => x.row);
+}
+
 /**
- * Audit W-09. Where Write opens: the first answer waiting for a read, then the first question with
- * no draft, then the first question, inside the filter when one is set.
+ * Audit W-09. Where Write opens: the riskiest answer waiting for a read (AI plan 3.6), then the
+ * first question with no draft, then the first question, inside the filter when one is set.
  */
 export function landingRow(rows: AnswerRow[], filter: AnswerFilter, q = ""): AnswerRow | undefined {
   const pool = rows.filter((r) => matchesFilter(r, filter, q));
   const from = pool.length ? pool : rows;
-  return from.find((r) => filterOf(r) === "review") ?? from.find((r) => filterOf(r) === "todraft") ?? from[0];
+  return reviewQueue(from)[0] ?? from.find((r) => filterOf(r) === "todraft") ?? from[0];
 }
 
-/** The next answer after `id` in the filter that still needs someone, wrapping once; null when none. */
+/** The next answer after `id` in the filter's review queue, wrapping once; null when none. */
 export function nextOpenRow(rows: AnswerRow[], id: string, filter: AnswerFilter, q = ""): AnswerRow | null {
-  const pool = rows.filter((r) => matchesFilter(r, filter, q));
-  const at = pool.findIndex((r) => r.requirement_id === id);
-  const ordered = [...pool.slice(at + 1), ...pool.slice(0, Math.max(at, 0))];
-  return ordered.find((r) => r.requirement_id !== id && filterOf(r) === "review") ?? null;
+  const queue = reviewQueue(rows.filter((r) => matchesFilter(r, filter, q)));
+  const at = queue.findIndex((r) => r.requirement_id === id);
+  const ordered = [...queue.slice(at + 1), ...queue.slice(0, Math.max(at, 0))];
+  return ordered.find((r) => r.requirement_id !== id) ?? null;
 }
 
 /** "4.01" → "Section 4". A label with no dot, or none, groups under "Other". */
@@ -41,7 +50,11 @@ export function sectionOf(label: string | null): string {
   return m ? `Section ${m[1]}` : "Other";
 }
 
-export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] {
+/**
+ * `ranks`: each answer waiting on review's place in the risk order (`reviewRanks` in
+ * review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
+ */
+export function answerRows(db: Db, rfpId: string, actorId: string, ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
   const questions = db
     .select()
     .from(requirements)
@@ -71,6 +84,7 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
         const family = encodeFlag(f).family;
         return family === "blocked" || family === "contradicts";
       }),
+      risk_rank: d ? (ranks.get(d.response_item_id) ?? null) : null,
     };
   });
 }

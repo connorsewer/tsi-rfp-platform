@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { addPerson, addSubjectArea, markLeft, markRejoined, removeSubjectArea, renameSubjectArea, setAreaPerson, updatePerson, type AreaKey } from "@/lib/people/directory";
+import { addLibraryDocument } from "@/lib/library/document-upload";
 import { turnOff } from "@/lib/auth/accounts";
 import { superAdmin } from "@/lib/shell/me";
 
@@ -75,4 +76,25 @@ export async function removeArea(fd: FormData): Promise<PeopleActionResult> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   return refresh(removeSubjectArea(getDb(), { ...area(fd), actor_id: gate.me.actorId }));
+}
+
+/** D-097. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
+export async function addPersonFile(fd: FormData): Promise<PeopleActionResult & { id?: string }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a file." };
+  const doc_type = field(fd, "doc_type") === "bio" ? "bio" : "resume";
+  const r = await addLibraryDocument(getDb(), {
+    file_name: file.name,
+    buffer: Buffer.from(await file.arrayBuffer()),
+    actor_id: gate.me.actorId,
+    title: field(fd, "title"),
+    doc_type,
+    person: field(fd, "person"),
+  });
+  if (!r.ok) return r;
+  revalidatePath("/people");
+  revalidatePath("/content");
+  return { ok: true, message: r.message, id: r.id };
 }

@@ -40,9 +40,16 @@ export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
  * written row by row, so peak memory is one entry, not one corpus.
  */
 
+/**
+ * Where the source files live. They default to Connor's Mac; `RFX_DATA_ROOT` and
+ * `RFX_KNOWLEDGE_ROOT` point any other machine (the Railway volume, a teammate's laptop) at its
+ * own copy of the same folders (audit DT-3). Single documents also go in through Library › Add
+ * document (D-097).
+ */
 export const DEMO_DATA_ROOT =
+  process.env.RFX_DATA_ROOT ||
   "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs";
-const KNOWLEDGE_ROOT = "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/knowledge";
+const KNOWLEDGE_ROOT = process.env.RFX_KNOWLEDGE_ROOT || "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/knowledge";
 
 export const DEFAULT_PATHS = {
   libraryDoc: `${DEMO_DATA_ROOT}/Library Content Used 3X times used after 7-1-25.docx`,
@@ -434,6 +441,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
             alternate_questions: tidy.alternates,
             ...tidy.metadata,
             ...imagesOf(file, rec.images),
+            // The answer leans on its pictures; the cleanup list asks a person to check they came with it.
+            ...(rec.image_dependent ? { image_dependent: true } : {}),
             star_rating: m["Star Rating"] ?? null,
             status: status || null,
             created_date: dateOf(m["Created Date"]),
@@ -512,10 +521,11 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
       | undefined;
     const previousMeta: Record<string, unknown> = existing ? (JSON.parse(existing.metadata) as Record<string, unknown>) : {};
     let body = existing?.body ?? "";
-    let images = {};
+    let images: Record<string, unknown> = {};
     if (!body.trim() && rec.answer) {
       body = rec.answer;
-      images = imagesOf(paths.libraryDoc, rec.images);
+      // This doc's words and pictures become the answer, so its read of them replaces any earlier one.
+      images = { ...imagesOf(paths.libraryDoc, rec.images), image_dependent: rec.image_dependent || undefined };
       if (existing) counts.library_answer_wins++;
     }
     if (existing) counts.library_enriched++;

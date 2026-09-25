@@ -115,7 +115,8 @@ describe("commits-TSI read (D-044)", () => {
     expect(cleanAnswerIds(db, rfp.rfp_id)).toEqual([]);
   });
 
-  it("puts the answers that commit TSI first on Today, clean ones still ahead of flagged", () => {
+
+  it("puts the answers that commit TSI ahead of new text on Today, and new text ahead of the rest (AI plan 3.6)", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", line_of_business: "TSI_CANADA", lifecycle_state: "owner_review", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
     const add = (ordinal: number, text: string, answer: string, flagged = false, checked = true) => {
@@ -147,8 +148,8 @@ describe("commits-TSI read (D-044)", () => {
     logRead(db, "Confirm your insurance limits.", "$10 million in cyber cover.", 0.9);
     logRead(db, HISTORY, "Founded in 1981.", 0.06);
     const order = answersInReview(db, rfp.rfp_id);
-    expect(order.map((a) => a.label)).toEqual(["Q2", "Q1", "Q3", "Q4"]);
-    expect(order.map((a) => a.binding)).toEqual([true, false, true, false]);
+    expect(order.map((a) => a.label)).toEqual(["Q2", "Q3", "Q4", "Q1"]);
+    expect(order.map((a) => a.binding)).toEqual([true, true, false, false]);
   });
 
   it("never counts an unchecked answer with no flags as clean (D-050)", () => {
@@ -162,9 +163,10 @@ describe("commits-TSI read (D-044)", () => {
       .values({ correlation_id: "t", rfp_id: rfp.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: checked.response_item_id })
       .run();
     const order = answersInReview(db, rfp.rfp_id);
+    // AI plan 3.6: nobody knows yet what an unchecked answer says, so it sits ahead of a checked clean one.
     expect(order.map((a) => [a.id, a.checked])).toEqual([
-      [checked.response_item_id, true],
       [edited.response_item_id, false],
+      [checked.response_item_id, true],
     ]);
   });
 });

@@ -724,7 +724,10 @@ export const response_items = sqliteTable(
       .default([]),
     created_at: now().notNull(),
   },
-  (t) => [index("response_items_rfp_idx").on(t.rfp_id), index("response_items_req_idx").on(t.requirement_id)],
+  (t) => [
+    index("response_items_rfp_idx").on(t.rfp_id),
+    index("response_items_req_idx").on(t.requirement_id),
+  ],
 );
 
 /** Nothing sends. This is the draft, the approval record, and the tracked status (plan §5b rule 7). */
@@ -893,6 +896,12 @@ export const submission_receipts = sqliteTable("submission_receipts", {
   confirmation_type: text({ enum: E.CONFIRMATION_TYPE }).notNull(),
   confirmation_identifier: text(),
   evidence_references: json<string[]>().notNull().default([]),
+  /**
+   * The answers that went out: each requirement's latest approved version when the receipt
+   * was recorded, which is what the Word export ships. "Start from last time" reuses these.
+   * Empty on receipts recorded before it was kept (migration shipped_response_items).
+   */
+  shipped_response_item_ids: json<string[]>().notNull().default([]),
   delivery_status: text({ enum: E.DELIVERY_STATUS }).notNull().default("unknown"),
   owner_notified_at: text(),
   zoho_updated_at: text(),

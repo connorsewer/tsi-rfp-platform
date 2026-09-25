@@ -1,3 +1,6 @@
+import { ensureFts, indexContentItem } from "@/lib/retrieve/fts";
+import { searchContent } from "@/lib/retrieve/search";
+import { promoteContentItem } from "@/lib/domain/trust";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -126,6 +129,26 @@ describe("review links (D-018)", () => {
     const after = db.select().from(content_items).get()!;
     expect(after).toMatchObject({ trust_status: "imported_unreviewed", content_text_or_reference: "We enforce MFA.", version: 2 });
     expect(db.select().from(review_requests).get()!.edited_text).toBe("We enforce MFA.");
+  });
+
+  it("holds an entry out of drafting when an expert says TSI can't support it, until its owner decides (H9)", () => {
+    const { db, dani } = seed();
+    const item = db
+      .insert(content_items)
+      .values({ title: "Spanish-language agents", content_type: "atomic_answer", content_text_or_reference: "We staff Spanish-language agents around the clock.", content_hash: "h9", origin: "responsive_export", trust_status: "approved_trusted" })
+      .returning()
+      .get();
+    ensureFts(db);
+    indexContentItem(db, { content_item_id: item.content_item_id, title: item.title, body: item.content_text_or_reference, tags: "" });
+    const found = () => searchContent(db, { query: "Spanish agents", usableOnly: true }).map((h) => h.content_item_id);
+    expect(found()).toContain(item.content_item_id);
+    const link = createReviewRequest(db, { target_type: "content_item", target_id: item.content_item_id, reviewer_person_id: dani.person_id, requested_by: "nikki.parker", now: T0 });
+    if (!link.ok) throw new Error(link.message);
+    expect(recordReview(db, { token: link.token, action: "mark_unsupported", reason: "Only business hours now", now: days(1) }).ok).toBe(true);
+    expect(found()).toEqual([]);
+    expect(searchContent(db, { query: "Spanish agents" }).map((h) => h.content_item_id)).toContain(item.content_item_id);
+    promoteContentItem(db, { content_item_id: item.content_item_id, to: "approved_with_conditions", actor_id: "nikki.parker", note: "Business hours only" });
+    expect(found()).toContain(item.content_item_id);
   });
 
   it("lists an RFP's links with the reviewer and a computed expiry", () => {

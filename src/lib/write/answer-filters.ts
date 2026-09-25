@@ -25,11 +25,13 @@ export interface AnswerRow {
   mine: boolean;
   /** A blocked or contradicting claim on the latest version. */
   flagged: boolean;
+  /** AI plan 3.6: place in the review queue, riskiest first (`byRisk`); null when not waiting on review. */
+  risk_rank: number | null;
 }
 
 const APPROVED = new Set(["approved", "final"]);
 
-export function filterOf(row: Pick<AnswerRow, "status" | "mine">): "todraft" | "review" | "approved" {
+export function filterOf(row: Pick<AnswerRow, "status">): "todraft" | "review" | "approved" {
   if (!row.status || row.status === "not_started") return "todraft";
   return APPROVED.has(row.status) ? "approved" : "review";
 }
