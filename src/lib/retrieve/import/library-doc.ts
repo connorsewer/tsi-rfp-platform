@@ -22,6 +22,8 @@ export interface LibraryDocRecord {
   answer: string;
   /** D-045: the relationship id of each image, in order: `[image N]` is `images[N - 1]`. */
   images: string[];
+  /** The answer leans on its pictures: little text beside them, or text that points at them. */
+  image_dependent: boolean;
 }
 
 // ------------------------------------------------------------- xml scanner
@@ -245,6 +247,69 @@ export function docxNumbering(docxPath: string): Numbering {
   return readNumbering(part("word/numbering.xml"), part("word/styles.xml"));
 }
 
+// ------------------------------------------------------------ links
+
+/** External link targets from `word/_rels/document.xml.rels`: relationship id -> url. */
+export function readLinks(relsXml: string): Map<string, string> {
+  const links = new Map<string, string>();
+  for (const m of relsXml.matchAll(/<Relationship\b([^>]*?)\/?>/g)) {
+    const id = attr(m[1], "Id");
+    const target = attr(m[1], "Target");
+    if (id && target && attr(m[1], "TargetMode") === "External") links.set(id, target.trim());
+  }
+  return links;
+}
+
+/** One Word file's link targets, or none when it has no relationships part. */
+export function docxLinks(docxPath: string): Map<string, string> {
+  const r = spawnSync("unzip", ["-p", docxPath, "word/_rels/document.xml.rels"], { maxBuffer: 32 * 1024 * 1024 });
+  return readLinks(r.status === 0 ? r.stdout.toString("utf8") : "");
+}
+
+/** The target of a HYPERLINK field code, or undefined for an internal (bookmark) link. */
+export function fieldLinkTarget(instr: string): string | undefined {
+  const m = /^\s*HYPERLINK\b([\s\S]*)$/i.exec(instr);
+  if (!m) return undefined;
+  const tokens = [...m[1].matchAll(/"([^"]*)"|(\S+)/g)].map((t) => ({ quoted: t[1] !== undefined, v: t[1] ?? t[2] }));
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (!t.quoted && /^\\[a-z]$/i.test(t.v)) {
+      // A bookmark (l), tooltip (o) or frame (t) switch takes an argument; none of them is the target.
+      if (/^\\[lot]$/i.test(t.v)) i++;
+      continue;
+    }
+    return t.v.trim() || undefined;
+  }
+  return undefined;
+}
+
+const sameUrl = (a: string, b: string) => {
+  const norm = (s: string) => s.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  return norm(a) === norm(b);
+};
+
+/**
+ * A link's text with its target after it, `text (url)`, so the address survives as plain text.
+ * Left alone when the text is empty or already is the target. A mail link shows its address;
+ * when that differs from the address on the page, both stay so a person can see the mismatch.
+ */
+export function withLinkTarget(text: string, url: string): string {
+  const shown = text.trim();
+  if (!shown || !url) return text;
+  let mail: string | null = null;
+  if (/^mailto:/i.test(url)) {
+    const raw = url.slice(7).split("?")[0];
+    try {
+      mail = decodeURIComponent(raw).trim();
+    } catch {
+      mail = raw.trim();
+    }
+  }
+  if (mail !== null ? !mail || mail.toLowerCase() === shown.toLowerCase() : sameUrl(shown, url)) return text;
+  const tail = /\s*$/.exec(text)![0];
+  return `${text.slice(0, text.length - tail.length)} (${mail ?? url})${tail}`;
+}
+
 // ------------------------------------------------------------ clean text
 
 /** Symbol-font characters Word draws as marks: a check in a capability matrix reads as "ü" without this. */
@@ -284,12 +349,16 @@ export function cellLine(paras: string[]): string {
   return out;
 }
 
+/** A cell continuing a vertical merge repeats the cell above when it is this short, else reads "(as above)". */
+export const MERGED_REPEAT_MAX = 120;
+
 /**
  * Top-level `<w:body>` children in document order. Paragraphs nested in table
- * cells are folded into their cell, never emitted on their own; a table inside a
- * cell folds into that cell too.
+ * cells are folded into their cell, never emitted on their own. A table inside a
+ * cell folds into that cell as one line per inner row, its cells joined with ", ".
+ * `links` maps relationship ids to link targets (docxLinks), which follow the link text.
  */
-export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: ListCounter): AsyncGenerator<BodyChild> {
+export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: ListCounter, links?: ReadonlyMap<string, string>): AsyncGenerator<BodyChild> {
   let tblDepth = 0;
   // Paragraph in progress (top level, or inside a cell).
   let p: { style: string; text: string; image: boolean; images: string[]; numId?: string; ilvl?: number } | null = null;
@@ -308,10 +377,24 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: Lis
   let span = 1;
   // Image ids seen in the table in progress, in order; they ride on the table child.
   let tblImages: string[] = [];
+  // Vertical merges: the cell in progress starts or continues one; the answer text of the
+  // last cell to start a column, by column index, is what a continuing cell repeats.
+  let vMerge: "none" | "restart" | "continue" = "none";
+  let above = new Map<number, string>();
+  // Tables inside a cell, innermost last: the inner cell's paragraphs, the row's cells, the rows as lines.
+  const inner: Array<{ paras: string[]; cells: string[]; lines: string[] }> = [];
+  // Links in progress: a `w:hyperlink` element, and field codes (a HYPERLINK field's result is the link text).
+  let link: { url: string | undefined; start: number } | null = null;
+  const fields: Array<{ instr: string; url?: string; start: number; simple?: boolean }> = [];
+  let inInstr = false;
+  const endLink = (url: string | undefined, start: number) => {
+    if (p && url && start <= p.text.length) p.text = p.text.slice(0, start) + withLinkTarget(p.text.slice(start), url);
+  };
 
   for await (const ev of events) {
     if (ev.t === "text") {
       if (inText && p) p.text += symbolText(ev.text, runFont);
+      else if (inInstr && fields.length) fields[fields.length - 1].instr += ev.text;
       continue;
     }
     if (ev.t === "open") {
@@ -322,23 +405,51 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: Lis
             rows = [];
             answerRows = [];
             tblImages = [];
-          }
+            above = new Map();
+          } else inner.push({ paras: [], cells: [], lines: [] });
           break;
         case "w:tr":
           if (tblDepth === 1) {
             cells = [];
             answerCells = [];
-          }
+          } else if (inner.length) inner[inner.length - 1].cells = [];
           break;
         case "w:tc":
           if (tblDepth === 1) {
             cellParas = [];
             cellMarked = [];
             span = 1;
-          }
+            vMerge = "none";
+          } else if (inner.length) inner[inner.length - 1].paras = [];
           break;
         case "w:gridSpan":
           if (tblDepth === 1 && !p) span = Math.min(20, Math.max(1, Number(attr(ev.attrs, "w:val")) || 1));
+          break;
+        case "w:vMerge":
+          if (tblDepth === 1 && !p) vMerge = attr(ev.attrs, "w:val") === "restart" ? "restart" : "continue";
+          break;
+        case "w:hyperlink":
+          // A `w:anchor` link goes to a place in this document; only an external target is kept.
+          link = { url: links?.get(attr(ev.attrs, "r:id") ?? ""), start: p?.text.length ?? 0 };
+          break;
+        case "w:fldSimple":
+          fields.push({ instr: "", url: fieldLinkTarget(attr(ev.attrs, "w:instr") ?? ""), start: p?.text.length ?? 0, simple: true });
+          break;
+        case "w:fldChar": {
+          const type = attr(ev.attrs, "w:fldCharType");
+          if (type === "begin") fields.push({ instr: "", start: 0 });
+          else if (type === "separate" && fields.length) {
+            const f = fields[fields.length - 1];
+            f.url = fieldLinkTarget(f.instr);
+            f.start = p?.text.length ?? 0;
+          } else if (type === "end") {
+            const f = fields.pop();
+            if (f) endLink(f.url, f.start);
+          }
+          break;
+        }
+        case "w:instrText":
+          inInstr = true;
           break;
         case "w:p":
           p = { style: "Normal", text: "", image: false, images: [] };
@@ -394,6 +505,21 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: Lis
       case "w:t":
         inText = false;
         break;
+      case "w:instrText":
+        inInstr = false;
+        break;
+      case "w:hyperlink":
+        if (link) endLink(link.url, link.start);
+        link = null;
+        break;
+      case "w:fldSimple": {
+        const f = fields[fields.length - 1];
+        if (f?.simple) {
+          fields.pop();
+          endLink(f.url, f.start);
+        }
+        break;
+      }
       case "w:numPr":
         inNumPr = false;
         break;
@@ -409,8 +535,12 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: Lis
           else {
             // An image in a cell keeps its place as `[image]`; the table numbers it on the way out.
             const marks = p.images.map(() => "[image]").join(" ");
-            cellParas.push([text, marks].filter(Boolean).join(" "));
-            cellMarked.push([marked(text.trim(), list), marks].filter(Boolean).join(" "));
+            const line = [marked(text.trim(), list), marks].filter(Boolean).join(" ");
+            if (inner.length) inner[inner.length - 1].paras.push(line);
+            else {
+              cellParas.push([text, marks].filter(Boolean).join(" "));
+              cellMarked.push(line);
+            }
             tblImages.push(...p.images);
           }
           p = null;
@@ -418,20 +548,47 @@ export async function* bodyChildren(events: AsyncIterable<XmlEvent>, lists?: Lis
         break;
       case "w:tc":
         if (tblDepth === 1) {
-          cells.push(cellParas.join("\n").trim());
-          answerCells.push(cellLine(cellMarked));
+          const col = answerCells.length;
+          let line = cellLine(cellMarked);
+          if (vMerge === "continue") {
+            // Word leaves a continuing cell blank; the row keeps the value it shares with the cell above.
+            const prev = above.get(col) ?? "";
+            const again = prev.replace(/\[image\]/g, "").replace(/\s+/g, " ").trim();
+            line = prev && (!again || again.length > MERGED_REPEAT_MAX) ? "(as above)" : again;
+            cells.push("");
+          } else {
+            above.set(col, line);
+            cells.push(cellParas.join("\n").trim());
+          }
+          answerCells.push(line);
           // A cell merged across columns keeps the columns after it under their headers.
           for (let i = 1; i < span; i++) answerCells.push("");
+        } else if (inner.length) {
+          const t = inner[inner.length - 1];
+          t.cells.push(cellLine(t.paras));
         }
         break;
       case "w:tr":
         if (tblDepth === 1) {
           rows.push(cells);
           answerRows.push(answerCells);
+        } else if (inner.length) {
+          const t = inner[inner.length - 1];
+          const line = t.cells.filter(Boolean).join(", ");
+          if (line) t.lines.push(line);
         }
         break;
       case "w:tbl":
         if (tblDepth === 1) yield { kind: "tbl", rows, cells: answerRows, images: tblImages };
+        else {
+          // An inner table's rows become lines of the cell that holds it.
+          const t = inner.pop();
+          if (t && inner.length) inner[inner.length - 1].paras.push(...t.lines);
+          else if (t) {
+            cellParas.push(...t.lines);
+            cellMarked.push(...t.lines);
+          }
+        }
         tblDepth--;
         break;
     }
@@ -477,6 +634,19 @@ function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, images: str
   });
 }
 
+/** Words that point a reader at a picture. */
+const PICTURE_POINTER =
+  /\b(?:see (?:below|above)|see the (?:image|picture|diagram|chart|figure|screenshot)s?|(?:diagram|chart|image|picture|figure) (?:below|above)|screenshots?|shown (?:below|above|here)|as shown|the following (?:image|picture|diagram|chart|table|figure|screenshot)s?)\b/i;
+/** Below this many characters beside its pictures, an answer is mostly its pictures. */
+export const IMAGE_ANSWER_MIN_TEXT = 120;
+
+/** An answer with pictures that has little text of its own, or text that points at them. */
+export function imageDependent(answer: string, imageCount: number): boolean {
+  if (!imageCount) return false;
+  const words = answer.replace(/\[image(?: \d+)?\]/g, " ").replace(/\s+/g, " ").trim();
+  return words.length < IMAGE_ANSWER_MIN_TEXT || PICTURE_POINTER.test(words);
+}
+
 /** Assembles records from the body-child stream. */
 export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, lists?: ListCounter): AsyncGenerator<LibraryDocRecord> {
   let rec: LibraryDocRecord | null = null;
@@ -488,6 +658,7 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, l
   const flush = (): LibraryDocRecord | null => {
     if (!rec) return null;
     rec.answer = parts.join("\n").trim();
+    rec.image_dependent = imageDependent(rec.answer, rec.images.length);
     return rec;
   };
 
@@ -499,7 +670,7 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, l
         const prev = flush();
         if (prev) yield prev;
         parts.length = 0;
-        rec = { question_id: "", question: q.text.trim(), metadata: {}, answer: "", images: [] };
+        rec = { question_id: "", question: q.text.trim(), metadata: {}, answer: "", images: [], image_dependent: false };
         for (const row of child.rows) {
           if (row.length >= 2 && row[0]) rec.metadata[row[0].trim()] = row[1] ?? "";
         }
@@ -539,13 +710,13 @@ export async function* parseLibraryEntries(children: AsyncIterable<BodyChild>, l
   if (last) yield last;
 }
 
-/** Parses a raw `word/document.xml` string, with the file's list definitions when given. Used by the tests. */
-export function parseLibraryDocXml(xml: string, numbering?: Numbering): AsyncGenerator<LibraryDocRecord> {
+/** Parses a raw `word/document.xml` string, with the file's list definitions and link targets when given. Used by the tests. */
+export function parseLibraryDocXml(xml: string, numbering?: Numbering, links?: ReadonlyMap<string, string>): AsyncGenerator<LibraryDocRecord> {
   async function* one() {
     yield xml;
   }
   const lists = numbering ? new ListCounter(numbering) : undefined;
-  return parseLibraryEntries(bodyChildren(xmlEvents(one()), lists), lists);
+  return parseLibraryEntries(bodyChildren(xmlEvents(one()), lists, links), lists);
 }
 
 /** Streams `word/document.xml` out of the .docx through `unzip -p`. */
@@ -553,6 +724,7 @@ export async function* parseLibraryDoc(docxPath: string): AsyncGenerator<Library
   // D-054: measured before unzip streams it, so a zip bomb is refused, not read for minutes.
   checkZip(docxPath, DOCX_LIMITS, "This Word file");
   const lists = new ListCounter(docxNumbering(docxPath));
+  const links = docxLinks(docxPath);
   const child = spawn("unzip", ["-p", docxPath, "word/document.xml"], { stdio: ["ignore", "pipe", "pipe"] });
   const exited = new Promise<number | null>((resolve, reject) => {
     child.once("error", reject);
@@ -563,7 +735,7 @@ export async function* parseLibraryDoc(docxPath: string): AsyncGenerator<Library
   child.stderr.setEncoding("utf8");
   child.stderr.on("data", (d: string) => void (stderr.length < 2000 && (stderr += d)));
   child.stdout.setEncoding("utf8");
-  yield* parseLibraryEntries(bodyChildren(xmlEvents(child.stdout), lists), lists);
+  yield* parseLibraryEntries(bodyChildren(xmlEvents(child.stdout), lists, links), lists);
   // A truncated or unreadable file ends the stream early; its entries must not read as the whole export.
   const code = await exited;
   if (code !== 0) throw new Error(`Could not read ${docxPath} (unzip exit ${code}): ${stderr.trim().slice(0, 300) || "no detail"}`);

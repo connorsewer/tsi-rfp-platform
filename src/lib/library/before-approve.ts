@@ -30,6 +30,7 @@ const NOTES: Partial<Record<CleanupFlag, string>> = {
   no_answer: "Has no real answer: it is empty or only points elsewhere.",
   out_of_date: "Reads as out of date. Check the dates and figures.",
   one_client: "Reads as written for one client.",
+  image_dependent: "Leans on its pictures, so check the pictures went with it.",
 };
 
 function certificationsRow(db: Db): string | undefined {

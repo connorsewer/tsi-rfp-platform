@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { approvalHoldFrom, cleanupFlags } from "./cleanup";
+import { beforeApprove } from "./before-approve";
 import { bulkTrustDecision } from "./bulk";
 import { facetCounts, filterRows, sortRows } from "./facets";
 import { loadLibraryRows } from "./load";
@@ -25,6 +26,25 @@ describe("cleanupFlags", () => {
     expect(cleanupFlags({ metadata, last_reviewed_at: "2026-09-22T00:00:00Z" })).toEqual(["out_of_date"]);
     expect(cleanupFlags({ metadata, last_reviewed_at: "2026-09-24T00:00:00Z" })).toEqual([]);
     expect(approvalHoldFrom(["one_client", "not_in_export"])).toBeNull();
+  });
+});
+
+describe("the pictures flag (M13)", () => {
+  it("flags an answer the importer read as needing its pictures, in the list and before approval, without holding it back", () => {
+    expect(cleanupFlags({ metadata: { image_dependent: true }, last_reviewed_at: null })).toEqual(["image_dependent"]);
+    expect(approvalHoldFrom(["image_dependent"])).toBeNull();
+    const db = openDb(":memory:");
+    db.insert(S.content_items)
+      .values([
+        { content_type: "atomic_answer", content_text_or_reference: "Our org chart:\n[image 1]", origin: "responsive_export", title: "Org chart", content_hash: "a", metadata: { image_dependent: true } },
+        { content_type: "atomic_answer", content_text_or_reference: "Plain words.", origin: "responsive_export", title: "Words", content_hash: "b" },
+      ])
+      .run();
+    const rows = loadLibraryRows(db);
+    expect(titles(filterRows(rows, { cleanup: ["image_dependent"] }, NOW))).toEqual(["Org chart"]);
+    expect(facetCounts(rows, {}, NOW).cleanup.find((c) => c.value === "image_dependent")?.count).toBe(1);
+    const id = rows.find((r) => r.title === "Org chart")!.id;
+    expect(beforeApprove(db, id)?.notes).toEqual(["Leans on its pictures, so check the pictures went with it."]);
   });
 });
 
