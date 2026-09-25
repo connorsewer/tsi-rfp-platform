@@ -245,6 +245,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
             sources={packet.sources.map((x) => ({ content_item_id: x.content_item_id, rank: x.rank }))}
             domains={packet.domains}
             unsupportedFirst={packet.sources.length === 0 && request.target_type === "response_item"}
+            flagged={answer.flags.some((f) => f.verdict === "blocked" || f.verdict === "red")}
             isLibraryItem={library}
             record={recordReviewAction.bind(null, token)}
           />

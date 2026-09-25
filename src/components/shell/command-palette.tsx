@@ -13,7 +13,7 @@ import { goToEntries, matchesQuery, type PaletteEntry } from "@/lib/shell/palett
 import type { PaletteResults } from "@/lib/shell/palette";
 import { searchPaletteAction } from "@/lib/shell/palette-action";
 import { usePalette } from "./palette-context";
-import { asksHow, matchHelp } from "@/lib/tour/help";
+import { asksHow, helpWords, matchHelp } from "@/lib/tour/help";
 import { answerHowAction } from "@/app/onboarding-actions";
 import type { HowAnswer } from "@/lib/tour/help-answer";
 import { Spinner } from "@/components/ui/spinner";
@@ -118,10 +118,16 @@ export function CommandPalette() {
     window.requestAnimationFrame(() => act.run());
   };
 
+  // P8 (audit U3-10): a question to the app ("how do I…") holds back library, answer and requirement rows
+  // until it has three real words, so the help isn't buried under entries that only match "how" and "do".
+  const toApp = /^(how (do|can|should) i|where (do|can) i|can i)\b/i.test(query.trim());
+  const question = toApp && helpWords(query).length < 3;
   // Results arrive after the keystroke, so the highlight falls back to the first row whenever
   // the row it was on is gone (cmdk would otherwise keep a stale value and Enter does nothing).
   const todo = results.acts ?? [];
-  const answers = results.answers ?? [];
+  const answers = question ? [] : (results.answers ?? []);
+  const library = question ? [] : results.library;
+  const requirements = question ? [] : results.requirements;
   const values = [
     ...(howNow?.result ? ["how:answer"] : []),
     ...help.map((t) => `help:${t.id}`),
@@ -131,14 +137,15 @@ export function CommandPalette() {
     ...shownActs.map((a) => `act:${a.id}`),
     ...goTo.map((e) => e.id),
     ...results.rfps.map((e) => e.id),
-    ...results.requirements.map((e) => e.id),
+    ...requirements.map((e) => e.id),
     ...answers.map((e) => e.id),
-    ...results.library.map((e) => e.id),
+    ...library.map((e) => e.id),
   ];
   const highlighted = values.includes(selected) ? selected : (values[0] ?? "");
 
   // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
-  const ask: PaletteEntry | null = query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
+  // P8: a question to the app gets "Ask the app", not a second Ask row for the library.
+  const ask: PaletteEntry | null = !toApp && query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
   const nothing = !ask && !howNow && values.length === 0;
   const searching = !!query && answered !== query;
 
@@ -254,9 +261,9 @@ export function CommandPalette() {
                   ))}
                 </Command.Group>
               )}
-              {results.requirements.length > 0 && (
+              {requirements.length > 0 && (
                 <Command.Group heading={results.requirementsScope === "rfp" ? "Requirements in this RFP" : "Requirements"}>
-                  {results.requirements.map((e) => (
+                  {requirements.map((e) => (
                     <Entry key={e.id} value={e.id} icon={FileText} entry={e} onSelect={() => go(e)} leadDetail />
                   ))}
                 </Command.Group>
@@ -268,9 +275,9 @@ export function CommandPalette() {
                   ))}
                 </Command.Group>
               )}
-              {results.library.length > 0 && (
+              {library.length > 0 && (
                 <Command.Group heading="Library">
-                  {results.library.map((e) => (
+                  {library.map((e) => (
                     <Entry key={e.id} value={e.id} icon={BookOpen} entry={e} onSelect={() => go(e)} />
                   ))}
                 </Command.Group>

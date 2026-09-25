@@ -46,7 +46,9 @@ export const STAGES: Stage[] = [
     about: "Approve answers and get experts' confirmations",
     sub: [
       { path: "drafting?filter=review", label: "To approve" },
-      { path: "review", label: "SME questions" },
+      // P1 (audit U3-20): one row for Review; the questions/packets switch used to be a second sub-nav on the page.
+      { path: "review", label: "Expert questions" },
+      { path: "review?view=packets", label: "Reviewer packets" },
     ],
   },
   {
