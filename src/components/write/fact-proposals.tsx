@@ -10,11 +10,8 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactProposal } from "@/lib/facts/proposals";
-import { cn } from "@/lib/utils";
-
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -38,37 +35,27 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
 
   return (
     <>
-      <table className="w-full min-w-[960px] table-fixed border-separate border-spacing-0 text-table" aria-label="Facts the library proposes">
-        <thead>
-          <tr>
-            <th scope="col" className={cn(TH, "w-[220px] pl-6")}>
-              Figure
-            </th>
-            <th scope="col" className={cn(TH, "w-auto")}>
-              What the library says
-            </th>
-            <th scope="col" className={cn(TH, "w-[96px] text-right")} title="Library answers that state a figure of this kind">
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Facts the library proposes">
+        <TableHeader sticky>
+          <TableRow>
+            <TableHead className="w-[220px] @max-2xl:w-2/5">Figure</TableHead>
+            <TableHead className="w-auto">What the library says</TableHead>
+            <TableHead hide="2xl" numeric className="w-[96px]" title="Library answers that state a figure of this kind">
               Answers
-            </th>
-            <th scope="col" className={cn(TH, "w-[232px] pr-6")}>
+            </TableHead>
+            <TableHead className="w-[232px]">
               <span className="sr-only">Acts</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {proposals.length === 0 && (
-            <tr>
-              <td colSpan={4} className="px-6 py-6 text-muted-foreground">
-                Nothing to propose. Every figure the library states in three or more answers is in the registry, or was dismissed.
-              </td>
-            </tr>
-          )}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {proposals.length === 0 && <TableEmpty colSpan={4}>Nothing to propose. Every figure the library states in three or more answers is in the registry, or was dismissed.</TableEmpty>}
           {proposals.map((p) => (
-            <tr key={p.key} className="hover:bg-surface-hover">
-              <th scope="row" className={cn(TD, "pl-6 text-left font-semibold")}>
+            <TableRow key={p.key}>
+              <TableRowHead top className="font-semibold">
                 {p.label}
-              </th>
-              <td className={cn(TD, "max-w-0")}>
+              </TableRowHead>
+              <TableCell top className="max-w-0">
                 <span className="flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums">
                   {p.values.slice(0, 5).map((v) => (
                     <span key={v.value} title={`${v.answers} ${v.answers === 1 ? "answer states" : "answers state"} ${v.text}`}>
@@ -83,9 +70,11 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
                     {p.examples[0].title}: “{p.examples[0].context}”
                   </span>
                 )}
-              </td>
-              <td className={cn(TD, "text-right tabular-nums")}>{p.answers.toLocaleString()}</td>
-              <td className={cn(TD, "pr-6")}>
+              </TableCell>
+              <TableCell top hide="2xl" numeric>
+                {p.answers.toLocaleString()}
+              </TableCell>
+              <TableCell top>
                 <span className="flex justify-end gap-1">
                   <Button size="sm" variant="outline" disabled={pending} onClick={() => setAdding(p)}>
                     Add as fact
@@ -94,11 +83,11 @@ export function FactProposals({ proposals, people }: { proposals: FactProposal[]
                     Dismiss
                   </Button>
                 </span>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       <AdoptDialog proposal={adding} people={people} pending={pending} onClose={() => setAdding(null)} onSave={(v) => run(() => adoptProposalAct(v), () => setAdding(null))} />
     </>
   );

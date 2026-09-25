@@ -8,6 +8,7 @@ import { typingIn } from "@/components/library/keys";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactUse, Proof, ProofKind, RegistryViewRow } from "@/lib/governance/registry";
 import type { FactProposal } from "@/lib/facts/proposals";
 import type { StewardState, Stewardship } from "@/lib/facts/stewardship";
@@ -16,8 +17,6 @@ import type { FactLinkCount } from "@/lib/library/fact-links";
 import { FactProposals } from "./fact-proposals";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
 /** `library`: D-085, the library answers that state the fact, and how many of them disagree. `steward`: D-101, who keeps it true. */
 export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; steward: Stewardship };
@@ -185,39 +184,37 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
           )}
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        {proposed ? (
-          <FactProposals proposals={proposals} people={people} />
-        ) : (
-        <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-0 text-table" aria-label="Facts registry">
-          <thead>
-            <tr>
-              <th scope="col" className={cn(TH, "w-[220px] pl-6")}>
+      {proposed ? (
+        <FactProposals proposals={proposals} people={people} />
+      ) : (
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Facts registry">
+        <TableHeader sticky>
+          <TableRow>
+              <TableHead className="w-[220px] @max-2xl:w-1/2">
                 Fact
-              </th>
-              <th scope="col" className={cn(TH, "w-[180px]")}>
+              </TableHead>
+              <TableHead className="w-[180px]">
                 Value
-              </th>
-              <th scope="col" className={cn(TH, "w-auto")}>
+              </TableHead>
+              <TableHead hide="4xl" className="w-auto">
                 Source
-              </th>
-              <th scope="col" className={cn(TH, "w-[180px]")}>
+              </TableHead>
+              <TableHead hide="2xl" className="w-[180px]">
                 Proof
-              </th>
-              <th scope="col" className={cn(TH, "w-[200px]")} title="Who keeps the fact true, and when they last said it holds">
+              </TableHead>
+              <TableHead hide="3xl" className="w-[200px]" title="Who keeps the fact true, and when they last said it holds">
                 Owner
-              </th>
+              </TableHead>
               {rfpId && (
-                <th scope="col" className={cn(TH, "w-[160px] pr-6")} title="Answers on this RFP that state this fact">
+                <TableHead hide="3xl" className="w-[160px]" title="Answers on this RFP that state this fact">
                   Used in
-                </th>
+                </TableHead>
               )}
-            </tr>
-          </thead>
-          <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
             {shown.length === 0 && (
-              <tr>
-                <td colSpan={rfpId ? 6 : 5} className="px-6 py-6 text-muted-foreground">
+              <TableEmpty colSpan={rfpId ? 6 : 5}>
                   {usedHere && !p.proof && !q ? (
                     "No answer on this RFP cites a registry number yet."
                   ) : (
@@ -228,28 +225,19 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
                       </button>
                     </>
                   )}
-                </td>
-              </tr>
+              </TableEmpty>
             )}
             {shown.map((r) => {
               const on = r.fact_id === cursor || p.ev === `fact:${r.fact_id}`;
               return (
-                <tr
-                  key={r.fact_id}
-                  data-row={r.fact_id}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest("a,button,input")) return;
-                    openFact(r.fact_id);
-                  }}
-                  className={cn("cursor-pointer hover:bg-surface-hover", on && "row-selected hover:bg-surface-selected")}
-                >
-                  <th scope="row" className={cn(TD, "max-w-0 pl-6 text-left font-semibold")}>
+                <TableRow key={r.fact_id} data-row={r.fact_id} selected={on} onOpen={() => openFact(r.fact_id)}>
+                  <TableRowHead top className="max-w-0 font-semibold">
                     <span className="block truncate" title={r.label}>
                       {r.label}
                     </span>
                     {r.unit && <span className="block truncate text-meta font-normal text-muted-foreground">{r.unit}</span>}
-                  </th>
-                  <td className={cn(TD, "max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
+                  </TableRowHead>
+                  <TableCell top className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
                     <span className="block truncate" title={r.value_text}>
                       {r.value_text}
                     </span>
@@ -266,8 +254,8 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
                         )}
                       </span>
                     )}
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
+                  </TableCell>
+                  <TableCell top hide="4xl" className="max-w-0">
                     {sourceWord(r.source)}
                     {r.supersedes || r.superseded_by ? (
                       <span className="block truncate text-meta text-muted-foreground" title={r.supersedes?.value_text ?? r.superseded_by?.value_text}>
@@ -280,13 +268,13 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
                         </span>
                       )
                     )}
-                  </td>
-                  <td className={TD}>
+                  </TableCell>
+                  <TableCell top hide="2xl">
                     <ProofCell row={r} />
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>{!r.superseded_by && <OwnerCell steward={r.steward} />}</td>
+                  </TableCell>
+                  <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>
                   {rfpId && (
-                  <td className={cn(TD, "max-w-0 pr-6")}>
+                  <TableCell top hide="3xl" className="max-w-0">
                     <span className="flex flex-wrap gap-x-2 tabular-nums">
                       {r.used.map((u) => {
                         const off = USE_WORD[u.verdict];
@@ -303,15 +291,14 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
                         );
                       })}
                     </span>
-                  </td>
+                  </TableCell>
                   )}
-                </tr>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
-        )}
-      </div>
+        </TableBody>
+      </Table>
+      )}
     </div>
   );
 }

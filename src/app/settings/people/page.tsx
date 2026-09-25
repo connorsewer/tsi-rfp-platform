@@ -99,17 +99,17 @@ export default function PeoplePage() {
           </p>
         )}
         {areas.length > 0 && (
-          <Table className="table-fixed border-t border-border">
+          <Table fixed frameClassName="border-t border-border">
             <TableHeader>
               <TableRow>
-                <TableHead scope="col">Subject area</TableHead>
-                <TableHead scope="col" className="w-[28%]">
+                <TableHead>Subject area</TableHead>
+                <TableHead className="w-[28%]">
                   Owner
                 </TableHead>
-                <TableHead scope="col" className="w-[28%]">
+                <TableHead className="w-[28%]">
                   Backup
                 </TableHead>
-                <TableHead scope="col" className="w-10">
+                <TableHead className="w-10">
                   <span className="sr-only">More</span>
                 </TableHead>
               </TableRow>
@@ -118,8 +118,8 @@ export default function PeoplePage() {
               const rows = byDomain.get(domain) ?? [];
               return (
                 <TableBody key={domain}>
-                  <TableRow className="group hover:bg-transparent">
-                    <th scope="rowgroup" colSpan={4} className="h-row-head bg-surface-subtle px-(--cell-px) text-left text-meta font-semibold text-muted-foreground">
+                  <TableRow className="group">
+                    <th scope="rowgroup" colSpan={4} className="h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-semibold text-muted-foreground">
                       <span className="flex items-center justify-between gap-2">
                         <span>
                           {label(domain)} <span className="font-normal text-tertiary tabular-nums">{rows.length}</span>
@@ -172,21 +172,21 @@ export default function PeoplePage() {
           meta="Click a name to edit it. Marking someone away sends their questions to the backup until they’re back."
           actions={<PersonDialog trigger="add" save={savePerson} />}
         />
-        {/* On a phone the row keeps the name and the away control; the counts are on the subject areas above. */}
-        <Table className="min-w-[48rem] table-fixed border-t border-border max-sm:min-w-0">
+        {/* A narrow pane keeps the name and the away control; the counts are on the subject areas above. */}
+        <Table fixed frameClassName="border-t border-border">
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">Name</TableHead>
-              <TableHead scope="col" className="w-56 max-sm:hidden">
+              <TableHead>Name</TableHead>
+              <TableHead hide="3xl" className="w-56">
                 Department
               </TableHead>
-              <TableHead scope="col" className="w-20 text-right max-sm:hidden">
+              <TableHead hide="2xl" numeric className="w-20">
                 Owns
               </TableHead>
-              <TableHead scope="col" className="w-20 text-right max-sm:hidden">
+              <TableHead hide="2xl" numeric className="w-20">
                 Backs up
               </TableHead>
-              <TableHead scope="col" className="w-60 text-right max-sm:w-[55%]">
+              <TableHead numeric className="w-60 @max-2xl:w-[55%]">
                 <span className="sr-only">Away</span>
               </TableHead>
             </TableRow>
@@ -200,11 +200,11 @@ export default function PeoplePage() {
                     <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs }} save={savePerson} setLeft={setPersonLeft} />
                   </span>
                 </TableCell>
-                <TableCell className="max-w-0 max-sm:hidden">
+                <TableCell hide="3xl" className="max-w-0">
                   <span className="block truncate text-muted-foreground" title={p.department ?? undefined}>{p.department ?? "Not set"}</span>
                 </TableCell>
-                <TableCell className="text-right max-sm:hidden">{p.owns || <span className="text-tertiary">0</span>}</TableCell>
-                <TableCell className="text-right max-sm:hidden">{p.backs || <span className="text-tertiary">0</span>}</TableCell>
+                <TableCell hide="2xl" numeric>{p.owns || <span className="text-tertiary">0</span>}</TableCell>
+                <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell className="py-1 text-right">
                   {p.left ? (
                     <span className="pr-2.5 text-muted-foreground">Left</span>

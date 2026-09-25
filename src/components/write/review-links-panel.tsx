@@ -43,16 +43,16 @@ export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; wi
             </TableHeader>
             <TableBody>
               {rows.map((r) => (
-                <TableRow key={r.review_id} className="align-top">
-                  <TableCell className="py-2">
+                <TableRow key={r.review_id}>
+                  <TableCell top className="py-2">
                     {r.reviewer}
                     {r.department && <span className="block text-meta text-muted-foreground">{r.department}</span>}
                   </TableCell>
-                  <TableCell className="py-2 whitespace-nowrap">
+                  <TableCell top className="py-2 whitespace-nowrap">
                     {r.answerLabel}
                     {r.version !== null && <span className="block text-meta text-muted-foreground">Version {r.version}</span>}
                   </TableCell>
-                  <TableCell className="py-2">
+                  <TableCell top className="py-2">
                     {/* The usual end state reads as words; only an open link, still waiting on someone, gets a pill. */}
                     {r.shownStatus === "open" ? <StatePill state="open">{STATUS_WORD.open}</StatePill> : <span className="text-muted-foreground">{STATUS_WORD[r.shownStatus]}</span>}
                     <span className="mt-0.5 block text-meta text-muted-foreground">
@@ -64,7 +64,7 @@ export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; wi
                     </span>
                     {r.reason && <span className="mt-0.5 block text-meta text-pretty text-muted-foreground">&ldquo;{r.reason}&rdquo;</span>}
                   </TableCell>
-                  <TableCell className="py-2 text-right">{r.shownStatus === "open" && <WithdrawLinkButton reviewId={r.review_id} reviewer={r.reviewer} withdraw={withdraw} />}</TableCell>
+                  <TableCell top className="py-2 text-right">{r.shownStatus === "open" && <WithdrawLinkButton reviewId={r.review_id} reviewer={r.reviewer} withdraw={withdraw} />}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
