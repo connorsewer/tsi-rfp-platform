@@ -114,3 +114,15 @@ export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
     (a, b) => (a.confidence_overall ?? 1) - (b.confidence_overall ?? 1) || a.requirement.ordinal - b.requirement.ordinal,
   );
 }
+
+/**
+ * AI plan 3.6: each answer waiting on review's place in the risk order, by response item.
+ * Write lands on the first and opens them in this order, as Today does.
+ */
+export function reviewRanks(db: Db, rfp_id: string): Map<string, number> {
+  return new Map(
+    triageQueue(db, rfp_id)
+      .filter((r) => !["approved", "final", "not_started"].includes(r.response_item.status))
+      .map((r, i) => [r.response_item.response_item_id, i] as const),
+  );
+}

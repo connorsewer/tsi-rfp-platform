@@ -9,9 +9,6 @@ import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
-import { checkedVersions } from "@/lib/governance/run";
-import { committingTsi } from "@/lib/review/triage";
-import { byRisk } from "@/lib/review/risk-order";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -53,7 +50,11 @@ export function sectionOf(label: string | null): string {
   return m ? `Section ${m[1]}` : "Other";
 }
 
-export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] {
+/**
+ * `ranks`: each answer waiting on review's place in the risk order (`reviewRanks` in
+ * review/triage.ts, AI plan 3.6), passed in so this file stays safe for the list to import.
+ */
+export function answerRows(db: Db, rfpId: string, actorId: string, ranks: ReadonlyMap<string, number> = new Map()): AnswerRow[] {
   const questions = db
     .select()
     .from(requirements)
@@ -61,13 +62,11 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
     .orderBy(asc(requirements.ordinal))
     .all();
   const latest = new Map<string, typeof response_items.$inferSelect>();
-  const all = db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all();
-  for (const d of all) {
+  for (const d of db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).all()) {
     if ((latest.get(d.requirement_id)?.version ?? 0) < d.version) latest.set(d.requirement_id, d);
   }
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const fix = labelFixer(db, rfpId);
-  const rank = reviewRanks(db, questions, [...latest.values()], all);
   return byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal).map((q) => {
     const d = latest.get(q.requirement_id);
     return {
@@ -85,29 +84,9 @@ export function answerRows(db: Db, rfpId: string, actorId: string): AnswerRow[] 
         const family = encodeFlag(f).family;
         return family === "blocked" || family === "contradicts";
       }),
-      risk_rank: d ? (rank.get(d.response_item_id) ?? null) : null,
+      risk_rank: d ? (ranks.get(d.response_item_id) ?? null) : null,
     };
   });
-}
-
-/** AI plan 3.6: each answer waiting on review's place in `byRisk`, the order Today reviews in too. */
-function reviewRanks(
-  db: Db,
-  questions: Array<typeof requirements.$inferSelect>,
-  latest: Array<typeof response_items.$inferSelect>,
-  all: Array<typeof response_items.$inferSelect>,
-): Map<string, number> {
-  const waiting = latest.filter((d) => filterOf(d) === "review");
-  const text = new Map(questions.map((q) => [q.requirement_id, q.requirement_text] as const));
-  const ordinal = new Map(questions.map((q) => [q.requirement_id, q.ordinal] as const));
-  const binding = committingTsi(db, waiting, (id) => text.get(id) ?? "");
-  const checked = checkedVersions(db, waiting.map((d) => d.response_item_id));
-  const order = byRisk(
-    waiting,
-    (d) => ({ flags: d.governance_flags, binding: binding.has(d.response_item_id), risk_score: d.risk_score, checked: checked.has(d.response_item_id) }),
-    (a, b) => (ordinal.get(a.requirement_id) ?? 0) - (ordinal.get(b.requirement_id) ?? 0),
-  );
-  return new Map(order.map((d, i) => [d.response_item_id, i] as const));
 }
 
 export interface Approval {
@@ -141,8 +120,6 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
   const versions = draftVersions(db, rfpId, requirementId);
   const item = versions.find((v) => String(v.version) === version) ?? versions[0] ?? null;
   const frozen = item?.retrieval_snapshot_id ? frozenSourcesFor(db, item.retrieval_snapshot_id) : null;
-  // How this version's words came to be: the last edit or restore in its history.
-  const made = item?.change_history.findLast((h) => h.action === "edited" || h.action === "restored");
   return {
     requirement: {
       requirement_id: q.requirement_id,
@@ -170,11 +147,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       created_at: item.created_at,
       ai_run_id: item.ai_run_id,
       risk_score: item.risk_score,
-      // Backlog M7: the version whose words a restore brought back, for the answer's header.
-      restored_from: made?.action === "restored" ? (made.from_version ?? null) : null,
     },
-    /** An older version whose words differ from the latest's, so restoring it writes something new. */
-    restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,
     approval: item ? approvalFor(db, item) : null,
     /** Null when the version has no recorded snapshot (old drafts). */
     sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank, title: s.title, trust_status: s.trust_status })) : null,

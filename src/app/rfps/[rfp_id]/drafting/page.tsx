@@ -44,12 +44,15 @@ import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import {
   estimatedDraftCostUsd,
+  expertLine,
   latestDraftingJob,
   requirementsNeedingDraft,
 } from "@/lib/draft/batch";
+import { asksWaiting } from "@/lib/draft/autopilot";
 import { draftDeclines } from "@/lib/draft/draft";
 import { isJobLive } from "@/lib/extract/jobs";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
+import { reviewRanks } from "@/lib/review/triage";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
 import { answerReviewsFor } from "@/lib/review/review-links";
 import { rfpLob } from "@/lib/people/directory";
@@ -103,7 +106,7 @@ export default async function WriteAnswersPage({
   const db = getDb();
   const basePath = `/rfps/${rfp_id}/drafting`;
 
-  const rows = answerRows(db, rfp_id, signed.actorId);
+  const rows = answerRows(db, rfp_id, signed.actorId, reviewRanks(db, rfp_id));
   if (rows.length === 0) {
     // Audit RF-16: the link goes where the next step is. Questions come from Requirements, which wait on the attestation.
     const attested = db.select({ s: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s === "complete_attested";
@@ -165,13 +168,15 @@ export default async function WriteAnswersPage({
   const unassigned = rows.filter((row) => !row.owner_id).length;
   const sections = [...rows.reduce((m, row) => m.set(row.section, (m.get(row.section) ?? 0) + 1), new Map<string, number>())].map(([section, count]) => ({ section, count }));
 
-  const declinedNote = declined ? ` · ${declined} the library couldn't answer` : "";
+  // AI plan 3.1: SME questions first drafts wrote where the library covers a question only in part.
+  const waiting = drafting ? 0 : asksWaiting(db, job);
+  const tail = `${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
       ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
-        ? `Every question the library can answer has a draft${declinedNote}`
-        : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${declinedNote}`;
+        ? `Every question the library can answer has a draft${tail}`
+        : `${remaining} without a draft${perDraft ? ` · about ${usd(perDraft * remaining)} for all` : ""}${tail}`;
 
   const last = lastTime(db, rfp_id);
   const reused = item ? reusedFrom(db, item.response_item_id) : null;
