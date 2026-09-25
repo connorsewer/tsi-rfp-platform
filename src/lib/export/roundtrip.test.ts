@@ -123,6 +123,10 @@ describe("Word round trip", () => {
 
     const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, `import-${r.document_import_id}`)).all();
     expect(events.map((e) => e.event_type)).toEqual(["document_import.uploaded", "document_import.change_accepted", "document_import.change_accepted", "document_import.change_rejected"]);
+ 
+    // DT-5: the same file again lists nothing it already listed.
+    const again = await importEditedDocument(db, { rfp_id, file_name: "SGI edits.docx", buffer: file, actor_id: "nikki.parker" });
+    expect(again).toMatchObject({ ok: true, found: 3, unchanged: 3, changed: 0 });
   });
 
   it("keeps an app edit made after the export: both sides stay in the history", async () => {

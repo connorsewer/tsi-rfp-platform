@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { locate, nextStage, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "review", "export", "submission", "submission/debrief", "timeline"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "decision", "plan", "drafting", "drafting/registry", "drafting/library", "review", "export", "submission", "submission/debrief", "timeline"];
 
 const F: StageFacts = { attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, planApproved: true, submitted: false, hasOutcome: false };
 
 describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, The RFP and Activity apart", () => {
     const expected: Record<string, string | null> = {
-      package: null, extraction: null, requirements: null, decision: "triage", plan: "plan",
+      package: null, extraction: null, requirements: null, qa: null, decision: "triage", plan: "plan",
       drafting: "draft", "drafting/registry": "draft", "drafting/library": "draft", review: "review",
       export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null,
     };

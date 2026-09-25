@@ -153,6 +153,15 @@ export async function importEditedDocument(
   let unknown = read.unknownTags;
   let unchanged = 0;
   const proposals: Array<typeof document_import_changes.$inferInsert> = [];
+  // DT-5: the same file uploaded twice, or a second copy with the same edit, listed every change
+  // again. Words an earlier upload already proposed for the same item count as unchanged.
+  const seen = (target_id: string, uploaded: string) =>
+    db
+      .select({ id: document_import_changes.document_import_change_id })
+      .from(document_import_changes)
+      .where(and(eq(document_import_changes.target_id, target_id), eq(document_import_changes.uploaded_text, uploaded)))
+      .limit(1)
+      .all().length > 0;
   for (const item of read.items) {
     if (item.tag.target_type === "response_item") {
       const req = db.select().from(requirements).where(eq(requirements.requirement_id, item.tag.target_id)).get();
@@ -173,6 +182,10 @@ export async function importEditedDocument(
         continue;
       }
       const uploaded = item.tag.mode === "w" ? restoreMarkers(item.text, baseWords) : item.text;
+      if (seen(req.requirement_id, uploaded)) {
+        unchanged++;
+        continue;
+      }
       proposals.push({
         document_import_id: "",
         target_type: "response_item",
@@ -194,6 +207,11 @@ export async function importEditedDocument(
         unchanged++;
         continue;
       }
+      const uploaded = item.tag.mode === "w" ? restoreMarkers(item.text, baseWords) : item.text;
+      if (seen(item_.content_item_id, uploaded)) {
+        unchanged++;
+        continue;
+      }
       proposals.push({
         document_import_id: "",
         target_type: "content_item",
@@ -201,7 +219,7 @@ export async function importEditedDocument(
         base_version: item.tag.version,
         base_text: baseWords,
         current_version: item_.version,
-        uploaded_text: item.tag.mode === "w" ? restoreMarkers(item.text, baseWords) : item.text,
+        uploaded_text: uploaded,
         authors: item.authors,
       });
     }
