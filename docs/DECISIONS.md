@@ -551,6 +551,13 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Markers.** A "pending approval" marker elsewhere (Settings spend, the decision SLA, the effort cap, service tiers, SME due days) disappears once its value is approved.
 - Events `policy.approved`, `policy.changed` (both sides kept), `policy.reset`. `lib/policy/values.ts`, `lib/policy/client-values.ts`, `components/policy/policy-decision.tsx`, `components/policy/policy-provider.tsx`, `app/policy/actions.ts`.
 
+## D-091 · 2026-09-25 · A super admin revises a bid decision until the plan starts (Connor, after the demo)
+- **Why.** A recorded decision was final: a no-pursue that became a pursue, or a pursue that picked up conditions, had no way back except editing the database.
+- **Shape.** Under the decision on Triage, Revise decision opens the same form. The revision is a new `bid_decisions` row; the one it replaces stays under Earlier decisions. A pursue or conditional pursue keeps the tier and kickoff it has (a reopened no-pursue starts at pursue approved), a no-pursue closes the RFP, and needs diligence or park sends it back to decision pending. Moving between pursue and conditional pursue swaps the conditions line and leaves any other blocker alone.
+- **When.** Pursue approved, tier assigned, kickoff pending or no-pursue closed. Once the plan starts, the RFP's details (close, reopen) are the way. `superAdmin()`; with sign-in off the control shows only when `ADMIN_PASSWORD` is set.
+- No migration. Event `bid_decision.revised` beside `bid_decision.recorded`, naming the decision it replaces. `lib/decide/decision.ts` (`revises`), `components/decide/revise-decision.tsx`.
+- **Records as.** Every "Records as" line now reads the signed-in person (`components/shell/signed-in.tsx`) instead of a page's default of Nikki Parker.
+
 ## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
 - **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.

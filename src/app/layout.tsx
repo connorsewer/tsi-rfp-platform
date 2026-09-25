@@ -12,6 +12,7 @@ import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { PolicyProvider } from "@/components/policy/policy-provider";
+import { SignedInProvider } from "@/components/shell/signed-in";
 import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
@@ -75,20 +76,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <NuqsAdapter>
           <PolicyProvider values={clientPolicy()}>
-            <TooltipProvider>
-              <Suspense>
-                <AppShell
-                  rail={{ actorName: name, account }}
-                  initialState={shell}
-                  initialCollapsed={collapsed}
-                  initialDensity={density}
-                  initialEvidenceWidth={evidenceWidth}
-                  topBar={<TopBar staging={isStagingCopy()} />}
-                >
-                  {children}
-                </AppShell>
-              </Suspense>
-            </TooltipProvider>
+            <SignedInProvider name={name}>
+              <TooltipProvider>
+                <Suspense>
+                  <AppShell
+                    rail={{ actorName: name, account }}
+                    initialState={shell}
+                    initialCollapsed={collapsed}
+                    initialDensity={density}
+                    initialEvidenceWidth={evidenceWidth}
+                    topBar={<TopBar staging={isStagingCopy()} />}
+                  >
+                    {children}
+                  </AppShell>
+                </Suspense>
+              </TooltipProvider>
+            </SignedInProvider>
           </PolicyProvider>
         </NuqsAdapter>
         <AdminPrompt />

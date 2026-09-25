@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { overlayOpen } from "@/components/tsi/unsaved-guard";
@@ -125,7 +126,7 @@ export function ConfirmForm({
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
       </div>
     </form>

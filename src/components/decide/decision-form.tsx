@@ -45,6 +45,7 @@ export function DecisionForm({
   evidence = [],
   nextActions = {},
   submit,
+  actLabel,
 }: {
   rfpId: string;
   actorId: string;
@@ -58,6 +59,8 @@ export function DecisionForm({
   /** What happens after each decision, prefilled into Next action. */
   nextActions?: Partial<Record<string, string>>;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
+  /** D-091: "Record revised decision" when a super admin revises one. */
+  actLabel?: string;
 }) {
   const [lane, setLane] = useState("");
   const [decision, setDecision] = useState("");
@@ -266,7 +269,7 @@ export function DecisionForm({
         </div>
       </details>
 
-      <ActFooter act={exec ? "Record executive override" : "Record pursue decision"} actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter act={actLabel ?? (exec ? "Record executive override" : "Record pursue decision")} actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
 }

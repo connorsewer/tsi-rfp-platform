@@ -1,6 +1,6 @@
 "use server";
 
-import { acting } from "@/lib/shell/me";
+import { acting, superAdmin } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
@@ -41,8 +41,19 @@ export async function runDecisionPackage(rfp_id: string): Promise<DecideActionRe
   return { ok: r.ok, message: r.message };
 }
 
+/** D-091. A super admin revises the decision in force: a new row, the old one kept. */
+export async function reviseBidDecision(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  return decide(rfp_id, formData, true);
+}
+
 /** The pursue decision. A person, a rationale, and an override reason when it differs. */
 export async function submitBidDecision(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
+  return decide(rfp_id, formData, false);
+}
+
+async function decide(rfp_id: string, formData: FormData, revises: boolean): Promise<DecideActionResult> {
   const decision = String(formData.get("decision") ?? "") as PursuitDecision;
   const decision_source = String(formData.get("decision_source") ?? "") as DecisionSource;
   if (!E.PURSUIT_DECISION.includes(decision)) return { ok: false, message: "Pick a decision." };
@@ -67,10 +78,11 @@ export async function submitBidDecision(rfp_id: string, formData: FormData): Pro
       evidence_reference_ids: formData.getAll("evidence_reference_ids").map(String).filter(Boolean),
       next_action,
       correlation_id: correlation(rfp_id),
+      revises,
     });
     const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP moves to ${result.new_state.replace(/_/g, " ")}.`;
     const next = continueChain(getDb(), gateway, rfp_id, "pursued") ? " A tier suggestion is on its way." : "";
-    return `Decision recorded${result.override_flag ? " as an override" : ""}. ${moved}${next}`;
+    return `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}`;
   });
 }
 

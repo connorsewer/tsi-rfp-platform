@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { CircleX } from "lucide-react";
@@ -234,7 +235,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
             <div className="border-t border-border px-5 py-3.5">
               <p className="mb-2.5 text-table text-muted-foreground">
-                Records as <span className="text-foreground">{actorName}</span>
+                Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
               </p>
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${id}-why` : undefined}>

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import {
+  bid_decisions,
   extracted_fields,
   pre_decision_work_authorizations,
   project_milestones,
@@ -156,6 +157,33 @@ describe("recordBidDecision", () => {
     expect(result.bid_decision.override_reason).toContain("off-strategy");
     expect(result.new_state).toBe("no_pursue_closed");
     expect(state(db, rfp_id)).toBe("no_pursue_closed");
+  });
+
+  it("revises a decision as a new row, reopening a no-pursue and keeping the one it replaced (D-091)", async () => {
+    const { db, rfp_id } = await decidable();
+    const base = { rfp_id, decision_source: "standard_owner_decision" as const, decision_owner_id: "nikki.parker" };
+    expect(() => recordBidDecision(db, { ...base, decision: "pursue", rationale: "Nothing yet.", revises: true })).toThrow(/no decision to revise/);
+    recordBidDecision(db, { ...base, decision: "no_pursue", rationale: "Too thin.", override_reason: "Staffing." });
+    expect(state(db, rfp_id)).toBe("no_pursue_closed");
+    // An ordinary record refuses a closed RFP; a revision reopens it.
+    expect(() => recordBidDecision(db, { ...base, decision: "pursue", rationale: "Staffing came through." })).toThrow();
+    const r = recordBidDecision(db, { ...base, decision: "conditional_pursue", rationale: "Staffing came through.", conditions: ["Confirm the bond"], override_reason: "Conditions.", revises: true });
+    expect(r.new_state).toBe("pursue_approved");
+    const row = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(row.decision_state).toBe("conditional_pursue");
+    expect(row.blocker).toBe("Conditions to settle: Confirm the bond");
+    expect(db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfp_id)).all()).toHaveLength(2);
+    expect(events(db, rfp_id).find((e) => e.event_type === "bid_decision.revised")).toMatchObject({ previous_state: "no_pursue", new_state: "conditional_pursue" });
+
+    // Pursue from conditional stays put and clears the conditions line.
+    recordBidDecision(db, { ...base, decision: "pursue", rationale: "Bond confirmed.", revises: true });
+    const after = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(after.lifecycle_state).toBe("pursue_approved");
+    expect(after.blocker).toBeNull();
+
+    // Once the plan starts, it's close or reopen instead.
+    transition(db, { rfp_id, from: "pursue_approved", to: "planning", correlation_id: "t", actor_id: "test", reason: "Plan started." });
+    expect(() => recordBidDecision(db, { ...base, decision: "no_pursue", rationale: "Late change.", override_reason: "x", revises: true })).toThrow(/plan has started/);
   });
 
   it("records a matching decision with no override and moves to pursue approved", async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { RADIO } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
@@ -162,7 +163,7 @@ export function GateForm({
           {keys && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
           {missing ? ` · ${missing}` : ""}
         </span>
       </div>

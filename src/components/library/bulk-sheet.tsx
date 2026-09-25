@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -451,7 +452,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
 
       <SheetFooter className="border-t border-border">
         <p className="text-table text-muted-foreground">
-          Records as <span className="text-foreground">{ACTOR}</span>
+          Records as <span className="text-foreground"><Recorder fallback={ACTOR} /></span>
         </p>
         <div className="flex items-center gap-3">
           <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${id}-why` : undefined}>
