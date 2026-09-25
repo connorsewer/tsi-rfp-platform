@@ -5,6 +5,9 @@ import { eventLabel, objectHome } from "@/lib/activity/events";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { actorName } from "@/lib/shell/people";
 import { conditionsForUse } from "@/lib/library/entry-acts";
+import { factStewardship, type Stewardship } from "@/lib/facts/stewardship";
+import { APP_SOURCE } from "@/lib/facts/terms";
+import { peopleWhoLeft } from "@/lib/people/directory";
 import {
   ai_runs,
   content_items,
@@ -118,6 +121,12 @@ export interface FactEvidence {
   source_label: string;
   supersedes: { fact_id: string; value_text: string } | null;
   superseded_by: { fact_id: string; value_text: string } | null;
+  /** D-101. Who keeps it true and when it was last said to be. */
+  steward: Stewardship;
+  /** The directory, for picking an owner. People who left are not offered. */
+  people: Array<{ person_id: string; name: string }>;
+  /** Only a fact added in the app changes here; a KB row changes in the KB. */
+  value_editable: boolean;
 }
 
 export interface RunEvidence {
@@ -202,6 +211,7 @@ export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
 function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
   const f = db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
   if (!f) return missing("No registry fact with this id.");
+  const left = peopleWhoLeft(db);
   const v = registryOverlayView(db).find((r) => r.fact_id === fact_id)!;
   return {
     kind: "fact",
@@ -210,6 +220,14 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
     source_label: v.source,
     supersedes: v.supersedes,
     superseded_by: v.superseded_by,
+    steward: factStewardship(db).get(fact_id)!,
+    people: db
+      .select({ person_id: people.person_id, name: people.name })
+      .from(people)
+      .orderBy(people.name)
+      .all()
+      .filter((p) => !left.has(p.person_id)),
+    value_editable: f.source === APP_SOURCE,
   };
 }
 

@@ -9,6 +9,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, markRecorded } from "@/components/tsi/human-act";
 import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Optional } from "@/components/tsi/form-field";
 
 const HINT: Record<PastDeadlineChoice, string> = {
   sent: "It waits for the outcome. Record won or lost from Debrief.",
@@ -70,7 +71,7 @@ export function PastDeadlineForm({
         </fieldset>
         <div className="mt-4 grid max-w-md gap-1.5">
           <label htmlFor="past_deadline_note" className={FIELD_LABEL}>
-            Note <span className="text-muted-foreground">(optional)</span>
+            Note <Optional />
           </label>
           <Input id="past_deadline_note" name="note" autoComplete="off" placeholder="Sent through the portal on the 14th" />
         </div>

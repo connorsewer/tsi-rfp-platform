@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
 import { cn } from "@/lib/utils";
+import { Optional } from "@/components/tsi/form-field";
 
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 
@@ -150,7 +151,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
       {choice === "approve_conditions" && (
         <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
           <span>
-            Conditions <span className="font-normal text-muted-foreground">(required)</span>
+            Conditions
           </span>
           <Textarea value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-14 font-normal" />
         </label>
@@ -158,7 +159,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
 
       <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
         <span>
-          Why <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
+          Why {!noteNeeded && <Optional />}
         </span>
         <Textarea ref={noteRef} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14 font-normal" />
       </label>

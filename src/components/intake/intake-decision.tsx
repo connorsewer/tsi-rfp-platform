@@ -12,6 +12,7 @@ import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { ADD_TO_RFP_OUTCOME, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
+import { Optional } from "@/components/tsi/form-field";
 
 const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs font-normal whitespace-nowrap text-muted-foreground";
 
@@ -192,7 +193,7 @@ export function IntakeDecisionFields({
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={FIELD_LABEL}>
-              Solicitation number <span className="font-normal text-muted-foreground">(optional)</span>
+              Solicitation number <Optional />
             </span>
             <Input value={d.solicitation} onChange={(e) => d.setSolicitation(e.target.value)} className="font-mono" autoComplete="off" />
           </label>
@@ -201,7 +202,7 @@ export function IntakeDecisionFields({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-reason`} className={FIELD_LABEL}>
-          {d.converting ? "Why this needs a record" : "Reason"} {!d.converting && !d.closing && <span className="font-normal text-muted-foreground">(optional)</span>}
+          {d.converting ? "Why this needs a record" : "Reason"} {!d.converting && !d.closing && <Optional />}
         </label>
         <p className={HELP}>{d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item." : "Kept on the record with your name."}</p>
         <Textarea

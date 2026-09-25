@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { LossTheme } from "@/lib/outcomes/lessons";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
+import { Optional } from "@/components/tsi/form-field";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
@@ -49,7 +50,6 @@ function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }:
 /** Zoho RFP module "Disposition (Won / Lost)" values (Connor's export, 2026-09-23), minus the stray "In Guatemala". */
 const ZOHO_DISPOSITIONS = ["Won", "Lost", "Cancelled", "Pass", "Awaiting Response from Client/Prospect"] as const;
 
-const Optional = () => <span className="font-normal text-muted-foreground">(optional)</span>;
 
 /**
  * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
@@ -148,7 +148,7 @@ export function AuthorizationForm({
         placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
       />
       <Text id={`${ids}-rationale`} name="rationale" title="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
-      <p className={HELP}>Nothing is sent. This records who said go, for this exact package.</p>
+      <p className={HELP}>This records who said go, for this exact package. You submit it yourself.</p>
       <ActFooter act="Authorize submission" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
