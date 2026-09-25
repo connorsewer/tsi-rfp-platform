@@ -4,13 +4,12 @@ import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
 
@@ -67,10 +66,36 @@ export function SuggestedPasses({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const picked = passes.filter((g) => checked.has(g.gate.gate_id));
-  const missing = picked.length === 0 ? "Check the gates to record" : !notes.trim() ? "Say what settled them" : null;
+  const missing = picked.length === 0 ? "Check the gates to record." : !notes.trim() ? "Say what settled them." : null;
 
   return (
-    <section aria-label={`Record the ${passes.length} likely passes together`} className="flex flex-col gap-3">
+    <form
+      aria-label={`Record the ${passes.length} likely passes together`}
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (missing || pending) return;
+        const fd = new FormData();
+        for (const g of picked) fd.append("gate_id", g.gate.gate_id);
+        fd.set("decided_by", actorId);
+        fd.set("notes", notes.trim());
+        setError(null);
+        start(async () => {
+          const r = await recordPasses(rfpId, fd);
+          if (!r.ok) {
+            setError(r.message);
+            router.refresh();
+            return;
+          }
+          toast(`${r.message.replace(/\.$/, "")} as ${actorName}`);
+          const done = picked.map((g) => g.gate.gate_id);
+          setChecked(new Set());
+          setNotes("");
+          if (onRecorded) onRecorded(done);
+          else router.refresh();
+        });
+      }}
+    >
       <p className="text-meta text-pretty text-muted-foreground">Check the ones you&rsquo;ve read. Each is recorded as its own pass under your name, with the rationale below.</p>
       <div className="flex items-center gap-3 text-table">
         <button type="button" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring" onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
@@ -122,41 +147,13 @@ export function SuggestedPasses({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!!missing || pending}
-          aria-busy={pending}
-          onClick={() => {
-            const fd = new FormData();
-            for (const g of picked) fd.append("gate_id", g.gate.gate_id);
-            fd.set("decided_by", actorId);
-            fd.set("notes", notes.trim());
-            setError(null);
-            start(async () => {
-              const r = await recordPasses(rfpId, fd);
-              if (!r.ok) {
-                setError(r.message);
-                router.refresh();
-                return;
-              }
-              toast(`${r.message.replace(/\.$/, "")} as ${actorName}`);
-              const done = picked.map((g) => g.gate.gate_id);
-              setChecked(new Set());
-              setNotes("");
-              if (onRecorded) onRecorded(done);
-              else router.refresh();
-            });
-          }}
-        >
-          {pending && <Spinner />}
+        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} variant="outline">
           Record {picked.length || ""} as pass
-        </Button>
+        </SubmitButton>
         <span className="text-meta text-muted-foreground">
           Records as <b className="font-semibold text-foreground">{actorName}</b>
-          {missing ? ` · ${missing}` : ""}
         </span>
       </div>
-    </section>
+    </form>
   );
 }

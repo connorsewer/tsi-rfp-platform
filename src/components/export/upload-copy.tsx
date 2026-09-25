@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 
 type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
 
@@ -61,8 +60,8 @@ export function UploadCopy({
           if (file) send(file);
         }}
       />
-      <Button type="button" variant={variant} size={size} disabled={pending} aria-busy={pending} onClick={() => input.current?.click()}>
-        {pending ? <Spinner /> : <FileUp aria-hidden className="size-3.5" />}
+      <Button type="button" variant={variant} size={size} pending={pending} onClick={() => input.current?.click()}>
+        {!pending && <FileUp aria-hidden className="size-3.5" />}
         <span className={labelClassName}>{label}</span>
       </Button>
       {error && (

@@ -79,6 +79,7 @@ export function CommandPalette() {
     if (!next) {
       setQuery("");
       setSelected("");
+      setAnswered(null);
     }
     setOpen(next);
   };

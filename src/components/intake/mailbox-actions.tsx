@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,6 @@ import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/u
 import { usd } from "@/lib/format/money";
 import { MAILBOX_CHANNELS, MAILBOX_CHANNEL_LABELS } from "@/lib/intake/mailbox/channels";
 import { classifyWaiting, type MailboxActionResult } from "@/app/intake/actions";
-import { Spinner } from "@/components/ui/spinner";
 
 
 const STATUS_WORD = { imported: "Imported", duplicate: "Already imported", failed: "Not imported" } as const;
@@ -101,9 +100,9 @@ export function MailboxActions({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger disabled={busy} aria-busy={busy} className={buttonVariants({ variant: "outline" })}>
-          {busy ? <Spinner /> : <Inbox aria-hidden />}
-          {checking ? "Checking" : reading ? "Reading" : "Mailbox"}
+        <DropdownMenuTrigger render={<Button variant="outline" pending={busy} />}>
+          {!busy && <Inbox aria-hidden />}
+          Mailbox
           <ChevronDown aria-hidden className="text-muted-foreground" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-56">
@@ -181,7 +180,7 @@ export function MailboxActions({
               className="grid gap-4"
               onSubmit={(event) => {
                 event.preventDefault();
-                if (tooBig) return;
+                if (tooBig || pending) return;
                 const formData = new FormData(event.currentTarget);
                 start(async () => {
                   const next = await importEmails(formData);
@@ -222,8 +221,8 @@ export function MailboxActions({
                 </p>
               )}
               <DialogFooter>
-                <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
-                  {pending ? "Importing" : "Import emails"}
+                <Button type="submit" disabled={tooBig} pending={pending}>
+                  Import emails
                 </Button>
               </DialogFooter>
             </form>

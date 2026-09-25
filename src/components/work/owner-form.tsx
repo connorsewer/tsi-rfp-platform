@@ -123,8 +123,8 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
           )}
           <DialogFooter className="items-center">
             <p className="mr-auto text-xs text-muted-foreground">Records as Nikki Parker</p>
-            <Button type="submit" disabled={pending || changed.length === 0} aria-busy={pending}>
-              {pending ? "Saving…" : "Save owner and lead"}
+            <Button type="submit" disabled={changed.length === 0} pending={pending}>
+              Save owner and lead
             </Button>
           </DialogFooter>
         </form>

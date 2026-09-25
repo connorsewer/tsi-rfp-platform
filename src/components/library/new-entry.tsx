@@ -4,12 +4,11 @@ import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
-import { Spinner } from "@/components/ui/spinner";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
 export function NewEntry({ create }: { create: (input: { title: string; body: string }) => Promise<{ ok: boolean; message: string; id?: string }> }) {
@@ -20,10 +19,10 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const ids = { title: useId(), body: useId() };
-  const ready = title.trim() && body.trim();
+  const missing = !title.trim() && !body.trim() ? "Write the question and the answer." : !title.trim() ? "Write the question." : !body.trim() ? "Write the answer." : null;
 
   const submit = () => {
-    if (!ready || pending) return;
+    if (missing || pending) return;
     start(async () => {
       const r = await create({ title, body });
       if (!r.ok || !r.id) return setError(r.message);
@@ -67,7 +66,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
                 e.preventDefault();
-                submit();
+                e.currentTarget.requestSubmit();
               }
             }}
           >
@@ -97,12 +96,9 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
               </p>
             )}
             <div className="flex items-center gap-3">
-              <Button type="submit" disabled={!ready || pending} aria-busy={pending}>
-                {pending && <Spinner />}
+              <SubmitButton missing={missing} pending={pending} primary={false}>
                 Save entry
-                <KbdHint onDark>⌘↵</KbdHint>
-              </Button>
-              {!ready && <span className="text-xs text-tertiary">Write the question and the answer.</span>}
+              </SubmitButton>
             </div>
           </form>
         </SheetContent>

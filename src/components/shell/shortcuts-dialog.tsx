@@ -2,60 +2,53 @@
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { displayKeys } from "@/lib/keys/chord";
+import { useKeymapEntries, type Entry } from "./keymap";
 
-const GROUPS: Array<{ title: string; keys: Array<[string, string]> }> = [
-  {
-    title: "Everywhere",
-    keys: [
-      ["⌘K", "Search RFPs, answers and acts"],
-      ["[", "Collapse or expand the rail"],
-      ["⌘\\", "Toggle the evidence panel"],
-      ["G then T, R, L, I", "Go to Today, RFPs, Library, Intake"],
-      ["⌘⇧D", "Compact or comfortable rows"],
-      ["?", "This list"],
-      ["Esc", "Close the topmost overlay"],
-    ],
-  },
-  { title: "Inside an RFP", keys: [["1 to 6", "Triage, Plan & assign, Draft, Review, Submit, Debrief"]] },
-  {
-    title: "Today",
-    keys: [
-      ["J / K", "Next or previous act"],
-      ["↵", "Focus the act's form"],
-      ["⌘↵", "Record the open act"],
-      ["O", "Open the act in its stage"],
-    ],
-  },
-  {
-    title: "Draft › Answers",
-    keys: [
-      ["J / K", "Next or previous answer"],
-      ["/", "Filter the list"],
-      ["E", "Edit the answer"],
-      ["⌘↵", "Approve, or save while editing"],
-      ["D", "Draft this answer"],
-      ["C", "Run checks"],
-      ["1 to 9", "Open citation N"],
-    ],
-  },
-];
+const RANK = { region: 2, page: 1, global: 0 } as const;
+
+/**
+ * What `?` lists: the labelled keys live on this page, from the keymap itself (D-100), so the
+ * sheet can't drift from the code. A key another layer takes over here is left out, as is a
+ * region's key while its region isn't on the page.
+ */
+export function liveGroups(entries: Entry[]): Array<{ title: string; keys: Array<[string, string]> }> {
+  const on = entries.filter((e) => e.enabled && (e.layer !== "region" || e.within?.current));
+  const shadowed = (e: Entry) =>
+    on.some((o) => o !== e && RANK[o.layer] > RANK[e.layer] && o.keys.split("|").some((k) => e.keys.split("|").some((m) => m.trim() === k.trim())));
+  const groups = new Map<string, Array<[string, string]>>();
+  for (const e of on) {
+    if (!e.label || shadowed(e)) continue;
+    const keys = e.keys
+      .split("|")
+      .map((k) => displayKeys(k))
+      .join(" / ");
+    // A digit labelled "(1 to 6)" stands for its run of unlabelled neighbours.
+    const range = /\((\d) to (\d)\)$/.exec(e.label);
+    const shown = range ? `${range[1]} to ${range[2]}` : keys;
+    groups.set(e.group, [...(groups.get(e.group) ?? []), [shown, e.label.replace(/ \(\d to \d\)$/, "")]]);
+  }
+  // The page's own keys first, the shell's last.
+  return [...groups.entries()].map(([title, keys]) => ({ title, keys })).sort((a, b) => Number(a.title === "Everywhere") - Number(b.title === "Everywhere"));
+}
 
 /** `?` anywhere. The Today order rule is printed on the Today page itself. */
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const groups = liveGroups(useKeymapEntries());
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>Single keys work when the cursor isn&rsquo;t in a field.</DialogDescription>
+          <DialogDescription>The keys that work on this page. Single keys work when the cursor isn&rsquo;t in a field.</DialogDescription>
         </DialogHeader>
         <div className="grid max-h-[60dvh] gap-4 overflow-y-auto">
-          {GROUPS.map((g) => (
+          {groups.map((g) => (
             <section key={g.title}>
               <h3 className="mb-1.5 text-xs font-semibold text-muted-foreground">{g.title}</h3>
               <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-1.5 text-table">
                 {g.keys.map(([k, v]) => (
-                  <div key={k} className="contents">
+                  <div key={`${k}${v}`} className="contents">
                     <dt>
                       <KbdHint announce>{k}</KbdHint>
                     </dt>

@@ -2,10 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { scrollBehavior } from "@/lib/shell/motion";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Audit E-01. The expert's answer, in their own words, recorded under their name. One field and
@@ -45,7 +44,7 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
         onKeyDown={(e) => {
           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
             e.preventDefault();
-            send();
+            e.currentTarget.form?.requestSubmit();
           }
         }}
         className="min-h-40 text-base pointer-fine:text-reading"
@@ -56,10 +55,9 @@ export function ExpertAnswerForm({ firstName, record }: { firstName: string; rec
           {error}
         </p>
       )}
-      <Button type="submit" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" disabled={pending || !text.trim()} aria-busy={pending}>
-        {pending && <Spinner />}
+      <SubmitButton missing={text.trim() ? null : "Write your answer first."} pending={pending} keys={null} primary={false} className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" hintClassName="text-table">
         Send my answer
-      </Button>
+      </SubmitButton>
       <p className="text-table text-muted-foreground">It goes on the record under your name. The team shapes it into the RFP answer; nothing you write is sent to the buyer as is.</p>
     </form>
   );

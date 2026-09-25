@@ -134,7 +134,7 @@ function ChecksForm({ label, values, options, pending, onSave, onCancel }: { lab
         ))}
       </fieldset>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={!changed || pending} aria-busy={pending}>
+        <Button type="submit" size="sm" disabled={!changed} pending={pending}>
           Save
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
@@ -161,7 +161,7 @@ function TypeForm({ value, options, pending, onSave, onCancel }: { value: string
       </label>
       <ChoiceSelect id={id} value={picked} onValueChange={setPicked} options={options} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="sm" disabled={picked === value || pending} aria-busy={pending}>
+        <Button type="submit" size="sm" disabled={picked === value} pending={pending}>
           Save
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>

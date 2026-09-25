@@ -1,10 +1,10 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { ActFooter, FIELD_LABEL, HELP, choiceClass, RADIO, LEGEND, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Optional } from "@/components/tsi/form-field";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
