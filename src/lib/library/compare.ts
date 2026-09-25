@@ -6,6 +6,7 @@ import { refineLibrary } from "@/lib/retrieve/refine";
 import { plainText } from "@/lib/text/rich";
 import { editContentItem } from "./edit";
 import { replaceEntry, type ActResult } from "./entry-acts";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-072 (audit L-04). Two library entries side by side, the words that differ marked, and the
@@ -16,7 +17,6 @@ import { replaceEntry, type ActResult } from "./entry-acts";
  * verdicts, so no model is called.
  */
 
-const RETIRED = ["archived", "superseded", "rejected"];
 
 export interface Segment {
   text: string;
@@ -132,7 +132,7 @@ export function comparePair(db: Db, a_id: string, b_id: string): Comparison | nu
     text,
     segments,
   });
-  return { a: side(a, ta, d.a), b: side(b, tb, d.b), relation: relationOf(a, b), too_long: d.too_long, retired: RETIRED.includes(a.trust_status) || RETIRED.includes(b.trust_status) };
+  return { a: side(a, ta, d.a), b: side(b, tb, d.b), relation: relationOf(a, b), too_long: d.too_long, retired: isRetired(a.trust_status) || isRetired(b.trust_status) };
 }
 
 export type PairAct = "keep_a" | "keep_b" | "keep_both" | "merge";

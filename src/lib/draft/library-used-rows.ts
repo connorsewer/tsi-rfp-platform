@@ -1,11 +1,13 @@
+import { APPROVED_TRUST, RETIRED_TRUST } from "@/lib/domain/trust-sets";
+
 /**
  * The Library-used list's row shape and trust rules, with no database import, so the client list
  * (components/write/library-used.tsx) can use them without pulling the server code in.
  */
 
-export const APPROVED_TRUST = ["approved_trusted", "approved_with_conditions"] as const;
+export { APPROVED_TRUST };
 /** Out of circulation: the row still shows, because an answer still cites it. */
-export const OUT_OF_CIRCULATION = ["superseded", "archived", "rejected"] as const;
+export const OUT_OF_CIRCULATION = RETIRED_TRUST;
 
 export interface LibraryUsedRow {
   id: string;

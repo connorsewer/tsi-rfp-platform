@@ -15,6 +15,7 @@ import { ensureFts, indexContentItem, metadataTagText, tagText } from "./fts";
 import { DOC_TYPES, DOC_TYPE_LABELS } from "./import/document-classify";
 import { contentHash } from "./import";
 import { plainText } from "@/lib/text/rich";
+import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
@@ -37,7 +38,6 @@ export const CLIENT_SPECIFIC_FLAG = 0.7;
 /** D-045: at or above this, the SME map subject Jev picks routes the owner suggestion. */
 export const SUBJECT_ACCEPT = 0.6;
 const TEXT_CHARS = 4_000;
-const SKIP_TRUST = ["archived", "superseded", "rejected"] as const;
 
 export interface Enrichment {
   content_hash: string;
@@ -217,7 +217,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
   const rows = db
     .select()
     .from(content_items)
-    .where(notInArray(content_items.trust_status, [...SKIP_TRUST]))
+    .where(notInArray(content_items.trust_status, [...RETIRED_TRUST]))
     .orderBy(desc(sql`coalesce(${content_items.usage_count}, 0)`), content_items.title)
     .all();
   // A duplicate folded into another answer (refine, D-027) is never drafted from, so it isn't tagged either.

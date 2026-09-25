@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { textHash32 } from "@/lib/text/hash";
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
@@ -6,6 +7,7 @@ import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
@@ -80,7 +82,6 @@ export const CONFLICT_FLAG = 0.7;
 export const SHORT_ANSWER_WORDS = 15;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
-const SKIP_TRUST = new Set(["rejected", "archived", "superseded"]);
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
 const JUDGE_CHARS = 3_000;
 const MAX_VARIANT_QUESTIONS = 25;
@@ -295,7 +296,7 @@ const arr = (v: unknown) => (Array.isArray(parse(v)) ? (parse(v) as unknown[]).m
  * Verdicts are about the answers, so they key on the answer text: a new title (the D-045 retitle)
  * keeps them. Older caches keyed on content_hash are still read.
  */
-const bodyHash = (it: Item) => createHash("sha256").update(it.body, "utf8").digest("hex").slice(0, 32);
+const bodyHash = (it: Item) => textHash32(it.body);
 const pairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:b:${[bodyHash(a), bodyHash(b)].sort().join(":")}`;
 const oldPairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:${[a.hash, b.hash].sort().join(":")}`;
 
@@ -367,7 +368,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       edited: Boolean(meta.edited_in_app),
       updated: String(meta.responsive_updated ?? meta.created_date ?? ""),
     };
-    (SKIP_TRUST.has(r.trust) ? outside : items).push(it);
+    (isRetired(r.trust) ? outside : items).push(it);
   }
   report.considered = items.length;
   const byId = new Map(items.map((i) => [i.id, i]));

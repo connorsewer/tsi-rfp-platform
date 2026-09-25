@@ -1,3 +1,4 @@
+import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 import { keptFlags } from "./facts-flags";
 import { outOfDateRead } from "./staleness";
@@ -34,7 +35,7 @@ export function neverUsed(row: { origin: string; used: number | null; lastUsed: 
 }
 
 /** Statuses that take an entry out of circulation. The list hides them unless asked. */
-export const RETIRED_TRUST = ["archived", "superseded", "rejected"] as const;
+export { RETIRED_TRUST };
 
 export interface CleanupSource {
   metadata: Record<string, unknown> | null;

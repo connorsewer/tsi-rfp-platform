@@ -46,12 +46,13 @@ import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
 import { AddDocument } from "@/components/library/add-document";
 import { addDocument } from "../actions";
 import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 export const dynamic = "force-dynamic";
 
 /** D-097: a document's Replace file act, which adds the newer copy and retires this one. */
 function replaceFile(item: typeof content_items.$inferSelect) {
-  if (item.origin !== "document_library" || ["archived", "superseded", "rejected"].includes(item.trust_status)) return undefined;
+  if (item.origin !== "document_library" || isRetired(item.trust_status)) return undefined;
   const m = item.metadata as { doc_type?: unknown; entity?: unknown };
   const doc_type: DocType = (DOC_TYPES as readonly unknown[]).includes(m.doc_type) ? (m.doc_type as DocType) : "document";
   return <AddDocument add={addDocument} trigger="quiet" replaces={{ id: item.content_item_id, title: item.title, doc_type, entity: m.entity === "TSI Canada" ? "TSI Canada" : "TSI" }} />;
@@ -95,7 +96,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const history = versionLines(db, item, roster);
   const editable = isEditable(item);
   const approved = item.trust_status === "approved_trusted" || item.trust_status === "approved_with_conditions";
-  const retired = ["superseded", "archived", "rejected"].includes(item.trust_status);
+  const retired = isRetired(item.trust_status);
   const replacedById = (item.metadata as { replaced_by?: { id?: string } } | null)?.replaced_by?.id;
   const replacedBy = replacedById
     ? (db.select({ id: content_items.content_item_id, title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, replacedById)).get() ?? null)

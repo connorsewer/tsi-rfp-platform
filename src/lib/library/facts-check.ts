@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { textHash32 } from "@/lib/text/hash";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
@@ -49,10 +50,9 @@ export interface FactsCheckReport {
 }
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
-const SKIP_TRUST = new Set(["rejected", "archived", "superseded"]);
 
 const parse = (v: unknown): unknown => (typeof v === "string" ? JSON.parse(v || "null") : v);
-export const textHash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 32);
+export const textHash = textHash32;
 
 /** Words a sentence uses when it states a registry fact in other words than its label. */
 const SYNONYMS: Record<string, string[]> = {
@@ -98,6 +98,7 @@ export function certificationsRow(db: Db): string | undefined {
 
 export { FACTS_CHECK_RULES, keptFlags, RED_MIN } from "./facts-flags";
 import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 export async function checkLibraryFacts(
   db: Db,
@@ -118,7 +119,7 @@ export async function checkLibraryFacts(
     .from(content_items)
     .where(inArray(content_items.content_type, [...ANSWER_TYPES]))
     .all()
-    .filter((r) => !SKIP_TRUST.has(r.trust))
+    .filter((r) => !isRetired(r.trust))
     .sort((a, b) => (b.usage ?? 0) - (a.usage ?? 0));
   report.considered = rows.length;
 

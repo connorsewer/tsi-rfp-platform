@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { DOC_TYPE_LABELS, classifyDocument, versionDate, type DocType, type Entity } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-021. Matches an RFP's required artifacts ("Certificate of Insurance", "W-9") to the
@@ -17,7 +18,6 @@ const MATCHABLE = new Set<DocType>([
 ]);
 
 /** Trust states a file can't be attached from: retired, replaced or refused. */
-const UNUSABLE = new Set(["archived", "superseded", "rejected"]);
 
 /** How far ahead a valid-through date reads as "expiring". Matches the library's Expiring queue. */
 export const EXPIRING_DAYS = 30;
@@ -51,7 +51,7 @@ export function addDays(day: string, days: number): string {
 
 /** Where a file stands today. `replaced` wins: a newer version is what should go out. */
 export function docState(doc: Pick<LibraryDoc, "valid_through" | "trust_status">, today: string): DocState {
-  if (UNUSABLE.has(doc.trust_status)) return "replaced";
+  if (isRetired(doc.trust_status)) return "replaced";
   if (doc.valid_through && doc.valid_through < today) return "expired";
   if (doc.valid_through && doc.valid_through <= addDays(today, EXPIRING_DAYS)) return "expiring";
   return "current";
@@ -68,7 +68,7 @@ export const entityForLob = (lob: string | null | undefined): Entity => (lob ===
 export function matchArtifact(name: string, entity: Entity, docs: LibraryDoc[]): LibraryDoc | null {
   const { doc_type } = classifyDocument(name);
   if (!MATCHABLE.has(doc_type)) return null;
-  const pool = docs.filter((d) => d.doc_type === doc_type && d.entity === entity && !UNUSABLE.has(d.trust_status));
+  const pool = docs.filter((d) => d.doc_type === doc_type && d.entity === entity && !isRetired(d.trust_status));
   if (!pool.length) return null;
   return [...pool].sort((a, b) => b.version.localeCompare(a.version) || a.title.localeCompare(b.title))[0];
 }

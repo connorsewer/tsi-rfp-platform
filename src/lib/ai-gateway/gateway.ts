@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { sha256Hex } from "@/lib/text/hash";
 import { NoObjectGeneratedError, generateObject } from "ai";
 import type { Db } from "@/lib/domain/db";
 import type { ModelTier } from "@/lib/domain/enums";
@@ -58,9 +59,7 @@ export function cachedCall(provider: string, task_id: string, system: string) {
 
 export const callLimits = (timeoutMs = MODEL_CALL_TIMEOUT_MS) => ({ abortSignal: AbortSignal.timeout(timeoutMs), maxRetries: MODEL_CALL_MAX_RETRIES });
 
-function sha256(text: string): string {
-  return createHash("sha256").update(text, "utf8").digest("hex");
-}
+const sha256 = sha256Hex;
 
 /** True when the parsed `taskOutput()` wrapper reports `status: "cannot_complete_safely"`. */
 function reportedCannotComplete(object: unknown): boolean {

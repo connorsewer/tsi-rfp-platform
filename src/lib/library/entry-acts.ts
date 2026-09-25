@@ -10,6 +10,7 @@ import { beforeApprove } from "./before-approve";
 import { editContentItem } from "./edit";
 import { conditionsFromNote } from "./trust-decision";
 import { recordTrustDecisionCore } from "./trust-decision-record";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-068 (audit L-12 to L-15, L-17). One entry's own acts beside its words: correct its topics, line of
@@ -203,7 +204,7 @@ export function replaceEntry(db: Db, input: { content_item_id: string; replaceme
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   const newer = db.select().from(content_items).where(eq(content_items.content_item_id, input.replacement_id)).get();
   if (!item || !newer) return { ok: false, message: "No such library item." };
-  if (["archived", "superseded", "rejected"].includes(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Pick one in use." };
+  if (isRetired(newer.trust_status)) return { ok: false, message: "That entry is retired itself. Pick one in use." };
   promoteContentItem(db, {
     content_item_id: item.content_item_id,
     to: "superseded",

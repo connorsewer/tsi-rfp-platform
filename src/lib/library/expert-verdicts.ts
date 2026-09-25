@@ -4,6 +4,7 @@ import { content_items, people, review_requests, verification_ledger } from "@/l
 import type { TrustChoice } from "./trust-decision";
 import { RECHECK_ASK } from "./recheck-packets";
 import { VERDICT_WORDS, type VerdictAction } from "./expert-verdict-words";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-071 (audit L-06). What experts said through review links (D-018), read back. A link never
@@ -107,7 +108,7 @@ export function verdictsToConfirm(db: Db): VerdictToConfirm[] {
   const seen = new Set<string>();
   const out: VerdictToConfirm[] = [];
   for (const { r, reviewer, title, owner_id, trust } of [...rows].reverse()) {
-    if (seen.has(r.target_id) || ["archived", "superseded", "rejected"].includes(trust)) continue;
+    if (seen.has(r.target_id) || isRetired(trust)) continue;
     seen.add(r.target_id);
     const v = toVerdict(db, r, reviewer);
     if (v && !v.settled) out.push({ ...v, title, owner_id });

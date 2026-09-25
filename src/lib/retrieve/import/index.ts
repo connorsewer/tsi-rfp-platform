@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { contentHash } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { and, eq, isNull } from "drizzle-orm";
@@ -123,9 +124,7 @@ function withLine(tags: LineOfBusiness[], line: LineOfBusiness | undefined): Lin
 
 // --------------------------------------------------------------- upsert
 
-export function contentHash(title: string, body: string): string {
-  return createHash("sha256").update(`${title}\n${body}`, "utf8").digest("hex");
-}
+export { contentHash };
 
 export interface ContentRow {
   title: string;

@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { sha256Hex } from "@/lib/text/hash";
 import { and, desc, eq } from "drizzle-orm";
 import { generateObject } from "ai";
 import { TypeSafeClient, choice, noul, score } from "@typesafe-ai/sdk";
@@ -66,9 +67,7 @@ async function logJudgeError(db: Db, adapter: JudgeAdapter, state: Record<string
 
 type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
-function sha256(text: string): string {
-  return createHash("sha256").update(text, "utf8").digest("hex");
-}
+const sha256 = sha256Hex;
 
 /**
  * The `prompt_hash` a TypeSafe judge run is logged under, so a caller can reuse a stored read (D-040).

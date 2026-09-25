@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { rawClient } from "../fts";
 import { parseLibraryDoc, type LibraryDocRecord } from "./library-doc";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-039. The full Responsive library as Word exports (Neil Reforsado, 2026-09-23: "Set 1" is
@@ -118,10 +119,9 @@ export function retireMissing(
   const archived: string[] = [];
   const flagged: string[] = [];
   const restored: string[] = [];
-  const retired = ["archived", "rejected", "superseded"];
 
   const parsed = rows.map((r) => ({ ...r, meta: JSON.parse(r.metadata || "{}") as Record<string, unknown> }));
-  const live = parsed.filter((r) => !retired.includes(r.trust_status));
+  const live = parsed.filter((r) => !isRetired(r.trust_status));
   const missing = live.filter((r) => !exportIds.has(r.origin_ref) && !r.meta.not_in_export);
   const refused = missing.length >= RETIRE_MIN_REFUSE && missing.length > live.length * RETIRE_MAX_SHARE ? missing.length : null;
 
@@ -147,7 +147,7 @@ export function retireMissing(
     if (isNew) {
       archive.run(next, r.content_item_id);
       archived.push(r.content_item_id);
-    } else if (!retired.includes(r.trust_status)) {
+    } else if (!isRetired(r.trust_status)) {
       flag.run(next, r.content_item_id);
       flagged.push(r.content_item_id);
     }

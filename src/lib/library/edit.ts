@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { contentHash } from "@/lib/text/hash";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { CONTENT_TYPE, CONTENT_VERSION_VIA } from "@/lib/domain/enums";
@@ -27,8 +27,8 @@ export function contentVersions(db: Db, content_item_id: string): ContentVersion
   return db.select().from(content_item_versions).where(eq(content_item_versions.content_item_id, content_item_id)).orderBy(asc(content_item_versions.version)).all();
 }
 
-/** Same formula as the importer's `contentHash`, so snapshots and dedup read edits the same way. */
-export const contentHash = (title: string, body: string) => createHash("sha256").update(`${title}\n${body}`, "utf8").digest("hex");
+/** The importer's formula (lib/text/hash.ts), so snapshots and dedup read edits the same way. */
+export { contentHash };
 
 const reindex = (db: Db, item: ContentItemRow) => {
   ensureFts(db);

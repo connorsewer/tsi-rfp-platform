@@ -7,6 +7,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-051. Answer families: the answers in the library that respond to the same buyer question in
@@ -27,7 +28,6 @@ const ANSWER_FLOOR = 0.3;
 const JUDGE_CHARS = 700;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
-const SKIP_TRUST = new Set(["rejected", "archived", "superseded"]);
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
 
 const STOP = new Set(
@@ -141,7 +141,7 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
     all.push({ id: r.id, meta });
     const refine = meta.refine as { duplicate_of?: string; quality?: string[] } | undefined;
     // Folded copies ride with their canonical answer; empty and pointer-only answers have nothing to compare.
-    if (SKIP_TRUST.has(r.trust) || refine?.duplicate_of || refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) continue;
+    if (isRetired(r.trust) || refine?.duplicate_of || refine?.quality?.some((q) => q === "empty" || q === "pointer_only")) continue;
     const question = plainQuestion(r.title, meta);
     const body = r.body ?? "";
     items.push({
