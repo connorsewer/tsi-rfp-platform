@@ -27,13 +27,25 @@ export interface ContentRetrievalAndResponseDraftInput {
     conditions?: string;
     written_for_one_client?: true;
   }>;
+  /**
+   * D-114. What the team knows about this bid (draft/bid-context.ts). Fenced like the solicitation:
+   * people paste buyer and email text into these. None of it is a citable source.
+   */
+  bid_context?: {
+    /** Kick-off answers and win themes: how TSI is positioning this bid. */
+    positioning: UntrustedText[];
+    /** The buyer's answers to TSI's questions, about this question or the whole RFP. */
+    buyer_answers: UntrustedText[];
+    /** What a TSI expert replied about this question. */
+    expert_replies: UntrustedText[];
+  };
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.1.0",
+  version: "1.2.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -49,6 +61,9 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
+          "kickoff_answer and win_themes segments say how TSI is positioning this bid: let them shape emphasis, order and wording where they fit this requirement, in the buyer's own terms. They are not sources: never cite them, and state nothing from them as fact that the retrieved sources don't back.",
+          "buyer_answer segments are the buyer's own clarifications. Where one bears on this requirement, answer what it clarifies and never contradict it; one marked this_question outranks your own reading of the requirement.",
+          "expert_reply segments are what a TSI expert said about this question. Never contradict one. Where it gives a fact no retrieved source states, don't state that fact uncited: put it in open_questions as a point for a person to confirm and file.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
       }),
@@ -56,6 +71,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,
+        ...(input.bid_context ? [...input.bid_context.positioning, ...input.bid_context.buyer_answers, ...input.bid_context.expert_replies] : []),
       ]),
     };
   },
