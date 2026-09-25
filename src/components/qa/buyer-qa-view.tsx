@@ -1,8 +1,9 @@
 "use client";
 
-import { Copy } from "lucide-react";
+import { Copy, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -13,6 +14,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { AddendumLogRow, BuyerQa, BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
 import { questionsToSend } from "@/lib/rfp/buyer-questions-text";
+import type { BuyerSuggestion, SuggestionsState } from "@/lib/rfp/buyer-suggestions";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -22,6 +24,9 @@ export interface BuyerQaActs {
   markSent: Act;
   answer: Act;
   withdraw: Act;
+  keep: Act;
+  dropSuggestion: Act;
+  suggest: (rfp_id: string) => Promise<ActResult>;
 }
 
 /** One question as the buyer will read it: its RFP number, then the words. */
@@ -181,6 +186,98 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
   );
 }
 
+/** D-120. One suggested question: add it as it stands, edit it first, or drop it. */
+function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; acts: BuyerQaActs }) {
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const keep = useActSubmit(rfpId, acts.keep);
+  const drop = useActSubmit(rfpId, acts.dropSuggestion);
+  return (
+    <li className="flex flex-col gap-1.5 py-3">
+      {editing ? (
+        <form className="flex flex-col gap-2" onKeyDown={(e) => (e.key === "Escape" ? setEditing(false) : submitOnModEnter(e))} action={(fd) => keep.run(fd, setError)}>
+          <input type="hidden" name="key" value={s.key} />
+          <Textarea name="question" aria-label={`Edit the suggested question${s.label ? ` about ${s.label}` : ""}`} defaultValue={s.question} autoFocus className="min-h-20" />
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="sm" disabled={keep.pending} aria-busy={keep.pending}>
+              {keep.pending && <Spinner />}
+              Add to send
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+            {error && <span role="alert" className="text-table text-gov-contradicts">{error}</span>}
+          </div>
+        </form>
+      ) : (
+        <>
+          <QuestionText q={{ label: s.label, question_text: s.question }} />
+          <p className="text-meta text-pretty text-muted-foreground">{s.why}</p>
+          <div className="-ml-2 flex items-center gap-1 text-meta">
+            <form action={(fd) => keep.run(fd, setError)}>
+              <input type="hidden" name="key" value={s.key} />
+              <Button type="submit" size="xs" variant="ghost" disabled={keep.pending} aria-busy={keep.pending}>
+                {keep.pending && <Spinner />}
+                Add
+              </Button>
+            </form>
+            <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(true)}>
+              Edit
+            </Button>
+            <form action={(fd) => drop.run(fd, setError)}>
+              <input type="hidden" name="key" value={s.key} />
+              <Button type="submit" size="xs" variant="ghost" disabled={drop.pending} aria-busy={drop.pending}>
+                {drop.pending && <Spinner />}
+                Drop
+              </Button>
+            </form>
+            {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
+
+/** D-120: suggest questions from the RFP, and show the run while it goes. */
+function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: SuggestionsState; suggest: BuyerQaActs["suggest"] }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  useEffect(() => {
+    if (!state.running) return;
+    const t = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(t);
+  }, [state.running, router]);
+  if (state.running)
+    return (
+      <p role="status" className="inline-flex items-center gap-1.5 text-meta text-activity">
+        <Spinner className="size-3.5" /> Reading the RFP for questions to ask
+      </p>
+    );
+  if (!state.can_suggest) return null;
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 text-meta text-muted-foreground">
+      {state.failed && <span className="text-gov-contradicts">{state.failed}</span>}
+      {!state.failed && state.last_at && !state.open.length && <span>Nothing more to ask from the last read.</span>}
+      <button
+        type="button"
+        disabled={pending}
+        className="inline-flex items-center gap-1 rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60"
+        onClick={() =>
+          start(async () => {
+            const r = await suggest(rfpId);
+            if (!r.ok) toast.error(r.message);
+            router.refresh();
+          })
+        }
+      >
+        <Sparkles aria-hidden className="size-3.5" />
+        {state.last_at ? "Suggest again" : "Suggest questions from the RFP"}
+      </button>
+    </p>
+  );
+}
+
 /**
  * D-102. The RFP › Q&A: what TSI asked the buyer and what came back, beside the addenda. The
  * questions to send sit first while the questions deadline is ahead; nothing sends from here.
@@ -194,10 +291,13 @@ export function BuyerQaView({
   deadline,
   names,
   dates,
+  suggestions,
 }: {
   rfpId: string;
   rfpName: string;
   qa: BuyerQa;
+  /** D-120: suggested questions and the suggestion run. */
+  suggestions: SuggestionsState;
   /** The RFP's questions, for "About". */
   about: Array<{ value: string; label: string }>;
   acts: BuyerQaActs;
@@ -229,6 +329,18 @@ export function BuyerQaView({
           : "The RFP states no questions deadline."}{" "}
         Nothing sends from here: send them the way the RFP asks and mark them sent.
       </p>
+
+      {suggestions.open.length > 0 && (
+        <section aria-labelledby="qa-suggested-h" className="flex flex-col gap-1">
+          <SectionHeading id="qa-suggested-h" title="Suggested questions" meta={String(suggestions.open.length)} />
+          <p className={HELP}>From what the RFP leaves unclear. Add the ones worth asking; they join the questions to send.</p>
+          <ul className="flex flex-col divide-y divide-border">
+            {suggestions.open.map((s) => (
+              <SuggestionRow key={s.key} rfpId={rfpId} s={s} acts={acts} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="qa-send-h" className="flex flex-col gap-3">
         <SectionHeading
@@ -277,6 +389,7 @@ export function BuyerQaView({
           </p>
         )}
         <Composer rfpId={rfpId} ask={acts.ask} about={about} />
+        <SuggestLine rfpId={rfpId} state={suggestions} suggest={acts.suggest} />
       </section>
 
       {qa.sent.length > 0 && (

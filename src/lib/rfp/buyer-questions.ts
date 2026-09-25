@@ -70,7 +70,7 @@ function event(db: Db, q: BuyerQuestion, type: "drafted" | "edited" | "sent" | "
 }
 
 /** Write a question for the buyer. It stays a draft until a person sends it and says so. */
-export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: string | null; text: string; actor_id: string }): Result {
+export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: string | null; text: string; actor_id: string; suggestion?: string }): Result {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "A question for the buyer needs a named person." };
   const text = clean(input.text);
@@ -81,7 +81,8 @@ export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: strin
   if (requirement_id && !db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.requirement_id, requirement_id), eq(requirements.rfp_id, input.rfp_id))).get())
     return { ok: false, message: "That question isn't on this RFP." };
   const row = db.insert(buyer_questions).values({ rfp_id: input.rfp_id, requirement_id, question_text: text, asked_by: actor_id }).returning().get();
-  event(db, row, "drafted", actor_id, null, `buyer-q-${row.buyer_question_id}`);
+  // D-120: a kept suggestion names itself, so it leaves the suggested list.
+  event(db, row, "drafted", actor_id, null, `buyer-q-${row.buyer_question_id}`, input.suggestion ? { suggestion: input.suggestion } : {});
   return { ok: true, message: "Question saved to The RFP › Q&A, ready to send with the others.", id: row.buyer_question_id };
 }
 

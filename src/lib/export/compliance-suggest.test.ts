@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { complianceMatrix, confirmInstruction } from "./compliance-matrix";
+import { placementState, suggestPlacements } from "./compliance-suggest";
+
+function seed() {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "SGI 26-26", issuer_name: "Saskatchewan Government Insurance" }).returning().get();
+  const add = (label: string, text: string, kind: "question" | "instruction", i: number) =>
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, source_label: label, kind, mandatory_level: "mandatory", category: "operations", requirement_text: text, normalized_requirement: text }).returning().get();
+  const q = add("3.04", "Describe how call recordings are kept.", "question", 0);
+  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "All calls are recorded and kept for seven years in Canada.", status: "approved" }).run();
+  const keep = add("1.10", "Call recordings must be retained for seven years.", "instruction", 1);
+  const insure = add("1.11", "Proof of insurance must be included.", "instruction", 2);
+  const font = add("1.12", "Responses must use 11-point Arial.", "instruction", 3);
+  db.insert(S.required_artifacts).values({ rfp_id: rfp.rfp_id, name: "Certificate of insurance", provided: true, provided_by: "nikki.parker" }).run();
+  return { db, rfp, keep, insure, font };
+}
+
+const gateway = (placements: unknown[], seen: { input?: unknown } = {}) =>
+  ({
+    generate: async (_task: unknown, input: unknown) => {
+      seen.input = input;
+      return { ai_run_id: "r", usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.01, latency_ms: 1 }, output: { status: "ok", failure: null, result: { placements } } };
+    },
+  }) as unknown as Pick<AiGateway, "generate">;
+
+describe("where each instruction is met, suggested (D-121)", () => {
+  it("reads the open instructions against the approved answers and documents, and keeps real places only", async () => {
+    const { db, rfp, keep, insure } = seed();
+    const seen: { input?: { instructions: Array<{ source_object_id: string }>; answers: Array<{ source_object_id: string }>; documents: unknown[] } } = {};
+    const p = await suggestPlacements(
+      db,
+      gateway(
+        [
+          { about: "1.10", where: "Answer 3.04", passage: "All calls are recorded and kept for seven years in Canada." },
+          { about: "1.11", where: "Certificate of insurance", passage: null },
+          { about: "1.12", where: null, passage: null },
+          { about: "9.99", where: "Answer 3.04", passage: "x" },
+          { about: "1.11", where: "Answer 7.01", passage: "made up" },
+        ],
+        seen,
+      ),
+      rfp.rfp_id,
+      "nikki.parker",
+      "c",
+    );
+    expect(seen.input!.instructions.map((i) => i.source_object_id)).toEqual(["1.10", "1.11", "1.12"]);
+    expect(seen.input!.answers.map((a) => a.source_object_id)).toEqual(["Answer 3.04"]);
+    expect(seen.input!.documents).toEqual([{ name: "Certificate of insurance", provided: true }]);
+    expect(p.map((x) => [x.requirement_id, x.where])).toEqual([
+      [keep.requirement_id, "Answer 3.04"],
+      [insure.requirement_id, "Certificate of insurance"],
+    ]);
+  });
+
+  it("shows a suggestion only while its row is open, and confirming stays a person's act", async () => {
+    const { db, rfp, keep, insure } = seed();
+    await suggestPlacements(db, gateway([{ about: "1.10", where: "Answer 3.04", passage: "kept for seven years" }, { about: "1.11", where: "Certificate of insurance", passage: null }]), rfp.rfp_id, "nikki.parker", "c");
+    expect(complianceMatrix(db, rfp.rfp_id).blocking.map((r) => r.ref)).toEqual(["1.10", "1.11", "1.12"]);
+    expect(Object.keys(placementState(db, rfp.rfp_id).suggested)).toEqual([keep.requirement_id, insure.requirement_id]);
+    confirmInstruction(db, { rfp_id: rfp.rfp_id, requirement_id: keep.requirement_id, how: 'Answer 3.04: "kept for seven years"', actor_id: "nikki.parker" });
+    const state = placementState(db, rfp.rfp_id);
+    expect(Object.keys(state.suggested)).toEqual([insure.requirement_id]);
+    expect(state.open).toBe(2);
+  });
+
+  it("calls no AI when every instruction is confirmed", async () => {
+    const { db, rfp, keep, insure, font } = seed();
+    for (const r of [keep, insure, font]) confirmInstruction(db, { rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, how: "Cover letter", actor_id: "nikki.parker" });
+    const seen: { input?: unknown } = {};
+    expect(await suggestPlacements(db, gateway([], seen), rfp.rfp_id, "nikki.parker", "c")).toEqual([]);
+    expect(seen.input).toBeUndefined();
+  });
+});

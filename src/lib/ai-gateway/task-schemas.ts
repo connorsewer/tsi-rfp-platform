@@ -346,6 +346,61 @@ export const OutcomeNotesReadSchema = z.object({
 });
 export const OutcomeNotesReadOutput = taskOutput(OutcomeNotesReadSchema);
 
+// ------------------------------------------ AI-TASK-016 response_consistency_reader (D-119)
+export const RESPONSE_READ_KIND = ["conflict", "other_client", "wrong_entity"] as const;
+export const ResponseReadSchema = z.object({
+  findings: z
+    .array(
+      z.object({
+        kind: z.enum(RESPONSE_READ_KIND),
+        /** One or two plain sentences: what differs or is wrong, and where. */
+        summary: z.string().max(300),
+        /** The question labels the finding is about, as given in the input. */
+        labels: z.array(z.string().max(40)).min(1).max(6),
+        /** The words from the answers that show it, each at most a sentence. */
+        quotes: z.array(z.string().max(240)).max(4),
+      }),
+    )
+    .max(25),
+});
+export const ResponseReadOutput = taskOutput(ResponseReadSchema);
+
+// ------------------------------------------ AI-TASK-017 buyer_question_proposer (D-120)
+export const BUYER_QUESTION_BASIS = ["unclear_requirement", "conflicting_terms", "missing_information", "open_gate", "open_field"] as const;
+export const BuyerQuestionSuggestionSchema = z.object({
+  suggestions: z
+    .array(
+      z.object({
+        /** The question as TSI would submit it: neutral, one issue, citing the RFP section. */
+        question: z.string().max(600),
+        /** The requirement label it is about, as given, or null for the whole RFP. */
+        about: z.string().max(40).nullable(),
+        /** One sentence for the TSI team: what the answer changes. */
+        why: z.string().max(240),
+        basis: z.enum(BUYER_QUESTION_BASIS),
+      }),
+    )
+    .max(10),
+});
+export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
+
+// ------------------------------------------ AI-TASK-029 compliance_placement (D-121)
+export const CompliancePlacementSchema = z.object({
+  placements: z
+    .array(
+      z.object({
+        /** The instruction's label, as given. */
+        about: z.string().max(40),
+        /** Where the response meets it: "Answer 3.04", "Signed cover letter", or null when nothing does. */
+        where: z.string().max(140).nullable(),
+        /** The words that meet it, from the answer, or null. */
+        passage: z.string().max(280).nullable(),
+      }),
+    )
+    .max(120),
+});
+export const CompliancePlacementOutput = taskOutput(CompliancePlacementSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -360,4 +415,7 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-012": LibraryItemSummaryOutput,
   "AI-TASK-013": QueryExpansionOutput,
   "AI-TASK-015": OutcomeNotesReadOutput,
+  "AI-TASK-016": ResponseReadOutput,
+  "AI-TASK-017": BuyerQuestionSuggestionOutput,
+  "AI-TASK-029": CompliancePlacementOutput,
 } as const;

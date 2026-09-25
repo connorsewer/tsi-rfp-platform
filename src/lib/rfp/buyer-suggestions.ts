@@ -1,0 +1,218 @@
+import { randomUUID } from "node:crypto";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { buyerQuestionProposerTask } from "@/lib/ai-gateway/tasks/buyer-question-proposer";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import { emit } from "@/lib/decide/context";
+import type { Db } from "@/lib/domain/db";
+import { buyer_questions, extracted_fields, jobs, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { isJobLive, withExpiry } from "@/lib/extract/jobs";
+import { count } from "@/lib/format/count";
+import { labelFixer } from "@/lib/rfp/source-label";
+import { askBuyer } from "./buyer-questions";
+
+/**
+ * D-120. Questions for the buyer, suggested while there is still time to ask. Once the
+ * decision package is written (the RFP is read and its gates assessed), one AI read proposes up
+ * to ten clarification questions from what the app already knows is unclear. They wait on
+ * The RFP › Q&A as suggestions: a person adds one (it becomes a draft to send, D-102), edits
+ * it first, or drops it. A suggestion is never sent and never becomes a draft on its own.
+ * The run is a `buyer_question.suggested` event; keeping and dropping are events too, so the
+ * list is read from the record and needs no table of its own.
+ */
+
+export const SUGGEST_KIND = "buyer_suggestions";
+
+export interface BuyerSuggestion {
+  key: string;
+  question: string;
+  requirement_id: string | null;
+  label: string | null;
+  why: string;
+}
+
+const MAX_REQUIREMENTS = 250;
+const MAX_REQUIREMENT_CHARS = 700;
+
+const deadlinePassed = (due: string | null, now = new Date()) => !!due && new Date(due).getTime() < now.getTime();
+
+function lastSuggested(db: Db, rfp_id: string) {
+  return db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "buyer_question.suggested")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+}
+
+/** The suggestions from the latest run that nobody has added or dropped yet. */
+export function openSuggestions(db: Db, rfp_id: string): BuyerSuggestion[] {
+  const last = lastSuggested(db, rfp_id);
+  const all = ((last?.metadata as { suggestions?: BuyerSuggestion[] } | undefined)?.suggestions ?? []) as BuyerSuggestion[];
+  if (!all.length) return [];
+  const used = new Set(
+    db
+      .select({ m: workflow_events.metadata })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["buyer_question.drafted", "buyer_question.suggestion_dropped"])))
+      .all()
+      .map((e) => (e.m as { suggestion?: string }).suggestion)
+      .filter((k): k is string => !!k),
+  );
+  return all.filter((s) => !used.has(s.key));
+}
+
+const latestJob = (db: Db, rfp_id: string) =>
+  withExpiry(db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, SUGGEST_KIND))).orderBy(desc(jobs.created_at)).get());
+
+export interface SuggestionsState {
+  open: BuyerSuggestion[];
+  running: boolean;
+  /** When suggestions last ran, or null if never. */
+  last_at: string | null;
+  failed: string | null;
+  /** False once the questions deadline has passed: nothing more is suggested. */
+  can_suggest: boolean;
+}
+
+export function suggestionsState(db: Db, rfp_id: string, now = new Date()): SuggestionsState {
+  const rfp = db.select({ due: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const last = lastSuggested(db, rfp_id);
+  const job = latestJob(db, rfp_id);
+  const open = deadlinePassed(rfp?.due ?? null, now) ? [] : openSuggestions(db, rfp_id);
+  return {
+    open,
+    running: isJobLive(job),
+    last_at: last?.event_at ?? null,
+    failed: job?.status === "failed" && (!last || job.created_at > last.event_at) ? (job.error ?? "The suggestions didn't finish.") : null,
+    can_suggest: !deadlinePassed(rfp?.due ?? null, now),
+  };
+}
+
+/** One AI read of the RFP's unclear parts. Records the suggestions as one event. Throws what the gateway throws. */
+export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, correlation_id: string): Promise<BuyerSuggestion[]> {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) throw new Error("No such RFP.");
+  const fix = labelFixer(db, rfp_id);
+  const reqs = db
+    .select()
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.kind, "boilerplate")))
+    .orderBy(asc(requirements.ordinal))
+    .limit(MAX_REQUIREMENTS)
+    .all()
+    .map((r) => ({ ...r, label: fix(r.source_label) ?? `#${r.ordinal + 1}` }));
+  if (!reqs.length) return [];
+  const byId = new Map(reqs.map((r) => [r.requirement_id, r]));
+  const open_fields = db
+    .select()
+    .from(extracted_fields)
+    .where(and(eq(extracted_fields.rfp_id, rfp_id), inArray(extracted_fields.status, ["ambiguous", "conflicting"])))
+    .all()
+    .filter((f) => !f.human_value)
+    .map((f) => ({ field: f.field_name, status: f.status, value: f.extracted_value, note: f.notes }));
+  const open_gates = db
+    .select()
+    .from(requirement_gates)
+    .where(and(eq(requirement_gates.rfp_id, rfp_id), eq(requirement_gates.final_disposition, "unresolved"), ne(requirement_gates.system_classification, "pass_candidate")))
+    .all()
+    .map((g) => ({ about: byId.get(g.requirement_id)?.label ?? "", category: g.gate_category, rationale: g.system_rationale }));
+  const already_asked = db
+    .select({ t: buyer_questions.question_text })
+    .from(buyer_questions)
+    .where(and(eq(buyer_questions.rfp_id, rfp_id), ne(buyer_questions.status, "withdrawn")))
+    .all()
+    .map((q) => q.t);
+
+  const run = await gateway.generate(
+    buyerQuestionProposerTask,
+    {
+      buyer: rfp.issuer_name,
+      questions_deadline: rfp.questions_deadline,
+      open_fields,
+      open_gates,
+      already_asked,
+      requirements: reqs.map((r) => ({ source_object_type: "requirement", source_object_id: r.label, text: r.requirement_text.slice(0, MAX_REQUIREMENT_CHARS) })),
+    },
+    { rfp_id, correlation_id },
+  );
+  if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions couldn't be made safely.");
+  const byLabel = new Map(reqs.map((r) => [r.label.toLowerCase(), r]));
+  const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((s) => {
+    const r = s.about ? byLabel.get(s.about.trim().toLowerCase()) : undefined;
+    return { key: randomUUID(), question: r ? withoutLead(s.question) : s.question.trim(), requirement_id: r?.requirement_id ?? null, label: r?.label ?? null, why: s.why.trim() };
+  });
+  emit(db, {
+    rfp_id,
+    correlation_id,
+    event_type: "buyer_question.suggested",
+    actor_type: "system",
+    actor_id: "system",
+    related_object_type: "rfp_opportunity",
+    related_object_id: rfp_id,
+    reason: suggestions.length ? `${count(suggestions.length, "question")} suggested` : "Nothing to ask",
+    metadata: { suggestions, ai_run_id: run.ai_run_id },
+  });
+  return suggestions;
+}
+
+/** "Regarding requirement 1.03, could SGI…" → "Could SGI…": the label already leads the question (and the copied list). */
+export function withoutLead(question: string): string {
+  const q = question.trim().replace(/^(?:regarding|re:?|about|for|in|under)\s+(?:requirement|question|section|item)\s+[\w.-]+\s*[,:]\s*/i, "");
+  return q.charAt(0).toUpperCase() + q.slice(1);
+}
+
+type Result = { ok: true; message: string } | { ok: false; message: string };
+
+/** A person adds a suggestion to the questions to send, with their own wording if they changed it. */
+export function keepSuggestion(db: Db, input: { rfp_id: string; key: string; text?: string; actor_id: string }): Result {
+  const s = openSuggestions(db, input.rfp_id).find((x) => x.key === input.key);
+  if (!s) return { ok: false, message: "That suggestion was already added or dropped. Reload to see where it stands." };
+  return askBuyer(db, { rfp_id: input.rfp_id, requirement_id: s.requirement_id, text: input.text?.trim() || s.question, actor_id: input.actor_id, suggestion: s.key });
+}
+
+/** A person drops a suggestion. It stays on the record. */
+export function dropSuggestion(db: Db, input: { rfp_id: string; key: string; actor_id: string }): Result {
+  const actor_id = input.actor_id.trim();
+  if (!actor_id) return { ok: false, message: "Dropping a suggestion needs a named person." };
+  const s = openSuggestions(db, input.rfp_id).find((x) => x.key === input.key);
+  if (!s) return { ok: false, message: "That suggestion was already added or dropped." };
+  emit(db, {
+    rfp_id: input.rfp_id,
+    correlation_id: `buyer-suggest-drop-${s.key}`,
+    event_type: "buyer_question.suggestion_dropped",
+    actor_type: "user",
+    actor_id,
+    related_object_type: "rfp_opportunity",
+    related_object_id: input.rfp_id,
+    metadata: { suggestion: s.key, question: s.question.slice(0, 280) },
+  });
+  return { ok: true, message: "Suggestion dropped." };
+}
+
+/**
+ * Starts a suggestion run in the background: not twice at once, and not once the questions
+ * deadline has passed. `onlyFirst` is for the chain: it runs only if nothing was ever suggested.
+ */
+export function startBuyerSuggestions(db: Db, gateway: AiGateway, rfp_id: string, opts: { onlyFirst?: boolean } = {}): { ok: boolean; message: string } {
+  const rfp = db.select({ due: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return { ok: false, message: "No such RFP." };
+  if (deadlinePassed(rfp.due)) return { ok: false, message: "The questions deadline has passed." };
+  if (isJobLive(latestJob(db, rfp_id))) return { ok: false, message: "Already suggesting questions." };
+  if (opts.onlyFirst && lastSuggested(db, rfp_id)) return { ok: false, message: "Questions were already suggested." };
+  enqueue(db, { kind: SUGGEST_KIND, rfp_id, correlation_id: `buyer-suggest-${rfp_id}-${Date.now()}`, progress_message: "Suggesting questions for the buyer", payload: {} }, { gateway });
+  return { ok: true, message: "Suggesting questions for the buyer." };
+}
+
+defineJobKind(SUGGEST_KIND, {
+  run: async ({ db, gateway, job }) => {
+    if (!job.rfp_id) throw new Error("No RFP.");
+    const s = await suggestBuyerQuestions(db, gateway, job.rfp_id, job.correlation_id);
+    db.update(jobs)
+      .set({ status: "succeeded", progress: 1, progress_message: s.length ? `${count(s.length, "question")} suggested` : "Nothing to ask", finished_at: new Date().toISOString() })
+      .where(eq(jobs.job_id, job.job_id))
+      .run();
+  },
+  // Only while nothing has been suggested since this run was queued.
+  again: (db, job) => (job.rfp_id && !((lastSuggested(db, job.rfp_id)?.event_at ?? "") > job.created_at) ? job.payload : null),
+});
