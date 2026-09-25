@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
-import { rfpFrame } from "@/lib/rfp/frame";
+import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { label } from "@/components/rfp/labels";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
 import { Meter } from "@/components/tsi/meter";
@@ -67,7 +67,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const { rfp_id } = await params;
   const db = getDb();
   // Dates in the CRM preview read on the RFP header's clock, zone named (audit 2 RF-03).
-  const frame = rfpFrame(db, rfp_id);
+  const frame = rfpFrameForPage(db, rfp_id);
   const when = (iso: string) => (frame ? formatDeadlineTime(iso, frame.rfp.submission_timezone, frame.deadlineSource) : formatDateTime(iso));
 
   const questionnaires = db

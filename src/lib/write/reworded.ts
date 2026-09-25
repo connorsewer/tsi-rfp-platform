@@ -9,7 +9,7 @@ import { draftingRefusal } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { meaningOn, unit } from "@/lib/retrieve/embeddings";
 import { plainText } from "@/lib/text/rich";
-import { questionSimilarity } from "./last-time";
+import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
 
 /**
  * D-124 (AI review item 10). The same question asked twice in one RFP, in other words: "Describe
@@ -125,10 +125,11 @@ function unlinked(db: Db, rfp_id: string): Set<string> {
 /** Near word-for-word repeats: linked with no model at all. */
 function wordLinks(qs: QuestionText[]): Link[] {
   const out: Link[] = [];
+  const words = qs.map((q) => questionWords(q.text));
   for (let i = 0; i < qs.length; i++)
     for (let j = i + 1; j < qs.length; j++) {
       if (related(qs[i], qs[j])) continue;
-      const s = questionSimilarity(qs[i].text, qs[j].text);
+      const s = wordSimilarity(words[i], words[j]);
       if (s >= WORDS_ALONE) out.push({ a: qs[i].requirement_id, b: qs[j].requirement_id, p: Math.round(s * 1000) / 1000, via: "words" });
     }
   return out;
@@ -231,7 +232,8 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
     const [x, y] = a.ordinal <= b.ordinal ? [a, b] : [b, a];
     candidates.set(pairKey(x, y), [x, y]);
   };
-  for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++) if (questionSimilarity(qs[i].text, qs[j].text) >= WORD_FLOOR) add(qs[i], qs[j]);
+  const words = qs.map((q) => questionWords(q.text));
+  for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++) if (wordSimilarity(words[i], words[j]) >= WORD_FLOOR) add(qs[i], qs[j]);
   if (gateway.embed && meaningOn()) {
     try {
       const vectors = (await gateway.embed(qs.map((q) => q.text.slice(0, 2_000)), { rfp_id, correlation_id })).map(unit);

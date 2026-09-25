@@ -8,7 +8,7 @@ import { RfpDrawer } from "@/components/rfp/rfp-drawer";
 import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
-import { rfpFrame } from "@/lib/rfp/frame";
+import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { me, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { DeleteRecord } from "@/components/shell/delete-record";
 import { deleteRfpAction } from "@/app/work/delete-actions";
@@ -26,7 +26,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
-  const frame = rfpFrame(db, rfp_id);
+  const frame = rfpFrameForPage(db, rfp_id);
   if (!frame) notFound();
   const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
