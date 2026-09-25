@@ -5,6 +5,7 @@ import type { Act } from "@/lib/today/acts";
 import { buyerQaCounts } from "./buyer-questions";
 import { fieldLabel } from "@/lib/today/fields";
 import { REMOVED_STATUS } from "@/lib/extract/edit";
+import { crmFacts, type CrmFact } from "./crm-tracked";
 
 /** Where the full views of The RFP live, under /rfps/[id]/. */
 const RFP_PATHS = /\/(package|extraction|requirements|qa)(?:[?#]|$)/;
@@ -24,6 +25,8 @@ export interface RfpBrief {
   requirements: { questions: number; instructions: number; mandatory: number };
   /** D-102: questions to the buyer, by where they stand, and the questions deadline. */
   qa: { drafts: number; sent: number; answered: number; questions_deadline: string | null };
+  /** D-138: what the CRM record adds (contact, pricing model, the deal and how it closed). */
+  crm: CrmFact[];
 }
 
 /**
@@ -62,5 +65,6 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
       mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"), ne(requirements.status, REMOVED_STATUS))),
     },
     qa: { ...buyerQaCounts(db, rfp_id), questions_deadline: rfp?.questions_deadline ?? null },
+    crm: crmFacts(db, rfp_id),
   };
 }

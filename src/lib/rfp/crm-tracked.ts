@@ -31,3 +31,42 @@ export function crmLine(db: Db, rfp_id: string) {
       .get() ?? null
   );
 }
+
+/**
+ * D-138. What the CRM says about an RFP that the app doesn't keep as fields: the buyer's contact,
+ * the pricing model, the linked deal and how it closed, and the review links. Read from the stored
+ * CRM row, so every import and sync keeps it current. Links are kept only when they're web links.
+ */
+const CRM_FACTS: ReadonlyArray<readonly [string, string]> = [
+  ["RFP Contact", "Buyer contact"],
+  ["Pricing Model", "Pricing model"],
+  ["Deal", "Deal"],
+  ["Deal Owner", "Deal owner"],
+  ["Deal Stage", "Deal stage"],
+  ["Deal Closed Reason", "Close reason"],
+  ["Deal Pass Reason", "Pass reason"],
+  ["Deal Pass Detail", "Pass detail"],
+];
+const CRM_LINKS: ReadonlyArray<readonly [string, string]> = [
+  ["HR - Share URL", "HR review"],
+  ["Info Sec - Share URL", "Info Sec review"],
+  ["Legal - Share URL", "Legal review"],
+  ["Finance - Share URL", "Finance review"],
+];
+
+export interface CrmFact {
+  label: string;
+  value: string;
+  href?: string;
+}
+
+export function crmFacts(db: Db, rfp_id: string): CrmFact[] {
+  const row = db.select({ row: zoho_rfp_records.row }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp_id)).get()?.row;
+  if (!row) return [];
+  const facts: CrmFact[] = CRM_FACTS.flatMap(([col, label]) => (row[col]?.trim() ? [{ label, value: row[col].trim() }] : []));
+  for (const [col, label] of CRM_LINKS) {
+    const url = row[col]?.trim();
+    if (url && /^https?:\/\//i.test(url)) facts.push({ label, value: "Open", href: url });
+  }
+  return facts;
+}

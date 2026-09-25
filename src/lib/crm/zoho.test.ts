@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { applyZohoImport } from "@/lib/rfp/zoho-import";
+import { crmFacts } from "@/lib/rfp/crm-tracked";
 import { autoCrmSync, crmSyncStarted, lastCrmSync, previewCrmSync, resetCrmSyncState, runCrmSync } from "./sync";
 import { zohoAdapter, zohoRecordToRow, zohoText } from "./zoho";
 
@@ -21,6 +22,9 @@ const FIELDS = [
   { api_name: "TCV", field_label: "TCV", data_type: "currency" },
   { api_name: "Pricing_Review", field_label: "Pricing Review", data_type: "boolean" },
   { api_name: "Deal_Owner", field_label: "Deal Owner", data_type: "multiuserlookup" },
+  { api_name: "Deal", field_label: "Deal", data_type: "lookup" },
+  { api_name: "Pricing_Model", field_label: "Pricing Model", data_type: "text" },
+  { api_name: "HR_Share_URL", field_label: "HR - Share URL", data_type: "website" },
 ];
 
 /** Fictional records in the API's shape: no TSI data. */
@@ -37,6 +41,9 @@ const RECORDS = [
     TCV: 1200000,
     Pricing_Review: true,
     Deal_Owner: [{ Deal_Owner: { name: "Sam Seller", id: "2" }, id: "9" }],
+    Deal: { name: "Harbor County - Collections", id: "d1" },
+    Pricing_Model: "Contingency fee",
+    HR_Share_URL: "https://example.com/hr",
   },
   {
     id: "900002",
@@ -53,7 +60,7 @@ const RECORDS = [
   },
 ];
 
-function fakeZoho(opts: { records?: typeof RECORDS; pageSize?: number; tokenError?: string; expireOnce?: boolean } = {}) {
+function fakeZoho(opts: { records?: typeof RECORDS; pageSize?: number; tokenError?: string; expireOnce?: boolean; noDeals?: boolean } = {}) {
   const calls: string[] = [];
   let expired = opts.expireOnce ?? false;
   const records = opts.records ?? RECORDS;
@@ -74,6 +81,11 @@ function fakeZoho(opts: { records?: typeof RECORDS; pageSize?: number; tokenErro
     if (url.pathname === "/crm/v8/org") return json({ org: [{ company_name: "Fictional Co" }] });
     if (url.pathname === "/crm/v8/users") return json({ users: [{ full_name: "RFX Platform" }] });
     if (url.pathname === "/crm/v8/settings/fields") return json({ fields: FIELDS });
+    if (url.pathname === "/crm/v8/Deals") {
+      if (opts.noDeals) return json({ code: "OAUTH_SCOPE_MISMATCH" }, 401);
+      expect(url.searchParams.get("ids")).toBe("d1");
+      return json({ data: [{ id: "d1", Stage: "Closed Won", Closed_Reason_Detail: "Best price and references", Reason_for_Passing_on_Deal: null }] });
+    }
     if (url.pathname === "/crm/v8/RFPS_Details") {
       const fields = url.searchParams.get("fields")!.split(",");
       expect(fields).not.toContain("Tag");
@@ -143,6 +155,33 @@ describe("Zoho CRM adapter (D-136)", () => {
     expect(z.calls.filter((c) => c === "POST /oauth/v2/token")).toHaveLength(2);
     // Only GETs, apart from the token.
     expect(z.calls.filter((c) => !c.startsWith("GET ") && c !== "POST /oauth/v2/token")).toEqual([]);
+  });
+});
+
+describe("CRM fields and the linked deal (D-138)", () => {
+  it("reads each RFP's deal stage and close reason, and shows them with the contact and pricing model", async () => {
+    const db = openDb(":memory:");
+    const a = zohoAdapter({ env: ENV, fetch: fakeZoho().fetch });
+    const { rows, headers } = await a.readRfps();
+    expect(rows[0].cells).toMatchObject({ "Deal Stage": "Closed Won", "Deal Closed Reason": "Best price and references" });
+    expect(rows[1].cells["Deal Stage"]).toBeUndefined();
+    expect(headers).toContain("Deal Stage");
+    await runCrmSync(db, a, "connor");
+    const harbor = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900001")).get()!;
+    expect(crmFacts(db, harbor.rfp_id)).toEqual([
+      { label: "Pricing model", value: "Contingency fee" },
+      { label: "Deal", value: "Harbor County - Collections" },
+      { label: "Deal owner", value: "Sam Seller" },
+      { label: "Deal stage", value: "Closed Won" },
+      { label: "Close reason", value: "Best price and references" },
+      { label: "HR review", value: "Open", href: "https://example.com/hr" },
+    ]);
+  });
+
+  it("still syncs the RFPs when the token can't read deals", async () => {
+    const { rows } = await zohoAdapter({ env: ENV, fetch: fakeZoho({ noDeals: true }).fetch }).readRfps();
+    expect(rows).toHaveLength(2);
+    expect(rows[0].cells["Deal Stage"]).toBeUndefined();
   });
 });
 

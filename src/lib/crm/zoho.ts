@@ -20,6 +20,13 @@ const API_VERSION = "v8";
  */
 const SKIP_FIELDS = new Set(["Tag", "Unsubscribed_Mode", "Unsubscribed_Time", "Last_Activity_Time"]);
 const MAX_FIELDS = 50;
+/** D-138. What the sync reads from each RFP's linked deal, under the column names it keeps them as. */
+export const DEAL_FIELDS = [
+  ["Stage", "Deal Stage"],
+  ["Closed_Reason_Detail", "Deal Closed Reason"],
+  ["Reason_for_Passing_on_Deal", "Deal Pass Reason"],
+  ["Additional_Detail_on_Reason_for_Passing", "Deal Pass Detail"],
+] as const;
 const PER_PAGE = 200;
 /** 197 records today; this stops a paging bug from reading forever. */
 const MAX_PAGES = 50;
@@ -85,27 +92,55 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     return token;
   }
 
-  async function get<T>(path: string, retried = false): Promise<T | null> {
+  /** One CRM call. A 401 signs in again once; other errors become a sentence. */
+  async function call<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, retried = false): Promise<T | null> {
     const t = await access();
     let res: Response;
     try {
-      res = await doFetch(`${t.api_domain}/crm/${API_VERSION}${path}`, { headers: { Authorization: `Zoho-oauthtoken ${t.access_token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      res = await doFetch(`${t.api_domain}/crm/${API_VERSION}${path}`, {
+        method,
+        headers: { Authorization: `Zoho-oauthtoken ${t.access_token}`, ...(body === undefined ? {} : { "content-type": "application/json" }) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
     } catch {
       throw new CrmError("Couldn't reach the CRM.");
     }
     if (res.status === 204) return null;
     const json = (await res.json().catch(() => null)) as (T & { code?: string }) | null;
-    if (res.status === 401 && !retried) {
+    // An ended token signs in again once; a missing permission won't be fixed by that.
+    if (res.status === 401 && !retried && json?.code !== "OAUTH_SCOPE_MISMATCH") {
       token = null;
-      return get<T>(path, true);
+      return call<T>(method, path, body, true);
     }
     if (!res.ok) {
       const code = json?.code ?? `HTTP ${res.status}`;
-      if (code === "OAUTH_SCOPE_MISMATCH") throw new CrmError("The CRM token is missing a permission this read needs (OAUTH_SCOPE_MISMATCH). Generate a new one with the scopes in the plan.");
-      if (code === "NO_PERMISSION") throw new CrmError("The CRM user this connection acts as can't read the RFP module (NO_PERMISSION).");
+      if (code === "OAUTH_SCOPE_MISMATCH") throw new CrmError("The CRM token is missing a permission this needs (OAUTH_SCOPE_MISMATCH). Generate a new one with the scopes in the plan.");
+      if (code === "NO_PERMISSION") throw new CrmError("The CRM user this connection acts as isn't allowed to do this (NO_PERMISSION).");
       throw new CrmError(`The CRM answered with an error (${code}).`);
     }
     return json;
+  }
+  const get = <T,>(path: string) => call<T>("GET", path);
+
+  /**
+   * D-138. The deal each RFP links to: its stage and why it closed or was passed. Loss and win
+   * reasons live on the deal, not the RFP record, so the sync reads them here instead of asking
+   * anyone to copy them across. A token without Deals access leaves them out rather than failing.
+   */
+  async function dealsById(ids: string[]): Promise<Map<string, Record<string, unknown>>> {
+    const out = new Map<string, Record<string, unknown>>();
+    for (let i = 0; i < ids.length; i += 100) {
+      const q = new URLSearchParams({ ids: ids.slice(i, i + 100).join(","), fields: DEAL_FIELDS.map(([api]) => api).join(",") });
+      try {
+        const json = await get<{ data?: Array<Record<string, unknown>> }>(`/Deals?${q}`);
+        for (const d of json?.data ?? []) out.set(String(d.id), d);
+      } catch (err) {
+        console.error("[crm] deals", err instanceof Error ? err.message : err);
+        return out;
+      }
+    }
+    return out;
   }
 
   async function rfpFields(): Promise<ZohoField[]> {
@@ -141,7 +176,15 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
         if (!json?.info?.more_records || !json.info.next_page_token) break;
         page_token = json.info.next_page_token;
       }
-      return { rows: records.map((r, i) => zohoRecordToRow(r, f, i + 1)), headers: f.map((x) => x.field_label) };
+      const dealIds = [...new Set(records.map((r) => (r.Deal as { id?: string } | null)?.id).filter((id): id is string => Boolean(id)))];
+      const deals = dealIds.length ? await dealsById(dealIds) : new Map<string, Record<string, unknown>>();
+      const rows = records.map((r, i) => {
+        const row = zohoRecordToRow(r, f, i + 1);
+        const deal = deals.get(String((r.Deal as { id?: string } | null)?.id ?? ""));
+        if (deal) Object.assign(row.cells, zohoRecordToRow(deal, DEAL_FIELDS.map(([api_name, field_label]) => ({ api_name, field_label })), 0).cells);
+        return row;
+      });
+      return { rows, headers: [...f.map((x) => x.field_label), ...(deals.size ? DEAL_FIELDS.map(([, label]) => label) : [])] };
     },
   };
 }
