@@ -5,6 +5,7 @@ import { content_items, fact_links, facts_registry, people, workflow_events } fr
 import { textHash } from "@/lib/library/facts-check";
 import { contentHash } from "@/lib/retrieve/import";
 import { adoptProposal, dismissProposal, factProposals, mentionKey, proposalLabel } from "./proposals";
+import { factEdits } from "./edits";
 import { addFact, changeFactValue, confirmFact, factStewardship, setFactOwner } from "./stewardship";
 import { extractNumbers } from "@/lib/governance/numbers";
 
@@ -62,7 +63,9 @@ describe("fact stewardship (D-101)", () => {
     const a = add("Sites", body, { metadata: { facts_check: { text_hash: textHash(body), at: "t", flags: [], links: [{ fact_id: "app-sites", mention: "20 sites", claim_text: body, verdict: "green" }] } } });
     db.insert(fact_links).values({ content_item_id: a.content_item_id, fact_id: "app-sites", mention: "20 sites", claim_text: body, verdict: "green", content_hash: a.content_hash }).run();
     const changed = changeFactValue(db, { fact_id: "app-sites", value_text: "22", where: "Facilities update", actor_id: "a" });
-    expect(changed.message).toBe("Changed to 22. 1 library answer was read again; 1 now disagree.");
+    expect(changed.message).toBe("Changed to 22. 1 library answer was read again; 1 now disagree. Its edit is in the Library Inbox.");
+    // D-123: the edit is "20 sites" to "22 sites".
+    expect(factEdits(db)[0].edits[0]).toMatchObject({ from: "20 sites", to: "22 sites" });
     const types = db.select({ t: workflow_events.event_type }).from(workflow_events).all().map((e) => e.t);
     expect(types).toEqual(expect.arrayContaining(["fact.added", "fact.value_changed", "library.facts_changed"]));
   });
