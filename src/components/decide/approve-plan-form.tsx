@@ -1,9 +1,9 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
-import { Optional } from "@/components/tsi/form-field";
 
 /**
  * decide.md "Approve the plan and start drafting". Not on rule 12, same shape. D-066: with
@@ -27,7 +27,7 @@ export function ApprovePlanForm({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useActSubmit(rfpId, submit);
+  const { pending, run } = useActSubmit(rfpId, submit, undefined, { snapshot: () => reason, restore: setReason });
 
   return (
     <form

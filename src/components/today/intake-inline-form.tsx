@@ -1,6 +1,8 @@
 "use client";
 
-import { markRecorded } from "@/components/tsi/human-act";
+import { markRecorded, useMoveOn } from "@/components/tsi/human-act";
+import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { bandFor } from "@/lib/draft/confidence";
 import { monthDayTime } from "@/lib/format/date";
 import { useRouter } from "next/navigation";
@@ -8,14 +10,12 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { IntakeDecisionFields, useIntakeDecision, type IntakeDecisionActions } from "@/components/intake/intake-decision";
 import { label } from "@/components/rfp/labels";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -23,7 +23,7 @@ import { Spinner } from "@/components/ui/spinner";
  * classifier's reading, and the RFP an addendum names, are dashed marks.
  */
 export function IntakeInlineForm({
-  items,
+  items: all,
   rfps,
   people,
   actorName,
@@ -40,15 +40,24 @@ export function IntakeInlineForm({
   actions: IntakeDecisionActions;
 }) {
   const ids = useId();
-  const [currentId, setCurrentId] = useState(items[0]?.id ?? "");
+  const [currentId, setCurrentId] = useState(all[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-
-  // A recorded item leaves the queue on refresh; the next one down takes its place.
+  const { hold } = useUndo();
+  // D-100: a recorded item leaves the queue at once and waits for Undo; the next one down takes its place.
+  const heldKeys = useHeldKeys();
+  const items = all.filter((i) => !heldKeys.includes(`intake:${i.id}`));
   const index = Math.max(0, items.findIndex((i) => i.id === currentId));
   const item = items[index] ?? null;
   const d = useIntakeDecision(item);
+  const restore = (v: { id: string; state: ReturnType<typeof d.snapshot> }) => {
+    setCurrentId(v.id);
+    d.restore(v.state);
+    setError(null);
+  };
+  const moveOn = useMoveOn(restore);
+  useRestore("intake:*", restore);
 
   function pick(next: IntakeQueueItem | null) {
     setCurrentId(next?.id ?? "");
@@ -66,21 +75,34 @@ export function IntakeInlineForm({
         event.preventDefault();
         if (d.missing || pending) return;
         setError(null);
+        const rest = items.filter((i) => i.id !== item.id);
+        // A review or a routing is held for Undo. Creating an RFP or adding files to one is written now, since it hands back a place to open.
+        if (!d.converting && !d.adding) {
+          const commit = d.prepare(actions, item.id);
+          const what = d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"}` : `${d.outcomeLabel}: ${item.subject}`;
+          const data = { id: item.id, state: d.snapshot() };
+          const run = async () => {
+            const r = await commit();
+            return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The outcome wasn't recorded.") };
+          };
+          if (rest.length === 0) {
+            moveOn.record(run, { what, data });
+            return;
+          }
+          hold({ key: `intake:${item.id}`, message: what, back: `${window.location.pathname}${window.location.search}`, data, commit: run });
+          pick(rest[Math.min(index, rest.length - 1)]);
+          return;
+        }
         start(async () => {
           const r = await d.submit(actions, item.id);
           if (!r.ok) {
             setError(r.error ?? "The outcome wasn't recorded.");
             return;
           }
-          const rest = items.filter((i) => i.id !== item.id);
-          if (d.converting || d.adding) {
-            toast(d.converting ? `Created ${d.name.trim()} as ${actorName}` : `Added to ${rfps.find((x) => x.rfp_id === d.rfp)?.rfp_name ?? "the RFP"} as ${actorName}`, {
-              description: "The files moved into its package.",
-              action: r.rfp_id ? { label: "Open", onClick: () => router.push(`/rfps/${r.rfp_id}`) } : undefined,
-            });
-          } else {
-            toast(d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"} as ${actorName}` : `${d.outcomeLabel} recorded as ${actorName}`, { description: item.subject });
-          }
+          toast(d.converting ? `Created ${d.name.trim()} as ${actorName}` : `Added to ${rfps.find((x) => x.rfp_id === d.rfp)?.rfp_name ?? "the RFP"} as ${actorName}`, {
+            description: "The files moved into its package.",
+            action: r.rfp_id ? { label: "Open", onClick: () => router.push(`/rfps/${r.rfp_id}`) } : undefined,
+          });
           if (rest.length === 0) {
             markRecorded();
             router.replace(nextHref, { scroll: false });
@@ -158,18 +180,15 @@ export function IntakeInlineForm({
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
-        {d.missing && <span className="text-meta text-muted-foreground">{d.missing}</span>}
         {items.length > 1 && (
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => pick(items[(index + 1) % items.length])}>
+          <Button type="button" variant="ghost" onClick={() => pick(items[(index + 1) % items.length])}>
             Skip for now
           </Button>
         )}
-        <Button type="submit" data-primary-act disabled={!!d.missing || pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <SubmitButton hintBefore missing={d.missing && `${d.missing}.`} pending={pending}>
           {d.converting ? "Create the RFP" : d.adding ? "Add to the RFP" : "Record outcome"}
           {items.length > 1 && <span className="font-normal opacity-70 tabular-nums">{index + 1} of {items.length}</span>}
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        </SubmitButton>
       </ActBar>
     </form>
   );

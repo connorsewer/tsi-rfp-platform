@@ -1,5 +1,7 @@
 "use client";
 
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Optional } from "@/components/tsi/form-field";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
@@ -12,7 +14,6 @@ import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
-import { Optional } from "@/components/tsi/form-field";
 
 const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs font-normal whitespace-nowrap text-muted-foreground";
 
@@ -80,7 +81,12 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   }
 
   /** Posts to the action the outcome needs, under the field names each action reads. */
-  async function submit(actions: IntakeDecisionActions, intake_event_id: string): Promise<ActionResult> {
+  function submit(actions: IntakeDecisionActions, intake_event_id: string): Promise<ActionResult> {
+    return prepare(actions, intake_event_id)();
+  }
+
+  /** The same post, with the fields read now, to send later (D-100: held for Undo). */
+  function prepare(actions: IntakeDecisionActions, intake_event_id: string): () => Promise<ActionResult> {
     const fd = new FormData();
     fd.set("intake_event_id", intake_event_id);
     fd.set("reason", reason.trim());
@@ -90,19 +96,32 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
       fd.set("solicitation_number", solicitation.trim());
       fd.set("line_of_business", lob);
       fd.set("entity", entity);
-      return actions.convert(fd);
+      return () => actions.convert(fd);
     }
     if (adding) {
       fd.set("rfp_id", rfp);
-      return actions.addToRfp(fd);
+      return () => actions.addToRfp(fd);
     }
     fd.set("review_outcome", outcome);
     if (routing) fd.set("routed_to", owner);
-    return actions.review(fd);
+    return () => actions.review(fd);
+  }
+
+  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, lob, entity, rfp, owner });
+  function restore(v: ReturnType<typeof snapshot>) {
+    setOutcome(v.outcome);
+    setReason(v.reason);
+    setName(v.name);
+    setIssuer(v.issuer);
+    setSolicitation(v.solicitation);
+    setLob(v.lob);
+    setEntity(v.entity);
+    setRfp(v.rfp);
+    setOwner(v.owner);
   }
 
   const outcomeLabel = INTAKE_DECISIONS.find((o) => o.value === outcome)?.label ?? "";
-  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, outcomeLabel };
+  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
 }
 
 export type IntakeDecisionState = ReturnType<typeof useIntakeDecision>;
@@ -133,7 +152,7 @@ export function IntakeDecisionFields({
               <input type="radio" name={`${id}-outcome`} value={o.value} checked={d.outcome === o.value} onChange={() => d.setOutcome(o.value)} className={RADIO} />
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {tag(o.value === item.suggestedOutcome)}
-              {keys && <kbd aria-hidden className="kbd">{i + 1}</kbd>}
+              {keys && <KbdHint>{String(i + 1)}</KbdHint>}
             </label>
           ))}
         </div>

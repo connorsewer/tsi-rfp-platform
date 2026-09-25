@@ -1,7 +1,5 @@
 "use client";
 
-
-import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -31,8 +29,7 @@ export function RunExtraction({
       <Button
         type="button"
         variant="outline"
-        disabled={pending || running}
-        aria-busy={pending}
+        pending={pending || running}
         onClick={() =>
           startTransition(async () => {
             const next = await start(rfpId);
@@ -41,7 +38,6 @@ export function RunExtraction({
           })
         }
       >
-        {(pending || running) && <Spinner />}
         {running ? "Running" : label}
       </Button>
       {result && !result.ok && (

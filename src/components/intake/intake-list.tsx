@@ -4,8 +4,8 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useEffect, useRef, useState } from "react";
-import { typingIn } from "@/components/library/keys";
+import { useRef, useState } from "react";
+import { useKeys } from "@/components/shell/keymap";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
@@ -72,39 +72,43 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
     </>
   ) : null;
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      if ((e.target as HTMLElement | null)?.closest?.("form,[role=dialog]")) return;
-      const k = e.key.toLowerCase();
-      const ids = shown.map((r) => r.id);
-      const at = cursor ? ids.indexOf(cursor) : -1;
-      if (k === "j" || k === "k") {
-        e.preventDefault();
-        const next = ids[Math.min(ids.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
-        if (!next) return;
-        setCursor(next);
-        // The queue renders twice on /intake (phone list, desktop table); scroll the one on screen.
-        [...document.querySelectorAll<HTMLElement>(`[data-row="${next}"]`)].find((el) => el.offsetParent !== null)?.scrollIntoView({ block: "nearest" });
-        // In list-detail the detail follows the cursor.
-        if (compact) router.replace(href(next), { scroll: false });
-      } else if (k === "enter" && cursor && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
-        e.preventDefault();
-        router.push(href(cursor));
-      } else if (k === "n") {
-        const trigger = document.getElementById("new-intake");
-        if (trigger) {
-          e.preventDefault();
+  const move = (step: 1 | -1) => {
+    const ids = shown.map((r) => r.id);
+    const at = cursor ? ids.indexOf(cursor) : -1;
+    const next = ids[Math.min(ids.length - 1, Math.max(0, at + step))];
+    if (!next) return;
+    setCursor(next);
+    // The queue renders twice on /intake (phone list, desktop table); scroll the one on screen.
+    [...document.querySelectorAll<HTMLElement>(`[data-row="${next}"]`)].find((el) => el.offsetParent !== null)?.scrollIntoView({ block: "nearest" });
+    // In list-detail the detail follows the cursor.
+    if (compact) router.replace(href(next), { scroll: false });
+  };
+
+  useKeys(
+    [
+      { keys: "j", label: "Next item", run: () => move(1) },
+      { keys: "k", label: "Previous item", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected item",
+        run: (e) => {
+          if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
+          router.push(href(cursor));
+        },
+      },
+      {
+        keys: "n",
+        label: "New intake item",
+        run: () => {
+          const trigger = document.getElementById("new-intake");
+          if (!trigger) return false;
           trigger.click();
-        }
-      } else if (e.key === "/") {
-        e.preventDefault();
-        findRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+        },
+      },
+      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+    ],
+    { group: "Intake" },
+  );
 
   const tabs = (
     <Segmented

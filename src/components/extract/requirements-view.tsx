@@ -2,9 +2,10 @@
 
 import { Search } from "lucide-react";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { activatable, typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
 import { CitationList, Dock } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -118,40 +119,43 @@ export function RequirementsView({
     void setP({ req: id });
   };
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape" && p.req && !typingIn(e.target)) {
-        e.preventDefault();
-        void setP({ req: null });
-        return;
-      }
-      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
-      const key = e.key.toLowerCase();
-      if ((key === "j" || key === "k") && matches.length) {
-        e.preventDefault();
-        const i = matches.findIndex((r) => r.id === active);
-        const next = matches[Math.max(0, Math.min(matches.length - 1, i < 0 ? 0 : i + (key === "j" ? 1 : -1)))];
-        setCursor(next.id);
-        // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
-        if (p.req) void setP({ req: next.id });
-        document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
-      } else if (e.key === "Enter" && active && !activatable(e.target)) {
-        e.preventDefault();
-        void setP({ req: active });
-      } else if (key === "g") {
-        e.preventDefault();
-        void setP({ filter: p.filter === "gates" ? null : "gates" });
-      } else if (e.key === "/") {
-        e.preventDefault();
-        findRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [matches, active, p.req, p.filter, setP]);
+  const move = (step: 1 | -1) => {
+    if (!matches.length) return false;
+    const i = matches.findIndex((r) => r.id === active);
+    const next = matches[Math.max(0, Math.min(matches.length - 1, i < 0 ? 0 : i + step))];
+    setCursor(next.id);
+    // With the sheet open, J and K walk the open row too, so gates can be settled in a run.
+    if (p.req) void setP({ req: next.id });
+    document.querySelector(`[data-row="${next.id}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+
+  // D-100: no G here. G starts the app's "G then T" chords; the Gates filter stays a button.
+  useKeys(
+    [
+      { keys: "j", label: "Next requirement", run: () => move(1) },
+      { keys: "k", label: "Previous requirement", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected requirement",
+        run: (e) => {
+          if (!active || activatable(e.target)) return false;
+          void setP({ req: active });
+        },
+      },
+      {
+        keys: "escape",
+        label: "Close the requirement",
+        enabled: !!p.req,
+        // Esc in a field belongs to the field.
+        run: (e) => (typingIn(e.target) ? false : void setP({ req: null })),
+      },
+      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+    ],
+    { group: "Requirements" },
+  );
 
   usePaletteActs([
-    { id: "gates", label: p.filter === "gates" ? "Show all requirements" : "Show gates only", shortcut: "G", run: () => void setP({ filter: p.filter === "gates" ? null : "gates" }) },
+    { id: "gates", label: p.filter === "gates" ? "Show all requirements" : "Show gates only", run: () => void setP({ filter: p.filter === "gates" ? null : "gates" }) },
     ...(open ? [{ id: "close", label: `Close ${open.label}`, shortcut: "Esc", run: () => void setP({ req: null }) }] : []),
   ]);
 
@@ -166,7 +170,7 @@ export function RequirementsView({
   };
 
   return (
-    <div data-page-bleed data-owns-number-keys={open?.gate ? "" : undefined} className="@container flex h-full min-h-0 flex-col">
+    <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
         <p className="text-table text-muted-foreground tabular-nums">
           {/* Audit RF-36: counts a reader acts on, in plain words. */}
@@ -327,6 +331,7 @@ function Detail({
   return (
     <Dock
       label={`${row.label} detail`}
+      rowId={row.id}
       onClose={onClose}
       title={
         <>

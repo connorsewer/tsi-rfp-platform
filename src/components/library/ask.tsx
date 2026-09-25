@@ -69,8 +69,8 @@ export function ComposeAnswer({
   if (!answer) {
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="secondary" onClick={run} disabled={pending}>
-          {pending ? "Writing from these entries…" : "Write a suggested answer"}
+        <Button variant="secondary" onClick={run} pending={pending}>
+          Write a suggested answer
         </Button>
         <span className="text-meta text-muted-foreground">
           {estimate !== null ? `About ${usdFine(estimate)}. ` : ""}Written from these {ids.length} entries only, and not saved.

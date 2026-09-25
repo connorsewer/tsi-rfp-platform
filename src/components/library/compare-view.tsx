@@ -24,7 +24,11 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   const [merging, setMerging] = useState(false);
   const [merged, setMerged] = useState(c.a.raw);
 
-  const act = (a: PairAct, extra: { merged_text?: string; base_version?: number } = {}) =>
+  // Which act is running, so its button alone shows the Spinner.
+  const [running, setRunning] = useState<PairAct | null>(null);
+  const on = (a: PairAct) => pending && running === a;
+  const act = (a: PairAct, extra: { merged_text?: string; base_version?: number } = {}) => {
+    setRunning(a);
     start(async () => {
       const r = await resolve({ act: a, ...extra });
       if (!r.ok) {
@@ -34,6 +38,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
       toast(r.message);
       router.push(`/content/${a === "keep_b" ? c.b.id : c.a.id}`);
     });
+  };
 
   const open = !c.retired;
   // LI-16: when most words differ, marking the differences marks nearly everything and says
@@ -47,12 +52,12 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
         </p>
       )}
       <div className="grid gap-4 @2xl:grid-cols-2">
-        <Side side={c.a} caption="This entry" shared={shared} keep={open && !merging ? () => act("keep_a") : undefined} pending={pending} />
-        <Side side={c.b} caption="The other entry" shared={shared} keep={open && !merging ? () => act("keep_b") : undefined} pending={pending} />
+        <Side side={c.a} caption="This entry" shared={shared} keep={open && !merging ? () => act("keep_a") : undefined} locked={pending} pending={on("keep_a")} />
+        <Side side={c.b} caption="The other entry" shared={shared} keep={open && !merging ? () => act("keep_b") : undefined} locked={pending} pending={on("keep_b")} />
       </div>
       {open && !merging && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Button variant="outline" size="sm" disabled={pending} onClick={() => act("keep_both")}>
+          <Button variant="outline" size="sm" disabled={pending && !on("keep_both")} pending={on("keep_both")} onClick={() => act("keep_both")}>
             Keep both
           </Button>
           <Button variant="outline" size="sm" disabled={pending} onClick={() => setMerging(true)}>
@@ -74,7 +79,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
           </p>
           <RichTextEditor ariaLabelledBy="merge-h" autoFocus value={merged} onChange={setMerged} contentClassName="min-h-48" />
           <div className="flex items-center gap-2">
-            <Button size="sm" disabled={pending || !merged.trim()} aria-busy={pending} onClick={() => act("merge", { merged_text: merged, base_version: c.a.version })}>
+            <Button size="sm" disabled={!merged.trim()} pending={pending} onClick={() => act("merge", { merged_text: merged, base_version: c.a.version })}>
               Save merged answer
             </Button>
             <Button
@@ -104,7 +109,7 @@ function mostlyDifferent(s: CompareSide): boolean {
   return total > 0 && changed / total > 0.6;
 }
 
-function Side({ side: s, caption, shared, keep, pending }: { side: CompareSide; caption: string; shared: boolean; keep?: () => void; pending: boolean }) {
+function Side({ side: s, caption, shared, keep, locked, pending }: { side: CompareSide; caption: string; shared: boolean; keep?: () => void; locked: boolean; pending: boolean }) {
   const chip = encode("trust", s.trust_status);
   const facts = [`Version ${s.version}`, s.usage_count ? `used ${countGrouped(s.usage_count, "time")}` : null, s.updated ? `updated ${shortDate(s.updated)}` : null].filter(Boolean).join(" · ");
   return (
@@ -137,7 +142,7 @@ function Side({ side: s, caption, shared, keep, pending }: { side: CompareSide; 
       </p>
       {keep && (
         <div className="border-t border-border px-4 py-2.5">
-          <Button size="sm" variant="outline" disabled={pending} onClick={keep}>
+          <Button size="sm" variant="outline" disabled={locked && !pending} pending={pending} onClick={keep}>
             Keep this one
           </Button>
         </div>

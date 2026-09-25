@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * write-sme.md header act: a question not tied to a drafter's open question. One model
@@ -29,7 +29,6 @@ export function DraftSmeSheet({
   const [domain, setDomain] = useState("");
   const [question, setQuestion] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const ids = useId();
   const { pending, run } = useActSubmit(rfpId, draft, () => {
     setOpen(false);
     setQuestion("");
@@ -48,8 +47,7 @@ export function DraftSmeSheet({
             <SheetDescription>AI writes the question. It waits for you to approve it; nothing is sent.</SheetDescription>
           </SheetHeader>
           <form
-            id={`${ids}-form`}
-            className="flex flex-col gap-3 px-4"
+            className="flex min-h-0 flex-1 flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               if (missing || pending) return;
@@ -60,31 +58,31 @@ export function DraftSmeSheet({
               run(fd, setError);
             }}
           >
-            <label className="flex flex-col gap-1.5 text-table">
-              Question
-              <ChoiceSelect value={requirement} onValueChange={setRequirement} className="font-normal" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
-            </label>
-            <label className="flex flex-col gap-1.5 text-table">
-              Subject area
-              <ChoiceSelect value={domain} onValueChange={setDomain} className="font-normal" options={domains.map((d) => ({ value: d, label: label(d) }))} />
-            </label>
-            <label className="flex flex-col gap-1.5 text-table">
-              What do you need to know?
-              <Textarea value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-20 font-normal" placeholder="Does MFA cover every administrative account?" />
-            </label>
-            {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
-                {error}
-              </p>
-            )}
+            <div className="flex flex-col gap-3 px-4">
+              <label className="flex flex-col gap-1.5 text-table">
+                Question
+                <ChoiceSelect value={requirement} onValueChange={setRequirement} className="font-normal" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
+              </label>
+              <label className="flex flex-col gap-1.5 text-table">
+                Subject area
+                <ChoiceSelect value={domain} onValueChange={setDomain} className="font-normal" options={domains.map((d) => ({ value: d, label: label(d) }))} />
+              </label>
+              <label className="flex flex-col gap-1.5 text-table">
+                What do you need to know?
+                <Textarea value={question} onChange={(e) => setQuestion(e.target.value)} className="min-h-20 font-normal" placeholder="Does MFA cover every administrative account?" />
+              </label>
+              {error && (
+                <p role="alert" className="text-table text-gov-contradicts">
+                  {error}
+                </p>
+              )}
+            </div>
+            <SheetFooter className="flex-row items-center gap-3">
+              <SubmitButton missing={missing} pending={pending} keys={null} primary={false}>
+                Draft question
+              </SubmitButton>
+            </SheetFooter>
           </form>
-          <SheetFooter className="flex-row items-center gap-3">
-            <Button type="submit" form={`${ids}-form`} disabled={!!missing || pending} aria-busy={pending}>
-              {pending && <Spinner />}
-              Draft question
-            </Button>
-            {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
-          </SheetFooter>
         </SheetContent>
       </Sheet>
     </>
