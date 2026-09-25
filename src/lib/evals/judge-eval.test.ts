@@ -43,5 +43,6 @@ describe("judge eval (AI plan phase 2)", () => {
     expect(score.red_recall).toBe(0.5);
     expect(score.false_red).toBe(0.5);
     expect(score.green_recall).toBe(1);
+    expect(score.false_green).toBe(0);
   });
 });

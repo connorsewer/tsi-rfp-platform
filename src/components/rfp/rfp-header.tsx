@@ -67,10 +67,10 @@ export function RfpHeader({
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
   const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
   return (
-    <div className="flex flex-col gap-1 px-4 pt-4 pb-3 sm:px-6">
-      <div className="flex min-w-0 items-center gap-x-3 max-sm:flex-wrap max-sm:gap-y-1.5">
+    <div className="flex flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
+      <div className="flex min-w-0 items-center gap-x-3 @max-xl:flex-wrap @max-xl:gap-y-1.5">
         {/* Phones: the name takes two lines and the state wraps under it, rather than a clipped name. */}
-        <h1 className="min-w-0 truncate text-title font-semibold max-sm:line-clamp-2 max-sm:basis-full max-sm:whitespace-normal" title={rfp.rfp_name}>
+        <h1 className="min-w-0 truncate text-title font-semibold @max-xl:line-clamp-2 @max-xl:basis-full @max-xl:whitespace-normal" title={rfp.rfp_name}>
           {rfp.rfp_name}
         </h1>
         <RfpDetailsDialog
@@ -112,7 +112,7 @@ export function RfpHeader({
         )}
       </div>
       {/* Audit RF-27: the facts wrap rather than clip, and `overflow-clip` (unlike hidden) can't be scrolled sideways by focus. */}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table max-sm:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 overflow-clip [overflow-clip-margin:4px] text-table @max-xl:gap-x-4 [&>*]:shrink-0 [&>*:nth-child(3)]:min-w-28 [&>*:nth-child(3)]:shrink">
         <Fact term="Due">
           {rfp.submission_deadline ? (
             <span className="tabular-nums">
@@ -126,12 +126,12 @@ export function RfpHeader({
           )}
         </Fact>
         {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
-        <Fact term="Owner" className="max-sm:hidden">
+        <Fact term="Owner" className="@max-xl:hidden">
           <span className="text-foreground">{owner ?? "Unassigned"}</span>
           <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} roster={roster} compact />
         </Fact>
         {/* Phones keep the two facts that ask something of you; the Decide tab carries the decision. */}
-        <Fact term="Decision" className="max-sm:hidden">
+        <Fact term="Decision" className="@max-xl:hidden">
           {decision ? (
             // Audit W-17: short enough never to truncate; the rest on hover.
             <span
@@ -148,7 +148,7 @@ export function RfpHeader({
         </Fact>
         {theRfp}
         {lastBid && (
-          <Fact term="Last time" className="max-sm:hidden">
+          <Fact term="Last time" className="@max-xl:hidden">
             <a
               href={`/rfps/${lastBid.rfp_id}`}
               className="text-foreground underline-offset-2 hover:underline"
@@ -160,7 +160,7 @@ export function RfpHeader({
           </Fact>
         )}
         {zoho && (
-          <Fact term="Zoho" className="max-sm:hidden">
+          <Fact term="Zoho" className="@max-xl:hidden">
             <span className="text-muted-foreground" title="Imported from Zoho's RFP module under Settings › Zoho">
               {[zoho.zoho_number, zoho.disposition ?? zoho.status].filter(Boolean).join(" · ") || "Linked"}
             </span>

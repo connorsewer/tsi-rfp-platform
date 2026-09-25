@@ -23,6 +23,12 @@ const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
   likely_fail_candidate: ["fail"],
 };
 
+/** Backlog M19: the two ways past an unmet gate, said under the choices once one is picked. */
+const EXCEPTION_HELP: Record<string, string> = {
+  exception_approved: "TSI doesn't meet it, and leadership accepts the gap.",
+  equivalent_control_accepted: "TSI meets it another way, with an equivalent control.",
+};
+
 export function differsFromSuggestion(suggested: string | null | undefined, disposition: string): boolean {
   if (!suggested || !disposition) return false;
   return !(SUGGESTED_DISPOSITION[suggested] ?? []).includes(disposition);
@@ -126,7 +132,7 @@ export function GateForm({
       )}
       <fieldset>
         <legend className="mb-1.5 text-table">Disposition</legend>
-        <div className="grid grid-cols-2 gap-1.5 @min-[560px]:grid-cols-3">
+        <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d, i) => {
             const e = encode("gate_disposition", d);
             return (
@@ -144,6 +150,7 @@ export function GateForm({
             );
           })}
         </div>
+        {EXCEPTION_HELP[disposition] && <p className="mt-1.5 text-meta text-muted-foreground">{EXCEPTION_HELP[disposition]}</p>}
       </fieldset>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={notesId} className="text-table">

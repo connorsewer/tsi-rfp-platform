@@ -166,7 +166,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           value={p.view}
           onValueChange={(v) => void setP({ view: v })}
           options={views.map((v) => ({ value: v.key, label: v.label, count: counts[v.key] }))}
-          className="max-w-full max-md:hidden"
+          className="max-w-full @max-2xl:hidden"
         />
         {/* Up to nine views don't fit a phone's width; there they are one pick list instead of a strip that scrolls sideways. */}
         <ChoiceSelect
@@ -174,9 +174,9 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           value={p.view}
           onValueChange={(v) => void setP({ view: v as typeof p.view })}
           options={views.map((v) => ({ value: v.key, label: `${v.label} · ${counts[v.key] ?? 0}` }))}
-          className="w-full md:hidden"
+          className="w-full @2xl:hidden"
         />
-        <label className="relative min-w-0 flex-1 max-md:basis-0 md:w-full md:max-w-72 md:flex-none @3xl:ml-2">
+        <label className="relative min-w-0 flex-1 @max-2xl:basis-0 @2xl:w-full @2xl:max-w-72 @2xl:flex-none @3xl:ml-2">
           <span className="sr-only">Filter RFPs</span>
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -201,13 +201,13 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           </button>
         )}
         <span className="ml-auto flex items-center gap-1">
-          <span className="contents max-md:hidden">
+          <span className="contents @max-2xl:hidden">
             <ColumnsMenu shown={p.cols} onToggle={(c, on) => void setP({ cols: on ? [...p.cols, c] : p.cols.filter((x) => x !== c) })} />
           </span>
           {/* Audit SH-27: on a phone it sits beside the search as an icon, not alone on a row. */}
           <Button variant="ghost" size="sm" onClick={exportCsv} disabled={!shown.length} aria-label="Export CSV">
             <Download aria-hidden />
-            <span className="max-md:sr-only">Export CSV</span>
+            <span className="@max-2xl:sr-only">Export CSV</span>
           </Button>
         </span>
       </div>

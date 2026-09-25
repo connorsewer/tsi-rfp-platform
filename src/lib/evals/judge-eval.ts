@@ -124,6 +124,8 @@ export interface EvalScore {
   false_red: number;
   /** Of the supported sentences, the share shown green (the rest go amber and cost a reviewer's time). */
   green_recall: number;
+  /** Of the sentences a source does not support, the share wrongly shown green: the miss a reviewer never sees. */
+  false_green: number;
   /** Reads made without Jev. */
   stand_in: number;
 }
@@ -139,6 +141,7 @@ export function scoreReads(reads: EvalRead[]): EvalScore {
   const contra = ok.filter((r) => r.expected === "contradicts");
   const notContra = ok.filter((r) => r.expected !== "contradicts");
   const supported = ok.filter((r) => r.expected === "supports");
+  const notSupported = ok.filter((r) => r.expected !== "supports");
   return {
     pairs: reads.length,
     failed: reads.length - ok.length,
@@ -147,6 +150,7 @@ export function scoreReads(reads: EvalRead[]): EvalScore {
     red_recall: share(contra.filter((r) => r.verdict === "red").length, contra.length),
     false_red: share(notContra.filter((r) => r.verdict === "red").length, notContra.length),
     green_recall: share(supported.filter((r) => r.verdict === "green").length, supported.length),
+    false_green: share(notSupported.filter((r) => r.verdict === "green").length, notSupported.length),
     stand_in: ok.filter((r) => r.calibrated === false).length,
   };
 }

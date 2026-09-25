@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Avatar } from "@/components/tsi/avatar";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
-import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
+import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answer-filters";
 import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
 import { rovingKeys } from "@/components/tsi/roving";
@@ -167,7 +167,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
             placeholder="Filter by label or words"
             className="h-control w-full rounded-sm border border-border-strong bg-surface pr-8 pl-8 text-table outline-none placeholder:text-tertiary focus-visible:focus-ring focus-visible:outline-offset-0"
           />
-          <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 max-md:hidden pointer-coarse:hidden">/</kbd>
+          <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 @max-2xl:hidden pointer-coarse:hidden">/</kbd>
         </label>
         <div className="@container">
         {/* Exceptions only: a filter with nothing in it hides, unless it is the one showing. Six fit as two rows of three. */}

@@ -426,7 +426,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               )}
               <details className="text-table">
                 <summary className="w-fit cursor-pointer rounded-xs text-muted-foreground outline-none focus-visible:focus-ring">What each tier covers</summary>
-                <div className="mt-2 grid gap-3 @min-[40rem]:grid-cols-3">
+                <div className="mt-2 grid gap-3 @2xl:grid-cols-3">
                   {(Object.keys(TIER_DELIVERABLES) as Array<keyof typeof TIER_DELIVERABLES>).map((t) => (
                     <div key={t} className="flex flex-col gap-1">
                       <h3 className="text-meta font-semibold">{label(t)}</h3>
@@ -442,7 +442,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
 
             <Section n={8} id="s-missing" title="Missing information and assumptions">
-              <div className="grid gap-3 @min-[40rem]:grid-cols-2">
+              <div className="grid gap-3 @2xl:grid-cols-2">
                 <div className="flex flex-col gap-1">
                   <h3 className="text-meta font-semibold text-muted-foreground">Missing information</h3>
                   <Plain items={pkg.missing_information} empty="Nothing was flagged as missing." />
@@ -488,7 +488,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </div>
 
           <section aria-labelledby="whatif-h" className="flex flex-col gap-3">
-            <SectionHeading id="whatif-h" title="What-if weights" meta="Nothing is saved and no model runs" />
+            <SectionHeading id="whatif-h" title="What-if weights" meta="Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs" />
             <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
           </section>
     </StageColumns>

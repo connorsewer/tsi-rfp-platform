@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const BAR = "flex h-10 shrink-0 items-center gap-1 border-b border-border bg-surface px-3 text-table text-link outline-none focus-visible:focus-ring focus-visible:-outline-offset-2 @min-[640px]:hidden";
+const BAR = "flex h-10 shrink-0 items-center gap-1 border-b border-border bg-surface px-3 text-table text-link outline-none focus-visible:focus-ring focus-visible:-outline-offset-2 @2xl:hidden";
 
 /**
  * Write's list and answer side by side, or stacked on a narrow screen (design audit UI-08):
@@ -20,15 +20,15 @@ export function WriteSplit({ list, current, children }: { list: React.ReactNode;
   }
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 @min-[640px]:grid-cols-[256px_minmax(0,1fr)] @min-[760px]:grid-cols-[clamp(300px,24cqw,420px)_minmax(0,1fr)]">
-      <div className={cn("flex min-h-0 flex-col @max-[639px]:hidden", open && "@max-[639px]:flex")}>
+    <div className="grid h-full min-h-0 grid-cols-1 @2xl:grid-cols-[256px_minmax(0,1fr)] @3xl:grid-cols-[clamp(300px,24cqw,420px)_minmax(0,1fr)]">
+      <div className={cn("flex min-h-0 flex-col @max-2xl:hidden", open && "@max-2xl:flex")}>
         <button type="button" onClick={() => setOpen(false)} className={BAR}>
           <ChevronLeft aria-hidden className="size-4" />
           Back to the answer
         </button>
         <div className="min-h-0 flex-1">{list}</div>
       </div>
-      <div className={cn("flex min-h-0 min-w-0 flex-col", open && "@max-[639px]:hidden")}>
+      <div className={cn("flex min-h-0 min-w-0 flex-col", open && "@max-2xl:hidden")}>
         <button type="button" onClick={() => setOpen(true)} className={BAR}>
           <ChevronLeft aria-hidden className="size-4" />
           All questions
