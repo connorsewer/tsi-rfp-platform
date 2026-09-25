@@ -3,7 +3,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { agentAccessOn, agentForKey } from "@/lib/agent/keys";
 import { buildMcpServer } from "@/lib/agent/mcp-server";
-import { clientAddress, counters } from "@/lib/shell/request-guard";
+import { agentCallRefusal, clientAddress, counters } from "@/lib/shell/request-guard";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,7 +12,8 @@ export const runtime = "nodejs";
  * D-079. The hosted MCP endpoint (Streamable HTTP, stateless: each POST is its own exchange).
  * Answers only while AGENT_ACCESS is "on", and only to a live agent key from Settings › Agents,
  * sent as `Authorization: Bearer rfx_…`. Wrong keys count toward the same lockout as wrong
- * passwords. The key's lanes decide which tools the agent sees.
+ * passwords. A live key is held to a call rate (`RATE_LIMITS.agentCalls`, D-125) on top of its
+ * daily model cap. The key's lanes decide which tools the agent sees.
  */
 export async function POST(request: Request): Promise<Response> {
   if (!agentAccessOn()) return new Response("Not found.", { status: 404 });
@@ -30,6 +31,13 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
   counters.failedSignIns.reset(address);
+  const limited = agentCallRefusal(agent.key_id ?? agent.name);
+  if (limited) {
+    return Response.json(
+      { jsonrpc: "2.0", error: { code: -32029, message: limited.message }, id: null },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfter ?? 60) } },
+    );
+  }
   const server = buildMcpServer({ db, gateway, agent });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);

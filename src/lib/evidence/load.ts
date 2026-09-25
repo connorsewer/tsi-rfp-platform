@@ -1,4 +1,5 @@
 import { clipAtWord } from "@/lib/text/clip";
+import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { eventLabel, objectHome } from "@/lib/activity/events";
@@ -299,18 +300,27 @@ export function quoteAt(chunks: Array<{ text: string }>, quote: string | null): 
 }
 
 function loadItem(db: Db, content_item_id: string, response_item_id: string | undefined): ItemEvidence | MissingEvidence {
-  const c = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
-  if (!c) return missing("No library item with this id.");
+  const reply = isExpertReplyId(content_item_id) ? expertReply(db, content_item_id) : null;
+  // Gaps item 1: an expert reply cited before it's filed opens as itself, not as a library entry.
+  const c = reply
+    ? {
+        content_item_id: reply.id, title: reply.title, content_type: "expert_reply", trust_status: "imported_unreviewed",
+        line_of_business_tags: [], domain_tags: [], origin: EXPERT_REPLY_ORIGIN, origin_ref: reply.sme_question_id,
+        usage_count: 0, last_used_at: null, owner_id: null, last_reviewed_at: null,
+        content_hash: reply.hash, content_text_or_reference: reply.body, metadata: {},
+      }
+    : db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
+  if (!c) return missing(isExpertReplyId(content_item_id) ? "This expert reply was changed or removed." : "No library item with this id.");
   const out: ItemEvidence = {
     kind: "item",
     item: {
       content_item_id: c.content_item_id, title: c.title, content_type: c.content_type, trust_status: c.trust_status,
       line_of_business_tags: c.line_of_business_tags, domain_tags: c.domain_tags, origin: c.origin, origin_ref: c.origin_ref,
       usage_count: c.usage_count, last_used_at: c.last_used_at, owner_id: c.owner_id,
-      owner_name: c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
+      owner_name: reply ? reply.expert : c.owner_id ? (db.select({ name: people.name }).from(people).where(eq(people.person_id, c.owner_id)).get()?.name ?? actorName(c.owner_id)) : null,
       last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,
-      conditions: conditionsForUse(db, c),
+      conditions: reply ? null : conditionsForUse(db, c as typeof content_items.$inferSelect),
     },
   };
   if (!response_item_id) return out;

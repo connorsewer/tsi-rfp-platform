@@ -89,7 +89,8 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
       const met = GATE_MET.has(g.final_disposition);
       return { ...base, type: "Instruction", where: "The RFP › Requirements", state: met ? "met" : "issue", note: `${GATE_LABEL[g.final_disposition] ?? g.final_disposition}${g.decided_by ? `, ${actorName(g.decided_by, roster)}` : ""}` };
     }
-    if (c) return { ...base, type: "Instruction", where: c.how, state: "met", note: `Confirmed by ${actorName(c.by, roster)}` };
+    if (c && "how" in c) return { ...base, type: "Instruction", where: c.how, state: "met", note: `Confirmed by ${actorName(c.by, roster)}` };
+    if (c) return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: c.reopened };
     return { ...base, type: "Instruction", where: "Not yet shown", state: "open", note: g ? "Gate not decided" : "Nobody has confirmed how the response meets it" };
   });
 
@@ -119,16 +120,19 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   };
 }
 
-/** The latest confirmation per instruction: who said how the response meets it. */
-function confirmations(db: Db, rfp_id: string): Map<string, { by: string; how: string }> {
-  const out = new Map<string, { by: string; how: string }>();
+/** The latest confirmation per instruction: who said how the response meets it. D-130: an addendum reopening it since clears it. */
+function confirmations(db: Db, rfp_id: string): Map<string, { by: string; how: string } | { reopened: string }> {
+  const out = new Map<string, { by: string; how: string } | { reopened: string }>();
   const events = db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.compliance_confirmed")))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.compliance_confirmed", "requirement.compliance_reopened"])))
     .orderBy(desc(workflow_events.sequence))
     .all();
-  for (const e of events) if (e.related_object_id && !out.has(e.related_object_id)) out.set(e.related_object_id, { by: e.actor_id, how: e.reason ?? "" });
+  for (const e of events) {
+    if (!e.related_object_id || out.has(e.related_object_id)) continue;
+    out.set(e.related_object_id, e.event_type === "requirement.compliance_reopened" ? { reopened: e.reason ?? "An addendum changed it." } : { by: e.actor_id, how: e.reason ?? "" });
+  }
   return out;
 }
 

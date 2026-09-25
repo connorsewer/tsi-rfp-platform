@@ -5,7 +5,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { answer_outcome_marks, debriefs, outcome_records, requirements, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
-import { latestOutcomes } from "./signals";
+import { countedOutcomes, latestOutcomes, type CountedOutcome } from "./signals";
 import { questionWords, sharedQuestions, similarity } from "./similar";
 import { proseText } from "@/lib/text/rich";
 
@@ -214,41 +214,8 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
 
 // ---------------------------------------------------------------- feeding forward
 
-/** A counted outcome is a win or a loss; nothing else says how a bid like this went. */
-export type CountedOutcome = "won" | "lost";
-
-type OutcomeRow = typeof outcome_records.$inferSelect;
-type CountedRow = OutcomeRow & { final_outcome: CountedOutcome };
-
-/**
- * The one rule for which outcomes count wherever the app says how past bids went: the
- * decision package's similar bids, the plan's win themes and the radar's fit line (D-108,
- * D-109). Reconciled means both sides agree: the app's outcome and the CRM's disposition matched
- * (or the CRM import wrote it, which is the CRM's own record), or a person resolved the mismatch
- * (AGENTS.md rule 12). An outcome still waiting on the CRM, or an open mismatch, doesn't count.
- * Of those, only a win or a loss counts.
- */
-export function countedOutcomes(db: Db): Map<string, CountedRow> {
-  const latest = latestOutcomes(db);
-  const mismatched = [...latest.values()].filter((o) => o.reconciliation_status === "mismatch").map((o) => o.outcome_record_id);
-  const resolved = new Set(
-    mismatched.length
-      ? db
-          .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
-          .from(workflow_events)
-          .where(and(eq(workflow_events.event_type, "outcome.recorded"), inArray(workflow_events.related_object_id, mismatched)))
-          .all()
-          .filter((e) => (e.metadata as Record<string, unknown> | null)?.resolution === "mismatch_resolved")
-          .map((e) => e.id)
-      : [],
-  );
-  const counted = new Map<string, CountedRow>();
-  for (const [rfp_id, o] of latest) {
-    const agreed = o.reconciliation_status === "aligned" || (o.reconciliation_status === "mismatch" && resolved.has(o.outcome_record_id));
-    if (agreed && (o.final_outcome === "won" || o.final_outcome === "lost")) counted.set(rfp_id, o as CountedRow);
-  }
-  return counted;
-}
+/** The one rule for which outcomes count lives beside the search prior that reads it (signals.ts). */
+export { countedOutcomes, type CountedOutcome };
 
 /** CRM columns that would name a sector, if the export carries one. The current export doesn't. */
 const SECTOR_COLUMNS = ["Sector", "Industry", "Vertical", "Client Sector"];

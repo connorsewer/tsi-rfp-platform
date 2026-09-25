@@ -5,6 +5,7 @@ import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
+import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./summary";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
@@ -21,6 +22,7 @@ import {
 import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
+import { expertReplyId, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
 import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
@@ -205,9 +207,15 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   if (input.revise && !revising) return { status: "skipped", reason: "There is no answer to revise yet.", ...empty };
   const kept = revising?.retrieval_snapshot_id ? db.select().from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, revising.retrieval_snapshot_id)).get() : undefined;
 
+  // D-127: an executive summary or cover letter is drafted from the rest of the bid, once there is one.
+  const basis = summaryBasis(db, input.rfp_id, requirement);
+  const kind = summaryKind(requirement);
+  if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
+
   // Phase 1.
   const snapshot =
     kept ??
+    (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
     (
       await retrieveForRequirement(db, gateway, {
         rfp_id: input.rfp_id,
@@ -236,7 +244,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
     : undefined;
   // D-114: the kick-off, win themes, buyer answers and expert replies on file for this bid.
-  const context = bidContext(db, input.rfp_id, requirement.requirement_id);
+  const bid = bidContext(db, input.rfp_id, requirement.requirement_id);
+  // Gaps item 1: a reply frozen as a source is read (and cited) there, not twice.
+  const context = { ...bid, expert_replies: bid.expert_replies.filter((r) => !frozen.ids.includes(expertReplyId(r.source_object_id))) };
   const run = await gateway.generate(
     contentRetrievalAndResponseDraftTask,
     {
@@ -247,6 +257,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids)),
       ...(hasBidContext(context) ? { bid_context: context } : {}),
+      ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
     },
     {
@@ -301,8 +312,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       return db
         .insert(source_references)
         .values({
-          source_object_type: "content_item",
-          source_object_id: content_item_id,
+          ...(isExpertReplyId(content_item_id)
+            ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
+            : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
           locator_type: "whole_document",
           locator_value: source?.title ?? content_item_id,
           evidence_text: null,

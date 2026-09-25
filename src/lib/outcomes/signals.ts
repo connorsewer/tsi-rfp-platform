@@ -1,7 +1,7 @@
-import { asc, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { answer_outcome_marks, outcome_records, response_items } from "@/lib/domain/schema";
+import { answer_outcome_marks, outcome_records, response_items, submission_receipts, workflow_events } from "@/lib/domain/schema";
 
 /**
  * The read side of the post-mortem loop that library search uses. Kept apart from
@@ -16,6 +16,56 @@ export function latestOutcomes(db: Db): Map<string, typeof outcome_records.$infe
   return latest;
 }
 
+/** A counted outcome is a win or a loss; nothing else says how a bid like this went. */
+export type CountedOutcome = "won" | "lost";
+
+type OutcomeRow = typeof outcome_records.$inferSelect;
+type CountedRow = OutcomeRow & { final_outcome: CountedOutcome };
+
+/**
+ * The one rule for which outcomes count wherever the app says how past bids went: the
+ * decision package's similar bids, the plan's win themes and the radar's fit line (D-108,
+ * D-109). Reconciled means both sides agree: the app's outcome and the CRM's disposition matched
+ * (or the CRM import wrote it, which is the CRM's own record), or a person resolved the mismatch
+ * (AGENTS.md rule 12). An outcome still waiting on the CRM, or an open mismatch, doesn't count.
+ * Of those, only a win or a loss counts.
+ */
+export function countedOutcomes(db: Db): Map<string, CountedRow> {
+  const latest = latestOutcomes(db);
+  const mismatched = [...latest.values()].filter((o) => o.reconciliation_status === "mismatch").map((o) => o.outcome_record_id);
+  const resolved = new Set(
+    mismatched.length
+      ? db
+          .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+          .from(workflow_events)
+          .where(and(eq(workflow_events.event_type, "outcome.recorded"), inArray(workflow_events.related_object_id, mismatched)))
+          .all()
+          .filter((e) => (e.metadata as Record<string, unknown> | null)?.resolution === "mismatch_resolved")
+          .map((e) => e.id)
+      : [],
+  );
+  const counted = new Map<string, CountedRow>();
+  for (const [rfp_id, o] of latest) {
+    const agreed = o.reconciliation_status === "aligned" || (o.reconciliation_status === "mismatch" && resolved.has(o.outcome_record_id));
+    if (agreed && (o.final_outcome === "won" || o.final_outcome === "lost")) counted.set(rfp_id, o as CountedRow);
+  }
+  return counted;
+}
+
+/**
+ * What went out on a bid, as the search prior counts it (gaps review small fix, D-098): the
+ * versions the latest receipt names, else, for a receipt from before those were kept, the
+ * approved answers. Client-safe, unlike write/last-time's fuller read.
+ */
+function shippedSources(db: Db, rfp_id: string): Set<string> {
+  const receipt = db.select({ ids: submission_receipts.shipped_response_item_ids }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
+  if (receipt?.ids.length) {
+    const rows = db.select({ sources: response_items.source_content_item_ids }).from(response_items).where(inArray(response_items.response_item_id, receipt.ids)).all();
+    return new Set(rows.flatMap((r) => r.sources));
+  }
+  return new Set([...latestResponses(db, rfp_id, { approvedOnly: true }).values()].flatMap((a) => a.source_content_item_ids));
+}
+
 export interface OutcomeSignal {
   /** RFPs TSI won whose shipped answers cited this item. */
   won: number;
@@ -28,7 +78,8 @@ const emptySignal = (): OutcomeSignal => ({ won: 0, lost: 0, reuse: 0, rework: 0
 
 /**
  * Per library item: how the answers that cited it fared. Wins and losses count each RFP
- * once; marks count the marked answer's own citations.
+ * once, and only reconciled ones (`countedOutcomes`), read over what shipped; marks count the
+ * marked answer's own citations.
  */
 export function outcomeSignals(db: Db): Map<string, OutcomeSignal> {
   const signals = new Map<string, OutcomeSignal>();
@@ -38,11 +89,7 @@ export function outcomeSignals(db: Db): Map<string, OutcomeSignal> {
     signals.set(id, s);
   };
 
-  for (const [rfp_id, o] of latestOutcomes(db)) {
-    if (o.final_outcome !== "won" && o.final_outcome !== "lost") continue;
-    const cited = new Set([...latestResponses(db, rfp_id, { approvedOnly: true }).values()].flatMap((a) => a.source_content_item_ids));
-    for (const id of cited) bump(id, o.final_outcome);
-  }
+  for (const [rfp_id, o] of countedOutcomes(db)) for (const id of shippedSources(db, rfp_id)) bump(id, o.final_outcome);
 
   const marks = db.select().from(answer_outcome_marks).orderBy(asc(answer_outcome_marks.marked_at)).all();
   const current = new Map(marks.map((m) => [`${m.rfp_id}:${m.requirement_id}`, m] as const));

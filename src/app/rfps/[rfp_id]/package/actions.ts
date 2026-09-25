@@ -142,10 +142,13 @@ export async function checkAddendumAction(rfp_id: string, package_item_id: strin
     actor_id: (await acting()),
     apply_dates: formData.getAll("date").map(String) as AddendumDate["field"][],
     send_back: formData.getAll("send_back").map(String),
+    add: formData.getAll("add").map(String),
+    reopen: formData.getAll("reopen").map(String),
   });
   if (result.ok) {
     refresh(rfp_id);
     revalidatePath(`/rfps/${rfp_id}/drafting`);
+    revalidatePath(`/rfps/${rfp_id}/submission/matrix`);
     revalidatePath(`/rfps/${rfp_id}`, "layout");
     revalidatePath("/today");
   }

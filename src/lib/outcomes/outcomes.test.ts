@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import { recordOutcome } from "@/lib/export/submission";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { searchContent } from "@/lib/retrieve/search";
@@ -157,5 +157,25 @@ describe("trackRecord and winRate", () => {
     expect(trackRecordSummary(trackRecord(db, "missing"), "ARM")).toMatch(/No past outcome/);
 
     expect(winRate(db)).toEqual({ won: 1, lost: 1, other: 0, debriefed: 1, rate: 0.5 });
+  });
+});
+
+describe("the search prior counts what shipped on reconciled bids (gaps review small fix)", () => {
+  it("skips a win the CRM hasn't confirmed, and reads the receipt's versions over the approved ones", () => {
+    const db = openDb(":memory:");
+    const a = item(db, "A", "text a", "ha");
+    const b = item(db, "B", "text b", "hb");
+    const { rfp: pending } = rfpWith(db, "Pending win", "X", [{ sources: [a.content_item_id] }]);
+    recordOutcome(db, { rfp_id: pending.rfp_id, deal_status: null, final_outcome: "won", confirmed_by: "nikki.parker" });
+    expect(outcomeSignals(db).get(a.content_item_id)).toBeUndefined();
+
+    const { rfp, reqs } = rfpWith(db, "Shipped win", "Y", [{ sources: [a.content_item_id] }]);
+    // What went out was an earlier version that cited B.
+    const shipped = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, response_text: "Shipped", status: "approved", source_content_item_ids: [b.content_item_id], confidence_profile: PROFILE, version: 0 }).returning().get();
+    db.insert(submission_receipts).values({ rfp_id: rfp.rfp_id, submitted_at: "2026-09-01T00:00:00Z", submission_method: "portal", submitted_by: "nikki.parker", confirmation_type: "portal_screen", shipped_response_item_ids: [shipped.response_item_id] }).run();
+    outcome(db, rfp.rfp_id, "won");
+    const s = outcomeSignals(db);
+    expect(s.get(b.content_item_id)?.won).toBe(1);
+    expect(s.get(a.content_item_id)).toBeUndefined();
   });
 });

@@ -10,6 +10,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { citedPassageFor, passageLeaf, useScrollToPassage } from "./cited-passage";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
@@ -370,6 +371,8 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
   const a = data.answer!;
   const i = data.item;
   const cited = a.snapshot?.filter((s) => s.cited).length ?? 0;
+  const passage = citedPassageFor(i.content_item_id);
+  const bodyRef = useScrollToPassage(`${i.content_item_id}:${passage ?? ""}`);
   return (
     <div className="flex min-h-full flex-col">
       <div role="tablist" aria-label="Evidence views" onKeyDown={(e) => rovingKeys(e)} className="flex gap-1 border-b border-border px-3">
@@ -401,22 +404,26 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <TrustChipFor status={i.trust_status} />
-                <Tag>Library entry</Tag>
+                <Tag>{i.origin === "sme_reply" ? "Expert reply, not in the library yet" : "Library entry"}</Tag>
               </div>
               <p className="text-title-sm font-semibold break-words">{i.title}</p>
               <Facts
                 rows={[
                   ["Cited by", a.cited_by_claims.length ? `Claim${a.cited_by_claims.length > 1 ? "s" : ""} ${list(a.cited_by_claims)}` : "No claim cites it"],
-                  ["LOB", lobText(i.line_of_business_tags)],
-                  ["Owner", i.owner_name ?? "No owner yet"],
-                  ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
+                  ...(i.origin === "sme_reply"
+                    ? ([["Expert", i.owner_name ?? "Not named"]] as Array<[string, string]>)
+                    : ([
+                        ["LOB", lobText(i.line_of_business_tags)],
+                        ["Owner", i.owner_name ?? "No owner yet"],
+                        ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
+                      ] as Array<[string, string]>)),
                   ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
                 ]}
               />
             </div>
             <div className="border-t border-border p-4">
-              <div className="text-body leading-6">
-                <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} blockClassName="mb-3 last:mb-0" />
+              <div ref={bodyRef} className="text-body leading-6">
+                <RichBlocks text={i.length > i.body.length ? `${i.body}…` : i.body} leaf={passageLeaf(passage)} blockClassName="mb-3 last:mb-0" />
               </div>
             </div>
             {a.snapshot && (
@@ -461,11 +468,13 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <RunFacts run={a.run} />
           </div>
         )}
+        {i.origin !== "sme_reply" && (
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-surface p-3">
           <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:focus-ring">
             <ExternalLink aria-hidden className="size-4" /> Open in library
           </Link>
         </div>
+        )}
       </div>
     </div>
   );

@@ -16,6 +16,11 @@ import { withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
 import { draftAll, requirementsNeedingDraft, stopDrafting } from "./batch";
+import { summaryKind, summaryTooSoon } from "./summary";
+import { expertReplyId } from "@/lib/retrieve/expert-replies";
+import { trustFlags } from "@/lib/governance/trust";
+import { loadEvidence } from "@/lib/evidence/load";
+
 
 const SOURCES = [
   { title: "Do you enforce multi-factor authentication?", body: "TSI uses Entrust Identity Guard for two-factor authentication for remote users." },
@@ -275,6 +280,54 @@ describe("draftResponse", () => {
     const result = await draftResponse(db, stubGateway({ profile: { ...PROFILE, promise_risk: 0.4 } }), { rfp_id, requirement_id, correlation_id: "c1" });
     expect(result.response_item!.status).toBe("needs_domain_review");
     expect(result.response_item!.required_domain_reviews).toContain("ops_or_legal_review");
+  });
+});
+
+describe("expert replies as sources (gaps item 1)", () => {
+  function withReply(filed = false) {
+    const seeded = seed();
+    const { db, rfp_id, requirement_id } = seeded;
+    const q = db
+      .insert(sme_questions)
+      .values({ rfp_id, requirement_id, domain: "information_security", subject: "MFA roles", body: "Which roles need MFA?", status: "answered", answer_text: "All admins and every remote user.", answered_at: "2026-09-20T12:00:00Z" })
+      .returning()
+      .get();
+    // Another question's reply is not this one's source.
+    db.insert(sme_questions).values({ rfp_id, requirement_id: null, domain: "pricing", subject: "Rates", body: "?", status: "answered", answer_text: "18%." }).run();
+    if (filed)
+      db.insert(content_items)
+        .values({ title: "MFA roles", content_type: "atomic_answer", content_text_or_reference: "All admins.", content_hash: "h", origin: "sme_answer", origin_ref: q.sme_question_id })
+        .run();
+    return { ...seeded, reply_id: expertReplyId(q.sme_question_id), sme_question_id: q.sme_question_id };
+  }
+
+  it("freezes the reply first, lets a claim cite it, and never approves it", async () => {
+    const { db, rfp_id, requirement_id, reply_id, sme_question_id } = withReply();
+    const result = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const frozen = frozenSourcesFor(db, result.retrieval_snapshot_id!);
+    expect(frozen.ids[0]).toBe(reply_id);
+    expect(frozen.used[0]).toMatchObject({ title: "Expert reply, 2026-09-20", stale: false });
+    expect(frozen.used[0].body).toContain("All admins and every remote user.");
+
+    const row = result.response_item!;
+    expect(row.source_content_item_ids).toContain(reply_id);
+    const ref = db.select().from(source_references).where(eq(source_references.source_object_type, "sme_question")).get()!;
+    expect(ref.source_object_id).toBe(sme_question_id);
+    const flag = trustFlags(db, row).find((f) => f.source_id === reply_id)!;
+    expect(flag.verdict).toBe("amber");
+    expect(flag.detail).toMatch(/isn't in the library yet/);
+    const ev = loadEvidence(db, { kind: "item", id: reply_id, context: row.response_item_id });
+    expect(ev).toMatchObject({ kind: "item", item: { origin: "sme_reply", title: "Expert reply, 2026-09-20" }, answer: { rank: 1 } });
+
+    // The expert's words change: the frozen reply is stale, not silently re-read.
+    db.update(sme_questions).set({ answer_text: "Only admins." }).where(eq(sme_questions.sme_question_id, sme_question_id)).run();
+    expect(frozenSourcesFor(db, result.retrieval_snapshot_id!).stale.map((s) => s.content_item_id)).toEqual([reply_id]);
+  });
+
+  it("gives way to the library entry once the reply is filed", async () => {
+    const { db, rfp_id, requirement_id, reply_id } = withReply(true);
+    const result = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(frozenSourcesFor(db, result.retrieval_snapshot_id!).ids).not.toContain(reply_id);
   });
 });
 
@@ -691,5 +744,55 @@ describe("revise with a note (D-115)", () => {
     const { db, rfp_id, requirement_id } = seed();
     const r = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1", revise: { notes: [personNote("Shorter.", "nikki.parker")!] } });
     expect(r).toMatchObject({ status: "skipped", reason: "There is no answer to revise yet." });
+  });
+});
+
+describe("executive summary and cover letter (D-127)", () => {
+  function withSummary(db: Db, rfp_id: string, content_ids: string[]) {
+    const ask = (text: string, label: string) =>
+      db.insert(requirements).values({ rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", source_label: label, ordinal: label === "1.1" ? 0 : 50 }).returning().get().requirement_id;
+    const summary = ask("Provide an executive summary of your proposal.", "1.1");
+    const answer = (label: string, text: string, status: "approved" | "drafted", sources: string[]) =>
+      db.insert(response_items).values({ rfp_id, requirement_id: ask(`Question ${label}`, label), response_text: text, status, source_content_item_ids: sources, confidence_profile: PROFILE }).run();
+    return { summary, answer };
+  }
+
+  it("knows a summary or a cover letter by its words", () => {
+    expect(summaryKind({ requirement_text: "Provide an Executive Summary (2 pages max)." })).toBe("executive_summary");
+    expect(summaryKind({ requirement_text: "Include a cover letter signed by an officer." })).toBe("cover_letter");
+    expect(summaryKind({ requirement_text: "Summarize your approach.", source_label: "Letter of Transmittal" })).toBe("cover_letter");
+    expect(summaryKind({ requirement_text: "Describe your data retention policy." })).toBeNull();
+  });
+
+  it("waits for the rest of the bid, then drafts from its answers and cites what they cite", async () => {
+    const { db, rfp_id, content_ids } = seed();
+    const { summary, answer } = withSummary(db, rfp_id, content_ids);
+    const gateway = stubGateway({ claims: [{ claim_text: "TSI secures access with two-factor authentication.", source_ids: [content_ids[0]] }] });
+    expect(await draftResponse(db, gateway, { rfp_id, requirement_id: summary, correlation_id: "c1" })).toMatchObject({ status: "skipped", reason: summaryTooSoon("executive_summary") });
+    expect(gateway.generateCalls).toHaveLength(0);
+    // Not recorded as a decline: Draft all tries it again once the answers exist.
+    expect(draftDeclines(db, rfp_id).has(summary)).toBe(false);
+
+    answer("2.1", "TSI uses Entrust for two-factor authentication [x].", "approved", [content_ids[0]]);
+    answer("2.2", "Access follows least privilege.", "drafted", [content_ids[1]]);
+    answer("2.3", "TSI answers within one business day.", "drafted", [content_ids[0]]);
+    const r = await draftResponse(db, gateway, { rfp_id, requirement_id: summary, correlation_id: "c2" });
+    expect(r.status).toBe("ok");
+    // Its sources are the entries the answers cite, most-cited first; no search, no rerank.
+    expect(gateway.generateCalls[0].source_reference_ids).toEqual([content_ids[0], content_ids[1]]);
+    const input = gateway.inputs[0] as { summary?: { kind: string; answers_so_far: Array<{ source_object_id: string; text: string }> } };
+    expect(input.summary?.kind).toBe("executive_summary");
+    expect(input.summary?.answers_so_far.map((a) => a.source_object_id)).toEqual(["2.1", "2.2", "2.3"]);
+    expect(input.summary?.answers_so_far[0].text).not.toContain("[x]");
+  });
+
+  it("goes last in Draft all", async () => {
+    const { db, rfp_id, content_ids } = seed();
+    const { summary } = withSummary(db, rfp_id, content_ids);
+    for (const label of ["3.1", "3.2", "3.3"]) db.insert(requirements).values({ rfp_id, requirement_text: `Describe your multi-factor authentication, part ${label}.`, normalized_requirement: "x", category: "security", source_label: label, ordinal: 60 }).run();
+    const gateway = stubGateway({ rerankScore: 5 });
+    await draftAll(db, gateway, rfp_id, "c3");
+    const order = db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.requirement_id);
+    expect(order.at(-1)).toBe(summary);
   });
 });

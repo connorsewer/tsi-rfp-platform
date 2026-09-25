@@ -13,7 +13,7 @@ import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { guardJudgeState, wrapUntrusted } from "./trust-boundary";
-import { callLimits } from "./gateway";
+import { cachedCall, callLimits } from "./gateway";
 import { JudgeCallLimitError, ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureJevAllowed, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
 
 /**
@@ -319,12 +319,13 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
 
   const model = resolveModel(provider, modelId);
   const t0 = performance.now();
-  const result = await generateObject({ model, schema: JudgeAnswersSchema, instructions: system, prompt: user, temperature: 0, ...callLimits() });
+  const result = await generateObject({ model, schema: JudgeAnswersSchema, ...cachedCall(provider, "JUDGE", system), prompt: user, temperature: 0, ...callLimits() });
   const latencyMs = Math.round(performance.now() - t0);
 
   const answers = result.object.answers;
   const usage = { input: result.usage.inputTokens ?? 0, output: result.usage.outputTokens ?? 0 };
-  const costUsd = actualCostUsd(usage.input, usage.output, price);
+  const cache = { read: result.usage.inputTokenDetails?.cacheReadTokens ?? 0, write: result.usage.inputTokenDetails?.cacheWriteTokens ?? 0 };
+  const costUsd = actualCostUsd(usage.input, usage.output, price, cache);
   const ai_run_id = randomUUID();
 
   await db.insert(ai_runs).values({

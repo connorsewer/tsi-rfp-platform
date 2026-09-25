@@ -1,16 +1,23 @@
 # Build board — TSI RFX Platform demo
 
-Demo: Friday 2026-09-25 for Nikki Parker. This file is the board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md`); project memory carries the day-to-day, and this file carries what a fresh session needs.
+Demo: Friday 2026-09-25 for Nikki Parker (done). This file is the board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md`); project memory carries the day-to-day, and this file carries what a fresh session needs.
 
-## State right now (2026-09-24 evening)
+## State right now (2026-09-25, after the demo)
 
-- **Live** on Railway at `https://tsi-rfp-platform-production.up.railway.app`, deployed from `main` on every merge. The site password covers the whole site. The admin gate (#175) turns on once Connor sets `ADMIN_PASSWORD`.
-- **Merged:** PRs #1 to #181. CI (#130) typechecks, lints, tests and builds every PR. Migrations run through 0011, and decisions through D-087.
-- **Library v3** is loaded, with about 3,200 answers. Connor ran the fact-fix script (#135) at 19:19Z. TSI holds neither ISO 27001 nor HITRUST, so answers say "aligned" at most.
-- **Built beyond the first plan:** Today, the stage bar and RFP drawer, Intake with mailbox import and triage, the Write panel with checks on every version, autopilot, addenda, the Library (Review, Inbox, bulk changes, rechecks, cleanup), Insights, People editing, RFP details edit and close/reopen, the Zoho pipeline import (worked RFPs move forward only, D-087), embeddings and passages for retrieval, the agent endpoint at `/api/mcp`, and dark mode.
-- **Every audit finding** (430) is tracked in the audit-of-audits matrix: the project file `audit-of-audits/audit-of-audits.md` and its published artifact. Threads opened on 2026-09-24 at 23:13Z are working through what is still open.
-- **Before Friday, Connor runs or decides:** re-run the Zoho import (moves SGI 26-26), reject SGI 3.06 and 3.07 in the Library Inbox, do a full rehearsal on Friday's data, decide whether win rate counts only reconciled outcomes, set the Jev daily call cap, and optionally set `ADMIN_PASSWORD` and make his own agent key.
-- **After the demo:** per-person sign-in (Entra), the design-system codemods, one keymap with Undo everywhere, and the features listed under "After the demo" in the matrix.
+- **Live** on Railway at `https://tsi-rfp-platform-production.up.railway.app`, deployed from `main` on every merge. `/api/health` opens the database before Railway sends traffic (D-107). A staging copy and "Promote to live" are in the repo (D-104) and wait on Connor's one-time Railway setup (DEPLOY.md).
+- **Merged:** PRs #1 to #217. CI typechecks, lints, tests and builds every PR. Migrations run through 0020, and decisions through D-113. Migration numbers aren't reserved: a thread regenerates its migration on the latest `main` at merge time.
+- **Switches that are off until Connor turns them on:**
+  - `SIGN_IN=on`: per-person sign-in with super admin, writer and viewer roles (D-089). Every "Records as" line and every act reads the signed-in person.
+  - `ADMIN_PASSWORD`: while sign-in is off, it gates the super-admin edits.
+  - `CSP=enforce`: pages already send a report-only script policy (D-110).
+- **Since the demo:**
+  - **Admin and roles.** A super admin approves or changes policy values on /policy (D-090) and revises a bid decision until the plan starts (D-091). People correct plans, questions, package files, recheck dates, debriefs and RFP details where they see them (D-111). Agent keys and the kick-off questions change in place (D-113).
+  - **Interaction.** One interaction model: keys, Undo, pending buttons and focus (D-100). Settings opens on Team, and System holds models, keys and spend (D-112).
+  - **Buyer questions and the library.** Buyer Q&A log (D-102). Documents are added in the app, "Start from last time" reuses what shipped, and one row per answer version (D-097, D-098, H8). An expert's hold keeps an entry out of drafts (D-106). Fact owners, the library sweep and learn-from-edits proposals (D-101, D-096).
+  - **AI work.** Review by risk (D-093). Background runs survive a restart (D-094). Evals (D-095). Similar past bids, win themes and the opportunity fit line (D-108, D-109).
+- **Library v3** is loaded, with about 3,200 answers. TSI holds neither ISO 27001 nor HITRUST, so answers say "aligned" at most.
+- **Every audit finding** is tracked in the audit-of-audits matrix: the project file `audit-of-audits/audit-of-audits.md` and its published artifact.
+- **Waiting on TSI IT:** Entra sign-in, the live intake mailbox, experts in Outlook and Teams, and SharePoint sync. `docs/work-orders/WO-entra.md` has the design and the exact ask.
 
 ## History: state after the first build (2026-09-22)
 

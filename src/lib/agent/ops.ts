@@ -46,6 +46,8 @@ export type OpKind = (typeof AGENT_LANE)[number];
 export interface AgentIdentity {
   /** "local", or a key's name. */
   name: string;
+  /** The agent key's id on the hosted endpoint; the call rate limit counts by it (D-125). None locally. */
+  key_id?: string;
   /** Written as the actor on everything the agent changes: "agent.local". */
   actor_id: string;
   /** The person the agent works for. */
