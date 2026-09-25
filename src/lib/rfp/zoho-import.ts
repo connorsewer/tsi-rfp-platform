@@ -332,6 +332,19 @@ export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: s
   };
 }
 
+/** Words too common in buyer names to tie two records together. */
+const GENERIC_ISSUER_WORDS = new Set(
+  "the and for of city county state department dept government services service health community college university district authority office commission agency board public national county inc llc corp corporation company group".split(" "),
+);
+
+/** Two issuer names share a distinctive word ("Saskatchewan"), not just "County" or "College". */
+export function sameIssuer(a: string | null | undefined, b: string | null | undefined): boolean {
+  const words = (s: string | null | undefined) => new Set(norm(s).split(" ").filter((w) => w.length >= 4 && !GENERIC_ISSUER_WORDS.has(w)));
+  const wa = words(a);
+  for (const w of words(b)) if (wa.has(w)) return true;
+  return false;
+}
+
 /**
  * Columns that move without the RFP changing: Last Activity Time moves on every note or email.
  * The CRM sync doesn't read it (D-136), so a row the export gave doesn't look changed to a sync.
@@ -372,6 +385,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
 
   const seen = new Set<string>();
+  const claimed = new Set<string>();
   const newPeople = new Set<string>();
   const out: CrmImportPlanRow[] = rows.map((row) => {
     const record = toRecord(row);
@@ -394,10 +408,12 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       if (name && !NOT_A_PERSON.test(name) && !match(name)) newPeople.add(name);
     }
 
-    const unlinked =
-      (record.solicitation_number ? bySolicitation.get(normSolicitation(record.solicitation_number)) : undefined) ??
-      byName.get(norm(record.rfp_name)) ??
-      undefined;
+    // A solicitation number alone isn't enough: "RFP 26-26" was both MassBay's and SGI's. The issuers must share a name too.
+    const bySol = record.solicitation_number ? bySolicitation.get(normSolicitation(record.solicitation_number)) : undefined;
+    const found = (bySol && sameIssuer(record.issuer_name, bySol.issuer_name) ? bySol : undefined) ?? byName.get(norm(record.rfp_name)) ?? undefined;
+    // One app RFP takes one CRM record: a second record that finds the same RFP keeps its own.
+    const unlinked = found && !claimed.has(found.rfp_id) ? found : undefined;
+    if (unlinked) claimed.add(unlinked.rfp_id);
     let existing = byZoho.get(record.record_id) ?? unlinked;
     // An earlier import added a Zoho-only copy of an RFP the team was already working: follow the worked one.
     let duplicate_rfp_id: string | null = null;
@@ -417,7 +433,9 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       moves_forward
         ? `Has work in the app: the CRM moves it to ${placement.stage.toLowerCase()} and fills blank fields only`
         : app_owned
-          ? `Matches "${existing.rfp_name}", which has work in the app: the CRM fills blank fields only; its stage and outcome stay`
+          ? duplicate_rfp_id
+            ? "The CRM fills blank fields only; its stage and outcome stay"
+            : `Matches "${existing.rfp_name}", which has work in the app: the CRM fills blank fields only; its stage and outcome stay`
           : byZoho.has(record.record_id)
             ? null
             : `Matches "${existing.rfp_name}" already in the app`,

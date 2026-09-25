@@ -301,6 +301,24 @@ describe("Zoho import", () => {
     expect(db.select().from(zoho_rfp_records).get()).toMatchObject({ rfp_id: mine.rfp_id });
   });
 
+  it("never links a record to an RFP from another buyer that happens to share its number", async () => {
+    // Both buyers used "RFP 26-26". Only the one from the same buyer is the same bid.
+    const college = { "Record Id": "900301", "RFP Name": "Bayside College - Helpdesk Partner", "Client / Prospect Name": "Bayside Community College", "RFP Number (Client ID)": "RFP # 26-26", Status: "Pass", "Disposition (Won / Lost)": "Pass" };
+    const insurer = { "Record Id": "900302", "RFP Name": "Prairie Insurance - Collections Services", "Client / Prospect Name": "Prairie Insurance", "RFP Number (Client ID)": "RFP-26-26", Status: "Submitted", "Submission Date": "2026-09-14" };
+    const { db, file } = await imported([college, insurer]);
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const mine = db.insert(rfp_opportunities).values({ rfp_name: "Prairie Insurance RFP 26-26 Collections Services", issuer_name: "Prairie Insurance", solicitation_number: "RFP 26-26", lifecycle_state: "drafting" }).returning().get();
+    db.insert(package_items).values({ rfp_id: mine.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
+
+    const rows = planZohoImport(db, file.rows, file.headers).rows;
+    const collegeCopy = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900301")).get()!;
+    expect(rows[0]).toMatchObject({ rfp_id: collegeCopy.rfp_id, app_owned: false });
+    expect(rows[0].duplicate_rfp_id ?? null).toBeNull();
+    expect(rows[1]).toMatchObject({ rfp_id: mine.rfp_id, duplicate_rfp_id: expect.any(String) });
+    // The note names the worked RFP once.
+    expect(rows[1].note?.match(/Prairie Insurance RFP 26-26/g)).toHaveLength(1);
+  });
+
   it("keeps Zoho-only bids off Today and closed ones out of the live list; Insights reads them all", async () => {
     const { db, file } = await imported();
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);
