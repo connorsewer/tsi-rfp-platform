@@ -501,6 +501,20 @@ describe("draftAll", () => {
     expect((await draftAll(db, stubGateway(), rfp_id, "c2", { limit: 1 })).remaining).toBe(1);
   });
 
+  it("drafts a question asked twice in other words once, and copies it to the other (D-124)", async () => {
+    const { db, rfp_id } = seed();
+    for (const [i, text] of ["Describe your encryption at rest.", "Please describe your encryption at rest."].entries()) {
+      db.insert(requirements).values({ rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "security", ordinal: 10 + i }).run();
+    }
+    const gw = stubGateway();
+    const result = await draftAll(db, gw, rfp_id, "c1");
+    expect(result.drafted).toBe(3);
+    expect(gw.generateCalls).toHaveLength(2);
+    const copies = db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().filter((r) => r.change_history.at(-1)?.action === "copied_from_same_question");
+    expect(copies).toHaveLength(1);
+    expect(copies[0].status).not.toBe("approved");
+  });
+
   it("stops cleanly on the spend ceiling and says how many are left", async () => {
     const { db, rfp_id } = seedQueue();
     const result = await draftAll(db, stubGateway({ failAfter: 1 }), rfp_id, "c1", { limit: 4 });

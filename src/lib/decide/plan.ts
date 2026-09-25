@@ -7,6 +7,7 @@ import { kickoffAndProjectPlanGeneratorTask, type KickoffAndProjectPlanInput } f
 import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition, type DecisionInputs } from "./context";
 import { assignTier, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
 import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
+import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
 
 /**
  * WO-decide items 6. AI-TASK-008 back-plans from the submission deadline; this
@@ -100,6 +101,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   }
 
   const themeInputs = winThemeInputs(db, rfp_id);
+  const buyer = buyerContext(db, rfp_id);
   const deadlineField = inputs.fields.find((f) => f.field_name === "submission_deadline");
   const taskInput: KickoffAndProjectPlanInput = {
     submission_deadline: deadline,
@@ -113,6 +115,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     working_calendar_notes: `${TIER_DELIVERABLES[tier].length} tier deliverables to cover. No working-calendar system is connected; assume standard business days and say what you assumed.`,
     past_bids: pastBidNotes(themeInputs),
     scoring: scoringText(themeInputs),
+    buyer_context: buyer,
   };
 
   const run = await gateway.generate(kickoffAndProjectPlanGeneratorTask, taskInput, { rfp_id, correlation_id });
@@ -124,6 +127,7 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
 
   const plan = out.result;
   const win_themes = keepWinThemes(plan.win_themes, themeInputs);
+  const kickoff_drafts = keepKickoffDrafts(plan.kickoff_drafts, buyer);
   const deadlineMs = new Date(deadline).getTime();
   let clamped = 0;
   /** No date in the plan may sit past the deadline. An unparseable one becomes the deadline. */
@@ -228,6 +232,8 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
       // AI plan 6.2: a suggestion until a person saves it as a kick-off answer.
       win_themes,
       win_theme_basis: { bids: themeInputs.bids.length, scoring: themeInputs.weights.length + themeInputs.criteria.length },
+      // D-117: kick-off answers drafted from the buyer's text, suggestions until a person saves them.
+      kickoff_drafts,
     },
   });
 

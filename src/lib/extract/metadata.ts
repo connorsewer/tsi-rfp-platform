@@ -4,7 +4,7 @@ import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/doma
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { metadataExtractorTask } from "@/lib/ai-gateway/tasks/metadata-extractor";
 import type { z } from "zod";
-import { METADATA_FIELD_NAMES, type ExtractedFieldSchema } from "@/lib/ai-gateway/task-schemas";
+import { isContextField, METADATA_FIELD_NAMES, type ExtractedFieldSchema } from "@/lib/ai-gateway/task-schemas";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { policy } from "@/config/policy";
 import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
@@ -18,6 +18,8 @@ import { instantOrNull, placeZone, validZone } from "@/lib/time/zone";
  */
 
 export const CAPTURED_BY = "extract.metadata";
+
+const clip = (s: string | null, n: number) => (s && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** The only unconfirmed values that may reach `rfp_opportunities` (WO item 2). */
 const AUTO_COPY_FIELDS = ["submission_deadline", "submission_timezone", "solicitation_number", "issuer_name"] as const;
@@ -120,7 +122,12 @@ export async function extractMetadata(
 
   for (const raw of run.output.result.fields) {
     if (confirmed.has(raw.field_name)) continue;
-    const field = applyFieldRead(raw, reads.get(raw.field_name), accept);
+    let field = applyFieldRead(raw, reads.get(raw.field_name), accept);
+    // D-117: what the buyer says about the bid is kept only when found and read back; it is never a gap to fill.
+    if (isContextField(field.field_name)) {
+      if (field.status !== "found") continue;
+      field = { ...field, extracted_value: clip(field.extracted_value, 600), normalized_value: clip(field.normalized_value, 300) };
+    }
     // Conflicting fields keep every citation: one source_reference per citation, all ids on the row.
     const source_reference_ids = writeSourceReferences(db, field.citations, CAPTURED_BY);
     db.insert(extracted_fields)

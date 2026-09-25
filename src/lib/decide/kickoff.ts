@@ -7,6 +7,7 @@ import { emit } from "./context";
 import { DEFAULT_KICKOFF_QUESTIONS, kickoffQuestions, type KickoffQuestion } from "./kickoff-questions";
 import { TASK_STATUS_CHOICES, type TaskStatusChoice } from "./task-status";
 import { EVALUATION, latestWinThemes, winThemesAnswer } from "./win-themes";
+import { latestKickoffDrafts, verbiageAnswer } from "./kickoff-drafts";
 
 /**
  * D-066 (audit D-07, D-08). The kick-off call's answers, captured on the plan page. They are
@@ -138,7 +139,16 @@ export function kickoffPrefill(db: Db, rfp_id: string, questions: readonly Kicko
     const found = foundField(db, rfp_id, "service_scope");
     return found;
   })();
-  if (scope) found.set("services", { text: cap(scope.replace(/_/g, " ")), from: "From extraction" });
+  const volumes = foundField(db, rfp_id, "service_volumes");
+  if (scope) found.set("services", { text: `${cap(scope.replace(/_/g, " "))}${volumes ? `. Volumes: ${volumes.replace(/\.$/, "")}.` : ""}`, from: "From extraction" });
+
+  // D-117: the current provider the RFP names, where TSI has no bid of its own to go on.
+  const incumbent = foundField(db, rfp_id, "incumbent");
+  const tsiHolds = incumbent !== null && /\bTSI\b/i.test(incumbent);
+  if (incumbent) {
+    found.set("incumbent", { text: tsiHolds ? `Incumbent. The RFP names ${incumbent} as the current provider.` : `New business. The RFP names ${incumbent} as the current provider.`, from: "From the RFP" });
+    if (!tsiHolds) found.set("competitors", { text: `${incumbent}, the current provider.`, from: "From the RFP" });
+  }
 
   const last = lastBid(db, rfp_id);
   if (last) {
@@ -159,8 +169,20 @@ export function kickoffPrefill(db: Db, rfp_id: string, questions: readonly Kicko
       : { text: "", from: basis ? "The plan drafted no themes from what's on file" : "No debrief, outcome note or scoring weight is on file for bids like this, so no themes were drafted" });
   }
 
+  // D-117: the problem, the pain points, what the buyer asks for and their own words, drafted with the plan from the RFP.
+  const drafts = latestKickoffDrafts(db, rfp_id);
+  if (drafts) {
+    const from = "Drafted with the plan from the RFP";
+    if (drafts.problem) found.set("problem", { text: drafts.problem, from });
+    if (drafts.pain_points) found.set("pain_points", { text: drafts.pain_points, from });
+    if (drafts.solution) found.set("solution", { text: drafts.solution, from });
+    if (drafts.verbiage.length) found.set("verbiage", { text: verbiageAnswer(drafts.verbiage), from: "The buyer's own words, from the RFP" });
+  }
+
   const weighted = asking(db, rfp_id, EVALUATION);
+  const criteria = foundField(db, rfp_id, "evaluation_criteria");
   if (weighted.length) found.set("evaluation", { text: cited(weighted.length, weighted, "or describes evaluation criteria"), from: "From the requirements" });
+  else if (criteria) found.set("evaluation", { text: `Yes. ${criteria}`, from: "From the RFP" });
 
   const refs = asking(db, rfp_id, /\breferences?\b/i);
   if (refs.length) found.set("references", { text: cited(refs.length, refs, "references"), from: "From the requirements" });

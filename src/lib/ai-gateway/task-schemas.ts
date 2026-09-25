@@ -92,6 +92,15 @@ export const PackageInventorySchema = z.object({
 export const PackageInventoryOutput = taskOutput(PackageInventorySchema);
 
 // ------------------------------------------------ AI-TASK-003 metadata_extractor
+/**
+ * D-117 (AI gaps item 8). What the buyer says about the bid, read by the same call: the current
+ * provider, their goals, what prompts the RFP, the volumes and how they score. They feed the
+ * kick-off suggestions and the plan, never a date or a gate, so one the package doesn't state is
+ * simply not kept (no "missing" row, nothing for a person to confirm).
+ */
+export const CONTEXT_FIELD_NAMES = ["incumbent", "objectives", "background", "service_volumes", "evaluation_criteria"] as const;
+export const isContextField = (name: string) => (CONTEXT_FIELD_NAMES as readonly string[]).includes(name);
+
 /** Fields the demo extracts. Others may appear under `other_fields`. */
 export const METADATA_FIELD_NAMES = [
   "issuer_name",
@@ -113,6 +122,7 @@ export const METADATA_FIELD_NAMES = [
   "estimated_value",
   "insurance_minimums",
   "required_certifications",
+  ...CONTEXT_FIELD_NAMES,
 ] as const;
 
 export const ExtractedFieldSchema = z.object({

@@ -129,6 +129,22 @@ describe("extractMetadata", () => {
     expect(db.select().from(extracted_fields).all().every((f) => f.status !== "human_confirmed" && f.confirmed_by === null)).toBe(true);
   });
 
+  it("keeps what the buyer says about the bid only when found, and never as a gap to fill (D-117)", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const long = `Riders wait too long. ${"More detail. ".repeat(80)}`;
+    const gateway = scripted(db, [
+      field({ field_name: "incumbent", extracted_value: null, status: "missing", confidence: 0 }),
+      field({ field_name: "objectives", extracted_value: "Cut waits.", status: "ambiguous", confidence: 0.4 }),
+      field({ field_name: "background", extracted_value: long, normalized_value: "Long waits.", status: "found", confidence: 0.9, citations: [cite(package_item_id, "page 3", "Riders wait too long.")] }),
+    ]);
+
+    await extractMetadata(db, gateway, rfp_id, "c1");
+
+    const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
+    expect(rows.map((r) => r.field_name)).toEqual(["background"]);
+    expect(rows[0].extracted_value!.length).toBeLessThanOrEqual(600);
+  });
+
   it("refuses to run before the package is attested", async () => {
     const { db, rfp_id } = setup();
     db.update(rfp_opportunities).set({ package_completeness_state: "not_started" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
