@@ -84,6 +84,16 @@ const DRAFTABLE_FROM = RFP_LIFECYCLE_STATE.indexOf("pursue_approved");
 export const PRE_DECISION_DRAFTING_TASK = "response_drafting";
 
 /**
+ * A closed RFP takes no more work. Null when the RFP is open (or unknown: the caller says so).
+ * `done` finishes the sentence: "drafted", "written", "recorded"...
+ */
+export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string | null {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp || !rfp.state.endsWith("_closed")) return null;
+  return `This RFP is ${rfp.state.replace(/_/g, " ")}. Nothing more is ${done} for it.`;
+}
+
+/**
  * Drafting spends reasoning-tier money, so it waits for the pursue decision
  * unless a person authorized drafting before it (vault BR-006). Null means go.
  */
@@ -91,7 +101,8 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   const state = rfp.lifecycle_state.replace(/_/g, " ");
-  if (rfp.lifecycle_state.endsWith("_closed")) return `This RFP is ${state}. Nothing more is drafted for it.`;
+  const closed = closedRefusal(db, rfp_id);
+  if (closed) return closed;
   if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;
   const authorized = db
     .select()

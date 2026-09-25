@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { EventActor } from "@/lib/review/states";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { validZone } from "@/lib/time/zone";
 import { isoOrNull } from "./metadata";
@@ -32,7 +33,7 @@ const DATETIME_COLUMNS = new Set([
   "submission_deadline",
 ]);
 
-export interface ConfirmFieldInput {
+export interface ConfirmFieldInput extends EventActor {
   extracted_field_id: string;
   human_value: string;
   confirmed_by: string;
@@ -81,10 +82,10 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
 
   db.insert(workflow_events)
     .values({
-      correlation_id: row.rfp_id,
+      correlation_id: input.correlation_id ?? row.rfp_id,
       rfp_id: row.rfp_id,
       event_type: "extraction.field_confirmed",
-      actor_type: "user",
+      actor_type: input.actor_type ?? "user",
       actor_id: confirmed_by,
       related_object_type: "extracted_field",
       related_object_id: row.extracted_field_id,

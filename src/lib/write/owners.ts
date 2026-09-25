@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, requirements, workflow_events } from "@/lib/domain/schema";
+import type { EventActor } from "@/lib/review/states";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
@@ -66,7 +67,7 @@ function writeChange(
   db: Db | Tx,
   q: Question,
   owner_id: string | null,
-  ctx: { actor_id: string; reason: string | null; correlation_id: string; batch_size: number; metadata?: Record<string, unknown> },
+  ctx: { actor_id: string; actor_type?: EventActor["actor_type"]; reason: string | null; correlation_id: string; batch_size: number; metadata?: Record<string, unknown> },
 ) {
   db.update(requirements).set({ proposed_domain_owner_id: owner_id }).where(eq(requirements.requirement_id, q.requirement_id)).run();
   db.insert(workflow_events)
@@ -74,7 +75,7 @@ function writeChange(
       correlation_id: ctx.correlation_id,
       rfp_id: q.rfp_id,
       event_type: "requirement.owner_assigned",
-      actor_type: "user",
+      actor_type: ctx.actor_type ?? "user",
       actor_id: ctx.actor_id,
       previous_state: q.proposed_domain_owner_id ?? null,
       new_state: owner_id,
@@ -100,7 +101,7 @@ function writeChange(
  */
 export function assignQuestionOwners(
   db: Db,
-  input: { rfp_id: string; scope: OwnerScope; owner_id: string | null; actor_id: string; reason?: string },
+  input: { rfp_id: string; scope: OwnerScope; owner_id: string | null; actor_id: string; reason?: string } & EventActor,
 ): AssignOwnersResult {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to make this change." };
@@ -122,10 +123,10 @@ export function assignQuestionOwners(
     return { ok: false, error: owner_id ? `${questions.length === 1 ? "That question already has" : "Those questions already have"} that owner.` : "Nothing to clear. No owner is set." };
   }
 
-  const correlation_id = correlationId();
+  const correlation_id = input.correlation_id ?? correlationId();
   const reason = input.reason?.trim() || null;
   db.transaction((tx) => {
-    for (const q of changing) writeChange(tx, q, owner_id, { actor_id, reason, correlation_id, batch_size: changing.length });
+    for (const q of changing) writeChange(tx, q, owner_id, { actor_id, actor_type: input.actor_type, reason, correlation_id, batch_size: changing.length });
   });
   return { ok: true, changed: changing.length, unchanged: questions.length - changing.length, correlation_id };
 }

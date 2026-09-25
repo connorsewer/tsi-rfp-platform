@@ -1,4 +1,5 @@
 import type { WorkflowEventType } from "@/lib/domain/enums";
+import type { EventActor } from "./states";
 import { and, eq, isNull, lt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -65,15 +66,16 @@ function writeEvent(
   db: Db,
   question: SmeQuestionRow,
   event_type: WorkflowEventType,
-  actor_type: "user" | "system",
+  actor_type: NonNullable<EventActor["actor_type"]>,
   actor_id: string,
   previous_state: string,
   new_state: string,
   metadata: Record<string, unknown>,
+  correlation_id = `sme-${question.sme_question_id}`,
 ) {
   db.insert(workflow_events)
     .values({
-      correlation_id: `sme-${question.sme_question_id}`,
+      correlation_id,
       rfp_id: question.rfp_id,
       event_type,
       actor_type,
@@ -192,7 +194,7 @@ export function approveDispatch(db: Db, input: { sme_question_id: string; approv
 }
 
 /** The answer comes back by whatever means; a person types it here. */
-export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null }): SmeUpdate {
+export function recordAnswer(db: Db, input: { sme_question_id: string; answer_text: string; actor_id: string; reply_read?: SmeReplyRead | null } & EventActor): SmeUpdate {
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
   if (!existing) return { ok: false, error: "No such question." };
   if (!input.answer_text.trim()) return { ok: false, error: "Paste what the expert said." };
@@ -205,13 +207,13 @@ export function recordAnswer(db: Db, input: { sme_question_id: string; answer_te
     .returning()
     .get();
 
-  writeEvent(db, question, "sme_question.answered", "user", input.actor_id, existing.status, "answered", {
+  writeEvent(db, question, "sme_question.answered", input.actor_type ?? "user", input.actor_id, existing.status, "answered", {
     domain: question.domain,
     was_overdue: existing.status === "overdue",
     characters: input.answer_text.length,
     // D-037: Jev's read of the reply, when one was taken before recording.
     ...(input.reply_read ? { reply_read: input.reply_read } : {}),
-  });
+  }, input.correlation_id);
   return { ok: true, question };
 }
 
