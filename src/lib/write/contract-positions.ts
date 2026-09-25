@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { latestOutcomes } from "@/lib/outcomes/signals";
+import { notPractice } from "@/lib/tour/practice-scope";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { proseText } from "@/lib/text/rich";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
@@ -75,12 +76,12 @@ const excerpt = (t: string) => {
   return s.length > 220 ? `${s.slice(0, s.lastIndexOf(" ", 218) > 150 ? s.lastIndexOf(" ", 218) : 218)}…` : s;
 };
 
-/** Every approved answer on a contract term in other RFPs, newest approval first, grouped by term. */
+/** Every approved answer on a contract term in other RFPs, newest approval first, grouped by term. D-132: never a practice RFP's. */
 function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition[]> {
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const outcomes = latestOutcomes(db);
   const by = new Map<ClauseKey, PriorPosition[]>();
-  for (const rfp of db.select().from(rfp_opportunities).where(ne(rfp_opportunities.rfp_id, rfp_id)).all()) {
+  for (const rfp of db.select().from(rfp_opportunities).where(and(ne(rfp_opportunities.rfp_id, rfp_id), notPractice(rfp_opportunities.rfp_id))).all()) {
     const answers = latestResponses(db, rfp.rfp_id);
     const reqs = db.select().from(requirements).where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"))).all();
     const fix = labelFixer(db, rfp.rfp_id);

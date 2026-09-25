@@ -1,8 +1,9 @@
-import { inArray } from "drizzle-orm";
+import { and, inArray, isNull, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, review_requests, rfp_opportunities, sme_questions, tasks } from "@/lib/domain/schema";
 import { isLive, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { median } from "./leadership";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast SMEs answer. Work is grouped
@@ -45,7 +46,8 @@ export function bidLoad(db: Db, now = new Date()): BidLoad[] {
   const soon = now.getTime() + 14 * DAY;
   const yearAgo = now.getTime() - 365 * DAY;
   const load = new Map<string, BidLoad>();
-  for (const r of db.select().from(rfp_opportunities).all()) {
+  // D-132: practice RFPs stay out.
+  for (const r of db.select().from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all()) {
     const holders = r.proposal_writer_ids.length ? r.proposal_writer_ids : r.rfp_lead_id ? [r.rfp_lead_id] : [];
     const due = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
     const live = isLive(r.lifecycle_state);
@@ -122,16 +124,17 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
     byFn.set(fn, w);
   };
 
-  const open = db.select().from(tasks).where(inArray(tasks.status, ["not_started", "in_progress", "blocked", "at_risk"])).all();
+  // D-132: practice RFPs stay out of every count here.
+  const open = db.select().from(tasks).where(and(inArray(tasks.status, ["not_started", "in_progress", "blocked", "at_risk"]), notPractice(tasks.rfp_id))).all();
   for (const t of open) add("tasks", t.owner_id, t.owner_role);
 
-  const waiting = db.select().from(sme_questions).where(inArray(sme_questions.status, ["awaiting_response", "overdue"])).all();
+  const waiting = db.select().from(sme_questions).where(and(inArray(sme_questions.status, ["awaiting_response", "overdue"]), notPractice(sme_questions.rfp_id))).all();
   for (const q of waiting) add("sme", q.sme_person_id, q.domain);
 
   const reviews = db
     .select()
     .from(review_requests)
-    .where(inArray(review_requests.status, ["open"]))
+    .where(and(inArray(review_requests.status, ["open"]), or(isNull(review_requests.rfp_id), notPractice(review_requests.rfp_id))))
     .all()
     .filter((r) => r.expires_at > nowIso);
   for (const r of reviews) add("reviews", r.reviewer_person_id, r.requested_domain);
@@ -141,7 +144,7 @@ export function teamInsights(db: Db, now = new Date()): TeamInsights {
     .sort((a, b) => b.total - a.total || a.fn.localeCompare(b.fn));
 
   // Reply time: from dispatch approval (or creation) to the answer, per function.
-  const answered = db.select().from(sme_questions).where(inArray(sme_questions.status, ["answered"])).all();
+  const answered = db.select().from(sme_questions).where(and(inArray(sme_questions.status, ["answered"]), notPractice(sme_questions.rfp_id))).all();
   const days = new Map<string, number[]>();
   const all: number[] = [];
   for (const q of answered) {

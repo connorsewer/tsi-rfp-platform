@@ -7,6 +7,7 @@ import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
 import { isClosed, WENT_OUT_STATES } from "./lifecycle";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * Settings › Import from Zoho. Reads an export of the Zoho CRM RFP module and turns each
@@ -328,7 +329,8 @@ const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
 
 /** Read-only. What importing these rows would do, row by row. */
 export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): ZohoPlan {
-  const rfps = db.select().from(rfp_opportunities).all();
+  // D-132: a Zoho record never matches a practice RFP, even one named the same.
+  const rfps = db.select().from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all();
   const byZoho = new Map(rfps.filter((r) => r.zoho_rfp_record_id).map((r) => [r.zoho_rfp_record_id as string, r] as const));
   const bySolicitation = new Map<string, (typeof rfps)[number] | null>();
   const byName = new Map<string, (typeof rfps)[number] | null>();

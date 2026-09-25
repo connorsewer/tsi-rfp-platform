@@ -1,9 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items, retrieval_snapshots, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { latestCoverage } from "@/lib/library/coverage";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-028. Questions the library could not answer: drafting found no usable source (its latest
@@ -50,9 +51,9 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
     if (!latestAnswer.has(r.requirement_id)) latestAnswer.set(r.requirement_id, r.status);
   }
 
-  // D-069: before drafting, the library read's misses are gaps too.
+  // D-069: before drafting, the library read's misses are gaps too. D-132: practice RFPs stay out.
   const missing = new Set<string>();
-  for (const { rfp_id } of db.select({ rfp_id: rfp_opportunities.rfp_id }).from(rfp_opportunities).all()) {
+  for (const { rfp_id } of db.select({ rfp_id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all()) {
     for (const r of latestCoverage(db, rfp_id)?.rows ?? []) if (r.level === "none") missing.add(r.requirement_id);
   }
 
@@ -61,7 +62,7 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
     .select({ q: requirements, rfp_name: rfp_opportunities.rfp_name })
     .from(requirements)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
-    .where(eq(requirements.kind, "question"))
+    .where(and(eq(requirements.kind, "question"), notPractice(requirements.rfp_id)))
     .orderBy(desc(requirements.created_at), requirements.ordinal)
     .all();
   for (const { q, rfp_name } of rows) {

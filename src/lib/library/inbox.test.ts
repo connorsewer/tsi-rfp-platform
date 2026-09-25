@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { ai_runs, content_item_versions, content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { ai_runs, content_item_versions, content_items, people, practice_rfps, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { ensureFts, reindexAll } from "@/lib/retrieve/fts";
 import { contentHash } from "@/lib/retrieve/import";
 import { railCounts } from "@/lib/shell/counts";
@@ -94,6 +94,20 @@ describe("libraryInbox", () => {
     const sme = byId.get(`sme_question:${s.smeQ.sme_question_id}`)!;
     expect(sme).toMatchObject({ source: "sme_answer", by: "Dana Whitfield", label: "3.5", kind: "create" });
     expect(railCounts(db, "nikki.parker").inbox).toBe(3);
+  });
+
+  it("D-132: never offers a practice RFP's approved or SME answers", () => {
+    const db = openDb(":memory:");
+    seed(db);
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Practice: City of Fairview", issuer_name: "City of Fairview (practice)", line_of_business: "ARM" }).returning().get();
+    db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "nikki.parker" }).run();
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your call center hours.", normalized_requirement: "describe your call center hours.", category: "service" }).returning().get();
+    const req2 = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, requirement_text: "Which languages do agents speak?", normalized_requirement: "which languages do agents speak?", category: "service" }).returning().get();
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Agents answer calls from eight in the morning to eight at night, Monday through Saturday, all year.", status: "approved", owner_approved_by: "nikki.parker", owner_approved_at: "2026-09-24T15:00:00Z" }).run();
+    db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: req2.requirement_id, domain: "operations", subject: "Languages", body: "Which?", status: "answered", answer_text: "Our agents speak English, Spanish and Vietnamese across every shift.", answered_at: "2026-09-24T10:00:00Z" }).run();
+    const inbox = libraryInbox(db);
+    expect(inbox.open).toHaveLength(3);
+    expect(inbox.open.some((c) => c.rfp_id === rfp.rfp_id)).toBe(false);
   });
 
   it("adds, updates and dismisses, each under the person, and never raises trust", () => {

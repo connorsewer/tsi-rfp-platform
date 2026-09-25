@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { inArray } from "drizzle-orm";
 import { z } from "zod";
+import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
+import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { practiceIds } from "@/lib/tour/practice-scope";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
@@ -20,12 +24,42 @@ export function opsFor(agent: AgentIdentity): Op[] {
   return OPS.filter((o) => agent.lanes.has(o.kind));
 }
 
+/** The ids an op may name, and the table that says which RFP each belongs to. */
+const OWNED_BY = [
+  { key: "requirement_id", table: requirements, id: requirements.requirement_id, rfp: requirements.rfp_id, says: "No question" },
+  { key: "requirement_ids", table: requirements, id: requirements.requirement_id, rfp: requirements.rfp_id, says: "No question" },
+  { key: "response_item_id", table: response_items, id: response_items.response_item_id, rfp: response_items.rfp_id, says: "No answer" },
+  { key: "object_ids", table: response_items, id: response_items.response_item_id, rfp: response_items.rfp_id, says: "No answer" },
+  { key: "sme_question_id", table: sme_questions, id: sme_questions.sme_question_id, rfp: sme_questions.rfp_id, says: "No SME question" },
+  { key: "extracted_field_id", table: extracted_fields, id: extracted_fields.extracted_field_id, rfp: extracted_fields.rfp_id, says: "No field" },
+] as const;
+
+/**
+ * D-132. Agents never see a practice RFP: an op that names one, or anything on one, reads as if
+ * it weren't there. Null when the arguments name nothing practice.
+ */
+export function practiceRefusal(db: Db, args: Record<string, unknown>): { error: string } | null {
+  const practice = practiceIds(db);
+  if (!practice.size) return null;
+  if (typeof args.rfp_id === "string" && practice.has(args.rfp_id)) return { error: `No RFP ${args.rfp_id}.` };
+  for (const o of OWNED_BY) {
+    const v = args[o.key];
+    const ids = (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === "string");
+    if (!ids.length) continue;
+    const hit = db.select({ id: o.id, rfp: o.rfp }).from(o.table).where(inArray(o.id, ids)).all().find((r) => practice.has(r.rfp));
+    if (hit) return { error: `${o.says} ${hit.id}.` };
+  }
+  return null;
+}
+
 /** Validates the arguments, checks the lane and the daily cap, then runs the op. */
 export async function runOp(ctx: Omit<OpContext, "correlation_id">, name: string, args: unknown): Promise<unknown> {
   const op = findOp(name);
   if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.map((o) => o.name).join(", ")}.`);
   if (!ctx.agent.lanes.has(op.kind)) throw new Error(`${name} is a ${op.kind} tool, and agent ${ctx.agent.name} may only use: ${[...ctx.agent.lanes].join(", ")}.`);
   const parsed = z.object(op.input).parse(args ?? {});
+  const refused = practiceRefusal(ctx.db, parsed as Record<string, unknown>);
+  if (refused) return refused;
   const dry = (parsed as { dry_run?: boolean }).dry_run === true;
   if (op.kind === "work" && !dry) ensureAgentBudget(ctx.db, ctx.agent.name, ctx.agent.daily_cap_usd);
   const correlation_id = `${correlationPrefix(ctx.agent.name)}${name}:${randomUUID().slice(0, 8)}`;

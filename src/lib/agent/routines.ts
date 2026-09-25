@@ -8,6 +8,7 @@ import { eventLabel } from "@/lib/activity/events";
 import { dayInZone, TSI_ZONE, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
 import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
+import { practiceIds } from "@/lib/tour/practice-scope";
 
 /**
  * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
@@ -413,6 +414,9 @@ function eventsAfter(db: Db, routine: RoutineRow, key: AgentKeyRow, now: Date): 
   // After a long pause (the switch was off, the server was down) old events don't wake the agent.
   const cutoff = new Date(now.getTime() - 24 * 3_600_000).toISOString();
   mine = mine.filter((r) => r.event_at >= cutoff);
+  // D-132: nothing on a practice RFP wakes an agent.
+  const practice = practiceIds(db);
+  if (practice.size) mine = mine.filter((r) => !r.rfp_id || !practice.has(r.rfp_id));
   const last = rows.length ? rows[rows.length - 1].sequence : after;
   const events = mine.slice(0, EVENTS_PER_WAKE).map((r) => ({
     sequence: r.sequence,

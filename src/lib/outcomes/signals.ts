@@ -2,6 +2,7 @@ import { asc, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { answer_outcome_marks, outcome_records, response_items } from "@/lib/domain/schema";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * The read side of the post-mortem loop that library search uses. Kept apart from
@@ -9,10 +10,16 @@ import { answer_outcome_marks, outcome_records, response_items } from "@/lib/dom
  * from client components, and Turbopack refuses node:fs in a client chunk.
  */
 
-/** Latest outcome per RFP. */
+/** Latest outcome per RFP. D-132: practice RFPs stay out; every reader here counts across RFPs. */
 export function latestOutcomes(db: Db): Map<string, typeof outcome_records.$inferSelect> {
   const latest = new Map<string, typeof outcome_records.$inferSelect>();
-  for (const o of db.select().from(outcome_records).orderBy(asc(outcome_records.confirmed_at)).all()) latest.set(o.rfp_id, o);
+  const rows = db
+    .select()
+    .from(outcome_records)
+    .where(notPractice(outcome_records.rfp_id))
+    .orderBy(asc(outcome_records.confirmed_at))
+    .all();
+  for (const o of rows) latest.set(o.rfp_id, o);
   return latest;
 }
 
@@ -44,7 +51,8 @@ export function outcomeSignals(db: Db): Map<string, OutcomeSignal> {
     for (const id of cited) bump(id, o.final_outcome);
   }
 
-  const marks = db.select().from(answer_outcome_marks).orderBy(asc(answer_outcome_marks.marked_at)).all();
+  // D-132: practice RFPs stay out; their marks never move real ranking.
+  const marks = db.select().from(answer_outcome_marks).where(notPractice(answer_outcome_marks.rfp_id)).orderBy(asc(answer_outcome_marks.marked_at)).all();
   const current = new Map(marks.map((m) => [`${m.rfp_id}:${m.requirement_id}`, m] as const));
   const ids = [...new Set([...current.values()].map((m) => m.response_item_id))];
   const cited = new Map(

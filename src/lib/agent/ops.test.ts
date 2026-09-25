@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { content_items } from "@/lib/domain/schema";
+import { content_items, practice_rfps, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openReadOnly } from "./open";
 import { untrusted } from "./ops";
@@ -40,6 +40,25 @@ describe("agent ops", () => {
     expect(await runOp(ctx, "get_rfp", { rfp_id: "none" })).toEqual({ error: "No RFP none." });
     await expect(runOp(ctx, "approve_answer", {})).rejects.toThrow(/No operation named approve_answer/);
     await expect(runOp(ctx, "get_rfp", {})).rejects.toThrow();
+  });
+
+  it("never shows an agent a practice RFP, or anything on one (D-132)", async () => {
+    const db = openDb(":memory:");
+    const real = db.insert(rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor County" }).returning().get();
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Practice: City of Fairview", issuer_name: "City of Fairview (practice)" }).returning().get();
+    db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "nikki.parker" }).run();
+    const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your hours.", normalized_requirement: "describe your hours.", category: "service" }).returning().get();
+    const answer = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Eight to eight.", status: "drafted" }).returning().get();
+    for (const id of [real.rfp_id, rfp.rfp_id]) db.insert(workflow_events).values({ correlation_id: id, rfp_id: id, event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker" }).run();
+    const ctx = { db, gateway: noGateway, agent: localAgent({ write: true, env: {} }) };
+
+    expect(((await runOp(ctx, "list_rfps", {})) as Array<{ rfp_id: string }>).map((r) => r.rfp_id)).toEqual([real.rfp_id]);
+    expect(await runOp(ctx, "get_rfp", { rfp_id: rfp.rfp_id })).toEqual({ error: `No RFP ${rfp.rfp_id}.` });
+    expect(await runOp(ctx, "list_questions", { rfp_id: rfp.rfp_id })).toEqual({ error: `No RFP ${rfp.rfp_id}.` });
+    expect(await runOp(ctx, "get_answer", { requirement_id: req.requirement_id })).toEqual({ error: `No question ${req.requirement_id}.` });
+    expect(await runOp(ctx, "edit_answer", { response_item_id: answer.response_item_id, text: "New.", dry_run: true })).toEqual({ error: `No answer ${answer.response_item_id}.` });
+    const events = (await runOp(ctx, "activity_since", {})) as { events: Array<{ rfp_id: string | null }> };
+    expect(events.events.map((e) => e.rfp_id)).toEqual([real.rfp_id]);
   });
 
   it("stops work at the agent's daily cap but still allows a dry run", async () => {

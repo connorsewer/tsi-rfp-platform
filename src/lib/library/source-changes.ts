@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { content_item_versions, content_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-029. When library text changes (a hand edit, a reviewer's edit, an accepted Word edit:
@@ -44,7 +45,8 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
   const rfps = db
     .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name })
     .from(rfp_opportunities)
-    .where(opts.rfp_id ? and(eq(rfp_opportunities.rfp_id, opts.rfp_id), notInArray(rfp_opportunities.lifecycle_state, SETTLED)) : notInArray(rfp_opportunities.lifecycle_state, SETTLED))
+    // D-132: across RFPs, practice RFPs stay out; asked about one RFP, it answers for that RFP.
+    .where(opts.rfp_id ? and(eq(rfp_opportunities.rfp_id, opts.rfp_id), notInArray(rfp_opportunities.lifecycle_state, SETTLED)) : and(notInArray(rfp_opportunities.lifecycle_state, SETTLED), notPractice(rfp_opportunities.rfp_id)))
     .all();
   if (!rfps.length) return [];
   const rfpName = new Map(rfps.map((r) => [r.rfp_id, r.rfp_name] as const));

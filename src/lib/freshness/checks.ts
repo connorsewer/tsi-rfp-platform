@@ -5,6 +5,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { isLive } from "@/lib/rfp/lifecycle";
 import { toRecord } from "@/lib/rfp/zoho-import";
 import { formatDeadline } from "@/components/rfp/dates";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-088. What the app shows that other records say is out of date. Every check is a plain
@@ -27,6 +28,8 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
     db
       .select()
       .from(rfp_opportunities)
+      // D-132: practice RFPs stay out.
+      .where(notPractice(rfp_opportunities.rfp_id))
       .all()
       .filter((r) => isLive(r.lifecycle_state))
       .map((r) => [r.rfp_id, r] as const),

@@ -1,9 +1,10 @@
 import fs from "node:fs";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addFilesToRfp } from "@/lib/ingest/add-files";
 import { intakeDetail, reviewIntake, type IntakeEventRow } from "./intake";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * Audit I-02. An addendum, amendment or Q&A sheet for an RFP already on file is not a new
@@ -32,11 +33,12 @@ const words = (text: string) =>
     .split(/[^a-z0-9]+/)
     .filter((w) => w.length > 2 && !STOP.has(w));
 
-/** RFPs still being worked: anything not closed. */
+/** RFPs still being worked: anything not closed. D-132: never a practice RFP. */
 export function openRfps(db: Db): RfpChoice[] {
   return db
     .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, state: rfp_opportunities.lifecycle_state })
     .from(rfp_opportunities)
+    .where(notPractice(rfp_opportunities.rfp_id))
     .all()
     .filter((r) => !r.state.endsWith("_closed"))
     .map(({ rfp_id, rfp_name, issuer_name }) => ({ rfp_id, rfp_name, issuer_name }))
@@ -58,6 +60,8 @@ export function addendumTarget(db: Db, row: Pick<IntakeEventRow, "intake_event_i
   const rfps = db
     .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number, state: rfp_opportunities.lifecycle_state })
     .from(rfp_opportunities)
+    // D-132: an addendum never lands on a practice RFP.
+    .where(notPractice(rfp_opportunities.rfp_id))
     .all()
     .filter((r) => !r.state.endsWith("_closed"));
 
@@ -94,7 +98,8 @@ export async function addIntakeToRfp(db: Db, input: AddIntakeToRfpInput): Promis
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, input.intake_event_id)).get();
   if (!row) throw new Error("That intake item is gone. Reload the page.");
   if (row.converted_rfp_id) throw new Error("This item is already on an RFP.");
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  // D-132: real intake never joins a practice RFP.
+  const rfp = db.select().from(rfp_opportunities).where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), notPractice(rfp_opportunities.rfp_id))).get();
   if (!rfp) throw new Error("Pick the RFP this belongs to.");
 
   const staged = intakeDetail(db, input.intake_event_id).files.filter((f) => fs.existsSync(f.path));
