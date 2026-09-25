@@ -584,3 +584,8 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
 - **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
 - Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
+
+## D-107 · 2026-09-25 · A deploy healthcheck that opens the database
+- **Why.** Migrations run when the database first opens. A deploy whose migration failed took traffic and errored on every page until a revert deployed.
+- **Shape.** `GET /api/health` opens the database (running the migrations), runs `select 1` and answers `ok`, or 503 when the open fails. `railway.json` sets it as Railway's healthcheck with a 300-second timeout, which also covers a library pack restore at start. The path is open without the site password and says nothing about the workspace.
+- **Limit.** The service has a volume, so Railway stops the old container before starting the new one: a failed healthcheck marks the deploy failed and keeps traffic off it, but the site is down until a rollback (Deployments › last good one › Rollback). The staging copy (D-104) is where a bad migration should show up first.

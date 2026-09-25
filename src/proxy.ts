@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sessionPerson } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
-import { checkSiteGate, isAgentPath, isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
+import { checkSiteGate, HEALTH_PATH, isAgentPath, isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { clientAddress, counters, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -23,7 +23,7 @@ export default async function proxy(request: NextRequest) {
   }
   if (signInOn()) {
     // D-089. Each person signs in; the site password is no longer asked for.
-    const open = review || isAgentPath(pathname) || isSignInPath(pathname);
+    const open = review || isAgentPath(pathname) || isSignInPath(pathname) || pathname === HEALTH_PATH;
     if (!open && !sessionPerson(getDb(), request.cookies.get(SESSION_COOKIE)?.value)) {
       if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
         const to = new URL("/sign-in", request.url);

@@ -23,6 +23,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `SIGN_IN` (D-089, `src/lib/auth/accounts.ts`, `src/proxy.ts`) | Off unless set to `on`. On, each person signs in with their People email and a password; the site password is no longer asked. The first visit sets up the first super admin with the admin password (or the site password). Super admins invite everyone else from People. Turn it off again and the site is back to the shared password. |
 | `Dockerfile` | Node 22, `npm ci`, `next build`. Data lives under `/app/data`; mount a volume there. |
 | `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
+| `railway.json`, `/api/health` | Railway waits for `/api/health` (it opens the database, running migrations) before it sends traffic to a new deploy; a failing deploy is marked failed (D-107). |
 | `scripts/pack-hosted-data.ts` | On the laptop: packs a consistent copy of the db plus `data/packages` and `data/intake` into `data/hosted-data.tar.gz`. In the copy the spend window starts now, so laptop spend doesn't count against the hosted ceiling. |
 
 The spend ceiling works the same as on the laptop: the gateway refuses OpenAI calls once the hosted db's `ai_runs` total passes `OPENAI_SPEND_CEILING_USD`. The hosted db only sees hosted spend.
