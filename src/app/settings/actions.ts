@@ -6,13 +6,18 @@ import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/
 import { getTiers, modelMismatch, setTiers, type Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackage, type DemoPackageName } from "@/lib/ingest/demo-load";
 import { isDemoMode } from "@/lib/shell/demo";
+import { superAdmin, writer } from "@/lib/shell/me";
 
 export interface ActionResult {
   ok: boolean;
   message: string;
+  /** Refused for want of the admin password (D-075); withAdmin asks for it and tries again. */
+  admin?: true;
 }
 
 export async function saveTiers(formData: FormData): Promise<ActionResult> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
   const db = getDb();
   const current = await getTiers(db);
   const next = { ...current } as Tiers;
@@ -35,6 +40,8 @@ const DEMO_PACKAGES: DemoPackageName[] = ["saskatchewan", "unity", "denver"];
 
 /** Loads the three demo packages. Takes about a minute; the button shows a spinner. */
 export async function loadDemoPackages(): Promise<ActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   if (!isDemoMode()) return { ok: false, message: "Demo packages load only on the laptop demo, never on the shared site." };
   const db = getDb();
   const correlation_id = `demo-load-${Date.now()}`;

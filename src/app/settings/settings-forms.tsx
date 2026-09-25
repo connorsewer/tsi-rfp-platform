@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
+import { withAdmin } from "@/components/shell/admin-prompt";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
 
 const TIER_NOTE: Record<string, string> = {
@@ -70,7 +71,7 @@ export function ModelForm({
     const formData = new FormData(event.currentTarget);
     setError(null);
     start(async () => {
-      const next = await saveTiers(formData);
+      const next = await withAdmin(saveTiers)(formData);
       if (!next.ok) {
         setError(next.message);
         return;

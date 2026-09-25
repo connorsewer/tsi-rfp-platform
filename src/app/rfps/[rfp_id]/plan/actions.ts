@@ -12,7 +12,7 @@ import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
 import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "@/lib/decide/plan-edits";
-import { acting, superAdmin } from "@/lib/shell/me";
+import { acting, superAdmin, writer } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
@@ -24,6 +24,8 @@ function refresh(rfp_id: string): void {
 
 /** D-067: the plan runs as a background job; the stage bar carries its progress. */
 export async function runPlanGeneration(rfp_id: string): Promise<DecideActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startStep(getDb(), gateway, rfp_id, "plan");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };

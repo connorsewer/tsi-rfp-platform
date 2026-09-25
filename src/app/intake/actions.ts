@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { INTAKE_REVIEW_OUTCOME, INTAKE_SOURCE_CHANNEL, LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
-import { acting } from "@/lib/shell/me";
+import { acting, writer } from "@/lib/shell/me";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { readRfxType } from "@/lib/rfp/rfx-type";
 import { cleanLine } from "@/lib/shell/clean-text";
@@ -74,6 +74,8 @@ export async function createIntake(formData: FormData): Promise<ActionResult> {
 
 /** AI-TASK-001, again or for an item that arrived before reading on arrival. A refused provider comes back as a notice, and the form stays. */
 export async function classify(intake_event_id: string): Promise<ActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const db = getDb();
   const result = await classifyIntake(db, gateway, intake_event_id, `intake-${intake_event_id}`);
   findDuplicateCandidates(db, intake_event_id);
@@ -115,6 +117,8 @@ export async function review(formData: FormData): Promise<ActionResult> {
 
 /** I-01: every item still waiting on a first read, in the background. */
 export async function classifyWaiting(): Promise<ActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const db = getDb();
   const ids = db
     .select({ id: intake_events.intake_event_id })
@@ -239,6 +243,8 @@ export async function importEmailFiles(formData: FormData): Promise<MailboxActio
 export async function checkMailbox(): Promise<MailboxActionResult> {
   const source = configuredMailboxSource();
   const status = source.status();
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, error: gate.message, source: status.detail, ...EMPTY };
   const result = await pullMailbox(getDb(), source);
   if (!result.ok) return { ok: false, error: result.error, source: status.detail, ...EMPTY };
   readOnArrival(importedIds(result));

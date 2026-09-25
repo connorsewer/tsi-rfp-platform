@@ -1,6 +1,6 @@
 "use server";
 
-import { acting } from "@/lib/shell/me";
+import { acting, writer } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { inArray } from "drizzle-orm";
@@ -162,6 +162,8 @@ export async function removeArtifactAction(rfp_id: string, formData: FormData): 
 
 /** D-069: reads the library against every question, in the background. Jev only; nothing is drafted. */
 export async function readLibraryCoverage(rfp_id: string): Promise<GateActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startStep(getDb(), gateway, rfp_id, "coverage");
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: r.ok, message: r.message };

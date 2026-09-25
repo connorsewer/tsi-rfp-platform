@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { acting } from "@/lib/shell/me";
+import { acting, writer } from "@/lib/shell/me";
 import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion, recordAnswer, setQuestionDue } from "@/lib/review/sme";
 import { monthDay } from "@/lib/format/date";
@@ -108,6 +108,8 @@ export async function sendAnswerBack(rfp_id: string, formData: FormData): Promis
 
 /** The one model call on this tab. It writes a body and a recipient, nothing else. */
 export async function draftQuestion(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const domain = field(formData, "domain");
   const open_question = field(formData, "open_question");
   if (!domain) return { ok: false, message: "Pick the domain that owns this question." };

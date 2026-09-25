@@ -15,7 +15,7 @@ import { startFromLastTime } from "@/lib/write/last-time";
 import { unlinkSameQuestion, copySameAnswer } from "@/lib/write/reworded";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
-import { acting } from "@/lib/shell/me";
+import { acting, writer } from "@/lib/shell/me";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -27,6 +27,8 @@ export interface DraftActionResult {
  * after an edit: the page shows them running and refreshes when they land.
  */
 export async function draftOneAnswer(rfp_id: string, requirement_id?: string): Promise<DraftActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   if (!requirement_id) return { ok: false, message: "Pick a requirement first." };
   const db = getDb();
   const correlation_id = `draft-${requirement_id}-${Date.now()}`;
@@ -48,6 +50,8 @@ export async function draftOneAnswer(rfp_id: string, requirement_id?: string): P
  * takes minutes, so it goes on without the request; the page reads the `jobs` row and offers Stop.
  */
 export async function draftRemainingAnswers(rfp_id: string): Promise<DraftActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   try {
     const db = getDb();
     const refusal = draftingRefusal(db, rfp_id);
@@ -66,6 +70,8 @@ export async function draftRemainingAnswers(rfp_id: string): Promise<DraftAction
 
 /** W-04: ends the drafting run after the draft in progress. What it drafted stays. */
 export async function stopDraftingRun(rfp_id: string): Promise<DraftActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const stopped = stopDrafting(getDb(), rfp_id);
   revalidatePath(`/rfps/${rfp_id}/drafting`);
   return stopped ? { ok: true, message: "Stopping after the draft in progress. The drafts so far stay." } : { ok: false, message: "No drafting run is going." };
