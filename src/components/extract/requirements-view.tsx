@@ -19,6 +19,7 @@ import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import type { ArtifactView, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
@@ -217,74 +218,90 @@ export function RequirementsView({
 
       {p.filter === "artifacts" ? (
         <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} />
-      ) : (
+      ) : matches.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          {matches.length === 0 ? (
-            <EmptyState
-              className="px-4 sm:px-6"
-              title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
-              body={data.rows.length === 0 ? "Run extraction on Fields." : undefined}
-            />
-          ) : (
-            <table className="w-full table-fixed @min-[40rem]:min-w-[720px] border-separate border-spacing-0 text-table" aria-label="Requirements">
-              <thead>
-                <tr>
-                  {[
-                    ["Label", "w-[68px] pl-4 sm:pl-6 @min-[40rem]:w-[76px]"],
-                    ["Requirement", "w-auto"],
-                    ...(varies.kind ? [["Kind", "w-[92px] @max-[44rem]:hidden"]] : []),
-                    ...(varies.mandatory ? [["How required", "w-[104px] @max-[40rem]:hidden"]] : []),
-                    ...(varies.response ? [["Response", "w-[112px] @max-[52rem]:hidden"]] : []),
-                    ["Gate", "w-[6.5rem] pr-4 sm:pr-6 @min-[40rem]:w-[236px]"],
-                  ].map(([h, c]) => (
-                    <th key={h} scope="col" className={cn("sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground", c)}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {matches.map((r) => {
-                  const on = r.id === active;
-                  return (
-                    <tr
-                      key={r.id}
-                      data-row={r.id}
-                      aria-current={r.id === p.req || undefined}
-                      data-selected={on || undefined}
-                      tabIndex={0}
-                      onClick={() => openRow(r.id)}
-                      // CS-13: a row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
-                      onFocus={() => setCursor(r.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          openRow(r.id);
-                        }
-                      }}
-                      className={cn("cursor-pointer outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring focus-visible:-outline-offset-2", on ? "row-selected" : "hover:bg-surface-hover")}
-                    >
-                      <td className="h-(--row-h) max-w-0 truncate border-b border-border px-(--cell-px) pl-4 font-mono text-meta whitespace-nowrap tabular-nums sm:pl-6">{r.label}</td>
-                      <td className="max-w-0 border-b border-border px-(--cell-px) whitespace-nowrap" title={r.text}>
-                        <span className="flex min-w-0 items-baseline gap-2">
-                          <span className="min-w-0 flex-1 truncate">{r.text}</span>
-                          <LibraryMark library={r.library} />
-                        </span>
-                      </td>
-                      {varies.kind && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[44rem]:hidden", r.kind === usual.kind && "text-tertiary")}>{label(r.kind)}</td>}
-                      {varies.mandatory && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[40rem]:hidden", r.mandatory === usual.mandatory && "text-tertiary")}>{label(r.mandatory)}</td>}
-                      {varies.response && <td className={cn("max-w-0 truncate border-b border-border px-(--cell-px) whitespace-nowrap @max-[52rem]:hidden", r.response === usual.response && "text-tertiary")}>{label(r.response)}</td>}
-                      <td className="max-w-0 overflow-hidden border-b border-border px-(--cell-px) pr-4 whitespace-nowrap sm:pr-6">
-                        <GateCell gate={r.gate} />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
+          <EmptyState
+            className="px-4 @2xl:px-6"
+            title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
+            body={data.rows.length === 0 ? "Run extraction on Fields." : undefined}
+          />
         </div>
+      ) : (
+        <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Requirements">
+          <TableHeader sticky>
+            <TableRow>
+              <TableHead className="w-[68px] @2xl:w-[76px]">Label</TableHead>
+              <TableHead className="w-auto">Requirement</TableHead>
+              {varies.kind && (
+                <TableHead hide="2xl" className="w-[92px]">
+                  Kind
+                </TableHead>
+              )}
+              {varies.mandatory && (
+                <TableHead hide="2xl" className="w-[104px]">
+                  How required
+                </TableHead>
+              )}
+              {varies.response && (
+                <TableHead hide="3xl" className="w-[112px]">
+                  Response
+                </TableHead>
+              )}
+              <TableHead className="w-[6.5rem] @2xl:w-[236px]">Gate</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {matches.map((r) => {
+              const on = r.id === active;
+              return (
+                <TableRow
+                  key={r.id}
+                  data-row={r.id}
+                  aria-current={r.id === p.req || undefined}
+                  selected={on}
+                  tabIndex={0}
+                  onOpen={() => openRow(r.id)}
+                  // CS-13: a row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
+                  onFocus={() => setCursor(r.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      openRow(r.id);
+                    }
+                  }}
+                  className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
+                >
+                  <TableCell className="max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums">{r.label}</TableCell>
+                  <TableCell className="max-w-0 whitespace-nowrap" title={r.text}>
+                    <span className="flex min-w-0 items-baseline gap-2">
+                      <span className="min-w-0 flex-1 truncate">{r.text}</span>
+                      <LibraryMark library={r.library} />
+                    </span>
+                  </TableCell>
+                  {varies.kind && (
+                    <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.kind === usual.kind && "text-tertiary")}>
+                      {label(r.kind)}
+                    </TableCell>
+                  )}
+                  {varies.mandatory && (
+                    <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", r.mandatory === usual.mandatory && "text-tertiary")}>
+                      {label(r.mandatory)}
+                    </TableCell>
+                  )}
+                  {varies.response && (
+                    <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", r.response === usual.response && "text-tertiary")}>
+                      {label(r.response)}
+                    </TableCell>
+                  )}
+                  <TableCell className="max-w-0 overflow-hidden whitespace-nowrap">
+                    <GateCell gate={r.gate} />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
       )}
 
       {open && p.filter !== "artifacts" && <Detail key={open.id} row={open} rfpId={rfpId} actorId={actorId} record={record} onClose={() => void setP({ req: null })} />}

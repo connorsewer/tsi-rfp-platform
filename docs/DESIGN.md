@@ -330,7 +330,9 @@ Primary (ink), secondary (bordered), ghost. One primary per region. Labels are v
 
 ### Tables
 
-13/18 text, one line per row with truncation and a title tooltip, left-aligned text and right-aligned numbers, sticky sentence-case header on `surface-subtle`, row hover `surface-hover`, selection `surface-selected` plus a 2 px blue inset on the first cell. Column visibility, sort and filters sync to the URL. Rows open a detail panel or page; they never expand inline to 300 px.
+13/18 text, one line per row with truncation and a title tooltip, left-aligned text and right-aligned numbers, sticky sentence-case header on `surface-subtle`, row hover `surface-hover` only on a row that opens something, selection `surface-selected` plus a 2 px blue inset on the first cell. Column visibility, sort and filters sync to the URL. Rows open a detail panel or page; they never expand inline to 300 px.
+
+Every table renders through `src/components/ui/table.tsx`; there are no hand-built tables. The frame is a size container: each column names the container size it drops below (`hide="3xl"`), lowest priority first, so a table fits its pane at any width and nothing scrolls sideways. A table scrolls sideways only when the user widened it on purpose (AI run detail on Activity, optional columns on RFPs). `scroll="pane"` makes the frame the pane's scroller so the header stays put; `inset="page"` lines the first and last columns up with the page gutter.
 
 ## Motion
 

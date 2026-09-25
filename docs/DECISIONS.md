@@ -533,9 +533,46 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Background jobs.** When a job finishes, the shell refreshes the page, because a job writes after its action returned.
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
 
+## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
+- **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
+- **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
+- **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
+- **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
+- **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
+
+
+## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
+- **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
+- **What.** A person sets them up in Settings › Agents. Each live key gets one wake address and any of seven playbooks (`lib/agent/playbooks.ts`):
+  - Brief me each morning: a weekday time you pick.
+  - Look at each new RFP: `intake_event.created`.
+  - Draft once we pursue: `bid_decision.recorded`.
+  - Use each expert reply: `sme_question.answered`.
+  - Fix what a reviewer sends back: `response_item.sent_back`.
+  - Carry on after I decide: `agent_request.decided`, for that agent's own requests only.
+  - Chase late expert questions: `sme_question.overdue`.
+- **How a playbook works.** Each playbook is the TSI way of doing that job, written for an agent. Every one ends with `ask_person` for anything on the always-human list. The same texts are served as the MCP server's prompts.
+- **Waking.** Once a minute (`lib/agent/ticker.ts`, started from `instrumentation.ts`, and only while `AGENT_ACCESS=on`):
+  - Due schedules become one delivery each.
+  - New log events become one delivery per routine, holding up to 20 events. Events more than a day old don't wake anyone.
+  - The routine cursor starts at the moment a routine is turned on, and it keeps moving while there is no address, so nothing old is replayed.
+- **Delivery.** Deliveries sit in the `agent_deliveries` outbox and are posted by `lib/agent/deliver.ts`. There are two formats:
+  - Signed JSON to an https address. The signature is `X-RFX-Signature: v1=` followed by the HMAC-SHA256 of the timestamp, a dot and the body, using a `whsec_` secret shown once.
+  - A Claude routine's API trigger (`api.anthropic.com/.../routines/trig_…/fire`, with the routine's own token). This sends a short `text` that the routine reads as untrusted context.
+- **What a delivery carries.** Event names, ids and links only, never buyer or answer text. The agent reads the rest through its key, within its lanes.
+- **Guards on posting.**
+  - No redirects are followed, and every post opens a fresh connection that may reach only a public address. The check runs at connect time.
+  - Retries come at 1, 5, 30 and 120 minutes. A 4xx other than 408 or 429 stops at once.
+  - Posts are capped at 20 per address per hour.
+  - A 401 or 404, or 20 failures in a row, turn the address off until a person saves it again.
+  - A revoked key or a removed address drops what is pending.
+- **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
+- **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
+- Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
+
 ## D-102 · 2026-09-25 · The buyer Q&A log (M18, roadmap G2; second part of D-032)
 - **Why.** Questions to the buyer lived in email. Nobody could see what TSI had asked, what the buyer had answered, or which drafted answer an answer changed. D-032 said the log needed its own table.
-- **Table.** `buyer_questions` (migration 0019): the question, the RFP question it is about (optional), draft → sent → answered, or withdrawn, with who and when at each step, and the file the answer came in when it came in an addendum. Five event types: `buyer_question.drafted`, `.edited`, `.sent`, `.answered`, `.withdrawn`. A dropped question stays on the record.
+- **Table.** `buyer_questions` (migration 0014): the question, the RFP question it is about (optional), draft → sent → answered, or withdrawn, with who and when at each step, and the file the answer came in when it came in an addendum. Five event types: `buyer_question.drafted`, `.edited`, `.sent`, `.answered`, `.withdrawn`. A dropped question stays on the record.
 - **Nothing sends.** A person copies the questions as one numbered list (each line names the RFP's question number), sends them the way the RFP asks and marks them sent. The wording is fixed once sent. An answer recorded for a draft counts it as sent, since it went out some other way.
 - **Where it shows.** Write has "Ask the buyer" on each question until the questions deadline passes, and the question's own lines say what was asked and what the buyer answered. The RFP gets a fourth view, Q&A (`/rfps/[id]/qa`): to send, waiting on the buyer, answered, and the addenda with who checked them (D-032). The RFP drawer says where the questions stand. Today has `send_buyer_questions`, due by the questions deadline and a deadline risk inside three days, and `waiting_buyer` under Waiting on others.
 - **An answer that changes a draft.** Recording an answer about a question with a drafted answer offers to send that answer back, with the buyer's words as the reason, as a checked addendum does.

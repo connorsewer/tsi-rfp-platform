@@ -1009,3 +1009,72 @@ export const agent_requests = sqliteTable(
   },
   (t) => [index("agent_requests_status_idx").on(t.status, t.created_at)],
 );
+
+/**
+ * D-103. Where an agent is woken: one address per key, set by a person. The platform posts a
+ * short signed note (ids and links, never buyer or answer text) and the agent does the work
+ * through its key. The signing secret and a Claude routine token are stored so each post can
+ * be signed; the page shows only their first characters.
+ */
+export const agent_hooks = sqliteTable("agent_hooks", {
+  hook_id: uuid().primaryKey(),
+  key_id: text().notNull().unique(),
+  url: text().notNull(),
+  format: text({ enum: E.AGENT_HOOK_FORMAT }).notNull(),
+  secret: text().notNull(),
+  token: text(),
+  created_by: text().notNull(),
+  created_at: now().notNull(),
+  /** Failed posts in a row. Twenty turn the address off until a person saves it again. */
+  failures: integer().notNull().default(0),
+  disabled_at: text(),
+  disabled_reason: text(),
+  last_delivery_at: text(),
+  last_status: text(),
+});
+
+/**
+ * D-103. A playbook an agent runs when something wakes it: a time of day, or an event in the
+ * log after `cursor_sequence`. One per key and playbook.
+ */
+export const agent_routines = sqliteTable(
+  "agent_routines",
+  {
+    routine_id: uuid().primaryKey(),
+    key_id: text().notNull(),
+    playbook: text({ enum: E.AGENT_PLAYBOOK }).notNull(),
+    wake_on: text({ enum: E.AGENT_WAKE_EVENT }).notNull(),
+    /** Scheduled routines: wall-clock time in the TSI zone ("07:30") and ISO weekdays (1 = Monday). */
+    at_time: text(),
+    days: json<number[]>(),
+    next_fire_at: text(),
+    /** Event routines: the last workflow event sequence already looked at. */
+    cursor_sequence: integer(),
+    created_by: text().notNull(),
+    created_at: now().notNull(),
+    last_fired_at: text(),
+  },
+  (t) => [uniqueIndex("agent_routines_key_playbook_idx").on(t.key_id, t.playbook)],
+);
+
+/** D-103. The outbox: each wake-up waits here until its post succeeds or runs out of tries. */
+export const agent_deliveries = sqliteTable(
+  "agent_deliveries",
+  {
+    delivery_id: uuid().primaryKey(),
+    hook_id: text().notNull(),
+    key_id: text().notNull(),
+    routine_id: text(),
+    playbook: text({ enum: E.AGENT_PLAYBOOK }),
+    /** One wake-up per routine and cause, so a restart can't send it twice. */
+    dedupe_key: text().notNull().unique(),
+    payload: json<Record<string, unknown>>().notNull(),
+    status: text({ enum: E.AGENT_DELIVERY_STATUS }).notNull().default("pending"),
+    attempts: integer().notNull().default(0),
+    next_attempt_at: text().notNull(),
+    last_status: text(),
+    created_at: now().notNull(),
+    sent_at: text(),
+  },
+  (t) => [index("agent_deliveries_due_idx").on(t.status, t.next_attempt_at)],
+);
