@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { setRestricted } from "@/lib/library/restricted";
 import os from "node:os";
 import path from "node:path";
 import { Document, ImageRun, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
@@ -446,6 +447,9 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       expect(byRef.get("aaa111")!.metadata.alternate_questions).toBe("Healthcare - What is your company address?");
       expect(byRef.get("aaa111")!.content_text_or_reference).toBe("500 Virginia Drive, Fort Washington, PA");
       expect(byRef.get("ref777")!.trust_status).toBe("stale");
+      // D-141: an older client reference starts restricted; a plain answer doesn't.
+      expect(byRef.get("ref777")!.metadata.restricted).toMatchObject({ reasons: ["client_contacts"], by: "retrieve.import" });
+      expect(byRef.get("aaa111")!.metadata.restricted).toBeUndefined();
       // Only in the 3x doc: deleted or replaced in Responsive.
       expect(byRef.get("zzz999")!.trust_status).toBe("archived");
       expect(byRef.get("zzz999")!.metadata.not_in_export).toBeTruthy();
@@ -453,8 +457,13 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
 
       // A reviewed answer the export drops is flagged, never archived. Rerun is stable.
       db.update(content_items).set({ trust_status: "review_needed" }).where(eq(content_items.origin_ref, "zzz999")).run();
+      // A person's restricted mark, and a lifted one, outlast a re-import (D-141).
+      setRestricted(db, { content_item_id: byRef.get("aaa111")!.content_item_id, restricted: true, reasons: ["registration_ids"], actor_id: "nikki.parker" });
+      setRestricted(db, { content_item_id: byRef.get("ref777")!.content_item_id, restricted: false, actor_id: "nikki.parker" });
       const again = await importAll(db, { ...src, libraryDoc: library3x, responsiveDocs: [exportDir], kbWiki: path.join(dir, "no-wiki"), skipMissing: true });
       expect(again.by_origin).toEqual(counts.by_origin);
+      expect(db.select().from(content_items).where(eq(content_items.origin_ref, "aaa111")).get()!.metadata.restricted).toMatchObject({ reasons: ["registration_ids"], by: "nikki.parker" });
+      expect(db.select().from(content_items).where(eq(content_items.origin_ref, "ref777")).get()!.metadata.restricted).toBeUndefined();
       expect(db.select().from(content_items).where(eq(content_items.origin_ref, "zzz999")).get()!.trust_status).toBe("review_needed");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });

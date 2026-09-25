@@ -183,9 +183,12 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
   const current = existingId ? (st.current.get(id) as CurrentRow) : null;
   // Words a person edited in the app (library/edit.ts) outrank the source file's; the rest still refreshes.
   const edited = current ? (JSON.parse(current.metadata || "{}") as { edited_in_app?: unknown }).edited_in_app : undefined;
-  const source = keepAppReview(
-    keepSetInApp(
-      edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+  const source = keepRestricted(
+    keepAppReview(
+      keepSetInApp(
+        edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+        current,
+      ),
       current,
     ),
     current,
@@ -245,6 +248,15 @@ type CurrentRow = {
  * source row must not wind them back or blank them. The newer review wins, and its recheck
  * date with it; a side with no recheck date borrows the other's.
  */
+/** D-141. A person's restricted mark (or lifting it) outranks the source file; an older client reference starts restricted. */
+function keepRestricted(row: ContentRow, current: CurrentRow | null): ContentRow {
+  const was = current ? (JSON.parse(current.metadata || "{}") as { restricted?: unknown; restricted_lifted?: unknown }) : null;
+  if (was?.restricted) return { ...row, metadata: { ...row.metadata, restricted: was.restricted } };
+  if (was?.restricted_lifted) return { ...row, metadata: { ...row.metadata, restricted_lifted: was.restricted_lifted } };
+  if (!row.metadata.older_reference) return row;
+  return { ...row, metadata: { ...row.metadata, restricted: { reasons: ["client_contacts"], by: "retrieve.import", at: new Date().toISOString() } } };
+}
+
 function keepAppReview(row: ContentRow, current: CurrentRow | null): ContentRow {
   if (!current?.last_reviewed_at) return row;
   const sourceNewer = !!row.last_reviewed_at && row.last_reviewed_at.slice(0, 10) > current.last_reviewed_at.slice(0, 10);

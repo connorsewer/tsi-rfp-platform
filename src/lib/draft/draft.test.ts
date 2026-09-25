@@ -20,6 +20,8 @@ import { summaryKind, summaryTooSoon } from "./summary";
 import { expertReplyId } from "@/lib/retrieve/expert-replies";
 import { trustFlags } from "@/lib/governance/trust";
 import { loadEvidence } from "@/lib/evidence/load";
+import { setRestricted } from "@/lib/library/restricted";
+import { answerDetail } from "@/lib/write/answers";
 
 
 const SOURCES = [
@@ -280,6 +282,30 @@ describe("draftResponse", () => {
     const result = await draftResponse(db, stubGateway({ profile: { ...PROFILE, promise_risk: 0.4 } }), { rfp_id, requirement_id, correlation_id: "c1" });
     expect(result.response_item!.status).toBe("needs_domain_review");
     expect(result.response_item!.required_domain_reviews).toContain("ops_or_legal_review");
+  });
+});
+
+describe("restricted library entries (D-141)", () => {
+  it("lets the drafter cite one, tells it why, and labels the draft for the reviewer", async () => {
+    const { db, rfp_id, requirement_id, content_ids } = seed();
+    expect(setRestricted(db, { content_item_id: content_ids[0], restricted: true, reasons: ["client_contacts"], actor_id: "nikki.parker" }).ok).toBe(true);
+    const gw = stubGateway();
+    const result = await draftResponse(db, gw, { rfp_id, requirement_id, correlation_id: "c1" });
+    const row = result.response_item!;
+    expect(row.source_content_item_ids).toContain(content_ids[0]);
+
+    const input = gw.inputs.at(-1) as { source_standing: Array<{ id: string; restricted?: string }> };
+    expect(input.source_standing.find((s) => s.id === content_ids[0])?.restricted).toBe("a client reference with named contacts");
+    expect(input.source_standing.filter((s) => s.restricted)).toHaveLength(1);
+
+    const flags = trustFlags(db, row).filter((f) => f.kind === "restricted_source");
+    expect(flags).toEqual([expect.objectContaining({ verdict: "amber", source_id: content_ids[0], detail: expect.stringMatching(/restricted library entry: a client reference with named contacts/) })]);
+    expect(answerDetail(db, rfp_id, requirement_id)!.item!.restricted).toEqual([expect.objectContaining({ id: content_ids[0], words: "a client reference with named contacts" })]);
+
+    // Lifted: the label goes with it, read live.
+    setRestricted(db, { content_item_id: content_ids[0], restricted: false, actor_id: "nikki.parker" });
+    expect(trustFlags(db, row).some((f) => f.kind === "restricted_source")).toBe(false);
+    expect(answerDetail(db, rfp_id, requirement_id)!.item!.restricted).toEqual([]);
   });
 });
 

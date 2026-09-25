@@ -26,6 +26,8 @@ export interface ContentRetrievalAndResponseDraftInput {
     written_for_this_requirement?: true;
     conditions?: string;
     written_for_one_client?: true;
+    /** D-141: the entry is restricted (a client reference with named contacts, registration numbers). */
+    restricted?: string;
   }>;
   /**
    * D-114. What the team knows about this bid (draft/bid-context.ts). Fenced like the solicitation:
@@ -62,7 +64,7 @@ export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.3.0",
+  version: "1.4.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -78,6 +80,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
+          "A source marked restricted in source_standing holds client contacts, TSI's registration numbers or a competitor's name. Use it only where this requirement asks for what it holds (client references, past clients, those numbers); otherwise leave it out. Never copy a person's email or phone number unless the requirement asks for reference contacts. A reviewer is told every time a draft cites one.",
           "kickoff_answer and win_themes segments say how TSI is positioning this bid: let them shape emphasis, order and wording where they fit this requirement, in the buyer's own terms. They are not sources: never cite them, and state nothing from them as fact that the retrieved sources don't back.",
           "buyer_answer segments are the buyer's own clarifications. Where one bears on this requirement, answer what it clarifies and never contradict it; one marked this_question outranks your own reading of the requirement.",
           "When a current_answer segment is present, write its next version rather than a new answer: change what the revision_note segments ask for and keep everything else, including its wording, formatting marks and [id] citations wherever the retrieved sources still back them. A note over the character limit asks for the same answer, shorter, losing the least important detail first.",

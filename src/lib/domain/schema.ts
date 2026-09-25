@@ -711,7 +711,7 @@ export const fact_links = sqliteTable(
 // -------------------------------------------------------------- response
 
 export type GovernanceFlag = {
-  kind: "number_check" | "d3_certification" | "trust_status" | "promise_expansion" | "citation_check";
+  kind: "number_check" | "d3_certification" | "trust_status" | "promise_expansion" | "citation_check" | "restricted_source";
   verdict: "green" | "amber" | "red" | "blocked";
   claim_text: string;
   detail: string;

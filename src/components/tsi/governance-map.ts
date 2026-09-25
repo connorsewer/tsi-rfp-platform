@@ -127,6 +127,7 @@ export function encodeFlag(flag: { kind: string; verdict: string }): GovEncoding
   if (flag.kind === "number_check") return encode("number_check", flag.verdict);
   if (flag.kind === "citation_check") return encode("citation", flag.verdict);
   if (flag.kind === "trust_status") return flag.verdict === "green" ? TRUST_ENCODING.approved_trusted : TRUST_ENCODING.imported_unreviewed;
+  if (flag.kind === "restricted_source") return E("unverified", "Restricted", "lock");
   if (flag.kind === "promise_expansion") {
     return flag.verdict === "green" ? E("supports", "Within promise", "circle-check") : flag.verdict === "red" ? E("contradicts", "Expands promise", "circle-x") : E("unverified", "Check promise", "circle-dashed");
   }
