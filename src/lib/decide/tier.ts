@@ -224,7 +224,7 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
       actor_type: "user",
       reason: `${input.assigned_tier.replace(/_/g, " ")} tier assigned by ${assigned_by}.`,
       metadata: { support_tier_assignment_id: row.support_tier_assignment_id, override_flag },
-      patch: { support_tier: input.assigned_tier, next_action: "Generate and approve the project plan" },
+      patch: { support_tier: input.assigned_tier, next_action: "Confirm the plan" },
     });
   } else {
     // Re-assignment from `tier_assigned`: a new row, the same state, the tier updated.

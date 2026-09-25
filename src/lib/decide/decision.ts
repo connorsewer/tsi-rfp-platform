@@ -54,8 +54,8 @@ const DECISION_STATE: Record<PursuitDecision, (typeof E.DECISION_STATE)[number]>
 
 /** What happens after each decision. The form prefills it (audit D-05); the person can change it. */
 export const NEXT_ACTION: Record<PursuitDecision, string> = {
-  pursue: "Assign the support tier",
-  conditional_pursue: "Assign the support tier and settle the conditions",
+  pursue: "Confirm tier and plan",
+  conditional_pursue: "Confirm tier and plan, and settle the conditions",
   no_pursue: "Closed. Record the outcome if the issuer asks why.",
   needs_diligence: "Finish the diligence, then decide",
   park_pending_information: "Chase the missing information, then decide",

@@ -1,4 +1,5 @@
 import { ClockAlert } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
@@ -6,7 +7,6 @@ import { DecisionForm } from "@/components/decide/decision-form";
 import { ReviseDecision } from "@/components/decide/revise-decision";
 import { PreDecisionForm } from "@/components/decide/predecision-form";
 import { Lines, Plain, Quiet, Section } from "@/components/decide/section";
-import { TierForm } from "@/components/decide/tier-form";
 import { TrackRecordList } from "@/components/decide/track-record";
 import { WeightSliders } from "@/components/decide/weight-sliders";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -27,7 +27,9 @@ import { canRevise, NEXT_ACTION } from "@/lib/decide/decision";
 import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
-import { lossText, lossThemes, winningMaterial } from "@/lib/outcomes/lessons";
+import { planFor } from "@/lib/decide/plan";
+import { buttonVariants } from "@/components/ui/button";
+import { lossText, lossThemes, themesOfLoss, winningMaterial } from "@/lib/outcomes/lessons";
 import { readLossThemes } from "@/lib/outcomes/loss-judge";
 import { gateway } from "@/lib/ai-gateway/index";
 import { trackRecord } from "@/lib/outcomes/outcomes";
@@ -39,7 +41,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
-import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
+import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
 
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -78,12 +80,15 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const v = decisionView(db, rfp_id);
   if (!v) notFound();
   // Themes read every similar loss, not only the lines listed. One read of the track record (audit D-06).
+  // D-109: this list is also the opportunity radar's read here; the fit line stays on Intake, so Decide says it once.
   const all = trackRecord(db, rfp_id, Infinity);
   const record = { ...all, lines: all.lines.slice(0, 6) };
   const losses = all.lines.filter((l) => l.final_outcome === "lost");
   // D-040: Jev's themes, read when the loss was recorded (readLossOnRecord). The page only reads stored themes, so opening it spends nothing.
   const jev = await readLossThemes(db, gateway, losses.map(lossText), { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: false });
   const lessons = { lost: losses.length, themes: lossThemes(all, jev), material: winningMaterial(db, rfp_id) };
+  // AI plan 6.1: each listed loss says what it was lost on, by the same rules as the summary.
+  const themesByBid = Object.fromEntries(record.lines.filter((l) => l.final_outcome === "lost").map((l) => [l.rfp_id, themesOfLoss(l, jev)]));
   const terms = contractTerms(db, rfp_id);
   const last = lastBid(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
@@ -119,8 +124,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           action={generate}
         />
         <section aria-labelledby="track-record-h" className="flex flex-col gap-3">
-          <SectionHeading id="track-record-h" title="Track record" />
-          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lastBid={last} />
+          <SectionHeading id="track-record-h" title="Similar past bids" />
+          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
         </section>
       </PageFrame>
     );
@@ -145,6 +150,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const riskLines = factorLines("Risk", risk.risks);
   const sla = policy.decision.decision_sla_hours;
   const tierSuggested = tierRec?.recommendation.recommended_tier ?? pkg.recommended_support_tier;
+  const planDrafted = canAssignTier && planFor(db, rfp_id).milestones.length > 0;
+  const planRunning = canAssignTier && isJobLive(latestStepJob(db, rfp_id, "plan"));
   const now = new Date();
   const overdue = !final && !!pkg.decision_due_at && Date.parse(pkg.decision_due_at) < now.getTime();
 
@@ -275,10 +282,19 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
 
       {canAssignTier && (
         <section aria-labelledby="tier-h" className="flex flex-col gap-3 border-t border-border pt-5">
+          {/* AI plan 3.5: the tier is confirmed with the plan drafted for it, on Plan & assign. */}
           <h2 id="tier-h" className="text-title-sm font-semibold">
-            Assign the support tier
+            Confirm tier and plan
           </h2>
-          <TierForm rfpId={rfp_id} actorId={signed.actorId} recommendedTier={tierSuggested} submit={submitTierAssignment} />
+          <p className="text-table text-pretty">
+            Suggested: <span className="font-semibold">{label(tierSuggested)}</span>
+            <span className="text-muted-foreground">
+              {planDrafted ? ". The plan is drafted for it." : planRunning ? ". The plan is being drafted for it." : ". The plan isn't drafted yet."}
+            </span>
+          </p>
+          <Link href={`/rfps/${rfp_id}/plan#confirm-h`} className={cn(buttonVariants({ variant: planDrafted ? "default" : "outline" }), "w-fit")}>
+            {planDrafted ? "Confirm tier and plan" : "Open Plan & assign"}
+          </Link>
         </section>
       )}
     </>
@@ -456,8 +472,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               </div>
             </Section>
 
-            <Section n={9} id="s-track-record" title="Track record">
-              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lastBid={last} />
+            <Section n={9} id="s-track-record" title="Similar past bids">
+              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
             </Section>
 
             <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>

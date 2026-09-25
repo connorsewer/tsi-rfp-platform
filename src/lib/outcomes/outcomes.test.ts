@@ -38,7 +38,7 @@ function rfpWith(db: Db, name: string, issuer: string, answers: Array<{ sources:
 }
 
 const outcome = (db: Db, rfp_id: string, final: "won" | "lost", reason?: string) =>
-  recordOutcome(db, { rfp_id, deal_status: null, rfp_disposition: null, final_outcome: final, outcome_reason: reason, confirmed_by: "nikki.parker" });
+  recordOutcome(db, { rfp_id, deal_status: final === "won" ? "Won" : "Lost", rfp_disposition: null, final_outcome: final, outcome_reason: reason, confirmed_by: "nikki.parker" });
 
 describe("recordDebrief", () => {
   it("needs an outcome first, then records the notes with an event", () => {
@@ -149,8 +149,8 @@ describe("trackRecord and winRate", () => {
     const now = rfpWith(db, "SGI 2026 collections", "sgi ", [{ sources: [] }]).rfp;
 
     const t = trackRecord(db, now.rfp_id);
-    expect(t.issuer).toEqual({ won: 0, lost: 1, other: 0 });
-    expect(t.line_of_business).toEqual({ won: 1, lost: 1, other: 0 });
+    expect(t.issuer).toEqual({ won: 0, lost: 1 });
+    expect(t.line_of_business).toEqual({ won: 1, lost: 1 });
     expect(t.lines[0]).toMatchObject({ rfp_name: "SGI 2024 collections", same_issuer: true, what_to_change: "Price year two separately." });
     expect(t.lines.map((l) => l.rfp_name)).not.toContain("Unrelated HCRCM bid");
     expect(trackRecordSummary(t, "ARM")).toContain("Price year two separately.");

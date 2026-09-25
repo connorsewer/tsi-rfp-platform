@@ -1,7 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
-import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
+import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
 import { DecisionForm } from "@/components/decide/decision-form";
-import { TierForm } from "@/components/decide/tier-form";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { AuthorizationForm, ReceiptForm, SignOffFinalQaForm, StartFinalQaForm } from "@/components/submission/forms";
@@ -9,13 +8,16 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { AfterAct } from "@/components/tsi/human-act";
 import { ApproveDispatch, RecordAnswer } from "@/components/write/sme-questions";
-import { submitBidDecision, submitTierAssignment } from "@/app/rfps/[rfp_id]/decision/actions";
-import { submitPlanApproval } from "@/app/rfps/[rfp_id]/plan/actions";
+import { submitBidDecision } from "@/app/rfps/[rfp_id]/decision/actions";
+import { submitTierAndPlan } from "@/app/rfps/[rfp_id]/plan/actions";
 import { approveQuestionDispatch, recordQuestionAnswer } from "@/app/rfps/[rfp_id]/review/actions";
 import { submitAuthorization, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "@/app/rfps/[rfp_id]/submission/actions";
 import { NEXT_ACTION } from "@/lib/decide/decision";
 import { decisionView, factorLines } from "@/lib/decide/decision-view";
-import { planFor } from "@/lib/decide/plan";
+import { planFor, planTier } from "@/lib/decide/plan";
+import { kickoffAnswers } from "@/lib/decide/kickoff";
+import { latestStepJob } from "@/lib/chain/steps";
+import { isJobLive } from "@/lib/extract/jobs";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
@@ -115,19 +117,14 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
       );
     }
 
-    case "assign_tier": {
+    // AI plan 3.5: one act, the same form as Plan & assign. While the plan is drafted, the act opens the page.
+    case "assign_tier":
+    case "approve_plan": {
       const v = decisionView(db, rfpId);
       const suggested = v?.tierRec?.recommendation.recommended_tier ?? v?.pkg?.recommended_support_tier;
-      if (!v || !suggested) return null;
-      return (
-        <Context>
-          <TierForm rfpId={rfpId} actorId={actorId} actorName={actor} recommendedTier={suggested} submit={submitTierAssignment} />
-        </Context>
-      );
-    }
-
-    case "approve_plan": {
       const { milestones } = planFor(db, rfpId);
+      if (!v || !suggested || milestones.length === 0 || isJobLive(latestStepJob(db, rfpId, "plan"))) return null;
+      const tier = v.rfp.lifecycle_state === "tier_assigned" ? v.rfp.support_tier : null;
       return (
         <Context>
           <h3 className={H3}>Milestones</h3>
@@ -140,7 +137,15 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
             ))}
           </ol>
           <div className="border-t border-border pt-4">
-            <ApprovePlanForm rfpId={rfpId} actorId={actorId} actorName={actor} submit={submitPlanApproval} />
+            <ConfirmTierPlanForm
+              rfpId={rfpId}
+              actorName={actor}
+              recommendedTier={suggested}
+              plannedTier={planTier(db, rfpId) ?? tier}
+              assignedTier={tier}
+              held={!!kickoffAnswers(db, rfpId)}
+              submit={submitTierAndPlan}
+            />
           </div>
         </Context>
       );
@@ -234,8 +239,8 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
 /** What the Undo toast says once a stage form on Today records (D-100). */
 const RECORDED: Partial<Record<ActKind, string>> = {
   record_decision: "Pursue decision recorded",
-  assign_tier: "Tier assigned",
-  approve_plan: "Plan approved",
+  assign_tier: "Tier and plan confirmed",
+  approve_plan: "Tier and plan confirmed",
   approve_dispatch: "Question approved",
   waiting_sme: "Answer recorded",
   start_final_qa: "Final QA started",

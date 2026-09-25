@@ -418,41 +418,48 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         priority: "overdue_decision",
       });
     }
+    // AI plan 3.5: assign_tier and approve_plan are one act, "Confirm tier and plan", on Plan & assign.
+    // assign_tier is the pursued RFP with no tier recorded; approve_plan the one with a tier and a plan to approve.
     const tier = db.select({ id: support_tier_assignments.support_tier_assignment_id }).from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp.rfp_id)).get();
-    if (decision && (decision.decision === "pursue" || decision.decision === "conditional_pursue") && !tier) {
+    const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
+    const drafting = jobFor(rfp.rfp_id, "plan");
+    const planLine = (first: (typeof rfpMilestones)[number] | undefined) =>
+      drafting ? "The plan is being drafted for it." : first ? `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}.` : "The plan isn't drafted yet.";
+    if (decision && (decision.decision === "pursue" || decision.decision === "conditional_pursue") && !tier && rfp.lifecycle_state === "pursue_approved") {
       drafts.push({
         ...base,
         id: `assign_tier:${rfp.rfp_id}`,
         kind: "assign_tier",
-        title: "Assign a support tier",
+        title: "Confirm tier and plan",
         objectLabel: `${short} · ${label(decision.decision).toLowerCase()} recorded`,
         dueAt: blockerDue,
         dueLabel: null,
-        evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} The tier decides what the plan has to cover.`,
-        href: `${root}/decision`,
-        stage: "Triage › Decision",
+        evidenceSummary: `The pursue decision is recorded (${label(decision.decision).toLowerCase()}, ${actorName(decision.decision_owner_id, roster)}).${pkg ? ` The system suggests the ${label(pkg.recommended_support_tier).toLowerCase()} tier.` : ""} ${planLine(rfpMilestones[0])} The tier and the plan are confirmed together.`,
+        href: `${root}/plan#confirm-h`,
+        stage: "Plan & assign",
         formKind: "stage_form",
         priority: "overdue_decision",
+        running: drafting,
       });
     }
 
     // approve_plan
-    const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
-    if (rfp.lifecycle_state === "tier_assigned" && rfpMilestones.length > 0) {
+    if (rfp.lifecycle_state === "tier_assigned" && (rfpMilestones.length > 0 || drafting)) {
       const first = rfpMilestones[0];
       drafts.push({
         ...base,
         id: `approve_plan:${rfp.rfp_id}`,
         kind: "approve_plan",
-        title: "Approve the plan",
-        objectLabel: `${short} · ${count(rfpMilestones.length, "milestone")}`,
-        dueAt: first.planned_at,
+        title: "Confirm tier and plan",
+        objectLabel: `${short} · ${rfp.support_tier ? `${label(rfp.support_tier).toLowerCase()} tier` : count(rfpMilestones.length, "milestone")}`,
+        dueAt: first?.planned_at ?? blockerDue,
         dueLabel: null,
-        evidenceSummary: `The plan has ${count(rfpMilestones.length, "milestone")}, starting with ${lowerFirst(first.title)} on ${shortDate(first.planned_at)}. It isn't the plan of record until a person approves it.`,
-        href: `${root}/plan`,
+        evidenceSummary: `${planLine(first)} It isn't the plan of record until a person confirms it.`,
+        href: `${root}/plan#confirm-h`,
         stage: "Plan & assign",
         formKind: "stage_form",
         priority: "milestone_delay",
+        running: drafting,
       });
     }
 
