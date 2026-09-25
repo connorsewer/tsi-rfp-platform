@@ -92,13 +92,6 @@
       "when": 1790293789210,
       "tag": "0012_rfx_type",
       "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "6",
-      "when": 1790302009343,
-      "tag": "0013_shipped_response_items",
-      "breakpoints": true
     }
   ]
 }
