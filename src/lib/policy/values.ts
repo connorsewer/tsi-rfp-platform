@@ -15,7 +15,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 type Entry = PolicyValue<unknown>;
 
 /** What the code proposed, kept before any row is laid over it, so Reset can put it back. */
-const PROPOSED = new Map(policyEntries().map(({ path, entry }) => [path, { value: structuredClone(entry.value), status: entry.status }]));
+const PROPOSED = new Map(policyEntries().map(({ path, entry }) => [path, { value: structuredClone(entry.value), status: entry.status, approved_by: entry.approved_by, approved_at: entry.approved_at }]));
 
 function entryAt(path: string): Entry | null {
   const [group, key] = path.split(".");
@@ -79,8 +79,9 @@ function lay(path: string, row: { value_json: unknown; approved_by: string; appr
   if (!entry || !proposed) return;
   entry.value = row && row.value_json != null ? structuredClone(row.value_json) : structuredClone(proposed.value);
   entry.status = row ? "approved" : proposed.status;
-  entry.approved_by = row?.approved_by;
-  entry.approved_at = row?.approved_at;
+  // A value approved in code (config/policy.ts `approved`) keeps that record until a row replaces it.
+  entry.approved_by = row?.approved_by ?? proposed.approved_by;
+  entry.approved_at = row?.approved_at ?? proposed.approved_at;
   entry.approved_note = row?.note ?? null;
 }
 

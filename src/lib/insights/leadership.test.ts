@@ -123,6 +123,20 @@ describe("leadershipInsights", () => {
     expect(r.win).toMatchObject({ won: 2, lost: 1, other: 1 });
   });
 
+  it("counts only settled outcomes in the win rate and the quarters (audit M7)", () => {
+    const db = openDb(":memory:");
+    const a = rfp(db, "A", "won_closed");
+    const b = rfp(db, "B", "awaiting_outcome");
+    const c = rfp(db, "C", "awaiting_outcome");
+    outcome(db, a.rfp_id, "won", "2026-08-01T00:00:00Z");
+    // Recorded in the app, still waiting on the CRM, and an open mismatch: neither counts yet.
+    db.insert(outcome_records).values({ rfp_id: b.rfp_id, final_outcome: "won", reconciliation_status: "pending_confirmation", confirmed_by: "nikki.parker", confirmed_at: "2026-08-02T00:00:00Z" }).run();
+    db.insert(outcome_records).values({ rfp_id: c.rfp_id, final_outcome: "lost", reconciliation_status: "mismatch", confirmed_by: "nikki.parker", confirmed_at: "2026-08-03T00:00:00Z" }).run();
+    const r = leadershipInsights(db, NOW);
+    expect(r.win).toMatchObject({ won: 1, lost: 0, unsettled: 2, rate: 1 });
+    expect(r.quarters.at(-1)).toEqual({ label: "Q3 2026", won: 1, lost: 0 });
+  });
+
   it("measures intake to first submission receipt over the last year", () => {
     const db = openDb(":memory:");
     const intake = db
