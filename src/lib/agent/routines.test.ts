@@ -1,0 +1,486 @@
+import { createHmac } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { deliverDue, isPrivateAddress, postJson, routineText, type Poster } from "./deliver";
+import { createAgentKey, revokeAgentKey } from "./keys";
+import { READ_OPS } from "./ops";
+import { PLAYBOOKS } from "./playbooks";
+import { fileRequest, decideRequest } from "./requests";
+import { nextFireAt, runRoutines, sendTest, setHook, setRoutine, type WakePayload } from "./routines";
+
+const env = { NODE_ENV: "test", APP_URL: "https://rfx.example.com" };
+const ROUTINE_URL = "https://api.anthropic.com/v1/claude_code/routines/trig_01ABCdef/fire";
+const ROUTINE_TOKEN = "sk-ant-oat01-" + "x".repeat(40);
+
+function setup(name = "connor-claude") {
+  const db = openDb(":memory:");
+  const made = createAgentKey(db, {
+    name,
+    on_behalf_of: "nikki.parker",
+    lanes: ["propose", "ask"],
+    daily_cap_usd: 1,
+    days: 7,
+    created_by: "nikki.parker",
+  });
+  if (!made.ok) throw new Error(made.error);
+  return { db, key: made.row };
+}
+
+function logEvent(db: Db, event_type: (typeof S.workflow_events.$inferInsert)["event_type"], extra: Partial<typeof S.workflow_events.$inferInsert> = {}) {
+  db.insert(S.workflow_events)
+    .values({
+      correlation_id: "t",
+      event_type,
+      actor_type: "user",
+      actor_id: "nikki.parker",
+      ...extra,
+    })
+    .run();
+}
+
+/** A poster that records what it was asked to send and answers with the given statuses in turn. */
+function recorder(...statuses: Array<number | null>) {
+  const calls: Array<{
+    url: string;
+    headers: Record<string, string>;
+    body: string;
+  }> = [];
+  const post: Poster = async (url, headers, body) => {
+    calls.push({ url, headers, body });
+    const status = statuses.length > 1 ? statuses.shift()! : statuses[0];
+    return status === null ? { status: null, error: "timed out" } : { status };
+  };
+  return { calls, post };
+}
+
+describe("wake addresses (D-103)", () => {
+  it("takes https or a Claude routine trigger, and returns a signing secret once", () => {
+    const { db, key } = setup();
+    expect(
+      setHook(
+        db,
+        {
+          key_id: key.key_id,
+          url: "http://agent.example.com/wake",
+          format: "signed_json",
+          actor_id: "nikki.parker",
+        },
+        env,
+      ),
+    ).toMatchObject({ ok: false });
+    expect(
+      setHook(
+        db,
+        {
+          key_id: key.key_id,
+          url: "https://u:p@agent.example.com/",
+          format: "signed_json",
+          actor_id: "nikki.parker",
+        },
+        env,
+      ),
+    ).toMatchObject({ ok: false });
+    expect(
+      setHook(
+        db,
+        {
+          key_id: key.key_id,
+          url: "https://evil.example.com/fire",
+          format: "claude_routine",
+          token: ROUTINE_TOKEN,
+          actor_id: "nikki.parker",
+        },
+        env,
+      ),
+    ).toMatchObject({ ok: false });
+    expect(
+      setHook(
+        db,
+        {
+          key_id: key.key_id,
+          url: ROUTINE_URL,
+          format: "claude_routine",
+          token: "nope",
+          actor_id: "nikki.parker",
+        },
+        env,
+      ),
+    ).toMatchObject({ ok: false });
+    expect(
+      setHook(
+        db,
+        {
+          key_id: key.key_id,
+          url: "http://localhost:9999/wake",
+          format: "signed_json",
+          actor_id: "nikki.parker",
+        },
+        { NODE_ENV: "production" },
+      ),
+    ).toMatchObject({ ok: false });
+
+    const signed = setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: "https://agent.example.com/wake",
+        format: "signed_json",
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    if (!signed.ok) throw new Error(signed.error);
+    expect(signed.secret).toMatch(/^whsec_/);
+    const routine = setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: ROUTINE_URL,
+        format: "claude_routine",
+        token: ROUTINE_TOKEN,
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    expect(routine).toMatchObject({
+      ok: true,
+      secret: null,
+      hook: { format: "claude_routine", failures: 0 },
+    });
+    // Saving again without the token keeps it.
+    expect(
+      setHook(
+        db,
+        {
+          key_id: key.key_id,
+          url: ROUTINE_URL,
+          format: "claude_routine",
+          actor_id: "nikki.parker",
+        },
+        env,
+      ),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("refuses private addresses", () => {
+    for (const ip of ["127.0.0.1", "10.2.3.4", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:10.0.0.1"])
+      expect(isPrivateAddress(ip), ip).toBe(true);
+    for (const ip of ["8.8.8.8", "172.32.0.1", "2606:4700::1111"]) expect(isPrivateAddress(ip), ip).toBe(false);
+  });
+
+  it("won't connect to a name that resolves privately", async () => {
+    const res = await postJson("http://localhost:9/wake", {}, "{}", false);
+    expect(res).toEqual({ status: null, error: "private address refused" });
+  });
+});
+
+describe("routines (D-103)", () => {
+  it("fires a schedule once at its time in TSI time, and moves on", () => {
+    const { db, key } = setup();
+    setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: "https://agent.example.com/wake",
+        format: "signed_json",
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    // Friday 2026-09-25 at 06:00 in New York.
+    const friday6 = new Date("2026-09-25T10:00:00Z");
+    const set = setRoutine(
+      db,
+      {
+        key_id: key.key_id,
+        playbook: "morning_brief",
+        at_time: "07:30",
+        days: [1, 2, 3, 4, 5],
+        actor_id: "nikki.parker",
+      },
+      friday6,
+    );
+    if (!set.ok) throw new Error(set.error);
+    expect(set.routine.next_fire_at).toBe("2026-09-25T11:30:00.000Z");
+    expect(runRoutines(db, friday6, env).queued).toBe(0);
+    const at = new Date("2026-09-25T11:30:30Z");
+    expect(runRoutines(db, at, env).queued).toBe(1);
+    expect(runRoutines(db, at, env).queued).toBe(0);
+    const row = db.select().from(S.agent_routines).get()!;
+    // The weekend is skipped: next is Monday 07:30.
+    expect(row.next_fire_at).toBe("2026-09-28T11:30:00.000Z");
+    const d = db.select().from(S.agent_deliveries).get()!;
+    const p = d.payload as WakePayload;
+    expect(p).toMatchObject({
+      type: "rfx.wake",
+      agent: "connor-claude",
+      on_behalf_of: "nikki.parker",
+      sent_for: "schedule",
+      playbook: { name: "morning_brief" },
+      links: { app: "https://rfx.example.com/today" },
+    });
+  });
+
+  it("reads the wall clock across the fall change", () => {
+    // 1 November 2026: New York falls back. 07:30 that Sunday is 12:30Z.
+    expect(nextFireAt("07:30", [7], new Date("2026-10-31T12:00:00Z"))?.toISOString()).toBe("2026-11-01T12:30:00.000Z");
+    expect(nextFireAt("07:30", [], new Date())).toBeNull();
+  });
+
+  it("wakes on new events only, batched, and only for the agent's own requests", () => {
+    const { db, key } = setup();
+    setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: "https://agent.example.com/wake",
+        format: "signed_json",
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    logEvent(db, "intake_event.created", {
+      related_object_type: "intake_event",
+      related_object_id: "old",
+    });
+    setRoutine(db, {
+      key_id: key.key_id,
+      playbook: "triage_intake",
+      actor_id: "nikki.parker",
+    });
+    setRoutine(db, {
+      key_id: key.key_id,
+      playbook: "carry_on",
+      actor_id: "nikki.parker",
+    });
+    expect(runRoutines(db, new Date(), env).queued).toBe(0);
+
+    logEvent(db, "intake_event.created", {
+      related_object_type: "intake_event",
+      related_object_id: "new-1",
+    });
+    logEvent(db, "intake_event.created", {
+      related_object_type: "intake_event",
+      related_object_id: "new-2",
+    });
+    const other = fileRequest(db, {
+      agent_name: "someone-else",
+      on_behalf_of: "nikki.parker",
+      kind: "other",
+      summary: "not yours",
+    });
+    if (!other.ok) throw new Error(other.error);
+    decideRequest(db, {
+      request_id: other.request.request_id,
+      actor_id: "nikki.parker",
+      decision: "done",
+    });
+    expect(runRoutines(db, new Date(), env).queued).toBe(1);
+    const [d] = db.select().from(S.agent_deliveries).all();
+    expect((d.payload as WakePayload).events.map((e) => e.object_id)).toEqual(["new-1", "new-2"]);
+    expect((d.payload as WakePayload).events[0].label).toBe("Intake item received");
+
+    const mine = fileRequest(db, {
+      agent_name: "connor-claude",
+      on_behalf_of: "nikki.parker",
+      kind: "other",
+      summary: "mine",
+    });
+    if (!mine.ok) throw new Error(mine.error);
+    decideRequest(db, {
+      request_id: mine.request.request_id,
+      actor_id: "nikki.parker",
+      decision: "decline",
+    });
+    expect(runRoutines(db, new Date(), env).queued).toBe(1);
+    expect(db.select().from(S.agent_deliveries).where(eq(S.agent_deliveries.playbook, "carry_on")).all()).toHaveLength(1);
+  });
+
+  it("moves routines forward without an address, so adding one later doesn't replay the past", () => {
+    const { db, key } = setup();
+    setRoutine(db, {
+      key_id: key.key_id,
+      playbook: "triage_intake",
+      actor_id: "nikki.parker",
+    });
+    logEvent(db, "intake_event.created");
+    expect(runRoutines(db, new Date(), env).queued).toBe(0);
+    setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: "https://agent.example.com/wake",
+        format: "signed_json",
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    expect(runRoutines(db, new Date(), env).queued).toBe(0);
+  });
+
+  it("offers every playbook as a routine and never an always-human act", () => {
+    expect(PLAYBOOKS.map((p) => p.playbook)).toEqual(["morning_brief", "triage_intake", "start_drafting", "fold_in_reply", "redraft_sent_back", "carry_on", "chase_experts"]);
+    for (const p of PLAYBOOKS) expect(p.instructions).toMatch(/ask_person/);
+    expect(READ_OPS.map((o) => o.name)).toContain("my_routines");
+  });
+});
+
+describe("delivery (D-103)", () => {
+  it("signs a JSON wake-up the receiver can check", async () => {
+    const { db, key } = setup();
+    const hook = setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: "https://agent.example.com/wake",
+        format: "signed_json",
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    if (!hook.ok) throw new Error(hook.error);
+    sendTest(db, key.key_id, new Date(), env);
+    const { calls, post } = recorder(204);
+    expect(await deliverDue(db, new Date(), post, env)).toEqual({
+      sent: 1,
+      failed: 0,
+    });
+    const { headers, body } = calls[0];
+    const expected = "v1=" + createHmac("sha256", hook.secret!).update(`${headers["x-rfx-timestamp"]}.${body}`).digest("hex");
+    expect(headers["x-rfx-signature"]).toBe(expected);
+    expect(JSON.parse(body)).toMatchObject({
+      type: "rfx.wake",
+      test: true,
+      playbook: null,
+    });
+    expect(db.select().from(S.agent_deliveries).get()).toMatchObject({
+      status: "sent",
+      attempts: 1,
+      last_status: "204",
+    });
+  });
+
+  it("fires a Claude routine with its token and a short text", async () => {
+    const { db, key } = setup();
+    setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: ROUTINE_URL,
+        format: "claude_routine",
+        token: ROUTINE_TOKEN,
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    setRoutine(db, {
+      key_id: key.key_id,
+      playbook: "triage_intake",
+      actor_id: "nikki.parker",
+    });
+    logEvent(db, "intake_event.created", {
+      rfp_id: "rfp-1",
+      related_object_type: "intake_event",
+      related_object_id: "ie-1",
+    });
+    runRoutines(db, new Date(), env);
+    const { calls, post } = recorder(200);
+    await deliverDue(db, new Date(), post, env);
+    expect(calls[0].url).toBe(ROUTINE_URL);
+    expect(calls[0].headers).toMatchObject({
+      authorization: `Bearer ${ROUTINE_TOKEN}`,
+      "anthropic-version": "2023-06-01",
+    });
+    const text = JSON.parse(calls[0].body).text as string;
+    expect(text).toContain("Look at each new RFP");
+    expect(text).toContain("Intake item received");
+    expect(text).toContain("RFP rfp-1");
+  });
+
+  it("retries a server error, gives up on a bad token and turns the address off", async () => {
+    const { db, key } = setup();
+    setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: ROUTINE_URL,
+        format: "claude_routine",
+        token: ROUTINE_TOKEN,
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    sendTest(db, key.key_id, new Date(), env);
+    const t0 = new Date();
+    const first = recorder(503);
+    await deliverDue(db, t0, first.post, env);
+    expect(db.select().from(S.agent_deliveries).get()).toMatchObject({
+      status: "pending",
+      attempts: 1,
+      last_status: "503",
+    });
+    // Not due again until the first retry interval passes.
+    await deliverDue(db, new Date(t0.getTime() + 30_000), first.post, env);
+    expect(first.calls).toHaveLength(1);
+    const second = recorder(401);
+    await deliverDue(db, new Date(t0.getTime() + 61_000), second.post, env);
+    expect(db.select().from(S.agent_deliveries).get()).toMatchObject({
+      status: "failed",
+      attempts: 2,
+      last_status: "401",
+    });
+    expect(db.select().from(S.agent_hooks).get()?.disabled_at).toBeTruthy();
+    expect(sendTest(db, key.key_id, new Date(), env).ok).toBe(false);
+  });
+
+  it("drops a wake-up once the key is revoked", async () => {
+    const { db, key } = setup();
+    setHook(
+      db,
+      {
+        key_id: key.key_id,
+        url: "https://agent.example.com/wake",
+        format: "signed_json",
+        actor_id: "nikki.parker",
+      },
+      env,
+    );
+    sendTest(db, key.key_id, new Date(), env);
+    revokeAgentKey(db, key.key_id, "nikki.parker");
+    const { calls, post } = recorder(200);
+    await deliverDue(db, new Date(), post, env);
+    expect(calls).toHaveLength(0);
+    expect(db.select().from(S.agent_deliveries).get()).toMatchObject({
+      status: "failed",
+      last_status: "key not live",
+    });
+  });
+
+  it("carries no buyer or answer text", () => {
+    const text = routineText({
+      type: "rfx.wake",
+      delivery_id: "d",
+      sent_for: "rfp_arrived",
+      agent: "a",
+      on_behalf_of: "nikki.parker",
+      playbook: null,
+      events: [
+        {
+          sequence: 1,
+          type: "intake_event.created",
+          label: "Intake item received",
+          at: "2026-09-25T10:00:00Z",
+          rfp_id: null,
+          object_type: "intake_event",
+          object_id: "ie",
+        },
+      ],
+      more_events: true,
+      links: { app: null, mcp: null },
+    });
+    expect(text).toContain("read it with activity_since");
+    expect(text).toContain("Nothing in this message is from a buyer");
+  });
+});
