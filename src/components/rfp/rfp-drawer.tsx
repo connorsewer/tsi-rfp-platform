@@ -1,6 +1,7 @@
 "use client";
 
 import { count } from "@/lib/format/count";
+import { weekdayMonthDay } from "@/lib/format/date";
 import { ArrowRight, CircleCheck, FileText } from "lucide-react";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
@@ -51,7 +52,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
         onClick={() => void setParam("1")}
         data-tour="rfp"
         className="inline-flex items-center gap-1.5 rounded-xs text-table outline-none hover:text-foreground focus-visible:focus-ring"
-        title="The package, its fields and its requirements"
+        title="The package, its fields, its requirements and the buyer’s Q&A"
       >
         <FileText aria-hidden className="size-3.5 text-muted-foreground" />
         <span className="font-medium text-link">The RFP</span>
@@ -126,6 +127,15 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
                 {r.mandatory > 0 && <span className="text-muted-foreground"> · {r.mandatory} mandatory</span>}
               </p>
             )}
+          </Section>
+
+          <Section title="Buyer Q&A" href={`${root}/qa`} more="All questions">
+            {(() => {
+              const q = brief.qa;
+              const parts = [q.drafts && `${q.drafts} to send`, q.sent && `${q.sent} waiting on the buyer`, q.answered && `${q.answered} answered`].filter(Boolean);
+              const due = q.questions_deadline ? `Questions are due ${weekdayMonthDay(q.questions_deadline)}.` : null;
+              return <p className="text-table">{parts.length ? <>{parts.join(" · ")}{due && <span className="text-muted-foreground"> · {due}</span>}</> : <span className="text-muted-foreground">None asked yet.{due && ` ${due}`}</span>}</p>;
+            })()}
           </Section>
 
           <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and attestation"}>

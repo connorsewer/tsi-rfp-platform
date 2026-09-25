@@ -1,3 +1,4 @@
+import { bracketMarkers } from "@/lib/draft/sentences";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -257,7 +258,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
   // D-045: library answers carry a client merge field and, now and then, a blank nobody filled.
   // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
-  const response_text = fillClientField(withYesNoSupport(result.response_text, claims, requirement.response_type), rfp.issuer_name);
+  const response_text = fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name);
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
 

@@ -1,0 +1,336 @@
+"use client";
+
+import { Copy } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { EmptyState } from "@/components/tsi/empty-state";
+import { CHECKBOX, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { SectionHeading } from "@/components/tsi/page-header";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import type { AddendumLogRow, BuyerQa, BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
+import { questionsToSend } from "@/lib/rfp/buyer-questions-text";
+
+type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
+
+export interface BuyerQaActs {
+  ask: Act;
+  edit: Act;
+  markSent: Act;
+  answer: Act;
+  withdraw: Act;
+}
+
+/** One question as the buyer will read it: its RFP number, then the words. */
+function QuestionText({ q }: { q: Pick<BuyerQuestionRow, "label" | "question_text"> }) {
+  return (
+    <p className="text-reading text-pretty whitespace-pre-line">
+      {q.label && <span className="mr-2 font-mono text-table text-muted-foreground tabular-nums">{q.label}</span>}
+      {q.question_text}
+    </p>
+  );
+}
+
+function Composer({ rfpId, ask, about }: { rfpId: string; ask: Act; about: Array<{ value: string; label: string }> }) {
+  const [text, setText] = useState("");
+  const [req, setReq] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const { pending, run } = useActSubmit(rfpId, ask, () => {
+    setText("");
+    setReq("");
+  });
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onKeyDown={submitOnModEnter}
+      action={(fd) => run(fd, setError)}
+    >
+      <Textarea name="question" aria-label="Question for the buyer" placeholder="Ask the buyer to clarify something the RFP leaves open" value={text} onChange={(e) => setText(e.target.value)} className="min-h-20" />
+      <div className="flex flex-wrap items-center gap-2">
+        {about.length > 0 && (
+          <ChoiceSelect
+            name="requirement_id"
+            aria-label="Which RFP question it is about"
+            value={req}
+            onValueChange={setReq}
+            placeholder="About the whole RFP"
+            options={[{ value: "", label: "About the whole RFP" }, ...about]}
+            className="w-64 max-w-full"
+          />
+        )}
+        <Button type="submit" size="sm" disabled={!text.trim() || pending} aria-busy={pending}>
+          {pending && <Spinner />}
+          Save question
+        </Button>
+        {error && (
+          <span role="alert" className="text-table text-gov-contradicts">
+            {error}
+          </span>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts: BuyerQaActs }) {
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const edit = useActSubmit(rfpId, acts.edit, () => setEditing(false));
+  const drop = useActSubmit(rfpId, acts.withdraw);
+  return (
+    <li className="flex flex-col gap-1.5 py-3">
+      {editing ? (
+        <form className="flex flex-col gap-2" onKeyDown={(e) => (e.key === "Escape" ? setEditing(false) : submitOnModEnter(e))} action={(fd) => edit.run(fd, setError)}>
+          <input type="hidden" name="id" value={q.buyer_question_id} />
+          <Textarea name="question" aria-label={`Edit the question${q.label ? ` about ${q.label}` : ""}`} defaultValue={q.question_text} autoFocus className="min-h-20" />
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="sm" disabled={edit.pending} aria-busy={edit.pending}>
+              {edit.pending && <Spinner />}
+              Save
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+            {error && <span role="alert" className="text-table text-gov-contradicts">{error}</span>}
+          </div>
+        </form>
+      ) : (
+        <>
+          <QuestionText q={q} />
+          <div className="-ml-2 flex items-center gap-1 text-meta">
+            <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(true)}>
+              Edit
+            </Button>
+            <form action={(fd) => drop.run(fd, setError)}>
+              <input type="hidden" name="id" value={q.buyer_question_id} />
+              <Button type="submit" size="xs" variant="ghost" disabled={drop.pending} aria-busy={drop.pending}>
+                {drop.pending && <Spinner />}
+                Drop
+              </Button>
+            </form>
+            {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
+
+function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQuestionRow; acts: BuyerQaActs; sources: AddendumLogRow[]; day: (iso: string) => string }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const answer = useActSubmit(rfpId, acts.answer, () => setOpen(false));
+  const drop = useActSubmit(rfpId, acts.withdraw);
+  return (
+    <li className="flex flex-col gap-1.5 py-3">
+      <QuestionText q={q} />
+      <p className="text-meta text-muted-foreground">Sent {q.sent_at ? day(q.sent_at) : ""}, no answer yet</p>
+      {open ? (
+        <form className="mt-1 flex flex-col gap-2 rounded-sm border border-border bg-surface p-3" onKeyDown={(e) => (e.key === "Escape" ? setOpen(false) : submitOnModEnter(e))} action={(fd) => answer.run(fd, setError)}>
+          <input type="hidden" name="id" value={q.buyer_question_id} />
+          <Textarea name="answer" aria-label="What the buyer answered" placeholder="Paste the buyer's answer" autoFocus className="min-h-20" />
+          <div className="flex flex-wrap items-center gap-2">
+            <ChoiceSelect
+              name="source"
+              aria-label="Where the answer came from"
+              defaultValue=""
+              placeholder="By email or on a call"
+              options={[{ value: "", label: "By email or on a call" }, ...sources.map((s) => ({ value: s.package_item_id, label: `In ${s.name}` }))]}
+              className="w-64 max-w-full"
+            />
+          </div>
+          {q.drafted_response_item_id && (
+            <label className="flex items-start gap-2 text-table">
+              <input type="checkbox" name="send_back" defaultChecked className={`${CHECKBOX} mt-px`} />
+              <span>
+                Send the drafted answer to {q.label ?? "this question"} back for another look
+                <span className={`block ${HELP}`}>Its drafter reads the buyer&rsquo;s answer as the reason.</span>
+              </span>
+            </label>
+          )}
+          <div className="flex items-center gap-2">
+            <Button type="submit" size="sm" disabled={answer.pending} aria-busy={answer.pending}>
+              {answer.pending && <Spinner />}
+              Record answer
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            {error && <span role="alert" className="text-table text-gov-contradicts">{error}</span>}
+          </div>
+        </form>
+      ) : (
+        <div className="flex items-center gap-1 text-meta">
+          <Button type="button" size="xs" variant="outline" onClick={() => setOpen(true)}>
+            Record answer
+          </Button>
+          <form action={(fd) => drop.run(fd, setError)}>
+            <input type="hidden" name="id" value={q.buyer_question_id} />
+            <Button type="submit" size="xs" variant="ghost" disabled={drop.pending} aria-busy={drop.pending}>
+              {drop.pending && <Spinner />}
+              Drop
+            </Button>
+          </form>
+          {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/**
+ * D-102. The RFP › Q&A: what TSI asked the buyer and what came back, beside the addenda. The
+ * questions to send sit first while the questions deadline is ahead; nothing sends from here.
+ */
+export function BuyerQaView({
+  rfpId,
+  rfpName,
+  qa,
+  about,
+  acts,
+  deadline,
+  names,
+  dates,
+}: {
+  rfpId: string;
+  rfpName: string;
+  qa: BuyerQa;
+  /** The RFP's questions, for "About". */
+  about: Array<{ value: string; label: string }>;
+  acts: BuyerQaActs;
+  /** The questions deadline in words, and whether it has passed. */
+  deadline: { text: string; passed: boolean } | null;
+  /** Who recorded what, by person id. */
+  names: Record<string, string>;
+  /** ISO datetimes as the page prints them, precomputed on the server so they read the same. */
+  dates: Record<string, string>;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const sent = useActSubmit(rfpId, acts.markSent);
+  const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
+  const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");
+  const nothing = !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
+  const copy = () =>
+    void navigator.clipboard.writeText(questionsToSend(qa.drafts, rfpName)).then(
+      () => toast("Copied as a numbered list. Send it the way the RFP asks, then mark them sent."),
+      () => toast.error("The browser blocked the copy."),
+    );
+
+  return (
+    <div className="flex max-w-split flex-col gap-8">
+      <p className="text-table text-pretty text-muted-foreground">
+        {deadline
+          ? deadline.passed
+            ? `The questions deadline passed on ${deadline.text}.`
+            : `Questions to the buyer are due ${deadline.text}.`
+          : "The RFP states no questions deadline."}{" "}
+        Nothing sends from here: send them the way the RFP asks and mark them sent.
+      </p>
+
+      <section aria-labelledby="qa-send-h" className="flex flex-col gap-3">
+        <SectionHeading
+          id="qa-send-h"
+          title={qa.drafts.length ? "To send" : "Ask the buyer"}
+          meta={qa.drafts.length ? String(qa.drafts.length) : undefined}
+          actions={
+            qa.drafts.length > 0 && (
+              <>
+                <Button type="button" size="sm" variant="outline" onClick={copy}>
+                  <Copy aria-hidden />
+                  Copy all
+                </Button>
+                <form action={(fd) => sent.run(fd, setError)}>
+                  {qa.drafts.map((q) => (
+                    <input key={q.buyer_question_id} type="hidden" name="id" value={q.buyer_question_id} />
+                  ))}
+                  <Button type="submit" size="sm" disabled={sent.pending} aria-busy={sent.pending}>
+                    {sent.pending && <Spinner />}
+                    {qa.drafts.length === 1 ? "Mark sent" : `Mark ${qa.drafts.length} sent`}
+                  </Button>
+                </form>
+              </>
+            )
+          }
+        />
+        {error && (
+          <p role="alert" className="text-table text-gov-contradicts">
+            {error}
+          </p>
+        )}
+        {qa.drafts.length > 0 && (
+          <ul className="flex flex-col divide-y divide-border border-y border-border">
+            {qa.drafts.map((q) => (
+              <DraftRow key={q.buyer_question_id} rfpId={rfpId} q={q} acts={acts} />
+            ))}
+          </ul>
+        )}
+        {nothing && (
+          <p className="text-table text-pretty text-muted-foreground">
+            No questions for the buyer yet. Ask from a question in{" "}
+            <Link href={`/rfps/${rfpId}/drafting`} className="text-link underline-offset-2 hover:underline">
+              Draft
+            </Link>{" "}
+            when its wording leaves something open, or write one here.
+          </p>
+        )}
+        <Composer rfpId={rfpId} ask={acts.ask} about={about} />
+      </section>
+
+      {qa.sent.length > 0 && (
+        <section aria-labelledby="qa-wait-h" className="flex flex-col gap-1">
+          <SectionHeading id="qa-wait-h" title="Waiting on the buyer" meta={String(qa.sent.length)} />
+          <ul className="flex flex-col divide-y divide-border">
+            {qa.sent.map((q) => (
+              <SentRow key={q.buyer_question_id} rfpId={rfpId} q={q} acts={acts} sources={qa.addenda} day={day} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {qa.answered.length > 0 && (
+        <section aria-labelledby="qa-answered-h" className="flex flex-col gap-1">
+          <SectionHeading id="qa-answered-h" title="Answered" meta={String(qa.answered.length)} />
+          <ul className="flex flex-col divide-y divide-border">
+            {qa.answered.map((q) => (
+              <li key={q.buyer_question_id} className="flex flex-col gap-1.5 py-3">
+                <QuestionText q={q} />
+                <blockquote className="border-l-2 border-activity pl-3 text-reading text-pretty whitespace-pre-line">{q.answer_text}</blockquote>
+                <p className="text-meta text-muted-foreground">
+                  {q.source_name ? `In ${q.source_name}` : "By email or on a call"} · recorded by {who(q.answered_by)} on {q.answered_at ? day(q.answered_at) : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {qa.addenda.length > 0 && (
+        <section aria-labelledby="qa-addenda-h" className="flex flex-col gap-1">
+          <SectionHeading id="qa-addenda-h" title="Addenda" meta={String(qa.addenda.length)} />
+          <ul className="flex flex-col divide-y divide-border">
+            {qa.addenda.map((a) => (
+              <li key={a.package_item_id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 text-table">
+                <span className="min-w-0 break-all">{a.name}</span>
+                <span className="text-meta text-muted-foreground">
+                  Arrived {day(a.added_at)} ·{" "}
+                  {a.checked ? (
+                    `checked by ${who(a.checked.by)}`
+                  ) : (
+                    <Link href={`/rfps/${rfpId}/package`} className="text-link underline-offset-2 hover:underline">
+                      Check what it changes
+                    </Link>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {qa.withdrawn > 0 && <EmptyState title={`${qa.withdrawn} ${qa.withdrawn === 1 ? "question" : "questions"} dropped`} body="They stay on the record in Activity." />}
+    </div>
+  );
+}

@@ -752,6 +752,34 @@ export const sme_questions = sqliteTable(
 );
 
 /**
+ * D-102. Questions to the buyer, before the questions deadline, and what came back. Nothing
+ * sends: a person sends them (portal or email) and marks them sent. The answer arrives in an
+ * addendum or an email and a person records it, with the file it came in when there is one.
+ */
+export const buyer_questions = sqliteTable(
+  "buyer_questions",
+  {
+    buyer_question_id: uuid().primaryKey(),
+    rfp_id: text().notNull().references(() => rfp_opportunities.rfp_id),
+    /** The question it is about, when it is about one. */
+    requirement_id: text(),
+    question_text: text().notNull(),
+    status: text({ enum: E.BUYER_QUESTION_STATUS }).notNull().default("draft"),
+    asked_by: text().notNull(),
+    created_at: now().notNull(),
+    sent_by: text(),
+    sent_at: text(),
+    answer_text: text(),
+    /** The addendum it came in, when it came in one. */
+    answer_package_item_id: text(),
+    answered_by: text(),
+    answered_at: text(),
+    updated_at: now().notNull(),
+  },
+  (t) => [index("buyer_questions_rfp_idx").on(t.rfp_id), index("buyer_questions_req_idx").on(t.requirement_id)],
+);
+
+/**
  * D-018: a review link is the credential until Entra. One row per request: the token is
  * stored only as a sha256 hash, the link opens one target at one version, and the named
  * reviewer is the actor on every act taken through it. The disposition lands on the same

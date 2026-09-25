@@ -65,13 +65,15 @@ export const STAGES: Stage[] = [
 export const ACTIVITY_PATH = "timeline";
 
 /**
- * Phase 3 (FX-06): the package, its fields and its requirements are "The RFP", reference the AI
+ * Phase 3 (FX-06): the package, its fields, its requirements and the buyer's Q&A are "The RFP", reference the AI
  * reads unasked, not a step. The header opens them as a drawer; these are their full views.
  */
 export const RFP_VIEWS: SubView[] = [
   { path: "package", label: "Files" },
   { path: "extraction", label: "Fields" },
   { path: "requirements", label: "Requirements" },
+  // D-102: what TSI asked the buyer and what came back, beside the addenda.
+  { path: "qa", label: "Q&A" },
 ];
 
 const pathOf = (p: string) => p.split("?")[0];
