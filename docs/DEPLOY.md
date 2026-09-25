@@ -50,6 +50,8 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
    | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a read-only refresh token. Without them Settings › CRM offers only the Excel import |
    | `CRM_SYNC` | `off` stops the five-minute CRM sync; Sync now still works |
+   | `SAM_API_KEY` | the portal watch's SAM.gov reads (D-143): a free public API key from a SAM.gov account (Account Details › Public API Key). A key from an account with a role in TSI's entity registration gets 1,000 calls a day; the watch uses a few. Without it the watch reads CanadaBuys and the NYC City Record only |
+   | `PORTAL_WATCH` | `off` stops the morning portal watch; Read the portals now still works |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
 
