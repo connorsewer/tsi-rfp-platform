@@ -68,6 +68,7 @@ import {
   approveAnswer,
   approveQuestionDispatch,
   draftQuestion,
+  restoreAnswer,
   saveEdit,
   sendAnswerBack,
   writeAnswer,
@@ -446,7 +447,7 @@ export default async function WriteAnswersPage({
                             ? " (over the limit)"
                             : ""}
                           {item.edited_by
-                            ? ` · ${item.version === 1 && !item.ai_run_id ? "written" : "edited"} by ${actorName(item.edited_by)}`
+                            ? ` · ${item.restored_from ? `restored from version ${item.restored_from}` : item.version === 1 && !item.ai_run_id ? "written" : "edited"} by ${actorName(item.edited_by)}`
                             : ""}
                         </span>
                         {item.version !== detail.latestVersion && (
@@ -547,6 +548,9 @@ export default async function WriteAnswersPage({
                 domains={domains}
                 approve={approveAnswer.bind(null, rfp_id)}
                 save={saveEdit.bind(null, rfp_id)}
+                restore={restoreAnswer.bind(null, rfp_id)}
+                restorable={detail.restorable}
+                latestApproved={detail.versions[0]?.status === "approved" || detail.versions[0]?.status === "final"}
                 sendBack={sendAnswerBack.bind(null, rfp_id)}
                 askExpert={draftQuestion.bind(null, rfp_id)}
                 linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
