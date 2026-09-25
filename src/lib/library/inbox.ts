@@ -140,20 +140,29 @@ function certificationsRow(db: Db): string | undefined {
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
 function approvedAnswers(db: Db): Raw[] {
-  const rows = db
-    .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
+  // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
+  const ranked = db
+    .select({
+      id: response_items.response_item_id,
+      n: sql<number>`row_number() over (partition by ${response_items.requirement_id} order by ${response_items.version} desc, ${response_items.created_at} desc)`.as("n"),
+    })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
     // D-132: practice RFPs stay out. Their answers are never offered to the library. D-145: nor are a duplicate's.
     .where(and(notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
+    .as("ranked");
+  const rows = db
+    .select({ r: response_items, q: requirements, rfp: rfp_opportunities })
+    .from(ranked)
+    .innerJoin(response_items, eq(response_items.response_item_id, ranked.id))
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    .where(and(eq(ranked.n, 1), inArray(response_items.status, ["approved", "final"])))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
-  const latest = new Map<string, (typeof rows)[number]>();
-  for (const row of rows) if (!latest.has(row.r.requirement_id)) latest.set(row.r.requirement_id, row);
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
-  return [...latest.values()]
-    .filter(({ r }) => r.status === "approved" || r.status === "final")
+  return rows
     .map(({ r, q, rfp }) => ({
       id: `response_item:${r.response_item_id}`,
       source: "approved_answer" as const,
