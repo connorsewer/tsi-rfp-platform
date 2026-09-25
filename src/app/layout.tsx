@@ -28,7 +28,7 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
 
-/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. It carries the page's nonce (D-105). */
+/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. It carries the page's nonce (D-110). */
 const themeHead = (nonce: string | undefined) => (
   <head>
     <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

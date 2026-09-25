@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cspHeaderName, cspMode, cspPolicy, newNonce } from "./csp";
 
-describe("page script policy (D-105)", () => {
+describe("page script policy (D-110)", () => {
   it("reports by default, enforces only when asked, and can be turned off", () => {
     expect(cspMode(undefined)).toBe("report");
     expect(cspMode("enforce")).toBe("enforce");

@@ -1,5 +1,5 @@
 /**
- * D-105. The page script policy. Every page gets a fresh nonce; only scripts carrying it, and
+ * D-110. The page script policy. Every page gets a fresh nonce; only scripts carrying it, and
  * what they load ('strict-dynamic'), run. Next.js puts the nonce on its own scripts when it sees
  * the policy on the request; the layout puts it on the theme script.
  *

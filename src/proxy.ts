@@ -56,7 +56,7 @@ async function next(request: NextRequest, pathname: string, address: string, rev
 
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);
-  // D-105: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
+  // D-110: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
   const header = cspHeaderName(cspMode());
   if (!header) return NextResponse.next({ request: { headers } });
   const nonce = newNonce();
