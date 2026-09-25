@@ -108,7 +108,7 @@ export function KickoffAnswers({
               autoFocus={i === 0}
               value={answers[i]}
               onChange={(md) => setAnswers((prev) => prev.map((a, j) => (j === i ? md : a)))}
-              className="text-table sm:text-table"
+              className="text-table @xl:text-table"
               contentClassName="min-h-10"
             />
             {suggested && (

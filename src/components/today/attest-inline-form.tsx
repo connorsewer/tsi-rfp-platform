@@ -65,14 +65,14 @@ export function AttestInlineForm({
       <DetailScroll>
         {head}
         <div className="mt-5 grid gap-5">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 @xl:grid-cols-3">
             <div className="grid gap-1.5">
               <label htmlFor="today_portal_name" className={LABEL}>
                 Portal name
               </label>
               <Input id="today_portal_name" name="portal_name" defaultValue={defaults?.portal_name ?? ""} autoComplete="off" />
             </div>
-            <div className="grid gap-1.5 sm:col-span-2">
+            <div className="grid gap-1.5 @xl:col-span-2">
               <label htmlFor="today_portal_url" className={LABEL}>
                 Portal link
               </label>
@@ -82,7 +82,7 @@ export function AttestInlineForm({
 
           <fieldset className="grid gap-2">
             <legend className={`${LABEL} mb-2`}>What you checked in the portal</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 @xl:grid-cols-2">
               {PORTAL_CHECK_LABELS.map(([name, text]) => (
                 <label key={name} className="flex items-center gap-2 text-table">
                   <input type="checkbox" name={name} defaultChecked={defaults?.checks[name] ?? false} className={CHECKBOX} />
@@ -100,7 +100,7 @@ export function AttestInlineForm({
             </span>
           </label>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @xl:grid-cols-2">
             <div className="grid gap-1.5">
               <label htmlFor="today_known_gaps" className={LABEL}>
                 Known gaps, one per line

@@ -639,6 +639,21 @@ export const facts_registry = sqliteTable("facts_registry", {
 });
 
 /**
+ * D-101. Who keeps each registry fact true, and when they last said it still is. Kept apart from
+ * `facts_registry` because the import rewrites registry rows from the KB and must not wipe this.
+ */
+export const fact_stewardship = sqliteTable("fact_stewardship", {
+  fact_id: text().primaryKey(),
+  owner_id: text().references(() => people.person_id),
+  backup_id: text().references(() => people.person_id),
+  /** Days between checks. A fact nobody has confirmed within this is due. */
+  review_every_days: integer().notNull().default(365),
+  confirmed_at: text(),
+  confirmed_by: text(),
+  updated_at: now().notNull(),
+});
+
+/**
  * D-085. Which registry fact a library answer states, and whether it agrees. Written by the facts
  * check from the same reads it flags with (the number check and the certification check), for the
  * answer text of `content_hash`. When a fact changes, every answer linked to it is read again

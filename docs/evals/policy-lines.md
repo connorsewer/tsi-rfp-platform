@@ -1,0 +1,21 @@
+# Policy lines against measured reads
+
+Generated 2026-09-25 01:48 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
+
+A *wrong act* is a read the app acted on when a person says it shouldn't have. A *missed act* is one that should have moved something and stayed under the line. The suggested line keeps wrong acts at or under 2% and misses the fewest.
+
+Read from: no labeled reads yet.
+
+Not measured yet (no labeled reads):
+
+- `intake.triage_accept` at 0.8: stores Jev's label for a notice.
+- `decision.gate_judge_accept` at 0.8: takes Jev's read of a mandatory gate.
+- `decision.loss_theme_accept` at 0.7: counts a loss under a theme.
+- `drafting.citation_check_accept (green)` at 0.8: shows a sentence green.
+- `drafting.citation_check_accept (red)` at 0.8: flags a sentence red.
+- `drafting.requirement_coverage_min` at 0.8: sends a draft back as incomplete.
+- `drafting.stale_read_accept` at 0.9: marks a cited source out of date.
+- `drafting.binding_accept` at 0.8: marks a draft as committing TSI.
+- `sme.reply_answers_min` at 0.5: suggests a follow-up to an SME reply.
+- `sme.reply_contradicts_accept` at 0.8: asks for the answer to be revised.
+- `sme.subject_judge_accept` at 0.6: routes a question by its judged subject.

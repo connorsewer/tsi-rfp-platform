@@ -96,7 +96,7 @@ function FacetGroups({ counts, selected, onToggle, onClear, roomy }: FacetProps 
 /** content-home.md FacetFilter column: checkbox lists with counts, top 8 then "Show all N". State lives in the URL. */
 export function FacetColumn(props: FacetProps) {
   return (
-    <aside id="library-facets" aria-label="Filters" className="sticky top-0 max-h-[calc(100dvh-44px)] self-start overflow-y-auto py-3 pr-2.5 pl-5 max-md:hidden">
+    <aside id="library-facets" aria-label="Filters" className="sticky top-0 max-h-[calc(100dvh-44px)] self-start overflow-y-auto py-3 pr-2.5 pl-5 @max-2xl/library:hidden">
       {/* LI-11: about 35 filter boxes sit before the first result in tab order. */}
       <button
         type="button"
@@ -119,7 +119,7 @@ export function FacetSheet({ shown, ...props }: FacetProps & { shown: number }) 
   const active = FACET_KEYS.reduce((n, k) => n + (props.selected[k]?.length ?? 0), 0);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger className={buttonVariants({ variant: "ghost", size: "sm", className: "md:hidden" })}>
+      <SheetTrigger className={buttonVariants({ variant: "ghost", size: "sm", className: "@2xl/library:hidden" })}>
         <ListFilter aria-hidden />
         Filters
         {active > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">{active}</span>}

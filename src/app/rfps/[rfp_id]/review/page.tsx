@@ -97,13 +97,13 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 @min-[640px]:px-6">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 @2xl:px-6">
         <ViewToggle rfpId={rfp_id} packets open={open} />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col @min-[860px]:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
         {/* No packets yet: no empty column, the note sits above the links instead. */}
         {reviewers.length > 0 && (
-          <ul aria-label="Reviewers" className="min-h-0 shrink-0 overflow-y-auto border-border @min-[860px]:w-[360px] @min-[860px]:border-r">
+          <ul aria-label="Reviewers" className="min-h-0 shrink-0 overflow-y-auto border-border @4xl:w-[360px] @4xl:border-r">
             {reviewers.map((r) => {
               const on = r.person_id === personId;
               return (
@@ -129,7 +129,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
             })}
           </ul>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @min-[640px]:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @2xl:px-6">
           <div className="flex max-w-3xl flex-col gap-6">
             {reviewers.length === 0 && <p className="text-body text-muted-foreground">No answer has asked for a reviewer yet. Answers name the domain reviews they need as they are drafted.</p>}
             {packet && (

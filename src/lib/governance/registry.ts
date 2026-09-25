@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
+import { APP_SOURCE } from "@/lib/facts/terms";
 import { effectiveFacts, sourceLabel, type FactRow } from "./numbers";
 
 /**
@@ -29,7 +30,7 @@ const view = (row: FactRow): RegistryViewRow => ({
   label: row.label,
   value_text: row.value_text,
   unit: row.unit,
-  source: sourceLabel(row),
+  source: row.source === APP_SOURCE ? "added in the app" : sourceLabel(row),
   governance: row.governance,
   // Audit W-16: rows loaded before the wording changed still say "for the demo".
   note: row.note?.replace(/\s*for the demo/gi, "") ?? null,
