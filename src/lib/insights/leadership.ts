@@ -255,7 +255,7 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
     return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   });
 
-  // Due soon: open RFPs not yet submitted, deadline passed or inside 45 days. Soonest first.
+  // Due soon: open RFPs not yet submitted, deadline passed or inside 30 days, the same horizon as the KPI (U3-36). Soonest first.
   const due: DueRow[] = [];
   for (const r of rows) {
     if (AFTER_SUBMISSION.has(r.lifecycle_state) || !r.submission_deadline) continue;
@@ -263,7 +263,7 @@ export function leadershipInsights(db: Db, now = new Date()): LeadershipInsights
     if (!at) continue;
     // Calendar days on the RFP's own clock (D-053), as the RFPs list and the RFP header count them.
     const days = calendarDaysBetween(now, at, zoneOr(r.submission_timezone));
-    if (days > 45) continue;
+    if (days > 30) continue;
     const p = progress.get(r.rfp_id) ?? { approved: 0, answers: 0 };
     due.push({
       rfp_id: r.rfp_id,

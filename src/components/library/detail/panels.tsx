@@ -632,6 +632,7 @@ export function SideFacts({
   refine,
   unfold,
   recheck,
+  alsoReview = [],
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -644,6 +645,8 @@ export function SideFacts({
   unfold?: React.ReactNode;
   /** AE-3: the in-place editor for the recheck date and cadence, for a person who can change them. */
   recheck?: React.ReactNode;
+  /** Functions that also review this entry's topics (U3-33: moved here from the header line). */
+  alsoReview?: string[];
 }) {
   // A SharePoint document's fields are on its document card.
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
@@ -706,6 +709,7 @@ export function SideFacts({
             {used && item.last_used_at ? `, last ${shortDate(item.last_used_at)}` : ""}
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
+          {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}
         </dl>
       </section>
       {refine && <RefineFacts id={item.content_item_id} r={refine} unfold={unfold} />}

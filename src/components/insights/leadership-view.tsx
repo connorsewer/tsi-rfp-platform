@@ -106,8 +106,8 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
         </div>
       )}
 
-      <Card title="Due in the next 45 days" note="Soonest first. Approved counts the latest version of each answer.">
-        {d.due.length === 0 ? <Quiet>Nothing is due in the next 45 days.</Quiet> : <DueTable rows={d.due} />}
+      <Card title="Due in the next 30 days" note="Soonest first. Approved counts the latest version of each answer.">
+        {d.due.length === 0 ? <Quiet>Nothing is due in the next 30 days.</Quiet> : <DueTable rows={d.due} />}
       </Card>
     </div>
   );

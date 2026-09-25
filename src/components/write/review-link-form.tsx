@@ -1,6 +1,6 @@
 "use client";
 
-import { rovingKeys } from "@/components/tsi/roving";
+import { Segmented } from "@/components/tsi/sub-nav";
 import { Copy } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
@@ -8,7 +8,6 @@ import { usePolicy } from "@/components/policy/policy-provider";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 
 const DUE_CHOICES = [
   { label: "No date", days: null },
@@ -118,28 +117,15 @@ export function ReviewLinkForm({
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-table">Due</legend>
         {/* Audit RF-24: a few named days instead of a month-first date field. */}
-        <div role="radiogroup" aria-label="Due" onKeyDown={(e) => rovingKeys(e, "radio")} className="flex flex-wrap gap-1.5">
-          {DUE_CHOICES.map((c) => {
-            const value = c.days === null ? "" : dayFromNow(c.days);
-            const on = due === value;
-            return (
-              <button
-                key={c.label}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                tabIndex={on ? 0 : -1}
-                onClick={() => setDue(value)}
-                className={cn(
-                  "h-8 rounded-sm border px-2.5 text-table outline-none focus-visible:focus-ring",
-                  on ? "border-foreground bg-surface-selected font-medium text-foreground" : "border-border-strong text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {c.label}
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          label="Due"
+          value={DUE_CHOICES.find((c) => (c.days === null ? "" : dayFromNow(c.days)) === due)?.label ?? ""}
+          onValueChange={(l) => {
+            const c = DUE_CHOICES.find((x) => x.label === l);
+            if (c) setDue(c.days === null ? "" : dayFromNow(c.days));
+          }}
+          options={DUE_CHOICES.map((c) => ({ value: c.label, label: c.label }))}
+        />
         <p className="text-meta text-muted-foreground">
           {due ? `Due ${dayWords(due)}. ` : ""}The link stops working after {linkDays} days.
         </p>

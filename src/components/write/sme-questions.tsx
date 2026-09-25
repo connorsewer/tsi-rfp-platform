@@ -2,7 +2,7 @@
 
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { monthDay } from "@/lib/format/date";
-import { rovingKeys } from "@/components/tsi/roving";
+import { Segmented } from "@/components/tsi/sub-nav";
 import { ClockAlert, Copy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -329,24 +329,13 @@ export function SmeQuestions({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
           <div className="flex min-h-0 shrink-0 flex-col border-border @4xl:w-[360px] @4xl:border-r">
-            <div role="tablist" aria-label="Status" onKeyDown={(e) => rovingKeys(e)} className="flex shrink-0 gap-0.5 overflow-x-auto px-3 py-2">
-              {SME_FILTERS.filter((f) => f.key === "all" || f.key === p.status || counts[f.key] > 0).map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={p.status === f.key}
-                  tabIndex={p.status === f.key ? 0 : -1}
-                  onClick={() => void setP({ status: f.key, q: null })}
-                  className={cn(
-                    "inline-flex h-8 shrink-0 items-center gap-1 rounded-sm px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
-                    p.status === f.key ? "bg-surface-selected font-medium text-foreground" : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
-                  )}
-                >
-                  {f.label}
-                  <span className="text-tertiary tabular-nums">{counts[f.key]}</span>
-                </button>
-              ))}
+            <div className="shrink-0 px-3 py-2">
+              <Segmented
+                label="Status"
+                value={p.status}
+                onValueChange={(status) => void setP({ status, q: null })}
+                options={SME_FILTERS.filter((f) => f.key === "all" || f.key === p.status || counts[f.key] > 0).map((f) => ({ value: f.key, label: f.label, count: counts[f.key] }))}
+              />
             </div>
             <ul aria-label="Expert questions" className="min-h-0 flex-1 overflow-y-auto border-t border-border">
               {shown.length === 0 && (

@@ -43,6 +43,8 @@ export interface SegmentedOption<V extends string> {
   label: React.ReactNode;
   count?: number | null;
   disabled?: boolean;
+  /** An accessible name when the label is an icon or a short form (CS3-18). */
+  name?: string;
 }
 
 /** A choice between views of the same data, in place. Arrow keys move between segments. */
@@ -52,12 +54,15 @@ export function Segmented<V extends string>({
   onValueChange,
   label,
   className,
+  wide,
 }: {
   options: SegmentedOption<V>[];
   value: V;
   onValueChange: (value: V) => void;
   label: string;
   className?: string;
+  /** Segments share the track's width, for a control that fills its column (CS3-18). */
+  wide?: boolean;
 }) {
   return (
     <ToggleGroup
@@ -67,10 +72,17 @@ export function Segmented<V extends string>({
         const v = next[0] as V | undefined;
         if (v !== undefined) onValueChange(v);
       }}
-      className={cn(TRACK, className)}
+      className={cn(TRACK, wide && "w-full", className)}
     >
       {options.map((o) => (
-        <Toggle key={o.value} value={o.value} disabled={o.disabled} className={cn(SEGMENT, "data-pressed:bg-surface data-pressed:text-foreground data-pressed:shadow-raised disabled:opacity-50")}>
+        <Toggle
+          key={o.value}
+          value={o.value}
+          disabled={o.disabled}
+          aria-label={o.name && o.count != null ? `${o.name}, ${o.count}` : o.name}
+          title={o.name}
+          className={cn(SEGMENT, wide && "flex-auto justify-center", "data-pressed:bg-surface data-pressed:text-foreground data-pressed:shadow-raised disabled:opacity-50")}
+        >
           {o.label}
           {o.count != null && <span className={COUNT}>{o.count}</span>}
         </Toggle>

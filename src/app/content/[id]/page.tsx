@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { DetailPage } from "@/components/library/detail/detail-page";
-import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel, usageWords } from "@/components/library/detail/panels";
+import { ContentPanel, EntryNotices, EvidenceList, ReviewsPanel, SideFacts, TrustChip, UsagePanel } from "@/components/library/detail/panels";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { EntryTags } from "@/components/library/detail/entry-tags";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
@@ -8,7 +8,7 @@ import { NotDuplicate } from "@/components/library/detail/not-duplicate";
 import { TrustDecisionSheet } from "@/components/library/detail/trust-decision-sheet";
 import { ContentEditor, SendEntryForReview } from "@/components/library/detail/content-editor";
 import { isEditable, versionLines } from "@/components/library/detail/version-lines";
-import { lobLabel, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
+import { lobLabel, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
@@ -102,16 +102,13 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const suggestion = [open.topic ? `topic ${topicLabel(open.topic)}` : null, open.lob ? `line of business ${lobLabel(open.lob)}` : null].filter(Boolean).join(", ") || null;
   const typeOptions = (SETTABLE_TYPES as readonly string[]).includes(item.content_type) ? SETTABLE_TYPES.map((t) => ({ value: t, label: typeLabel(t) })) : null;
   // Audit IX-40 and the design plan: one line of facts, each only when it says something.
-  // "Nobody by rule", "Nothing" and "Never" were cells of the old seven-question grid.
+  // Audit U3-33: type, topics, line of business, use and "also review" live in the side column, so the
+  // line keeps what the side column doesn't lead with: who keeps it, how it did and when it was checked.
   const alsoReview = mustAlsoReview(item.domain_tags);
   const facts = [
-    typeLabel(item.content_type),
-    item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : "No topic",
-    item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)}${item.line_of_business_tags.length <= 3 ? " LOB" : ""}` : "Any LOB",
-    usageWords(item),
+    item.owner_id ? `Owned by ${actorName(item.owner_id, roster)}` : "No owner yet",
     outcomes ? outcomeFact(outcomes) : null,
     item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}` : null,
-    alsoReview.length ? `${alsoReview.join(", ")} also review this topic` : null,
   ].filter(Boolean);
 
   return (
@@ -176,6 +173,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             roster={roster}
             refine={detail.refine}
             cadence={cadence}
+            alsoReview={alsoReview}
             recheck={
               signed.role !== "viewer" && item.content_type !== "attachment" && !retired ? (
                 <RecheckEditor

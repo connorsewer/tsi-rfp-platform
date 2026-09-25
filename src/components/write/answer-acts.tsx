@@ -29,6 +29,7 @@ import { citationAtoms, stripMarkers } from "./citations";
 import { LinkBox } from "./link-box";
 import { ReviewLinkForm } from "./review-link-form";
 import { Spinner } from "@/components/ui/spinner";
+import { Segmented } from "@/components/tsi/sub-nav";
 
 /**
  * Audit A-10. A single letter that spends money asks once: the first press says what the second
@@ -675,38 +676,17 @@ export function AskExpertSheet({
           </SheetDescription>
         </SheetHeader>
         {reviewLink && !drafted && (
-          <div role="radiogroup" aria-label="What to ask for" className="mx-5 mt-4 grid grid-cols-2 gap-0.5 rounded-sm bg-track p-0.5">
-            {(
-              [
-                ["question", "A question"],
-                ["review", "A review of the answer"],
-              ] as const
-            ).map(([k, text]) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={kind === k}
-                onClick={() => setKind(k)}
-                onKeyDown={(e) => {
-                  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-                    e.preventDefault();
-                    const other = k === "question" ? "review" : "question";
-                    setKind(other);
-                    (e.currentTarget.parentElement?.querySelector(`[data-kind="${other}"]`) as HTMLElement | null)?.focus();
-                  }
-                }}
-                data-kind={k}
-                tabIndex={kind === k ? 0 : -1}
-                className={cn(
-                  "h-8 rounded-xs px-2 text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring",
-                  kind === k && "bg-surface font-medium text-foreground shadow-raised",
-                )}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="What to ask for"
+            wide
+            className="mx-5 mt-4 flex w-auto"
+            value={kind}
+            onValueChange={setKind}
+            options={[
+              { value: "question", label: "A question" },
+              { value: "review", label: "A review of the answer" },
+            ]}
+          />
         )}
         {kind === "review" && reviewLink && !drafted ? (
           <section aria-label="Ask for a review" className="px-5 py-4">

@@ -72,7 +72,7 @@ describe("leadershipInsights", () => {
     expect(r.stages.find((s) => s.key === "review")).toMatchObject({ count: 1 });
   });
 
-  it("lists what's due inside 45 days, soonest first, with answer progress from the latest versions", () => {
+  it("lists what's due inside 30 days, soonest first, with answer progress from the latest versions", () => {
     const db = openDb(":memory:");
     const soon = rfp(db, "Soon", "package_ready", { submission_deadline: inDays(2) });
     const later = rfp(db, "Later", "drafting", { submission_deadline: inDays(20) });
