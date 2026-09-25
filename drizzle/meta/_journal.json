@@ -127,6 +127,13 @@
       "when": 1790306533077,
       "tag": "0017_policy_values",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1790307279807,
+      "tag": "0018_shipped_response_items",
+      "breakpoints": true
     }
   ]
 }

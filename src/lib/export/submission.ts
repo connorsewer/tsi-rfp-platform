@@ -367,6 +367,9 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
   if (!latestAuthorization(db, input.rfp_id)) return { ok: false, error: "Authorize the submission first. A receipt without an authorization has nothing to point at." };
 
   const identifier = input.confirmation_identifier?.trim() || null;
+  // What went out: each question's latest approved answer, the set the Word export ships. The
+  // next bid to this client starts from these, not from whatever was approved after (M12).
+  const shipped = [...latestResponses(db, input.rfp_id, { approvedOnly: true }).values()].map((r) => r.response_item_id);
   const row = db
     .insert(submission_receipts)
     .values({
@@ -377,6 +380,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
       confirmation_type: input.confirmation_type,
       confirmation_identifier: identifier,
       evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
+      shipped_response_item_ids: shipped,
       delivery_status: identifier ? "submitted" : "unknown",
     })
     .returning()
@@ -398,7 +402,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
     new_state: "awaiting_outcome",
     related_object_type: "submission_receipt",
     related_object_id: row.submission_receipt_id,
-    metadata: { through_state: "submitted", confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references },
+    metadata: { through_state: "submitted", confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length },
   });
   return { ok: true, value: row };
 }

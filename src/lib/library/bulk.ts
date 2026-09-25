@@ -266,15 +266,18 @@ export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: stri
       };
       if (e.event_type === "content.trust_status_changed") {
         // D-049: a decision undone straight after is a person's reversing record, with what it replaced put back.
-        const before = (e.metadata as { before?: { last_reviewed_at: string | null; approver_id: string | null; next_review_due_at: string | null } }).before;
-        if (!before || item.trust_status !== e.new_state || !e.previous_state) continue;
+        const saved = (e.metadata as { before?: { last_reviewed_at: string | null; approver_id: string | null; next_review_due_at: string | null; expert_hold?: unknown } }).before;
+        if (!saved || item.trust_status !== e.new_state || !e.previous_state) continue;
+        // An expert's hold the decision settled (H9) comes back with it.
+        const { expert_hold, ...before } = saved;
+        const held = expert_hold ? { metadata: { ...(item.metadata ?? {}), expert_hold } } : {};
         const prev = e.previous_state as typeof item.trust_status;
         const ledger = tx
           .insert(verification_ledger)
           .values({ content_item_id: item.content_item_id, from_trust_status: item.trust_status, to_trust_status: prev, actor_id: input.actor_id, note: "Undid the decision just recorded." })
           .returning()
           .get();
-        write({ trust_status: prev, ...before }, item.trust_status, prev, { ledger_id: ledger.ledger_id });
+        write({ trust_status: prev, ...before, ...held }, item.trust_status, prev, { ledger_id: ledger.ledger_id });
       } else if (e.event_type === "content.owner_assigned") {
         if ((item.owner_id ?? null) !== (e.new_state ?? null)) continue;
         write({ owner_id: e.previous_state }, item.owner_id ?? null, e.previous_state, { previous_owner_id: item.owner_id ?? null, owner_id: e.previous_state });

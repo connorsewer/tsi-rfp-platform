@@ -1,7 +1,7 @@
 import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
-import { RETIRED_TRUST, cleanupFlags } from "./cleanup";
+import { RETIRED_TRUST, cleanupFlags, neverUsed } from "./cleanup";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { shelfOf } from "./shelves";
 
@@ -45,6 +45,7 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
           'at', json_extract(${content_items.metadata}, '$.facts_check.at')),
         'family', json_object('probability', json_extract(${content_items.metadata}, '$.family.probability')),
         'not_in_export', json_extract(${content_items.metadata}, '$.not_in_export') IS NOT NULL,
+        'image_dependent', coalesce(json_extract(${content_items.metadata}, '$.image_dependent'), 0),
         'heavy_use', json_extract(${content_items.metadata}, '$.heavy_use') IS NOT NULL)`,
     })
     .from(content_items)
@@ -57,15 +58,16 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
         facts_check: Record<string, unknown>;
         family: Record<string, unknown>;
         not_in_export: number;
+        image_dependent: number;
         heavy_use: number;
       };
-      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}) };
+      const metadata = { refine: m.refine, enrichment: m.enrichment, stale_read: m.stale_read ?? undefined, facts_check: m.facts_check, family: m.family, ...(m.not_in_export ? { not_in_export: true } : {}), ...(m.image_dependent ? { image_dependent: true } : {}) };
       return {
         ...r,
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-        cleanup: cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }),
+        cleanup: [...cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }), ...(neverUsed(r) ? (["never_used"] as const) : [])],
         heavy: !!m.heavy_use,
       };
     });

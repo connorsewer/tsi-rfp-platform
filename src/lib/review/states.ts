@@ -1,6 +1,7 @@
 import type { WorkflowEventType } from "@/lib/domain/enums";
-import { desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
 import { requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 
@@ -45,7 +46,7 @@ function writeEvent(
 
 /** The row a reviewer is looking at: highest version for that requirement. */
 export function currentVersion(db: Db, requirement_id: string): ResponseItemRow | undefined {
-  return db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+  return currentResponse(db, requirement_id);
 }
 
 const load = (db: Db, response_item_id: string) => db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
@@ -58,8 +59,7 @@ const load = (db: Db, response_item_id: string) => db.select().from(response_ite
 function staleVersion(db: Db, item: ResponseItemRow): string | null {
   const latest = currentVersion(db, item.requirement_id);
   if (!latest || latest.response_item_id === item.response_item_id) return null;
-  const who = latest.edited_by ? ` by ${latest.edited_by}` : "";
-  return `Version ${latest.version} was saved${who} after the one you have open (version ${item.version}). Reload to see it, then try again.`;
+  return savedMeanwhile(latest, item.version);
 }
 
 /**
@@ -100,40 +100,44 @@ function nextVersion(
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
-  const row = db
-    .insert(response_items)
-    .values({
-      // Sources and routing ride along; approval and every check belong to the old text (day-2 review E1, E3).
-      ...from,
-      status: latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
-      owner_approved_by: null,
-      owner_approved_at: null,
-      final_approved_at: null,
-      governance_flags: [],
-      risk_score: null,
-      // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
-      confidence_profile: null,
-      // So were its claims: the sentence check fills them from these words (AI plan phase 1).
-      claims: [],
-      response_item_id: crypto.randomUUID(),
-      created_at: at,
-      version: latest.version + 1,
-      response_text: input.response_text,
-      edited_by: input.actor_id,
-      edited_at: at,
-      change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version }],
-    })
-    .returning()
-    .get();
+  // Two saves in the same instant both pass the stale check; writeVersion gives the loser the same refusal.
+  const written = writeVersion(db, { requirement_id: latest.requirement_id, open: latest.version }, () => {
+    const row = db
+      .insert(response_items)
+      .values({
+        // Sources and routing ride along; approval and every check belong to the old text (day-2 review E1, E3).
+        ...from,
+        status: latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
+        owner_approved_by: null,
+        owner_approved_at: null,
+        final_approved_at: null,
+        governance_flags: [],
+        risk_score: null,
+        // The drafter's confidence graded the old words; showing it on new ones reads as checked (D-050).
+        confidence_profile: null,
+        // So were its claims: the sentence check fills them from these words (AI plan phase 1).
+        claims: [],
+        response_item_id: crypto.randomUUID(),
+        created_at: at,
+        version: latest.version + 1,
+        response_text: input.response_text,
+        edited_by: input.actor_id,
+        edited_at: at,
+        change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version }],
+      })
+      .returning()
+      .get();
 
-  writeEvent(db, row, "response_item.edited", input.actor_id, latest.status, row.status, null, {
-    requirement_id: row.requirement_id,
-    from_version: latest.version,
-    version: row.version,
-    characters: row.response_text.length,
-    ...(input.restored ? { restored_from: from.version } : {}),
+    writeEvent(db, row, "response_item.edited", input.actor_id, latest.status, row.status, null, {
+      requirement_id: row.requirement_id,
+      from_version: latest.version,
+      version: row.version,
+      characters: row.response_text.length,
+      ...(input.restored ? { restored_from: from.version } : {}),
+    });
+    return row;
   });
-  return { ok: true, response_item: row };
+  return written.ok ? { ok: true, response_item: written.value } : written;
 }
 
 /**
@@ -151,29 +155,32 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
   if (latest) return { ok: false, error: `Version ${latest.version} already exists. Edit it instead, so its history stays.` };
 
   const at = new Date().toISOString();
-  const row = db
-    .insert(response_items)
-    .values({
-      rfp_id: input.rfp_id,
-      requirement_id: input.requirement_id,
-      version: 1,
-      response_text: text,
-      status: "drafted",
-      edited_by: input.actor_id,
-      edited_at: at,
-      change_history: [{ at, actor_id: input.actor_id, action: "written" }],
-      created_at: at,
-    })
-    .returning()
-    .get();
+  const written = writeVersion(db, { requirement_id: input.requirement_id }, () => {
+    const row = db
+      .insert(response_items)
+      .values({
+        rfp_id: input.rfp_id,
+        requirement_id: input.requirement_id,
+        version: 1,
+        response_text: text,
+        status: "drafted",
+        edited_by: input.actor_id,
+        edited_at: at,
+        change_history: [{ at, actor_id: input.actor_id, action: "written" }],
+        created_at: at,
+      })
+      .returning()
+      .get();
 
-  writeEvent(db, row, "response_item.written", input.actor_id, "not_started", row.status, null, {
-    requirement_id: row.requirement_id,
-    version: row.version,
-    characters: row.response_text.length,
+    writeEvent(db, row, "response_item.written", input.actor_id, "not_started", row.status, null, {
+      requirement_id: row.requirement_id,
+      version: row.version,
+      characters: row.response_text.length,
+    });
+    db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
+    return row;
   });
-  db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
-  return { ok: true, response_item: row };
+  return written.ok ? { ok: true, response_item: written.value } : written;
 }
 
 /**

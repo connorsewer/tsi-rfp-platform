@@ -1,4 +1,3 @@
-import path from "node:path";
 import type { Shelf } from "@/lib/library/shelves";
 
 /**
@@ -7,7 +6,7 @@ import type { Shelf } from "@/lib/library/shelves";
  * `<what it is> - <TSI or TSI Canada> - <year or exp YYYY-MM-DD>.pdf`, one person per resume,
  * and an `Archive` folder for anything retired.
  *
- * Pure: every rule is in the tables below, meant to be read and edited by a person.
+ * Pure and client-safe: every rule is in the tables below, meant to be read and edited by a person.
  */
 
 export const DOC_TYPES = [
@@ -68,7 +67,7 @@ const TYPE_RULES: Array<[DocType, RegExp]> = [
   ["compliance_document", /\bcompliance\b|\bit attachments?\b|\brfp attachments?\b|\bsecurity\b/],
 ];
 
-const SHELF_FOR_TYPE: Record<DocType, Shelf> = {
+export const SHELF_FOR_TYPE: Record<DocType, Shelf> = {
   sme_list: "people",
   w9: "insurance_and_tax",
   insurance_certificate: "insurance_and_tax",
@@ -237,6 +236,9 @@ export function versionDate(f: Pick<DocumentFacts, "valid_through" | "dated" | "
   return f.valid_through ?? f.dated ?? (f.year ? `${f.year}-01-01` : "");
 }
 
+/** `.pdf` from `a/b/Report.PDF`; empty for no extension or a dotfile. Client-safe (no node:path). */
 export function extensionOf(file: string): string {
-  return path.extname(file).toLowerCase();
+  const base = file.split(/[\\/]/).pop() ?? file;
+  const dot = base.lastIndexOf(".");
+  return dot > 0 ? base.slice(dot).toLowerCase() : "";
 }

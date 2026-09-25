@@ -17,7 +17,8 @@ import { accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { me } from "@/lib/shell/me";
 import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } from "./account-actions";
-import { createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
+import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
+import { filesByPerson } from "@/lib/people/files";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 
@@ -42,6 +43,7 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZO
 export default async function PeoplePage() {
   const db = getDb();
   const { areas, people, domains } = directoryView(db);
+  const files = filesByPerson(db, people);
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
   const signed = await me();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
@@ -213,7 +215,7 @@ export default async function PeoplePage() {
                 <TableCell className="max-w-0">
                   <span className="flex min-w-0 items-center gap-2" title={[p.title, p.phone, p.email].filter(Boolean).join(" · ") || undefined}>
                     <Avatar name={p.name} size="sm" />
-                    <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs }} save={savePerson} setLeft={setPersonLeft} />
+                    <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} />
                   </span>
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">

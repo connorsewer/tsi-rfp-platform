@@ -7,7 +7,7 @@ import { outOfDateRead } from "./staleness";
  * can filter on. Pure: the Library list, the bulk hold-back and the review queue all read it.
  */
 
-export const CLEANUP_FLAGS = ["folded", "conflict", "facts", "no_answer", "out_of_date", "one_client", "variant", "not_in_export"] as const;
+export const CLEANUP_FLAGS = ["folded", "conflict", "facts", "no_answer", "out_of_date", "one_client", "variant", "not_in_export", "image_dependent", "never_used"] as const;
 export type CleanupFlag = (typeof CLEANUP_FLAGS)[number];
 
 export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
@@ -19,7 +19,19 @@ export const CLEANUP_LABELS: Record<CleanupFlag, string> = {
   one_client: "One client only",
   variant: "Version of another answer",
   not_in_export: "Not in last export",
+  image_dependent: "Needs its pictures",
+  never_used: "No recorded use",
 };
+
+/**
+ * Audit L-22: about half the imported answers show no use in Responsive's history. The list names
+ * them so a reviewer can retire the ones nobody needs (bulk Retire); it never holds one back.
+ * Only imported answers count: an entry written here has no Responsive history to read.
+ */
+export const USE_HISTORY_ORIGINS = new Set(["responsive_export", "library_doc"]);
+export function neverUsed(row: { origin: string; used: number | null; lastUsed: string | null }): boolean {
+  return USE_HISTORY_ORIGINS.has(row.origin) && !row.used && !row.lastUsed;
+}
 
 /** Statuses that take an entry out of circulation. The list hides them unless asked. */
 export const RETIRED_TRUST = ["archived", "superseded", "rejected"] as const;
@@ -50,6 +62,8 @@ export function cleanupFlags(item: CleanupSource): CleanupFlag[] {
   // Only a variant carries Jev's probability; the main answer has none.
   if (typeof (m.family as { probability?: unknown } | undefined)?.probability === "number") out.push("variant");
   if (m.not_in_export) out.push("not_in_export");
+  // The importer's read: the answer has pictures and little text beside them, or text that points at them.
+  if (m.image_dependent) out.push("image_dependent");
   return out;
 }
 
