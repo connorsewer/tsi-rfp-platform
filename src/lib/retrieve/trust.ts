@@ -1,8 +1,9 @@
 import { and, eq, inArray, notExists } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 
-export const APPROVED_TRUST = ["approved_trusted", "approved_with_conditions"] as const;
+export { APPROVED_TRUST };
 
 /**
  * Takes an approved item back to review_needed with a ledger row and an event. Promotion is

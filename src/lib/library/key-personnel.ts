@@ -6,6 +6,7 @@ import { coverFor, peopleWhoLeft, rfpLob } from "@/lib/people/directory";
 import { classifyDocument } from "@/lib/retrieve/import/document-classify";
 import { questionDomains } from "@/lib/write/owners";
 import { libraryDocuments, type LibraryDoc } from "./artifact-match";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-024. Key personnel packs. When an RFP asks for resumes or bios, the app proposes the
@@ -23,7 +24,7 @@ export function personnelKind(artifactName: string): PersonnelKind | null {
   return doc_type === "resume" || doc_type === "bio" ? doc_type : null;
 }
 
-const USABLE = (d: LibraryDoc) => !["archived", "superseded", "rejected"].includes(d.trust_status);
+const USABLE = (d: LibraryDoc) => !isRetired(d.trust_status);
 
 const tokens = (name: string) => name.toLowerCase().replace(/[^a-z\s-]/g, " ").split(/\s+/).filter(Boolean);
 

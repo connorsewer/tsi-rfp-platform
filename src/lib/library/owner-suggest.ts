@@ -4,6 +4,7 @@ import { content_items, domain_owners } from "@/lib/domain/schema";
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
 import { assignContentOwner } from "./owner";
 import { SUBJECT_ACCEPT } from "@/lib/retrieve/enrich";
+import { RETIRED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-042. Who should own a library answer that has none: the expert the subject-area map names for
@@ -14,7 +15,6 @@ import { SUBJECT_ACCEPT } from "@/lib/retrieve/enrich";
  */
 
 /** Items drafting no longer uses don't need an owner. */
-const RETIRED = ["archived", "rejected", "superseded"] as const;
 
 export interface OwnerSuggestion {
   person_id: string;
@@ -83,7 +83,7 @@ function unowned(db: Db): Item[] {
     .select({ id: content_items.content_item_id, title: content_items.title, domains: content_items.domain_tags, lobs: content_items.line_of_business_tags, metadata: content_items.metadata })
     .from(content_items)
     // D-145: a folded copy follows the entry it was folded into; it is not an entry to own.
-    .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED]), sql`json_extract(${content_items.metadata}, '$.refine.duplicate_of') is null`))
+    .where(and(isNull(content_items.owner_id), notInArray(content_items.trust_status, [...RETIRED_TRUST]), sql`json_extract(${content_items.metadata}, '$.refine.duplicate_of') is null`))
     .all()
     .map(({ metadata, ...r }) => ({ ...r, domains: r.domains ?? [], lobs: r.lobs ?? [], subject: subjectOf(metadata) }));
 }
@@ -94,7 +94,7 @@ export function suggestOwner(
   item: { owner_id: string | null; trust_status: string; domain_tags: string[] | null; line_of_business_tags: string[] | null; metadata?: unknown },
   now = new Date(),
 ): OwnerSuggestion | null {
-  if (item.owner_id || (RETIRED as readonly string[]).includes(item.trust_status)) return null;
+  if (item.owner_id || isRetired(item.trust_status)) return null;
   return suggestFor({ domains: item.domain_tags ?? [], lobs: item.line_of_business_tags ?? [], subject: subjectOf(item.metadata) }, cachedCover(db, now), subjectDomains(db));
 }
 

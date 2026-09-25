@@ -8,6 +8,7 @@ import { searchLibrary } from "@/lib/library/search";
 import { compareActs, type Act } from "@/lib/today/acts";
 import { matchesQuery, type PaletteEntry } from "./palette-entries";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
+import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 export { goToEntries, matchesQuery, type PaletteEntry } from "./palette-entries";
 
@@ -35,7 +36,6 @@ const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 const likeAny = (q: string) => `%${escapeLike(q)}%`;
 
 /** Library items that shouldn't be offered as something to open by default. */
-const HIDDEN_TRUST = ["archived", "rejected", "superseded"] as const;
 
 export function searchPalette(db: Db, input: { query: string; rfpId?: string | null; acts?: Act[] }): PaletteResults {
   const q = input.query.trim();
@@ -185,14 +185,14 @@ function findLibrary(db: Db, q: string): PaletteEntry[] {
     ? db
         .select({ id: content_items.content_item_id, title: content_items.title, trust: content_items.trust_status })
         .from(content_items)
-        .where(and(inArray(content_items.content_item_id, ranked), notInArray(content_items.trust_status, [...HIDDEN_TRUST])))
+        .where(and(inArray(content_items.content_item_id, ranked), notInArray(content_items.trust_status, [...RETIRED_TRUST])))
         .all()
         .sort((a, b) => ranked.indexOf(a.id) - ranked.indexOf(b.id))
     : [];
   const byTitle = db
     .select({ id: content_items.content_item_id, title: content_items.title, trust: content_items.trust_status })
     .from(content_items)
-    .where(and(sql`${content_items.title} like ${likeAny(q)} escape ${esc}`, notInArray(content_items.trust_status, [...HIDDEN_TRUST])))
+    .where(and(sql`${content_items.title} like ${likeAny(q)} escape ${esc}`, notInArray(content_items.trust_status, [...RETIRED_TRUST])))
     .orderBy(sql`${content_items.usage_count} desc nulls last`, content_items.title)
     .limit(8)
     .all();

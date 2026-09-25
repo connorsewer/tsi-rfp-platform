@@ -14,6 +14,7 @@ import { enrichLibrary, type EnrichDeps } from "@/lib/retrieve/enrich";
 import { refineLibrary, type RefineDeps } from "@/lib/retrieve/refine";
 import { readStaleness } from "./stale-read";
 import { stalenessOf, staleText, type StaleMark } from "./staleness";
+import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * D-070 (audit A-08). The library's AI passes from the Library page instead of the command
@@ -28,7 +29,6 @@ export const CLEANUP_KIND = "library_cleanup";
 /** Entries one run tags, and its OpenAI cap. Jev calls are capped separately. */
 export const CLEANUP_CAP = { entries: 200, usd: 1, refine_jev: 500, tag_jev: 2_000, reread: 200 } as const;
 
-const RETIRED = ["archived", "superseded", "rejected"] as const;
 
 type Row = { content_item_id: string; title: string; content_text_or_reference: string; content_hash: string; metadata: unknown };
 
@@ -59,7 +59,7 @@ function inUse(db: Db): Row[] {
   return db
     .select({ content_item_id: content_items.content_item_id, title: content_items.title, content_text_or_reference: content_items.content_text_or_reference, content_hash: content_items.content_hash, metadata: content_items.metadata })
     .from(content_items)
-    .where(notInArray(content_items.trust_status, [...RETIRED]))
+    .where(notInArray(content_items.trust_status, [...RETIRED_TRUST]))
     .all();
 }
 

@@ -17,6 +17,7 @@ import type { TagField } from "@/lib/library/bulk-choices";
 import { searchContent } from "@/lib/retrieve/search";
 import { resolvePair, type PairAct } from "@/lib/library/compare";
 import { RESTRICTED_REASONS, setRestricted, type RestrictedReason } from "@/lib/library/restricted";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 export interface TrustDecisionActionResult {
   ok: boolean;
@@ -148,7 +149,7 @@ export async function replaceWith(content_item_id: string, input: { replacement_
 export async function findEntries(content_item_id: string, query: string): Promise<Array<{ id: string; title: string; trust_status: string }>> {
   if (query.trim().length < 2) return [];
   return searchContent(getDb(), { query, limit: 12 })
-    .filter((h) => h.content_item_id !== content_item_id && !["archived", "superseded", "rejected"].includes(h.trust_status))
+    .filter((h) => h.content_item_id !== content_item_id && !isRetired(h.trust_status))
     .slice(0, 8)
     .map((h) => ({ id: h.content_item_id, title: h.title, trust_status: h.trust_status }));
 }

@@ -6,6 +6,7 @@ import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * D-047. A person says a folded answer is not a duplicate. It is kept apart from every answer in
@@ -80,7 +81,6 @@ export const CONFLICT_FLAG = 0.7;
 export const SHORT_ANSWER_WORDS = 15;
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
-const SKIP_TRUST = new Set(["rejected", "archived", "superseded"]);
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
 const JUDGE_CHARS = 3_000;
 const MAX_VARIANT_QUESTIONS = 25;
@@ -367,7 +367,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       edited: Boolean(meta.edited_in_app),
       updated: String(meta.responsive_updated ?? meta.created_date ?? ""),
     };
-    (SKIP_TRUST.has(r.trust) ? outside : items).push(it);
+    (isRetired(r.trust) ? outside : items).push(it);
   }
   report.considered = items.length;
   const byId = new Map(items.map((i) => [i.id, i]));

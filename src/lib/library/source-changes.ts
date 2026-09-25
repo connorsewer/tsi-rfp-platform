@@ -4,6 +4,7 @@ import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { content_item_versions, content_items, people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * D-029. When library text changes (a hand edit, a reviewer's edit, an accepted Word edit:
@@ -17,7 +18,6 @@ import { notPractice } from "@/lib/tour/practice-scope";
  */
 
 /** Trust states that take an entry out of circulation. Mirrors OUT_OF_CIRCULATION in draft/library-used. */
-const RETIRED = ["superseded", "archived", "rejected"];
 
 /** RFPs past the point where an answer can still change. */
 const SETTLED: RfpLifecycleState[] = states(DONE_STATES);
@@ -63,7 +63,7 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
     db
       .select({ id: content_items.content_item_id })
       .from(content_items)
-      .where(and(inArray(content_items.content_item_id, cited), inArray(content_items.trust_status, RETIRED as never[])))
+      .where(and(inArray(content_items.content_item_id, cited), inArray(content_items.trust_status, [...RETIRED_TRUST])))
       .all()
       .map((c) => c.id),
   );

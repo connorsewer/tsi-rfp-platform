@@ -21,6 +21,7 @@ import { editProposals, lastEditSweep } from "./edit-proposals";
 import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { isRetired } from "@/lib/domain/trust-sets";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -216,7 +217,7 @@ function closestNow(db: Db, raw: Raw, signals: Map<string, OutcomeSignal>): Inbo
   const mine = shingles(raw.text);
   let best: InboxMatch | null = null;
   for (const e of entries) {
-    if (e.content_type === "attachment" || ["archived", "superseded", "rejected"].includes(e.trust_status)) continue;
+    if (e.content_type === "attachment" || isRetired(e.trust_status)) continue;
     const similarity = Math.round(jaccard(mine, shingles(e.content_text_or_reference)) * 100) / 100;
     if (!best || similarity > best.similarity) best = { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity };
   }

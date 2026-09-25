@@ -5,6 +5,7 @@ import { certificationCheck } from "@/lib/governance/certifications";
 import { effectiveFacts, extractNumbers, flagFor, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
+import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -26,7 +27,6 @@ export interface FactLink {
 }
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"];
-const SKIP_TRUST = ["rejected", "archived", "superseded"];
 
 /** facts-check.ts's hash of an answer's text, repeated so this module doesn't import the checker. */
 const textHashOf = (text: string) => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 32);
@@ -80,9 +80,9 @@ function answerRows(db: Db, ids?: string[]): Row[] {
   return rawClient(db)
     .prepare(
       `SELECT content_item_id AS id, coalesce(content_text_or_reference, '') AS body, content_hash AS hash, coalesce(metadata, '{}') AS meta FROM content_items
-       WHERE content_type IN (${ANSWER_TYPES.map(() => "?").join(", ")}) AND trust_status NOT IN (${SKIP_TRUST.map(() => "?").join(", ")}) ${where}`,
+       WHERE content_type IN (${ANSWER_TYPES.map(() => "?").join(", ")}) AND trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")}) ${where}`,
     )
-    .all(...ANSWER_TYPES, ...SKIP_TRUST, ...(ids ?? [])) as Row[];
+    .all(...ANSWER_TYPES, ...RETIRED_TRUST, ...(ids ?? [])) as Row[];
 }
 
 interface StoredCheck {
@@ -159,10 +159,10 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
     .prepare(
       `SELECT l.fact_id, l.content_item_id AS id, max(l.verdict IN ('red', 'blocked')) AS bad FROM fact_links l
        JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
-       WHERE c.trust_status NOT IN (${SKIP_TRUST.map(() => "?").join(", ")})
+       WHERE c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
        GROUP BY l.fact_id, l.content_item_id`,
     )
-    .all(...SKIP_TRUST) as Array<{ fact_id: string; id: string; bad: number }>;
+    .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; bad: number }>;
   const per = new Map<string, Map<string, boolean>>();
   for (const l of links) {
     const id = effective.get(l.fact_id) ?? l.fact_id;
