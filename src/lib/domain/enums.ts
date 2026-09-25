@@ -349,6 +349,9 @@ export const SME_QUESTION_STATUS = [
   "withdrawn",
 ] as const;
 
+/** D-102. A question to the buyer: written here, sent by a person outside the app, answered in an addendum or by email. */
+export const BUYER_QUESTION_STATUS = ["draft", "sent", "answered", "withdrawn"] as const;
+
 // Submission and outcome
 export const SUBMISSION_METHOD = ["email", "portal", "hard_copy", "usb", "mixed"] as const;
 export const SUBMISSION_AUTH_STATUS = ["authorized", "revoked", "used", "expired"] as const;
@@ -391,6 +394,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined",
   "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue", "sme_question.due_changed",
+  "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn",
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
   "review_request.created", "review_request.revoked", "review_request.recorded",
