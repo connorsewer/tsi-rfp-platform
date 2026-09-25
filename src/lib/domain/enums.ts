@@ -33,6 +33,7 @@ export const SOURCE_OBJECT_TYPE = [
   "email",
   "zoho_record",
   "content_item",
+  "sme_question",
   "transcript",
   "other",
 ] as const;

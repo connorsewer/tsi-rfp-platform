@@ -1,6 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, response_items, type GovernanceFlag } from "@/lib/domain/schema";
+import { expertReply, isExpertReplyId } from "@/lib/retrieve/expert-replies";
 
 /**
  * WO-governance item 3. What the cited library items' trust status means for this
@@ -19,6 +20,18 @@ export function trustFlags(db: Db, response_item: typeof response_items.$inferSe
 
   return ids.map((content_item_id) => {
     const item = byId.get(content_item_id);
+    if (isExpertReplyId(content_item_id)) {
+      const reply = expertReply(db, content_item_id);
+      return {
+        kind: "trust_status",
+        verdict: "amber",
+        claim_text: reply?.title ?? "Expert reply",
+        source_id: content_item_id,
+        detail: reply
+          ? `Not approved: ${reply.title} isn't in the library yet. Its owner reviews it once it's added from the Library Inbox.`
+          : "The cited expert reply was changed or removed, so it cannot be read.",
+      };
+    }
     if (!item)
       return { kind: "trust_status", verdict: "amber", claim_text: content_item_id, source_id: content_item_id, detail: "The cited library item is gone, so its trust status cannot be read." };
     const status = item.trust_status;
