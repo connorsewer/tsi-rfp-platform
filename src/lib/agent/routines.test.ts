@@ -5,7 +5,9 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { deliverDue, isPrivateAddress, postJson, routineText, type Poster } from "./deliver";
 import { createAgentKey, revokeAgentKey } from "./keys";
+import { AGENT_PLAYBOOK, AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { READ_OPS } from "./ops";
+import { OPS } from "./registry";
 import { PLAYBOOKS } from "./playbooks";
 import { fileRequest, decideRequest } from "./requests";
 import { nextFireAt, runRoutines, sendTest, setHook, setRoutine, type WakePayload } from "./routines";
@@ -321,9 +323,51 @@ describe("routines (D-103)", () => {
   });
 
   it("offers every playbook as a routine and never an always-human act", () => {
-    expect(PLAYBOOKS.map((p) => p.playbook)).toEqual(["morning_brief", "triage_intake", "start_drafting", "fold_in_reply", "redraft_sent_back", "carry_on", "chase_experts"]);
+    expect(PLAYBOOKS.map((p) => p.playbook).sort()).toEqual([...AGENT_PLAYBOOK].sort());
     for (const p of PLAYBOOKS) expect(p.instructions).toMatch(/ask_person/);
     expect(READ_OPS.map((o) => o.name)).toContain("my_routines");
+  });
+
+  it("names only tools and request kinds that exist", () => {
+    const known = new Set<string>([...OPS.map((o) => o.name), ...AGENT_REQUEST_KIND]);
+    for (const p of PLAYBOOKS) {
+      const named = p.instructions.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? [];
+      expect(named.filter((n) => !known.has(n)), p.playbook).toEqual([]);
+    }
+  });
+
+  it("wakes on an addendum, a buyer answer, the last approval and an outcome (D-122)", () => {
+    const { db, key } = setup();
+    setHook(db, { key_id: key.key_id, url: "https://agent.example.com/wake", format: "signed_json", actor_id: "nikki.parker" }, env);
+    for (const playbook of ["read_addendum", "use_buyer_answer", "ready_for_final_qa", "learn_from_outcome"] as const) setRoutine(db, { key_id: key.key_id, playbook, actor_id: "nikki.parker" });
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+
+    // A file with the package, before any question was read, is not an addendum.
+    logEvent(db, "package_item.captured", { rfp_id: rfp.rfp_id, event_at: "2026-09-25T01:00:00.000Z", related_object_type: "package_item", related_object_id: "rfp-file" });
+    const reqs = ["1.01", "1.02"].map((label, i) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, source_label: label, requirement_text: `Q ${label}`, normalized_requirement: label, category: "general", created_at: "2026-09-25T02:00:00.000Z" }).returning().get(),
+    );
+    logEvent(db, "package_item.captured", { rfp_id: rfp.rfp_id, related_object_type: "package_item", related_object_id: "addendum-1" });
+    logEvent(db, "buyer_question.answered", { rfp_id: rfp.rfp_id, related_object_type: "buyer_question", related_object_id: "bq-1" });
+
+    // One of two approved: not yet.
+    const approve = (r: (typeof reqs)[number]) => {
+      const item = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Yes.", status: "approved" }).returning().get();
+      logEvent(db, "response_item.approved", { rfp_id: rfp.rfp_id, related_object_type: "response_item", related_object_id: item.response_item_id });
+      return item;
+    };
+    approve(reqs[0]);
+    expect(runRoutines(db, new Date(), env).queued).toBe(2);
+    const woke = () => new Map(db.select().from(S.agent_deliveries).all().map((d) => [d.playbook, (d.payload as WakePayload).events.map((e) => e.object_id)] as const));
+    expect(woke().get("read_addendum")).toEqual(["addendum-1"]);
+    expect(woke().get("use_buyer_answer")).toEqual(["bq-1"]);
+    expect(woke().has("ready_for_final_qa")).toBe(false);
+
+    const last = approve(reqs[1]);
+    logEvent(db, "outcome.recorded", { rfp_id: rfp.rfp_id, related_object_type: "outcome_record", related_object_id: "o-1" });
+    expect(runRoutines(db, new Date(), env).queued).toBe(2);
+    expect(woke().get("ready_for_final_qa")).toEqual([last.response_item_id]);
+    expect(woke().get("learn_from_outcome")).toEqual(["o-1"]);
   });
 });
 

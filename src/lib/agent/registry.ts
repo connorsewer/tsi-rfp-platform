@@ -3,10 +3,11 @@ import { z } from "zod";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { correlationPrefix, ensureAgentBudget } from "./spend";
+import { STAGE_READ_OPS } from "./stage-ops";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
-export const OPS: Op[] = [...READ_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
+export const OPS: Op[] = [...READ_OPS, ...STAGE_READ_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
 
 export const LANES: readonly OpKind[] = AGENT_LANE;
 
