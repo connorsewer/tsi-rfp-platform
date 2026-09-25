@@ -32,6 +32,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.added": "Question added",
   "requirement.compliance_reopened": "Compliance reopened by an addendum",
   "package_item.addendum_requirements_read": "Addendum read for new questions",
+  "package_item.addendum_answers_read": "Addendum read for the buyer's answers",
   "requirement.edited": "Question corrected",
   "requirement.removed": "Question removed",
   "requirement.reworded_unlinked": "Questions marked as not the same",
@@ -74,6 +75,7 @@ const EVENT_LABEL: Record<string, string> = {
   "buyer_question.withdrawn": "Question for the buyer dropped",
   "buyer_question.suggested": "Questions for the buyer suggested",
   "buyer_question.suggestion_dropped": "Suggested question for the buyer dropped",
+  "buyer_question.addendum_answer_dropped": "Answer found in an addendum dropped",
   "review_request.created": "Review link created",
   "review_request.revoked": "Review link withdrawn",
   "review_request.recorded": "Review recorded",
@@ -160,6 +162,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-017": "Suggesting questions for the buyer",
   "AI-TASK-029": "Finding where instructions are met",
   "AI-TASK-030": "Answering a how-do-I question",
+  "AI-TASK-032": "Reading answers in an addendum",
   JUDGE: "Jev reads (checks and ranking)",
 };
 

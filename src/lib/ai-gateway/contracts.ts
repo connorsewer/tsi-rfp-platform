@@ -30,6 +30,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-017", // buyer_question_proposer (D-120: questions for the buyer while there is time to ask)
   "AI-TASK-029", // compliance_placement (D-121: where the response meets each mandatory instruction)
   "AI-TASK-030", // help_answerer (D-134: "How do I…" in ⌘K, from the app's own help topics only)
+  "AI-TASK-032", // addendum_answer_reader (D-130 follow-on: the buyer's answers in a Q&A addendum, for the Q&A log)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

@@ -410,6 +410,29 @@ export const HelpAnswerSchema = z.object({
 });
 export const HelpAnswerOutput = taskOutput(HelpAnswerSchema);
 
+// ------------------------------------------ AI-TASK-032 addendum_answer_reader (D-130 follow-on)
+export const AddendumAnswersSchema = z.object({
+  answers: z
+    .array(
+      z.object({
+        /** The question as the addendum prints it. */
+        question: z.string().max(1200),
+        /** The buyer's answer as the addendum prints it. */
+        answer: z.string().max(4000),
+        /** The locator in brackets before the passage ("3", "Q&A row 12"), or null. */
+        locator: z.string().max(80).nullable(),
+        /** Words copied exactly from the answer, a sentence at most, so a person can find it. */
+        quote: z.string().max(300),
+        /** The id of the logged question it answers ("Q2"), or null when none is the same question. */
+        answers_logged: z.string().max(12).nullable(),
+        /** The RFP label the question is about ("4.03"), as the addendum names it, or null. */
+        about: z.string().max(40).nullable(),
+      }),
+    )
+    .max(80),
+});
+export const AddendumAnswersOutput = taskOutput(AddendumAnswersSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -428,4 +451,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-017": BuyerQuestionSuggestionOutput,
   "AI-TASK-029": CompliancePlacementOutput,
   "AI-TASK-030": HelpAnswerOutput,
+  "AI-TASK-032": AddendumAnswersOutput,
 } as const;
