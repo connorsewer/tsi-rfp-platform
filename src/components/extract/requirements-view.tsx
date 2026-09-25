@@ -297,9 +297,10 @@ export function RequirementsView({
                       {r.label}
                     </RowLink>
                   </TableCell>
-                  <TableCell className="max-w-0 whitespace-nowrap" title={r.text}>
+                  {/* Audit U3-25: narrow panes clamp the requirement to two lines instead of cutting it to a few words. */}
+                  <TableCell className="max-w-0 @2xl:whitespace-nowrap" title={r.text}>
                     <span className="flex min-w-0 items-baseline gap-2">
-                      <span className="min-w-0 flex-1 truncate">{r.text}</span>
+                      <span className="line-clamp-2 min-w-0 flex-1 @2xl:line-clamp-none @2xl:truncate">{r.text}</span>
                       <LibraryMark library={r.library} />
                     </span>
                   </TableCell>

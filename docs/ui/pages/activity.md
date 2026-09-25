@@ -46,7 +46,7 @@ Nikki answering "who did what, when and why", leadership in a debrief, Connor ch
 | Table | Event | text | timeline page | `event_type` | Sentence-case words from a label map, mono type in tooltip |
 | Table | State change | text with arrow | timeline page | `previous_state`, `new_state` | `label()` words |
 | Table | Reason | truncated text | timeline page | `reason` | Full text in the panel |
-| Table | Related object | link | `TAB_FOR_OBJECT` | `related_object_type`, `related_object_id` | Links to the new stage routes (Package, Decide, Write, Submit), not old tab names |
+| Table | Related object | link | `TAB_FOR_OBJECT` | `related_object_type`, `related_object_id` | Links to the stage routes (Triage, Plan & assign, Draft, Review, Submit, Debrief), not old tab names |
 | Table | Run | mono link | timeline page | `correlation_id` | Click filters to the run; `R` key does the same |
 | Table | Provider and model, tokens, cost | text, right-aligned numbers | timeline page | `ai_runs.provider`, `model_id`, `input_tokens + output_tokens`, `cost_usd` | Cost two decimals in the cell, four in the panel; "Unpriced" when null |
 | Panel | Event detail | `EvidencePanel` kind `event` / `run` | new | full event incl. `metadata`; run provenance envelope | "Open in <stage>" link |
