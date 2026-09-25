@@ -60,6 +60,21 @@ export function verdictFor(choice: string, probability: number, accept: number):
   return "amber";
 }
 
+/**
+ * The (sentence, passage) pairs the check reads: each of the first MAX_SENTENCES sentences against
+ * the passage of each of its best-matching sources. Pure; the judge-pairs sampler builds the same.
+ */
+export function citationPairs(sentences: string[], sliceById: Map<string, string>): Array<{ sentence: string; source_id: string; text: string; overlap: number }> {
+  return sentences.slice(0, MAX_SENTENCES).flatMap((sentence) =>
+    [...sliceById.entries()]
+      .map(([source_id, text]) => ({ source_id, ...bestPassage(sentence, text) }))
+      .filter((c) => c.overlap > 0)
+      .sort((a, b) => b.overlap - a.overlap)
+      .slice(0, SOURCES_PER_SENTENCE)
+      .map((c) => ({ sentence, source_id: c.source_id, text: c.text, overlap: c.overlap })),
+  );
+}
+
 export interface CitationCheckResult {
   flags: GovernanceFlag[];
   /** Share of claims with a green read. 1 when `no_claims`: nothing was checked, so read `no_claims`, not this. */
@@ -106,16 +121,7 @@ export async function checkCitations(
   // list, and each against the passage of a source that best matches it rather than a whole item.
   // Reads are cached by (sentence, passage), so an edit pays only for the sentences it changed.
   const sentences = answerSentences(item.response_text);
-  const checked = sentences.slice(0, MAX_SENTENCES);
-  const plans = checked.map((sentence) => ({
-    sentence,
-    candidates: [...sliceById.entries()]
-      .map(([source_id, text]) => ({ source_id, ...bestPassage(sentence, text) }))
-      .filter((c) => c.overlap > 0)
-      .sort((a, b) => b.overlap - a.overlap)
-      .slice(0, SOURCES_PER_SENTENCE),
-  }));
-  const pairs = plans.flatMap((p) => p.candidates.map((c) => ({ sentence: p.sentence, ...c })));
+  const pairs = citationPairs(sentences, sliceById);
   const requirement = db.select({ text: requirements.requirement_text }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
   const opts = { rfp_id: item.rfp_id, correlation_id };
 
@@ -162,8 +168,8 @@ export async function checkCitations(
   // sentence two sources disagree on is never counted as supported (adversarial review 2c).
   const flags: GovernanceFlag[] = [];
   const claims: typeof item.claims = [];
-  for (const plan of plans) {
-    const mine = reads.filter((r) => r.sentence === plan.sentence);
+  for (const sentence of sentences.slice(0, MAX_SENTENCES)) {
+    const mine = reads.filter((r) => r.sentence === sentence);
     const red = mine.find((r) => r.verdict === "red");
     const green = mine.filter((r) => r.verdict === "green");
     if (!mine.length) {
@@ -172,16 +178,16 @@ export async function checkCitations(
         : staleIds.size
           ? "The library text behind this answer changed or was removed. Nobody checked this sentence."
           : "No source to check it against: this answer was written without the library.";
-      flags.push({ kind: "citation_check", verdict: "amber", claim_text: plan.sentence, detail });
-      claims.push({ claim_text: plan.sentence, source_ids: [], support_class: "unsupported" });
+      flags.push({ kind: "citation_check", verdict: "amber", claim_text: sentence, detail });
+      claims.push({ claim_text: sentence, source_ids: [], support_class: "unsupported" });
       continue;
     }
     if (red) flags.push(red.flag);
     else if (green.length) flags.push(green[0].flag);
     else flags.push(mine.find((r) => r.flag.detail === NOT_CHECKED)?.flag ?? mine[0].flag);
-    if (!red && green.length) greenClaims.add(plan.sentence);
+    if (!red && green.length) greenClaims.add(sentence);
     claims.push({
-      claim_text: plan.sentence,
+      claim_text: sentence,
       source_ids: (green.length ? green : mine).map((r) => r.source_id),
       support_class: red ? "unsupported" : green.length ? "direct_source" : "inference",
     });
