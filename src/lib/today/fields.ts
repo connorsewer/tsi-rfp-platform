@@ -23,6 +23,11 @@ export const FIELD_LABEL: Record<string, string> = {
   estimated_value: "Estimated value",
   insurance_minimums: "Insurance minimums",
   required_certifications: "Required certifications",
+  incumbent: "Current provider",
+  objectives: "Buyer's objectives",
+  background: "Why they're buying",
+  service_volumes: "Volumes",
+  evaluation_criteria: "Evaluation criteria",
 };
 
 /** Dates the plan is built on. A missing one is a deadline risk, not just a gap. */
