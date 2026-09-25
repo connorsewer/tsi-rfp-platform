@@ -4,7 +4,7 @@ import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
- * AI-TASK-016 buyer_question_proposer (D-120). Reasoning tier. Most RFPs take questions only
+ * AI-TASK-017 buyer_question_proposer (D-120). Reasoning tier. Most RFPs take questions only
  * until an early deadline, and the ambiguity worth asking about is already known by then:
  * requirements that can be read two ways, terms that contradict each other, fields extraction
  * marked ambiguous or conflicting, and gates nobody could settle from the text. This proposes a
@@ -26,7 +26,7 @@ export interface BuyerQuestionProposerInput {
 export type BuyerQuestionSuggestionOutputT = z.infer<typeof BuyerQuestionSuggestionOutput>;
 
 export const buyerQuestionProposerTask: AiTask<BuyerQuestionProposerInput, BuyerQuestionSuggestionOutputT> = {
-  id: "AI-TASK-016",
+  id: "AI-TASK-017",
   version: "1.0.0",
   tier: "reasoning",
   temperature: 0,

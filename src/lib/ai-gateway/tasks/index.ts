@@ -10,6 +10,7 @@ import { contentRetrievalAndResponseDraftTask } from "./content-retrieval-and-re
 import { smeQuestionDrafterTask } from "./sme-question-drafter";
 import { libraryItemSummarizerTask } from "./library-item-summarizer";
 import { queryExpanderTask } from "./query-expander";
+import { outcomeNotesReaderTask } from "./outcome-notes-reader";
 import { responseConsistencyReaderTask } from "./response-consistency-reader";
 import { buyerQuestionProposerTask } from "./buyer-question-proposer";
 import { compliancePlacementTask } from "./compliance-placement";
@@ -27,6 +28,7 @@ export {
   smeQuestionDrafterTask,
   libraryItemSummarizerTask,
   queryExpanderTask,
+  outcomeNotesReaderTask,
   responseConsistencyReaderTask,
   buyerQuestionProposerTask,
   compliancePlacementTask,
@@ -47,6 +49,7 @@ export type { ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT } from
 export type { SmeQuestionDrafterInput, SmeQuestionDraftOutputT } from "./sme-question-drafter";
 export type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "./library-item-summarizer";
 export type { QueryExpanderInput, QueryExpansionOutputT } from "./query-expander";
+export type { OutcomeNotesReaderInput, OutcomeNotesReadOutputT } from "./outcome-notes-reader";
 export type { ResponseConsistencyReaderInput, ResponseReadOutputT } from "./response-consistency-reader";
 export type { BuyerQuestionProposerInput, BuyerQuestionSuggestionOutputT } from "./buyer-question-proposer";
 export type { CompliancePlacementInput, CompliancePlacementOutputT } from "./compliance-placement";
@@ -65,7 +68,8 @@ export const TASKS = {
   "AI-TASK-011": smeQuestionDrafterTask,
   "AI-TASK-012": libraryItemSummarizerTask,
   "AI-TASK-013": queryExpanderTask,
-  "AI-TASK-015": responseConsistencyReaderTask,
-  "AI-TASK-016": buyerQuestionProposerTask,
-  "AI-TASK-017": compliancePlacementTask,
+  "AI-TASK-015": outcomeNotesReaderTask,
+  "AI-TASK-016": responseConsistencyReaderTask,
+  "AI-TASK-017": buyerQuestionProposerTask,
+  "AI-TASK-018": compliancePlacementTask,
 } as const;

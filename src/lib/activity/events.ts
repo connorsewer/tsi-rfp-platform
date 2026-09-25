@@ -86,6 +86,7 @@ const EVENT_LABEL: Record<string, string> = {
   "submission.receipt_recorded": "Submission receipt recorded",
   "outcome.recorded": "Outcome recorded",
   "outcome.debrief_recorded": "Debrief recorded",
+  "outcome.notes_read": "Notice or debrief notes read",
   "outcome.debrief_edited": "Debrief edited",
   "response_item.outcome_marked": "Answer marked for reuse or rework",
   "ai_run.completed": "AI run completed",
@@ -152,9 +153,10 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-012": "Summarizing library items",
   "AI-TASK-013": "Finding related words",
   "AI-TASK-014": "Meaning search",
-  "AI-TASK-015": "Reading the whole response",
-  "AI-TASK-016": "Suggesting questions for the buyer",
-  "AI-TASK-017": "Finding where instructions are met",
+  "AI-TASK-015": "Reading outcome notes",
+  "AI-TASK-016": "Reading the whole response",
+  "AI-TASK-017": "Suggesting questions for the buyer",
+  "AI-TASK-018": "Finding where instructions are met",
   JUDGE: "Jev reads (checks and ranking)",
 };
 

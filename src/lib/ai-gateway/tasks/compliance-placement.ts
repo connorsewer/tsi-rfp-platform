@@ -4,7 +4,7 @@ import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
- * AI-TASK-017 compliance_placement (D-121). Fast tier. "How it's met" was typed from scratch
+ * AI-TASK-018 compliance_placement (D-121). Fast tier. "How it's met" was typed from scratch
  * for every mandatory instruction on the compliance matrix. This reads the open instructions
  * against the response's answers and documents and proposes, for each, where it is met and the
  * words that meet it. A person confirms each one; nothing is confirmed by this.
@@ -21,7 +21,7 @@ export interface CompliancePlacementInput {
 export type CompliancePlacementOutputT = z.infer<typeof CompliancePlacementOutput>;
 
 export const compliancePlacementTask: AiTask<CompliancePlacementInput, CompliancePlacementOutputT> = {
-  id: "AI-TASK-017",
+  id: "AI-TASK-018",
   version: "1.0.0",
   tier: "fast",
   temperature: 0,

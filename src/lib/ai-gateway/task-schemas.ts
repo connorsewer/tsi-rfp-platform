@@ -332,7 +332,21 @@ export const QueryExpansionSchema = z.object({
 });
 export const QueryExpansionOutput = taskOutput(QueryExpansionSchema);
 
-// ------------------------------------------ AI-TASK-015 response_consistency_reader (D-119)
+// ------------------------------------------ AI-TASK-015 outcome_notes_reader (D-118)
+export const OutcomeNotesReadSchema = z.object({
+  kind: z.enum(["award_notice", "regret_notice", "debrief_notes", "other"]),
+  final_outcome: z.enum(["won", "lost", "cancelled", "no_decision", "unknown"]),
+  awarded_to: z.string().nullable(),
+  loss_themes: z.array(z.string()),
+  outcome_reason: z.string(),
+  client_feedback: z.string(),
+  what_worked: z.string(),
+  what_to_change: z.string(),
+  answer_marks: z.array(z.object({ requirement_id: z.string(), mark: z.enum(["reuse", "rework"]), note: z.string() })),
+});
+export const OutcomeNotesReadOutput = taskOutput(OutcomeNotesReadSchema);
+
+// ------------------------------------------ AI-TASK-016 response_consistency_reader (D-119)
 export const RESPONSE_READ_KIND = ["conflict", "other_client", "wrong_entity"] as const;
 export const ResponseReadSchema = z.object({
   findings: z
@@ -351,7 +365,7 @@ export const ResponseReadSchema = z.object({
 });
 export const ResponseReadOutput = taskOutput(ResponseReadSchema);
 
-// ------------------------------------------ AI-TASK-016 buyer_question_proposer (D-120)
+// ------------------------------------------ AI-TASK-017 buyer_question_proposer (D-120)
 export const BUYER_QUESTION_BASIS = ["unclear_requirement", "conflicting_terms", "missing_information", "open_gate", "open_field"] as const;
 export const BuyerQuestionSuggestionSchema = z.object({
   suggestions: z
@@ -370,7 +384,7 @@ export const BuyerQuestionSuggestionSchema = z.object({
 });
 export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
 
-// ------------------------------------------ AI-TASK-017 compliance_placement (D-121)
+// ------------------------------------------ AI-TASK-018 compliance_placement (D-121)
 export const CompliancePlacementSchema = z.object({
   placements: z
     .array(
@@ -400,7 +414,8 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-011": SmeQuestionDraftOutput,
   "AI-TASK-012": LibraryItemSummaryOutput,
   "AI-TASK-013": QueryExpansionOutput,
-  "AI-TASK-015": ResponseReadOutput,
-  "AI-TASK-016": BuyerQuestionSuggestionOutput,
-  "AI-TASK-017": CompliancePlacementOutput,
+  "AI-TASK-015": OutcomeNotesReadOutput,
+  "AI-TASK-016": ResponseReadOutput,
+  "AI-TASK-017": BuyerQuestionSuggestionOutput,
+  "AI-TASK-018": CompliancePlacementOutput,
 } as const;

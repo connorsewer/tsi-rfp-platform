@@ -4,7 +4,7 @@ import type { AiTask, UntrustedText } from "../contracts";
 import { systemPrompt, userPrompt } from "./shared";
 
 /**
- * AI-TASK-015 response_consistency_reader (D-119). Reasoning tier. The checks read one answer at
+ * AI-TASK-016 response_consistency_reader (D-119). Reasoning tier. The checks read one answer at
  * a time, so nothing reads the response the way an evaluator does: all of it, looking for the
  * places it disagrees with itself. This reads every approved answer once at final QA and lists
  * the conflicts, another client's name, and the wrong TSI company. It changes nothing: a person
@@ -24,7 +24,7 @@ export interface ResponseConsistencyReaderInput {
 export type ResponseReadOutputT = z.infer<typeof ResponseReadOutput>;
 
 export const responseConsistencyReaderTask: AiTask<ResponseConsistencyReaderInput, ResponseReadOutputT> = {
-  id: "AI-TASK-015",
+  id: "AI-TASK-016",
   version: "1.0.0",
   tier: "reasoning",
   temperature: 0,
