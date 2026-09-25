@@ -9,7 +9,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { SHELF_LABELS } from "@/lib/library/shelves";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "@/lib/library/upload-types";
 import { DOC_TYPES, DOC_TYPE_LABELS, SHELF_FOR_TYPE, classifyDocument, type DocType } from "@/lib/retrieve/import/document-classify";
@@ -87,7 +87,7 @@ export function AddDocument({
   };
 
   const submit = () => {
-    if (!picked || pending) return;
+    if (!picked || pending || missing) return;
     const fd = new FormData();
     fd.set("file", picked.file);
     fd.set("title", picked.title);
@@ -109,6 +109,8 @@ export function AddDocument({
   };
 
   const personal = picked && (picked.doc_type === "resume" || picked.doc_type === "bio");
+  // D-100: the submit stays live; pressed early, this line says what's still needed.
+  const missing = !picked ? "Choose a file first." : !picked.title.trim() ? "Give it a name." : personal && !picked.person.trim() ? "Say whose it is." : null;
   const set = <K extends keyof Picked>(k: K, v: Picked[K]) => setPicked((p) => (p ? { ...p, [k]: v } : p));
   const title = replaces ? "Replace with a newer copy" : person ? `Add a resume or bio for ${person}` : "Add a document";
 
@@ -239,10 +241,9 @@ export function AddDocument({
               <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={pending}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!picked || pending || !picked.title.trim() || (!!personal && !picked.person.trim())} aria-busy={pending}>
-                {pending && <Spinner />}
+              <SubmitButton missing={missing} pending={pending} primary={false} hintBefore>
                 {replaces ? "Replace" : "Add to library"}
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
