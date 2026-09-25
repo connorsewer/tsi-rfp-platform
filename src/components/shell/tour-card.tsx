@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { parseTour, TOUR_PARAM, TOUR_STEPS, tourHref } from "@/lib/tour/steps";
 import { scrollBehavior } from "@/lib/shell/motion";
+import { useKeys } from "./keymap";
 
 /** Set when someone finishes the tour, ends it, or hides its invitation on Today; starting it doesn't count. */
 export const TOUR_SEEN_KEY = "tsi:tour-done";
@@ -119,16 +120,7 @@ export function TourCard() {
     return () => window.removeEventListener("resize", place);
   }, [anchor, tour?.step]);
 
-  useEffect(() => {
-    if (!tour) return;
-    const onKey = (e: KeyboardEvent) => {
-      // A dialog open on top of the page has Esc first.
-      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("[role=dialog]")) return;
-      end();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [tour, end]);
+  useKeys([{ keys: "escape", label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
 
   if (!tour || !step) return null;
   const last = tour.step === TOUR_STEPS.length - 1;

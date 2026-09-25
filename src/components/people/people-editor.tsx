@@ -15,7 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { AddDocument } from "@/components/library/add-document";
 import { TextLink } from "@/components/tsi/text-link";
 
@@ -59,7 +59,10 @@ const form = (values: Record<string, string | null | undefined>) => {
 function useAct() {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const run = (act: Act, fd: FormData, done?: () => void) =>
+  // Which act is running (by the key its button passes), so that button alone shows the Spinner.
+  const [running, setRunning] = useState("");
+  const run = (act: Act, fd: FormData, done?: () => void, key = "") => {
+    setRunning(key);
     start(async () => {
       const r = await withAdmin(act)(fd);
       if (!r.ok) return void toast.error(r.message);
@@ -67,8 +70,13 @@ function useAct() {
       done?.();
       router.refresh();
     });
-  return { pending, run };
+  };
+  const busy = (key = "") => pending && running === key;
+  return { pending, busy, run };
 }
+
+/** In a dialog footer the missing line sits at the left, across from the buttons. */
+const FOOTER_HINT = "self-center sm:order-first sm:mr-auto";
 
 const areaFields = (a: AreaRef) => ({ domain: a.domain, subject: a.subject, line_of_business: a.line_of_business });
 const areaTitle = (a: AreaRef) => a.subject ?? label(a.domain);
@@ -91,9 +99,9 @@ export function CoverCell({
 }) {
   const [open, setOpen] = useState(false);
   const [person, setPerson] = useState(current?.id ?? "");
-  const { pending, run } = useAct();
+  const { pending, busy, run } = useAct();
   const what = role === "primary" ? "owner" : "backup";
-  const send = (id: string | null) => run(act, form({ ...areaFields(area), role, person_id: id }), () => setOpen(false));
+  const send = (id: string | null) => run(act, form({ ...areaFields(area), role, person_id: id }), () => setOpen(false), id ? "save" : "clear");
   return (
     <Popover
       open={open}
@@ -125,23 +133,24 @@ export function CoverCell({
           className="flex flex-col gap-2.5"
           onSubmit={(e) => {
             e.preventDefault();
-            if (person) send(person);
+            if (!person || pending) return;
+            if (person === current?.id) return setOpen(false);
+            send(person);
           }}
         >
           <p className="text-meta text-muted-foreground">
             {role === "primary" ? "Owner" : "Backup"} for <span className="text-foreground">{areaTitle(area)}</span>
           </p>
           <ChoiceSelect aria-label={`${role === "primary" ? "Owner" : "Backup"} for ${areaTitle(area)}`} value={person} onValueChange={setPerson} placeholder="Choose a person" options={people.map((p) => ({ value: p.id, label: p.name }))} />
-          <div className="flex items-center justify-end gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {role === "backup" && current && (
-              <Button type="button" size="sm" variant="ghost" className="mr-auto text-muted-foreground" disabled={pending} onClick={() => send(null)}>
+              <Button type="button" size="sm" variant="ghost" className="mr-auto text-muted-foreground" disabled={pending && !busy("clear")} pending={busy("clear")} onClick={() => send(null)}>
                 No backup
               </Button>
             )}
-            <Button type="submit" size="sm" disabled={pending || !person || person === current?.id}>
-              {pending && <Spinner />}
+            <SubmitButton missing={person ? null : "Choose a person."} pending={busy("save")} keys={null} primary={false} className="h-7 gap-1" hintClassName="basis-full text-right">
               Save
-            </Button>
+            </SubmitButton>
           </div>
         </form>
       </PopoverContent>
@@ -153,7 +162,7 @@ export function CoverCell({
 export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act; remove: Act }) {
   const [mode, setMode] = useState<"rename" | "remove" | null>(null);
   const [to, setTo] = useState(area.subject ?? "");
-  const { pending, run } = useAct();
+  const { pending, busy, run } = useAct();
   return (
     <>
       <DropdownMenu>
@@ -182,7 +191,8 @@ export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act;
             className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
-              run(rename, form({ ...areaFields(area), to }), () => setMode(null));
+              if (!to.trim() || pending) return;
+              run(rename, form({ ...areaFields(area), to }), () => setMode(null), "rename");
             }}
           >
             <DialogHeader>
@@ -195,9 +205,9 @@ export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act;
               <Button type="button" variant="outline" onClick={() => setMode(null)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending || !to.trim()}>
+              <SubmitButton missing={to.trim() ? null : "Type the new name."} pending={busy("rename")} keys={null} primary={false} hintClassName={FOOTER_HINT}>
                 Save
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -210,7 +220,7 @@ export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act;
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
-            <Button variant="destructive" disabled={pending} onClick={() => run(remove, form(areaFields(area)), () => setMode(null))}>
+            <Button variant="destructive" pending={busy("remove")} onClick={() => run(remove, form(areaFields(area)), () => setMode(null), "remove")}>
               Remove
             </Button>
           </AlertDialogFooter>
@@ -225,6 +235,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, as =
   const [open, setOpen] = useState(false);
   const [v, setV] = useState({ domain: fixed ?? "", subject: "", line_of_business: "", owner_id: "", backup_id: "" });
   const { pending, run } = useAct();
+  const missing = !v.domain ? "Choose a library topic." : !v.subject.trim() ? "Name the subject area." : !v.owner_id ? "Choose an owner." : null;
   const set = (k: keyof typeof v) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const options = people.map((p) => ({ value: p.id, label: p.name }));
   const show = () => {
@@ -250,6 +261,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, as =
             className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
+              if (missing || pending) return;
               run(act, form(v), () => setOpen(false));
             }}
           >
@@ -277,9 +289,9 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, as =
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending || !v.domain || !v.subject.trim() || !v.owner_id}>
+              <SubmitButton missing={missing} pending={pending} keys={null} primary={false} hintClassName={FOOTER_HINT}>
                 Add
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -314,7 +326,7 @@ export function PersonDialog({
   const [open, setOpen] = useState(false);
   const [confirmLeft, setConfirmLeft] = useState(false);
   const [v, setV] = useState(p);
-  const { pending, run } = useAct();
+  const { pending, busy, run } = useAct();
   const text = (k: keyof PersonDraft) => ({ value: (v[k] as string | null) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });
   const show = () => {
     setV(p);
@@ -338,7 +350,8 @@ export function PersonDialog({
             className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
-              run(save, form({ person_id: p.person_id, name: v.name, title: v.title, department: v.department, email: v.email, phone: v.phone, rfp_responsibility: v.rfp_responsibility }), () => setOpen(false));
+              if (!v.name.trim() || pending) return;
+              run(save, form({ person_id: p.person_id, name: v.name, title: v.title, department: v.department, email: v.email, phone: v.phone, rfp_responsibility: v.rfp_responsibility }), () => setOpen(false), "save");
             }}
           >
             <DialogHeader>
@@ -392,8 +405,9 @@ export function PersonDialog({
                   type="button"
                   variant="ghost"
                   className="text-muted-foreground sm:mr-auto"
-                  disabled={pending}
-                  onClick={() => (p.left ? run(setLeft, form({ person_id: p.person_id, left: "0" }), () => setOpen(false)) : setConfirmLeft(true))}
+                  disabled={pending && !busy("back")}
+                  pending={busy("back")}
+                  onClick={() => (p.left ? run(setLeft, form({ person_id: p.person_id, left: "0" }), () => setOpen(false), "back") : setConfirmLeft(true))}
                 >
                   {p.left ? "Back on the list" : "Mark as left"}
                 </Button>
@@ -401,10 +415,9 @@ export function PersonDialog({
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending || !v.name.trim()}>
-                {pending && <Spinner />}
+              <SubmitButton missing={v.name.trim() ? null : "Type their name."} pending={busy("save")} keys={null} primary={false} hintClassName="self-center">
                 {p.person_id ? "Save" : "Add"}
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -422,12 +435,17 @@ export function PersonDialog({
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <Button
                 variant="destructive"
-                disabled={pending}
+                pending={busy("left")}
                 onClick={() =>
-                  run(setLeft, form({ person_id: p.person_id, left: "1" }), () => {
-                    setConfirmLeft(false);
-                    setOpen(false);
-                  })
+                  run(
+                    setLeft,
+                    form({ person_id: p.person_id, left: "1" }),
+                    () => {
+                      setConfirmLeft(false);
+                      setOpen(false);
+                    },
+                    "left",
+                  )
                 }
               >
                 Mark as left

@@ -470,7 +470,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </div>
 
           <section aria-labelledby="whatif-h" className="flex flex-col gap-3">
-            <SectionHeading id="whatif-h" title="What-if weights" meta="Nothing is saved and no model runs" />
+            <SectionHeading id="whatif-h" title="What-if weights" meta="Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs" />
             <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
           </section>
     </StageColumns>

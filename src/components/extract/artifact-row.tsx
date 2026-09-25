@@ -30,6 +30,9 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
+  // The act running, so only its button shows the Spinner; the others wait disabled.
+  const [running, setRunning] = useState<typeof attachArtifactFile | null>(null);
+  const busy = (act: typeof attachArtifactFile) => pending && running === act;
 
   const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>) => {
     if (pending) return;
@@ -38,6 +41,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
     fd.set("actor_id", actorId);
     for (const [k, v] of Object.entries(fields)) for (const one of [v].flat()) fd.append(k, one);
     setError(null);
+    setRunning(() => act);
     start(async () => {
       const r = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
@@ -48,12 +52,12 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
   };
 
   const attach = (f: ArtifactFileView) => (
-    <Button size="xs" variant="outline" disabled={pending} onClick={() => run(attachArtifactFile, { content_item_id: f.content_item_id })}>
+    <Button size="xs" variant="outline" disabled={pending && !busy(attachArtifactFile)} pending={busy(attachArtifactFile)} onClick={() => run(attachArtifactFile, { content_item_id: f.content_item_id })}>
       Attach
     </Button>
   );
   const remove = (
-    <Button size="xs" variant="ghost" disabled={pending} onClick={() => run(clearArtifactAction, {})}>
+    <Button size="xs" variant="ghost" disabled={pending && !busy(clearArtifactAction)} pending={busy(clearArtifactAction)} onClick={() => run(clearArtifactAction, {})}>
       Remove
     </Button>
   );
@@ -145,7 +149,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
     line = (
       <>
         {a.wanted && <span>No current {a.wanted} in the library</span>}
-        <Button size="xs" variant="ghost" disabled={pending} onClick={() => run(markArtifactProvidedAction, {})}>
+        <Button size="xs" variant="ghost" disabled={pending && !busy(markArtifactProvidedAction)} pending={busy(markArtifactProvidedAction)} onClick={() => run(markArtifactProvidedAction, {})}>
           Mark provided
         </Button>
       </>
@@ -203,7 +207,7 @@ function PersonnelPicker({ team, pending, onAttach, onCancel }: { team: Personne
         ))}
       </span>
       <span className="flex items-center gap-2">
-        <Button size="xs" variant="outline" disabled={pending || picked.size === 0} onClick={() => onAttach([...picked])}>
+        <Button size="xs" variant="outline" disabled={picked.size === 0} pending={pending} onClick={() => onAttach([...picked])}>
           Attach {picked.size || ""} {fileWord(team.kind, picked.size || 2).toLowerCase()}
         </Button>
         <Button size="xs" variant="ghost" disabled={pending} onClick={onCancel}>

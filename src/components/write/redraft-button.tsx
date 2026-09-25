@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
-import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
 
 type Result = { ok: boolean; message: string };
 
@@ -42,17 +42,16 @@ export function RedraftButton({ rfpId, requirementId, cost, run }: { rfpId: stri
   };
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="link"
+      size="xs"
       onClick={press}
       onBlur={() => setAsking(false)}
-      disabled={pending}
-      aria-busy={pending}
+      pending={pending}
       title="Draft a new version from the current library. This version stays."
-      className="inline-flex items-center gap-1 rounded-xs whitespace-nowrap text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:text-muted-foreground disabled:no-underline"
+      className="h-auto px-0 text-[length:inherit] font-normal"
     >
-      {pending && <Spinner className="size-3.5" />}
       {asking && !pending ? (cost ? `Redraft for ${cost}?` : "Redraft now?") : "Redraft"}
-    </button>
+    </Button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -13,7 +14,6 @@ import { label } from "@/components/rfp/labels";
 import { INTAKE_SOURCE_CHANNEL } from "@/lib/domain/enums";
 import { createIntake } from "@/app/intake/actions";
 import { UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
-import { Optional } from "@/components/tsi/form-field";
 
 
 /** The manual path: what arrived, from whom, and the files if there are any. */
@@ -27,6 +27,7 @@ export function NewIntakeDialog() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const formData = new FormData(event.currentTarget);
     setError(null);
     setPending(true);
@@ -113,8 +114,8 @@ export function NewIntakeDialog() {
             </p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
-              {pending ? "Recording" : "Record intake"}
+            <Button type="submit" disabled={tooBig} pending={pending}>
+              Record intake
             </Button>
           </DialogFooter>
         </form>

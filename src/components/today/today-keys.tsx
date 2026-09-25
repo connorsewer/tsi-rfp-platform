@@ -2,19 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { typingIn } from "@/components/library/keys";
-
-
-/** Enter on a link or button belongs to that control, never to the queue. */
-function onControl(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  return !!el?.closest?.("a[href], button, input, select, textarea, summary, [role=button], [role=link], [role=menuitem], [role=radio], [role=tab], [role=option]");
-}
+import { useKeys } from "@/components/shell/keymap";
+import { useHeldKeys } from "@/components/shell/undo";
+import { activatable } from "@/components/library/keys";
 
 /**
- * Today's keys (today.md Keyboard): J/K (or ↑/↓ in the queue) move, ↵ focuses the form, ⌘↵ runs the
- * primary act, O opens the act in its stage, 1/2/3 switch views. The shell owns
- * `?`, `[` and ⌘\. Renders nothing.
+ * Today's keys (today.md Keyboard, docs/ui/interaction.md): J/K (or ↑/↓ in the queue) move, ↵ focuses the
+ * form, ⌘↵ runs the primary act, O opens the act in its stage, 1/2/3 switch views. Renders nothing.
  */
 export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: string[]; selectedIndex: number; openHref: string | null; views: [string, string, string] }) {
   const router = useRouter();
@@ -26,47 +20,50 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
     if (row && document.activeElement?.closest("[data-queue]")) row.focus({ preventScroll: true });
   }, [selectedIndex]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented || document.querySelector("[role=dialog]")) return;
-      const mod = e.metaKey || e.ctrlKey;
-      if (mod && e.key === "Enter") {
-        const primary = document.querySelector<HTMLElement>("[data-primary-act]");
-        if (primary && !(primary as HTMLButtonElement).disabled) {
-          e.preventDefault();
+  const held = useHeldKeys();
+  const move = (step: number) => {
+    // An act held for Undo has already left the queue on screen; J and K step over it.
+    let next = selectedIndex + step;
+    while (next >= 0 && next < hrefs.length && held.includes(`act:${new URL(hrefs[next], "http://x").searchParams.get("act")}`)) next += step;
+    if (next < 0 || next >= hrefs.length) return false;
+    router.replace(hrefs[next], { scroll: false });
+  };
+  // Arrows move only from the queue itself, so they keep scrolling the page and working in forms elsewhere.
+  const inQueue = (e: KeyboardEvent) => !!(e.target as HTMLElement | null)?.closest?.("[data-queue]");
+
+  useKeys(
+    [
+      {
+        keys: "mod+enter",
+        label: "Record the open act",
+        run: () => {
+          const primary = document.querySelector<HTMLButtonElement>("[data-primary-act]");
+          if (!primary || primary.disabled) return false;
           primary.click();
-        }
-        return;
-      }
-      if (mod || e.altKey || typingIn(e.target)) return;
-      const key = e.key.toLowerCase();
-      // Arrows move only from the queue itself, so they keep scrolling the page and working in forms elsewhere.
-      const arrow = (e.key === "ArrowDown" || e.key === "ArrowUp") && !!(e.target as HTMLElement | null)?.closest?.("[data-queue]");
-      if (key === "j" || key === "k" || arrow) {
-        const next = selectedIndex + (key === "j" || e.key === "ArrowDown" ? 1 : -1);
-        if (next >= 0 && next < hrefs.length) {
-          e.preventDefault();
-          router.replace(hrefs[next], { scroll: false });
-        }
-      } else if (e.key === "Enter" && !onControl(e.target)) {
-        const field = document.querySelector<HTMLElement>(
-          "[data-act-form] input:not([type=hidden]), [data-act-form] select, [data-act-form] textarea, [data-primary-act]",
-        );
-        if (field) {
-          e.preventDefault();
+        },
+      },
+      { keys: "j", label: "Next act", run: () => move(1) },
+      { keys: "k", label: "Previous act", run: () => move(-1) },
+      { keys: "arrowdown", run: (e) => (inQueue(e) ? move(1) : false) },
+      { keys: "arrowup", run: (e) => (inQueue(e) ? move(-1) : false) },
+      {
+        keys: "enter",
+        label: "Go to the act's form",
+        run: (e) => {
+          // Enter on a link or button belongs to that control, never to the queue.
+          if (activatable(e.target)) return false;
+          const field = document.querySelector<HTMLElement>(
+            "[data-act-form] input:not([type=hidden]), [data-act-form] select, [data-act-form] textarea, [data-primary-act]",
+          );
+          if (!field) return false;
           field.focus();
-        }
-      } else if (key === "o" && openHref) {
-        e.preventDefault();
-        router.push(openHref);
-      } else if (e.key === "1" || e.key === "2" || e.key === "3") {
-        e.preventDefault();
-        router.replace(views[Number(e.key) - 1], { scroll: false });
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [hrefs, selectedIndex, openHref, views, router]);
+        },
+      },
+      { keys: "o", label: "Open the act in its stage", enabled: !!openHref, run: () => void (openHref && router.push(openHref)) },
+      ...views.map((href, i) => ({ keys: String(i + 1), label: i === 0 ? "Needs me, Waiting, Done today (1 to 3)" : undefined, run: () => router.replace(href, { scroll: false }) })),
+    ],
+    { group: "Today" },
+  );
 
   return null;
 }

@@ -37,9 +37,9 @@ export interface RunExtractionOptions {
 export function extractionRefusal(db: Db, rfp_id: string): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
-  if (!RUNNABLE_STATES.includes(rfp.lifecycle_state)) if (rfp.lifecycle_state === "package_acquisition") return "Extraction starts once the package is attested.";
+  if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
+  if (rfp.lifecycle_state === "package_acquisition") return "Extraction starts once the package is attested.";
   return rfp.lifecycle_state.endsWith("_closed") ? "This RFP is closed." : "Extraction already ran for this RFP.";
-  return null;
 }
 
 export async function runExtraction(

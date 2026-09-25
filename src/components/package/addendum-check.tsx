@@ -2,7 +2,7 @@
 
 import { CHECKBOX } from "@/components/tsi/human-act";
 import { FileSearch } from "lucide-react";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { formatDateTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ export function AddendumCheck({
   check: (package_item_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [pending, start] = useTransition();
+  // The file being marked, so only its button shows the Spinner.
+  const [marking, setMarking] = useState<string | null>(null);
   if (!impacts.length) return null;
   return (
     <section aria-labelledby="addenda-h" className="flex flex-col gap-2 rounded-sm border border-border bg-surface px-3 py-2.5">
@@ -38,12 +40,13 @@ export function AddendumCheck({
         <form
           key={a.package_item_id}
           className="flex flex-col gap-2 border-t border-border pt-2 text-table first-of-type:border-t-0 first-of-type:pt-0"
-          action={(fd) =>
+          action={(fd) => {
+            setMarking(a.package_item_id);
             start(async () => {
               const r = await check(a.package_item_id, fd);
               toast(r.message);
-            })
-          }
+            });
+          }}
         >
           <p className="text-pretty">
             <b className="font-semibold break-all">{a.name}</b> <span className="text-muted-foreground">arrived {formatDateTime(a.added_at)}, after the questions were read.</span>{" "}
@@ -97,7 +100,7 @@ export function AddendumCheck({
             </ul>
           )}
           <div>
-            <Button type="submit" size="sm" variant="outline" disabled={pending}>
+            <Button type="submit" size="sm" variant="outline" disabled={pending && marking !== a.package_item_id} pending={pending && marking === a.package_item_id}>
               Mark checked
             </Button>
           </div>

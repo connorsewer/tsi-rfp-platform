@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { FormField } from "@/components/tsi/form-field";
+import { FormField, Optional } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { label } from "./labels";
 import { TIMEZONES } from "./timezones";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 export interface RfpDetailsValues {
   rfp_id: string;
@@ -69,8 +69,12 @@ export function RfpDetailsDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const act = (fn: Act, fd: FormData, done: () => void) => {
+  // Which act is running, so its button alone shows the Spinner.
+  const [acting, setActing] = useState<"save" | "reopen" | "close" | null>(null);
+  const busy = (k: typeof acting) => pending && acting === k;
+  const act = (k: NonNullable<typeof acting>, fn: Act, fd: FormData, done: () => void) => {
     setError(null);
+    setActing(k);
     start(async () => {
       const r = await withAdmin(fn)(fd);
       if (!r.ok) return setError(r.message);
@@ -109,7 +113,7 @@ export function RfpDetailsDialog({
               e.preventDefault();
               const fd = new FormData();
               for (const [k, x] of Object.entries(v)) fd.set(k, x);
-              act(save, fd, () => setOpen(false));
+              act("save", save, fd, () => setOpen(false));
             }}
           >
             <DialogHeader>
@@ -156,7 +160,8 @@ export function RfpDetailsDialog({
                   type="button"
                   variant="ghost"
                   className="text-muted-foreground sm:mr-auto"
-                  disabled={pending}
+                  disabled={pending && !busy("reopen")}
+                  pending={busy("reopen")}
                   onClick={() => {
                     if (closeState === "open") {
                       setWhy("withdrawn");
@@ -166,7 +171,7 @@ export function RfpDetailsDialog({
                     const fd = new FormData();
                     fd.set("rfp_id", values.rfp_id);
                     fd.set("reopen", "1");
-                    act(close, fd, () => setOpen(false));
+                    act("reopen", close, fd, () => setOpen(false));
                   }}
                 >
                   {closeState === "open" ? "Close this RFP" : "Reopen"}
@@ -175,8 +180,7 @@ export function RfpDetailsDialog({
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending}>
-                {pending && <Spinner />}
+              <Button type="submit" disabled={pending && !busy("save")} pending={busy("save")}>
                 Save
               </Button>
             </DialogFooter>
@@ -189,42 +193,45 @@ export function RfpDetailsDialog({
             <AlertDialogTitle>Close {values.rfp_name}?</AlertDialogTitle>
             <AlertDialogDescription>It leaves the live list and Today. Nothing is deleted, and you can reopen it from here.</AlertDialogDescription>
           </AlertDialogHeader>
-          <RadioGroup value={why} onValueChange={(x) => setWhy(String(x))} className="gap-2">
-            {REASONS.map((r) => (
-              <Label key={r.value} className="flex items-center gap-2 font-normal">
-                <RadioGroupItem value={r.value} />
-                {r.label}
-                {"hint" in r && <span className="text-muted-foreground">· {r.hint}</span>}
-              </Label>
-            ))}
-          </RadioGroup>
-          <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
-            <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
-          </FormField>
-          {error && closing && (
-            <p role="alert" className="text-table text-gov-contradicts">
-              {error}
-            </p>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep it open</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              disabled={pending || (why !== "duplicate" && !note.trim())}
-              onClick={() => {
-                const fd = new FormData();
-                fd.set("rfp_id", values.rfp_id);
-                fd.set("reason", why);
-                fd.set("note", note);
-                act(close, fd, () => {
-                  setClosing(false);
-                  setOpen(false);
-                });
-              }}
-            >
-              Close RFP
-            </Button>
-          </AlertDialogFooter>
+          <form
+            className="contents"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pending) return;
+              const fd = new FormData();
+              fd.set("rfp_id", values.rfp_id);
+              fd.set("reason", why);
+              fd.set("note", note);
+              act("close", close, fd, () => {
+                setClosing(false);
+                setOpen(false);
+              });
+            }}
+          >
+            <RadioGroup value={why} onValueChange={(x) => setWhy(String(x))} className="gap-2">
+              {REASONS.map((r) => (
+                <Label key={r.value} className="flex items-center gap-2 font-normal">
+                  <RadioGroupItem value={r.value} />
+                  {r.label}
+                  {"hint" in r && <span className="text-muted-foreground">· {r.hint}</span>}
+                </Label>
+              ))}
+            </RadioGroup>
+            <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
+              <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
+            </FormField>
+            {error && closing && (
+              <p role="alert" className="text-table text-gov-contradicts">
+                {error}
+              </p>
+            )}
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep it open</AlertDialogCancel>
+              <SubmitButton missing={why !== "duplicate" && !note.trim() ? "Say why, for the record." : null} pending={busy("close")} keys={null} primary={false} variant="destructive" hintClassName="self-center sm:order-first sm:mr-auto">
+                Close RFP
+              </SubmitButton>
+            </AlertDialogFooter>
+          </form>
         </AlertDialogContent>
       </AlertDialog>
     </>

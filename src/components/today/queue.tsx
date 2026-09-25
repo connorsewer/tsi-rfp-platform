@@ -11,6 +11,7 @@ import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
 import { TSI_ZONE } from "@/lib/time/zone";
 import { Spinner } from "@/components/ui/spinner";
+import { HideWhileHeld } from "@/components/shell/undo";
 
 export type TodayView = "needs" | "waiting" | "done";
 
@@ -127,7 +128,9 @@ export function ActQueue({ acts, view, selectedId, facet }: { acts: Act[]; view:
           <GroupHeading label={g.label} count={g.acts.length} />
           <ul>
             {g.acts.map((a) => (
-              <QueueItem key={a.id} act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} />
+              <HideWhileHeld key={a.id} id={`act:${a.id}`}>
+                <QueueItem act={a} href={todayHref(view, a.id, facet)} selected={a.id === selectedId} />
+              </HideWhileHeld>
             ))}
           </ul>
         </section>

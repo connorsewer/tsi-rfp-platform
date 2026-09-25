@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { Spinner } from "@/components/ui/spinner";
 
 type Decide = (input: { change_id: string; decision: "accepted" | "rejected" }) => Promise<{ ok: boolean; message: string }>;
 
@@ -46,13 +45,18 @@ function Outcome({ row }: { row: ChangeRow }) {
   return <span className="text-table text-muted-foreground">Rejected{row.decided ? ` by ${row.decided}` : ""}; the {noun(row)} kept its words</span>;
 }
 
-function ChangeCard({ row, decide, busy, onDecide }: { row: ChangeRow; decide: Decide; busy: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
-  const act = (decision: "accepted" | "rejected") =>
+function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; decide: Decide; busy: boolean; locked: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
+  // The decision pressed, so its button alone shows the Spinner (Accept all shows its own).
+  const [chose, setChose] = useState<"accepted" | "rejected" | null>(null);
+  const on = (d: "accepted" | "rejected") => busy && chose === d;
+  const act = (decision: "accepted" | "rejected") => {
+    setChose(decision);
     onDecide(row.change_id, async () => {
       const r = await decide({ change_id: row.change_id, decision });
       if (r.ok) toast(r.message);
       else toast.error(r.message);
     });
+  };
   const from = row.base_version ? `version ${row.base_version}` : "a blank answer";
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
@@ -78,15 +82,14 @@ function ChangeCard({ row, decide, busy, onDecide }: { row: ChangeRow; decide: D
       )}
       {row.decision === "pending" ? (
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => act("accepted")}>
-            <Check aria-hidden className="size-3.5" />
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted"))} pending={on("accepted")} onClick={() => act("accepted")}>
+            {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             Accept
           </Button>
-          <Button size="sm" variant="ghost" disabled={busy} onClick={() => act("rejected")}>
-            <X aria-hidden className="size-3.5" />
+          <Button size="sm" variant="ghost" disabled={locked || (busy && !on("rejected"))} pending={on("rejected")} onClick={() => act("rejected")}>
+            {!on("rejected") && <X aria-hidden className="size-3.5" />}
             Reject
           </Button>
-          {busy && <Spinner className="size-3.5 text-muted-foreground" />}
         </div>
       ) : (
         <Outcome row={row} />
@@ -134,8 +137,7 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         {open.length > 1 && (
-          <Button disabled={pending} aria-busy={busy === "all"} onClick={acceptAll}>
-            {busy === "all" && <Spinner />}
+          <Button disabled={pending && busy !== "all"} pending={pending && busy === "all"} onClick={acceptAll}>
             Accept all {open.length}
           </Button>
         )}
@@ -145,7 +147,7 @@ export function ChangesReview({ rows, decide }: { rows: ChangeRow[]; decide: Dec
       </div>
       <ul className="rounded-md border border-border bg-surface px-4">
         {rows.map((row) => (
-          <ChangeCard key={row.change_id} row={row} decide={decide} busy={pending && (busy === row.change_id || busy === "all")} onDecide={onDecide} />
+          <ChangeCard key={row.change_id} row={row} decide={decide} busy={pending && busy === row.change_id} locked={pending && busy === "all"} onDecide={onDecide} />
         ))}
       </ul>
     </div>

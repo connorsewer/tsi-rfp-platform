@@ -21,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 /**
  * D-089. People › Sign-in, one cell per person. Nobody signs in until a super admin makes them a
@@ -141,6 +141,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
               className="grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (pending) return;
                 run(acts.invite, email ? { role } : { role, email: newEmail });
               }}
             >
@@ -169,10 +170,9 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
                 <Button type="button" variant="outline" onClick={() => setInviting(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={pending || (!email && !newEmail.trim())}>
-                  {pending && <Spinner />}
+                <SubmitButton missing={!email && !newEmail.trim() ? "Add their work email." : null} pending={pending} keys={null} primary={false} hintClassName="self-center sm:order-first sm:mr-auto">
                   Make link
-                </Button>
+                </SubmitButton>
               </DialogFooter>
             </form>
           )}
@@ -187,7 +187,7 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it on</AlertDialogCancel>
-            <Button variant="destructive" disabled={pending} onClick={() => run(acts.turnOff, {}, () => setConfirmOff(false))}>
+            <Button variant="destructive" pending={pending} onClick={() => run(acts.turnOff, {}, () => setConfirmOff(false))}>
               Turn off
             </Button>
           </AlertDialogFooter>
