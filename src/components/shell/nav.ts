@@ -32,7 +32,7 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
         href: "/settings",
         label: "Settings",
         icon: Settings,
-        // Every Settings view: Workspace, Policy, Agents, Zoho.
+        // Every Settings view: Team, Policy, Zoho, Agents, System.
         match: (p) => p === "/settings" || p.startsWith("/settings/") || p.startsWith("/policy"),
       },
     ],
