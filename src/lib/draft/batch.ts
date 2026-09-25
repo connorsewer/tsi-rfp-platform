@@ -10,6 +10,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
 import { byWeight, scoringWeights } from "./bid-context";
+import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 
 /**
@@ -98,7 +99,9 @@ export async function draftAll(
     const heaviest = byWeight(weights);
     const queue = requirementsNeedingDraft(db, rfp_id)
       .filter((r) => !opts.only || opts.only.has(r.requirement_id))
-      .sort((a, b) => heaviest(a.requirement_id, b.requirement_id));
+      .sort((a, b) => heaviest(a.requirement_id, b.requirement_id))
+      // D-127: an executive summary or cover letter goes last, drafted from the answers before it.
+      .sort((a, b) => Number(!!summaryKind(a)) - Number(!!summaryKind(b)));
     const batch = refusal ? [] : opts.limit ? queue.slice(0, opts.limit) : queue;
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;

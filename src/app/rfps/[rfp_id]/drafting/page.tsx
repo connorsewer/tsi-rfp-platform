@@ -30,6 +30,7 @@ import { kindsPhrase, revisedFrom, revisionNotes } from "@/lib/draft/revise";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { SameQuestionLine } from "@/components/write/same-question-line";
+import { SUMMARY_MIN_ANSWERS, answeredElsewhere, summaryKind } from "@/lib/draft/summary";
 import { maybeLinkReworded, sameQuestionNote } from "@/lib/write/reworded";
 import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
@@ -253,6 +254,9 @@ export default async function WriteAnswersPage({
   const sameHref = (id: string) => `${basePath}?requirement=${id}${filter !== "all" ? `&filter=${filter}` : ""}`;
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
   const approvedNow = item?.status === "approved" || item?.status === "final";
+  // D-127: an executive summary or cover letter is drafted from the rest of the bid.
+  const summaryAsk = summaryKind({ requirement_text: r.text, source_label: r.label });
+  const summary = summaryAsk ? { kind: summaryAsk, answers: answeredElsewhere(db, rfp_id, r.requirement_id) } : null;
   const notes: Array<{ key: string; kind: string; urgent: boolean; node: React.ReactNode }> = [
     ...(changed?.kind === "retired"
       ? [
@@ -340,6 +344,22 @@ export default async function WriteAnswersPage({
                 copy={copySameAnswerAction}
                 unlink={unlinkSameQuestionAction}
               />
+            ),
+          },
+        ]
+      : []),
+    ...(summary
+      ? [
+          {
+            key: "summary",
+            kind: summary.kind === "cover_letter" ? "a cover letter" : "an executive summary",
+            urgent: false,
+            node: (
+              <p key="summary" className="mt-1 text-table text-pretty text-muted-foreground">
+                {summary.answers >= SUMMARY_MIN_ANSWERS
+                  ? `Drafted from the ${summary.answers} other answers on this RFP, citing the library entries they cite. Redraft it when they change.`
+                  : `Drafted from the other answers on this RFP once ${SUMMARY_MIN_ANSWERS} of them have a draft.`}
+              </p>
             ),
           },
         ]

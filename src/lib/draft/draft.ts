@@ -5,6 +5,7 @@ import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, hasBidContext } from "./bid-context";
+import { summaryBasis, summaryKind, summarySnapshot, summaryTooSoon } from "./summary";
 import { noteRecord, revisionInput, type RevisionNote } from "./revise";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
@@ -205,9 +206,15 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   if (input.revise && !revising) return { status: "skipped", reason: "There is no answer to revise yet.", ...empty };
   const kept = revising?.retrieval_snapshot_id ? db.select().from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, revising.retrieval_snapshot_id)).get() : undefined;
 
+  // D-127: an executive summary or cover letter is drafted from the rest of the bid, once there is one.
+  const basis = summaryBasis(db, input.rfp_id, requirement);
+  const kind = summaryKind(requirement);
+  if (kind && !basis && !kept) return { status: "skipped", reason: summaryTooSoon(kind), ...empty };
+
   // Phase 1.
   const snapshot =
     kept ??
+    (basis ? summarySnapshot(db, input.rfp_id, requirement, basis) : null) ??
     (
       await retrieveForRequirement(db, gateway, {
         rfp_id: input.rfp_id,
@@ -247,6 +254,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids)),
       ...(hasBidContext(context) ? { bid_context: context } : {}),
+      ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
     },
     {
