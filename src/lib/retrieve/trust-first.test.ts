@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { content_items, requirements, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { content_items, requirements, rfp_opportunities, sme_questions, verification_ledger } from "@/lib/domain/schema";
 import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
-import { sourceStanding } from "@/lib/draft/sources";
+import { sourceNotes, sourceStanding } from "@/lib/draft/sources";
 import { reindexAll } from "./fts";
 import { contentHash } from "./import";
 import { rerankWithJudge } from "./rerank";
@@ -106,5 +106,36 @@ describe("Trusted answers first (D-077)", () => {
     expect(system).toContain("cite an unreviewed source only for what no approved source covers");
     const json = JSON.parse(user.slice("Task input (JSON):\n".length, user.indexOf("\n\n")));
     expect(json.source_standing[0]).toEqual({ id: "e", standing: "approved", written_for_this_requirement: true });
+  });
+
+  it("carries an entry's conditions and one-client mark to the drafter (audit L-05, M12)", () => {
+    const db = openDb(":memory:");
+    const add = (title: string, body: string, extra: Partial<typeof content_items.$inferInsert> = {}) =>
+      db.insert(content_items).values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: contentHash(title, body), origin: "responsive_export", ...extra }).returning().get();
+    const cond = add("Data centres", "Primary site in Ohio.", { trust_status: "approved_with_conditions" });
+    db.insert(verification_ledger).values({ content_item_id: cond.content_item_id, from_trust_status: "review_needed", to_trust_status: "approved_with_conditions", actor_id: "nikki", note: "Checked with IT.\nConditions: US clients only." }).run();
+    const imported = add("Alert", "Use the 2025 figure.", { usage_conditions: "Healthcare RFPs only." });
+    const hash = contentHash("Acme SLA", "Acme gets 99.9%.");
+    const client = add("Acme SLA", "Acme gets 99.9%.", { trust_status: "approved_trusted", metadata: { enrichment: { content_hash: hash, client_specific: true } } });
+    // Tagged on older text: the mark no longer describes the entry.
+    const retagged = add("Old tag", "Now general.", { metadata: { enrichment: { content_hash: "old", client_specific: true } } });
+    const plain = add("Plain", "Nothing to honour.", { trust_status: "approved_trusted" });
+
+    const ids = [cond, imported, client, retagged, plain].map((r) => r.content_item_id);
+    const notes = sourceNotes(db, ids);
+    expect(notes.get(cond.content_item_id)).toEqual({ conditions: "US clients only." });
+    expect(notes.get(imported.content_item_id)).toEqual({ conditions: "Healthcare RFPs only." });
+    expect(notes.get(client.content_item_id)).toEqual({ one_client: true });
+    expect(notes.has(retagged.content_item_id)).toBe(false);
+    expect(notes.has(plain.content_item_id)).toBe(false);
+
+    const standing = sourceStanding([cond, client].map((r) => ({ content_item_id: r.content_item_id, trust_status: r.trust_status })), new Set(), notes);
+    expect(standing).toEqual([
+      { id: cond.content_item_id, standing: "approved_with_conditions", conditions: "US clients only." },
+      { id: client.content_item_id, standing: "approved", written_for_one_client: true },
+    ]);
+    const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ requirement_id: "r", requirement_text: "Where are your data centres?", parent_context: null, retrieved_sources: [], format_constraints: null, source_standing: standing });
+    expect(system).toContain("only where those conditions hold for this requirement");
+    expect(system).toContain("never that client's name, figures or terms");
   });
 });

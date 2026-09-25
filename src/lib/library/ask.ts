@@ -7,7 +7,7 @@ import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
 import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
 import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
-import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
+import { frozenSlice, sourceNotes, sourceStanding } from "@/lib/draft/sources";
 
 /**
  * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
@@ -106,7 +106,7 @@ export async function composeAnswer(db: Db, gateway: Pick<AiGateway, "generate">
       parent_context: null,
       retrieved_sources: ordered.map((r) => ({ source_object_type: "content_item", source_object_id: r.content_item_id, text: frozenSlice({ title: r.title, body: r.content_text_or_reference }, question) })),
       format_constraints: "A short answer a writer can adapt: plain sentences, no headings.",
-      source_standing: sourceStanding(ordered, new Set()),
+      source_standing: sourceStanding(ordered, new Set(), sourceNotes(db, ordered.map((r) => r.content_item_id))),
     },
     { rfp_id: null, correlation_id, source_reference_ids: ordered.map((r) => r.content_item_id) },
   );
