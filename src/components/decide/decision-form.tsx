@@ -1,5 +1,7 @@
 "use client";
 
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -73,6 +75,17 @@ export function DecisionForm({
     setRationale("");
     setNextAction("");
     setNextEdited(false);
+  }, {
+    snapshot: () => ({ lane, decision, executive, rationale, passReason, nextAction, nextEdited }),
+    restore: (d) => {
+      setLane(d.lane);
+      setDecision(d.decision);
+      setExecutive(d.executive);
+      setRationale(d.rationale);
+      setPassReason(d.passReason);
+      setNextAction(d.nextAction);
+      setNextEdited(d.nextEdited);
+    },
   });
 
   const choose = (d: string) => {
@@ -137,7 +150,7 @@ export function DecisionForm({
             <label key={l.value} className={choiceClass(lane === l.value)}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
               <span className="flex-1 truncate">{l.label}</span>
-              <kbd aria-hidden className="kbd">⇧{i + 1}</kbd>
+              <KbdHint>{`⇧${i + 1}`}</KbdHint>
             </label>
           ))}
         </div>
@@ -173,7 +186,7 @@ export function DecisionForm({
                   <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground">suggested</span>
                 )}
               </span>
-              <kbd aria-hidden className="kbd">{i + 1}</kbd>
+              <KbdHint>{String(i + 1)}</KbdHint>
             </label>
           ))}
         </div>
@@ -182,7 +195,7 @@ export function DecisionForm({
       {decision === "no_pursue" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-pass`} className={FIELD_LABEL}>
-            Reason for pass <span className="font-normal text-muted-foreground">(optional)</span>
+            Reason for pass <Optional />
           </label>
           <ChoiceSelect
             id={`${ids}-pass`}
@@ -250,7 +263,7 @@ export function DecisionForm({
       {evidence.length > 0 && (
         <fieldset>
           <legend className={LEGEND}>
-            Evidence considered <span className="font-normal text-muted-foreground">(optional)</span>
+            Evidence considered <Optional />
           </legend>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5">
             {evidence.map((e) => (

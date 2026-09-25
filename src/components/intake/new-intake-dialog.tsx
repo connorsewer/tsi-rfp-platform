@@ -1,5 +1,6 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export function NewIntakeDialog() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const formData = new FormData(event.currentTarget);
     setError(null);
     setPending(true);
@@ -70,37 +72,37 @@ export function NewIntakeDialog() {
               <ChoiceSelect id="source_channel" name="source_channel" defaultValue="manual_upload" options={INTAKE_SOURCE_CHANNEL.map((c) => ({ value: c, label: label(c) }))} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="source_name">Mailbox or list it came through <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Label htmlFor="source_name">Mailbox or list it came through <Optional /></Label>
               <Input id="source_name" name="source_name" placeholder="rfp@tsico.com or BidNet Direct" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="sender_name">Sender or issuer <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Label htmlFor="sender_name">Sender or issuer <Optional /></Label>
               <Input id="sender_name" name="sender_name" autoComplete="off" />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="sender_email">Sender email <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Label htmlFor="sender_email">Sender email <Optional /></Label>
               <Input id="sender_email" name="sender_email" type="email" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="portal_name">Portal name <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Label htmlFor="portal_name">Portal name <Optional /></Label>
               <Input id="portal_name" name="portal_name" placeholder="SaskTenders" autoComplete="off" />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="portal_url">Portal link <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Label htmlFor="portal_url">Portal link <Optional /></Label>
               <Input id="portal_url" name="portal_url" type="url" autoComplete="off" />
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="notes">Notes <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Label htmlFor="notes">Notes <Optional /></Label>
             <Textarea id="notes" name="notes" rows={3} placeholder="What the message said, and anything the subject line leaves out." />
             <p className="text-meta text-muted-foreground">Read by the classifier along with the subject and any attached text.</p>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="files">Files <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Label htmlFor="files">Files <Optional /></Label>
             <Input id="files" name="files" type="file" multiple aria-invalid={tooBig || undefined} aria-describedby="files-help" onChange={(e) => setBytes(Array.from(e.currentTarget.files ?? []).reduce((n, f) => n + f.size, 0))} className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-table file:font-medium" />
             <p id="files-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
               {tooBig ? `${formatBytes(bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one intake.` : `Up to ${UPLOAD_LIMIT_MB} MB together. They move into the package when you convert it to an RFP.`}
@@ -112,8 +114,8 @@ export function NewIntakeDialog() {
             </p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
-              {pending ? "Recording" : "Record intake"}
+            <Button type="submit" disabled={tooBig} pending={pending}>
+              Record intake
             </Button>
           </DialogFooter>
         </form>

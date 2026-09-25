@@ -1,5 +1,7 @@
 "use client";
 
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Optional } from "@/components/tsi/form-field";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
@@ -79,7 +81,12 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   }
 
   /** Posts to the action the outcome needs, under the field names each action reads. */
-  async function submit(actions: IntakeDecisionActions, intake_event_id: string): Promise<ActionResult> {
+  function submit(actions: IntakeDecisionActions, intake_event_id: string): Promise<ActionResult> {
+    return prepare(actions, intake_event_id)();
+  }
+
+  /** The same post, with the fields read now, to send later (D-100: held for Undo). */
+  function prepare(actions: IntakeDecisionActions, intake_event_id: string): () => Promise<ActionResult> {
     const fd = new FormData();
     fd.set("intake_event_id", intake_event_id);
     fd.set("reason", reason.trim());
@@ -89,19 +96,32 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
       fd.set("solicitation_number", solicitation.trim());
       fd.set("line_of_business", lob);
       fd.set("entity", entity);
-      return actions.convert(fd);
+      return () => actions.convert(fd);
     }
     if (adding) {
       fd.set("rfp_id", rfp);
-      return actions.addToRfp(fd);
+      return () => actions.addToRfp(fd);
     }
     fd.set("review_outcome", outcome);
     if (routing) fd.set("routed_to", owner);
-    return actions.review(fd);
+    return () => actions.review(fd);
+  }
+
+  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, lob, entity, rfp, owner });
+  function restore(v: ReturnType<typeof snapshot>) {
+    setOutcome(v.outcome);
+    setReason(v.reason);
+    setName(v.name);
+    setIssuer(v.issuer);
+    setSolicitation(v.solicitation);
+    setLob(v.lob);
+    setEntity(v.entity);
+    setRfp(v.rfp);
+    setOwner(v.owner);
   }
 
   const outcomeLabel = INTAKE_DECISIONS.find((o) => o.value === outcome)?.label ?? "";
-  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, outcomeLabel };
+  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
 }
 
 export type IntakeDecisionState = ReturnType<typeof useIntakeDecision>;
@@ -132,7 +152,7 @@ export function IntakeDecisionFields({
               <input type="radio" name={`${id}-outcome`} value={o.value} checked={d.outcome === o.value} onChange={() => d.setOutcome(o.value)} className={RADIO} />
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {tag(o.value === item.suggestedOutcome)}
-              {keys && <kbd aria-hidden className="kbd">{i + 1}</kbd>}
+              {keys && <KbdHint>{String(i + 1)}</KbdHint>}
             </label>
           ))}
         </div>
@@ -192,7 +212,7 @@ export function IntakeDecisionFields({
           </label>
           <label className="flex flex-col gap-1.5">
             <span className={FIELD_LABEL}>
-              Solicitation number <span className="font-normal text-muted-foreground">(optional)</span>
+              Solicitation number <Optional />
             </span>
             <Input value={d.solicitation} onChange={(e) => d.setSolicitation(e.target.value)} className="font-mono" autoComplete="off" />
           </label>
@@ -201,7 +221,7 @@ export function IntakeDecisionFields({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-reason`} className={FIELD_LABEL}>
-          {d.converting ? "Why this needs a record" : "Reason"} {!d.converting && !d.closing && <span className="font-normal text-muted-foreground">(optional)</span>}
+          {d.converting ? "Why this needs a record" : "Reason"} {!d.converting && !d.closing && <Optional />}
         </label>
         <p className={HELP}>{d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item." : "Kept on the record with your name."}</p>
         <Textarea

@@ -76,8 +76,7 @@ function Row({ g, accept, load }: { g: SuggestedOwnerGroup; accept: Accept; load
           </button>
         </div>
         <div className="flex items-center gap-2">
-          {pending && <Spinner className="size-3.5 text-muted-foreground" />}
-          <Button size="sm" variant="outline" disabled={pending || count === 0} onClick={assign}>
+          <Button size="sm" variant="outline" disabled={count === 0} pending={pending} onClick={assign}>
             Assign {fmt(count)}
           </Button>
         </div>

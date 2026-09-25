@@ -1,13 +1,14 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
-import { toast } from "sonner";
-import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, markRecorded } from "@/components/tsi/human-act";
+import { useId, useState } from "react";
+import { FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, useMoveOn } from "@/components/tsi/human-act";
+import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TRUST_CHOICES, TRUST_CHOICE_SPEC, type TrustChoice } from "@/lib/library/trust-decision";
@@ -15,7 +16,6 @@ import type { LibraryReviewItem } from "@/lib/today/detail";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -23,10 +23,9 @@ import { Spinner } from "@/components/ui/spinner";
  * same `recordTrustDecision` action. Recording one loads the next; nothing is preselected.
  */
 export function LibraryReviewForm({
-  items,
-  total,
+  items: all,
+  total: allTotal,
   actorName,
-  nextHref,
   head,
   action,
 }: {
@@ -39,12 +38,25 @@ export function LibraryReviewForm({
 }) {
   const ids = useId();
   const router = useRouter();
-  const [currentId, setCurrentId] = useState(items[0]?.id ?? "");
+  const [currentId, setCurrentId] = useState(all[0]?.id ?? "");
   const [choice, setChoice] = useState<TrustChoice | null>(null);
   const [note, setNote] = useState("");
   const [conditions, setConditions] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const { hold } = useUndo();
+  // D-100: a decision leaves the list at once and waits for Undo.
+  const heldKeys = useHeldKeys();
+  const items = all.filter((i) => !heldKeys.includes(`trust:${i.id}`));
+  const total = allTotal - (all.length - items.length);
+  const restore = (d: { id: string; choice: TrustChoice | null; note: string; conditions: string }) => {
+    setCurrentId(d.id);
+    setChoice(d.choice);
+    setNote(d.note);
+    setConditions(d.conditions);
+    setError(null);
+  };
+  const moveOn = useMoveOn(restore);
+  useRestore("trust:*", restore);
 
   const index = Math.max(0, items.findIndex((i) => i.id === currentId));
   const item = items[index] ?? null;
@@ -76,25 +88,22 @@ export function LibraryReviewForm({
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!choice || missing || pending) return;
+        if (!choice || missing) return;
         setError(null);
-        start(async () => {
-          const r = await action(item.id, { choice, note, conditions });
-          if (!r.ok) {
-            setError(r.message);
-            return;
-          }
-          toast(`${r.message} as ${actorName}`, { description: item.title });
-          const rest = items.filter((i) => i.id !== item.id);
-          // The act ends when this was the last item it counted.
-          if (total <= 1 || (rest.length === 0 && total <= items.length)) {
-            markRecorded();
-            router.replace(nextHref, { scroll: false });
-            return;
-          }
-          pick(rest[Math.min(index, rest.length - 1)]?.id ?? "");
-          router.refresh();
-        });
+        const input = { choice, note, conditions };
+        const commit = () => action(item.id, input);
+        const what = `${TRUST_CHOICE_SPEC[choice].label}: ${item.title}`;
+        const data = { id: item.id, ...input };
+        const rest = items.filter((i) => i.id !== item.id);
+        // The act ends when this was the last item it counted.
+        if (total <= 1 || (rest.length === 0 && total <= items.length)) {
+          moveOn.record(commit, { what, data });
+          return;
+        }
+        hold({ key: `trust:${item.id}`, message: what, back: `${window.location.pathname}${window.location.search}`, data, commit });
+        pick(rest[Math.min(index, rest.length - 1)]?.id ?? "");
+        // The list holds a page of items; the rest come in once this one is written.
+        if (rest.length === 0) router.refresh();
       }}
     >
       <DetailScroll>
@@ -147,7 +156,7 @@ export function LibraryReviewForm({
           )}
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${ids}-note`} className={FIELD_LABEL}>
-              Why <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
+              Why {!noteNeeded && <Optional />}
             </label>
             <Textarea id={`${ids}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14" rows={2} placeholder="Saved with your name" />
           </div>
@@ -159,17 +168,14 @@ export function LibraryReviewForm({
         </section>
       </DetailScroll>
       <ActBar actor={actorName}>
-        {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
         {items.length > 1 && (
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => pick(items[(index + 1) % items.length].id)}>
+          <Button type="button" variant="ghost" onClick={() => pick(items[(index + 1) % items.length].id)}>
             Skip for now
           </Button>
         )}
-        <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <SubmitButton hintBefore missing={missing && `${missing}.`}>
           {spec?.act ?? "Record trust decision"}
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        </SubmitButton>
       </ActBar>
     </form>
   );

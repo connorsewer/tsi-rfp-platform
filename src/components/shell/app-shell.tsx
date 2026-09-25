@@ -12,6 +12,7 @@ import { STAGES } from "@/components/rfp/stages";
 import { Rail, type RailProps } from "./rail";
 import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
 import { CommandPalette } from "./command-palette";
+import { useKeys } from "./keymap";
 import { PaletteProvider, usePalette } from "./palette-context";
 import { ShellStateProvider, useShellState } from "./shell-state";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -20,12 +21,6 @@ import type { ShellState } from "@/lib/shell/state";
 
 /** Nikki's six stages in key order (shell.md Keyboard: 1 to 6 inside an RFP), each at its first view. */
 const STAGE_SEGMENTS = STAGES.map((s) => s.sub[0].path);
-
-function typingIn(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  if (!el) return false;
-  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || !!el.closest("[role=dialog]");
-}
 
 function useMediaQuery(query: string, initial: boolean) {
   const [matches, setMatches] = useState(initial);
@@ -53,7 +48,7 @@ export interface AppShellProps {
 /**
  * docs/ui/pages/shell.md. Rail, top bar, page slot and the global evidence panel.
  * The panel exists only while `?ev=` is set, so Back closes it and a link to
- * evidence can be pasted into a message. Owns ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 5, ?.
+ * evidence can be pasted into a message. Registers ⌘K, `[`, ⌘\, ⌘⇧D, G then T/R/L/I, 1 to 6 and ? with the keymap (docs/ui/interaction.md).
  */
 export function AppShell({ initialState, ...props }: AppShellProps) {
   return (
@@ -113,51 +108,43 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   const closePanel = useCallback(() => void setEv(null), [setEv]);
 
-  useEffect(() => {
-    let gPressed = 0;
-    function onKey(e: KeyboardEvent) {
-      const mod = e.metaKey || e.ctrlKey;
-      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen(true);
-        return;
-      }
-      if (mod && e.key === "\\") {
-        e.preventDefault();
-        void setEv(ev ? null : lastEv.current);
-        return;
-      }
-      if (mod && e.shiftKey && e.key.toLowerCase() === "d") {
-        e.preventDefault();
-        toggleDensity();
-        return;
-      }
-      if (e.key === "Escape" && ev && document.activeElement?.closest("aside[aria-label=Evidence]")) {
-        closePanel();
-        return;
-      }
-      if (e.defaultPrevented || mod || e.altKey || typingIn(e.target)) return;
-      if (e.key === "[") {
-        e.preventDefault();
-        toggleCollapsed();
-      } else if (e.key === "?") {
-        setShortcutsOpen(true);
-      } else if (e.key.toLowerCase() === "g") {
-        gPressed = Date.now();
-      } else if (gPressed && Date.now() - gPressed < 1200) {
-        const to = { t: "/today", r: "/rfps", l: "/content", i: "/intake" }[e.key.toLowerCase()];
-        gPressed = 0;
-        if (to) router.push(to);
-      } else if (/^[1-6]$/.test(e.key)) {
-        const m = /^\/rfps\/([^/]+)/.exec(pathname);
-        // Pages with their own number keys (Write: 1 to 9 opens citations) mark themselves.
-        // A form that took the digit (the pursue form's 1 to 5) prevented it first.
-        if (m && !e.defaultPrevented && !document.querySelector("[data-owns-number-keys]")) router.push(`/rfps/${m[1]}/${STAGE_SEGMENTS[Number(e.key) - 1]}`);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [ev, setEv, closePanel, toggleCollapsed, toggleDensity, pathname, router, setPaletteOpen]);
+  const stageKeys = STAGE_SEGMENTS.map((segment, i) => ({
+    keys: String(i + 1),
+    label: i === 0 ? "Go to a stage (1 to 6)" : undefined,
+    enabled: /^\/rfps\/[^/]+/.test(pathname),
+    run: () => {
+      const m = /^\/rfps\/([^/]+)/.exec(pathname);
+      if (!m) return false;
+      router.push(`/rfps/${m[1]}/${segment}`);
+    },
+  }));
+
+  useKeys(
+    [
+      { keys: "mod+k", label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
+      { keys: "?", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
+      { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
+      { keys: "mod+\\", label: "Open or close the evidence panel", run: () => void setEv(ev ? null : lastEv.current) },
+      { keys: "mod+shift+d", label: "Compact or comfortable rows", run: toggleDensity },
+      {
+        keys: "escape",
+        run: () => {
+          if (!ev || !document.activeElement?.closest("aside[aria-label=Evidence]")) return false;
+          closePanel();
+        },
+      },
+      ...(
+        [
+          ["t", "/today", "Go to Today"],
+          ["r", "/rfps", "Go to RFPs"],
+          ["l", "/content", "Go to the Library"],
+          ["i", "/intake", "Go to Intake"],
+        ] as const
+      ).map(([k, to, label]) => ({ keys: `g ${k}`, label, run: () => router.push(to) })),
+      ...stageKeys,
+    ],
+    { layer: "global", group: "Everywhere" },
+  );
 
   const page = (
     <main id="main" tabIndex={-1} className="relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">

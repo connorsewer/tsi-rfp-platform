@@ -1,5 +1,6 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -49,7 +50,6 @@ function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }:
 /** Zoho RFP module "Disposition (Won / Lost)" values (Connor's export, 2026-09-23), minus the stray "In Guatemala". */
 const ZOHO_DISPOSITIONS = ["Won", "Lost", "Cancelled", "Pass", "Awaiting Response from Client/Prospect"] as const;
 
-const Optional = () => <span className="font-normal text-muted-foreground">(optional)</span>;
 
 /**
  * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
@@ -82,10 +82,23 @@ export function AuthorizationForm({
   const [conditions, setConditions] = useState("");
   const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit, () => {
-    setConditions("");
-    setRationale("");
-  });
+  const { pending, run } = useActSubmit(
+    rfpId,
+    submit,
+    () => {
+      setConditions("");
+      setRationale("");
+    },
+    {
+      snapshot: () => ({ method, version, conditions, rationale }),
+      restore: (d) => {
+        setMethod(d.method);
+        setVersion(d.version);
+        setConditions(d.conditions);
+        setRationale(d.rationale);
+      },
+    },
+  );
   const missing = !method
     ? "Choose how it's being submitted."
     : unmet.length > 0 && !conditions.trim()
@@ -176,7 +189,15 @@ export function ReceiptForm({
   const [identifier, setIdentifier] = useState("");
   const [evidence, setEvidence] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit);
+  const { pending, run } = useActSubmit(rfpId, submit, undefined, {
+    snapshot: () => ({ method, type, identifier, evidence }),
+    restore: (d) => {
+      setMethod(d.method);
+      setType(d.type);
+      setIdentifier(d.identifier);
+      setEvidence(d.evidence);
+    },
+  });
   const missing = !method ? "Choose how it was submitted." : !type ? "Choose the proof it arrived." : null;
 
   return (
@@ -220,7 +241,16 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
   const [themes, setThemes] = useState<LossTheme[]>([]);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit);
+  const { pending, run } = useActSubmit(rfpId, submit, undefined, {
+    snapshot: () => ({ outcome, deal, reason, themes, feedback }),
+    restore: (d) => {
+      setOutcome(d.outcome);
+      setDeal(d.deal);
+      setReason(d.reason);
+      setThemes(d.themes);
+      setFeedback(d.feedback);
+    },
+  });
   const missing = !outcome ? "Choose the final outcome." : null;
 
   return (
@@ -298,7 +328,13 @@ export function ResolveMismatchForm({
   const [outcome, setOutcome] = useState("");
   const [rationale, setRationale] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit);
+  const { pending, run } = useActSubmit(rfpId, submit, undefined, {
+    snapshot: () => ({ outcome, rationale }),
+    restore: (d) => {
+      setOutcome(d.outcome);
+      setRationale(d.rationale);
+    },
+  });
   const missing = !outcome ? "Choose the final outcome." : !rationale.trim() ? "Say why." : null;
 
   return (
@@ -333,7 +369,7 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
   const ids = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""));
+  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""), { snapshot: () => note, restore: setNote });
 
   return (
     <form
@@ -361,7 +397,7 @@ export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }
   const ids = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""));
+  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""), { snapshot: () => note, restore: setNote });
   const missing = !note.trim() ? "Say what you checked." : null;
 
   return (
@@ -393,7 +429,7 @@ export function NoArtifactsForm({ rfpId, actorName = "Nikki Parker", submit }: {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""));
+  const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""), { snapshot: () => note, restore: setNote });
   const missing = !note.trim() ? "Say what you checked." : null;
 
   if (!open) {

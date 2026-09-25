@@ -22,6 +22,7 @@ import { LibraryTable, OPTIONAL_COLUMNS, type LibraryTableHandle, type LibraryTa
 import { BulkSheet, type BulkMode } from "./bulk-sheet";
 import { FindReplaceSheet } from "./find-replace";
 import { ColumnsMenu, SortMenu } from "./table-menus";
+import { useKeys } from "@/components/shell/keymap";
 import { typingIn } from "./keys";
 
 /** The server builds this many snippets per ask (SNIPPET_BATCH in lib/library/search.ts). */
@@ -232,50 +233,56 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     return pickedRows.filter((r) => !shown.has(r.id)).length;
   }, [view, pickedRows]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
-      if (bulk || replacing) return;
-      const key = e.key;
-      if (key === "x" && selectedId) {
-        e.preventDefault();
-        const at = view.findIndex((r) => r.id === selectedId);
-        if (at >= 0) pick(selectedId, at, false);
-        return;
-      }
-      if (key === "X") {
-        e.preventDefault();
-        pickAll();
-        return;
-      }
-      if (key === "Escape" && picked.size && !(e.target as HTMLElement).closest?.("[role=dialog],aside[aria-label=Evidence]")) {
-        clearPicks();
-        return;
-      }
-      if (key === "/") {
-        e.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
-      } else if (key === "j" || key === "k") {
-        if (!view.length) return;
-        const at = selectedId ? view.findIndex((r) => r.id === selectedId) : -1;
-        const next = at < 0 ? 0 : Math.min(view.length - 1, Math.max(0, at + (key === "j" ? 1 : -1)));
-        e.preventDefault();
-        select(view[next].id);
-        tableRef.current?.reveal(next);
-      } else if (key === "Enter" && selectedId) {
-        const el = e.target as HTMLElement;
-        if (el.closest("a,button,[role=button],aside[aria-label=Evidence]")) return;
-        e.preventDefault();
-        open(selectedId);
-      } else if (key === "f") {
-        e.preventDefault();
-        document.querySelector<HTMLInputElement>("#library-facets [data-facet-input]")?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [view, selectedId, select, open, pick, pickAll, clearPicks, picked.size, bulk, replacing]);
+  // The bulk and find-and-replace sheets are dialogs, so the keymap stands these down while one is open.
+  const move = (step: 1 | -1) => {
+    if (!view.length) return false;
+    const at = selectedId ? view.findIndex((r) => r.id === selectedId) : -1;
+    const next = at < 0 ? 0 : Math.min(view.length - 1, Math.max(0, at + step));
+    select(view[next].id);
+    tableRef.current?.reveal(next);
+  };
+
+  useKeys(
+    [
+      { keys: "j", label: "Next entry", run: () => move(1) },
+      { keys: "k", label: "Previous entry", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected entry",
+        run: (e) => {
+          if (!selectedId || (e.target as HTMLElement).closest?.("a,button,[role=button],aside[aria-label=Evidence]")) return false;
+          open(selectedId);
+        },
+      },
+      {
+        keys: "x",
+        label: "Pick the selected entry",
+        run: () => {
+          if (!selectedId) return false;
+          const at = view.findIndex((r) => r.id === selectedId);
+          if (at >= 0) pick(selectedId, at, false);
+        },
+      },
+      { keys: "shift+x", label: "Pick every entry shown", run: () => pickAll() },
+      {
+        keys: "escape",
+        label: "Clear picks",
+        enabled: picked.size > 0,
+        // Esc in a field or the evidence panel belongs there.
+        run: (e) => (typingIn(e.target) || (e.target as HTMLElement).closest?.("aside[aria-label=Evidence]") ? false : clearPicks()),
+      },
+      {
+        keys: "/",
+        label: "Search",
+        run: () => {
+          searchRef.current?.focus();
+          searchRef.current?.select();
+        },
+      },
+      { keys: "f", label: "Filter by facet", run: () => void document.querySelector<HTMLInputElement>("#library-facets [data-facet-input]")?.focus() },
+    ],
+    { group: "Library" },
+  );
 
   // ---------------------------------------------------------------- columns
   const hasSummaries = useMemo(() => view.some((r) => r.summary), [view]);

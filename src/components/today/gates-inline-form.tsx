@@ -1,6 +1,7 @@
 "use client";
 
-import { markRecorded } from "@/components/tsi/human-act";
+import { markRecorded, useMoveOn } from "@/components/tsi/human-act";
+import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { GateForm } from "@/components/extract/gate-form";
@@ -23,7 +24,7 @@ export function GatesInlineForm({
   rfpId,
   actorId,
   actorName,
-  gates,
+  gates: all,
   nextHref,
   head,
   record,
@@ -40,19 +41,33 @@ export function GatesInlineForm({
 }) {
   const ids = useId();
   const router = useRouter();
-  const [currentId, setCurrentId] = useState(gates[0]?.gate.gate_id ?? "");
+  const [currentId, setCurrentId] = useState(all[0]?.gate.gate_id ?? "");
+  const [restored, setRestored] = useState<{ id: string; disposition: string; notes: string } | null>(null);
+  const { hold } = useUndo();
+  // D-100: a gate recorded here leaves at once and waits for Undo, with its disposition and reason kept.
+  const heldKeys = useHeldKeys();
+  const gates = all.filter((g) => !heldKeys.includes(`gate:${g.gate.gate_id}`));
+  const restore = (d: { id: string; disposition: string; notes: string }) => {
+    setCurrentId(d.id);
+    setRestored(d);
+  };
+  const act = useMoveOn(restore);
+  useRestore("gate:*", restore);
 
   const index = Math.max(0, gates.findIndex((g) => g.gate.gate_id === currentId));
   const current = gates[index] ?? null;
   const passes = gates.filter((g) => g.gate.classification === "pass_candidate");
 
-  function moveOn(leaving: string) {
-    const rest = gates.filter((g) => g.gate.gate_id !== leaving);
+  function holdGate(leaving: GateRow, commit: () => Promise<GateActionResult>, data: { disposition: string; notes: string }) {
+    const rest = gates.filter((g) => g.gate.gate_id !== leaving.gate.gate_id);
+    const what = `Gate recorded: ${leaving.label}`;
+    const kept = { id: leaving.gate.gate_id, ...data };
     if (rest.length === 0) {
-      markRecorded();
-      router.replace(nextHref, { scroll: false });
+      act.record(commit, { what, data: kept });
       return;
     }
+    hold({ key: `gate:${leaving.gate.gate_id}`, message: what, back: `${window.location.pathname}${window.location.search}`, data: kept, commit });
+    setRestored(null);
     setCurrentId(rest[Math.min(index, rest.length - 1)]?.gate.gate_id ?? "");
   }
 
@@ -92,7 +107,8 @@ export function GatesInlineForm({
               actorId={actorId}
               actorName={actorName}
               record={record}
-              onRecorded={() => moveOn(current.gate.gate_id)}
+              initial={restored?.id === current.gate.gate_id ? restored : undefined}
+              hold={(commit, data) => holdGate(current, commit, data)}
             />
           </div>
         </section>

@@ -6,7 +6,7 @@ import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 /**
  * Asks for the admin password when a super-admin edit is refused (src/lib/shell/admin-gate.ts),
@@ -60,6 +60,7 @@ export function AdminPrompt() {
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!password || pending) return;
             setPending(true);
             void unlockAdmin(password).then((r) => {
               setPending(false);
@@ -84,10 +85,9 @@ export function AdminPrompt() {
             <Button type="button" variant="outline" onClick={() => finish(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={pending || !password}>
-              {pending && <Spinner />}
+            <SubmitButton missing={password ? null : "Type the password."} pending={pending} keys={null} primary={false} hintClassName="self-center sm:order-first sm:mr-auto">
               Unlock
-            </Button>
+            </SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

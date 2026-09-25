@@ -1,5 +1,6 @@
 "use client";
 
+import { focusNeighbour } from "@/components/shell/focus";
 import { CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
-import { Spinner } from "@/components/ui/spinner";
 
 type Decide = (input: { candidate_id: string; as: "new" | "update" | "dismiss"; text?: string; title?: string; note?: string }) => Promise<{ ok: boolean; message: string; id?: string }>;
 
@@ -39,8 +39,10 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
 
   const [dismissing, setDismissing] = useState(false);
   const [other, setOther] = useState<string | null>(null);
+  // Which act is running, so its button alone shows the Spinner.
+  const on = (key: string) => pending && busy === key;
   const act = (as: "new" | "update" | "dismiss", note?: string) => {
-    setBusy(as);
+    setBusy(note ? `${as}:${note}` : as);
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
       const r = await decide({ candidate_id: c.id, as, ...edited, ...(note ? { note } : {}) });
@@ -61,7 +63,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
   const where = c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
   return (
-    <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
+    <li data-candidate={c.id} tabIndex={-1} className="flex flex-col gap-2 border-t border-border py-4 outline-none first:border-t-0 focus-visible:focus-ring">
       <div className="flex flex-col gap-0.5">
         <p className="text-table font-semibold text-pretty">{c.question}</p>
         <p className="text-meta text-muted-foreground">
@@ -148,15 +150,15 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
           </Button>
         ) : c.kind === "revise" && c.match ? (
           <>
-            <Button size="sm" variant="outline" disabled={pending} onClick={() => act("update")}>
+            <Button size="sm" variant="outline" disabled={pending && !on("update")} pending={on("update")} onClick={() => act("update")}>
               Update the entry
             </Button>
-            <Button size="sm" variant="ghost" disabled={pending} onClick={() => act("new")}>
+            <Button size="sm" variant="ghost" disabled={pending && !on("new")} pending={on("new")} onClick={() => act("new")}>
               Add as new
             </Button>
           </>
         ) : (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => act("new")}>
+          <Button size="sm" variant="outline" disabled={pending && !on("new")} pending={on("new")} onClick={() => act("new")}>
             Add to library
           </Button>
         )}
@@ -170,13 +172,12 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
             Dismiss
           </Button>
         )}
-        {busy && <Spinner className="size-3.5 text-muted-foreground" />}
       </div>
       {dismissing && (
         <div role="group" aria-label="Why dismiss it" className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground">
           <span>Why?</span>
           {DISMISS_REASONS.map((r) => (
-            <Button key={r} size="sm" variant="outline" disabled={pending} onClick={() => act("dismiss", r)}>
+            <Button key={r} size="sm" variant="outline" disabled={pending && !on(`dismiss:${r}`)} pending={on(`dismiss:${r}`)} onClick={() => act("dismiss", r)}>
               {r}
             </Button>
           ))}
@@ -199,7 +200,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
                 onChange={(e) => setOther(e.target.value)}
                 className="h-control w-56 rounded-sm border border-border-strong bg-surface px-2 text-table text-foreground focus-visible:focus-ring"
               />
-              <Button size="sm" type="submit" variant="outline" disabled={pending || !other.trim()}>
+              <Button size="sm" type="submit" variant="outline" disabled={!other.trim() || (pending && !on(`dismiss:${other.trim()}`))} pending={on(`dismiss:${other.trim()}`)}>
                 Dismiss
               </Button>
             </form>
@@ -227,7 +228,13 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
  */
 export function InboxReview({ candidates, decide }: { candidates: InboxCandidate[]; decide: Decide }) {
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
-  const onDone = (id: string) => setGone((g) => new Set(g).add(id));
+  const onDone = (id: string) => {
+    // Focus rule 3: the card after it takes focus, else the one before, else the page heading.
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-candidate]")];
+    const leaving = rows.find((r) => r.dataset.candidate === id);
+    if (leaving?.contains(document.activeElement)) focusNeighbour(rows, leaving, document.querySelector<HTMLElement>("main h1"));
+    setGone((g) => new Set(g).add(id));
+  };
   const byRfp = new Map<string, { rfp_id: string; rfp_name: string; items: InboxCandidate[] }>();
   for (const c of candidates) {
     if (gone.has(c.id)) continue;
@@ -282,10 +289,10 @@ export function InboxRead({ unread, read }: { unread: number; read: () => Promis
       <span>
         {unread === 1 ? "One close match is" : `${unread} close matches are`} marked as an update on shared words alone.
       </span>
-      <button
-        type="button"
-        disabled={pending}
-        aria-busy={pending}
+      <Button
+        variant="link"
+        pending={pending}
+        className="h-auto gap-1 px-0 text-meta font-normal"
         onClick={() =>
           start(async () => {
             const r = await read();
@@ -294,10 +301,9 @@ export function InboxRead({ unread, read }: { unread: number; read: () => Promis
             router.refresh();
           })
         }
-        className="rounded-xs text-link underline-offset-2 hover:underline focus-visible:focus-ring disabled:opacity-60"
       >
-        {pending ? "Reading…" : "Ask Jev which are the same answer"}
-      </button>
+        Ask Jev which are the same answer
+      </Button>
     </p>
   );
 }

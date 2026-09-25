@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
 
 /** Every version stays; picking one pins it in the URL. Compare lands in Wave 2 (DiffView). */
@@ -19,22 +20,17 @@ export function VersionSelect({
   if (versions.length < 2) return null;
   const latest = versions[0]?.version;
   return (
-    <select
+    <ChoiceSelect
       aria-label="Show version"
-      value={current}
-      onChange={(e) => {
-        const v = Number(e.target.value);
+      value={String(current)}
+      onValueChange={async (value) => {
+        const v = Number(value);
         // Audit IX-25: switching versions drops an unsaved edit, so it asks first. The select is controlled, so Keep leaves it where it was.
-        if (!confirmLeave()) return;
+        if (!(await confirmLeave())) return;
         router.push(`${basePath}?requirement=${requirementId}${v === latest ? "" : `&version=${v}`}`, { scroll: false });
       }}
-      className="h-6 rounded-xs border border-transparent bg-transparent pr-1 text-table text-link hover:border-border-strong focus-visible:focus-ring"
-    >
-      {versions.map((v) => (
-        <option key={v.version} value={v.version}>
-          {v.version === latest ? `Version ${v.version}, latest` : `Show version ${v.version}`}
-        </option>
-      ))}
-    </select>
+      options={versions.map((v) => ({ value: String(v.version), label: v.version === latest ? `Version ${v.version}, latest` : `Version ${v.version}` }))}
+      className="h-6 w-auto gap-1 border-transparent bg-transparent px-1 text-table text-link shadow-none hover:border-border-strong dark:bg-transparent"
+    />
   );
 }

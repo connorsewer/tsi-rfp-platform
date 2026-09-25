@@ -1,5 +1,6 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
@@ -26,7 +27,7 @@ export function ApprovePlanForm({
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useActSubmit(rfpId, submit);
+  const { pending, run } = useActSubmit(rfpId, submit, undefined, { snapshot: () => reason, restore: setReason });
 
   return (
     <form
@@ -45,7 +46,7 @@ export function ApprovePlanForm({
       ) : (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-waiver`} className={FIELD_LABEL}>
-            Why there was no kick-off <span className="font-normal text-muted-foreground">(optional)</span>
+            Why there was no kick-off <Optional />
           </label>
           <input
             id={`${ids}-waiver`}

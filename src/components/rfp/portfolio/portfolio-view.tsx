@@ -4,9 +4,9 @@ import { Columns3, Download, Layers, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -100,41 +100,39 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
       : []),
   ]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
-      const key = e.key.toLowerCase();
-      const index = selected ? shown.indexOf(selected) : -1;
-      if (key === "j" || key === "k") {
-        e.preventDefault();
-        const next = shown[Math.max(0, Math.min(shown.length - 1, index + (key === "j" ? 1 : -1)))] ?? shown[0];
-        if (next) {
-          setSelectedId(next.rfp_id);
-          document.querySelector(`tr[data-index="${shown.indexOf(next)}"]`)?.scrollIntoView({ block: "nearest" });
-        }
-      } else if (e.key === "Enter" && selected && !(e.target as HTMLElement | null)?.closest?.("a[href], button, summary, [role=button], [role=menuitem]")) {
-        e.preventDefault();
-        open(selected.rfp_id);
-      } else if (key === "h" && selected) {
-        e.preventDefault();
-        setHandoffId(selected.rfp_id);
-      } else if (key === "o" && selected) {
-        e.preventDefault();
-        setOwnerId(selected.rfp_id);
-      } else if (key === "n") {
-        e.preventDefault();
-        setAdding(true);
-      } else if (e.key === "/") {
-        e.preventDefault();
-        filterRef.current?.focus();
-      } else if (/^[1-9]$/.test(e.key) && Number(e.key) <= views.length) {
-        e.preventDefault();
-        void setP({ view: views[Number(e.key) - 1].key });
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [shown, selected, open, setP, views]);
+  const move = (step: 1 | -1) => {
+    const index = selected ? shown.indexOf(selected) : -1;
+    const next = shown[Math.max(0, Math.min(shown.length - 1, index + step))] ?? shown[0];
+    if (!next) return;
+    setSelectedId(next.rfp_id);
+    document.querySelector(`tr[data-index="${shown.indexOf(next)}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+  const viewKeys = views.slice(0, 9);
+
+  useKeys(
+    [
+      { keys: "j", label: "Next RFP", run: () => move(1) },
+      { keys: "k", label: "Previous RFP", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected RFP",
+        run: (e) => {
+          if (!selected || (e.target as HTMLElement | null)?.closest?.("a[href], button, summary, [role=button], [role=menuitem]")) return false;
+          open(selected.rfp_id);
+        },
+      },
+      { keys: "h", label: "Open the handoff card", enabled: !!selected, run: () => void (selected && setHandoffId(selected.rfp_id)) },
+      { keys: "o", label: "Assign an owner", enabled: !!selected, run: () => void (selected && setOwnerId(selected.rfp_id)) },
+      { keys: "n", label: "New RFP", run: () => setAdding(true) },
+      { keys: "/", label: "Filter", run: () => void filterRef.current?.focus() },
+      ...viewKeys.map((v, i) => ({
+        keys: String(i + 1),
+        label: i === 0 ? `Switch view (1 to ${viewKeys.length})` : undefined,
+        run: () => void setP({ view: v.key }),
+      })),
+    ],
+    { group: "RFPs" },
+  );
 
   const activeView = PORTFOLIO_VIEWS.find((v) => v.key === p.view)!;
   const handoff = byId(handoffId);

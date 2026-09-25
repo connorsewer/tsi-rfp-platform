@@ -1,8 +1,9 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { FileDown, Pencil, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useState, useTransition } from "react";
+import { useCallback, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
@@ -12,11 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
 import { plainText } from "@/lib/text/rich";
-import { overlayOpen, useUnsavedGuard } from "@/components/tsi/unsaved-guard";
-import { typingIn } from "../keys";
+import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
+import { useKeys } from "@/components/shell/keymap";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
-import { Spinner } from "@/components/ui/spinner";
 
 
 /** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -75,6 +75,8 @@ export function ContentEditor({
   const [error, setError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [pending, start] = useTransition();
+  // Which of the two saves is running, so its button alone shows the Spinner.
+  const [approving, setApproving] = useState(false);
   const ids = { title: useId(), body: useId(), note: useId() };
   const dirty = draftTitle !== title || draftBody !== body;
 
@@ -105,6 +107,7 @@ export function ContentEditor({
 
   const submit = useCallback((approve = false) => {
     if (!dirty || pending) return;
+    setApproving(approve);
     start(async () => {
       const r = await (approve && saveAndApprove ? saveAndApprove : save)({ title: draftTitle, body: draftBody, note: note.trim() || undefined, base_version: version });
       if (!r.ok) {
@@ -117,27 +120,11 @@ export function ContentEditor({
     });
   }, [dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      // Audit IX-09: keys typed in a sheet or the palette stay there.
-      if (e.defaultPrevented || overlayOpen(document.getElementById(ids.title))) return;
-      if (editing) {
-        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-          e.preventDefault();
-          submit(false);
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          cancel();
-        }
-        return;
-      }
-      if (!editable || e.key.toLowerCase() !== "e" || e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
-      e.preventDefault();
-      open();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [editing, editable, submit, cancel, open, ids.title]);
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys([{ keys: "e", label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
+  useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => submit(false) }], { within: formRef, group: "Library entry" });
+  // Esc leaves editing from anywhere on the page while the editor is open.
+  useKeys([{ keys: "escape", label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
   useUnsavedGuard(editing && dirty, "Discard your changes to this entry?", otherEntry);
 
   const latest = history.at(-1);
@@ -187,7 +174,12 @@ export function ContentEditor({
 
       {editing ? (
         <form
+          ref={formRef}
           className="flex flex-col gap-3"
+          // Design audit RF-21: the rich-text editor claims Esc (it selects the parent node) before the keymap sees it, so Esc typed in it cancels here.
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && e.nativeEvent.defaultPrevented && (e.target as HTMLElement).isContentEditable) void cancel();
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             submit(false);
@@ -208,7 +200,7 @@ export function ContentEditor({
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={ids.note} className="text-table">
-              What changed (optional)
+              What changed <Optional />
             </label>
             <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
           </div>
@@ -227,18 +219,16 @@ export function ContentEditor({
             </Button>
             {approved && saveAndApprove ? (
               <>
-                <Button type="submit" variant="outline" disabled={!dirty || pending} aria-busy={pending}>
+                <Button type="submit" variant="outline" disabled={!dirty || (pending && approving)} pending={pending && !approving}>
                   Save for review
                   <KbdHint>⌘↵</KbdHint>
                 </Button>
-                <Button type="button" disabled={!dirty || pending} aria-busy={pending} onClick={() => submit(true)}>
-                  {pending && <Spinner />}
+                <Button type="button" disabled={!dirty || (pending && !approving)} pending={pending && approving} onClick={() => submit(true)}>
                   Save and approve
                 </Button>
               </>
             ) : (
-              <Button type="submit" disabled={!dirty || pending} aria-busy={pending}>
-                {pending && <Spinner />}
+              <Button type="submit" disabled={!dirty} pending={pending}>
                 Save as version {version + 1}
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>

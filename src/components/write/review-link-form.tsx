@@ -9,7 +9,6 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
 
 const DUE_CHOICES = [
   { label: "No date", days: null },
@@ -150,8 +149,7 @@ export function ReviewLinkForm({
         </p>
       )}
       <div className="flex items-center gap-3">
-        <Button type="submit" variant="outline" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <Button type="submit" variant="outline" pending={pending}>
           Make review link
         </Button>
         {missing && !reviewer && (

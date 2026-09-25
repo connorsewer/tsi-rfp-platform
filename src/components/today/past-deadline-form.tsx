@@ -1,12 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Optional } from "@/components/tsi/form-field";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { KbdHint } from "@/components/tsi/kbd-hint";
-import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, markRecorded } from "@/components/tsi/human-act";
+import { choiceClass, FIELD_LABEL, HELP, LEGEND, RADIO, useMoveOn } from "@/components/tsi/human-act";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "@/lib/rfp/past-deadline-choices";
 import { ActBar, DetailScroll } from "./act-parts";
 
@@ -16,11 +14,12 @@ const HINT: Record<PastDeadlineChoice, string> = {
   no_bid: "Closed as not bid. Reopen undoes it.",
 };
 
+const DONE: Record<PastDeadlineChoice, string> = { sent: "Marked as sent", withdrawn: "Closed as withdrawn", no_bid: "Closed as not bid" };
+
 /** confirm_sent (D-088): the deadline passed; one choice settles the RFP and clears its acts. */
 export function PastDeadlineForm({
   rfpId,
   actorName,
-  nextHref,
   head,
   settle,
 }: {
@@ -31,9 +30,12 @@ export function PastDeadlineForm({
   settle: (formData: FormData) => Promise<{ ok: boolean; message: string }>;
 }) {
   const [choice, setChoice] = useState<PastDeadlineChoice | "">("");
+  const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
+  const moveOn = useMoveOn<{ choice: PastDeadlineChoice | ""; note: string }>((d) => {
+    setChoice(d.choice);
+    setNote(d.note);
+  });
 
   return (
     <form
@@ -43,16 +45,7 @@ export function PastDeadlineForm({
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         setError(null);
-        start(async () => {
-          const result = await settle(formData);
-          if (!result.ok) {
-            setError(result.message);
-            return;
-          }
-          toast(result.message);
-          markRecorded();
-          router.replace(nextHref, { scroll: false });
-        });
+        moveOn.record(() => settle(formData), { what: choice ? DONE[choice] : undefined, data: { choice, note } });
       }}
     >
       <input type="hidden" name="rfp_id" value={rfpId} />
@@ -70,9 +63,9 @@ export function PastDeadlineForm({
         </fieldset>
         <div className="mt-4 grid max-w-md gap-1.5">
           <label htmlFor="past_deadline_note" className={FIELD_LABEL}>
-            Note <span className="text-muted-foreground">(optional)</span>
+            Note <Optional />
           </label>
-          <Input id="past_deadline_note" name="note" autoComplete="off" placeholder="Sent through the portal on the 14th" />
+          <Input id="past_deadline_note" name="note" value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" placeholder="Sent through the portal on the 14th" />
         </div>
         {error && (
           <p role="alert" className="mt-3 text-table text-gov-contradicts">
@@ -81,11 +74,9 @@ export function PastDeadlineForm({
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        {!choice && <span className="text-meta text-muted-foreground">Pick what happened</span>}
-        <Button type="submit" data-primary-act disabled={pending || !choice} aria-busy={pending}>
-          {pending ? "Recording…" : "Record"}
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        <SubmitButton hintBefore missing={choice ? null : "Pick what happened."}>
+          Record
+        </SubmitButton>
       </ActBar>
     </form>
   );

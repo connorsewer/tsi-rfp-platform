@@ -1,8 +1,7 @@
 "use client";
 
 import { useQueryState } from "nuqs";
-import { useEffect } from "react";
-import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { scrollBehavior } from "@/lib/shell/motion";
 
@@ -32,7 +31,7 @@ function runAct(act: SectionAct): boolean {
 }
 
 /**
- * J and K move between `[data-section]` blocks, E opens the focused section's `data-ev`
+ * J and K move between `[data-section]` blocks, ↵ on a focused section opens its `data-ev`
  * in the evidence panel, and each act's letter runs it. ⌘↵ belongs to the forms.
  */
 export function SectionKeys({ acts = [] }: { acts?: SectionAct[] }) {
@@ -40,35 +39,33 @@ export function SectionKeys({ acts = [] }: { acts?: SectionAct[] }) {
 
   usePaletteActs(acts.map((a) => ({ id: `section.${a.key}`, label: a.label, shortcut: a.key.toUpperCase(), run: () => void runAct(a) })));
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      if ((e.target as HTMLElement | null)?.closest?.("form")) return;
-      const key = e.key.toLowerCase();
-      const act = acts.find((a) => a.key === key);
-      if (act) {
-        if (runAct(act)) e.preventDefault();
-        return;
-      }
-      const list = sections();
-      if (!list.length) return;
-      const at = list.findIndex((s) => s === document.activeElement || s.contains(document.activeElement));
-      if (key === "j" || key === "k") {
-        e.preventDefault();
-        const next = at < 0 ? (key === "j" ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + (key === "j" ? 1 : -1)));
-        list[next].focus({ preventScroll: true });
-        list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
-      } else if (key === "e" && at >= 0) {
-        const ev = list[at].dataset.ev;
-        if (ev) {
-          e.preventDefault();
-          void setEv(ev);
-        }
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [acts, setEv]);
+  const move = (step: 1 | -1) => {
+    const list = sections();
+    if (!list.length) return false;
+    const at = list.findIndex((s) => s === document.activeElement || s.contains(document.activeElement));
+    const next = at < 0 ? (step === 1 ? 0 : list.length - 1) : Math.min(list.length - 1, Math.max(0, at + step));
+    list[next].focus({ preventScroll: true });
+    list[next].scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  };
+
+  useKeys(
+    [
+      { keys: "j", label: "Next section", run: () => move(1) },
+      { keys: "k", label: "Previous section", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the section's source",
+        run: (e) => {
+          // D-100: E means edit everywhere; a focused section opens its evidence with Enter.
+          const section = (e.target as HTMLElement | null)?.closest?.<HTMLElement>("[data-section]");
+          if (!section || section !== e.target || !section.dataset.ev) return false;
+          void setEv(section.dataset.ev);
+        },
+      },
+      ...acts.map((a) => ({ keys: a.key, label: a.label, run: () => (runAct(a) ? undefined : false) })),
+    ],
+    { group: "This page" },
+  );
 
   return null;
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { parseAsString, useQueryStates } from "nuqs";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { CitationList, Dock, rowKeys } from "@/components/package/dock";
 import { Citation } from "@/components/rfp/citation";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
@@ -70,29 +71,32 @@ export function FieldsView({
     void setP(first ? { field: id, ev: `chunk:${first.package_item_id}:${first.locator}` } : { field: id });
   };
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || typingIn(e.target)) return;
-      if (open && e.key.toLowerCase() === "e" && open.status === "human_confirmed") {
-        e.preventDefault();
-        setEditing(true);
-        return;
-      }
-      const handled = rowKeys(e, {
-        ids: fields.filter((f) => f.status !== "missing" || showMissing || open?.status === "missing").map((f) => f.id),
-        active,
-        open: p.field,
-        move: (id) => {
-          setCursor(id);
-          if (p.field) openRow(id);
-        },
-        openRow,
-      });
-      if (handled) e.preventDefault();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  // J, K, Enter and Esc walk and open the rows the way every package list does (rowKeys).
+  const walk = (e: KeyboardEvent) =>
+    rowKeys(e, {
+      ids: fields.filter((f) => f.status !== "missing" || showMissing || open?.status === "missing").map((f) => f.id),
+      active,
+      open: p.field,
+      move: (id) => {
+        setCursor(id);
+        if (p.field) openRow(id);
+      },
+      openRow,
+    })
+      ? undefined
+      : false;
+
+  useKeys(
+    [
+      { keys: "j", label: "Next field", run: walk },
+      { keys: "k", label: "Previous field", run: walk },
+      { keys: "enter", label: "Open the selected field", run: walk },
+      // Esc in a field belongs to the field.
+      { keys: "escape", label: "Close the field", enabled: !!p.field, run: (e) => (typingIn(e.target) ? false : walk(e)) },
+      { keys: "e", label: "Edit the confirmed value", enabled: open?.status === "human_confirmed", run: () => setEditing(true) },
+    ],
+    { group: "Extracted fields" },
+  );
 
   const missing = fields.filter((f) => f.status === "missing").length;
   const confirmed = fields.filter((f) => f.status === "human_confirmed").length;

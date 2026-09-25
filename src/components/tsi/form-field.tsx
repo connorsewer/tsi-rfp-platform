@@ -44,3 +44,8 @@ export function FormField({
     </Field>
   );
 }
+
+/** Audit IX-26, D-100. Required is the default and unmarked; an optional field's label ends in this. */
+export function Optional() {
+  return <span className="font-normal text-muted-foreground">(optional)</span>;
+}

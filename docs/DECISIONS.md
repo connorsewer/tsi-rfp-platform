@@ -532,3 +532,10 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Stored copy.** A sent or closed RFP's stored next action and blocker are no longer shown in the portfolio, handoff or agent ops.
 - **Background jobs.** When a job finishes, the shell refreshes the page, because a job writes after its action returned.
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
+
+## D-100 · 2026-09-25 · One interaction model: one keymap, held Undo, pending buttons, focus after every act (Connor, after-demo push)
+- **Why.** Connor asked to build everything held for after the demo, clean and cohesive. The audits found 24 key listeners with collisions, Undo in a few places for a few seconds, disabled submits that didn't say why, verbs swapped for "Saving…", and focus left on `<body>` after most acts (T-12, IX-01, IX-04, IX-05, IX-07, IX-08, IX-11, IX-15, U2, U3). The model is written once in `docs/ui/interaction.md`.
+- **Keys.** One window listener (`KeymapProvider`). Components register with `useKeys`; the order is focused control, open overlay, region, page, global. Single keys never fire while typing; inside a form only the form's own single keys run. The `?` sheet lists the live registry, so it can't drift.
+- **Undo.** Records that move the person on (Today's acts, Approve and next in Write) are held six seconds on the device before they're written; Undo cancels them and puts back what was entered. Bulk Library changes are written at once and Undo reverses them (D-049). ⌘Z undoes the last. A held record is written at once on another act, a hidden tab or unload. The always-human list is unchanged.
+- **Feedback and focus.** `<Button pending>` keeps its label and focus. A submit is never disabled for missing input: pressed early it says what's missing and focuses the field. Focus rules 1 to 6 in the doc. Unsaved-edit questions use the app's own dialog; only optional fields are marked.
+- No migration.

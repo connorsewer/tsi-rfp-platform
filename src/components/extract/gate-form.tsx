@@ -1,18 +1,17 @@
 "use client";
 
+import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RADIO } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
-import { overlayOpen } from "@/components/tsi/unsaved-guard";
+import { useId, useRef, useState, useTransition } from "react";
+import { useKeys } from "@/components/shell/keymap";
 import { toast } from "sonner";
 import { encode } from "@/components/tsi/governance-map";
-import { KbdHint } from "@/components/tsi/kbd-hint";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { cn } from "@/lib/utils";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 /** The dispositions a suggestion points at. A different pick asks why it differs. */
 const SUGGESTED_DISPOSITION: Record<string, readonly string[]> = {
@@ -43,6 +42,8 @@ export function GateForm({
   record,
   keys = false,
   onRecorded,
+  hold,
+  initial,
 }: {
   rfpId: string;
   gateId: string;
@@ -56,9 +57,13 @@ export function GateForm({
   keys?: boolean;
   /** Runs after the disposition is recorded, before the refresh (Today moves on from here). */
   onRecorded?: () => void;
+  /** Today (D-100): hands the record over to be held for Undo instead of writing it now. */
+  hold?: (commit: () => Promise<GateActionResult>, data: { disposition: string; notes: string }) => void;
+  /** What Undo gives back. */
+  initial?: { disposition: string; notes: string };
 }) {
-  const [disposition, setDisposition] = useState("");
-  const [notes, setNotes] = useState("");
+  const [disposition, setDisposition] = useState(initial?.disposition ?? "");
+  const [notes, setNotes] = useState(initial?.notes ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -75,6 +80,11 @@ export function GateForm({
     formData.set("final_disposition", disposition);
     formData.set("notes", notes.trim());
     setError(null);
+    if (hold) {
+      hold(() => record(rfpId, formData), { disposition, notes });
+      onRecorded?.();
+      return;
+    }
     start(async () => {
       const r = await record(rfpId, formData);
       if (!r.ok) {
@@ -89,29 +99,23 @@ export function GateForm({
     });
   };
 
-  useEffect(() => {
-    if (!keys) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented || overlayOpen()) return;
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        submit();
-        return;
-      }
-      const t = e.target as HTMLElement | null;
-      if (t && (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^[1-6]$/.test(e.key)) {
-        e.preventDefault();
-        setDisposition(GATE_FINAL_DISPOSITION[Number(e.key) - 1]);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys(
+    [
+      { keys: "mod+enter", label: "Record the gate disposition", enabled: keys, run: () => formRef.current?.requestSubmit() },
+      ...GATE_FINAL_DISPOSITION.map((d, i) => ({
+        keys: String(i + 1),
+        label: i === 0 ? `Pick a disposition (1 to ${GATE_FINAL_DISPOSITION.length})` : undefined,
+        enabled: keys,
+        run: () => setDisposition(d),
+      })),
+    ],
+    { layer: "page", within: formRef, group: "Requirements" },
+  );
 
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -138,7 +142,7 @@ export function GateForm({
               >
                 <input type="radio" name="final_disposition" value={d} checked={disposition === d} onChange={() => setDisposition(d)} className={RADIO} />
                 <span className="flex-1 truncate">{e.label}</span>
-                {keys && <kbd aria-hidden className="kbd">{i + 1}</kbd>}
+                {keys && <KbdHint>{String(i + 1)}</KbdHint>}
               </label>
             );
           })}
@@ -155,15 +159,12 @@ export function GateForm({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <Spinner />}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <SubmitButton missing={missing} pending={pending} keys={keys ? "⌘↵" : null}>
           Record gate disposition
-          {keys && <KbdHint onDark>⌘↵</KbdHint>}
-        </Button>
+        </SubmitButton>
         <span className="text-meta text-muted-foreground">
           Records as <b className="font-semibold text-foreground">{actorName}</b>
-          {missing ? ` · ${missing}` : ""}
         </span>
       </div>
     </form>

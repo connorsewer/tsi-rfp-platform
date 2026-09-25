@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -49,16 +50,16 @@ export function AwayControl({
         className="flex flex-wrap items-center justify-end gap-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (until) send(until);
+          if (until && !pending) send(until);
         }}
       >
         <label htmlFor={id} className="sr-only">
           Last day {name} is away
         </label>
         <Input id={id} type="date" min={today} value={until} onChange={(e) => setUntil(e.target.value)} autoFocus className="h-7 w-36 px-1.5" />
-        <Button type="submit" size="sm" disabled={!until || pending}>
+        <SubmitButton missing={until ? null : `Pick the last day ${name} is away.`} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full text-right">
           Save
-        </Button>
+        </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
           Cancel
         </Button>
@@ -68,7 +69,7 @@ export function AwayControl({
   return away ? (
     <span className="flex items-center justify-end gap-2">
       <span className="font-semibold whitespace-nowrap text-foreground tabular-nums">Away through {day(away)}</span>
-      <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => send(null)}>
+      <Button type="button" size="sm" variant="ghost" pending={pending} onClick={() => send(null)}>
         Back now
       </Button>
     </span>

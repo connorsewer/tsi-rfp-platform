@@ -232,13 +232,26 @@ function body(db: Db, act: Act, actor: string): React.ReactNode {
   }
 }
 
+/** What the Undo toast says once a stage form on Today records (D-100). */
+const RECORDED: Partial<Record<ActKind, string>> = {
+  record_decision: "Pursue decision recorded",
+  assign_tier: "Tier assigned",
+  approve_plan: "Plan approved",
+  approve_dispatch: "Question approved",
+  waiting_sme: "Answer recorded",
+  start_final_qa: "Final QA started",
+  sign_off_final_qa: "Final QA signed off",
+  authorize_submission: "Submission authorized",
+  record_receipt: "Receipt recorded",
+};
+
 /** The act's own stage form under its evidence, or null when the rows behind it are gone. */
 export function StageActDetail({ db, act, actor, nextHref, head }: { db: Db; act: Act; actor: string; nextHref: string; head: React.ReactNode }) {
   if (!act.rfpId || !STAGE_FORM_KINDS.has(act.kind)) return null;
   const content = body(db, act, actor);
   if (!content) return null;
   return (
-    <AfterAct href={nextHref}>
+    <AfterAct href={nextHref} actId={act.id} object={act.rfpName ?? (act.objectLabel.split(" · ")[0] || undefined)} what={RECORDED[act.kind]}>
       <DetailScroll>
         {head}
         <div data-act-form>{content}</div>

@@ -7,7 +7,7 @@ import { Check, CircleX, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/tsi/avatar";
 import { VerdictRollup } from "@/components/tsi/verdict-rollup";
 import { countVerdicts } from "@/components/tsi/governance-map";
@@ -16,6 +16,9 @@ import { scanLabel } from "@/lib/write/scan-label";
 import { cn } from "@/lib/utils";
 import { rovingKeys } from "@/components/tsi/roving";
 import { confirmLeave } from "@/components/tsi/unsaved-guard";
+import { useKeys } from "@/components/shell/keymap";
+import { useHeldKeys } from "@/components/shell/undo";
+import { useSetMoving } from "./write-split";
 
 const FILTER_LABEL: Record<AnswerFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To review", flagged: "Flagged", approved: "Approved" };
 /** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
@@ -27,7 +30,24 @@ type Entry = { kind: "section"; title: string } | { kind: "row"; row: AnswerRow 
 export const matches = matchesFilter;
 
 /** The list of questions in the order the RFP asks them, with each answer's state. */
-export function AnswerList({ rows, selectedId, basePath, header }: { rows: AnswerRow[]; selectedId: string | null; basePath: string; header: React.ReactNode }) {
+export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header }: { rows: AnswerRow[]; selectedId: string | null; basePath: string; header: React.ReactNode }) {
+  // D-100: an approval held for Undo shows as approved here straight away.
+  const held = useHeldKeys();
+  const rows = useMemo(
+    () => loaded.map((r) => (held.includes(`approve:${r.requirement_id}`) ? { ...r, status: "approved" } : r)),
+    [loaded, held],
+  );
+  // Audit IX-01: J, K or a click selects the row at once; the answer follows when the server has it.
+  const [moving, startMove] = useTransition();
+  const [target, setTarget] = useState<string | null>(null);
+  const selectedId = moving && target ? target : shownId;
+  const setMoving = useSetMoving();
+  useEffect(() => setMoving(moving), [moving, setMoving]);
+  const go = async (id: string) => {
+    if (!(await confirmLeave())) return;
+    setTarget(id);
+    startMove(() => router.push(href(id), { scroll: false }));
+  };
   const [filter, setFilter] = useQueryState("filter", parseAsStringLiteral(ANSWER_FILTERS).withDefault("all"));
   const [q, setQ] = useQueryState("q", { defaultValue: "" });
   const inputRef = useRef<HTMLInputElement>(null);
@@ -69,30 +89,21 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
   };
 
   // "/" focuses the filter; J and K walk the visible rows (write-answers.md Keyboard).
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.closest("[role=dialog]"))) return;
-      if (e.key === "/") {
-        e.preventDefault();
-        inputRef.current?.focus();
-        return;
-      }
-      const step = e.key === "j" ? 1 : e.key === "k" ? -1 : 0;
-      if (!step) return;
-      const ids = entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : []));
-      const at = selectedId ? ids.indexOf(selectedId) : -1;
-      const next = ids[at < 0 ? 0 : Math.min(ids.length - 1, Math.max(0, at + step))];
-      if (next && next !== selectedId) {
-        e.preventDefault();
-        if (!confirmLeave()) return;
-        router.push(href(next), { scroll: false });
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const step = (by: 1 | -1) => {
+    const ids = entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : []));
+    const at = selectedId ? ids.indexOf(selectedId) : -1;
+    const next = ids[at < 0 ? 0 : Math.min(ids.length - 1, Math.max(0, at + by))];
+    if (!next || next === selectedId) return false;
+    go(next);
+  };
+  useKeys(
+    [
+      { keys: "/", label: "Filter the answers", run: () => inputRef.current?.focus() },
+      { keys: "j", label: "Next answer", run: () => step(1) },
+      { keys: "k", label: "Previous answer", run: () => step(-1) },
+    ],
+    { group: "Draft › Answers" },
+  );
 
   // Audit RF-19: the list is one tab stop. Arrows, Home and End walk the rows; Enter opens one.
   function rowKeys(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -143,7 +154,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
         {entry.title}
       </div>
     ) : (
-      <ListRow row={entry.row} href={href(entry.row.requirement_id)} selected={entry.row.requirement_id === selectedId} tabStop={entry.row.requirement_id === stopId} />
+      <ListRow row={entry.row} href={href(entry.row.requirement_id)} selected={entry.row.requirement_id === selectedId} tabStop={entry.row.requirement_id === stopId} onGo={go} />
     );
 
   return (
@@ -231,7 +242,7 @@ export function AnswerList({ rows, selectedId, basePath, header }: { rows: Answe
  * One question: its label and a one-line title. Marks only where a row differs (design audit
  * UI-02): approved, sent back or flagged. A question with no draft yet reads quieter.
  */
-function ListRow({ row, href, selected, tabStop }: { row: AnswerRow; href: string; selected: boolean; tabStop: boolean }) {
+function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href: string; selected: boolean; tabStop: boolean; onGo: (id: string) => void }) {
   const counts = countVerdicts(row.flags);
   const flagged = (counts.blocked ?? 0) + (counts.contradicts ?? 0) > 0;
   const drafted = !!row.status && row.status !== "not_started";
@@ -246,6 +257,12 @@ function ListRow({ row, href, selected, tabStop }: { row: AnswerRow; href: strin
       aria-current={selected ? "page" : undefined}
       tabIndex={tabStop ? 0 : -1}
       scroll={false}
+      onClick={(e) => {
+        // A plain click goes through the list's move, so the row is selected at once; a new tab stays a link.
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onGo(row.requirement_id);
+      }}
       className={cn(
         "grid min-h-row grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-border px-4 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
         selected && "row-selected hover:bg-surface-selected",

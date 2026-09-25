@@ -1,7 +1,6 @@
 "use client";
 
 
-import { Spinner } from "@/components/ui/spinner";
 import { CHECKBOX } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -130,8 +129,7 @@ export function AttestForm({
       <input type="hidden" name="attested_by" value={actorId} />
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <Button type="submit" pending={pending}>
           Attest package
         </Button>
         <span className="text-xs text-muted-foreground">

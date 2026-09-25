@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "@/lib/utils"
 
@@ -16,8 +18,33 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+const STAY_OPEN = new Set(["Tab", "Shift", "Control", "Meta", "Alt"])
+
+/**
+ * Audit RF-30. A tooltip closes on any key press other than moving focus: a shortcut (J, G T, a
+ * stage digit) means the person moved on, even when focus stays on the trigger.
+ */
+function Tooltip({ open, defaultOpen, onOpenChange, ...props }: TooltipPrimitive.Root.Props) {
+  const [own, setOwn] = React.useState(defaultOpen ?? false)
+  const shown = open ?? own
+  const change = React.useCallback<NonNullable<TooltipPrimitive.Root.Props["onOpenChange"]>>(
+    (next, details) => {
+      setOwn(next)
+      onOpenChange?.(next, details)
+    },
+    [onOpenChange]
+  )
+  React.useEffect(() => {
+    if (!shown) return
+    const onKey = (e: KeyboardEvent) => {
+      if (STAY_OPEN.has(e.key)) return
+      setOwn(false)
+      onOpenChange?.(false, undefined as never)
+    }
+    document.addEventListener("keydown", onKey, true)
+    return () => document.removeEventListener("keydown", onKey, true)
+  }, [shown, onOpenChange])
+  return <TooltipPrimitive.Root data-slot="tooltip" open={shown} onOpenChange={change} {...props} />
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {

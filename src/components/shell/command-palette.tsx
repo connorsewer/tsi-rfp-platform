@@ -47,6 +47,8 @@ export function CommandPalette() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PaletteResults>(EMPTY);
+  // The query the server results answer. Until they catch up with what's typed, "Nothing matches" waits (audit IX-31).
+  const [answered, setAnswered] = useState<string | null>(null);
   const [selected, setSelected] = useState("");
   const seq = useRef(0);
   const rfpId = /^\/rfps\/([^/]+)/.exec(pathname)?.[1] ?? null;
@@ -57,8 +59,16 @@ export function CommandPalette() {
     const t = window.setTimeout(
       () => {
         searchPaletteAction(query, rfpId)
-          .then((r) => mine === seq.current && setResults(r))
-          .catch(() => mine === seq.current && setResults(EMPTY));
+          .then((r) => {
+            if (mine !== seq.current) return;
+            setResults(r);
+            setAnswered(query);
+          })
+          .catch(() => {
+            if (mine !== seq.current) return;
+            setResults(EMPTY);
+            setAnswered(query);
+          });
       },
       query ? 120 : 0,
     );
@@ -69,6 +79,7 @@ export function CommandPalette() {
     if (!next) {
       setQuery("");
       setSelected("");
+      setAnswered(null);
     }
     setOpen(next);
   };
@@ -108,7 +119,7 @@ export function CommandPalette() {
 
   // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
   const ask: PaletteEntry | null = query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
-  const nothing = !ask && values.length === 0;
+  const nothing = !ask && values.length === 0 && answered === query;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>

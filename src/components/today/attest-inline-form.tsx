@@ -1,15 +1,10 @@
 "use client";
 
-
-import { Spinner } from "@/components/ui/spinner";
-import { CHECKBOX, markRecorded } from "@/components/tsi/human-act";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { useRef } from "react";
+import { CHECKBOX, useMoveOn } from "@/components/tsi/human-act";
+import { fillForm, formEntries, SubmitButton } from "@/components/tsi/submit-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { KbdHint } from "@/components/tsi/kbd-hint";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import type { AttestDefaults } from "@/lib/today/detail";
@@ -28,7 +23,6 @@ export function AttestInlineForm({
   actorId,
   actorName,
   defaults,
-  nextHref,
   head,
   submit,
 }: {
@@ -40,25 +34,19 @@ export function AttestInlineForm({
   head: React.ReactNode;
   submit: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
 }) {
-  const [result, setResult] = useState<PackageActionResult | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  const moveOn = useMoveOn<Array<[string, string]>>((entries) => fillForm(form.current, entries));
 
   return (
     <form
+      ref={form}
       data-act-form
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        start(async () => {
-          const next = await submit(rfpId, formData);
-          setResult(next);
-          if (!next.ok) return;
-          toast(`Attested the package as ${actorName}`, { description: next.message });
-          markRecorded();
-          router.replace(nextHref, { scroll: false });
-        });
+        // D-100: the queue moves on now; a refusal comes back as a toast with Open, which puts these entries back.
+        moveOn.record(() => submit(rfpId, formData), { what: "Package attested", data: formEntries(formData) });
       }}
     >
       <input type="hidden" name="attested_by" value={actorId} />
@@ -114,11 +102,6 @@ export function AttestInlineForm({
               <Textarea id="today_access_blockers" name="access_blockers" rows={3} defaultValue={(defaults?.access_blockers ?? []).join("\n")} placeholder="Leave empty if the portal let you in everywhere" />
             </div>
           </div>
-          {result && !result.ok && (
-            <p role="alert" className="text-table text-gov-contradicts">
-              {result.message}
-            </p>
-          )}
         </div>
       </DetailScroll>
       <ActBar
@@ -129,11 +112,7 @@ export function AttestInlineForm({
           </>
         }
       >
-        <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-          {pending && <Spinner />}
-          Attest package
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        <SubmitButton missing={null}>Attest package</SubmitButton>
       </ActBar>
     </form>
   );
