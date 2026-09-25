@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
+import { Recorder } from "@/components/shell/signed-in";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -251,7 +252,7 @@ function SendSheet({
                 What should they check?
                 <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
               </label>
-              <p className={HELP}>Records as Nikki Parker. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
+              <p className={HELP}>Records as <Recorder fallback="Nikki Parker" />. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
               {error && (
                 <p role="alert" className="text-table text-gov-contradicts">
                   {error}
