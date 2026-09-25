@@ -17,6 +17,36 @@ import { label } from "./labels";
 import { TIMEZONES } from "./timezones";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 import { Spinner } from "@/components/ui/spinner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ACCOUNT_TYPE, COMPLEXITY, STRATEGIC_VALUE, SUBMISSION_METHOD } from "@/lib/domain/enums";
+import { usdCompact } from "@/lib/format/money";
+
+/** What a typed dollar amount reads as, for the hint under the field. Null when it doesn't read. */
+function valueHint(s: string): string | null {
+  const t = s.trim().replace(/^\$/, "").replace(/,/g, "").trim();
+  if (!t) return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return "Enter dollars, like 1,200,000.";
+  return `Reads as ${usdCompact(Number(t))}.`;
+}
+
+const choices = (xs: readonly string[]) => xs.map((x) => ({ value: x, label: x === "unknown" ? "Not known" : label(x) }));
+
+/** A set of checkboxes for a field that holds several values. */
+function Picks({ legend, options, value, onChange, className }: { legend: string; options: Array<{ value: string; label: string }>; value: string[]; onChange: (v: string[]) => void; className?: string }) {
+  return (
+    <fieldset className={className}>
+      <legend className="mb-1.5 text-table">{legend}</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
+        {options.map((o) => (
+          <Label key={o.value} className="flex items-center gap-2 font-normal">
+            <Checkbox checked={value.includes(o.value)} onCheckedChange={(on) => onChange(on ? [...value, o.value] : value.filter((x) => x !== o.value))} />
+            {o.label}
+          </Label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export interface RfpDetailsValues {
   rfp_id: string;
@@ -30,6 +60,17 @@ export interface RfpDetailsValues {
   questions_deadline: string;
   /** Zoho's RFP Type (set-aside M15); blank when nobody said. */
   rfx_type: string;
+  /** AE-2: the fields that used to come only from Zoho. Choice fields hold the enum value. */
+  account_type: string;
+  /** Dollars as a plain number ("1200000"), blank when unknown. */
+  estimated_annual_value: string;
+  estimated_total_value: string;
+  strategic_value: string;
+  complexity: string;
+  /** As typed, comma separated. */
+  service_scope: string;
+  proposal_writer_ids: string[];
+  submission_method: string[];
 }
 
 /**
@@ -49,6 +90,7 @@ export function RfpDetailsDialog({
   values,
   lines,
   entities,
+  roster,
   save,
   close,
   closeState,
@@ -56,6 +98,8 @@ export function RfpDetailsDialog({
   values: RfpDetailsValues;
   lines: readonly string[];
   entities: readonly string[];
+  /** Who can be a proposal writer. */
+  roster: Array<{ person_id: string; name: string }>;
   save: Act;
   close: Act;
   /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
@@ -79,10 +123,13 @@ export function RfpDetailsDialog({
       router.refresh();
     });
   };
-  const text = (k: keyof RfpDetailsValues) => ({ value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });
+  const text = (k: Exclude<keyof RfpDetailsValues, "proposal_writer_ids" | "submission_method">) => ({ value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });
   const set = (k: keyof RfpDetailsValues) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const zones: Array<{ value: string; label: string }> = TIMEZONES.map(([z, t]) => ({ value: z, label: t }));
   if (v.submission_timezone && !zones.some((z) => z.value === v.submission_timezone)) zones.unshift({ value: v.submission_timezone, label: v.submission_timezone });
+  const writers = roster.map((p) => ({ value: p.person_id, label: p.name })).sort((a, b) => a.label.localeCompare(b.label));
+  // A writer already on the RFP shows, even one the roster no longer lists.
+  for (const id of values.proposal_writer_ids) if (!writers.some((w) => w.value === id)) writers.unshift({ value: id, label: id });
 
   return (
     <>
@@ -92,7 +139,7 @@ export function RfpDetailsDialog({
         variant="ghost"
         className="shrink-0 text-muted-foreground"
         aria-label="Edit RFP details"
-        title="Edit name, issuer, dates, line and entity"
+        title="Edit name, issuer, dates, line, entity and deal details"
         onClick={() => {
           setV(values);
           setError(null);
@@ -102,13 +149,13 @@ export function RfpDetailsDialog({
         <Pencil aria-hidden />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <form
             className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData();
-              for (const [k, x] of Object.entries(v)) fd.set(k, x);
+              for (const [k, x] of Object.entries(v)) fd.set(k, Array.isArray(x) ? x.join(",") : x);
               act(save, fd, () => setOpen(false));
             }}
           >
@@ -144,6 +191,37 @@ export function RfpDetailsDialog({
               <FormField label="RFP type">
                 <ChoiceSelect value={v.rfx_type} onValueChange={set("rfx_type")} placeholder="Not set" options={RFX_TYPE_OPTIONS} />
               </FormField>
+            </div>
+            {/* AE-2: the deal fields Zoho used to be the only source of. */}
+            <div className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+              <FormField label="Account type">
+                <ChoiceSelect value={v.account_type} onValueChange={set("account_type")} options={choices(ACCOUNT_TYPE)} />
+              </FormField>
+              <FormField label="Strategic value">
+                <ChoiceSelect value={v.strategic_value} onValueChange={set("strategic_value")} options={choices(STRATEGIC_VALUE)} />
+              </FormField>
+              <FormField label="Estimated annual value" hint={valueHint(v.estimated_annual_value)}>
+                <Input {...text("estimated_annual_value")} inputMode="decimal" autoComplete="off" placeholder="Not known" />
+              </FormField>
+              <FormField label="Estimated total value" hint={valueHint(v.estimated_total_value)}>
+                <Input {...text("estimated_total_value")} inputMode="decimal" autoComplete="off" placeholder="Not known" />
+              </FormField>
+              <FormField label="Complexity">
+                <ChoiceSelect value={v.complexity} onValueChange={set("complexity")} options={choices(COMPLEXITY)} />
+              </FormField>
+              <FormField label="Service scope" hint="Separate each service with a comma.">
+                <Input {...text("service_scope")} autoComplete="off" placeholder="Early out, bad debt" />
+              </FormField>
+              <Picks className="sm:col-span-2" legend="Submission method" options={choices(SUBMISSION_METHOD)} value={v.submission_method} onChange={(x) => setV((s) => ({ ...s, submission_method: x }))} />
+              {writers.length > 0 && (
+                <Picks
+                  className="sm:col-span-2 max-h-40 overflow-y-auto"
+                  legend="Proposal writers"
+                  options={writers}
+                  value={v.proposal_writer_ids}
+                  onChange={(x) => setV((s) => ({ ...s, proposal_writer_ids: x }))}
+                />
+              )}
             </div>
             {error && (
               <p role="alert" className="text-table text-gov-contradicts">

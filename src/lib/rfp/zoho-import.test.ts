@@ -177,6 +177,38 @@ describe("Zoho import", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({ rfp_name: "Coastal Water: billing and collections" });
   });
 
+  it("keeps deal fields someone set on the header, and fills only the ones still blank (audit AE-2)", async () => {
+    const { db, file } = await imported();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const coastal = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900006")).get()!;
+    const r = updateRfpDetails(db, {
+      rfp_id: coastal.rfp_id,
+      rfp_name: coastal.rfp_name,
+      issuer_name: coastal.issuer_name,
+      solicitation_number: "",
+      line_of_business: "ARM",
+      entity: "TSI",
+      submission_deadline: "",
+      submission_timezone: "",
+      questions_deadline: wallInput(coastal.questions_deadline, coastal.submission_timezone),
+      account_type: "renewal",
+      estimated_total_value: "750,000",
+      actor_id: "nikki.parker",
+    });
+    expect(r.ok).toBe(true);
+    const newer = ROWS.map((row) =>
+      row["Record Id"] === "900006" ? { ...row, "Account Type (New / Existing)": "New", TCV: 2_000_000, Complexity: "High", "Submission Method": "Email" } : row,
+    );
+    const next = await readZohoExport(await exportFile(newer));
+    applyZohoImport(db, next.rows, "nikki.parker", next.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, coastal.rfp_id)).get()).toMatchObject({
+      account_type: "renewal",
+      estimated_total_value_usd: 750_000,
+      complexity_candidate: "high",
+      submission_method: ["email"],
+    });
+  });
+
   it("keeps an RFP closed by hand closed when Zoho still shows it live", async () => {
     const { db, file } = await imported();
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);

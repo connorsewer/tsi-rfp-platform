@@ -29,7 +29,7 @@ export function promoteContentItem(
     // D-023: an answer a writer can cite comes round again on its subject area's cadence.
     // Documents keep the valid-through date from their filename (D-021).
     const next_review_due_at =
-      item.content_type === "attachment" ? item.next_review_due_at : IN_USE.has(input.to) ? nextRecheckAfter(ledger.at, item.domain_tags) : null;
+      item.content_type === "attachment" ? item.next_review_due_at : IN_USE.has(input.to) ? nextRecheckAfter(ledger.at, item.domain_tags, item.review_cadence) : null;
     tx.update(content_items)
       .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at })
       .where(eq(content_items.content_item_id, item.content_item_id))

@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
+import type { REVIEW_CADENCE } from "@/lib/domain/enums";
 import { answer_outcome_marks, content_items, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor } from "@/lib/people/directory";
 import { outOfDateRead } from "./staleness";
@@ -24,8 +25,25 @@ const IN_USE = ["approved_trusted", "approved_with_conditions", "reference_only"
 const DAY = 86_400_000;
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
-/** The shortest cadence among the item's subject areas, else the default. */
-export function cadenceMonths(domains: string[]): number {
+/**
+ * AE-3. The cadences a person can set on one entry, in months. The entry's own cadence wins over
+ * its subject areas'; the other stored values (per use, event driven, none) keep the policy's.
+ */
+export const ENTRY_CADENCE_MONTHS = { monthly: 1, quarterly: 3, semiannual: 6, annual: 12 } as const satisfies Partial<Record<(typeof REVIEW_CADENCE)[number], number>>;
+export type EntryCadence = keyof typeof ENTRY_CADENCE_MONTHS;
+export const ENTRY_CADENCES = Object.keys(ENTRY_CADENCE_MONTHS) as EntryCadence[];
+export const isEntryCadence = (v: unknown): v is EntryCadence => typeof v === "string" && Object.hasOwn(ENTRY_CADENCE_MONTHS, v);
+
+/** "Every month", "Every 6 months", "Every year". */
+export function cadenceWords(months: number): string {
+  if (months === 1) return "Every month";
+  if (months === 12) return "Every year";
+  return `Every ${months} months`;
+}
+
+/** The entry's own cadence when it has one, else the shortest among its subject areas, else the default. */
+export function cadenceMonths(domains: string[], entry?: string | null): number {
+  if (isEntryCadence(entry)) return ENTRY_CADENCE_MONTHS[entry];
   const table = policy.library.review_cadence_months.value;
   const own = domains.map((d) => table[d]).filter((n): n is number => typeof n === "number");
   return own.length ? Math.min(...own) : table.default;
@@ -38,9 +56,9 @@ export function addMonths(iso: string, months: number): string {
 }
 
 /** When the item is next due: its own date, else its last review plus the cadence, else never. */
-export function recheckDue(item: { next_review_due_at: string | null; last_reviewed_at: string | null; domain_tags: string[] }): string | null {
+export function recheckDue(item: { next_review_due_at: string | null; last_reviewed_at: string | null; domain_tags: string[]; review_cadence?: string | null }): string | null {
   if (item.next_review_due_at) return item.next_review_due_at;
-  if (item.last_reviewed_at) return addMonths(item.last_reviewed_at, cadenceMonths(item.domain_tags));
+  if (item.last_reviewed_at) return addMonths(item.last_reviewed_at, cadenceMonths(item.domain_tags, item.review_cadence));
   return null;
 }
 
@@ -70,6 +88,7 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
       title: content_items.title,
       owner_id: content_items.owner_id,
       domain_tags: content_items.domain_tags,
+      review_cadence: content_items.review_cadence,
       next_review_due_at: content_items.next_review_due_at,
       last_reviewed_at: content_items.last_reviewed_at,
       metadata: content_items.metadata,
@@ -99,7 +118,7 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
       overdue: due.slice(0, 10) < today,
       owner_id: r.owner_id ?? ask?.person_id ?? null,
       owner_name: ask?.name ?? null,
-      cadence_months: cadenceMonths(r.domain_tags),
+      cadence_months: cadenceMonths(r.domain_tags, r.review_cadence),
       why: early?.why ?? null,
     });
   }
@@ -129,6 +148,6 @@ function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: string }>> 
 }
 
 /** The date a recheck made at `at` sets: the cadence from then. */
-export function nextRecheckAfter(at: string, domains: string[]): string {
-  return addMonths(at, cadenceMonths(domains));
+export function nextRecheckAfter(at: string, domains: string[], own?: string | null): string {
+  return addMonths(at, cadenceMonths(domains, own));
 }

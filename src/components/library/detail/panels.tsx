@@ -17,6 +17,7 @@ import { actorName } from "@/lib/shell/people";
 import type { ExpertVerdict } from "@/lib/library/expert-verdicts";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { countGrouped } from "@/lib/format/count";
+import { cadenceWords, isEntryCadence } from "@/lib/library/review-cadence";
 import { fmt, originLabel, shelfLabel, shortDate } from "../labels";
 import { TSI_ZONE } from "@/lib/time/zone";
 
@@ -620,6 +621,7 @@ export function SideFacts({
   cadence,
   refine,
   unfold,
+  recheck,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -630,6 +632,8 @@ export function SideFacts({
   cadence?: { months: number; due: string | null; overdue: boolean };
   refine?: RefineNotes | null;
   unfold?: React.ReactNode;
+  /** AE-3: the in-place editor for the recheck date and cadence, for a person who can change them. */
+  recheck?: React.ReactNode;
 }) {
   // A SharePoint document's fields are on its document card.
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
@@ -658,7 +662,15 @@ export function SideFacts({
           Review and use
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-          <Fact k="Rechecked">{item.review_cadence ? label(item.review_cadence) : cadence ? `Every ${countGrouped(cadence.months, "month")}, ${item.domain_tags.length ? "by policy for its topic" : "the policy default"}` : missing("Not set")}</Fact>
+          <Fact k="Rechecked">
+            {cadence && isEntryCadence(item.review_cadence)
+              ? `${cadenceWords(cadence.months)}, set for this entry`
+              : item.review_cadence
+                ? label(item.review_cadence)
+                : cadence
+                  ? `${cadenceWords(cadence.months)}, ${item.domain_tags.length ? "by policy for its topic" : "the policy default"}`
+                  : missing("Not set")}
+          </Fact>
           {/* Only an approved entry has a recheck date; the row says nothing on the others. */}
           {APPROVED.has(item.trust_status) && (
             <Fact k="Next recheck">
@@ -671,6 +683,12 @@ export function SideFacts({
                 missing("Not set")
               )}
             </Fact>
+          )}
+          {recheck && (
+            <>
+              <dt className="sr-only">Change recheck</dt>
+              <dd className="col-start-2 flex flex-col">{recheck}</dd>
+            </>
           )}
           <Fact k="From">{originLabel(item.origin)}</Fact>
           <Fact k="Used">

@@ -9,29 +9,40 @@ import { Optional } from "@/components/tsi/form-field";
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
 
-/** Post-mortem notes. Either box is enough; both is better. */
-export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit }: { rfpId: string; actorName?: string; won: boolean; submit: Submit }) {
+/** An earlier debrief, opened for editing in place (audit AE-2). */
+export interface DebriefDraft {
+  debrief_id: string;
+  what_worked: string | null;
+  what_to_change: string | null;
+  awarded_to: string | null;
+}
+
+/** Post-mortem notes. Either box is enough; both is better. With `initial`, it edits that debrief. */
+export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit, initial }: { rfpId: string; actorName?: string; won: boolean; submit: Submit; initial?: DebriefDraft }) {
   const ids = useId();
-  const [worked, setWorked] = useState("");
-  const [change, setChange] = useState("");
-  const [awarded, setAwarded] = useState("");
+  const [worked, setWorked] = useState(initial?.what_worked ?? "");
+  const [change, setChange] = useState(initial?.what_to_change ?? "");
+  const [awarded, setAwarded] = useState(initial?.awarded_to ?? "");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, () => {
+    if (initial) return;
     setWorked("");
     setChange("");
     setAwarded("");
   });
-  const missing = !worked.trim() && !change.trim() ? "Write what worked, what to change, or both." : null;
+  const same = !!initial && worked.trim() === (initial.what_worked ?? "") && change.trim() === (initial.what_to_change ?? "") && awarded.trim() === (initial.awarded_to ?? "");
+  const missing = !worked.trim() && !change.trim() ? "Write what worked, what to change, or both." : same ? "Change something to save." : null;
 
   return (
     <form
-      id="debrief-form"
+      id={initial ? undefined : "debrief-form"}
       className="flex flex-col gap-4"
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
         if (missing || pending) return;
         const fd = new FormData();
+        if (initial) fd.set("debrief_id", initial.debrief_id);
         fd.set("what_worked", worked);
         fd.set("what_to_change", change);
         fd.set("awarded_to", awarded);
@@ -51,7 +62,7 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit }: 
         <p className={HELP}>The decision package shows this the next time the same issuer or line of business comes up.</p>
         <Textarea id={`${ids}-change`} rows={3} value={change} onChange={(e) => setChange(e.target.value)} className="min-h-16" placeholder="Price the second year separately. Start the security questionnaire in week one." />
       </div>
-      {!won && (
+      {(!won || !!initial?.awarded_to) && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-awarded`} className={FIELD_LABEL}>
             Awarded to <Optional />
@@ -59,7 +70,13 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit }: 
           <Input id={`${ids}-awarded`} value={awarded} onChange={(e) => setAwarded(e.target.value)} autoComplete="off" placeholder="Who won, if the client said" />
         </div>
       )}
-      <ActFooter act="Record debrief" actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter
+        act={initial ? "Save debrief" : "Record debrief"}
+        actorName={actorName}
+        pending={pending}
+        missing={missing}
+        error={error}
+      />
     </form>
   );
 }

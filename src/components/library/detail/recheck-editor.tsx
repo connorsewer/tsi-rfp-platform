@@ -1,0 +1,114 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+
+type Result = { ok: boolean; message: string };
+
+/** Choice value for "follow the policy for the entry's topics". */
+const POLICY = "policy";
+
+/**
+ * AE-3. The entry's next recheck date and how often it comes round, changed in place. The date
+ * is only offered on an approved entry, the only kind with one. Approving again sets the next
+ * date from the cadence, so a date set here holds until the next recheck.
+ */
+export function RecheckEditor({
+  due,
+  cadence,
+  cadences,
+  policyWords,
+  showDate,
+  save,
+}: {
+  /** The stored next recheck date, `YYYY-MM-DD`, else empty. */
+  due: string;
+  /** The entry's own cadence, else empty. */
+  cadence: string;
+  cadences: Array<{ value: string; label: string }>;
+  /** How often the policy rechecks entries on these topics, e.g. "Every 12 months". */
+  policyWords: string;
+  showDate: boolean;
+  save: (input: { date?: string | null; cadence?: string | null }) => Promise<Result>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(due);
+  const [every, setEvery] = useState(cadence || POLICY);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const did = useId();
+  const cid = useId();
+
+  const close = () => {
+    setOpen(false);
+    setDate(due);
+    setEvery(cadence || POLICY);
+    setError(null);
+  };
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="relative self-start text-meta text-link underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] hover:underline outline-none focus-visible:focus-ring">
+        {showDate ? "Change recheck" : "Change cadence"}
+      </button>
+    );
+  }
+
+  const changed = (showDate && date !== due) || every !== (cadence || POLICY);
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          const r = await save({
+            ...(showDate && date !== due ? { date: date || null } : {}),
+            ...(every !== (cadence || POLICY) ? { cadence: every === POLICY ? null : every } : {}),
+          });
+          if (!r.ok) return setError(r.message);
+          toast(r.message);
+          setOpen(false);
+          setError(null);
+          router.refresh();
+        });
+      }}
+    >
+      {showDate && (
+        <>
+          <label htmlFor={did} className="text-meta text-muted-foreground">
+            Next recheck
+          </label>
+          <input
+            id={did}
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="h-(--control-h) w-44 rounded-sm border border-border-strong bg-surface px-2 text-table outline-none focus-visible:focus-ring"
+          />
+        </>
+      )}
+      <label htmlFor={cid} className="text-meta text-muted-foreground">
+        How often
+      </label>
+      <ChoiceSelect id={cid} value={every} onValueChange={setEvery} options={[{ value: POLICY, label: `${policyWords}, by policy` }, ...cadences]} className="w-auto" />
+      {error && (
+        <p role="alert" className="text-meta text-gov-contradicts">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" size="sm" disabled={!changed || pending} aria-busy={pending}>
+          Save recheck
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={close}>
+          Cancel
+        </Button>
+      </div>
+      <p className="text-meta text-tertiary">{showDate ? "Approving it again sets the next date from how often it's rechecked." : "Approving it sets the next date from this."}</p>
+    </form>
+  );
+}

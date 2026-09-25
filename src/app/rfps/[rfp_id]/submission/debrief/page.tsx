@@ -14,11 +14,11 @@ import { latestOutcome, latestReceipt } from "@/lib/export/submission";
 import { OutcomeForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
 import { submitOutcome } from "../actions";
-import { debriefAnswers, latestDebrief } from "@/lib/outcomes/outcomes";
+import { debriefAnswers, listDebriefs } from "@/lib/outcomes/outcomes";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { submitAnswerMark, submitDebrief } from "./actions";
+import { editDebriefAction, submitAnswerMark, submitDebrief } from "./actions";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -56,7 +56,9 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
   const me = who(signed.actorId);
 
   const outcome = latestOutcome(db, rfp_id);
-  const debrief = latestDebrief(db, rfp_id);
+  const all = listDebriefs(db, rfp_id);
+  const debrief = all[0];
+  const canEdit = signed.role !== "viewer";
   const answers = debriefAnswers(db, rfp_id);
   const marked = answers.filter((a) => a.mark).length;
   const ev = (type: Parameters<typeof lastEvent>[2]) => {
@@ -105,16 +107,33 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
         ) : (
         <>
         <Section n={2} id="d-notes" title="What worked and what to change" ev={ev("outcome.debrief_recorded")}>
-          {debrief && (
-            <Facts
-              rows={[
-                ...(debrief.what_worked ? ([["What worked", debrief.what_worked]] as Array<[string, string]>) : []),
-                ...(debrief.what_to_change ? ([["What to change", debrief.what_to_change]] as Array<[string, string]>) : []),
-                ...(debrief.awarded_to ? ([["Awarded to", debrief.awarded_to]] as Array<[string, string]>) : []),
-                ["Recorded by", `${who(debrief.recorded_by)}, ${formatDateTime(debrief.recorded_at)}`],
-              ]}
-            />
-          )}
+          {/* Audit AE-2: every debrief shows, newest first, and each one can be corrected in place. */}
+          {all.map((d, i) => (
+            <div key={d.debrief_id} className={cn("flex flex-col gap-2", i > 0 && "border-t border-border pt-3")}>
+              {i === 1 && <h3 className="text-meta font-semibold text-muted-foreground">Earlier {all.length === 2 ? "debrief" : "debriefs"}</h3>}
+              <Facts
+                rows={[
+                  ...(d.what_worked ? ([["What worked", d.what_worked]] as Array<[string, string]>) : []),
+                  ...(d.what_to_change ? ([["What to change", d.what_to_change]] as Array<[string, string]>) : []),
+                  ...(d.awarded_to ? ([["Awarded to", d.awarded_to]] as Array<[string, string]>) : []),
+                  ["Recorded by", `${who(d.recorded_by)}, ${formatDateTime(d.recorded_at)}`],
+                ]}
+              />
+              {canEdit && (
+                // Keyed by its words, so a saved edit closes the form and shows the new text.
+                <details key={[d.what_worked, d.what_to_change, d.awarded_to].join("|")} className="group/later">
+                  <summary className={cn(OPENER, "group-open/later:mb-3")}>Edit this debrief</summary>
+                  <DebriefForm
+                    rfpId={rfp_id}
+                    actorName={me}
+                    won={outcome?.final_outcome === "won"}
+                    submit={editDebriefAction}
+                    initial={{ debrief_id: d.debrief_id, what_worked: d.what_worked, what_to_change: d.what_to_change, awarded_to: d.awarded_to }}
+                  />
+                </details>
+              )}
+            </div>
+          ))}
           {outcome ? (
             <details open={!debrief} className="group/later">
               <summary className={cn(OPENER, "group-open/later:mb-3")}>
