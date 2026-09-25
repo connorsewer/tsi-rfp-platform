@@ -11,6 +11,7 @@ import { matchNotice } from "./match";
 import { packageFor } from "./package";
 import { canadaBuysNotice } from "./sources/canadabuys";
 import { samBuyer, samNotice, samSource } from "./sources/sam";
+import { openTenders, seaoSource, weeklyFiles } from "./sources/seao";
 import type { PortalNotice, PortalSource } from "./types";
 import { applyPortalWatch, MAX_PER_RUN, planPortalWatch, portalWatchStarted, readSince, watchDue } from "./watch";
 
@@ -75,8 +76,22 @@ describe("matchNotice (D-143 saved searches)", () => {
     expect(matchNotice(notice({ title: "After-Hours Answering Services", buyer: "City of Modesto" }))?.line_of_business).toBe("CXBPO");
     expect(matchNotice(notice({ title: "Services d'agence de recouvrement", buyer: "Ville de Québec" }))?.line_of_business).toBe("ARM");
   });
+  it("reads Quebec's French tenders and leaves out their look-alikes (D-146)", () => {
+    expect(matchNotice(notice({ title: "SERVICES DE COLLECTION DE CRÉANCES", buyer: "Université Concordia" }))?.line_of_business).toBe("ARM");
+    expect(matchNotice(notice({ title: "Service de recouvrement des comptes impayés", buyer: "Centre de services scolaire de Laval" }))?.line_of_business).toBe("ARM");
+    expect(matchNotice(notice({ title: "Huissiers", codes: { unspsc: ["84101704"] } }))?.line_of_business).toBe("ARM");
+    expect(matchNotice(notice({ title: "Services de recouvrement : logiciel infonuagique" }))).toBeNull();
+    expect(matchNotice(notice({ title: "Solution infonuagique de découverte pour les collections des Bibliothèques" }))).toBeNull();
+  });
   it("reads student loan administration as loan servicing", () => {
-    expect(matchNotice(notice({ title: "Canada Student Financial Assistance (CSFA) Program - Request for Information (RFI)" }))?.line_of_business).toBe("LOAN_SERVICING");
+    expect(matchNotice(notice({ title: "Student Loan Servicing Support" }))?.line_of_business).toBe("LOAN_SERVICING");
+  });
+  it("keeps only debt collection from Canada, whoever the buyer", () => {
+    const ca = (o: Partial<PortalNotice>) => notice({ country: "CA", source: "canadabuys", ...o });
+    expect(matchNotice(ca({ title: "Canada Student Financial Assistance (CSFA) Program - Request for Information (RFI)" }))).toBeNull();
+    expect(matchNotice(ca({ title: "After-Hours Answering Services" }))).toBeNull();
+    expect(matchNotice(ca({ title: "Service d'un centre d'appel en dehors des heures de bureau" }))).toBeNull();
+    expect(matchNotice(ca({ title: "Collection Agency Services", buyer: "Alberta Health Services" }))).toMatchObject({ line_of_business: "ARM", search: "Collections" });
   });
 });
 
@@ -124,6 +139,62 @@ describe("portal readers", () => {
     });
     expect(n).toMatchObject({ rfx_type: "rfp", country: "CA", codes: { unspsc: ["84141600", "80161500"] }, documents: ["https://a.test/1.pdf", "https://a.test/2.pdf"], url: "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/cb-1" });
     expect(n.description).toContain("recouvrement");
+  });
+});
+
+describe("SEAO (D-146)", () => {
+  const now = new Date("2026-09-25T12:00:00Z");
+  const release = (over: Record<string, unknown> = {}, tender: Record<string, unknown> = {}) => ({
+    ocid: "ocds-1",
+    date: "2026-09-15T10:00:00-04:00",
+    tag: ["tender"],
+    buyer: { name: "Université Concordia. " },
+    tender: {
+      id: "C-26-001",
+      title: "SERVICES DE COLLECTION DE CRÉANCES",
+      status: "active",
+      procurementMethodDetails: "Avis d’appel d’offres",
+      tenderPeriod: { startDate: "2026-09-15T10:00:00-04:00", endDate: "2026-10-15T14:00:00-04:00" },
+      items: [{ description: "S19 - Services financiers", classification: { id: "84101704", description: "Services de recouvrement de dette" } }],
+      documents: [{ url: "https://seao.gouv.qc.ca/avis-resultat-recherche/consulter?ItemId=x" }],
+      ...tender,
+    },
+    ...over,
+  });
+  it("reads the weekly files of the last four weeks, oldest first", () => {
+    const files = weeklyFiles(
+      [
+        { name: "hebdo_20260914_20260920.json", url: "u4" },
+        { name: "mensuel_20260801_20260831.json", url: "m" },
+        { name: "hebdo_20260817_20260823.json", url: "u0" },
+        { name: "hebdo_20260831_20260906.json", url: "u2" },
+      ],
+      now,
+    );
+    expect(files.map((f) => f.url)).toEqual(["u2", "u4"]);
+  });
+  it("keeps open tenders, the latest release of each, as notices", () => {
+    const out = openTenders([release(), release({ date: "2026-09-18T10:00:00-04:00", tag: ["tenderUpdate"] }, { title: "Services de recouvrement de créances (addenda)" }), release({ ocid: "closed" }, { tenderPeriod: { endDate: "2026-09-20T14:00:00-04:00" } }), release({ ocid: "award", tag: ["award"] })], now);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ source: "seao", notice_id: "ocds-1", solicitation_number: "C-26-001", buyer: "Université Concordia", title: "Services de recouvrement de créances (addenda)", country: "CA", codes: { unspsc: ["84101704"] }, posted: "2026-09-15" });
+    expect(out[0]!.description).toContain("Services de recouvrement de dette");
+  });
+  it("reads the dataset, then each week's file", async () => {
+    const urls: string[] = [];
+    const fake = (async (url: string) => {
+      urls.push(url);
+      if (url.includes("package_show")) return new Response(JSON.stringify({ result: { resources: [{ name: "hebdo_20260914_20260920.json", url: "https://d.test/w.json" }] } }));
+      return new Response(JSON.stringify({ releases: [release()] }));
+    }) as unknown as typeof fetch;
+    const out = await seaoSource(fake).read(now, now);
+    expect(urls).toHaveLength(2);
+    expect(out.map((n) => n.notice_id)).toEqual(["ocds-1"]);
+  });
+  it("says a Quebec tender is in French", () => {
+    const [n] = openTenders([release()], now);
+    const p = packageFor(n!, matchNotice(n!)!, { bids: [], questionnaires: [] }, now);
+    expect(p.entity).toBe("TSI_CANADA");
+    expect(p.watch.join(" ")).toMatch(/French/);
   });
 });
 

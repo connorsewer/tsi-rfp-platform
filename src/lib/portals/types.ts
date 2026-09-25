@@ -6,7 +6,7 @@ import type { Entity, LineOfBusiness, RfxType } from "@/lib/domain/enums";
  * says why each came in. Nothing is pursued or answered automatically: a person decides in Intake.
  */
 
-export type PortalSourceId = "sam" | "canadabuys" | "nyc_city_record";
+export type PortalSourceId = "sam" | "canadabuys" | "nyc_city_record" | "seao";
 
 /** One notice as a portal published it, in the words it used. */
 export interface PortalNotice {

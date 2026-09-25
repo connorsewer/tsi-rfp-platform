@@ -32,9 +32,12 @@ export const SAVED_SEARCHES: SavedSearch[] = [
       "default resolution", "private collection agency", "debt recovery", "debt collector", "tax collection services", "collections placement", "cost recovery services",
       "collections", "collections agency", "debt collections", "tax collections", "delinquent account", "account recovery", "accounts receivable",
       "accounts receivables", "ar outsourcing", "ar recovery", "pre default", "first placement", "court debt",
-      "agence de recouvrement", "services de recouvrement", "recouvrement de creances", "recouvrement des creances",
+      "agence de recouvrement", "services de recouvrement", "service de recouvrement", "recouvrement de creances", "recouvrement des creances",
+      "collection de creances", "recouvrement de dette", "recouvrement de dettes", "recouvrement des comptes", "comptes impayes", "comptes en souffrance",
+      "perception des amendes", "creances fiscales",
     ],
-    codes: [{ scheme: "naics", code: "561440" }, { scheme: "psc", code: "R705" }],
+    // UNSPSC 84101704 is debt collection services, as SEAO and CanadaBuys tag it.
+    codes: [{ scheme: "naics", code: "561440" }, { scheme: "psc", code: "R705" }, { scheme: "unspsc", code: "84101704" }],
   },
   {
     line_of_business: "HCRCM",
@@ -56,14 +59,13 @@ export const SAVED_SEARCHES: SavedSearch[] = [
       "customer contact center", "customer care center", "311 call", "business process outsourcing", "inbound call", "outbound call",
       "call answering", "phone answering", "customer contact", "support line", "crisis line", "hotline", "message processing",
       "citation processing", "automated call",
-      "centre d appels", "centre de contact", "service de reponse telephonique",
     ],
     codes: [{ scheme: "naics", code: "561422" }, { scheme: "naics", code: "561421" }],
   },
   {
     line_of_business: "LOAN_SERVICING",
     name: "Loan servicing",
-    phrases: ["loan servicing", "loan servicer", "student loan", "student loans", "student financial assistance", "loan portfolio servicing", "loan administration services", "loss mitigation", "defaulted loan", "defaulted loans", "pret etudiant", "prets etudiants"],
+    phrases: ["loan servicing", "loan servicer", "student loan", "student loans", "student financial assistance", "loan portfolio servicing", "loan administration services", "loss mitigation", "defaulted loan", "defaulted loans"],
   },
   {
     line_of_business: "DEBTNEXT",
@@ -84,10 +86,18 @@ const EXCLUDE = [
   "art collections", "museum collections", "library collections", "special collections", "permanent collections", "waste collections", "garbage collections",
   "recycling collections", "refuse collections", "curbside collections", "trash collections", "bulk collections", "sample collections", "data collections",
   "911 call center", "911 center", "emergency communications center", "e911", "call center furniture", "call center console",
+  "logiciel de centre d appels", "logiciel de centre d appel", "equipement de telephonie", "collections des bibliotheques", "collections patrimoniales",
+  "collections museales",
 ];
 
 /** A title with one of these words is buying a thing or a building, not a service TSI runs. */
-const TITLE_VETO = ["construction", "renovation", "furniture", "hvac", "roofing", "paving", "carts", "containers", "equipment", "consoles", "radio", "radios"];
+const TITLE_VETO = [
+  "construction", "renovation", "furniture", "hvac", "roofing", "paving", "carts", "containers", "equipment", "consoles", "radio", "radios",
+  // Emergency dispatch is 911 work, not a contact center TSI runs.
+  "911", "9 1 1", "repartition", "travaux", "equipement", "mobilier",
+  // Buying a contact-center system or cloud software, in French, not a service TSI runs.
+  "systeme", "logiciel", "logiciels", "infonuagique", "infonuagiques", "plateforme",
+];
 
 /** Buyers whose contact centers TSI's healthcare line runs: hospitals and VA medical centers. */
 const HOSPITAL = ["hospital", "hospitals", "vamc", "medical center", "health system", "health care", "healthcare", "clinic", "clinics"];
@@ -115,14 +125,19 @@ function strip(text: string): string {
   return t;
 }
 
+/** TSI Canada is a small operation that bids debt collection only (Connor, 25 Sep): a Canadian notice is kept only on the collections search. */
+const CANADA_SEARCHES: ReadonlySet<LineOfBusiness> = new Set(["ARM"]);
+
 /** The search a notice matches best, or null when it isn't TSI's kind of work. */
-export function matchNotice(n: Pick<PortalNotice, "title" | "description" | "buyer" | "codes">): PortalMatch | null {
+export function matchNotice(n: Pick<PortalNotice, "title" | "description" | "buyer" | "codes"> & { country?: PortalNotice["country"] }): PortalMatch | null {
+  const canada = n.country === "CA";
   const title = norm(n.title);
   if (TITLE_VETO.some((w) => title.includes(norm(w)))) return null;
   const t = strip(title);
   const d = strip(norm(n.description.slice(0, 8000)));
   let best: PortalMatch | null = null;
   for (const s of SAVED_SEARCHES) {
+    if (canada && !CANADA_SEARCHES.has(s.line_of_business)) continue;
     let score = 0;
     const matched: string[] = [];
     for (const p of s.phrases) {
@@ -142,6 +157,8 @@ export function matchNotice(n: Pick<PortalNotice, "title" | "description" | "buy
     if (score >= KEEP_AT && (!best || score > best.score)) best = { line_of_business: s.line_of_business, search: s.name, matched, score };
   }
   if (!best) return null;
+  // TSI Canada's collections stay collections, whoever the buyer.
+  if (canada) return best;
   // Collections for a hospital or an EMS service is healthcare revenue cycle work.
   const who = norm(`${n.buyer} ${n.title}`);
   if (best.line_of_business === "ARM" && HEALTH.some((w) => who.includes(norm(w)))) return { ...best, line_of_business: "HCRCM", search: "Healthcare collections" };

@@ -11,7 +11,7 @@ import type { PortalMatch, PortalNotice, PortalPackage } from "./types";
  * fit read, D-109), with no model call. Pure.
  */
 
-export const SOURCE_NAMES: Record<PortalNotice["source"], string> = { sam: "SAM.gov", canadabuys: "CanadaBuys", nyc_city_record: "NYC City Record" };
+export const SOURCE_NAMES: Record<PortalNotice["source"], string> = { sam: "SAM.gov", canadabuys: "CanadaBuys", nyc_city_record: "NYC City Record", seao: "SEAO (Quebec)" };
 
 /** SAM.gov set-asides a large business can't prime. */
 const SMALL_ONLY = new Set(["SBA", "SBP", "8A", "8AN", "HZC", "HZS", "WOSB", "WOSBSS", "EDWOSB", "EDWOSBSS", "ISBEE", "IEE", "BICiv", "VSBCiv"]);
@@ -42,6 +42,8 @@ export function packageFor(n: PortalNotice, match: PortalMatch, history: FitHist
   if (n.set_aside && SMALL_ONLY.has(n.set_aside)) watch.push(`Set aside for ${n.set_aside_label ?? "small businesses"}. TSI can't bid as the prime, only as a subcontractor.`);
   if (n.rfx_type === "sources_sought" || n.rfx_type === "rfi") watch.push(`${n.rfx_type === "rfi" ? "A request for information" : "A sources sought notice"}: it asks what vendors can do, not for a priced proposal.`);
   if (/presolicitation/i.test(n.notice_type ?? "")) watch.push("A presolicitation: the solicitation itself comes later on the same notice.");
+  if (n.source === "seao") watch.push("A Quebec tender, published in French: check the language the response must be in.");
+  if (/petites entreprises|small business/i.test(n.notice_type ?? "")) watch.push(`Limited to small businesses (${n.notice_type}). TSI can't bid as the prime.`);
 
   return {
     source: n.source,
