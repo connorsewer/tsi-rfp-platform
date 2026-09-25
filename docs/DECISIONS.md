@@ -540,7 +540,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
 
-## D-102 · 2026-09-25 · Where a row's detail opens (design audit IX-30)
+## D-105 · 2026-09-25 · Where a row's detail opens (design audit IX-30)
 - **Why.** Row detail opened in four places (a dock under Requirements and Fields, the evidence panel for Library and Write, a sheet from RFPs, full pages elsewhere), and the audit asked for one decision.
 - **Rule.** A row opens in one of three places, chosen by what the detail is:
   1. **A page** when the row is a workspace you work inside: an RFP, an intake item, a library entry opened on purpose (Enter or double-click).

@@ -239,7 +239,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               </p>
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${id}-why` : undefined}>
-                  {pending ? "Recording" : (spec?.act ?? "Record decision")}
+                  {pending ? "Recording" : (spec?.act ?? "Record trust decision")}
                   {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
                 </Button>
                 {missing && (

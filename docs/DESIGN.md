@@ -338,7 +338,7 @@ Primary (ink), secondary (bordered), ghost. One primary per region. Labels are v
 
 Every table renders through `src/components/ui/table.tsx`; there are no hand-built tables. The frame is a size container: each column names the container size it drops below (`hide="3xl"`), lowest priority first, so a table fits its pane at any width and nothing scrolls sideways. A table scrolls sideways only when the user widened it on purpose (AI run detail on Activity, optional columns on RFPs). `scroll="pane"` makes the frame the pane's scroller so the header stays put; `inset="page"` lines the first and last columns up with the page gutter.
 
-Where a row opens (D-102): a page when the row is a workspace (an RFP, an intake item, a library entry opened on purpose); the evidence panel when the detail is something to read beside the list (a preview, a source, an event, a fact); the dock under the table only when the detail holds a decision whose citations must open in the evidence panel (Requirements, Fields). Sheets carry acts, never detail.
+Where a row opens (D-105): a page when the row is a workspace (an RFP, an intake item, a library entry opened on purpose); the evidence panel when the detail is something to read beside the list (a preview, a source, an event, a fact); the dock under the table only when the detail holds a decision whose citations must open in the evidence panel (Requirements, Fields). Sheets carry acts, never detail.
 
 ## Motion
 

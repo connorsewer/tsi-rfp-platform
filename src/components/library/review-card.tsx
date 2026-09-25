@@ -173,7 +173,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending} aria-describedby={missing ? `${formId}-why` : undefined}>
-          {pending ? "Saving" : nextHref ? "Record and next" : "Record decision"}
+          {pending ? "Saving" : nextHref ? "Record and next" : "Record"}
           {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
         </Button>
         {missing && (
