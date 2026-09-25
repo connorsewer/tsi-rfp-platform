@@ -134,13 +134,6 @@
       "when": 1790307279807,
       "tag": "0018_shipped_response_items",
       "breakpoints": true
-    },
-    {
-      "idx": 19,
-      "version": "6",
-      "when": 1790307810212,
-      "tag": "0019_response_versions_unique",
-      "breakpoints": true
     }
   ]
 }
