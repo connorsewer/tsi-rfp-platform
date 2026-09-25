@@ -64,7 +64,7 @@ The import prints what went on each shelf, followed by lists to follow up with J
 
 The tagging pass stops at $3 of OpenAI spend or 5,000 TypeSafe calls, whichever comes first. Rerunning it continues where it stopped. A 3-item trial cost $0.0006, so the full library should cost about $0.75. It only adds topics it is at least 80% sure of, and it writes summary lines and suggestions. It never changes trust status.
 
-## Adding one document on the site (D-089)
+## Adding one document on the site (D-097)
 
 A single certificate, form, policy, resume or bio no longer needs the Mac. Library › **Add document** takes one file; its name fills in what it is, the entity and the valid-through date, and anything off can be corrected before adding. A document's page has **Replace file** for a renewed copy, and People › a person's dialog adds a resume or bio. The folder import below is still the way to load many files at once, and it leaves documents added in the app alone.
 

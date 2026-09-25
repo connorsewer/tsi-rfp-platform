@@ -11,7 +11,7 @@ export interface PersonFile {
 }
 
 /**
- * D-089. Each person's resumes and bios on the People shelf, matched by name the same way key
+ * D-097. Each person's resumes and bios on the People shelf, matched by name the same way key
  * personnel packs match them (D-024), newest first, so People shows what a pack would attach.
  */
 export function filesByPerson(db: Db, people: Array<{ person_id: string; name: string }>): Map<string, PersonFile[]> {

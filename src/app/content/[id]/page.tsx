@@ -41,7 +41,7 @@ import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify
 
 export const dynamic = "force-dynamic";
 
-/** D-089: a document's Replace file act, which adds the newer copy and retires this one. */
+/** D-097: a document's Replace file act, which adds the newer copy and retires this one. */
 function replaceFile(item: typeof content_items.$inferSelect) {
   if (item.origin !== "document_library" || ["archived", "superseded", "rejected"].includes(item.trust_status)) return undefined;
   const m = item.metadata as { doc_type?: unknown; entity?: unknown };

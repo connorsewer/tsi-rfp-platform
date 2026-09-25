@@ -13,7 +13,7 @@ import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "./upload-types";
 import { statements, writeRow } from "@/lib/retrieve/import/index";
 
 /**
- * D-089. A document added in the app: a certificate, an insurance form, a resume or bio. It lands
+ * D-097. A document added in the app: a certificate, an insurance form, a resume or bio. It lands
  * on the same shelf, with the same metadata and searchable text, as a file from the SharePoint
  * folder import (retrieve/import/documents.ts), so drafting, required artifacts and key personnel
  * packs find it the same way. What the file is comes from its name, and the person adding it can

@@ -44,7 +44,7 @@ export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
  * Where the source files live. They default to Connor's Mac; `RFX_DATA_ROOT` and
  * `RFX_KNOWLEDGE_ROOT` point any other machine (the Railway volume, a teammate's laptop) at its
  * own copy of the same folders (audit DT-3). Single documents also go in through Library › Add
- * document (D-089).
+ * document (D-097).
  */
 export const DEMO_DATA_ROOT =
   process.env.RFX_DATA_ROOT ||

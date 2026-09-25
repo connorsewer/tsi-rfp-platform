@@ -266,7 +266,7 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
     const byRef = st.findByOrigin.get(DOCUMENT_ORIGIN, rel) as { content_item_id: string } | undefined;
     const sameBytes = bySha.all(sha) as Array<{ content_item_id: string; origin_ref: string }>;
     const twin = sameBytes.find((r) => seenIds.has(r.content_item_id));
-    // A copy someone added in the app carries their corrections (D-089); the folder's copy doesn't overwrite it.
+    // A copy someone added in the app carries their corrections (D-097); the folder's copy doesn't overwrite it.
     const uploaded = sameBytes.find((r) => r.origin_ref?.startsWith("uploaded/"));
     if (uploaded && !byRef) {
       report.duplicates.push({ file: rel, same_as: uploaded.origin_ref });
@@ -369,7 +369,7 @@ export function markSuperseded(db: Db): Array<{ file: string; by: string }> {
   const families = new Map<string, Array<{ id: string; ref: string; trust: string; meta: Record<string, unknown>; when: string }>>();
   for (const r of rows) {
     const meta = JSON.parse(r.metadata) as Record<string, unknown>;
-    // A person who replaced a file in the app already decided which copy is current (D-089).
+    // A person who replaced a file in the app already decided which copy is current (D-097).
     if (r.trust === "archived" || typeof meta.family_key !== "string" || meta.replaced_in_app) continue;
     const when = versionDate({ valid_through: (meta.valid_through as string) ?? null, dated: (meta.dated as string) ?? null, year: (meta.year as number) ?? null });
     const list = families.get(meta.family_key) ?? [];

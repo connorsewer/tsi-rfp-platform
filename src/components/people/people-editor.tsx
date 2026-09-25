@@ -45,7 +45,7 @@ export interface PersonDraft {
   rfp_responsibility: string | null;
   left: boolean;
   covers: number;
-  /** D-089: their resumes and bios on the People shelf, newest first. */
+  /** D-097: their resumes and bios on the People shelf, newest first. */
   files?: Array<{ content_item_id: string; title: string; kind: "resume" | "bio"; current: boolean }>;
 }
 
@@ -305,7 +305,7 @@ export function PersonDialog({
   person?: PersonDraft;
   save: Act;
   setLeft?: Act;
-  /** D-089: adds a resume or bio for this person to the library's People shelf. */
+  /** D-097: adds a resume or bio for this person to the library's People shelf. */
   addFile?: (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string; admin?: true }>;
   trigger: "add" | "name";
 }) {

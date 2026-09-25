@@ -34,7 +34,7 @@ interface Picked {
 const mb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
 /**
- * D-089. Add a document to the library: pick a file, check what its name says it is, add it.
+ * D-097. Add a document to the library: pick a file, check what its name says it is, add it.
  * The dialog reads the name the same way the folder import does (document-classify.ts), so the
  * fields arrive filled and a person only corrects what's wrong. With `replaces`, the new copy
  * retires the one open on the page. With `person`, it adds a resume or bio for that person.

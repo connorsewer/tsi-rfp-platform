@@ -810,7 +810,7 @@ export const submission_receipts = sqliteTable("submission_receipts", {
   /**
    * The answers that went out: each requirement's latest approved version when the receipt
    * was recorded, which is what the Word export ships. "Start from last time" reuses these.
-   * Empty on receipts recorded before it was kept (migration 0013).
+   * Empty on receipts recorded before it was kept (migration 0017).
    */
   shipped_response_item_ids: json<string[]>().notNull().default([]),
   delivery_status: text({ enum: E.DELIVERY_STATUS }).notNull().default("unknown"),

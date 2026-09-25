@@ -19,7 +19,7 @@ SET
   `change_history` = json_insert(
     CASE WHEN json_valid(`change_history`) THEN `change_history` ELSE '[]' END,
     '$[#]',
-    json_object('at', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'actor_id', 'migration.0013_response_versions_shipped', 'action', 'renumbered', 'from_version', `version`)
+    json_object('at', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), 'actor_id', 'migration.0017_response_versions_shipped', 'action', 'renumbered', 'from_version', `version`)
   )
 WHERE `rowid` IN (SELECT `rid` FROM `moves`);--> statement-breakpoint
 CREATE UNIQUE INDEX `response_items_req_version_idx` ON `response_items` (`requirement_id`,`version`);

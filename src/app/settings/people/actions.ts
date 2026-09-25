@@ -74,7 +74,7 @@ export async function removeArea(fd: FormData): Promise<PeopleActionResult> {
   return refresh(removeSubjectArea(getDb(), { ...area(fd), actor_id: DEMO_ACTOR_ID }));
 }
 
-/** D-089. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
+/** D-097. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
 export async function addPersonFile(fd: FormData): Promise<PeopleActionResult & { id?: string }> {
   const refused = await adminRefusal();
   if (refused) return refused;

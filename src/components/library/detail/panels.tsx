@@ -67,7 +67,7 @@ interface DocumentMeta {
   text_note?: string | null;
   page_count?: number | null;
   file?: { name: string; size_bytes: number; relative_path: string; mime: string };
-  /** D-089: added in the app rather than from the SharePoint folder. */
+  /** D-097: added in the app rather than from the SharePoint folder. */
   uploaded?: { by: string; at: string };
 }
 
@@ -82,7 +82,7 @@ function fileSize(bytes: number): string {
 
 /**
  * A document on a library shelf, from the SharePoint folder or added in the app: what it is,
- * whose, good until when, and the file. `replace` is the page's Replace file act (D-089).
+ * whose, good until when, and the file. `replace` is the page's Replace file act (D-097).
  */
 export function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: Date; replace?: React.ReactNode }) {
   const m = (item.metadata ?? {}) as DocumentMeta;
