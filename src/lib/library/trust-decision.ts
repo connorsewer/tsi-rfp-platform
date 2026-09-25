@@ -31,7 +31,7 @@ export const TRUST_CHOICE_SPEC: Record<TrustChoice, TrustChoiceSpec> = {
   approve_conditions: { to: "approved_with_conditions", label: "Approve with conditions", act: "Approve with conditions", past: "Approved with conditions", needs: "conditions", hint: "Say when it can be used, and when it can't." },
   return_review: { to: "review_needed", label: "Return to review", act: "Return to review", past: "Returned to review", needs: "note", hint: "Say what needs checking." },
   reference_only: { to: "reference_only", label: "Reference only", act: "Mark reference only", past: "Marked reference only", needs: "nothing", hint: "Readable for background, never pasted into an answer." },
-  reject: { to: "rejected", label: "Reject", act: "Reject item", past: "Rejected", needs: "note", hint: "Say why it can't be used." },
+  reject: { to: "rejected", label: "Reject", act: "Reject entry", past: "Rejected", needs: "note", hint: "Say why it can't be used." },
 };
 
 export const APPROVALS = new Set<string>(["approve_trusted", "approve_conditions"]);

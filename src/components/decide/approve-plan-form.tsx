@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
+import { Optional } from "@/components/tsi/form-field";
 
 /**
  * decide.md "Approve the plan and start drafting". Not on rule 12, same shape. D-066: with
@@ -45,7 +46,7 @@ export function ApprovePlanForm({
       ) : (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-waiver`} className={FIELD_LABEL}>
-            Why there was no kick-off <span className="font-normal text-muted-foreground">(optional)</span>
+            Why there was no kick-off <Optional />
           </label>
           <input
             id={`${ids}-waiver`}

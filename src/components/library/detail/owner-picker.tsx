@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { Optional } from "@/components/tsi/form-field";
 
 type Result = { ok: boolean; message: string };
 
@@ -99,7 +100,7 @@ export function OwnerPicker({
         className="w-auto"
       />
       <label htmlFor={rid} className="text-meta text-muted-foreground">
-        Why them (optional)
+        Why them <Optional />
       </label>
       <input
         id={rid}
