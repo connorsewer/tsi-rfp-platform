@@ -137,7 +137,8 @@ export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): 
 }
 
 /** Of these ids, the entries the tagging pass marked as about one client, on their current text (as search.ts reads it). */
-function oneClientIds(db: Db, ids: string[]): Set<string> {
+/** Entries the tagging pass marked as written for one client, on their current text. */
+export function oneClientIds(db: Db, ids: string[]): Set<string> {
   if (!ids.length) return new Set();
   const client = (db as unknown as { $client: import("better-sqlite3").Database }).$client;
   const rows = client

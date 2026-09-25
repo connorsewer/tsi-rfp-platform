@@ -2,6 +2,7 @@ import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { CircleCheck, Gauge } from "lucide-react";
 import Link from "next/link";
+import { monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { PendingApproval } from "@/components/tsi/pending-approval";
@@ -22,6 +23,8 @@ import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
 import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
 import { healthProblems, libraryHealth } from "@/lib/retrieve/health";
+import { lastSweep } from "@/lib/retrieve/sweep";
+import { stewardCounts } from "@/lib/facts/stewardship";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -52,6 +55,8 @@ export default async function SettingsPage() {
   const meaning = embeddingCoverage(db);
   // Audit R2: the derived copies retrieval reads, checked against the entries.
   const problems = healthProblems(libraryHealth(db));
+  const swept = lastSweep(db);
+  const facts = stewardCounts(db);
 
   return (
     <PageFrame width="split">
@@ -109,6 +114,18 @@ export default async function SettingsPage() {
                   {problems.join(" · ")}
                 </span>
               )}
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Weekly sweep</span>
+              <span className="min-w-0 truncate text-muted-foreground tabular-nums" title="Puts the word index, vectors and fact links back in step, and counts the facts that need a person. Runs on its own once a week.">
+                {swept ? `Last ran ${monthDayYear(swept.at)}` : "Not run yet"}
+              </span>
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Facts</span>
+              <Link href="/content/facts" className="min-w-0 truncate rounded-xs text-muted-foreground tabular-nums underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:focus-ring">
+                {[`${facts.facts} in the registry`, facts.due && `${facts.due} due for a check`, facts.unowned && `${facts.unowned} with no owner`].filter(Boolean).join(" · ")}
+              </Link>
             </li>
           </ul>
           <p className="mt-2 text-meta text-muted-foreground">An entry is read again after its text changes.</p>

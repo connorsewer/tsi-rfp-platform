@@ -34,6 +34,11 @@ export function HealthStrip({ health: h }: { health: LibraryHealth }) {
       </span>
     ) : null,
     never > 0 ? <span key="never">{fmt(never)} never reviewed</span> : null,
+    h.factsToCheck ? (
+      <Link key="facts" href="/content/facts" className={LINK} title="Registry facts due for their owner's check or with no owner">
+        {fmt(h.factsToCheck)} {h.factsToCheck === 1 ? "fact" : "facts"} to check
+      </Link>
+    ) : null,
     staleComputable && h.stale > 0 ? (
       <Link key="stale" href="/content?trust=stale" className={LINK}>
         {fmt(h.stale)} stale

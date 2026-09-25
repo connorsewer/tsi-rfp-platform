@@ -158,7 +158,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                 submit={attest}
                 defaultOpen={attestOpen}
                 primary={(!checklist && !attestEvent) || filesSinceAttest > 0}
-                title={checklist || attestEvent ? "Attest again" : "Attest the package"}
+                title={checklist || attestEvent ? "Attest again" : "Attest package"}
                 description={
                   !checklist && !attestEvent
                     ? "Nine checks, the gaps you know about and the blockers you hit."
