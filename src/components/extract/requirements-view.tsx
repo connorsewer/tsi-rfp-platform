@@ -25,8 +25,17 @@ import { ArtifactRow } from "./artifact-row";
 import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
+import { AddArtifact, RemoveRequirement, RequirementDialog } from "./requirement-edit";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
+
+type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+export interface EditActs {
+  add: Act;
+  save: Act;
+  remove: Act;
+  addArtifact: Act;
+}
 const KINDS = ["question", "instruction", "boilerplate"] as const;
 
 const PARAMS = {
@@ -83,6 +92,7 @@ export function RequirementsView({
   record,
   recordPasses,
   readCoverage,
+  edit,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -91,6 +101,8 @@ export function RequirementsView({
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
   readCoverage?: (rfp_id: string) => Promise<GateActionResult>;
+  /** AE-2: add, correct and remove questions and required artifacts. Left out for a viewer. */
+  edit?: EditActs;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -207,6 +219,7 @@ export function RequirementsView({
                 />
                 <KbdHint>/</KbdHint>
               </label>
+              {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
             </>
           )}
         </div>
@@ -217,13 +230,13 @@ export function RequirementsView({
       )}
 
       {p.filter === "artifacts" ? (
-        <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} />
+        <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
       ) : matches.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
           <EmptyState
             className="px-4 @2xl:px-6"
             title={data.rows.length === 0 ? "No requirements yet" : "Nothing matches these filters"}
-            body={data.rows.length === 0 ? "Run extraction on Fields." : undefined}
+            body={data.rows.length === 0 ? (edit ? "Run extraction on Fields, or add a question by hand." : "Run extraction on Fields.") : undefined}
           />
         </div>
       ) : (
@@ -304,7 +317,7 @@ export function RequirementsView({
         </Table>
       )}
 
-      {open && p.filter !== "artifacts" && <Detail key={open.id} row={open} rfpId={rfpId} actorId={actorId} record={record} onClose={() => void setP({ req: null })} />}
+      {open && p.filter !== "artifacts" && <Detail key={open.id} row={open} rfpId={rfpId} actorId={actorId} record={record} edit={edit} onClose={() => void setP({ req: null })} />}
     </div>
   );
 }
@@ -314,12 +327,14 @@ function Detail({
   rfpId,
   actorId,
   record,
+  edit,
   onClose,
 }: {
   row: RequirementView;
   rfpId: string;
   actorId: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  edit?: EditActs;
   onClose: () => void;
 }) {
   const g = row.gate;
@@ -339,6 +354,12 @@ function Detail({
         <div className="flex min-w-0 flex-col gap-3">
           <p className="max-w-measure text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>
+          {edit && (
+            <div className="-ml-2 flex items-center gap-1">
+              <RequirementDialog rfpId={rfpId} save={edit.save} requirementId={row.id} values={{ text: row.text, label: row.source_label ?? "", mandatory_level: row.mandatory, kind: row.kind }} />
+              <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} remove={edit.remove} onRemoved={onClose} />
+            </div>
+          )}
           <div>
             <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Where the package says it</h3>
             <CitationList refs={row.citations} />
@@ -374,15 +395,24 @@ function Detail({
   );
 }
 
-function Artifacts({ artifacts, rfpId, actorId }: { artifacts: ArtifactView[]; rfpId: string; actorId: string }) {
+function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: ArtifactView[]; rfpId: string; actorId: string; addArtifact?: Act }) {
+  const add = addArtifact && <AddArtifact rfpId={rfpId} add={addArtifact} />;
   if (!artifacts.length) {
-    return <EmptyState className="border-t border-border px-4 sm:px-6" title="No forms or attachments named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />;
+    return (
+      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
+        {add}
+        <EmptyState className="px-4 sm:px-6" title="No forms or attachments named yet" body="Signed forms and pricing sheets appear here once the instructions name them." />
+      </div>
+    );
   }
   return (
-    <ul className="min-h-0 flex-1 overflow-auto border-t border-border">
-      {artifacts.map((a) => (
-        <ArtifactRow key={a.id} rfpId={rfpId} actorId={actorId} artifact={a} />
-      ))}
-    </ul>
+    <div className="min-h-0 flex-1 overflow-auto border-t border-border">
+      {add}
+      <ul>
+        {artifacts.map((a) => (
+          <ArtifactRow key={a.id} rfpId={rfpId} actorId={actorId} artifact={a} canEdit={!!addArtifact} />
+        ))}
+      </ul>
+    </div>
   );
 }

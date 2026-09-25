@@ -4,7 +4,7 @@ import { CHOICE_INPUT } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, markArtifactProvidedAction } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, markArtifactProvidedAction, removeArtifactAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { CitationList } from "@/components/package/dock";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ function validity(f: ArtifactFileView): string {
  * the file the library would supply, or a way to mark a form provided. Color only when a
  * file is out of date.
  */
-export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; actorId: string; artifact: ArtifactView }) {
+export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { rfpId: string; actorId: string; artifact: ArtifactView; canEdit?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -160,6 +160,12 @@ export function ArtifactRow({ rfpId, actorId, artifact: a }: { rfpId: string; ac
           <GovernanceChip family="supports" label="Provided" icon="circle-check" />
         ) : (
           <GovernanceChip family="unverified" label={outdated ? "Out of date" : "Not provided"} icon="circle-dashed" />
+        )}
+        {/* AE-2: one the RFP doesn't ask for after all. A provided one is cleared first. */}
+        {canEdit && !a.provided && (
+          <Button size="xs" variant="ghost" className="ml-auto text-muted-foreground" disabled={pending} onClick={() => run(removeArtifactAction, {})}>
+            Take off list
+          </Button>
         )}
       </span>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{line}</span>
