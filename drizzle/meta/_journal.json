@@ -120,13 +120,6 @@
       "when": 1790304444890,
       "tag": "0016_buyer_questions",
       "breakpoints": true
-    },
-    {
-      "idx": 17,
-      "version": "6",
-      "when": 1790305528155,
-      "tag": "0017_shipped_response_items",
-      "breakpoints": true
     }
   ]
 }
