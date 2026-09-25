@@ -171,7 +171,7 @@ export async function setRfpClosed(formData: FormData): Promise<{ ok: boolean; m
   if (!gate.ok) return gate;
   const f = (k: string) => String(formData.get(k) ?? "");
   const db = getDb();
-  const r = f("reopen") === "1" ? reopenRfp(db, { rfp_id: f("rfp_id"), actor_id: gate.me.actorId }) : closeRfp(db, { rfp_id: f("rfp_id"), reason: f("reason"), note: f("note"), actor_id: gate.me.actorId });
+  const r = f("reopen") === "1" ? reopenRfp(db, { rfp_id: f("rfp_id"), actor_id: gate.me.actorId }) : closeRfp(db, { rfp_id: f("rfp_id"), reason: f("reason"), note: f("note"), actor_id: gate.me.actorId, keep_rfp_id: f("keep_rfp_id") || undefined });
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }

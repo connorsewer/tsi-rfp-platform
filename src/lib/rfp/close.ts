@@ -1,7 +1,9 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { notPractice } from "@/lib/tour/practice-scope";
+import { sameIssuer } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
 
@@ -11,6 +13,9 @@ import { isClosed } from "./lifecycle";
  * (cancelled_closed), or it was added twice (cancelled_closed, marked duplicate, so it
  * never counts as a bid). Nothing is deleted. The move is an ordinary `rfp.state_changed`
  * with `by_hand`, which is what Reopen looks for and what makes a CRM re-import leave it be.
+ *
+ * A duplicate names the RFP it copies. When only the copy is linked to the CRM, the link moves
+ * to the RFP kept, so the kept one goes on getting the CRM's changes and write-back (D-143).
  */
 
 export const CLOSE_REASONS = {
@@ -23,7 +28,33 @@ export type CloseReason = keyof typeof CLOSE_REASONS;
 export type CloseResult = { ok: true; message: string } | { ok: false; message: string };
 
 
-export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: string; actor_id: string }): CloseResult {
+export interface DuplicateCandidate {
+  rfp_id: string;
+  name: string;
+  state: RfpLifecycleState;
+  crm: boolean;
+}
+
+const normNumber = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/** RFPs this one may copy: the same buyer or the same solicitation number, newest first. A cancelled or duplicate one is never kept. */
+export function duplicateCandidates(db: Db, rfp_id: string): DuplicateCandidate[] {
+  const me = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!me) return [];
+  const number = normNumber(me.solicitation_number);
+  return db
+    .select()
+    .from(rfp_opportunities)
+    .where(and(ne(rfp_opportunities.rfp_id, rfp_id), notPractice(rfp_opportunities.rfp_id)))
+    .orderBy(desc(rfp_opportunities.created_at))
+    .all()
+    .filter((r) => r.lifecycle_state !== "cancelled_closed")
+    .filter((r) => sameIssuer(r.issuer_name, me.issuer_name) || (number.length > 2 && normNumber(r.solicitation_number) === number))
+    .slice(0, 12)
+    .map((r) => ({ rfp_id: r.rfp_id, name: r.rfp_name, state: r.lifecycle_state, crm: Boolean(r.zoho_rfp_record_id) }));
+}
+
+export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: string; actor_id: string; keep_rfp_id?: string }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const kind = input.reason as CloseReason;
   if (!(kind in CLOSE_REASONS)) return { ok: false, message: "Pick why it's closing." };
@@ -33,22 +64,36 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
   if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
   if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is already closed." };
   const { to, label } = CLOSE_REASONS[kind];
+  const keep = kind === "duplicate" && input.keep_rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.keep_rfp_id)).get() : undefined;
+  if (kind === "duplicate" && input.keep_rfp_id && (!keep || keep.rfp_id === rfp.rfp_id)) return { ok: false, message: "Pick the RFP this one copies." };
+  // The CRM link follows the RFP kept, unless that one has its own.
+  const moveCrm = Boolean(keep && rfp.zoho_rfp_record_id && !keep.zoho_rfp_record_id);
   try {
-    transition(db, {
-      rfp_id: rfp.rfp_id,
-      from: rfp.lifecycle_state,
-      to,
-      correlation_id: rfp.rfp_id,
-      actor_id: input.actor_id,
-      actor_type: "user",
-      reason: [label, note].filter(Boolean).join(": "),
-      metadata: { by_hand: true, close_reason: kind, note: note || null },
-      patch: { next_action: null, blocker: null },
+    // One transaction, so a close that fails leaves the CRM link where it was.
+    db.transaction((txn) => {
+      const tx = txn as unknown as Db;
+      if (keep && moveCrm) {
+        tx.update(rfp_opportunities).set({ zoho_rfp_record_id: null, zoho_deal_id: null }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+        tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keep.zoho_deal_id ?? rfp.zoho_deal_id }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
+        tx.update(zoho_rfp_records).set({ rfp_id: keep.rfp_id }).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).run();
+      }
+      transition(tx, {
+        rfp_id: rfp.rfp_id,
+        from: rfp.lifecycle_state,
+        to,
+        correlation_id: rfp.rfp_id,
+        actor_id: input.actor_id,
+        actor_type: "user",
+        reason: [label, note || keep?.rfp_name].filter(Boolean).join(": "),
+        metadata: { by_hand: true, close_reason: kind, note: note || null, ...(keep ? { duplicate_of: keep.rfp_id, crm_moved: moveCrm } : {}) },
+        patch: { next_action: null, blocker: null },
+      });
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  return { ok: true, message: kind === "duplicate" ? "Closed as a duplicate. It won't count as a bid." : "Closed. Reopen it from the same place if that was a mistake." };
+  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It won't count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.` : ""}` };
+  return { ok: true, message: "Closed. Reopen it from the same place if that was a mistake." };
 }
 
 /** The hand close that put the RFP where it is now, when that's how it got there. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { closeRfp, handClose, reopenRfp } from "./close";
+import { closeRfp, duplicateCandidates, handClose, reopenRfp } from "./close";
 
 const NIKKI = "nikki.parker";
 
@@ -31,6 +31,27 @@ describe("closing an RFP by hand", () => {
     expect(state().lifecycle_state).toBe("cancelled_closed");
     const ev = db.select().from(S.workflow_events).all().at(-1)!;
     expect(ev).toMatchObject({ event_type: "rfp.state_changed", previous_state: "drafting", new_state: "cancelled_closed", metadata: { by_hand: true, close_reason: "duplicate" } });
+  });
+
+  it("offers the same buyer's RFPs to keep, and moves the copy's CRM link to the one kept (D-143)", () => {
+    const db = openDb(":memory:");
+    const worked = db.insert(S.rfp_opportunities).values({ rfp_name: "Saskatchewan Government Insurance RFP 26-26 Collections Services", issuer_name: "Saskatchewan Government Insurance", solicitation_number: "RFP 26-26", lifecycle_state: "awaiting_outcome" }).returning().get();
+    const copy = db.insert(S.rfp_opportunities).values({ rfp_name: "Saskatchewan Government Insurance - Collections Services", issuer_name: "Saskatchewan Government Insurance", lifecycle_state: "awaiting_outcome", zoho_rfp_record_id: "900201", zoho_deal_id: "d9" }).returning().get();
+    db.insert(S.rfp_opportunities).values({ rfp_name: "MassBay Collections", issuer_name: "MassBay Community College", solicitation_number: "RFP 26-26-B" }).run();
+    db.insert(S.zoho_rfp_records).values({ zoho_record_id: "900201", rfp_id: copy.rfp_id }).run();
+
+    expect(duplicateCandidates(db, copy.rfp_id).map((c) => c.name)).toEqual([worked.rfp_name]);
+    expect(closeRfp(db, { rfp_id: copy.rfp_id, reason: "duplicate", note: "", actor_id: NIKKI, keep_rfp_id: copy.rfp_id }).ok).toBe(false);
+    const r = closeRfp(db, { rfp_id: copy.rfp_id, reason: "duplicate", note: "", actor_id: NIKKI, keep_rfp_id: worked.rfp_id });
+    expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/CRM record now follows/) });
+
+    const byId = (id: string) => db.select().from(S.rfp_opportunities).all().find((x) => x.rfp_id === id)!;
+    expect(byId(worked.rfp_id)).toMatchObject({ zoho_rfp_record_id: "900201", zoho_deal_id: "d9", lifecycle_state: "awaiting_outcome" });
+    expect(byId(copy.rfp_id)).toMatchObject({ zoho_rfp_record_id: null, lifecycle_state: "cancelled_closed" });
+    expect(db.select().from(S.zoho_rfp_records).get()).toMatchObject({ rfp_id: worked.rfp_id });
+    expect(db.select().from(S.workflow_events).all().at(-1)).toMatchObject({ metadata: expect.objectContaining({ duplicate_of: worked.rfp_id, crm_moved: true }) });
+    // A closed copy is never offered to keep.
+    expect(duplicateCandidates(db, worked.rfp_id)).toEqual([]);
   });
 
   it("won't reopen an RFP an outcome closed", () => {

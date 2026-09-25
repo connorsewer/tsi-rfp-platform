@@ -94,6 +94,7 @@ export function RfpDetailsDialog({
   save,
   close,
   closeState,
+  duplicates = [],
 }: {
   values: RfpDetailsValues;
   lines: readonly string[];
@@ -104,8 +105,11 @@ export function RfpDetailsDialog({
   close: Act;
   /** "open" offers Close; "by_hand" offers Reopen; "outcome" (closed by an outcome) offers neither. */
   closeState: "open" | "by_hand" | "outcome";
+  /** D-143. RFPs this one may copy: the same buyer or number. `crm` marks one linked to the CRM. */
+  duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
 }) {
   const [closing, setClosing] = useState(false);
+  const [keep, setKeep] = useState("");
   const [why, setWhy] = useState<string>("withdrawn");
   const [note, setNote] = useState("");
   const [open, setOpen] = useState(false);
@@ -280,6 +284,7 @@ export function RfpDetailsDialog({
               fd.set("rfp_id", values.rfp_id);
               fd.set("reason", why);
               fd.set("note", note);
+              if (why === "duplicate" && keep) fd.set("keep_rfp_id", keep);
               act("close", close, fd, () => {
                 setClosing(false);
                 setOpen(false);
@@ -295,9 +300,20 @@ export function RfpDetailsDialog({
                 </Label>
               ))}
             </RadioGroup>
-            <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
-              <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
-            </FormField>
+            {why === "duplicate" && duplicates.length > 0 ? (
+              <FormField label="Keep this one instead" hint="Its CRM link moves over when this copy has one and the kept RFP doesn't.">
+                <ChoiceSelect
+                  value={keep}
+                  onValueChange={setKeep}
+                  placeholder="Choose the RFP to keep"
+                  options={duplicates.map((d) => ({ value: d.rfp_id, label: d.crm ? `${d.name} · in the CRM` : d.name }))}
+                />
+              </FormField>
+            ) : (
+              <FormField label={why === "duplicate" ? "Duplicate of" : "Why, for the record"} optional={why === "duplicate"}>
+                <Input value={note} onChange={(e) => setNote(e.target.value)} autoComplete="off" />
+              </FormField>
+            )}
             {error && closing && (
               <p role="alert" className="text-table text-gov-contradicts">
                 {error}
@@ -305,7 +321,7 @@ export function RfpDetailsDialog({
             )}
             <AlertDialogFooter>
               <AlertDialogCancel>Keep it open</AlertDialogCancel>
-              <SubmitButton missing={why !== "duplicate" && !note.trim() ? "Say why, for the record." : null} pending={busy("close")} keys={null} primary={false} variant="destructive" hintClassName="self-center sm:order-first sm:mr-auto">
+              <SubmitButton missing={why !== "duplicate" && !note.trim() ? "Say why, for the record." : why === "duplicate" && duplicates.length > 0 && !keep ? "Choose the RFP to keep." : null} pending={busy("close")} keys={null} primary={false} variant="destructive" hintClassName="self-center sm:order-first sm:mr-auto">
                 Close RFP
               </SubmitButton>
             </AlertDialogFooter>
