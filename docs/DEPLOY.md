@@ -63,7 +63,7 @@ Both put TSI RFP content on Railway's servers.
 
   On boot the start script unpacks it over the hosted data and deletes the pack once it has loaded (the volume is only 500 MB, so keep your own copy). Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
 
-## Staging copy (D-089)
+## Staging copy (D-104)
 
 Merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.
 

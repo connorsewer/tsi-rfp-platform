@@ -533,7 +533,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Background jobs.** When a job finishes, the shell refreshes the page, because a job writes after its action returned.
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
 
-## D-089 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
+## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
 - **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
 - **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.

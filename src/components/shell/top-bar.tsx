@@ -29,7 +29,7 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
         )}
         <PaletteTrigger />
         {demo && settings && <Tag>Demo data</Tag>}
-        {/* Unlike demo data, the staging copy is marked on every page: work done there never reaches the live site (D-089). */}
+        {/* Unlike demo data, the staging copy is marked on every page: work done there never reaches the live site (D-104). */}
         {staging && (
           <Tag className="bg-surface-selected text-link">
             <span title="Staging copy. Changes here don't reach the live site.">Staging</span>

@@ -1,5 +1,5 @@
 # Promote to live: moves the `production` branch to what `main` is now. Railway's live site
-# deploys `production`; merges to `main` land on the staging copy first (docs/DEPLOY.md, D-089).
+# deploys `production`; merges to `main` land on the staging copy first (docs/DEPLOY.md, D-104).
 # Run it from Actions › Promote to live when staging looks right and no one is mid-task on the site.
 name: Promote to live
 
