@@ -1,6 +1,6 @@
-import { and, gte, like, sql } from "drizzle-orm";
+import { and, eq, gte, like, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ai_runs } from "@/lib/domain/schema";
+import { agent_keys, ai_runs, workflow_events } from "@/lib/domain/schema";
 
 /**
  * An agent's own daily cap, on top of the site's provider ceiling (spend.ts in the gateway).
@@ -9,12 +9,29 @@ import { ai_runs } from "@/lib/domain/schema";
  */
 export const correlationPrefix = (name: string) => `agent.${name}:`;
 
+/**
+ * D-113. Every name a key has gone by, its current one first. A renamed key keeps its day's
+ * spend, so a new name never resets the cap. A name with no key (the local agent) is itself.
+ */
+export function keyNames(db: Db, name: string): string[] {
+  const key = db.select({ key_id: agent_keys.key_id }).from(agent_keys).where(eq(agent_keys.name, name)).get();
+  if (!key) return [name];
+  const renames = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "agent_key.changed"), eq(workflow_events.related_object_id, key.key_id)))
+    .all();
+  const former = renames.map((e) => (e.metadata as { changes?: { name?: { from?: unknown } } }).changes?.name?.from).filter((n): n is string => typeof n === "string");
+  return [...new Set([name, ...former])];
+}
+
 export function agentSpendToday(db: Db, name: string, now = new Date()): number {
   const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  const names = keyNames(db, name);
   const row = db
     .select({ usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)
-    .where(and(like(ai_runs.correlation_id, `${correlationPrefix(name)}%`), gte(ai_runs.generated_at, midnight)))
+    .where(and(or(...names.map((n) => like(ai_runs.correlation_id, `${correlationPrefix(n)}%`))), gte(ai_runs.generated_at, midnight)))
     .get();
   return Number(row?.usd ?? 0);
 }

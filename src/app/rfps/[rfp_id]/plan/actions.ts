@@ -3,11 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { KICKOFF_QUESTIONS, approvePlan } from "@/lib/decide/plan";
+import { approvePlan } from "@/lib/decide/plan";
+import { kickoffQuestions, setKickoffQuestions, type KickoffQuestion } from "@/lib/decide/kickoff-questions";
 import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
-import { acting } from "@/lib/shell/me";
+import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "@/lib/decide/plan-edits";
+import { acting, superAdmin } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
@@ -45,12 +47,36 @@ export async function submitPlanApproval(rfp_id: string, formData: FormData): Pr
   }
 }
 
+/** Answers come by question id (`answer:<id>`), with the questions the form showed (D-113). */
 export async function submitKickoffAnswers(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
-  const answers = KICKOFF_QUESTIONS.map((_, i) => String(formData.get(`answer_${i}`) ?? ""));
-  const result = recordKickoffAnswers(getDb(), { rfp_id, actor_id: (await acting()), answers });
+  const answers: Record<string, string> = {};
+  for (const [name, value] of formData) if (name.startsWith("answer:")) answers[name.slice(7)] = String(value);
+  let asked: KickoffQuestion[] = [];
+  try {
+    const raw: unknown = JSON.parse(String(formData.get("asked") ?? "[]"));
+    if (Array.isArray(raw)) asked = raw.filter((q): q is KickoffQuestion => typeof q?.id === "string" && typeof q?.text === "string").map((q) => ({ id: q.id, text: q.text.slice(0, 300) }));
+  } catch {
+    // An old form: answers alone.
+  }
+  const result = recordKickoffAnswers(getDb(), { rfp_id, actor_id: await acting(), answers, asked });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
-  return { ok: true, message: `Kick-off answers saved: ${result.answered} of ${KICKOFF_QUESTIONS.length}.` };
+  return { ok: true, message: `Kick-off answers saved: ${result.answered} of ${kickoffQuestions(getDb()).length}.` };
+}
+
+/**
+ * D-113 (AE-5). A super admin changes the kick-off questions every plan asks. Answers already
+ * recorded keep their question (kickoff.ts), so nothing moves between questions.
+ */
+export async function submitKickoffQuestions(rfp_id: string, questions: { id: string | null; text: string }[]): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const result = setKickoffQuestions(getDb(), { questions, actor_id: gate.me.actorId });
+  if (!result.ok) return { ok: false, message: result.error };
+  // Every RFP's plan asks these questions.
+  revalidatePath("/rfps", "layout");
+  refresh(rfp_id);
+  return { ok: true, message: result.changed ? `Saved the kick-off questions. ${result.summary}` : "The questions are as they were." };
 }
 
 export async function submitTaskOwner(rfp_id: string, task_id: string, owner_id: string | null): Promise<DecideActionResult> {
@@ -66,4 +92,44 @@ export async function submitTaskStatus(rfp_id: string, task_id: string, status: 
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   return { ok: true, message: status === "complete" ? "Task done." : "Task status saved." };
+}
+
+/** AE-2: a person adds a task the model didn't plan. */
+export async function submitNewTask(rfp_id: string, title: string, due: string): Promise<DecideActionResult> {
+  const result = addTask(getDb(), { rfp_id, title, due, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: "Task added." };
+}
+
+/** AE-2: a new name, a new due date, or both, saved in place on the row. */
+export async function submitTaskEdit(rfp_id: string, task_id: string, title: string, due: string): Promise<DecideActionResult> {
+  const result = editTask(getDb(), { rfp_id, task_id, title, due, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: result.changed ? "Task saved." : "Nothing changed." };
+}
+
+/** AE-2: only a task added by hand, or one nobody started, comes off the plan. */
+export async function submitTaskRemoval(rfp_id: string, task_id: string): Promise<DecideActionResult> {
+  const result = removeTask(getDb(), { rfp_id, task_id, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: "Task removed." };
+}
+
+/** AE-2: a milestone renamed or re-dated in place on the timeline. */
+export async function submitMilestoneEdit(rfp_id: string, milestone_id: string, title: string, date: string): Promise<DecideActionResult> {
+  const result = editMilestone(getDb(), { rfp_id, milestone_id, title, date, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: result.changed ? "Milestone saved." : "Nothing changed." };
+}
+
+/** AE-2: a person moves a milestone along. */
+export async function submitMilestoneStatus(rfp_id: string, milestone_id: string, status: string): Promise<DecideActionResult> {
+  const result = setMilestoneStatus(getDb(), { rfp_id, milestone_id, status, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: status === "complete" ? "Milestone done." : "Milestone status saved." };
 }

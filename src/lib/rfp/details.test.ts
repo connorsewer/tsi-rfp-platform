@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { updateRfpDetails, wallInput } from "./details";
+import { readUsd, updateRfpDetails, VALUE_SET_IN_APP, wallInput } from "./details";
 
 function seed() {
   const db = openDb(":memory:");
@@ -34,6 +34,57 @@ describe("updateRfpDetails", () => {
     expect(row).toMatchObject({ rfp_name: "City of Regina: collections", entity: "TSI_CANADA", submission_deadline: "2026-10-10T19:00:00.000Z" });
     const ev = db.select().from(S.workflow_events).all()[0];
     expect(ev).toMatchObject({ event_type: "rfp.details_edited", rfp_id: rfp.rfp_id, metadata: { before: { rfp_name: "City of Regina collections" } } });
+  });
+
+  it("edits the fields that used to come only from Zoho, and logs both sides (audit AE-2)", () => {
+    const { db, base } = seed();
+    db.insert(S.people).values({ person_id: "avery.writer", name: "Avery Writer" }).run();
+    const r = updateRfpDetails(db, {
+      ...base,
+      account_type: "existing_client",
+      estimated_annual_value: "$400,000",
+      estimated_total_value: "1,200,000",
+      strategic_value: "high",
+      complexity: "moderate",
+      service_scope: ["Early out", " bad debt ", "Early out"],
+      proposal_writer_ids: ["avery.writer"],
+      submission_method: ["portal", "hard_copy"],
+    });
+    expect(r).toMatchObject({ ok: true });
+    const row = db.select().from(S.rfp_opportunities).all()[0];
+    expect(row).toMatchObject({
+      account_type: "existing_client",
+      estimated_annual_value_usd: 400_000,
+      estimated_total_value_usd: 1_200_000,
+      value_source: VALUE_SET_IN_APP,
+      strategic_value: "high",
+      complexity_candidate: "moderate",
+      service_scope: ["Early out", "bad debt"],
+      proposal_writer_ids: ["avery.writer"],
+      submission_method: ["portal", "hard_copy"],
+    });
+    const ev = db.select().from(S.workflow_events).all()[0];
+    expect(ev).toMatchObject({ event_type: "rfp.details_edited", actor_id: "nikki.parker" });
+    expect(ev.metadata).toMatchObject({ before: { account_type: "unknown", service_scope: [], estimated_total_value_usd: null }, after: { account_type: "existing_client", service_scope: ["Early out", "bad debt"] } });
+
+    // The same lists again change nothing; a field left out stays as it is.
+    expect(updateRfpDetails(db, { ...base, service_scope: ["Early out", "bad debt"], submission_method: ["portal", "hard_copy"] })).toMatchObject({ ok: true, changed: [] });
+    expect(updateRfpDetails(db, { ...base, estimated_total_value: "" })).toMatchObject({ ok: true, changed: ["estimated_total_value_usd"] });
+    expect(db.select().from(S.rfp_opportunities).all()[0]).toMatchObject({ estimated_annual_value_usd: 400_000, estimated_total_value_usd: null, value_source: VALUE_SET_IN_APP });
+  });
+
+  it("refuses a value off the schema's lists, a value that isn't dollars and a writer off the roster", () => {
+    const { db, base } = seed();
+    expect(updateRfpDetails(db, { ...base, account_type: "friend" }).ok).toBe(false);
+    expect(updateRfpDetails(db, { ...base, strategic_value: "huge" }).ok).toBe(false);
+    expect(updateRfpDetails(db, { ...base, complexity: "medium" }).ok).toBe(false);
+    expect(updateRfpDetails(db, { ...base, submission_method: ["fax"] }).ok).toBe(false);
+    expect(updateRfpDetails(db, { ...base, estimated_total_value: "about a million" }).ok).toBe(false);
+    expect(updateRfpDetails(db, { ...base, proposal_writer_ids: ["nobody.here"] }).ok).toBe(false);
+    expect(db.select().from(S.workflow_events).all()).toHaveLength(0);
+    expect(readUsd("$1,250.50")).toBe(1250.5);
+    expect(readUsd(" ")).toBeNull();
+    expect(readUsd("-5")).toBeUndefined();
   });
 
   it("refuses a blank name, an unknown line and an unknown zone", () => {

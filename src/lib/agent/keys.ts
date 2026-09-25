@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
-import { agent_keys, workflow_events } from "@/lib/domain/schema";
+import { agent_keys, agent_requests, workflow_events } from "@/lib/domain/schema";
+import { MAX_KEY_CAP_USD, MAX_KEY_DAYS } from "./key-limits";
 import type { AgentIdentity, OpKind } from "./ops";
 
 /**
@@ -14,16 +15,46 @@ import type { AgentIdentity, OpKind } from "./ops";
 export type AgentKeyRow = typeof agent_keys.$inferSelect;
 
 export const KEY_PREFIX = "rfx_";
-export const MAX_KEY_DAYS = 30;
-export const MAX_KEY_CAP_USD = 10;
+export { MAX_KEY_CAP_USD, MAX_KEY_DAYS };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const hashKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
-function event(db: Db, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked", actor_id: string, metadata: Record<string, unknown>) {
+function event(db: Db, row: AgentKeyRow, event_type: "agent_key.created" | "agent_key.revoked" | "agent_key.changed", actor_id: string, metadata: Record<string, unknown>) {
   db.insert(workflow_events)
     .values({ correlation_id: `agent-key-${row.key_id}`, event_type, actor_type: "user", actor_id, related_object_type: "agent_key", related_object_id: row.key_id, metadata })
     .run();
+}
+
+/** A key's name as it is kept: lower case, words joined by hyphens. */
+export const keyName = (raw: string) => raw.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+const NAME_NEEDED = "Give the key a name, such as connor-claude.";
+
+/** Read is always on; unknown lanes are dropped. */
+function cleanLanes(raw: readonly string[]): OpKind[] {
+  const lanes = [...new Set(raw)].filter((l): l is OpKind => (AGENT_LANE as readonly string[]).includes(l));
+  if (!lanes.includes("read")) lanes.unshift("read");
+  return lanes;
+}
+const capProblem = (usd: number) => (usd >= 0 && usd <= MAX_KEY_CAP_USD ? null : `The daily cap runs from $0 to $${MAX_KEY_CAP_USD}.`);
+const daysProblem = (days: number) => (Number.isInteger(days) && days >= 1 && days <= MAX_KEY_DAYS ? null : `A key lasts 1 to ${MAX_KEY_DAYS} days.`);
+
+/** The names a key has had before, from its change events. */
+const formerName = (metadata: unknown): string | null => {
+  const from = (metadata as { changes?: { name?: { from?: unknown } } } | null)?.changes?.name?.from;
+  return typeof from === "string" ? from : null;
+};
+
+/**
+ * Why a name can't be used, or null. A name any key has gone by stays that key's, so an agent's
+ * record, its spend and its requests never read as another key's (D-113).
+ */
+function nameTaken(db: Db, name: string, key_id: string | null): string | null {
+  const holder = db.select().from(agent_keys).where(eq(agent_keys.name, name)).get();
+  if (holder && holder.key_id !== key_id) return `A key named ${name} exists. Pick another name${holder.revoked_at ? "" : " or revoke that one"}.`;
+  const changes = db.select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata }).from(workflow_events).where(eq(workflow_events.event_type, "agent_key.changed")).all();
+  const earlier = changes.find((e) => e.id !== key_id && formerName(e.metadata) === name);
+  return earlier ? `Another key used to be called ${name}. Pick another name.` : null;
 }
 
 export interface NewKeyInput {
@@ -38,13 +69,13 @@ export interface NewKeyInput {
 export type NewKeyResult = { ok: true; key: string; row: AgentKeyRow } | { ok: false; error: string };
 
 export function createAgentKey(db: Db, input: NewKeyInput, now = new Date()): NewKeyResult {
-  const name = input.name.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-  if (!name) return { ok: false, error: "Give the key a name, such as connor-claude." };
-  if (db.select().from(agent_keys).where(eq(agent_keys.name, name)).get()) return { ok: false, error: `A key named ${name} exists. Pick another name or revoke that one.` };
-  const lanes = [...new Set(input.lanes)].filter((l) => (AGENT_LANE as readonly string[]).includes(l));
-  if (!lanes.includes("read")) lanes.unshift("read");
-  if (!(input.daily_cap_usd >= 0 && input.daily_cap_usd <= MAX_KEY_CAP_USD)) return { ok: false, error: `The daily cap runs from $0 to $${MAX_KEY_CAP_USD}.` };
-  if (!(Number.isInteger(input.days) && input.days >= 1 && input.days <= MAX_KEY_DAYS)) return { ok: false, error: `A key lasts 1 to ${MAX_KEY_DAYS} days.` };
+  const name = keyName(input.name);
+  if (!name) return { ok: false, error: NAME_NEEDED };
+  const taken = nameTaken(db, name, null);
+  if (taken) return { ok: false, error: taken };
+  const lanes = cleanLanes(input.lanes);
+  const problem = capProblem(input.daily_cap_usd) ?? daysProblem(input.days);
+  if (problem) return { ok: false, error: problem };
   if (!input.on_behalf_of.trim()) return { ok: false, error: "Name the person the agent works for." };
 
   const key = KEY_PREFIX + randomBytes(32).toString("base64url");
@@ -72,6 +103,85 @@ export function revokeAgentKey(db: Db, key_id: string, actor_id: string, now = n
   const revoked = db.update(agent_keys).set({ revoked_at: now.toISOString(), revoked_by: actor_id }).where(eq(agent_keys.key_id, key_id)).returning().get();
   event(db, revoked, "agent_key.revoked", actor_id, { name: row.name });
   return true;
+}
+
+export interface KeyChangeInput {
+  key_id: string;
+  /** Each field changes only when given. */
+  name?: string;
+  lanes?: string[];
+  daily_cap_usd?: number;
+  /** A new lifetime counted from now: 1 to MAX_KEY_DAYS days, the same limits as a new key. */
+  days?: number;
+  actor_id: string;
+}
+
+type Change<T> = { from: T; to: T };
+export interface KeyChanges {
+  name?: Change<string>;
+  lanes?: Change<string[]>;
+  daily_cap_usd?: Change<number>;
+  expires_at?: Change<string>;
+}
+
+export type KeyChangeResult = { ok: true; row: AgentKeyRow; changes: KeyChanges } | { ok: false; error: string };
+
+/**
+ * D-113 (audit AE-4). A super admin changes a live key's name, lanes, daily cap or expiry in
+ * place. The secret is untouched and never shown again. One `agent_key.changed` event carries
+ * both sides of every field that moved. A new name takes the key's open requests with it, and
+ * the day's spend under the old name still counts against the cap (spend.ts keyNames).
+ */
+export function updateAgentKey(db: Db, input: KeyChangeInput, now = new Date()): KeyChangeResult {
+  const row = db.select().from(agent_keys).where(eq(agent_keys.key_id, input.key_id)).get();
+  if (!row) return { ok: false, error: "That key isn't on file. Reload to see the keys." };
+  const state = keyState(row, now);
+  if (state !== "active") return { ok: false, error: state === "revoked" ? "That key is revoked. Make a new one instead." : "That key has expired. Make a new one instead." };
+
+  const changes: KeyChanges = {};
+  if (input.name !== undefined) {
+    const name = keyName(input.name);
+    if (!name) return { ok: false, error: NAME_NEEDED };
+    if (name !== row.name) {
+      const taken = nameTaken(db, name, row.key_id);
+      if (taken) return { ok: false, error: taken };
+      changes.name = { from: row.name, to: name };
+    }
+  }
+  if (input.lanes !== undefined) {
+    const lanes = cleanLanes(input.lanes);
+    const sorted = (l: readonly string[]) => [...l].sort().join(",");
+    if (sorted(lanes) !== sorted(row.lanes)) changes.lanes = { from: row.lanes, to: lanes };
+  }
+  if (input.daily_cap_usd !== undefined) {
+    const problem = capProblem(input.daily_cap_usd);
+    if (problem) return { ok: false, error: problem };
+    if (input.daily_cap_usd !== row.daily_cap_usd) changes.daily_cap_usd = { from: row.daily_cap_usd, to: input.daily_cap_usd };
+  }
+  if (input.days !== undefined) {
+    const problem = daysProblem(input.days);
+    if (problem) return { ok: false, error: problem };
+    changes.expires_at = { from: row.expires_at, to: new Date(now.getTime() + input.days * DAY_MS).toISOString() };
+  }
+  if (!Object.keys(changes).length) return { ok: true, row, changes };
+
+  const updated = db
+    .update(agent_keys)
+    .set({
+      ...(changes.name && { name: changes.name.to }),
+      ...(changes.lanes && { lanes: changes.lanes.to as AgentKeyRow["lanes"] }),
+      ...(changes.daily_cap_usd && { daily_cap_usd: changes.daily_cap_usd.to }),
+      ...(changes.expires_at && { expires_at: changes.expires_at.to }),
+    })
+    .where(eq(agent_keys.key_id, row.key_id))
+    .returning()
+    .get();
+  if (changes.name) {
+    // The agent's requests follow it, so list_my_requests and its routines still find them. Activity keeps the name each was filed under.
+    db.update(agent_requests).set({ agent_name: changes.name.to }).where(eq(agent_requests.agent_name, changes.name.from)).run();
+  }
+  event(db, updated, "agent_key.changed", input.actor_id, { name: updated.name, changes });
+  return { ok: true, row: updated, changes };
 }
 
 export function listAgentKeys(db: Db): AgentKeyRow[] {

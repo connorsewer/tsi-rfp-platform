@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { Flag, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
 import { KickoffAnswers } from "@/components/decide/kickoff-answers";
+import { AddTask, MilestoneRow, TaskRow } from "@/components/decide/plan-rows";
 import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
 import { TaskStatusSelect } from "@/components/decide/task-status-select";
 import { roleLabel } from "@/components/decide/roles";
@@ -15,22 +15,37 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
+import { canRemoveTask } from "@/lib/decide/task-status";
+import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
-import { KICKOFF_QUESTIONS, planFor } from "@/lib/decide/plan";
+import { planFor } from "@/lib/decide/plan";
+import { kickoffQuestions } from "@/lib/decide/kickoff-questions";
 import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib/decide/kickoff";
 import { TIER_DELIVERABLES, tierHistory } from "@/lib/decide/tier";
 import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpAssignments } from "@/lib/rfp/assignments";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
-import { me } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
 import { monthDay, plannedDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { runPlanGeneration, submitKickoffAnswers, submitPlanApproval, submitTaskOwner, submitTaskStatus } from "./actions";
+import {
+  runPlanGeneration,
+  submitKickoffAnswers,
+  submitKickoffQuestions,
+  submitMilestoneEdit,
+  submitMilestoneStatus,
+  submitNewTask,
+  submitPlanApproval,
+  submitTaskEdit,
+  submitTaskOwner,
+  submitTaskRemoval,
+  submitTaskStatus,
+} from "./actions";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -61,10 +76,18 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   // The header's reading of the deadline, offset included, so the two never disagree.
   const deadlineSource = rfpFrame(db, rfp_id)?.deadlineSource ?? null;
   const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
+  // AE-2: the deadline day on the RFP's clock is the latest day a plan date picker offers.
+  const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);
+  const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
+  // A viewer sees the plan without the row menus; the acts refuse them anyway.
+  const canEdit = signed.role !== "viewer";
   const canApprove = rfp.lifecycle_state === "tier_assigned";
   const tierReady = rfp.lifecycle_state === "pursue_approved";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
-  const kickoff = kickoffAnswers(db, rfp_id);
+  // D-113: the questions every plan asks; a super admin changes them here.
+  const questions = kickoffQuestions(db);
+  const kickoff = kickoffAnswers(db, rfp_id, questions);
+  const canEditQuestions = await seesSuperAdminEdits();
   const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
   const owners = [{ id: signed.actorId, name: `${signed.name} (you)` }, ...roster];
@@ -162,17 +185,19 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             <KickoffAnswers
               rfpId={rfp_id}
               actorName={signed.name}
-              questions={KICKOFF_QUESTIONS}
+              questions={questions}
               recorded={
                 kickoff
                   ? {
                       answers: kickoff.answers,
-                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
+                      retired: kickoff.retired,
+                      line: `${answeredCount(kickoff.answers)} of ${questions.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
                     }
                   : null
               }
-              suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id)}
+              suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id, questions)}
               submit={submitKickoffAnswers}
+              editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
             />
           </section>
 
@@ -186,41 +211,57 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       {h}
                     </TableHead>
                   ))}
+                  <TableHead className="w-9">
+                    <span className="sr-only">Row actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {tasks.map((t) => (
-                  <TableRow key={t.task_id}>
-                    <TableCell className="max-w-[10rem] truncate font-semibold @2xl:max-w-[360px]" title={t.title}>
-                      {t.title}
-                    </TableCell>
-                    <TableCell hide="3xl" className="whitespace-nowrap">
-                      {label(t.task_type)}
-                    </TableCell>
-                    <TableCell className="py-0">
-                      <TaskOwnerSelect
-                        taskId={t.task_id}
-                        title={t.title}
-                        ownerId={t.owner_id}
-                        roleText={roleLabel(t.owner_role)}
-                        people={owners}
-                        assign={submitTaskOwner.bind(null, rfp_id)}
-                      />
-                    </TableCell>
-                    <TableCell hide="2xl" className="whitespace-nowrap">
-                      {plannedDay(t.start_at)}
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap">{plannedDay(t.due_at)}</TableCell>
-                    <TableCell hide="4xl" numeric className="whitespace-nowrap">
-                      {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
-                    </TableCell>
-                    <TableCell className="py-0 whitespace-nowrap">
-                      <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
-                    </TableCell>
-                  </TableRow>
+                  <TaskRow
+                    key={t.task_id}
+                    task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t) }}
+                    canEdit={canEdit}
+                    lastDay={lastDay}
+                    edit={submitTaskEdit.bind(null, rfp_id)}
+                    remove={submitTaskRemoval.bind(null, rfp_id)}
+                    cells={{
+                      middle: (
+                        <>
+                          <TableCell hide="3xl" className="whitespace-nowrap">
+                            {label(t.task_type)}
+                          </TableCell>
+                          <TableCell className="py-0">
+                            <TaskOwnerSelect
+                              taskId={t.task_id}
+                              title={t.title}
+                              ownerId={t.owner_id}
+                              roleText={roleLabel(t.owner_role)}
+                              people={owners}
+                              assign={submitTaskOwner.bind(null, rfp_id)}
+                            />
+                          </TableCell>
+                          <TableCell hide="2xl" className="whitespace-nowrap">
+                            {plannedDay(t.start_at)}
+                          </TableCell>
+                        </>
+                      ),
+                      after: (
+                        <>
+                          <TableCell hide="4xl" numeric className="whitespace-nowrap">
+                            {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
+                          </TableCell>
+                          <TableCell className="py-0 whitespace-nowrap">
+                            <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
+                          </TableCell>
+                        </>
+                      ),
+                    }}
+                  />
                 ))}
               </TableBody>
             </Table>
+            {canEdit && <AddTask lastDay={lastDay} add={submitNewTask.bind(null, rfp_id)} />}
           </section>
 
           <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
@@ -242,27 +283,24 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           <section aria-labelledby="timeline-h" className="flex max-w-measure flex-col gap-3">
             <SectionHeading id="timeline-h" title="Timeline" />
             <ol className="flex flex-col text-table">
-              {milestones.map((m) => {
-                const late = deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs;
-                return (
-                  <li key={m.milestone_id} className={cn("grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-3 border-b border-border py-1.5 last:border-0", m.source_deadline && "font-semibold")}>
-                    <span className="tabular-nums text-muted-foreground">{plannedDay(m.planned_at)}</span>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
-                      {m.title}
-                      {m.source_deadline && <span className="text-meta">Deadline</span>}
-                      {m.owner_role && <span className="text-meta font-normal text-muted-foreground">{roleLabel(m.owner_role)}</span>}
-                      {late && (
-                        <span className="inline-flex items-center gap-1 text-meta font-normal text-muted-foreground">
-                          <TriangleAlert aria-hidden className="size-3" />
-                          Past the deadline
-                        </span>
-                      )}
-                      {m.status !== "not_started" && <StatePill state={m.status} />}
-                    </span>
-                  </li>
-                );
-              })}
+              {milestones.map((m) => (
+                <MilestoneRow
+                  key={m.milestone_id}
+                  milestone={{
+                    milestone_id: m.milestone_id,
+                    title: m.title,
+                    planned_at: m.planned_at,
+                    status: m.status,
+                    source_deadline: m.source_deadline,
+                    roleText: m.owner_role ? roleLabel(m.owner_role) : null,
+                    late: deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs,
+                  }}
+                  canEdit={canEdit}
+                  lastDay={lastDay}
+                  edit={submitMilestoneEdit.bind(null, rfp_id)}
+                  setStatus={submitMilestoneStatus.bind(null, rfp_id)}
+                />
+              ))}
             </ol>
           </section>
 

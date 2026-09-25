@@ -4,19 +4,33 @@ import type { Db } from "@/lib/domain/db";
 import { extracted_fields, people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
 import { lastBid, lastBidPhrase } from "@/lib/write/last-time";
 import { emit } from "./context";
-import { KICKOFF_QUESTIONS } from "./plan";
+import { DEFAULT_KICKOFF_QUESTIONS, kickoffQuestions, type KickoffQuestion } from "./kickoff-questions";
 import { TASK_STATUS_CHOICES, type TaskStatusChoice } from "./task-status";
 
 /**
  * D-066 (audit D-07, D-08). The kick-off call's answers, captured on the plan page. They are
- * one `kickoff.answers_recorded` event per save, in the template's question order; the latest
- * save is what the page reads. Suggestions come from what the RFP already knows (extraction,
- * the requirements, the last bid to the same client) and are never recorded until a person
- * saves them.
+ * one `kickoff.answers_recorded` event per save; the latest save is what the page reads.
+ * Suggestions come from what the RFP already knows (extraction, the requirements, the last bid
+ * to the same client) and are never recorded until a person saves them.
+ *
+ * D-113. A super admin can change the questions (kickoff-questions.ts), so each answer is kept
+ * by its question's id with the question's words beside it. Saves from before that kept answers
+ * by position in the template's list, and are read back that way.
  */
 
+export interface KickoffItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface KickoffRecord {
+  /** One per question asked now, in the list's order; "" where it has no answer. */
   answers: string[];
+  /** Answered questions no longer on the list, in the words they were asked. */
+  retired: KickoffItem[];
+  /** Everything the save holds. */
+  items: KickoffItem[];
   recorded_by: string;
   recorded_at: string;
 }
@@ -27,27 +41,44 @@ export interface KickoffSuggestion {
   from: string;
 }
 
-const Q = {
-  services: 0,
-  incumbent: 1,
-  competitors: 5,
-  evaluation: 9,
-  references: 10,
-  nda: 11,
-} as const;
+/** What a saved event holds: by id since D-113, by position in the template's list before. */
+export function savedItems(metadata: unknown): KickoffItem[] {
+  const m = (metadata ?? {}) as { items?: unknown; answers?: unknown };
+  if (Array.isArray(m.items)) {
+    return m.items.flatMap((it) => {
+      const i = (it ?? {}) as Partial<KickoffItem>;
+      return typeof i.id === "string" && typeof i.answer === "string" ? [{ id: i.id, question: typeof i.question === "string" ? i.question : "", answer: i.answer }] : [];
+    });
+  }
+  const raw = Array.isArray(m.answers) ? m.answers : [];
+  return DEFAULT_KICKOFF_QUESTIONS.map((q, i) => ({ id: q.id, question: q.text, answer: typeof raw[i] === "string" ? (raw[i] as string) : "" }));
+}
 
-/** The latest saved answers, or null when the kick-off has none on the record. */
-export function kickoffAnswers(db: Db, rfp_id: string): KickoffRecord | null {
-  const ev = db
+/** A save laid over the questions asked now. */
+export function answersFor(items: readonly KickoffItem[], questions: readonly KickoffQuestion[]): { answers: string[]; retired: KickoffItem[] } {
+  const byId = new Map(items.map((i) => [i.id, i] as const));
+  const asked = new Set(questions.map((q) => q.id));
+  return {
+    answers: questions.map((q) => byId.get(q.id)?.answer ?? ""),
+    retired: items.filter((i) => !asked.has(i.id) && i.answer.trim()),
+  };
+}
+
+function latestSave(db: Db, rfp_id: string) {
+  return db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "kickoff.answers_recorded")))
     .orderBy(desc(workflow_events.sequence))
     .get();
+}
+
+/** The latest saved answers, or null when the kick-off has none on the record. */
+export function kickoffAnswers(db: Db, rfp_id: string, questions: readonly KickoffQuestion[] = kickoffQuestions(db)): KickoffRecord | null {
+  const ev = latestSave(db, rfp_id);
   if (!ev) return null;
-  const raw = (ev.metadata as { answers?: unknown }).answers;
-  const answers = KICKOFF_QUESTIONS.map((_, i) => (Array.isArray(raw) && typeof raw[i] === "string" ? (raw[i] as string) : ""));
-  return { answers, recorded_by: ev.actor_id, recorded_at: ev.event_at };
+  const items = savedItems(ev.metadata);
+  return { ...answersFor(items, questions), items, recorded_by: ev.actor_id, recorded_at: ev.event_at };
 }
 
 export const answeredCount = (answers: readonly string[]) => answers.filter((a) => a.trim()).length;
@@ -92,51 +123,81 @@ function cited(n: number, labels: string[], what: string): string {
   return `Yes. ${count(n, "requirement")} ${n === 1 ? "asks" : "ask"} for ${what}${shown ? ` (${shown}${labels.length > 3 ? "; and more" : ""})` : ""}.`;
 }
 
-/** One suggestion per question, or null where nothing on file answers it. */
-export function kickoffPrefill(db: Db, rfp_id: string): Array<KickoffSuggestion | null> {
-  const out: Array<KickoffSuggestion | null> = KICKOFF_QUESTIONS.map(() => null);
+/**
+ * One suggestion per question asked now, or null where nothing on file answers it. Suggestions
+ * belong to the template's questions by id, so they follow a rename and go with a removal.
+ */
+export function kickoffPrefill(db: Db, rfp_id: string, questions: readonly KickoffQuestion[] = kickoffQuestions(db)): Array<KickoffSuggestion | null> {
+  const found = new Map<string, KickoffSuggestion>();
+  const out = () => questions.map((q) => found.get(q.id) ?? null);
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  if (!rfp) return out;
+  if (!rfp) return out();
 
   const scope = rfp.service_scope.length ? rfp.service_scope.join(", ") : (() => {
     const found = foundField(db, rfp_id, "service_scope");
     return found;
   })();
-  if (scope) out[Q.services] = { text: cap(scope.replace(/_/g, " ")), from: "From extraction" };
+  if (scope) found.set("services", { text: cap(scope.replace(/_/g, " ")), from: "From extraction" });
 
   const last = lastBid(db, rfp_id);
   if (last) {
     const phrase = lastBidPhrase(last);
-    out[Q.incumbent] = {
+    found.set("incumbent", {
       text: last.outcome === "won" ? `Incumbent. We won ${last.rfp_name} (${phrase}).` : `We bid ${last.rfp_name} (${phrase}).${last.outcome === "lost" ? " Not the incumbent." : ""}`,
       from: `From the ${last.year} bid`,
-    };
-    if (last.awarded_to) out[Q.competitors] = { text: `${last.awarded_to} won the ${last.year} bid.`, from: `From the ${last.year} debrief` };
+    });
+    if (last.awarded_to) found.set("competitors", { text: `${last.awarded_to} won the ${last.year} bid.`, from: `From the ${last.year} debrief` });
   }
 
   const weighted = asking(db, rfp_id, /evaluation criteria|evaluated (on|against|based)|scoring (criteria|matrix)|points? (will be )?award/i);
-  if (weighted.length) out[Q.evaluation] = { text: cited(weighted.length, weighted, "or describes evaluation criteria"), from: "From the requirements" };
+  if (weighted.length) found.set("evaluation", { text: cited(weighted.length, weighted, "or describes evaluation criteria"), from: "From the requirements" });
 
   const refs = asking(db, rfp_id, /\breferences?\b/i);
-  if (refs.length) out[Q.references] = { text: cited(refs.length, refs, "references"), from: "From the requirements" };
+  if (refs.length) found.set("references", { text: cited(refs.length, refs, "references"), from: "From the requirements" });
 
   const nda = asking(db, rfp_id, /non-?disclosure|\bNDA\b|confidentiality agreement/i);
-  if (nda.length) out[Q.nda] = { text: cited(nda.length, nda, "a non-disclosure or confidentiality agreement"), from: "From the requirements" };
+  if (nda.length) found.set("nda", { text: cited(nda.length, nda, "a non-disclosure or confidentiality agreement"), from: "From the requirements" });
 
-  return out;
+  return out();
 }
 
 export type RecordResult = { ok: true; answered: number } | { ok: false; error: string };
 
-/** A person saves the kick-off answers. Empty answers stay empty; at least one is needed. */
-export function recordKickoffAnswers(db: Db, input: { rfp_id: string; actor_id: string; answers: string[]; correlation_id?: string }): RecordResult {
+/**
+ * A person saves the kick-off answers. Empty answers stay empty; at least one is needed.
+ * `answers` is by question id (the plan page) or in the order of the questions asked now.
+ * `asked` is the questions the form showed, so an answer typed while a super admin removed its
+ * question keeps that question's words. Answers to questions no longer asked ride along from the
+ * last save, so a save never drops what an earlier one recorded (D-113).
+ */
+export function recordKickoffAnswers(
+  db: Db,
+  input: { rfp_id: string; actor_id: string; answers: string[] | Record<string, string>; asked?: readonly KickoffQuestion[]; correlation_id?: string },
+): RecordResult {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, error: "A person has to record the kick-off answers." };
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()) {
     return { ok: false, error: "That RFP isn't on file." };
   }
-  const answers = KICKOFF_QUESTIONS.map((_, i) => (input.answers[i] ?? "").trim().slice(0, 4000));
-  const answered = answeredCount(answers);
+  const questions = kickoffQuestions(db);
+  const clean = (a: unknown) => (typeof a === "string" ? a.trim().slice(0, 4000) : "");
+  const given: Map<string, string> = Array.isArray(input.answers)
+    ? new Map(questions.map((q, i) => [q.id, clean((input.answers as string[])[i])] as const))
+    : new Map(Object.entries(input.answers).map(([id, a]) => [id, clean(a)] as const));
+
+  const asked = new Set(questions.map((q) => q.id));
+  const before = latestSave(db, input.rfp_id);
+  const earlier = before ? savedItems(before.metadata) : [];
+  const wordsOf = new Map([...DEFAULT_KICKOFF_QUESTIONS, ...(input.asked ?? [])].map((q) => [q.id, q.text] as const));
+  for (const it of earlier) if (it.question) wordsOf.set(it.id, it.question);
+
+  const items: KickoffItem[] = questions.map((q) => ({ id: q.id, question: q.text, answer: given.get(q.id) ?? "" }));
+  // Answered on the form, but the question left the list while it was open.
+  for (const [id, answer] of given) if (!asked.has(id) && answer && wordsOf.has(id)) items.push({ id, question: wordsOf.get(id)!, answer });
+  // Recorded before, for a question no longer asked.
+  for (const it of earlier) if (!asked.has(it.id) && !given.has(it.id) && it.answer.trim()) items.push(it);
+
+  const answered = answeredCount(items.filter((i) => asked.has(i.id)).map((i) => i.answer));
   if (answered === 0) return { ok: false, error: "Answer at least one question." };
   emit(db, {
     rfp_id: input.rfp_id,
@@ -144,10 +205,10 @@ export function recordKickoffAnswers(db: Db, input: { rfp_id: string; actor_id: 
     event_type: "kickoff.answers_recorded",
     actor_type: "user",
     actor_id,
-    reason: `${answered} of ${KICKOFF_QUESTIONS.length} kick-off questions answered.`,
+    reason: `${answered} of ${questions.length} kick-off questions answered.`,
     related_object_type: "rfp_opportunity",
     related_object_id: input.rfp_id,
-    metadata: { answers, answered },
+    metadata: { items, answered },
   });
   return { ok: true, answered };
 }

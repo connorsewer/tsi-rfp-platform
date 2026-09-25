@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { checkSiteGate } from "@/lib/shell/site-gate";
-import { agentAccessOn, agentForKey, createAgentKey, keyState, listAgentKeys, revokeAgentKey } from "./keys";
-import { decideRequest, fileRequest, openRequests } from "./requests";
+import { agentAccessOn, agentForKey, createAgentKey, keyState, listAgentKeys, revokeAgentKey, updateAgentKey } from "./keys";
+import { decideRequest, fileRequest, openRequests, requestsFor } from "./requests";
+import { agentSpendToday } from "./spend";
 
 const base = { name: "Connor Claude", on_behalf_of: "nikki.parker", lanes: ["propose" as const, "ask" as const], daily_cap_usd: 1, days: 7, created_by: "nikki.parker" };
+const aiRun = { task_id: "AI-TASK-009", task_version: "1", kind: "generate" as const, provider: "openai" as const, model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok" as const };
 
 describe("agent keys (D-079)", () => {
   it("shows a key once, keeps only its hash, and resolves it to the agent", () => {
@@ -41,6 +43,63 @@ describe("agent keys (D-079)", () => {
     expect(createAgentKey(db, { ...base, name: "!!" }).ok).toBe(false);
     expect(createAgentKey(db, base).ok).toBe(true);
     expect(createAgentKey(db, base).ok).toBe(false);
+  });
+
+  it("changes a live key's name, lanes, cap and expiry in place, within the limits of a new key (D-113)", () => {
+    const db = openDb(":memory:");
+    const now = new Date("2026-09-25T12:00:00.000Z");
+    const made = createAgentKey(db, base, now);
+    if (!made.ok) throw new Error(made.error);
+    const other = createAgentKey(db, { ...base, name: "other" }, now);
+    if (!other.ok) throw new Error(other.error);
+    const id = made.row.key_id;
+
+    expect(updateAgentKey(db, { key_id: id, daily_cap_usd: 11, actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+    expect(updateAgentKey(db, { key_id: id, days: 0, actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+    expect(updateAgentKey(db, { key_id: id, days: 31, actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+    expect(updateAgentKey(db, { key_id: id, name: "!!", actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+    expect(updateAgentKey(db, { key_id: id, name: "Other", actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+
+    const r = updateAgentKey(db, { key_id: id, name: "Connor Code", lanes: ["work", "nonsense"], daily_cap_usd: 2.5, days: 30, actor_id: "nikki.parker" }, now);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.row).toMatchObject({ name: "connor-code", lanes: ["read", "work"], daily_cap_usd: 2.5, expires_at: "2026-10-25T12:00:00.000Z", key_hash: made.row.key_hash });
+    expect(Object.keys(r.changes).sort()).toEqual(["daily_cap_usd", "expires_at", "lanes", "name"]);
+    expect(r.changes.name).toEqual({ from: "connor-claude", to: "connor-code" });
+
+    // The same secret keeps working, under the new name, with the new lanes.
+    const agent = agentForKey(db, `Bearer ${made.key}`, now);
+    expect(agent).toMatchObject({ name: "connor-code", actor_id: "agent.connor-code", daily_cap_usd: 2.5 });
+    expect([...agent!.lanes].sort()).toEqual(["read", "work"]);
+
+    // Shortening works too; nothing changed records nothing.
+    const short = updateAgentKey(db, { key_id: id, days: 1, actor_id: "nikki.parker" }, now);
+    expect(short.ok && short.row.expires_at).toBe("2026-09-26T12:00:00.000Z");
+    expect(updateAgentKey(db, { key_id: id, name: "connor-code", lanes: ["work"], actor_id: "nikki.parker" }, now)).toMatchObject({ ok: true, changes: {} });
+    const evs = db.select().from(S.workflow_events).all().filter((e) => e.event_type === "agent_key.changed");
+    expect(evs).toHaveLength(2);
+    expect(evs[0]).toMatchObject({ actor_id: "nikki.parker", related_object_id: id });
+
+    // A former name stays the key's: no other key may take it.
+    expect(updateAgentKey(db, { key_id: other.row.key_id, name: "connor-claude", actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+    expect(createAgentKey(db, { ...base, name: "connor-claude" }, now).ok).toBe(false);
+
+    // A revoked or expired key isn't changed.
+    revokeAgentKey(db, other.row.key_id, "nikki.parker", now);
+    expect(updateAgentKey(db, { key_id: other.row.key_id, days: 5, actor_id: "nikki.parker" }, now)).toMatchObject({ ok: false });
+    expect(updateAgentKey(db, { key_id: id, days: 5, actor_id: "nikki.parker" }, new Date("2026-09-27T00:00:00.000Z"))).toMatchObject({ ok: false });
+  });
+
+  it("keeps a renamed key's spend and requests with it (D-113)", () => {
+    const db = openDb(":memory:");
+    const made = createAgentKey(db, base);
+    if (!made.ok) throw new Error(made.error);
+    db.insert(S.ai_runs).values({ ...aiRun, correlation_id: "agent.connor-claude:draft_rfp:1", cost_usd: 0.4 }).run();
+    const filed = fileRequest(db, { agent_name: "connor-claude", on_behalf_of: "nikki.parker", kind: "other", summary: "Call the buyer" });
+    if (!filed.ok) throw new Error(filed.error);
+    const r = updateAgentKey(db, { key_id: made.row.key_id, name: "connor-code", actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.error);
+    expect(agentSpendToday(db, "connor-code")).toBeCloseTo(0.4);
+    expect(requestsFor(db, "connor-code")).toHaveLength(1);
   });
 
   it("is off unless AGENT_ACCESS is on, and the endpoint skips the site password", () => {
