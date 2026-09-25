@@ -794,7 +794,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Why.** The buyer's award or regret notice and the notes from the debrief call held the outcome, the winner, the reasons and what scored well, and all of it was retyped into Debrief or never recorded. Similar bids, win themes and the radar are only as good as those records.
 - **Where.** Debrief, above the forms, whenever the receipt is on record and something is left to record: paste the notice, the score sheet or the call notes, then "Fill in from this". One fast call (AI-TASK-028) reads it, and the outcome form, the debrief form and each answer it speaks to open filled in, saying so. A person checks and records each one. Nothing is recorded by the read, and the Zoho check (BR-010) still decides whether the outcome counts.
 - **What the app keeps of a read.** A winner only when the text names it word for word, loss themes only from the six the form offers (none on a win), marks only for approved answers on this RFP, every text clipped. The event `outcome.notes_read` records the proposal, not the pasted words, since call notes can hold what shouldn't sit on the log. Each part stops being offered once a person records that part.
-- **Next.** Intake recognising a notice and linking to the right Debrief is a follow-up PR.
+- **Next.** Intake recognising a notice and linking to the right Debrief: D-126.
 - No migration. `lib/outcomes/notes-reader.ts`, `components/submission/read-notes.tsx`.
 
 ## D-124 · 2026-09-25 · A question asked twice in other words is drafted once (gaps review item 10)
@@ -804,3 +804,10 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Drift.** Write shows "The same question as 4.01" (or "Asked again in other words as 9.12") among the question's notes, and says so in amber when the two answers say different things (word overlap under 0.6) or the first changed after the copy, with "Use its new answer".
 - **Trust.** A copy is a new draft version of its own (`copied_from_same_question` in its history, `response_item.drafted` with `via: "same_question"`): its checks run again and it is approved on its own record. It never carries an approval. "Not the same" takes the question out of its group for good (`requirement.reworded_unlinked`, a new event type).
 - No migration.
+
+## D-126 · 2026-09-25 · Intake knows an award notice and hands it to Debrief (AI gaps item 7, part 2)
+- **Why.** The buyer's award or regret notice lands in the shared mailbox like any other item. Intake read it as a possible new opportunity, and the person had to know to copy its words into Debrief (D-118) by hand.
+- **Recognising it.** `noticeTarget` in `lib/intake/addenda.ts`, no model: the subject, notes or file names read as a notice ("notice of award", "intent to award", "unsuccessful", "successful proponent", "regret", "debriefing") and not as an addendum, and they name an RFP that went out and waits on its result (`submitted` or `awaiting_outcome`) by its solicitation number or by the issuer's words plus one from its name, the same match addenda use.
+- **The decision.** The item's decision form says "Reads as the award or regret notice for …", with why, marks "Add to an RFP on file" as suggested with that RFP picked, and links "Read it in Debrief". The fit line (radar) stays off, as on an addendum. Filing it puts the notice in the RFP's files, where its text is read.
+- **Debrief.** `?notice=<intake item>` opens the paste box with the notice's words in it (`noticeText`: the subject, the notes, plain-text files, and once filed the text read from its files). One "Fill in from this" then works as in D-118. The link only fills for the RFP the notice names or was filed on.
+- No migration, no new model call.

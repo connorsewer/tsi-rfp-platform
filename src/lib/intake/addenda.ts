@@ -1,9 +1,9 @@
 import fs from "node:fs";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addFilesToRfp } from "@/lib/ingest/add-files";
-import { intakeDetail, reviewIntake, type IntakeEventRow } from "./intake";
+import { intakeDetail, reviewIntake, stagedText, type IntakeEventRow } from "./intake";
 
 /**
  * Audit I-02. An addendum, amendment or Q&A sheet for an RFP already on file is not a new
@@ -43,15 +43,64 @@ export function openRfps(db: Db): RfpChoice[] {
     .sort((a, b) => a.rfp_name.localeCompare(b.rfp_name));
 }
 
+type IntakeRowRef = Pick<IntakeEventRow, "intake_event_id" | "subject_line" | "sender_name" | "sender_email" | "source_name">;
+
 /**
  * The open RFP an addendum-looking item names, or null. A solicitation number in the subject,
  * notes or file names wins; otherwise the issuer's distinctive words in the sender or subject,
  * with at least one more word from the RFP's name. Items that don't read as an addendum get none.
  */
-export function addendumTarget(db: Db, row: Pick<IntakeEventRow, "intake_event_id" | "subject_line" | "sender_name" | "sender_email" | "source_name">): AddendumTarget | null {
+export function addendumTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
+  const text = itemText(db, row);
+  return ADDENDUM.test(text) ? rfpNamedIn(db, row, text, (state) => !state.endsWith("_closed")) : null;
+}
+
+/**
+ * D-126 (AI gaps item 7). The buyer's award or regret notice arrives in intake like anything else.
+ * When an item reads as one (and not as an addendum) and names an RFP that went out and is waiting
+ * on its result, this says which, so the decision can file it there and Debrief can read it (D-118).
+ */
+const NOTICE =
+  /\b(notice of (intent(ion)? to )?award|intent(ion)? to award|award(ed)? (notice|notification|letter|recommendation)|contract (has been |was )?awarded|has been awarded|regret|unsuccessful|not (been )?(selected|successful)|successful (proponent|bidder|respondent|vendor)|preferred (proponent|bidder|respondent|vendor)|debrief(ing)?)\b/i;
+const AWAITING: readonly string[] = ["submitted", "awaiting_outcome"];
+
+export function noticeTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
+  const text = itemText(db, row);
+  return NOTICE.test(text) && !ADDENDUM.test(text) ? rfpNamedIn(db, row, text, (state) => AWAITING.includes(state)) : null;
+}
+
+/**
+ * D-126: the words of a notice intake holds, for Debrief to read (D-118). The subject, the notes and
+ * any plain-text file; once the item is filed on the RFP, the text read from its files there too
+ * (a PDF notice is read when it joins the package). Null when the item isn't for this RFP.
+ */
+export function noticeText(db: Db, intake_event_id: string, rfp_id: string, limit = 20_000): string | null {
+  const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
+  if (!row) return null;
+  if (row.converted_rfp_id ? row.converted_rfp_id !== rfp_id : noticeTarget(db, row)?.rfp_id !== rfp_id) return null;
+  const detail = intakeDetail(db, intake_event_id);
+  const filed = row.converted_rfp_id
+    ? ((db
+        .select({ metadata: workflow_events.metadata })
+        .from(workflow_events)
+        .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.added_to_rfp")))
+        .get()?.metadata as { package_item_ids?: string[] } | undefined)?.package_item_ids ?? [])
+    : [];
+  const chunks = filed.length
+    ? db.select({ text: document_chunks.text }).from(document_chunks).where(inArray(document_chunks.package_item_id, filed)).orderBy(asc(document_chunks.package_item_id), asc(document_chunks.ordinal)).all().map((c) => c.text)
+    : [];
+  const text = [row.subject_line, detail.notes, stagedText(detail.files, limit), ...chunks].filter(Boolean).join("\n\n").trim();
+  return text ? text.slice(0, limit) : null;
+}
+
+/** The subject, notes and file names: what a person sees before opening anything. */
+function itemText(db: Db, row: IntakeRowRef): string {
   const detail = intakeDetail(db, row.intake_event_id);
-  const text = [row.subject_line, detail.notes, ...detail.files.map((f) => f.original_filename)].filter(Boolean).join(" ");
-  if (!ADDENDUM.test(text)) return null;
+  return [row.subject_line, detail.notes, ...detail.files.map((f) => f.original_filename)].filter(Boolean).join(" ");
+}
+
+/** The best RFP in `states` the item names: its solicitation number, or the issuer's words and one of the name's. */
+function rfpNamedIn(db: Db, row: IntakeRowRef, text: string, inState: (state: string) => boolean): AddendumTarget | null {
   const haystack = ` ${[text, row.sender_name, row.sender_email, row.source_name].filter(Boolean).join(" ").toLowerCase()} `;
   const have = new Set(words(haystack));
 
@@ -59,7 +108,7 @@ export function addendumTarget(db: Db, row: Pick<IntakeEventRow, "intake_event_i
     .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number, state: rfp_opportunities.lifecycle_state })
     .from(rfp_opportunities)
     .all()
-    .filter((r) => !r.state.endsWith("_closed"));
+    .filter((r) => inState(r.state));
 
   let best: { rfp: (typeof rfps)[number]; score: number; why: string } | null = null;
   for (const rfp of rfps) {
