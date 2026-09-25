@@ -744,6 +744,16 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Lines of business and entities** are database enums and stay.
 - No migration. Events `agent_key.changed` (both sides of each field that moved) and `kickoff.questions_changed` (added, renamed, removed, reordered, and the list before and after). `lib/agent/keys.ts`, `lib/agent/spend.ts`, `lib/decide/kickoff-questions.ts`, `lib/decide/kickoff.ts`, `app/settings/agents/key-forms.tsx`, `components/decide/kickoff-questions-editor.tsx`.
 
+## D-114 · 2026-09-25 · The drafter reads what the team knows about the bid, and the points order the work (AI gaps item 1)
+- **Why.** The drafter saw the question, its section, the library sources and the format, and nothing else. The kick-off, the win themes, the buyer's answers to TSI's questions and an expert's reply never reached it, so a redraft could contradict the buyer or the expert, and answers read the same for every buyer. Autopilot and review ignored the scoring weights extraction reads.
+- **What the drafter gets.** `lib/draft/bid-context.ts`, sent with AI-TASK-009 (version 1.2.0), fenced as untrusted text after the sources:
+  - positioning: every saved kick-off answer (by its D-113 id, so a super admin's own questions count) except competitors, which an answer never names, and the checklist ones (evaluation criteria, references, NDA, pricing and legal); the plan's drafted win themes stand in until a person saves the key-themes answer. They shape emphasis and wording; they are never cited, and nothing in them is stated as fact without a source;
+  - the buyer's answers about this question, and up to five about the whole RFP. Never contradicted; one about this question outranks the drafter's reading of it;
+  - up to three recorded expert replies about this question. Never contradicted; a fact only the expert gives goes to open questions for a person to confirm and file, since only library sources are cited.
+- **Scoring weight.** A question's weight is its section's when the section is weighted, else its own. Autopilot spends its cap on the heaviest questions first, a drafting run drafts them first, and the review queue takes the heaviest first among answers of equal risk (the risk order of D-093 still leads).
+- **Later.** Expert replies as citable sources belong to retrieval (the RAG thread): today they only guard against contradiction.
+- No migration, no new event type, no extra model call.
+
 ## D-123 · 2026-09-25 · A figure the registry says differently comes with its edit (AI plan 4.1, gaps review item 13)
 - **Why.** Changing a registry fact re-read every answer that states it (D-085) and turned the ones that now disagree red, but each rewrite was left to a person. The plan promised "37 answers state 4,900. Review the edits".
 - **What.** The Library Inbox (From RFPs) opens with "Figures the registry says differently": one group per fact ("Company headcount · 12 answers say 4,900 employees. The registry says 10,000+."), each answer's words with the figure struck and the registry's value added, **Update** or **Dismiss** per answer and **Update all N** per fact. Changing a fact's value in the app says the edits are waiting there.
