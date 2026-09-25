@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import { required_artifacts, requirements, workflow_events } from "@/lib/domain/schema";
@@ -63,14 +63,18 @@ export async function decomposeRequirements(
   // Text key -> requirement_id, seeded with what a previous run wrote so a re-run adds nothing twice.
   // Both the source text and the model's normalized wording count: the wording changes between runs.
   const keys = (r: { requirement_text: string; normalized_requirement: string | null }) => [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""].filter(Boolean);
+  // A person's correction counts too: the wording they replaced maps to their row, so it isn't added back.
   const seen = new Map<string, string>(
-    db
-      .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement })
-      .from(requirements)
-      .where(eq(requirements.rfp_id, rfp_id))
-      .all()
-      .flatMap((r) => keys(r).map((k) => [k, r.requirement_id] as const)),
+    [
+      ...replacedWordings(db, rfp_id),
+      ...db
+        .select({ requirement_id: requirements.requirement_id, requirement_text: requirements.requirement_text, normalized_requirement: requirements.normalized_requirement })
+        .from(requirements)
+        .where(eq(requirements.rfp_id, rfp_id))
+        .all(),
+    ].flatMap((r) => keys(r).map((k) => [k, r.requirement_id] as const)),
   );
+  const removedArtifacts = removedArtifactNames(db, rfp_id);
   const ai_run_ids: string[] = [];
   const by_kind: Record<string, number> = {};
   let requirements_written = 0;
@@ -150,7 +154,7 @@ export async function decomposeRequirements(
 
       for (const artifact of run.output.result.required_artifacts) {
         const name = artifact.name.trim();
-        if (!name || artifactExists(db, rfp_id, name)) continue;
+        if (!name || removedArtifacts.has(normalize(name)) || artifactExists(db, rfp_id, name)) continue;
         db.insert(required_artifacts)
           .values({ rfp_id, name, source_reference_ids: writeSourceReferences(db, artifact.citations, CAPTURED_BY), ai_run_id: run.ai_run_id })
           .run();
@@ -212,6 +216,41 @@ function artifactExists(db: Db, rfp_id: string, name: string): boolean {
     .where(eq(required_artifacts.rfp_id, rfp_id))
     .all()
     .some((r) => normalize(r.name) === normalize(name));
+}
+
+/**
+ * The wording people replaced on this RFP's questions (`requirement.edited`, src/lib/extract/edit.ts).
+ * A re-run that reads the original wording again maps it to the corrected row.
+ */
+export function replacedWordings(db: Db, rfp_id: string): Array<{ requirement_id: string; requirement_text: string; normalized_requirement: string | null }> {
+  return db
+    .select({ id: workflow_events.related_object_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.edited")))
+    .all()
+    .flatMap((e) => {
+      const before = (e.metadata.before ?? {}) as { requirement_text?: string; normalized_requirement?: string | null };
+      return e.id && before.requirement_text ? [{ requirement_id: e.id, requirement_text: before.requirement_text, normalized_requirement: before.normalized_requirement ?? null }] : [];
+    });
+}
+
+/** Required artifacts a person took off the list, by normalized name, so a re-run doesn't add them back. */
+export function removedArtifactNames(db: Db, rfp_id: string): Set<string> {
+  const events = db
+    .select({ type: workflow_events.event_type, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["required_artifact.removed", "required_artifact.added"])))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const removed = new Set<string>();
+  // In order, so adding one back by hand after removing it lets extraction see it again.
+  for (const e of events) {
+    const name = typeof e.metadata.artifact === "string" ? normalize(e.metadata.artifact) : "";
+    if (!name) continue;
+    if (e.type === "required_artifact.removed") removed.add(name);
+    else removed.delete(name);
+  }
+  return removed;
 }
 
 export function normalize(text: string): string {

@@ -8,6 +8,7 @@ import { actorName } from "@/lib/shell/people";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { latestStepJob } from "@/lib/chain/steps";
+import { REMOVED_STATUS } from "./edit";
 
 /**
  * WO-UI-23 Package › Requirements. One read for the table, the gate sheet and the artifacts,
@@ -39,6 +40,8 @@ export interface GateView {
 export interface RequirementView {
   id: string;
   label: string;
+  /** The label as stored, for the edit form; null when the row shows its ordinal. */
+  source_label: string | null;
   text: string;
   kind: string;
   mandatory: string;
@@ -92,8 +95,10 @@ export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 
 export function requirementsView(db: Db, rfp_id: string): RequirementsData {
-  const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
-  const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all();
+  // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
+  const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all().filter((r) => r.status !== REMOVED_STATUS);
+  const live = new Set(reqs.map((r) => r.requirement_id));
+  const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id));
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
   const libraryStates = new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l]));
   const personnel = personnelStates(db, rfp_id);
@@ -133,6 +138,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     return {
       id: r.requirement_id,
       label: labelOf(r),
+      source_label: r.source_label,
       text: r.requirement_text,
       kind: r.kind,
       mandatory: r.mandatory_level,

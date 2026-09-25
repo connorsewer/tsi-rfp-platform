@@ -1,0 +1,195 @@
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { addRequiredArtifact, addRequirement, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
+import { decomposeRequirements } from "./requirements";
+import { requirementsView } from "./requirements-view";
+import { createExtractStubGateway } from "./stub-gateway";
+
+function setup() {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(rfp_opportunities)
+    .values({ rfp_name: "Edit test", issuer_name: "Issuer", package_completeness_state: "complete_attested", lifecycle_state: "package_ready" })
+    .returning()
+    .get();
+  db.insert(portal_checklists).values({ rfp_id: rfp.rfp_id, package_complete: true, attested_by: "nikki.parker" }).run();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+function withPackage(db: Db, rfp_id: string) {
+  const item = db
+    .insert(package_items)
+    .values({ rfp_id, source_type: "portal_download", original_filename: "Solicitation.pdf", normalized_display_name: "Solicitation", captured_by: "tester", storage_reference: "unused", document_type: "solicitation" })
+    .returning()
+    .get();
+  db.insert(document_chunks).values({ package_item_id: item.package_item_id, rfp_id, ordinal: 0, locator_type: "page", locator_value: "page 1", text: "3.1 Describe your approach.", char_count: 27 }).run();
+}
+
+const decomposed = (text: string, artifacts: string[] = []) =>
+  createExtractStubGateway({
+    outputs: {
+      "AI-TASK-004": {
+        status: "ok",
+        failure: null,
+        result: {
+          requirements: [
+            {
+              temp_id: "R-1",
+              parent_temp_id: null,
+              requirement_text: text,
+              normalized_requirement: text.toLowerCase(),
+              category: "experience",
+              kind: "question",
+              mandatory_level: "mandatory",
+              response_type: "narrative",
+              character_limit: null,
+              page_limit: null,
+              evaluation_weight: null,
+              source_label: "3.1",
+              citations: [],
+            },
+          ],
+          required_artifacts: artifacts.map((name) => ({ name, citations: [] })),
+        },
+      },
+    },
+  });
+
+const events = (db: Db, type: string) => db.select().from(workflow_events).all().filter((e) => e.event_type === type);
+
+describe("addRequirement", () => {
+  it("adds a question with its label and level, confirmed, under the person's name", () => {
+    const { db, rfp_id } = setup();
+    const r = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: " Describe your disaster recovery plan. ", label: "4.7", mandatory_level: "scored", kind: "question" });
+    expect(r.ok).toBe(true);
+    const row = db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id!)).get()!;
+    expect(row).toMatchObject({ requirement_text: "Describe your disaster recovery plan.", source_label: "4.7", mandatory_level: "scored", kind: "question", status: "confirmed", ai_run_id: null });
+    expect(events(db, "requirement.added")).toHaveLength(1);
+    expect(events(db, "requirement.added")[0]).toMatchObject({ actor_id: "nikki.parker", actor_type: "user", related_object_id: row.requirement_id });
+  });
+
+  it("refuses empty text, an unknown level or kind, and no actor", () => {
+    const { db, rfp_id } = setup();
+    expect(addRequirement(db, { rfp_id, actor_id: "a.b", text: "  ", mandatory_level: "mandatory", kind: "question" }).ok).toBe(false);
+    expect(addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q", mandatory_level: "vital", kind: "question" }).ok).toBe(false);
+    expect(addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q", mandatory_level: "mandatory", kind: "essay" }).ok).toBe(false);
+    expect(addRequirement(db, { rfp_id, actor_id: "", text: "Q", mandatory_level: "mandatory", kind: "question" }).ok).toBe(false);
+    expect(db.select().from(requirements).all()).toHaveLength(0);
+  });
+});
+
+describe("editRequirement", () => {
+  it("saves the fields that changed and keeps the old wording on the event", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Describe your aproach.", label: "3.1", mandatory_level: "unknown", kind: "question" });
+    const r = editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "nikki.parker", text: "Describe your approach.", label: "3.1", mandatory_level: "mandatory", kind: "question" });
+    expect(r.ok).toBe(true);
+    const row = db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id!)).get()!;
+    expect(row).toMatchObject({ requirement_text: "Describe your approach.", normalized_requirement: "Describe your approach.", mandatory_level: "mandatory" });
+    const [e] = events(db, "requirement.edited");
+    expect(e.metadata).toMatchObject({ changed: ["requirement_text", "mandatory_level"], before: { requirement_text: "Describe your aproach." } });
+  });
+
+  it("records nothing when nothing changed", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    expect(editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" }).message).toBe("Nothing changed.");
+    expect(events(db, "requirement.edited")).toHaveLength(0);
+  });
+
+  it("won't turn a question with a draft into an instruction", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft." }).run();
+    const r = editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "instruction" });
+    expect(r).toEqual({ ok: false, message: "It has a draft answer, so it has to stay a question." });
+  });
+
+  it("survives a re-run of extraction: the replaced wording isn't added back", async () => {
+    const { db, rfp_id } = setup();
+    withPackage(db, rfp_id);
+    await decomposeRequirements(db, decomposed("Describe your aproach."), rfp_id, "c1");
+    const [row] = db.select().from(requirements).all();
+    editRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "a.b", text: "Describe your approach to collections.", label: "3.1", mandatory_level: "mandatory", kind: "question" });
+    const again = await decomposeRequirements(db, decomposed("Describe your aproach."), rfp_id, "c2");
+    expect(again.requirements_written).toBe(0);
+    expect(db.select({ t: requirements.requirement_text }).from(requirements).all()).toEqual([{ t: "Describe your approach to collections." }]);
+  });
+});
+
+describe("removeRequirement", () => {
+  it("soft-removes: the row leaves every question list and the view, and a re-run doesn't add it back", async () => {
+    const { db, rfp_id } = setup();
+    withPackage(db, rfp_id);
+    await decomposeRequirements(db, decomposed("Describe your approach."), rfp_id, "c1");
+    const [row] = db.select().from(requirements).all();
+    const r = removeRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "nikki.parker" });
+    expect(r.ok).toBe(true);
+    expect(db.select().from(requirements).get()).toMatchObject({ kind: "boilerplate", status: "not_applicable" });
+    expect(requirementsView(db, rfp_id).rows).toHaveLength(0);
+    expect(events(db, "requirement.removed")[0]).toMatchObject({ previous_state: "question", new_state: "not_applicable" });
+    const again = await decomposeRequirements(db, decomposed("Describe your approach."), rfp_id, "c2");
+    expect(again.requirements_written).toBe(0);
+    expect(removeRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "a.b" }).ok).toBe(false);
+  });
+
+  it("refuses when a draft or an SME question depends on it, and says so", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft." }).run();
+    db.insert(sme_questions).values({ rfp_id, requirement_id: requirement_id!, domain: "security", subject: "S", body: "B" }).run();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({
+      ok: false,
+      message: "It has a draft answer and an SME question that depend on it, so it can't be removed.",
+    });
+    expect(db.select().from(requirements).get()!.kind).toBe("question");
+  });
+
+  it("refuses while a gate is open or decided, and allows it once the gate is not a gate", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Hold a license.", mandatory_level: "mandatory", kind: "question" });
+    const gate = db
+      .insert(requirement_gates)
+      .values({ rfp_id, requirement_id: requirement_id!, gate_category: "licensing", system_classification: "unresolved", system_rationale: "r", confidence: 0.5 })
+      .returning()
+      .get();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" }).message).toMatch(/has a gate/);
+    db.update(requirement_gates).set({ final_disposition: "not_a_gate" }).where(eq(requirement_gates.gate_id, gate.gate_id)).run();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" }).ok).toBe(true);
+  });
+});
+
+describe("required artifacts", () => {
+  it("adds one, refuses the same name twice, and removes it", () => {
+    const { db, rfp_id } = setup();
+    expect(addRequiredArtifact(db, { rfp_id, actor_id: "a.b", name: "  Signed  W-9 " })).toEqual({ ok: true, message: "Signed W-9 added." });
+    expect(addRequiredArtifact(db, { rfp_id, actor_id: "a.b", name: "signed w-9" }).ok).toBe(false);
+    const [a] = db.select().from(required_artifacts).all();
+    expect(removeRequiredArtifact(db, { rfp_id, required_artifact_id: a.required_artifact_id, actor_id: "a.b" }).ok).toBe(true);
+    expect(db.select().from(required_artifacts).all()).toHaveLength(0);
+    expect(events(db, "required_artifact.added")).toHaveLength(1);
+    expect(events(db, "required_artifact.removed")).toHaveLength(1);
+  });
+
+  it("won't remove one that's marked provided", () => {
+    const { db, rfp_id } = setup();
+    const a = db.insert(required_artifacts).values({ rfp_id, name: "Certificate of insurance", provided: true, provided_by: "a.b" }).returning().get();
+    expect(removeRequiredArtifact(db, { rfp_id, required_artifact_id: a.required_artifact_id, actor_id: "a.b" }).message).toMatch(/marked provided/);
+    expect(db.select().from(required_artifacts).all()).toHaveLength(1);
+  });
+
+  it("a re-run doesn't add back one a person removed, until they add it again", async () => {
+    const { db, rfp_id } = setup();
+    withPackage(db, rfp_id);
+    await decomposeRequirements(db, decomposed("Describe your approach.", ["Signed cover letter"]), rfp_id, "c1");
+    const [a] = db.select().from(required_artifacts).all();
+    removeRequiredArtifact(db, { rfp_id, required_artifact_id: a.required_artifact_id, actor_id: "a.b" });
+    const again = await decomposeRequirements(db, decomposed("Describe your approach.", ["Signed cover letter"]), rfp_id, "c2");
+    expect(again.artifacts_written).toBe(0);
+    expect(db.select().from(required_artifacts).all()).toHaveLength(0);
+    addRequiredArtifact(db, { rfp_id, actor_id: "a.b", name: "Signed cover letter" });
+    expect(db.select().from(required_artifacts).all()).toHaveLength(1);
+  });
+});

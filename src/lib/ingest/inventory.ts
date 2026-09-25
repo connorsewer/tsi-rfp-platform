@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, source_references, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { packageInventoryAnalyzerTask, type PackageInventoryInput } from "@/lib/ai-gateway/tasks/package-inventory-analyzer";
+import { corrections } from "./corrections";
 
 function firstChars(db: Db, package_item_id: string, n: number): string {
   const chunks = db
@@ -64,6 +65,7 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
   }
 
   const byFilename = new Map(candidates.map((i) => [i.original_filename, i] as const));
+  const corrected = corrections(db, rfp_id);
   const ignored_filenames: string[] = [];
   let updated = 0;
 
@@ -73,11 +75,13 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
       ignored_filenames.push(modelItem.original_filename);
       continue;
     }
+    // A field a person corrected keeps their value; the model still sets the rest.
+    const kept = corrected.get(match.package_item_id)?.fields;
     db.update(package_items)
       .set({
-        document_type: modelItem.document_type,
-        version_status: modelItem.version_status,
-        required_for_response: modelItem.required_for_response,
+        ...(kept?.has("document_type") ? {} : { document_type: modelItem.document_type }),
+        ...(kept?.has("version_status") ? {} : { version_status: modelItem.version_status }),
+        ...(kept?.has("required_for_response") ? {} : { required_for_response: modelItem.required_for_response }),
         capture_completeness: modelItem.capture_completeness,
         ai_run_id: run.ai_run_id,
       })

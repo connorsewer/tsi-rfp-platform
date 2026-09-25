@@ -3,6 +3,7 @@ import { CircleDashed, Info } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
 import { AddendumCheck } from "@/components/package/addendum-check";
+import { FileCorrection } from "@/components/package/file-correction";
 import { type ChecklistDefaults } from "@/components/package/attest-form";
 import { AttestSheet } from "@/components/package/attest-sheet";
 import { Citation } from "@/components/rfp/citation";
@@ -16,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getDb } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, package_items, people, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { packageChanges } from "@/lib/ingest/add-files";
+import { corrections } from "@/lib/ingest/corrections";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
 import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
@@ -25,7 +27,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, checkAddendumAction, inventory } from "./actions";
+import { addFiles, attest, checkAddendumAction, correctFile, inventory } from "./actions";
 
 export const metadata = { title: "Files · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -90,6 +92,9 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const addenda = addendaToCheck(db, rfp_id);
   const notInventoried = new Set(changes.since_inventory.map((f) => f.package_item_id));
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  // AE-2: what a person corrected on a file, which the inventory leaves alone when it runs again.
+  const corrected = corrections(db, rfp_id);
+  const canEdit = signed.role !== "viewer";
 
   const state = rfp?.state ?? "not_started";
   const extractionOpen = canStartExtraction(db, rfp_id);
@@ -274,31 +279,46 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const chunks = chunkStats.get(item.package_item_id);
                   const name = item.original_filename ?? item.normalized_display_name;
                   const superseded = changes.superseded_by.has(item.package_item_id);
+                  const fix = corrected.get(item.package_item_id);
+                  const fixNote = fix ? `Corrected by ${actorName(fix.by, roster)}` : undefined;
                   return (
                     <TableRow key={item.package_item_id} className={cn(superseded && "text-muted-foreground")}>
                       <TableCell className="max-w-[12rem] truncate font-semibold @2xl:max-w-[320px]" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>
                         {name}
                       </TableCell>
-                      <TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && "text-tertiary")}>
-                        {notInventoried.has(item.package_item_id) ? "Not inventoried yet" : label(item.document_type)}
+                      <TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")} title={fix?.fields.has("document_type") ? fixNote : undefined}>
+                        {notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type)}
                       </TableCell>
                       {showVersion && (
-                        <TableCell className="whitespace-nowrap" title={superseded ? "A later file with the same name replaces this one. Both are kept." : undefined}>
+                        <TableCell className="whitespace-nowrap" title={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}>
                           {superseded ? "Superseded" : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell>
                       )}
-                      {showRequired && <TableCell className="whitespace-nowrap">{item.required_for_response ? "Required" : ""}</TableCell>}
+                      {showRequired && (
+                        <TableCell className="whitespace-nowrap" title={fix?.fields.has("required_for_response") ? fixNote : undefined}>
+                          {item.required_for_response ? "Required" : ""}
+                        </TableCell>
+                      )}
                       {showPages && <TableCell hide="2xl" numeric>{item.page_count ?? <span className="text-tertiary">Not counted</span>}</TableCell>}
                       {showSize && <TableCell hide="2xl" numeric className="whitespace-nowrap">{fileSize(item.size_bytes)}</TableCell>}
                       <TableCell hide="2xl" numeric className={cn(!chunks && "text-tertiary")}>{chunks?.n ?? 0}</TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {chunks?.first ? (
-                          <Citation packageItemId={item.package_item_id} locator={chunks.first}>
-                            Show text
-                          </Citation>
-                        ) : (
-                          <span className="text-tertiary">No text</span>
-                        )}
+                        <span className="flex items-center justify-between gap-2">
+                          {chunks?.first ? (
+                            <Citation packageItemId={item.package_item_id} locator={chunks.first}>
+                              Show text
+                            </Citation>
+                          ) : (
+                            <span className="text-tertiary">No text</span>
+                          )}
+                          {canEdit && (
+                            <FileCorrection
+                              rfpId={rfp_id}
+                              save={correctFile}
+                              file={{ package_item_id: item.package_item_id, name, document_type: item.document_type, version_status: item.version_status, required_for_response: item.required_for_response }}
+                            />
+                          )}
+                        </span>
                       </TableCell>
                     </TableRow>
                   );
