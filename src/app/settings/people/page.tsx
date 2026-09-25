@@ -12,7 +12,14 @@ import { getDb } from "@/lib/domain/db";
 import { directoryView, isAway } from "@/lib/people/directory";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { SignInCell } from "@/components/people/sign-in-cell";
+import { accountsByPerson } from "@/lib/auth/accounts";
+import { signInOn } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
+import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } from "./account-actions";
 import { createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
+
+const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -32,8 +39,12 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZO
  * owner or backup to change them, a name to edit the person, the row menu to rename or remove
  * an area. The SME import still seeds it; gaps are named here and on Today.
  */
-export default function PeoplePage() {
-  const { areas, people, domains } = directoryView(getDb());
+export default async function PeoplePage() {
+  const db = getDb();
+  const { areas, people, domains } = directoryView(db);
+  // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
+  const signed = await me();
+  const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
   const today = todayIso();
   const byDomain = Map.groupBy(areas, (a) => a.domain);
   const order = [...domains].sort((a, b) => label(a).localeCompare(label(b)));
@@ -186,6 +197,11 @@ export default function PeoplePage() {
               <TableHead scope="col" className="w-20 text-right max-sm:hidden">
                 Backs up
               </TableHead>
+              {accounts && (
+                <TableHead scope="col" className="w-44 text-right max-sm:hidden">
+                  Sign-in
+                </TableHead>
+              )}
               <TableHead scope="col" className="w-60 text-right max-sm:w-[55%]">
                 <span className="sr-only">Away</span>
               </TableHead>
@@ -205,6 +221,15 @@ export default function PeoplePage() {
                 </TableCell>
                 <TableCell className="text-right max-sm:hidden">{p.owns || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell className="text-right max-sm:hidden">{p.backs || <span className="text-tertiary">0</span>}</TableCell>
+                {accounts && (
+                  <TableCell className="max-w-0 py-1 text-right max-sm:hidden">
+                    {p.left && !accounts.get(p.person_id) ? (
+                      <span className="text-tertiary">—</span>
+                    ) : (
+                      <SignInCell personId={p.person_id} name={p.name} email={p.email} account={accounts.get(p.person_id) ?? null} isSelf={p.person_id === signed.personId} acts={SIGN_IN_ACTS} />
+                    )}
+                  </TableCell>
+                )}
                 <TableCell className="py-1 text-right">
                   {p.left ? (
                     <span className="pr-2.5 text-muted-foreground">Left</span>

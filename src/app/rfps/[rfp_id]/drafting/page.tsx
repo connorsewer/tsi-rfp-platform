@@ -50,7 +50,7 @@ import { ownedDomains, routeToOwner } from "@/lib/review/sme";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
 import { answerReviewsFor } from "@/lib/review/review-links";
 import { rfpLob } from "@/lib/people/directory";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { ANSWER_FILTERS, answerDetail, answerRows, filterOf, landingRow, matchesFilter, nextOpenRow, sentBackNote, type AnswerFilter } from "@/lib/write/answers";
 import { lastTime, reusedFrom } from "@/lib/write/last-time";
@@ -93,12 +93,13 @@ export default async function WriteAnswersPage({
   params,
   searchParams,
 }: PageProps<"/rfps/[rfp_id]/drafting">) {
+  const signed = await signedIn();
   const { rfp_id } = await params;
   const query = (await searchParams) as Record<string, string | undefined>;
   const db = getDb();
   const basePath = `/rfps/${rfp_id}/drafting`;
 
-  const rows = answerRows(db, rfp_id, DEMO_ACTOR_ID);
+  const rows = answerRows(db, rfp_id, signed.actorId);
   if (rows.length === 0) {
     // Audit RF-16: the link goes where the next step is. Questions come from Requirements, which wait on the attestation.
     const attested = db.select({ s: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s === "complete_attested";
@@ -153,9 +154,9 @@ export default async function WriteAnswersPage({
     if (to.person_id) askTo[d] = to.name;
   }
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
-  const me = actorName(DEMO_ACTOR_ID);
+  const me = signed.name;
   // The actor can take questions themself; that is what the Mine filter matches.
-  const owners: OwnerPerson[] = [{ id: DEMO_ACTOR_ID, name: `${me} (you)`, department: null }, ...roster];
+  const owners: OwnerPerson[] = [{ id: signed.actorId, name: `${me} (you)`, department: null }, ...roster];
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
   const unassigned = rows.filter((row) => !row.owner_id).length;
   const sections = [...rows.reduce((m, row) => m.set(row.section, (m.get(row.section) ?? 0) + 1), new Map<string, number>())].map(([section, count]) => ({ section, count }));
@@ -301,7 +302,7 @@ export default async function WriteAnswersPage({
             <ListActs
               key="acts"
               rfpId={rfp_id}
-              actorId={DEMO_ACTOR_ID}
+              actorId={signed.actorId}
               status={`${remainingHint} · ${unassigned === 0 ? "every question has an owner" : `${rows.length - unassigned} of ${rows.length} with an owner`}`}
               remaining={remaining}
               cost={perDraft ? `about ${usd(perDraft * remaining)}` : null}
@@ -364,7 +365,7 @@ export default async function WriteAnswersPage({
                         key={r.requirement_id}
                         ownerName={
                           r.owner_id
-                            ? r.owner_id === DEMO_ACTOR_ID
+                            ? r.owner_id === signed.actorId
                               ? `${me} (you)`
                               : actorName(r.owner_id, rosterNames)
                             : null

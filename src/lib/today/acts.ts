@@ -21,7 +21,7 @@ import {
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
@@ -742,11 +742,11 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   if (renewAct) drafts.push(renewAct);
 
   // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
-  const gapsAct = actorId === DEMO_ACTOR_ID ? directoryGapsAct(db) : null;
+  const gapsAct = actorId === TEAM_QUEUE ? directoryGapsAct(db) : null;
   if (gapsAct) drafts.push(gapsAct);
 
   // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
-  const fresh = actorId === DEMO_ACTOR_ID ? freshnessChecks(db) : [];
+  const fresh = actorId === TEAM_QUEUE ? freshnessChecks(db) : [];
   if (fresh.length) {
     const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
     drafts.push({
@@ -852,7 +852,7 @@ function libraryReview(db: Db, actorId: string): Draft | null {
   // Audit T-05: library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
   // No custodian role exists yet; in the demo the RFP lead holds the library.
-  if (actorId === DEMO_ACTOR_ID) {
+  if (actorId === TEAM_QUEUE) {
     const top = n(sql`select count(*) as n from (select content_item_id from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100)`);
     const done = n(sql`select count(*) as n from (select trust_status from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100) where trust_status in (${reviewed})`);
     if (top > 0 && done < top) {
@@ -901,14 +901,14 @@ function libraryReview(db: Db, actorId: string): Draft | null {
  */
 function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
   const all = rechecksDue(db, now);
-  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((i) => i.owner_id === actorId);
+  const items = actorId === TEAM_QUEUE ? all : all.filter((i) => i.owner_id === actorId);
   if (items.length === 0) return null;
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
   const soon = items.length - flagged - overdue;
   const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
   return {
-    id: actorId === DEMO_ACTOR_ID ? "recheck_library:library" : `recheck_library:${actorId}`,
+    id: actorId === TEAM_QUEUE ? "recheck_library:library" : `recheck_library:${actorId}`,
     kind: "recheck_library",
     title: `Recheck ${count(items.length, "library answer")}`,
     objectLabel: `Library · ${parts.join(", ")}`,
@@ -938,12 +938,12 @@ function shortNameOf(db: Db, rfp_id: string): string | null {
 
 function sourceChangedAct(db: Db, actorId: string): Draft | null {
   const all = sourceChanges(db);
-  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((c) => c.owner_id === actorId);
+  const items = actorId === TEAM_QUEUE ? all : all.filter((c) => c.owner_id === actorId);
   if (items.length === 0) return null;
   const first = items[0];
   const rfps = new Set(items.map((c) => c.rfp_id)).size;
   return {
-    id: actorId === DEMO_ACTOR_ID ? "source_changed:library" : `source_changed:${actorId}`,
+    id: actorId === TEAM_QUEUE ? "source_changed:library" : `source_changed:${actorId}`,
     kind: "source_changed",
     title: items.every((c) => c.kind === "retired")
       ? `Redraft ${count(items.length, "answer")} whose library sources were archived`
@@ -971,12 +971,12 @@ function sourceChangedAct(db: Db, actorId: string): Draft | null {
  */
 function expertVerdictsAct(db: Db, actorId: string): Draft | null {
   const all = verdictsToConfirm(db);
-  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((v) => v.owner_id === actorId);
+  const items = actorId === TEAM_QUEUE ? all : all.filter((v) => v.owner_id === actorId);
   if (items.length === 0) return null;
   const first = items[0];
   const people = [...new Set(items.map((v) => v.reviewer))];
   return {
-    id: actorId === DEMO_ACTOR_ID ? "expert_verdicts:library" : `expert_verdicts:${actorId}`,
+    id: actorId === TEAM_QUEUE ? "expert_verdicts:library" : `expert_verdicts:${actorId}`,
     kind: "expert_verdicts",
     title: items.length === 1 ? `Confirm ${first.reviewer}'s review` : `Confirm ${items.length} expert reviews`,
     objectLabel: items.length === 1 ? `Library · ${first.title}` : `Library · from ${people.length <= 2 ? people.join(" and ") : `${people.slice(0, 2).join(", ")} and ${people.length - 2} more`}`,
@@ -1000,14 +1000,14 @@ function expertVerdictsAct(db: Db, actorId: string): Draft | null {
  */
 function renewDocuments(db: Db, actorId: string, now: Date): Draft | null {
   const all = documentsToRenew(db, now);
-  const docs = actorId === DEMO_ACTOR_ID ? all : all.filter((d) => d.owner_id === actorId);
+  const docs = actorId === TEAM_QUEUE ? all : all.filter((d) => d.owner_id === actorId);
   if (docs.length === 0) return null;
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
   const expiring = docs.length - expired;
   const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
   return {
-    id: actorId === DEMO_ACTOR_ID ? "renew_documents:library" : `renew_documents:${actorId}`,
+    id: actorId === TEAM_QUEUE ? "renew_documents:library" : `renew_documents:${actorId}`,
     kind: "renew_documents",
     title: `Renew ${count(docs.length, "document")}`,
     objectLabel: `Library · ${expired ? `${expired} expired` : "expiring"}${expiring && expired ? `, ${expiring} expiring` : ""}`,

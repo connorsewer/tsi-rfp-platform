@@ -23,7 +23,7 @@ import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/sche
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpAssignments } from "@/lib/rfp/assignments";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
@@ -48,6 +48,7 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
  * The template's approvals table is not shown: nothing in the build records those sign-offs.
  */
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/plan">) {
+  const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -65,14 +66,14 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const kickoff = kickoffAnswers(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
-  const owners = [{ id: DEMO_ACTOR_ID, name: `${actorName(DEMO_ACTOR_ID)} (you)` }, ...roster];
+  const owners = [{ id: signed.actorId, name: `${signed.name} (you)` }, ...roster];
   // Found in the package but not yet on the RFP: read as a suggestion, not as fact.
   const methodFound = rfp.submission_method.length ? null : foundField(db, rfp_id, "submission_method");
   const questionsFound = rfp.questions_deadline ? null : foundField(db, rfp_id, "questions_deadline");
   const questionsFoundAt = questionsFound ? isoOrNull(questionsFound, rfp.submission_timezone) : null;
 
   const load = rfpAssignments(db, rfp_id);
-  const names = new Map([[DEMO_ACTOR_ID, actorName(DEMO_ACTOR_ID)], ...rosterNames]);
+  const names = new Map([[signed.actorId, signed.name], ...rosterNames]);
 
   return (
     <PageFrame>
@@ -159,7 +160,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             <SectionHeading id="kickoff-h" title="Kick-off questions" />
             <KickoffAnswers
               rfpId={rfp_id}
-              actorName={actorName(DEMO_ACTOR_ID)}
+              actorName={signed.name}
               questions={KICKOFF_QUESTIONS}
               recorded={
                 kickoff
@@ -263,7 +264,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           <section aria-labelledby="approve-h" className="flex max-w-measure flex-col gap-3 border-t border-border pt-5">
             <SectionHeading id="approve-h" title="Approve the plan" />
             {canApprove ? (
-              <ApprovePlanForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} actorName={actorName(DEMO_ACTOR_ID)} held={!!kickoff} submit={submitPlanApproval} />
+              <ApprovePlanForm rfpId={rfp_id} actorId={signed.actorId} actorName={signed.name} held={!!kickoff} submit={submitPlanApproval} />
             ) : (
               <p className="text-table text-muted-foreground">
                 {approved ? "Approved." : "The plan can be approved once a support tier is assigned."}

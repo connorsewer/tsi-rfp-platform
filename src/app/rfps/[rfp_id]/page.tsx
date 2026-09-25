@@ -3,7 +3,8 @@ import { nextStagePath } from "@/components/rfp/stages";
 import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrame } from "@/lib/rfp/frame";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 
 /**
  * WO-UI-04: lands on the stage that holds the next act. When an act waits on you in a
@@ -18,7 +19,7 @@ export default async function RfpIndex({ params, searchParams }: PageProps<"/rfp
   const query = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const one of [v].flat()) if (one !== undefined) query.append(k, one);
   const qs = query.size ? `?${query}` : "";
-  const waiting = chainStatus(db, rfp_id, DEMO_ACTOR_ID).waiting?.href;
+  const waiting = chainStatus(db, rfp_id, TEAM_QUEUE).waiting?.href;
   const root = `/rfps/${rfp_id}/`;
   if (waiting?.startsWith(root) && waiting.length > root.length) {
     const [path, hash = ""] = waiting.split("#");

@@ -401,8 +401,16 @@ export const WORKFLOW_EVENT_TYPES = [
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited",
   "agent_key.created", "agent_key.revoked", "agent_request.created", "agent_request.decided",
   "zoho.rfps_imported",
+  "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
+
+/**
+ * D-089. What a signed-in person may do. A super admin also changes people, roles, RFP details
+ * and closes; a writer does the RFP and Library work; a viewer sees everything and changes nothing.
+ * SMEs need no account: they answer through review links (D-018).
+ */
+export const ACCOUNT_ROLE = ["super_admin", "writer", "viewer"] as const;
 
 /** Agent lanes (D-079). There is no lane for the always-human list. */
 export const AGENT_LANE = ["read", "work", "propose", "ask"] as const;

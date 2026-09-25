@@ -1,5 +1,6 @@
 "use server";
 
+import { acting } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
@@ -50,12 +51,15 @@ export async function submitBidDecision(rfp_id: string, formData: FormData): Pro
   const next_action = String(formData.get("next_action") ?? "").trim();
   if (!next_action) return { ok: false, message: "Say what happens next." };
 
+  // The executive who overrode is named on the form; otherwise the decider is whoever is signed in.
+  const actor = await acting();
+  const named = String(formData.get("decision_owner_id") ?? "").trim();
   return attempt(rfp_id, () => {
     const result = recordBidDecision(getDb(), {
       rfp_id,
       decision,
       decision_source,
-      decision_owner_id: String(formData.get("decision_owner_id") ?? ""),
+      decision_owner_id: decision_source === "executive_override" && named ? named : actor,
       rationale: String(formData.get("rationale") ?? ""),
       conditions: splitLines(formData.get("conditions")),
       decision_package_id: String(formData.get("decision_package_id") ?? "") || null,
@@ -76,10 +80,11 @@ export async function submitPreDecisionAuthorization(rfp_id: string, formData: F
   const rationale = String(formData.get("rationale") ?? "").trim();
   if (!rationale) return { ok: false, message: "Say why the work starts before the decision." };
 
+  const actor = await acting();
   return attempt(rfp_id, () => {
     const result = authorizePreDecisionWork(getDb(), {
       rfp_id,
-      authorized_by: String(formData.get("authorized_by") ?? ""),
+      authorized_by: actor,
       effort_cap_hours: hours,
       escalation_owner_id: String(formData.get("escalation_owner_id") ?? "") || undefined,
       rationale,
@@ -99,11 +104,12 @@ export async function submitTierAssignment(rfp_id: string, formData: FormData): 
   const assigned_tier = String(formData.get("assigned_tier") ?? "") as SupportTier;
   if (!E.SUPPORT_TIER.includes(assigned_tier)) return { ok: false, message: "Choose a tier." };
 
+  const actor = await acting();
   return attempt(rfp_id, () => {
     const result = assignTier(getDb(), {
       rfp_id,
       assigned_tier,
-      assigned_by: String(formData.get("assigned_by") ?? ""),
+      assigned_by: actor,
       override_reason: String(formData.get("override_reason") ?? ""),
       correlation_id: correlation(rfp_id),
     });

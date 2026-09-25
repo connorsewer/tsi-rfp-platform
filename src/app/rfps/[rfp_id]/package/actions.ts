@@ -8,7 +8,7 @@ import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
 import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { continueChain, startStep } from "@/lib/chain/steps";
 
 export interface PackageActionResult {
@@ -27,6 +27,7 @@ function refresh(rfp_id: string): void {
  * completeness state and the lifecycle move; nothing here writes either.
  */
 export async function attest(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
+  formData.set("attested_by", await acting());
   const { input, attested_by, error } = parseChecklistForm(formData);
   if (error) return { ok: false, message: error };
 
@@ -84,7 +85,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
     const result = await addFilesToRfp(getDb(), rfp_id, {
       files,
       note: String(formData.get("note") ?? ""),
-      added_by: DEMO_ACTOR_ID,
+      added_by: (await acting()),
     });
     const typing = continueChain(getDb(), gateway, rfp_id, "files_added");
     refresh(rfp_id);
@@ -117,7 +118,7 @@ export async function checkAddendumAction(rfp_id: string, package_item_id: strin
   const result = checkAddendum(getDb(), {
     rfp_id,
     package_item_id,
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
     apply_dates: formData.getAll("date").map(String) as AddendumDate["field"][],
     send_back: formData.getAll("send_back").map(String),
   });

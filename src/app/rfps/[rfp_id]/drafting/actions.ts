@@ -12,7 +12,7 @@ import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 export interface DraftActionResult {
   ok: boolean;
@@ -70,7 +70,8 @@ export async function stopDraftingRun(rfp_id: string): Promise<DraftActionResult
 }
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
-export async function startFromLastTimeAction(rfp_id: string, actor_id: string): Promise<DraftActionResult> {
+export async function startFromLastTimeAction(rfp_id: string): Promise<DraftActionResult> {
+  const actor_id = await acting();
   const db = getDb();
   const before = new Set(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));
   const result = startFromLastTime(db, { rfp_id, actor_id });
@@ -87,7 +88,7 @@ export async function approveCleanAnswersAction(rfp_id: string): Promise<DraftAc
   const db = getDb();
   const ids = cleanAnswerIds(db, rfp_id);
   if (!ids.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
-  const { approved } = approveCleanAnswers(db, rfp_id, DEMO_ACTOR_ID, ids);
+  const { approved } = approveCleanAnswers(db, rfp_id, (await acting()), ids);
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return approved
     ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as Nikki Parker, each on its own record.` }

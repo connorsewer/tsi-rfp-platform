@@ -8,7 +8,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { fieldsView } from "@/lib/extract/fields-view";
 import { isJobLive } from "@/lib/extract/jobs";
 import { extractionRefusal, latestExtractionJob } from "@/lib/extract/run";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { confirmExtractedField, startExtraction } from "./actions";
 
 export const metadata = { title: "Fields · TSI RFX" };
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/package.md Fields (WO-UI-23). */
 export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/extraction">) {
+  const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
   const fields = fieldsView(db, rfp_id);
@@ -39,7 +40,7 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   return (
     <>
       <AutoRefresh active={running} />
-      <FieldsView rfpId={rfp_id} fields={fields} actorId={DEMO_ACTOR_ID} confirm={confirmExtractedField} toolbar={toolbar} />
+      <FieldsView rfpId={rfp_id} fields={fields} actorId={signed.actorId} confirm={confirmExtractedField} toolbar={toolbar} />
     </>
   );
 }
