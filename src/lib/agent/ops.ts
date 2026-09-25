@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -16,6 +16,7 @@ import { smeQuestionsFor } from "@/lib/review/sme";
 import { playbookSpec } from "./playbooks";
 import { hookFor, recentDeliveries, routinesFor } from "./routines";
 import { agentSpendToday } from "./spend";
+import { notPractice, practiceIds } from "@/lib/tour/practice-scope";
 
 /**
  * The agent surface. One registry of operations that the MCP server (scripts/rfx-mcp.ts) and the
@@ -98,8 +99,12 @@ export const READ_OPS: Op[] = [
       "The open acts from Today for one person, most urgent first: what needs doing, on which RFP, when it is due, and what it waits on. Start here.",
     kind: "read",
     input: { person_id: z.string().optional().describe("Person id such as nikki.parker. Defaults to the RFP lead.") },
-    run: ({ db, agent }, { person_id }) =>
-      openActs(db, person_id ?? agent.on_behalf_of).map((a) => ({
+    run: ({ db, agent }, { person_id }) => {
+      // D-132: a person's practice RFP is on their Today, never an agent's.
+      const practice = practiceIds(db);
+      return openActs(db, person_id ?? agent.on_behalf_of)
+        .filter((a) => !a.rfpId || !practice.has(a.rfpId))
+        .map((a) => ({
         id: a.id,
         kind: a.kind,
         title: untrusted(a.title),
@@ -112,7 +117,8 @@ export const READ_OPS: Op[] = [
         waiting_on: a.waitingOn ?? null,
         running: a.running ?? null,
         open_in_app: a.href,
-      })),
+      }));
+    },
   }),
   define({
     name: "list_rfps",
@@ -313,7 +319,12 @@ export const READ_OPS: Op[] = [
       const rows = db
         .select()
         .from(workflow_events)
-        .where(rfp_id ? and(gt(workflow_events.sequence, after_sequence), eq(workflow_events.rfp_id, rfp_id)) : gt(workflow_events.sequence, after_sequence))
+        // D-132: events on a practice RFP stay out (an rfp_id naming one is refused in runOp).
+        .where(
+          rfp_id
+            ? and(gt(workflow_events.sequence, after_sequence), eq(workflow_events.rfp_id, rfp_id))
+            : and(gt(workflow_events.sequence, after_sequence), or(isNull(workflow_events.rfp_id), notPractice(workflow_events.rfp_id))),
+        )
         .orderBy(workflow_events.sequence)
         .limit(limit)
         .all();
@@ -344,7 +355,7 @@ export const READ_OPS: Op[] = [
       db
         .select()
         .from(jobs)
-        .where(rfp_id ? eq(jobs.rfp_id, rfp_id) : undefined)
+        .where(rfp_id ? eq(jobs.rfp_id, rfp_id) : or(isNull(jobs.rfp_id), notPractice(jobs.rfp_id)))
         .orderBy(desc(jobs.created_at))
         .limit(limit)
         .all()

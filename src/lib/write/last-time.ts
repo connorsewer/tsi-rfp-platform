@@ -15,6 +15,7 @@ import { writeVersion } from "@/lib/domain/latest-version";
 import { draftingRefusal } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -62,7 +63,8 @@ export function lastBid(db: Db, rfp_id: string): LastBid | null {
   const prior = db
     .select()
     .from(rfp_opportunities)
-    .where(ne(rfp_opportunities.rfp_id, rfp_id))
+    // D-132: a practice RFP is never "last time".
+    .where(and(ne(rfp_opportunities.rfp_id, rfp_id), notPractice(rfp_opportunities.rfp_id)))
     .all()
     .filter((o) => clientKey(o.issuer_name) === key || (rfp.account_id && o.account_id === rfp.account_id))
     .filter((o) => SENT.includes(o.lifecycle_state) || receipts.has(o.rfp_id))

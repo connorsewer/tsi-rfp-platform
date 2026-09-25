@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { asksHow, HELP_TOPICS, matchHelp } from "./help";
+import { answerHow } from "./help-answer";
+
+describe("how do I", () => {
+  it("finds the topic from the words people use, as they type", () => {
+    expect(matchHelp("how do I ask an expert")[0]?.id).toBe("expert");
+    expect(matchHelp("vacation")[0]?.id).toBe("away");
+    expect(matchHelp("approve")[0]?.id).toBe("approve");
+    expect(matchHelp("sgi 4.01")).toEqual([]);
+  });
+
+  it("tells a question from a name to find", () => {
+    expect(asksHow("how do I export to word")).toBe(true);
+    expect(asksHow("where are the gates?")).toBe(true);
+    expect(asksHow("saskatchewan")).toBe(false);
+  });
+
+  it("keeps every answer short and every topic distinct", () => {
+    expect(new Set(HELP_TOPICS.map((t) => t.id)).size).toBe(HELP_TOPICS.length);
+    for (const t of HELP_TOPICS) expect(t.a.length, t.id).toBeLessThanOrEqual(200);
+  });
+
+  it("drops a topic the model made up, and says so when the help can't answer", async () => {
+    const fake = (result: unknown, status = "ok") => ({ generate: async () => ({ ai_run_id: "r", output: { status, result, failure: null } }) }) as never;
+    expect(await answerHow(fake({ topic_id: "expert", answer: "Choose Ask an expert." }), "how do I get an sme", "c")).toEqual({
+      answer: "Choose Ask an expert.",
+      topic: { id: "expert", q: "ask an expert a question", href: "/today?tour=start&chapter=practice" },
+    });
+    expect((await answerHow(fake({ topic_id: "made-up", answer: "Use the magic button." }), "q", "c")).topic).toBeNull();
+    expect((await answerHow(fake(null, "cannot_complete_safely"), "q", "c")).answer).toMatch(/doesn't cover/);
+  });
+});

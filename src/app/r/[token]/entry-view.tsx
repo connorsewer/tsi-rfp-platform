@@ -29,6 +29,18 @@ export interface PacketNav {
 }
 
 /** Back to the packet's list, with how many are done. */
+/**
+ * D-133. An expert's first touch: what this link is and what happens after they reply, in one
+ * line under the ask, so nobody wonders whether the buyer sees it or whether they need an account.
+ */
+function FirstTouch({ who, kind }: { who: string; kind: "review" | "question" }) {
+  return (
+    <p className="text-meta text-pretty text-tertiary">
+      {kind === "review" ? "Read the answer and its sources, then record what you think." : "Answer in your own words; a sentence or two is plenty."} No account is needed. Only {who} sees your reply, nothing here reaches the buyer, and the link closes once you&rsquo;ve replied.
+    </p>
+  );
+}
+
 function BackToList({ nav, recheck }: { nav: PacketNav; recheck: boolean }) {
   const done = nav.entries.filter((e) => e.link.state === "completed").length;
   return (
@@ -113,6 +125,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           {packet.rfp?.submission_deadline ? ` · RFP due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}` : ""}
         </p>
         {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {link.state !== "completed" && <FirstTouch who={firstName(requester)} kind="review" />}
       </header>
 
       {request.requested_action && (
@@ -280,6 +293,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
           </p>
         )}
         {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {!done && <FirstTouch who={firstName(requester)} kind="question" />}
       </header>
 
       <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">

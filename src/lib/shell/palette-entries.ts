@@ -1,6 +1,6 @@
 import { RFP_VIEWS, STAGES } from "@/components/rfp/stages";
 import { LIBRARY_PAGES, NAV_GROUPS, SEGMENT_LABELS } from "@/components/shell/nav";
-import { TOUR_START } from "@/lib/tour/steps";
+import { TOUR_CHAPTERS, TOUR_START } from "@/lib/tour/steps";
 
 /** The client-side half of ⌘K (WO-UI-20): pure, so the palette can import it without the db. */
 
@@ -34,7 +34,13 @@ export function goToEntries(pathname: string): PaletteEntry[] {
         { id: "go:stage:registry", label: SEGMENT_LABELS.registry, detail: "This RFP", href: `/rfps/${rfpId}/drafting/registry` },
       ]
     : [];
-  return [...stages, ...pages, ...settings, { id: "go:tour", label: "Take the tour", detail: "Two minutes through one RFP", href: TOUR_START }];
+  // D-131: the tour picks up where the person left it; each chapter can be opened by name too.
+  const tour = [
+    { id: "go:tour", label: "Take the tour", detail: "Pick up where you left off", href: TOUR_START },
+    ...TOUR_CHAPTERS.map((c) => ({ id: `go:tour:${c.key}`, label: `Tour: ${c.title}`, detail: `${c.minutes} min · ${c.blurb}`, href: `${TOUR_START}&chapter=${c.key}` })),
+    { id: "go:practice:new", label: "Start the practice over", detail: "A fresh practice RFP only you see", href: "/today?practice=new" },
+  ];
+  return [...stages, ...pages, ...settings, ...tour];
 }
 
 /** Case-insensitive match on every word of the query, for the client-side groups. */

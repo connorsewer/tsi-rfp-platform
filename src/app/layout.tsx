@@ -68,7 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     );
   }
   const who = await me();
-  const shell = shellState(getDb(), path, await myViewer(), await myActs());
+  const shell = shellState(getDb(), path, await myViewer(), await myActs(), who);
   const name = who.name;
   const account = signInOn() ? { role: ROLE_LABEL[who.role], signOut: signOutAction } : undefined;
 

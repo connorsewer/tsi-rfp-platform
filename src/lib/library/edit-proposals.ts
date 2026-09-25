@@ -10,6 +10,7 @@ import { actorName } from "@/lib/shell/people";
 import { RETIRED_TRUST } from "./cleanup";
 import { editContentItem } from "./edit";
 import { decidedIds, issuerNamedIn } from "./inbox";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * AI plan 4.3: learn from edits, as proposals only. When people keep making the same change to
@@ -256,6 +257,8 @@ export function editedAnswers(db: Db): EditedAnswer[] {
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    // D-132: edits on a practice RFP never propose library changes.
+    .where(notPractice(response_items.rfp_id))
     .orderBy(asc(response_items.requirement_id), asc(response_items.version))
     .all();
   const byReq = new Map<string, typeof rows>();

@@ -161,6 +161,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-016": "Reading the whole response",
   "AI-TASK-017": "Suggesting questions for the buyer",
   "AI-TASK-029": "Finding where instructions are met",
+  "AI-TASK-030": "Answering a how-do-I question",
   "AI-TASK-032": "Reading answers in an addendum",
   JUDGE: "Jev reads (checks and ranking)",
 };

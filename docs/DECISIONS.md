@@ -870,6 +870,31 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Trust.** A reply is never a library entry and never approved: the trust check marks it amber ("isn't in the library yet"), and the evidence panel shows "Expert reply, not in the library yet" with the expert's name and no library link. The snapshot freezes the reply's words, so if they change later the source goes stale like an edited library entry. Once the reply is added from the Inbox (`origin: sme_answer`), that library entry is the own answer and the reply stops being offered.
 - No migration. Source object type `sme_question` is new.
 
+## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
+- **Why.** The tour was one nine-step walk through the flow, remembered by a browser flag. A writer, an admin and a viewer saw the same thing, someone who closed it halfway couldn't pick it back up, and a page seen for the first time had nothing to say about itself.
+- **Chapters.** `lib/tour/steps.ts`: The flow (everyone, 2 min), Practice (writers and admins, 5 min, D-132), The library (everyone) and Admin (super admins). The card reads "The flow · 3 of 9", dims the page around its anchor (`--tour-dim`), takes arrow keys and Esc inside the card only (D-100), and offers the next unfinished chapter at the end. `?tour=` also still accepts the old `3.<rfp>` form.
+- **Per person.** A new `onboarding` table holds when the person was welcomed, where they left the tour, the chapters they finished and the page hints they've seen. The old browser flag is read once and counts as welcomed. "Show the welcome again" in the person menu resets it.
+- **Welcome.** Today opens with a welcome on the first visit: the person's role in a line, their chapters, practice where their role allows it, and "Pick up the tour" afterwards while a chapter is half done.
+- **Page hints.** One line under the top bar the first time someone opens RFPs, a stage, the Library, its Review or Inbox, or People, with "Show me" to the matching tour step. Closing it or following it marks it seen. Never while touring.
+- **⌘K.** "Take the tour" resumes, and each chapter has its own entry.
+- Migration `0022_onboarding` (schema only: `onboarding`, `practice_rfps`).
+
+## D-132 · 2026-09-25 · A practice RFP to learn by doing
+- **Why.** Reading about deciding, leading and approving teaches less than doing them, and nobody should practise on a live bid.
+- **What.** "Practice on a sample RFP" (the welcome, Today, ⌘K) makes a small made-up bid for that person only, at Triage with a decision package waiting on them: six questions, two gates, and two drafts built from the top library match for their question, citing it through a frozen retrieval snapshot like any draft. No model call. Starting over retires the old one. `lib/tour/practice.ts`.
+- **Learning by doing.** The Practice chapter asks the person to decide, set a lead, approve an answer and ask an expert, and the card turns from "Your turn:" to "Done:" as each lands.
+- **Scope.** `practice_rfps` records whose it is. Practice RFPs stay out of every shared view: other people's RFPs, Today and ⌘K, the rail counts, Insights, outcomes and win rate, outcome signals, the Library Inbox and its edit proposals, review cadence, retrieval and judge evals, CRM and intake matching, "last time", contract positions, freshness checks, the radar and agents (any tool naming one gets the usual not-found). `lib/tour/practice-scope.ts`. The owner sees theirs in their own RFPs, Today and ⌘K.
+- Nothing is written to live data except by a person pressing the button.
+
+## D-133 · 2026-09-25 · Getting started, onboarding on People, and an expert's first touch
+- **Getting started.** A short list on Today for writers and admins that ticks itself from what they've done: take the tour, practise, act on something on Today, approve an answer, ask an expert, and (super admins with sign-in on) invite someone. It hides when done or when closed, and waits while setup is incomplete. `lib/tour/checklist.ts`.
+- **People.** With sign-in on, a super admin sees a Getting started column on People: done, or how many steps are left.
+- **Experts.** A review or expert-question link (`/r/`) opens with one line on what's asked, that no account is needed and that nothing reaches the buyer, until it's answered.
+
+## D-134 · 2026-09-25 · "How do I…" in ⌘K
+- **What.** ⌘K matches 21 short help topics word by word as the person types (no model), each with a place to go or the tour card that shows it. A typed question with nothing close offers "Ask the app", which sends it to AI-TASK-030 (fast tier) with the topics as its only source. The answer names at most one topic and its "Show me"; a topic id it makes up is dropped. `lib/tour/help.ts`, `lib/tour/help-answer.ts`.
+- **Spend.** One fast call per question asked, only on Enter, under the usual ceiling.
+
 ## D-135 · 2026-09-25 · The app says "CRM", not "Zoho"
 - **Why.** Connor asked for tool-agnostic words, in case TSI moves to Salesforce or another CRM. Zoho is the CRM today.
 - **What a person reads.** Every label, help line, error and AI prompt says "CRM" or "the CRM": Settings › CRM, the header's CRM line, "CRM disposition" on Debrief, "Tracked in the CRM", "Close, passed before the CRM" on Intake, Submit › Export's CRM preview and CSV.

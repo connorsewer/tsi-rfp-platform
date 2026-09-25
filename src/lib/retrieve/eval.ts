@@ -4,6 +4,7 @@ import { rawClient } from "./fts";
 import { UNUSABLE_QUALITY, UNUSABLE_TRUST, searchContent } from "./search";
 import { poolCandidates, type CandidateFilters } from "./candidates";
 import { expansionText } from "./expand";
+import { notPracticeRaw } from "@/lib/tour/practice-scope";
 
 /**
  * D-080. The retrieval test: questions whose right answer is known, asked of the search, scored by
@@ -69,14 +70,14 @@ export function goldenFromAlternates(db: Db, max = 400): GoldenCase[] {
   return cases.sort((a, b) => hashOrder(a.id).localeCompare(hashOrder(b.id))).slice(0, max);
 }
 
-/** Approved answers and the usable entries they cite. Entries written from the answer itself are left out. */
+/** Approved answers and the usable entries they cite. Entries written from the answer itself are left out, and so are practice RFPs (D-132). */
 export function goldenFromApproved(db: Db, max = 400): GoldenCase[] {
   const usable = usableIds(db);
   const rows = rawClient(db)
     .prepare(
       `SELECT r.response_item_id AS id, q.requirement_text AS question, r.claims, r.source_content_item_ids AS sources
        FROM response_items r JOIN requirements q ON q.requirement_id = r.requirement_id
-       WHERE r.status IN ('approved', 'final')`,
+       WHERE r.status IN ('approved', 'final') AND ${notPracticeRaw("r.rfp_id")}`,
     )
     .all() as Array<{ id: string; question: string; claims: string; sources: string }>;
   const ownOf = rawClient(db).prepare(`SELECT content_item_id AS id FROM content_items WHERE origin = 'rfp_answer' AND origin_ref = ?`);

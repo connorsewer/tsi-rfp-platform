@@ -4,6 +4,7 @@ import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { agent_requests, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { checkedVersions } from "@/lib/governance/run";
 import { approveResponse } from "@/lib/review/states";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-079. An agent's ask for an act on the always-human list (AGENTS.md rule 12). The agent files
@@ -92,14 +93,15 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
   if (!summary) return { ok: false, error: "Say in one line what you are asking the person to do." };
   const open = db.select({ id: agent_requests.request_id }).from(agent_requests).where(and(eq(agent_requests.agent_name, input.agent_name), eq(agent_requests.status, "open"))).all();
   if (open.length >= MAX_OPEN_REQUESTS_PER_AGENT) return { ok: false, error: `This agent already has ${open.length} open requests. Wait for a person to work through them.` };
-  if (input.rfp_id && !db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()) {
+  // D-132: agents never see a practice RFP, so they can't ask about one.
+  if (input.rfp_id && !db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(and(eq(rfp_opportunities.rfp_id, input.rfp_id), notPractice(rfp_opportunities.rfp_id))).get()) {
     return { ok: false, error: `No RFP ${input.rfp_id}.` };
   }
   const object_ids = [...new Set(input.object_ids ?? [])];
   if (input.kind === "approve_answers") {
     if (!object_ids.length) return { ok: false, error: "List the answers (response_item_id) to approve." };
     if (object_ids.length > MAX_ANSWERS_PER_REQUEST) return { ok: false, error: `At most ${MAX_ANSWERS_PER_REQUEST} answers per request.` };
-    const found = db.select({ id: response_items.response_item_id, rfp_id: response_items.rfp_id }).from(response_items).where(inArray(response_items.response_item_id, object_ids)).all();
+    const found = db.select({ id: response_items.response_item_id, rfp_id: response_items.rfp_id }).from(response_items).where(and(inArray(response_items.response_item_id, object_ids), notPractice(response_items.rfp_id))).all();
     if (found.length !== object_ids.length) return { ok: false, error: "Some of those answers don't exist." };
     if (input.rfp_id && found.some((f) => f.rfp_id !== input.rfp_id)) return { ok: false, error: "Every answer must belong to that RFP." };
   }

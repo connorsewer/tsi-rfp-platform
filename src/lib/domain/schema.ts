@@ -79,6 +79,39 @@ export const sessions = sqliteTable(
   (t) => [index("sessions_person_idx").on(t.person_id)],
 );
 
+/**
+ * D-131. Where one person is in getting started: whether they've been welcomed, the tour step
+ * to pick up from, the chapters and page hints they've finished with. Keyed by actor id, so it
+ * follows a signed-in person to any device, and the demo actor has one when sign-in is off.
+ */
+export const onboarding = sqliteTable("onboarding", {
+  actor_id: text().primaryKey(),
+  welcomed_at: text(),
+  /** The last tour step opened and not finished, as the URL carries it: "flow.3.<rfp id>". */
+  tour_at: text(),
+  chapters_done: json<string[]>().notNull().default([]),
+  hints_seen: json<string[]>().notNull().default([]),
+  /** Getting started hidden before every step was done. */
+  checklist_hidden_at: text(),
+  updated_at: now().notNull(),
+});
+
+/**
+ * D-132. A practice RFP made for one person from the app. It stays out of Insights, CRM matching,
+ * outcomes, the library's learning and everyone else's lists. Starting over retires it and
+ * makes a new one; nothing is deleted.
+ */
+export const practice_rfps = sqliteTable(
+  "practice_rfps",
+  {
+    rfp_id: text().primaryKey(),
+    actor_id: text().notNull(),
+    created_at: now().notNull(),
+    retired_at: text(),
+  },
+  (t) => [index("practice_rfps_actor_idx").on(t.actor_id)],
+);
+
 export const domain_owners = sqliteTable("domain_owners", {
   domain_owner_id: uuid().primaryKey(),
   person_id: text().notNull().references(() => people.person_id),

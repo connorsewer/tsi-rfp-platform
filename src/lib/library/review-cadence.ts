@@ -5,6 +5,7 @@ import type { REVIEW_CADENCE } from "@/lib/domain/enums";
 import { answer_outcome_marks, content_items, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { coverFor } from "@/lib/people/directory";
 import { outOfDateRead } from "./staleness";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -133,6 +134,8 @@ function earlyRechecks(db: Db): Map<string, Array<{ at: string; why: string }>> 
     .from(answer_outcome_marks)
     .innerJoin(response_items, eq(response_items.response_item_id, answer_outcome_marks.response_item_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, answer_outcome_marks.rfp_id))
+    // D-132: a rework mark on a practice RFP never sends a library entry to recheck.
+    .where(notPractice(answer_outcome_marks.rfp_id))
     .orderBy(desc(answer_outcome_marks.marked_at))
     .all();
   const seen = new Set<string>();

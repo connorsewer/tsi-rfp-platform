@@ -19,6 +19,7 @@ import { me } from "@/lib/shell/me";
 import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } from "./account-actions";
 import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 import { filesByPerson } from "@/lib/people/files";
+import { onboardingProgress } from "@/lib/tour/checklist";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 
@@ -30,6 +31,19 @@ function subjectIn(domain: string, subject: string | null) {
   if (!subject) return label(domain);
   const prefix = `${label(domain)}:`;
   return subject.toLowerCase().startsWith(prefix.toLowerCase()) ? subject.slice(prefix.length).trim().replace(/^./, (c) => c.toUpperCase()) : subject;
+}
+
+/** "3 of 5", with what's left on hover; "Done" once every act is ticked. */
+function StartedCell({ progress }: { progress: { done: number; of: number; left: string[] } | null }) {
+  if (!progress) return <TableCell hide="3xl" numeric><span className="text-tertiary">—</span></TableCell>;
+  const finished = progress.done === progress.of;
+  return (
+    <TableCell hide="3xl" numeric>
+      <span className={finished ? "text-muted-foreground" : undefined} title={finished ? undefined : `Still to do: ${progress.left.join(", ")}`}>
+        {finished ? "Done" : `${progress.done} of ${progress.of}`}
+      </span>
+    </TableCell>
+  );
 }
 
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZONE });
@@ -47,6 +61,8 @@ export default async function PeoplePage() {
   // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
   const signed = await me();
   const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
+  // D-133: how far each signed-in person has got with getting started, so a nudge goes to the right person.
+  const started = accounts ? onboardingProgress(db) : null;
   const today = todayIso();
   const byDomain = Map.groupBy(areas, (a) => a.domain);
   const order = [...domains].sort((a, b) => label(a).localeCompare(label(b)));
@@ -204,6 +220,11 @@ export default async function PeoplePage() {
                   Sign-in
                 </TableHead>
               )}
+              {started && (
+                <TableHead hide="3xl" numeric className="w-32">
+                  Getting started
+                </TableHead>
+              )}
               <TableHead numeric className="w-60 @max-2xl:w-[55%]">
                 <span className="sr-only">Away</span>
               </TableHead>
@@ -232,6 +253,7 @@ export default async function PeoplePage() {
                     )}
                   </TableCell>
                 )}
+                {started && <StartedCell progress={started.get(p.person_id) ?? null} />}
                 <TableCell className="py-1 text-right">
                   {p.left ? (
                     <span className="pr-2.5 text-muted-foreground">Left</span>

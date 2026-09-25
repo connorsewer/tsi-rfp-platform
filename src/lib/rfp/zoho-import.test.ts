@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { bid_decisions, outcome_records, package_items, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
+import { bid_decisions, outcome_records, package_items, people, practice_rfps, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { funnel } from "@/lib/insights/leadership";
 import { bidLoad } from "@/lib/insights/team";
 import { winRate } from "@/lib/outcomes/outcomes";
@@ -240,6 +240,17 @@ describe("Zoho import", () => {
     applyZohoImport(db, file.rows, "nikki.parker", file.headers);
     expect(db.select().from(rfp_opportunities).all()).toHaveLength(1);
     expect(db.select().from(rfp_opportunities).get()).toMatchObject({ zoho_rfp_record_id: "900005", lifecycle_state: "owner_review" });
+  });
+
+  it("never matches a practice RFP, even by solicitation number or name (D-132)", async () => {
+    const { db, file } = await imported([{ ...ROWS[4], "RFP Number (Client ID)": "VT-26-9" }]);
+    const practice = db.insert(rfp_opportunities).values({ rfp_name: "Valley Transit Fines", issuer_name: "Valley Transit", solicitation_number: "vt 26 9" }).returning().get();
+    db.insert(practice_rfps).values({ rfp_id: practice.rfp_id, actor_id: "nikki.parker" }).run();
+    const plan = planZohoImport(db, file.rows, file.headers);
+    expect(plan.rows[0]).toMatchObject({ action: "new", rfp_id: null });
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, practice.rfp_id)).get()).toMatchObject({ zoho_rfp_record_id: null, lifecycle_state: practice.lifecycle_state });
+    expect(db.select().from(rfp_opportunities).all()).toHaveLength(2);
   });
 
   it("moves an RFP worked in the app forward when Zoho says it went out, then won (D-087)", async () => {

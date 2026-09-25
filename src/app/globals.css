@@ -261,6 +261,8 @@
   /* Depth */
   --shadow-raised: 0 1px 2px oklch(0.2 0.03 257 / 0.06);
   --shadow-overlay: 0 1px 2px oklch(0.2 0.03 257 / 0.06), 0 8px 24px -4px oklch(0.2 0.03 257 / 0.14);
+  /* D-131: the tour dims the page around the step it points at. */
+  --tour-dim: oklch(0.2 0.03 257 / 0.28);
 
   /* Motion */
   --dur-1: 120ms;
@@ -360,6 +362,7 @@
   /* Depth: shadows barely read on near-black, so each level also draws a hairline. */
   --shadow-raised: 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0.1 0.01 257 / 0.5);
   --shadow-overlay: 0 0 0 1px var(--gray-300), 0 8px 24px -4px oklch(0.1 0.01 257 / 0.6);
+  --tour-dim: oklch(0.05 0.01 257 / 0.55);
 
   /* Roles that aren't verdicts */
   --track: oklch(0.27 0.014 257);

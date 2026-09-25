@@ -1,3 +1,4 @@
+import { notPracticeRaw } from "@/lib/tour/practice-scope";
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
@@ -22,7 +23,7 @@ export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Dat
   const notLive = sql.join(NOT_LIVE.map((s) => sql`${s}`), sql`, `);
   return {
     today: (acts ?? openActs(db, actorId, now)).filter((a) => a.group !== "waiting").length,
-    rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive})`),
+    rfps: one(sql`select count(*) as n from rfp_opportunities where lifecycle_state not in (${notLive}) and ${sql.raw(notPracticeRaw("rfp_id"))}`),
     // Audit 2 SH-08: the same rule as the Intake page's "waiting on a person": no outcome recorded yet.
     intake: one(sql`select count(*) as n from intake_events where review_outcome is null`),
     // D-049: what the review page holds (review-queue.ts): sent back or stale, then usable answers nobody has reviewed.

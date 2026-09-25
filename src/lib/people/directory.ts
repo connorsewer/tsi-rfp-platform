@@ -4,6 +4,7 @@ import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
 import type { RfpLifecycleState, WorkflowEventType } from "@/lib/domain/enums";
 import { domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
+import { notPractice } from "@/lib/tour/practice-scope";
 
 /**
  * D-022. The SME directory as the subject-area-first list reads it: subject area, then
@@ -177,12 +178,13 @@ export function leaversWithWork(db: Db): LeaverWork[] {
       .select({ requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
       .from(requirements)
       .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
-      .where(and(eq(requirements.proposed_domain_owner_id, id), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE)))
+      // D-132: practice RFPs stay out of a leaver's work.
+      .where(and(eq(requirements.proposed_domain_owner_id, id), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
       .all();
     const sme = db
       .select({ id: sme_questions.sme_question_id })
       .from(sme_questions)
-      .where(and(eq(sme_questions.sme_person_id, id), notInArray(sme_questions.status, ["answered", "withdrawn"])))
+      .where(and(eq(sme_questions.sme_person_id, id), notInArray(sme_questions.status, ["answered", "withdrawn"]), notPractice(sme_questions.rfp_id)))
       .all().length;
     if (!questions.length && !sme) continue;
     // Their successor: whoever now covers the first area they held.

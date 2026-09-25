@@ -12,6 +12,7 @@ export function PaletteTrigger() {
       {/* Audit T-11: a phone gets the search too. */}
       <button
         type="button"
+        data-tour="search"
         onClick={() => setOpen(true)}
         aria-label="Search or jump to"
         className="inline-grid size-9 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring md:hidden"
@@ -20,6 +21,7 @@ export function PaletteTrigger() {
       </button>
       <button
         type="button"
+        data-tour="search"
         onClick={() => setOpen(true)}
         aria-keyshortcuts="Meta+K Control+K"
         className="hidden h-7 w-[240px] items-center gap-2 rounded-sm border border-border bg-surface-subtle px-2 text-table text-tertiary outline-none hover:border-border-strong focus-visible:focus-ring md:flex"

@@ -6,6 +6,7 @@ import { answer_outcome_marks, debriefs, outcome_records, requirements, rfp_oppo
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
 import { countedOutcomes, latestOutcomes, type CountedOutcome } from "./signals";
+import { notPractice } from "@/lib/tour/practice-scope";
 import { questionWords, sharedQuestions, similarity } from "./similar";
 import { proseText } from "@/lib/text/rich";
 
@@ -412,11 +413,11 @@ export interface WinRate {
   rate: number | null;
 }
 
-/** Portfolio-wide results from each RFP's latest outcome. */
+/** Portfolio-wide results from each RFP's latest outcome. D-132: practice RFPs stay out (`latestOutcomes`). */
 export function winRate(db: Db): WinRate {
   const outcomes = [...latestOutcomes(db).values()].filter((o) => o.final_outcome && o.final_outcome !== "unknown");
   const won = outcomes.filter((o) => o.final_outcome === "won").length;
   const lost = outcomes.filter((o) => o.final_outcome === "lost").length;
-  const debriefed = new Set(db.select({ rfp_id: debriefs.rfp_id }).from(debriefs).all().map((r) => r.rfp_id)).size;
+  const debriefed = new Set(db.select({ rfp_id: debriefs.rfp_id }).from(debriefs).where(notPractice(debriefs.rfp_id)).all().map((r) => r.rfp_id)).size;
   return { won, lost, other: outcomes.length - won - lost, debriefed, rate: won + lost > 0 ? won / (won + lost) : null };
 }

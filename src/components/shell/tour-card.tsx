@@ -1,24 +1,19 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { parseTour, TOUR_PARAM, TOUR_STEPS, tourHref } from "@/lib/tour/steps";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { chapter, chaptersFor, parseTour, walksSample, TOUR_PARAM, tourHref, tourValue } from "@/lib/tour/steps";
+import { practiceProgressAction, tourEndedAction, tourSeenAction } from "@/app/onboarding-actions";
+import { useShellState } from "./shell-state";
 import { scrollBehavior } from "@/lib/shell/motion";
 import { useKeys } from "./keymap";
+import { cn } from "@/lib/utils";
 
-/** Set when someone finishes the tour, ends it, or hides its invitation on Today; starting it doesn't count. */
+/** Before D-131 the browser kept whether the tour was done; the account keeps it now. Today reads the old flag once. */
 export const TOUR_SEEN_KEY = "tsi:tour-done";
-
-function markSeen() {
-  try {
-    localStorage.setItem(TOUR_SEEN_KEY, "1");
-  } catch {
-    // Private windows can refuse storage; the tour still works.
-  }
-}
 
 interface Box {
   top: number;
@@ -61,11 +56,15 @@ function useAnchor(selector: string | null): Box | null {
     let last: Box | null = null;
     let scrolled = false;
     const tick = () => {
-      const el = document.querySelector(selector);
+      // The first match on screen: a control can have a phone twin that is hidden on a desktop.
+      const el = [...document.querySelectorAll(selector)].find((x) => {
+        const r = x.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
       let next: Box | null = null;
       if (el) {
         const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) next = { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) };
+        next = { top: Math.round(r.top), left: Math.round(r.left), width: Math.round(r.width), height: Math.round(r.height) };
         if (next && !scrolled) {
           scrolled = true;
           // Off the bottom, or a stage tab scrolled out of a phone's stage bar.
@@ -90,26 +89,62 @@ function useAnchor(selector: string | null): Box | null {
 }
 
 /**
- * Flow review Phase 3 (FX-05), anchored in audit 2 (SH-09, P7). One step per page: a ring on what
- * the step is about and the card beside it, clear of the act bar. It shows only while the URL
- * carries the tour, so following any other link ends it; X or Esc ends it for good.
+ * Flow review Phase 3 (FX-05), anchored in audit 2 (SH-09, P7), in chapters with a spotlight since
+ * D-131. One step per page: the page dims around what the step is about and the card sits beside
+ * it, clear of the act bar. It shows only while the URL carries the tour, so following any other
+ * link ends it; X or Esc ends it and keeps the place, so "Take the tour" picks up there.
  */
 export function TourCard() {
   const params = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
+  const { onboarding } = useShellState();
   const tour = parseTour(params.get(TOUR_PARAM));
-  const step = tour ? TOUR_STEPS[tour.step] : null;
+  const ch = tour ? chapter(tour.chapter)! : null;
+  const step = tour && ch ? ch.steps[tour.step] : null;
+  const value = tour ? tourValue(tour) : null;
   const anchor = useAnchor(step?.anchor ?? null);
   const cardRef = useRef<HTMLElement>(null);
+  const nextRef = useRef<HTMLAnchorElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
-  const end = useCallback(() => {
-    markSeen();
+  // Practice (D-132): whether the act this card asks for is done yet. It checks while the card is up.
+  const task = step?.task ?? null;
+  const practiceRfp = tour?.chapter === "practice" ? tour.rfpId : null;
+  const [done, setDone] = useState<Partial<Record<string, boolean>>>({});
+  useEffect(() => {
+    if (!practiceRfp || !task) return;
+    let live = true;
+    const check = async () => {
+      const p = await practiceProgressAction(practiceRfp).catch(() => null);
+      if (live && p) setDone(p);
+    };
+    void check();
+    const t = window.setInterval(check, 2500);
+    return () => {
+      live = false;
+      window.clearInterval(t);
+    };
+  }, [practiceRfp, task]);
+
+  // Remember the place, so leaving and coming back picks up here.
+  useEffect(() => {
+    if (value) void tourSeenAction(value);
+  }, [value]);
+
+  // Each card takes focus on its Next, so Enter or the arrows carry on and a screen reader reads the step.
+  // A hidden card can't take focus, so this waits until the card has a place.
+  const placed = !!pos;
+  useEffect(() => {
+    if (value && placed) nextRef.current?.focus({ preventScroll: true });
+  }, [value, placed]);
+
+  const end = () => {
+    if (value) void tourEndedAction(value, false);
     const q = new URLSearchParams(params.toString());
     q.delete(TOUR_PARAM);
     router.replace(`${pathname}${q.size ? `?${q}` : ""}`, { scroll: false });
-  }, [params, pathname, router]);
+  };
 
   useLayoutEffect(() => {
     const card = cardRef.current;
@@ -118,61 +153,101 @@ export function TourCard() {
     place();
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
-  }, [anchor, tour?.step]);
+  }, [anchor, value]);
+
+  const last = !!tour && !!ch && tour.step === ch.steps.length - 1;
+  const back = tour && tour.step > 0 ? tourHref({ ...tour, step: tour.step - 1 }) : null;
+  const forward = tour && !last ? tourHref({ ...tour, step: tour.step + 1 }) : null;
+  // After a chapter's last card, the next chapter this person hasn't finished, if it needs no RFP or has this one.
+  const nextChapter =
+    tour && last
+      ? chaptersFor(onboarding.role).filter(walksSample).find((c) => c.key !== tour.chapter && !onboarding.chaptersDone.includes(c.key) && (!c.rfp || (tour.rfpId && tour.chapter !== "practice")))
+      : undefined;
 
   useKeys([{ keys: "escape", label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
+  useKeys(
+    [
+      { keys: "arrowright", label: "Next tour card", enabled: !!forward, run: () => void (forward && router.push(forward)) },
+      { keys: "arrowleft", label: "Previous tour card", enabled: !!back, run: () => void (back && router.push(back)) },
+    ],
+    { within: cardRef, group: "Tour" },
+  );
 
-  if (!tour || !step) return null;
-  const last = tour.step === TOUR_STEPS.length - 1;
-  const { rfpId } = tour;
+  if (!tour || !step || !ch) return null;
+  const finish = () => void tourEndedAction(tourValue(tour), true);
 
   return (
     <>
       {anchor && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-40 rounded-md ring-2 ring-activity ring-offset-2 ring-offset-background transition-[top,left,width,height] duration-(--dur-3) ease-(--ease-out-ui)"
+          // A card that asks for an act leaves the page undimmed: the person has work to do on it.
+          className={cn("pointer-events-none fixed z-40 rounded-md ring-2", !task && "shadow-[0_0_0_100vmax_var(--tour-dim)]", "ring-activity ring-offset-2 ring-offset-background transition-[top,left,width,height] duration-(--dur-3) ease-(--ease-out-ui)")}
           style={{ top: anchor.top, left: anchor.left, width: anchor.width, height: anchor.height }}
         />
       )}
       <aside
         ref={cardRef}
         aria-label="Tour"
+        aria-live="polite"
         style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
         className="fixed z-40 flex w-[340px] max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-overlay transition-[top,left] duration-(--dur-3) ease-(--ease-out-ui) max-sm:gap-1.5 max-sm:p-3"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-meta text-muted-foreground tabular-nums">
-            Tour · {tour.step + 1} of {TOUR_STEPS.length}
+          <span className="min-w-0 truncate text-meta text-muted-foreground tabular-nums">
+            {ch.title} · {tour.step + 1} of {ch.steps.length}
           </span>
-          <button type="button" onClick={end} aria-label="End the tour" className="-m-1.5 inline-grid size-7 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+          <button type="button" onClick={end} aria-label="End the tour" className="-m-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
             <X aria-hidden className="size-3.5" />
           </button>
         </div>
         <h2 className="text-body font-semibold">{step.title}</h2>
         <p className="text-table text-pretty text-muted-foreground">{step.body}</p>
+        {task && (
+          <p role="status" className="flex items-center gap-2 rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
+            <span
+              aria-hidden
+              className={done[task.key] ? "inline-grid size-4 shrink-0 place-items-center rounded-full bg-foreground text-background" : "size-4 shrink-0 rounded-full border border-border-strong"}
+            >
+              {done[task.key] && <Check className="size-3" strokeWidth={3} />}
+            </span>
+            <span className={done[task.key] ? "text-muted-foreground" : undefined}>
+              {done[task.key] ? "Done: " : "Your turn: "}
+              {task.label}
+            </span>
+          </p>
+        )}
         <div aria-hidden className="flex gap-1 pt-1">
-          {TOUR_STEPS.map((t, i) => (
-            <span key={t.title} className={i <= tour.step ? "h-0.5 flex-1 rounded-full bg-foreground" : "h-0.5 flex-1 rounded-full bg-border"} />
+          {ch.steps.map((t, i) => (
+            <span key={t.title + i} className={i <= tour.step ? "h-0.5 flex-1 rounded-full bg-foreground" : "h-0.5 flex-1 rounded-full bg-border"} />
           ))}
         </div>
-        <div className="flex items-center justify-between pt-1">
-          {tour.step > 0 ? (
-            <Link href={tourHref(tour.step - 1, rfpId)} className="inline-flex items-center gap-1 rounded-xs text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
+        <div className="flex items-center justify-between gap-3 pt-1">
+          {back ? (
+            <Link href={back} className="inline-flex items-center gap-1 rounded-xs text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
               <ArrowLeft aria-hidden className="size-3.5" />
               Back
+            </Link>
+          ) : last && nextChapter ? (
+            <Link href="/today" onClick={finish} className="rounded-xs text-table text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring">
+              Done for now
             </Link>
           ) : (
             <span />
           )}
-          {last ? (
-            <Link href="/today" onClick={markSeen} className={buttonVariants()}>
-              Finish
+          {forward ? (
+            <Link ref={nextRef} href={forward} className={buttonVariants()}>
+              Next: {ch.steps[tour.step + 1].title}
+              <ArrowRight aria-hidden className="size-3.5" />
+            </Link>
+          ) : nextChapter ? (
+            <Link ref={nextRef} href={tourHref({ chapter: nextChapter.key, step: 0, rfpId: nextChapter.rfp ? tour.rfpId : null })} onClick={finish} className={buttonVariants()}>
+              Next: {nextChapter.title}
+              <ArrowRight aria-hidden className="size-3.5" />
             </Link>
           ) : (
-            <Link href={tourHref(tour.step + 1, rfpId)} className={buttonVariants()}>
-              Next: {TOUR_STEPS[tour.step + 1].title}
-              <ArrowRight aria-hidden className="size-3.5" />
+            <Link ref={nextRef} href="/today" onClick={finish} className={buttonVariants()}>
+              Finish
             </Link>
           )}
         </div>

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import { content_items, practice_rfps, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import { recordOutcome } from "@/lib/export/submission";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { searchContent } from "@/lib/retrieve/search";
@@ -157,6 +157,25 @@ describe("trackRecord and winRate", () => {
     expect(trackRecordSummary(trackRecord(db, "missing"), "ARM")).toMatch(/No past outcome/);
 
     expect(winRate(db)).toEqual({ won: 1, lost: 1, other: 0, debriefed: 1, rate: 0.5 });
+  });
+});
+
+describe("D-132: practice RFPs", () => {
+  it("stay out of the win rate, similar bids and the outcome signals", () => {
+    const db = openDb(":memory:");
+    const cited = item(db, "Practice source", "We answer the phone.", "p");
+    const real = rfpWith(db, "SGI 2024 collections", "SGI", [{ sources: [] }]).rfp;
+    outcome(db, real.rfp_id, "lost", "Price");
+    const practice = rfpWith(db, "Practice: City of Fairview", "SGI", [{ sources: [cited.content_item_id] }]);
+    db.insert(practice_rfps).values({ rfp_id: practice.rfp.rfp_id, actor_id: "nikki.parker" }).run();
+    outcome(db, practice.rfp.rfp_id, "won");
+    recordDebrief(db, { rfp_id: practice.rfp.rfp_id, what_worked: "Everything.", recorded_by: "nikki.parker" });
+    markAnswer(db, { rfp_id: practice.rfp.rfp_id, requirement_id: practice.reqs[0].requirement_id, mark: "reuse", marked_by: "nikki.parker" });
+    const now = rfpWith(db, "SGI 2026 collections", "SGI", [{ sources: [] }]).rfp;
+
+    expect(winRate(db)).toEqual({ won: 0, lost: 1, other: 0, debriefed: 0, rate: 0 });
+    expect(trackRecord(db, now.rfp_id).lines.map((l) => l.rfp_id)).toEqual([real.rfp_id]);
+    expect(outcomeSignals(db).has(cited.content_item_id)).toBe(false);
   });
 });
 

@@ -14,6 +14,7 @@ import { outcomeNotesReaderTask } from "./outcome-notes-reader";
 import { responseConsistencyReaderTask } from "./response-consistency-reader";
 import { buyerQuestionProposerTask } from "./buyer-question-proposer";
 import { compliancePlacementTask } from "./compliance-placement";
+import { helpAnswererTask } from "./help-answerer";
 import { addendumAnswerReaderTask } from "./addendum-answer-reader";
 
 export {
@@ -33,6 +34,7 @@ export {
   responseConsistencyReaderTask,
   buyerQuestionProposerTask,
   compliancePlacementTask,
+  helpAnswererTask,
   addendumAnswerReaderTask,
 };
 
@@ -74,5 +76,6 @@ export const TASKS = {
   "AI-TASK-016": responseConsistencyReaderTask,
   "AI-TASK-017": buyerQuestionProposerTask,
   "AI-TASK-029": compliancePlacementTask,
+  "AI-TASK-030": helpAnswererTask,
   "AI-TASK-032": addendumAnswerReaderTask,
 } as const;

@@ -1,9 +1,10 @@
-import { desc, isNotNull } from "drizzle-orm";
+import { and, desc, isNotNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { response_items } from "@/lib/domain/schema";
 import { citationPairs } from "@/lib/draft/citation-check";
 import { answerSentences } from "@/lib/draft/sentences";
 import { frozenSourcesFor } from "@/lib/draft/sources";
+import { notPractice } from "@/lib/tour/practice-scope";
 import type { CandidatePair } from "./judge-labels";
 
 /**
@@ -13,7 +14,8 @@ import type { CandidatePair } from "./judge-labels";
  * every drafted answer, newest first, since an edit is a new set of sentences.
  */
 export function judgeCandidates(db: Db): { answers: number; candidates: CandidatePair[] } {
-  const items = db.select().from(response_items).where(isNotNull(response_items.retrieval_snapshot_id)).orderBy(desc(response_items.created_at)).all();
+  // D-132: practice RFPs stay out of the eval sample.
+  const items = db.select().from(response_items).where(and(isNotNull(response_items.retrieval_snapshot_id), notPractice(response_items.rfp_id))).orderBy(desc(response_items.created_at)).all();
   const candidates: CandidatePair[] = [];
   for (const item of items) {
     const frozen = frozenSourcesFor(db, item.retrieval_snapshot_id!);

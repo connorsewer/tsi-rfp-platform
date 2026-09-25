@@ -22,6 +22,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
@@ -262,7 +263,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
   // CRM-imported bids with no work here are pipeline, not a to-do list (crm-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
-  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !tracked.has(r.rfp_id));
+  // D-132: someone's practice RFP is on their Today only.
+  const hidden = hiddenPractice(db, viewer.ids);
+  const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !tracked.has(r.rfp_id) && !hidden.has(r.rfp_id));
   const rfpIds = rfps.map((r) => r.rfp_id);
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 
@@ -871,6 +874,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id)] as const));
   const personal = new Set<ActKind>(["draft_assigned", "agent_request"]);
   return drafts
+    .filter((d) => !d.rfpId || !hidden.has(d.rfpId))
     .map((d): Act => ({
       ...d,
       mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),

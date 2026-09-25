@@ -6,6 +6,7 @@ import { OUT_OF_CIRCULATION } from "@/lib/draft/library-used";
 import { countedBids } from "@/lib/outcomes/outcomes";
 import { entityForLine } from "@/lib/rfp/entity";
 import { WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
+import { notPractice } from "@/lib/tour/practice-scope";
 import { fitText, readFit, type FitHistory, type FitText, type PastQuestionnaire } from "./fit";
 
 /**
@@ -20,6 +21,8 @@ export function loadFitHistory(db: Db): FitHistory {
   const sent = db
     .select({ rfp_id: rfp_opportunities.rfp_id, line_of_business: rfp_opportunities.line_of_business, rfx_type: rfp_opportunities.rfx_type, lifecycle_state: rfp_opportunities.lifecycle_state })
     .from(rfp_opportunities)
+    // D-132: practice RFPs stay out (countedBids leaves them out too).
+    .where(notPractice(rfp_opportunities.rfp_id))
     .all()
     .filter((r) => WENT_OUT_STATES.has(r.lifecycle_state));
   return { bids: countedBids(db), questionnaires: questionnaires(db, sent) };
