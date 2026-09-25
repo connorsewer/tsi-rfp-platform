@@ -387,7 +387,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
   "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
-  "requirement.added", "requirement.edited", "requirement.removed", "required_artifact.added", "required_artifact.removed", "package_item.corrected",
+  "requirement.added", "requirement.edited", "requirement.removed", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
