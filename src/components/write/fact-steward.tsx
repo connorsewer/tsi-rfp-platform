@@ -52,7 +52,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
         <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
           <dt className="text-muted-foreground">Owner</dt>
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className={cn(!steward.owner && "text-gov-unverified")}>{steward.owner?.name ?? "No owner"}</span>
+            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
             <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it's checked">
               Change
             </button>
@@ -62,7 +62,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           <dt className="text-muted-foreground">Checked</dt>
           <dd>{checked}</dd>
           <dt className="text-muted-foreground">Next check</dt>
-          <dd className={cn(overdue && steward.owner && "text-gov-unverified")}>
+          <dd className={cn(overdue && steward.owner && "font-semibold")}>
             {overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
             <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>
           </dd>

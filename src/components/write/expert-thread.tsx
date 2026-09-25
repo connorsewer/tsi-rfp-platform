@@ -59,7 +59,7 @@ function ReviewItem({ review: r }: { review: AnswerReview }) {
       <p className="flex flex-wrap items-baseline gap-x-1.5">
         <span className="text-muted-foreground">Review</span>
         <span className="font-semibold text-foreground">{r.person}</span>
-        <span className={cn(r.attention ? "text-gov-unverified" : "text-muted-foreground")}>· {r.state}</span>
+        <span className={cn(r.attention ? "text-foreground" : "text-muted-foreground")}>· {r.state}</span>
         {r.older && <span className="text-muted-foreground">· on {r.older}</span>}
         <Link href={r.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
           Open

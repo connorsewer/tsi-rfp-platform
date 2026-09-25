@@ -95,7 +95,7 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
   return (
     <Frame>
       {link.state === "completed" && (
-        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-gov-supports-bg p-5">
+        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-surface-subtle p-5">
           <h2 className="text-title-sm font-semibold">
             Thanks, {firstName(reviewer)}. {firstName(requester)} sees this now.
           </h2>
@@ -272,7 +272,7 @@ function ExpertQuestion({ db, token, request, done }: { db: Db; token: string; r
   return (
     <Frame>
       {done && (
-        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-gov-supports-bg p-5">
+        <section role="status" className="flex flex-col gap-2 rounded-md border border-border bg-surface-subtle p-5">
           <h2 className="text-title-sm font-semibold">
             Thanks, {who}. {firstName(requester)} sees your answer now.
           </h2>

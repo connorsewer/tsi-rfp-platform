@@ -31,7 +31,7 @@ const helper = createColumnHelper<typeof features, PortfolioRow>();
  * widened on purpose, so they keep their width and the frame scrolls.
  */
 const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?: string }> = {
-  priority: { w: "w-[104px]" },
+  priority: { w: "w-[128px]" },
   name: { w: "w-auto" },
   owner: { w: "w-[120px]", hide: "4xl" },
   state: { w: "w-[160px]" },

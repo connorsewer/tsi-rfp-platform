@@ -1,6 +1,7 @@
 "use client";
 
 import { Optional } from "@/components/tsi/form-field";
+import { count } from "@/lib/format/count";
 import { monthDay } from "@/lib/format/date";
 import { Copy, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
@@ -472,7 +473,7 @@ export function LibraryUsedView({
                   </button>
                   <span className="block truncate text-meta text-muted-foreground">
                     {label(r.content_type)} · version {r.version}
-                    {r.usage_count ? ` · used in ${r.usage_count} RFPs` : ""}
+                    {r.usage_count ? ` · used in ${count(r.usage_count, "RFP")}` : ""}
                   </span>
                 </TableCell>
                 <TableCell top className="max-w-0">

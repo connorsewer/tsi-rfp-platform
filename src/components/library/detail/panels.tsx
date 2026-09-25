@@ -319,7 +319,7 @@ export function ReviewsPanel({ ledger, roster, verdicts = [] }: { ledger: Ledger
             {verdicts.map((v) => (
               <li key={v.review_id} className="flex flex-wrap items-baseline gap-x-3 px-3.5 py-3 text-table">
                 <span className="min-w-0 flex-1 whitespace-pre-wrap">{verdictLine(v)}</span>
-                {!v.settled && <span className="text-meta text-gov-unverified">Waiting for the owner</span>}
+                {!v.settled && <span className="text-meta text-muted-foreground">Waiting for the owner</span>}
                 <time dateTime={v.at} className="text-meta text-tertiary tabular-nums">
                   {dateTime(v.at)}
                 </time>

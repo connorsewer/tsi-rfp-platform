@@ -25,7 +25,7 @@ export function gettingStarted(db: Db, who: { actorId: string; role: Role }, sta
   const practice = opts.practiceHref ?? `${TOUR_START}&chapter=practice`;
   const items: ChecklistItem[] = [
     { key: "tour", label: "Take the two-minute tour", done: state.chaptersDone.includes("flow"), href: `${TOUR_START}&chapter=flow` },
-    { key: "practice", label: "Practise on a sample RFP", done: practised, href: practice },
+    { key: "practice", label: "Practice on a sample RFP", done: practised, href: practice },
     { key: "act", label: "Clear an item on Today", done: acted, href: "/today" },
     { key: "approve", label: "Approve an answer", done: did(["response_item.approved"]), href: practised ? practice : "/today" },
     { key: "ask", label: "Ask an expert a question", done: did(["sme_question.dispatch_approved"]), href: practised ? practice : "/today" },

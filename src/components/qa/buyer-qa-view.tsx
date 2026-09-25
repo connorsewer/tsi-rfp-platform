@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { CHECKBOX, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { SectionHeading } from "@/components/tsi/page-header";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { AddendumLogRow, BuyerQa, BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
@@ -69,10 +70,9 @@ function Composer({ rfpId, ask, about }: { rfpId: string; ask: Act; about: Array
             className="w-64 max-w-full"
           />
         )}
-        <Button type="submit" size="sm" disabled={!text.trim() || pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <SubmitButton missing={text.trim() ? null : "Write the question first."} pending={pending} keys={null} primary={false} className="h-7 px-2.5">
           Save question
-        </Button>
+        </SubmitButton>
         {error && (
           <span role="alert" className="text-table text-gov-contradicts">
             {error}
@@ -95,8 +95,7 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
           <input type="hidden" name="id" value={q.buyer_question_id} />
           <Textarea name="question" aria-label={`Edit the question${q.label ? ` about ${q.label}` : ""}`} defaultValue={q.question_text} autoFocus className="min-h-20" />
           <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={edit.pending} aria-busy={edit.pending}>
-              {edit.pending && <Spinner />}
+            <Button type="submit" size="sm" pending={edit.pending}>
               Save
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
@@ -114,8 +113,7 @@ function DraftRow({ rfpId, q, acts }: { rfpId: string; q: BuyerQuestionRow; acts
             </Button>
             <form action={(fd) => drop.run(fd, setError)}>
               <input type="hidden" name="id" value={q.buyer_question_id} />
-              <Button type="submit" size="xs" variant="ghost" disabled={drop.pending} aria-busy={drop.pending}>
-                {drop.pending && <Spinner />}
+              <Button type="submit" size="xs" variant="ghost" pending={drop.pending}>
                 Drop
               </Button>
             </form>
@@ -160,8 +158,7 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
             </label>
           )}
           <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={answer.pending} aria-busy={answer.pending}>
-              {answer.pending && <Spinner />}
+            <Button type="submit" size="sm" pending={answer.pending}>
               Record answer
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
@@ -177,8 +174,7 @@ function SentRow({ rfpId, q, acts, sources, day }: { rfpId: string; q: BuyerQues
           </Button>
           <form action={(fd) => drop.run(fd, setError)}>
             <input type="hidden" name="id" value={q.buyer_question_id} />
-            <Button type="submit" size="xs" variant="ghost" disabled={drop.pending} aria-busy={drop.pending}>
-              {drop.pending && <Spinner />}
+            <Button type="submit" size="xs" variant="ghost" pending={drop.pending}>
               Drop
             </Button>
           </form>
@@ -202,8 +198,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
           <input type="hidden" name="key" value={s.key} />
           <Textarea name="question" aria-label={`Edit the suggested question${s.label ? ` about ${s.label}` : ""}`} defaultValue={s.question} autoFocus className="min-h-20" />
           <div className="flex items-center gap-2">
-            <Button type="submit" size="sm" disabled={keep.pending} aria-busy={keep.pending}>
-              {keep.pending && <Spinner />}
+            <Button type="submit" size="sm" pending={keep.pending}>
               Add to send
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
@@ -219,8 +214,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
           <div className="-ml-2 flex items-center gap-1 text-meta">
             <form action={(fd) => keep.run(fd, setError)}>
               <input type="hidden" name="key" value={s.key} />
-              <Button type="submit" size="xs" variant="ghost" disabled={keep.pending} aria-busy={keep.pending}>
-                {keep.pending && <Spinner />}
+              <Button type="submit" size="xs" variant="ghost" pending={keep.pending}>
                 Add
               </Button>
             </form>
@@ -229,8 +223,7 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
             </Button>
             <form action={(fd) => drop.run(fd, setError)}>
               <input type="hidden" name="key" value={s.key} />
-              <Button type="submit" size="xs" variant="ghost" disabled={drop.pending} aria-busy={drop.pending}>
-                {drop.pending && <Spinner />}
+              <Button type="submit" size="xs" variant="ghost" pending={drop.pending}>
                 Drop
               </Button>
             </form>
@@ -286,8 +279,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
         </p>
         {sendBack}
         <div className="-ml-2 flex items-center gap-1 text-meta">
-          <Button type="submit" size="xs" variant="ghost" disabled={record.pending} aria-busy={record.pending}>
-            {record.pending && <Spinner />}
+          <Button type="submit" size="xs" variant="ghost" pending={record.pending}>
             Record
           </Button>
           {editing ? (
@@ -299,8 +291,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
               Edit
             </Button>
           )}
-          <Button type="submit" size="xs" variant="ghost" formAction={(fd) => drop.run(fd, setError)} disabled={drop.pending} aria-busy={drop.pending}>
-            {drop.pending && <Spinner />}
+          <Button type="submit" size="xs" variant="ghost" formAction={(fd) => drop.run(fd, setError)} pending={drop.pending}>
             Drop
           </Button>
           {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
@@ -444,8 +435,7 @@ export function BuyerQaView({
                   {qa.drafts.map((q) => (
                     <input key={q.buyer_question_id} type="hidden" name="id" value={q.buyer_question_id} />
                   ))}
-                  <Button type="submit" size="sm" disabled={sent.pending} aria-busy={sent.pending}>
-                    {sent.pending && <Spinner />}
+                  <Button type="submit" size="sm" pending={sent.pending}>
                     {qa.drafts.length === 1 ? "Mark sent" : `Mark ${qa.drafts.length} sent`}
                   </Button>
                 </form>

@@ -14,6 +14,9 @@ import { useShellState } from "./shell-state";
  */
 type Crumb = { label: string; href: string; last: boolean };
 
+/** Library segments with no page of their own: /content/changes and /content/[id]/compare 404. */
+const NO_PAGE = new Set(["changes", "compare"]);
+
 /**
  * Audit RF-10: inside an RFP the crumb names the stage as the stage bar does, then the view when
  * the stage has more than one ("Draft › Library used", "The RFP › Fields").
@@ -53,6 +56,9 @@ export function Breadcrumb() {
           : null
         : ((inContent && i > 0 ? CONTENT_SEGMENT_LABELS[segment] : undefined) ?? SEGMENT_LABELS[segment]);
     if (!label) return [];
+    // "Compare" and "Changes from Word" have no page of their own: they name the page you're on, so they aren't links.
+    const noPage = inContent && NO_PAGE.has(segment) && i === segments.length - 2;
+    if (noPage) return [{ label, href: pathname, last: true }];
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });
   if (inRfp && !settings) crumbs.push(...rfpPlace(`/rfps/${segments[1]}`, segments.slice(2), search));

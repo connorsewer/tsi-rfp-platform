@@ -37,7 +37,7 @@ export default function CrmSettingsPage() {
         meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"}
       />
       <div>
-        <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from Zoho, the CRM, as Excel and choose it here. You see what it would do before anything is written.">
+        <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from the CRM as Excel and choose it here. You see what it would do before anything is written.">
           <div className="grid gap-x-10 gap-y-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <CrmImportForm />
             <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">
