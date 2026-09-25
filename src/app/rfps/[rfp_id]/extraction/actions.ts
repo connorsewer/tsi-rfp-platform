@@ -1,5 +1,6 @@
 "use server";
 
+import { acting } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
@@ -25,7 +26,7 @@ export async function startExtraction(rfp_id: string): Promise<ExtractActionResu
 export async function confirmExtractedField(rfp_id: string, formData: FormData): Promise<ExtractActionResult> {
   const extracted_field_id = String(formData.get("extracted_field_id") ?? "");
   const human_value = String(formData.get("human_value") ?? "");
-  const confirmed_by = String(formData.get("confirmed_by") ?? "");
+  const confirmed_by = await acting();
   if (!human_value.trim()) return { ok: false, message: "Enter the value you are confirming." };
 
   const result = confirmField(getDb(), { extracted_field_id, human_value, confirmed_by });

@@ -6,7 +6,7 @@ import * as E from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 import { markAnswer, recordDebrief } from "@/lib/outcomes/outcomes";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 export interface DebriefActionResult {
   ok: boolean;
@@ -23,7 +23,7 @@ export async function submitDebrief(rfp_id: string, formData: FormData): Promise
     what_worked: text(formData, "what_worked"),
     what_to_change: text(formData, "what_to_change"),
     awarded_to: text(formData, "awarded_to"),
-    recorded_by: DEMO_ACTOR_ID,
+    recorded_by: (await acting()),
   });
   if (!result.ok) return { ok: false, message: result.error };
   void readLossOnRecord(db, gateway, rfp_id);
@@ -40,7 +40,7 @@ export async function submitAnswerMark(rfp_id: string, formData: FormData): Prom
     requirement_id: text(formData, "requirement_id"),
     mark: mark as (typeof E.ANSWER_OUTCOME_MARK)[number],
     note: text(formData, "note"),
-    marked_by: DEMO_ACTOR_ID,
+    marked_by: (await acting()),
   });
   if (!result.ok) return { ok: false, message: result.error };
   revalidatePath(`/rfps/${rfp_id}`, "layout");

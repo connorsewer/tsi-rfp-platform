@@ -12,7 +12,7 @@ import { lobLabel, lobText, shortDate, topicLabel, typeLabel } from "@/component
 import { getDb } from "@/lib/domain/db";
 import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { suggestOwner } from "@/lib/library/owner-suggest";
 import { openVerdict, verdictsFor } from "@/lib/library/expert-verdicts";
@@ -76,6 +76,7 @@ function emptyLine(sources: number, usage: number, reviews: number): string | nu
 
 /** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page since audit 2 P5. */
 export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
+  const signed = await me();
   const { id } = await params;
   const db = getDb();
   const detail = loadContentDetail(db, id);
@@ -132,7 +133,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               contentItemId={item.content_item_id}
               title={item.title}
               trustStatus={item.trust_status}
-              actorName={actorName(DEMO_ACTOR_ID)}
+              actorName={signed.name}
               historyCount={ledger.length}
               checks={beforeApprove(db, item.content_item_id)}
               action={recordTrustDecision}

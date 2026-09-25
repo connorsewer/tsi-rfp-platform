@@ -362,4 +362,24 @@ describe("doneToday", () => {
     expect(done.map((d) => d.title)).toEqual(["Assigned an owner and lead", "Confirmed page limit"]);
     expect(done[0].objectLabel).toBe("SGI RFP 26-26");
   });
+
+  it("narrows to a signed-in person's own acts with Mine, and keeps the upkeep for keepers (D-089)", () => {
+    const { db, sgi } = seed();
+    const maya = db.insert(S.people).values({ name: "Maya Chen" }).returning().get();
+    const viewer = { ids: [maya.person_id, "maya.chen"], keeper: false };
+    // Nothing is Maya's until she leads an RFP or owns a question.
+    expect(openActs(db, viewer, NOW).filter((a) => a.mine)).toEqual([]);
+    db.update(S.rfp_opportunities).set({ rfp_lead_id: maya.person_id }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    db.insert(S.requirements).values({ rfp_id: sgi.rfp_id, requirement_text: "Describe your escalation path.", normalized_requirement: "escalation", category: "service", kind: "question", ordinal: 98, proposed_domain_owner_id: maya.person_id }).run();
+    const acts = openActs(db, viewer, NOW);
+    const mine = acts.filter((a) => a.mine);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((a) => a.rfpId === sgi.rfp_id)).toBe(true);
+    expect(acts.some((a) => a.kind === "draft_assigned" && a.mine)).toBe(true);
+    // The keeper's upkeep (directory gaps, freshness) is a keeper's alone.
+    expect(acts.some((a) => a.kind === "directory_gaps")).toBe(false);
+    // The team queue reads as before.
+    expect(openActs(db, NIKKI, NOW).map((a) => a.id)).toEqual(openActs(db, { ids: [NIKKI], keeper: true }, NOW).map((a) => a.id));
+  });
+
 });

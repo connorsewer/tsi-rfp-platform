@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/review/states";
+import { acting } from "@/lib/shell/me";
+import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { readSmeReply } from "@/lib/review/sme-check";
@@ -35,13 +35,24 @@ export async function saveEdit(rfp_id: string, formData: FormData): Promise<Revi
   const result = editResponse(db, {
     response_item_id: field(formData, "response_item_id"),
     response_text: String(formData.get("response_text") ?? ""),
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
   });
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
   // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence.
   checkInBackground(db, gateway, result.response_item.response_item_id);
   return { ok: true, message: `Saved as version ${result.response_item.version}. Checking the new words now.` };
+}
+
+/** Backlog M7: an older version's words, saved as the next version and checked like any edit. */
+export async function restoreAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const db = getDb();
+  const result = restoreVersion(db, { response_item_id: field(formData, "response_item_id"), actor_id: (await acting()) });
+  refresh(rfp_id);
+  if (!result.ok) return { ok: false, message: result.error };
+  checkInBackground(db, gateway, result.response_item.response_item_id);
+  const { version, change_history } = result.response_item;
+  return { ok: true, message: `Version ${change_history.at(-1)?.from_version} restored as version ${version}. Checking it now.` };
 }
 
 /** No draft yet: the person's own words become version 1. */
@@ -51,7 +62,7 @@ export async function writeAnswer(rfp_id: string, formData: FormData): Promise<R
     rfp_id,
     requirement_id: field(formData, "requirement_id"),
     response_text: String(formData.get("response_text") ?? ""),
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
   });
   refresh(rfp_id);
   if (!result.ok) return { ok: false, message: result.error };
@@ -74,7 +85,7 @@ export async function approveAnswer(rfp_id: string, formData: FormData): Promise
   }
   const result = approveResponse(db, {
     response_item_id,
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
     override_reason: field(formData, "override_reason") || undefined,
   });
   refresh(rfp_id);
@@ -84,7 +95,7 @@ export async function approveAnswer(rfp_id: string, formData: FormData): Promise
 export async function sendAnswerBack(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
   const result = sendBack(getDb(), {
     response_item_id: field(formData, "response_item_id"),
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
     reason: field(formData, "reason"),
   });
   refresh(rfp_id);
@@ -132,14 +143,14 @@ export async function approveQuestionDispatch(rfp_id: string, formData: FormData
   const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
   if (!existing) return { ok: false, message: "No such question." };
   if (existing.status === "pending_dispatch_approval") {
-    const approved = approveDispatch(db, { sme_question_id, approved_by: DEMO_ACTOR_ID, sme_person_id: String(formData.get("sme_person_id") ?? "") || null });
+    const approved = approveDispatch(db, { sme_question_id, approved_by: (await acting()), sme_person_id: String(formData.get("sme_person_id") ?? "") || null });
     if (!approved.ok) return { ok: false, message: approved.error };
   } else if (existing.status === "answered" || existing.status === "withdrawn") {
     return { ok: false, message: `This question is ${existing.status}. It needs no link.` };
   }
   const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get()!;
   if (!q.sme_person_id) return { ok: false, message: "Choose who to ask first." };
-  const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: DEMO_ACTOR_ID, requested_action: q.subject, due_at: q.due_at });
+  const link = createReviewRequest(db, { target_type: "sme_question", target_id: q.sme_question_id, reviewer_person_id: q.sme_person_id, requested_by: (await acting()), requested_action: q.subject, due_at: q.due_at });
   refresh(rfp_id);
   if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
   return { ok: true, message: "Link made. Nothing was sent: paste it into your own email or text.", path: link.path, expires_at: link.request.expires_at };
@@ -152,7 +163,7 @@ export async function recordQuestionAnswer(rfp_id: string, formData: FormData): 
   // D-037: Jev reads the reply against the question and the linked draft before it is recorded.
   const question = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
   const reply_read = question && answer_text.trim() ? await readSmeReply(db, gateway, question, answer_text, `sme-reply-${sme_question_id}-${Date.now()}`) : null;
-  const result = recordAnswer(db, { sme_question_id, answer_text, actor_id: DEMO_ACTOR_ID, reply_read });
+  const result = recordAnswer(db, { sme_question_id, answer_text, actor_id: (await acting()), reply_read });
   refresh(rfp_id);
   return result.ok ? { ok: true, message: "Answer recorded." } : { ok: false, message: result.error };
 }

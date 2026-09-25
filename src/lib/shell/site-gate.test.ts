@@ -9,6 +9,12 @@ describe("checkSiteGate", () => {
     expect(checkSiteGate("/today", null, "")).toBe("open");
   });
 
+  it("leaves only the exact healthcheck path open", () => {
+    expect(checkSiteGate("/api/health", null, "s3cret")).toBe("open");
+    expect(checkSiteGate("/api/health/more", null, "s3cret")).toBe("challenge");
+    expect(checkSiteGate("/api/healthz", null, "s3cret")).toBe("challenge");
+  });
+
   it("challenges a request without credentials", () => {
     expect(checkSiteGate("/today", null, "s3cret")).toBe("challenge");
     expect(checkSiteGate("/today", "Bearer x", "s3cret")).toBe("challenge");

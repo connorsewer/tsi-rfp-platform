@@ -12,8 +12,15 @@ import { getDb } from "@/lib/domain/db";
 import { directoryView, isAway } from "@/lib/people/directory";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { SignInCell } from "@/components/people/sign-in-cell";
+import { accountsByPerson } from "@/lib/auth/accounts";
+import { signInOn } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
+import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } from "./account-actions";
 import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 import { filesByPerson } from "@/lib/people/files";
+
+const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -33,10 +40,13 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZO
  * owner or backup to change them, a name to edit the person, the row menu to rename or remove
  * an area. The SME import still seeds it; gaps are named here and on Today.
  */
-export default function PeoplePage() {
+export default async function PeoplePage() {
   const db = getDb();
   const { areas, people, domains } = directoryView(db);
   const files = filesByPerson(db, people);
+  // D-089. Who can sign in, and as what: shown once sign-in is on, to super admins.
+  const signed = await me();
+  const accounts = signInOn() && signed.role === "super_admin" ? accountsByPerson(db) : null;
   const today = todayIso();
   const byDomain = Map.groupBy(areas, (a) => a.domain);
   const order = [...domains].sort((a, b) => label(a).localeCompare(label(b)));
@@ -189,6 +199,11 @@ export default function PeoplePage() {
               <TableHead hide="2xl" numeric className="w-20">
                 Backs up
               </TableHead>
+              {accounts && (
+                <TableHead hide="2xl" className="w-44 text-right">
+                  Sign-in
+                </TableHead>
+              )}
               <TableHead numeric className="w-60 @max-2xl:w-[55%]">
                 <span className="sr-only">Away</span>
               </TableHead>
@@ -208,6 +223,15 @@ export default function PeoplePage() {
                 </TableCell>
                 <TableCell hide="2xl" numeric>{p.owns || <span className="text-tertiary">0</span>}</TableCell>
                 <TableCell hide="2xl" numeric>{p.backs || <span className="text-tertiary">0</span>}</TableCell>
+                {accounts && (
+                  <TableCell hide="2xl" className="max-w-0 py-1 text-right">
+                    {p.left && !accounts.get(p.person_id) ? (
+                      <span className="text-tertiary">—</span>
+                    ) : (
+                      <SignInCell personId={p.person_id} name={p.name} email={p.email} account={accounts.get(p.person_id) ?? null} isSelf={p.person_id === signed.personId} acts={SIGN_IN_ACTS} />
+                    )}
+                  </TableCell>
+                )}
                 <TableCell className="py-1 text-right">
                   {p.left ? (
                     <span className="pr-2.5 text-muted-foreground">Left</span>

@@ -10,11 +10,14 @@ import { Avatar } from "@/components/tsi/avatar";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { NAV_GROUPS, type NavItem, type RailCountKey } from "./nav";
 import type { Density } from "./prefs";
+import { PersonMenu } from "./person-menu";
 import { ThemeMenu } from "./theme-menu";
 
 export interface RailProps {
   counts: Record<RailCountKey, number>;
   actorName: string;
+  /** D-089. Present when each person signs in: their role, and the act that signs them out. */
+  account?: { role: string; signOut: () => Promise<void> };
   collapsed: boolean;
   density: Density;
   onToggleCollapsed?: () => void;
@@ -31,7 +34,7 @@ function isActive(item: NavItem, pathname: string, search: string) {
 }
 
 /** docs/ui/pages/shell.md Rail: light, 224 px, collapses to 52 px with [. */
-export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
+export function Rail({ counts, actorName, account, collapsed, density, onToggleCollapsed, onToggleDensity, onNavigate, inSheet }: RailProps) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const narrow = collapsed && !inSheet;
@@ -106,9 +109,15 @@ export function Rail({ counts, actorName, collapsed, density, onToggleCollapsed,
       </nav>
 
       <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-xs text-muted-foreground", narrow && "flex-col px-0")}>
-        <Avatar name={actorName} size="md" decorative />
-        {!narrow && <span className="min-w-0 flex-1 truncate" title="Every act you record names you">{actorName}</span>}
-        {narrow && <span className="sr-only">Signed in as {actorName}</span>}
+        {account ? (
+          <PersonMenu name={actorName} role={account.role} narrow={narrow} signOut={account.signOut} />
+        ) : (
+          <>
+            <Avatar name={actorName} size="md" decorative />
+            {!narrow && <span className="min-w-0 flex-1 truncate" title="Every act you record names you">{actorName}</span>}
+            {narrow && <span className="sr-only">Signed in as {actorName}</span>}
+          </>
+        )}
         <div className={cn("flex items-center", narrow && "flex-col gap-2")}>
           <ThemeMenu />
           {onToggleDensity && (

@@ -31,6 +31,41 @@ export const people = sqliteTable("people", {
   created_at: now().notNull(),
 });
 
+/**
+ * D-089. A person who can sign in. Only digests are kept: of the password (scrypt) and of the
+ * one-time invite link, which is shown once like a review link. `actor_id` is the `first.last` id
+ * recorded on everything they do, so Nikki's account keeps the history already filed under hers.
+ */
+export const accounts = sqliteTable("accounts", {
+  person_id: text().primaryKey().references(() => people.person_id),
+  actor_id: text().notNull().unique(),
+  role: text({ enum: E.ACCOUNT_ROLE }).notNull(),
+  password_hash: text(),
+  password_set_at: text(),
+  invite_hash: text().unique(),
+  invite_expires_at: text(),
+  invited_by: text(),
+  created_at: now().notNull(),
+  turned_off_at: text(),
+  last_sign_in_at: text(),
+});
+
+/** D-089. A signed-in browser. The cookie holds a random token; only its sha256 is kept. */
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    session_hash: text().primaryKey(),
+    person_id: text()
+      .notNull()
+      .references(() => accounts.person_id),
+    created_at: now().notNull(),
+    expires_at: text().notNull(),
+    last_seen_at: text().notNull(),
+    revoked_at: text(),
+  },
+  (t) => [index("sessions_person_idx").on(t.person_id)],
+);
+
 export const domain_owners = sqliteTable("domain_owners", {
   domain_owner_id: uuid().primaryKey(),
   person_id: text().notNull().references(() => people.person_id),

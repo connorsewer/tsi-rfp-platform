@@ -112,7 +112,8 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
     actor_id,
     correlation_id: `export-${rfp_id}`,
     related_object_type: "export_file",
-    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, key },
+    // Backlog M6: the answer versions this file carries, so "Start from last time" reuses what went out.
+    metadata: { path: path.relative(process.cwd(), file), approved_count: rows.length, not_yet_approved_count: open.length, key, response_item_ids: rows.map((r) => r.answer.response_item_id) },
   });
   return file;
 }

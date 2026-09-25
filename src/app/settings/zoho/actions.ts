@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { applyZohoImport, planZohoImport, readZohoExport, type ZohoPlan } from "@/lib/rfp/zoho-import";
 
 /** What the preview shows: the plan without each record's full row. */
@@ -36,7 +36,7 @@ export async function previewZohoImport(formData: FormData): Promise<{ ok: true;
 export async function runZohoImport(formData: FormData): Promise<{ ok: boolean; message: string }> {
   try {
     const { rows, headers } = await read(formData);
-    const r = applyZohoImport(getDb(), rows, DEMO_ACTOR_ID, headers);
+    const r = applyZohoImport(getDb(), rows, (await acting()), headers);
     for (const path of ["/rfps", "/insights", "/today", "/settings/zoho"]) revalidatePath(path);
     const parts = [
       r.created && `${r.created} added`,

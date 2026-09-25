@@ -6,7 +6,7 @@ import * as E from "@/lib/domain/enums";
 import { authorizeSubmission, confirmNoArtifacts, recordOutcome, recordReceipt, resolveOutcomeMismatch, type Result } from "@/lib/export/submission";
 import { signOffFinalQa, startFinalQa, type FinalQaResult } from "@/lib/export/final-qa";
 import { confirmInstruction } from "@/lib/export/compliance-matrix";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 
@@ -34,14 +34,14 @@ const fromQa = (r: FinalQaResult): Result<FinalQaResult & { ok: true }> => (r.ok
 
 /** Final QA, start: allowed once every question is approved. Moves the RFP to final_qa. */
 export async function submitStartFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  return finish(rfp_id, fromQa(startFinalQa(getDb(), { rfp_id, started_by: DEMO_ACTOR_ID, note: text(formData, "note") })), () => "Final QA started. The RFP is in final QA.");
+  return finish(rfp_id, fromQa(startFinalQa(getDb(), { rfp_id, started_by: (await acting()), note: text(formData, "note") })), () => "Final QA started. The RFP is in final QA.");
 }
 
 /** Final QA, sign-off with a note. The RFP stays at final_qa until the submission is authorized. */
 export async function submitSignOffFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
   const note = text(formData, "note");
   if (!note) return { ok: false, message: "Say what final QA checked." };
-  return finish(rfp_id, fromQa(signOffFinalQa(getDb(), { rfp_id, signed_off_by: DEMO_ACTOR_ID, note })), () => "Final QA signed off. Authorizing the submission is next.");
+  return finish(rfp_id, fromQa(signOffFinalQa(getDb(), { rfp_id, signed_off_by: (await acting()), note })), () => "Final QA signed off. Authorizing the submission is next.");
 }
 
 /** submit.md "Authorize the submission". Records who said go, for this exact package. Nothing is sent. */
@@ -55,7 +55,7 @@ export async function submitAuthorization(rfp_id: string, formData: FormData): P
     rfp_id,
     authorizeSubmission(getDb(), {
       rfp_id,
-      authorized_by: DEMO_ACTOR_ID,
+      authorized_by: (await acting()),
       submission_method,
       conditions: lines(formData.get("conditions")),
       package_version: text(formData, "package_version") || "v1",
@@ -75,7 +75,7 @@ export async function submitReceipt(rfp_id: string, formData: FormData): Promise
     rfp_id,
     recordReceipt(getDb(), {
       rfp_id,
-      submitted_by: DEMO_ACTOR_ID,
+      submitted_by: (await acting()),
       submission_method,
       confirmation_type,
       confirmation_identifier: text(formData, "confirmation_identifier"),
@@ -96,7 +96,7 @@ export async function submitOutcome(rfp_id: string, formData: FormData): Promise
       deal_status: text(formData, "deal_status") || null,
       final_outcome,
       outcome_reason: text(formData, "outcome_reason"),
-      confirmed_by: DEMO_ACTOR_ID,
+      confirmed_by: (await acting()),
       client_feedback: text(formData, "client_feedback"),
     }),
     (row) =>
@@ -117,7 +117,7 @@ export async function submitMismatchResolution(rfp_id: string, formData: FormDat
   const db = getDb();
   const result = finish(
     rfp_id,
-    resolveOutcomeMismatch(db, { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: DEMO_ACTOR_ID }),
+    resolveOutcomeMismatch(db, { rfp_id, final_outcome, reason: text(formData, "rationale"), resolved_by: (await acting()) }),
     (row) => `Mismatch resolved: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. Both sources stay on the record.`,
   );
   if (result.ok) void readLossOnRecord(db, gateway, rfp_id);
@@ -126,7 +126,7 @@ export async function submitMismatchResolution(rfp_id: string, formData: FormDat
 
 /** D-030: a person says where the response meets a mandatory instruction. */
 export async function confirmInstructionAction(rfp_id: string, requirement_id: string, how: string): Promise<SubmissionActionResult> {
-  const r = confirmInstruction(getDb(), { rfp_id, requirement_id, how, actor_id: DEMO_ACTOR_ID });
+  const r = confirmInstruction(getDb(), { rfp_id, requirement_id, how, actor_id: (await acting()) });
   if (r.ok) {
     revalidatePath(`/rfps/${rfp_id}`, "layout");
     revalidatePath("/today");
@@ -136,5 +136,5 @@ export async function confirmInstructionAction(rfp_id: string, requirement_id: s
 
 /** S-01. A person says the solicitation asks for no separate artifacts, and what they checked. */
 export async function submitNoArtifacts(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  return finish(rfp_id, confirmNoArtifacts(getDb(), { rfp_id, actor_id: DEMO_ACTOR_ID, note: text(formData, "note") }), () => "Recorded: no required artifacts.");
+  return finish(rfp_id, confirmNoArtifacts(getDb(), { rfp_id, actor_id: (await acting()), note: text(formData, "note") }), () => "Recorded: no required artifacts.");
 }

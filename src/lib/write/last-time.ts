@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import {
@@ -113,14 +113,54 @@ export function questionSimilarity(a: string, b: string): number {
 /** How close a question must be to count as the same one asked last time. */
 export const SAME_QUESTION = 0.8;
 
+/**
+ * Backlog M6, adversarial M12: the answer versions a past RFP went out with, the one answer to
+ * "what went out".
+ * 1. The latest submission receipt names them (recordReceipt fills `shipped_response_item_ids`).
+ * 2. A receipt from before those were kept, or none: each package export records the versions it
+ *    wrote. The package is the last Word export and the last fill of each questionnaire up to the
+ *    submission's authorization (the files it covers), or up to now when it went out without one.
+ * Null when neither recorded them: a bid sent outside the app, or exported before exports kept them.
+ */
+export function shippedAnswers(db: Db, rfp_id: string): Set<string> | null {
+  const receipt = db.select().from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
+  if (receipt?.shipped_response_item_ids.length) return new Set(receipt.shipped_response_item_ids);
+  const authorized = db
+    .select({ sequence: workflow_events.sequence })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "submission.authorized")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const exports = db
+    .select()
+    .from(workflow_events)
+    .where(
+      and(
+        eq(workflow_events.rfp_id, rfp_id),
+        inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"]),
+        ...(authorized ? [lte(workflow_events.sequence, authorized.sequence)] : []),
+      ),
+    )
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const files = new Set<string>();
+  let shipped: Set<string> | null = null;
+  for (const e of exports) {
+    const file = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
+    if (files.has(file)) continue;
+    files.add(file);
+    const ids = (e.metadata as { response_item_ids?: unknown }).response_item_ids;
+    if (!Array.isArray(ids)) continue;
+    shipped ??= new Set();
+    for (const id of ids) if (typeof id === "string") shipped.add(id);
+  }
+  return shipped;
+}
+
 export interface LastTimeMatch {
   requirement_id: string;
   prior_requirement_id: string;
-  /**
-   * What was sent (sentAnswers): the answer the last bid's receipt recorded as shipped; for a
-   * receipt from before those were kept, the approved answer that was current when it went
-   * out; with no receipt at all, the highest approved version. Null when nothing was approved.
-   */
+  /** What was sent: the answers the bid went out with (shippedAnswers), or else the latest approved one. Null when neither exists. */
   sent: { response_item_id: string; response_text: string } | null;
   /** The post-mortem said to rework this answer before reusing it. */
   rework: boolean;
@@ -137,49 +177,6 @@ export interface LastTime {
   ready: number;
 }
 
-type ResponseRow = typeof response_items.$inferSelect;
-
-/** A receipt stamped with a date alone went out some time that day. */
-const endOf = (at: string) => (/^\d{4}-\d{2}-\d{2}$/.test(at) ? `${at}T23:59:59.999Z` : at);
-
-/**
- * Adversarial M12. The answers the prior bid actually sent, by its requirement_id. An answer
- * approved after the bid went out didn't ship, so reusing it would pass off later words as
- * what the client read.
- * 1. The latest receipt names what shipped (recordReceipt fills `shipped_response_item_ids`).
- * 2. A receipt from before that was kept: per question, the version that was current when it
- *    went out, if it was approved by then. That is what the Word export shipped: an approved
- *    answer under a newer unapproved one shipped nothing (latestResponses, approvedOnly).
- * 3. No receipt at all: the highest approved version, the best guess there is.
- */
-export function sentAnswers(db: Db, prior_rfp_id: string, priorIds: string[]): Map<string, ResponseRow> {
-  const sent = new Map<string, ResponseRow>();
-  if (!priorIds.length) return sent;
-  const receipt = db.select().from(submission_receipts).where(eq(submission_receipts.rfp_id, prior_rfp_id)).orderBy(desc(submission_receipts.submitted_at)).get();
-
-  if (receipt?.shipped_response_item_ids.length) {
-    for (const r of db.select().from(response_items).where(inArray(response_items.response_item_id, receipt.shipped_response_item_ids)).all()) sent.set(r.requirement_id, r);
-    return sent;
-  }
-
-  const rows = db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all();
-  const highest = (keep: (r: ResponseRow) => boolean) => {
-    for (const r of rows) {
-      if (!keep(r)) continue;
-      const had = sent.get(r.requirement_id);
-      if (!had || had.version < r.version) sent.set(r.requirement_id, r);
-    }
-  };
-  if (!receipt) {
-    highest((r) => APPROVED.has(r.status));
-    return sent;
-  }
-  const cutoff = endOf(receipt.submitted_at);
-  highest((r) => r.created_at <= cutoff);
-  for (const [id, r] of sent) if (!APPROVED.has(r.status) || (r.owner_approved_at && r.owner_approved_at > cutoff)) sent.delete(id);
-  return sent;
-}
-
 /** The last bid to this client, and which of this RFP's questions it already answered. */
 export function lastTime(db: Db, rfp_id: string): LastTime | null {
   const bid = lastBid(db, rfp_id);
@@ -190,7 +187,16 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   const theirs = questions(bid.rfp_id).map((q) => ({ q, text: q.normalized_requirement || q.requirement_text }));
   const priorIds = theirs.map((t) => t.q.requirement_id);
 
-  const sentBy = sentAnswers(db, bid.rfp_id, priorIds);
+  // Backlog M6, adversarial M12: the answers that went out (shippedAnswers); else the latest approved.
+  const shipped = shippedAnswers(db, bid.rfp_id);
+  const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
+  if (priorIds.length) {
+    for (const r of db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all()) {
+      if (shipped ? !shipped.has(r.response_item_id) : !APPROVED.has(r.status)) continue;
+      const had = sentBy.get(r.requirement_id);
+      if (!had || had.version < r.version) sentBy.set(r.requirement_id, { response_item_id: r.response_item_id, response_text: r.response_text, version: r.version });
+    }
+  }
   const marks = new Map<string, string>();
   for (const m of db.select().from(answer_outcome_marks).where(eq(answer_outcome_marks.rfp_id, bid.rfp_id)).orderBy(asc(answer_outcome_marks.marked_at)).all()) marks.set(m.requirement_id, m.mark);
   const drafted = new Set(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all().map((r) => r.id));

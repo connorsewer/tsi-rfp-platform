@@ -54,9 +54,7 @@ const load = (db: Db, response_item_id: string) => db.select().from(response_ite
 /**
  * Adversarial H8: two people with the same answer open. The second save or approval would act
  * on a version that is no longer current, writing a duplicate version or approving words the
- * other person already replaced. Refuse it and say what changed. Two saves in the same instant
- * both pass this check; the unique index on (requirement_id, version) stops the second, and
- * writeVersion gives it this same refusal.
+ * other person already replaced. Refuse it and say what changed.
  */
 function staleVersion(db: Db, item: ResponseItemRow): string | null {
   const latest = currentVersion(db, item.requirement_id);
@@ -75,15 +73,41 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return { ok: false, error: stale };
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id });
+}
 
+/**
+ * Backlog M7: an older version's words come back as the next version, under the name of the
+ * person who restored them. History is never rewritten: every version stays. Like an edit, it
+ * clears an approval, and the checks read it again.
+ */
+export function restoreVersion(db: Db, input: { response_item_id: string; actor_id: string }): StateResult {
+  const older = load(db, input.response_item_id);
+  if (!older) return { ok: false, error: "No such answer." };
+  const latest = currentVersion(db, older.requirement_id)!;
+  if (latest.response_item_id === older.response_item_id) return { ok: false, error: "This is already the latest version." };
+  if (latest.response_text === older.response_text) return { ok: false, error: `Version ${latest.version} already has these words.` };
+  return nextVersion(db, { latest, from: older, response_text: older.response_text, actor_id: input.actor_id, restored: true });
+}
+
+/**
+ * Writes the version after `latest` with these words. Everything else rides along from `from`,
+ * the version the words came from: an edit's own version, or the older one a restore brings back.
+ */
+function nextVersion(
+  db: Db,
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean },
+): StateResult {
+  const { latest, from } = input;
   const at = new Date().toISOString();
-  const written = writeVersion(db, { requirement_id: previous.requirement_id, open: previous.version }, () => {
+  // Two saves in the same instant both pass the stale check; writeVersion gives the loser the same refusal.
+  const written = writeVersion(db, { requirement_id: latest.requirement_id, open: latest.version }, () => {
     const row = db
       .insert(response_items)
       .values({
         // Sources and routing ride along; approval and every check belong to the old text (day-2 review E1, E3).
-        ...previous,
-        status: previous.status === "approved" || previous.status === "final" ? "needs_domain_review" : previous.status,
+        ...from,
+        status: latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
@@ -95,19 +119,21 @@ export function editResponse(db: Db, input: { response_item_id: string; response
         claims: [],
         response_item_id: crypto.randomUUID(),
         created_at: at,
-        version: previous.version + 1,
+        version: latest.version + 1,
         response_text: input.response_text,
         edited_by: input.actor_id,
         edited_at: at,
-        change_history: [...previous.change_history, { at, actor_id: input.actor_id, action: "edited", from_version: previous.version }],
+        change_history: [...latest.change_history, { at, actor_id: input.actor_id, action: input.restored ? "restored" : "edited", from_version: from.version }],
       })
       .returning()
       .get();
-    writeEvent(db, row, "response_item.edited", input.actor_id, previous.status, row.status, null, {
+
+    writeEvent(db, row, "response_item.edited", input.actor_id, latest.status, row.status, null, {
       requirement_id: row.requirement_id,
-      from_version: previous.version,
+      from_version: latest.version,
       version: row.version,
       characters: row.response_text.length,
+      ...(input.restored ? { restored_from: from.version } : {}),
     });
     return row;
   });
@@ -145,6 +171,7 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
       })
       .returning()
       .get();
+
     writeEvent(db, row, "response_item.written", input.actor_id, "not_started", row.status, null, {
       requirement_id: row.requirement_id,
       version: row.version,

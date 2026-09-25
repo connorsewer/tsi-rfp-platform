@@ -3,7 +3,7 @@ import { workflow_events } from "@/lib/domain/schema";
 import { docxResponse } from "@/lib/export/download";
 import { libraryWorkingCopy } from "@/lib/export/word";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
         correlation_id: `library-word-${Date.now()}`,
         event_type: "export.word_downloaded",
         actor_type: "user",
-        actor_id: DEMO_ACTOR_ID,
+        actor_id: (await acting()),
         related_object_type: "content_item",
         related_object_id: null,
         metadata: { copy: "working", file_name: copy.file_name, count: copy.count, content_item_ids: ids },
