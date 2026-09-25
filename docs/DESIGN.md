@@ -353,7 +353,7 @@ Decorative motion (Magic UI, Aceternity effects) is allowed only on empty states
 
 ## Iconography
 
-Lucide only (already installed), 16 px in the UI and 14 px inside chips and dense rows, stroke 2, `currentColor`. An icon never stands alone as a meaning carrier except in the collapsed rail, where every icon has a tooltip and an accessible name. One icon per concept: `circle-check` supports, `circle-dashed` unverified, `circle-x` contradicts, `octagon-x` blocked, `loader-circle` running, `panel-right` evidence, `scale` policy and decisions.
+Lucide only (already installed), 16 px in the UI, 14 px inside chips and dense rows, and 12 px only inline with meta-size text (a sort arrow, a late clock, a trailing chevron), stroke 2, `currentColor`. A glyph inside a filled 16 px step or checkbox may use stroke 3 so it reads at that size. An icon never stands alone as a meaning carrier except in the collapsed rail, where every icon has a tooltip and an accessible name. One icon per concept: `circle-check` supports, `circle-dashed` unverified, `circle-x` contradicts, `octagon-x` blocked, `loader-circle` running, `panel-right` evidence, `scale` policy and decisions.
 
 ## Voice
 
