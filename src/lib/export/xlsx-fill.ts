@@ -87,6 +87,8 @@ export async function fillQuestionnaire(
 
   const written: FilledCell[] = [];
   const unslotted: UnslottedAnswer[] = [];
+  // Backlog M6: the answer versions this file carries, so "Start from last time" reuses what went out.
+  const answersWritten: string[] = [];
   // One layout read per sheet, only to find the sheet's short-answer column.
   const yesNoColumn = new Map<string, number | null>();
 
@@ -106,6 +108,7 @@ export async function fillQuestionnaire(
     // D-060: the buyer's cell gets the words: no bold or italic marks, no citation markers.
     const shipped = textForMode(plainText(answer.response_text), "s");
     writeValue(sheet.getCell(slot.cell), shipped);
+    answersWritten.push(answer.response_item_id);
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
@@ -156,6 +159,7 @@ export async function fillQuestionnaire(
       cells: written.map((w) => `${w.sheet}!${w.cell}`),
       unslotted: unslotted.map((u) => u.source_label ?? u.requirement_id),
       key,
+      response_item_ids: answersWritten,
     },
   });
 
