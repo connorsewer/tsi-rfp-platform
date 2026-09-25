@@ -59,9 +59,12 @@ describe("shared contracts", () => {
     ).toBe(false);
   });
 
-  it("every policy value is pending approval", () => {
+  it("every policy value is pending approval unless its approver settled it, and then it says who and when", () => {
     const entries = policyEntries();
     expect(entries.length).toBeGreaterThan(5);
-    expect(entries.every((e) => e.entry.status === "pending_approval")).toBe(true);
+    const settled = entries.filter((e) => e.entry.status !== "pending_approval");
+    // D-137: Connor approved the Jev daily cap on 25 Sep.
+    expect(settled.map((e) => e.path)).toEqual(["spend.jev_daily_calls"]);
+    expect(settled.every((e) => e.entry.approved_by && e.entry.approved_at)).toBe(true);
   });
 });

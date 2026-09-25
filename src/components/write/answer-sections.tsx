@@ -79,7 +79,7 @@ export function Checks({ flags, riskScore, checking, checked = true, approved = 
         // Design audit RF-01: an approved version never says it can't be approved.
         <p className="text-table text-muted-foreground">
           {approved
-            ? "This version was approved before the checks read it. Run checks to read it now; the approval stands."
+            ? "This version was approved before the checks read it. Run checks from More to read it now; the approval stands."
             : "The checks haven’t read this version yet. They start by themselves after every draft and edit, and approval waits until they have read every sentence, number, certification and promise."}
         </p>
       )}
