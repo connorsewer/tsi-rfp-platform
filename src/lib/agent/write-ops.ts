@@ -112,7 +112,11 @@ export const WORK_OPS: Op[] = [
     description: "Finds the library answers that best answer a question in plain words; Jev reads the matches and ranks them. Costs a fraction of a cent.",
     kind: "work",
     input: { question: z.string().min(3) },
-    run: ({ db, gateway, correlation_id }, { question }) => askLibrary(db, gateway, question, correlation_id),
+    run: async ({ db, gateway, correlation_id }, { question }) => {
+      const found = await askLibrary(db, gateway, question, correlation_id);
+      // D-122: library titles are past buyer questions and snippets are TSI's text; both go out fenced.
+      return { ...found, hits: found.hits.map((h) => ({ ...h, title: untrusted(h.title), snippet: untrusted(h.snippet, "record") })) };
+    },
   }),
   define({
     name: "draft_sme_question",
@@ -247,7 +251,7 @@ export const ASK_OPS: Op[] = [
         status: r.status,
         decided_by: r.decided_by,
         decided_at: r.decided_at,
-        note: r.decision_note,
+        note: untrusted(r.decision_note, "record"),
       })),
   }),
 ];
