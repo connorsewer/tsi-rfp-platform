@@ -56,12 +56,14 @@ export async function bindingCheck(
 }
 
 /**
- * The stored read per key, from `ai_runs`. `answers` run newest version first: an edited
- * answer that was not read again keeps the read of the version it came from.
+ * The stored read per key, from `ai_runs`, of these very words. Backlog M3: an edited version
+ * never borrows the read of the version it came from. Until its own read lands it has none, so
+ * it isn't marked as committing TSI and bulk approve leaves it out. Words read before (a
+ * restored version) keep their read, because it is theirs.
  */
-export function storedBinding(db: Db, entries: Array<{ key: string; requirement: string; answers: string[] }>): Map<string, number> {
-  const hashes = entries.map((e) => e.answers.map((a) => bindingPromptHash(e.requirement, a)));
-  const all = [...new Set(hashes.flat())];
+export function storedBinding(db: Db, entries: Array<{ key: string; requirement: string; answer: string }>): Map<string, number> {
+  const hashes = entries.map((e) => bindingPromptHash(e.requirement, e.answer));
+  const all = [...new Set(hashes)];
   const out = new Map<string, number>();
   if (!all.length) return out;
   const found = new Map<string, number>();
@@ -77,8 +79,7 @@ export function storedBinding(db: Db, entries: Array<{ key: string; requirement:
     if (read?.kind === "noul" && typeof read.probability === "number") found.set(row.hash, read.probability);
   }
   entries.forEach((e, i) => {
-    const hit = hashes[i].find((h) => found.has(h));
-    if (hit) out.set(e.key, found.get(hit)!);
+    if (found.has(hashes[i])) out.set(e.key, found.get(hashes[i])!);
   });
   return out;
 }

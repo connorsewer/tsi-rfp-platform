@@ -542,7 +542,6 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Where it's enforced.** `acting()` (`lib/shell/me.ts`) gives every act its actor id and refuses a viewer; `superAdmin()` replaces `adminRefusal()`. Acts no longer read `decided_by`, `confirmed_by`, `approved_by`, `authorized_by`, `assigned_by`, `attested_by` or `actor_id` from the form; the executive named on an override is kept. Today keeps every RFP's acts for everyone and adds the person's own (assigned drafts, agent asks, their Library entries); a Mine chip narrows to those and the RFPs they lead. Only a super admin gets the keeper's upkeep (directory gaps, freshness, the whole Library). "Done today" is the person's own.
 - **Entra later.** Signing in with TSI accounts (Nikki ask A2) only replaces how a person proves who they are; accounts, roles and sessions stay.
 - Migration 0014 (`accounts`, `sessions`). Events `account.invited`, `account.activated`, `account.role_changed`, `account.turned_off`, `account.signed_out_everywhere`. `lib/auth/accounts.ts`, `lib/shell/me.ts`, `app/sign-in`, `app/welcome/[token]`, `components/people/sign-in-cell.tsx`.
-
 ## D-090 · 2026-09-25 · A super admin approves or changes a policy value on /policy (audit C-04 / D7, Connor after the demo)
 - **Why.** Every value in `src/config/policy.ts` was a proposal shown as pending approval, and approving one meant a code change. Nikki approves most of them; Connor held editing until after the demo and limited it to super admins.
 - **Shape.** Opening a row on /policy shows Approve (the value as it is) and Change (a new value, approved by whoever saves it, with an optional reason). Back to proposal removes the decision. Lists (task types, blocked claims, complexity levels) are approved here but still change in code. A changed row shows the code's proposal under the value.
@@ -558,6 +557,12 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - No migration. Event `bid_decision.revised` beside `bid_decision.recorded`, naming the decision it replaces. `lib/decide/decision.ts` (`revises`), `components/decide/revise-decision.tsx`.
 - **Records as.** Every "Records as" line now reads the signed-in person (`components/shell/signed-in.tsx`) instead of a page's default of Nikki Parker.
 
+## D-092 · 2026-09-25 · An answer's versions: restore one, read each on its own words, reuse what went out (backlog M7, M3, M6)
+- **Restore.** Write shows an older version with one act, Restore this version. It writes the next version with those words, under the person who restored it, and never touches the versions before it. It is an edit in every other way: it clears an approval, the checks start from nothing and run by themselves, and the event is `response_item.edited` with `restored_from`. The header says "restored from version N". Edit answer and Send back leave an older version, since saving over one was already refused. `restoreVersion` in `lib/review/states.ts`.
+- **Each version's own read.** The commits-TSI read (D-044) was found by falling back to the version an answer was edited from, so an edit that added a fee still read as not committing TSI until the checks came back. A version now has only the read of its own words: until it lands, Today shows it as not yet checked rather than as committing TSI or not, and bulk approve leaves it out. The check after an edit reads the new words. Words read before, as a restored version's are, keep their read.
+- **What went out.** Start from last time reused the highest approved version of each past answer, which can be one approved after the bid went out. The Word export and each questionnaire fill now record the answer versions they wrote. The package is the last of each up to the submission's authorization, and last time reuses those versions. A question the package didn't answer isn't offered. When no export recorded its answers (sent outside the app, or exported before this), it falls back to the latest approved version, as before.
+- No migration, no new event type.
+
 ## D-105 · 2026-09-25 · Pages run only their own scripts (post-demo security item)
 - **Why.** The frame, base, form and object rules were enforced (next.config.ts), but nothing limited which scripts a page ran, so a stored script in imported content would have run with the person's session.
 - **Shape.** The proxy makes a nonce per page and sends `script-src 'self' 'nonce-…' 'strict-dynamic'` with images, fonts and connections limited to the site. Next.js stamps its own scripts with the nonce; the layout stamps the theme script. Inline style attributes stay allowed: they can't run code.
@@ -570,7 +575,6 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
 - **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
-
 
 ## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
 - **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
@@ -600,3 +604,8 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
 - **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
 - Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
+
+## D-107 · 2026-09-25 · A deploy healthcheck that opens the database
+- **Why.** Migrations run when the database first opens. A deploy whose migration failed took traffic and errored on every page until a revert deployed.
+- **Shape.** `GET /api/health` opens the database (running the migrations), runs `select 1` and answers `ok`, or 503 when the open fails. `railway.json` sets it as Railway's healthcheck with a 300-second timeout, which also covers a library pack restore at start. The path is open without the site password and says nothing about the workspace.
+- **Limit.** The service has a volume, so Railway stops the old container before starting the new one: a failed healthcheck marks the deploy failed and keeps traffic off it, but the site is down until a rollback (Deployments › last good one › Rollback). The staging copy (D-104) is where a bad migration should show up first.

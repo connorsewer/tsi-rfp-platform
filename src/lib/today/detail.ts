@@ -253,14 +253,8 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   const inReview = [...latest.values()].filter((v) => IN_REVIEW.has(v.status));
   const accept = policy.drafting.binding_accept.value;
   const checked = checkedVersions(db, inReview.map((v) => v.response_item_id));
-  const binding = storedBinding(
-    db,
-    inReview.map((v) => ({
-      key: v.response_item_id,
-      requirement: reqs.get(v.requirement_id)?.text ?? "",
-      answers: versions.filter((x) => x.requirement_id === v.requirement_id).map((x) => x.response_text).reverse(),
-    })),
-  );
+  // Backlog M3: the read of this version's own words, never the one it was edited from.
+  const binding = storedBinding(db, inReview.map((v) => ({ key: v.response_item_id, requirement: reqs.get(v.requirement_id)?.text ?? "", answer: v.response_text })));
   return inReview
     .map((v) => {
       const req = reqs.get(v.requirement_id);

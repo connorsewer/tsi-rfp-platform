@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { acting } from "@/lib/shell/me";
-import { approveResponse, editResponse, sendBack, writeResponse } from "@/lib/review/states";
+import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { readSmeReply } from "@/lib/review/sme-check";
@@ -42,6 +42,17 @@ export async function saveEdit(rfp_id: string, formData: FormData): Promise<Revi
   // Connor, 2026-09-24: checks run by themselves after every edit, sentence by sentence.
   checkInBackground(db, gateway, result.response_item.response_item_id);
   return { ok: true, message: `Saved as version ${result.response_item.version}. Checking the new words now.` };
+}
+
+/** Backlog M7: an older version's words, saved as the next version and checked like any edit. */
+export async function restoreAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const db = getDb();
+  const result = restoreVersion(db, { response_item_id: field(formData, "response_item_id"), actor_id: (await acting()) });
+  refresh(rfp_id);
+  if (!result.ok) return { ok: false, message: result.error };
+  checkInBackground(db, gateway, result.response_item.response_item_id);
+  const { version, change_history } = result.response_item;
+  return { ok: true, message: `Version ${change_history.at(-1)?.from_version} restored as version ${version}. Checking it now.` };
 }
 
 /** No draft yet: the person's own words become version 1. */

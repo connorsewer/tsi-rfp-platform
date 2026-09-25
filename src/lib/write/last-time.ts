@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import {
@@ -112,10 +112,50 @@ export function questionSimilarity(a: string, b: string): number {
 /** How close a question must be to count as the same one asked last time. */
 export const SAME_QUESTION = 0.8;
 
+/**
+ * Backlog M6: the answer versions a past RFP went out with. Each package export records the
+ * versions it wrote. The package is the last Word export and the last fill of each questionnaire
+ * up to the submission's authorization (the files it covers), or up to now when it went out
+ * without one. Null when no export recorded them: a bid sent outside the app, or exported before
+ * exports kept them.
+ */
+export function shippedAnswers(db: Db, rfp_id: string): Set<string> | null {
+  const authorized = db
+    .select({ sequence: workflow_events.sequence })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "submission.authorized")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const exports = db
+    .select()
+    .from(workflow_events)
+    .where(
+      and(
+        eq(workflow_events.rfp_id, rfp_id),
+        inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"]),
+        ...(authorized ? [lte(workflow_events.sequence, authorized.sequence)] : []),
+      ),
+    )
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const files = new Set<string>();
+  let shipped: Set<string> | null = null;
+  for (const e of exports) {
+    const file = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
+    if (files.has(file)) continue;
+    files.add(file);
+    const ids = (e.metadata as { response_item_ids?: unknown }).response_item_ids;
+    if (!Array.isArray(ids)) continue;
+    shipped ??= new Set();
+    for (const id of ids) if (typeof id === "string") shipped.add(id);
+  }
+  return shipped;
+}
+
 export interface LastTimeMatch {
   requirement_id: string;
   prior_requirement_id: string;
-  /** What was sent: the prior answer's approved version. Null when it was never approved. */
+  /** What was sent: the version the package went out with, or else the latest approved one. Null when neither exists. */
   sent: { response_item_id: string; response_text: string } | null;
   /** The post-mortem said to rework this answer before reusing it. */
   rework: boolean;
@@ -142,10 +182,12 @@ export function lastTime(db: Db, rfp_id: string): LastTime | null {
   const theirs = questions(bid.rfp_id).map((q) => ({ q, text: q.normalized_requirement || q.requirement_text }));
   const priorIds = theirs.map((t) => t.q.requirement_id);
 
+  // Backlog M6: the version that went out, when the package exports recorded it; else the latest approved.
+  const shipped = shippedAnswers(db, bid.rfp_id);
   const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
   if (priorIds.length) {
     for (const r of db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all()) {
-      if (!APPROVED.has(r.status)) continue;
+      if (shipped ? !shipped.has(r.response_item_id) : !APPROVED.has(r.status)) continue;
       const had = sentBy.get(r.requirement_id);
       if (!had || had.version < r.version) sentBy.set(r.requirement_id, { response_item_id: r.response_item_id, response_text: r.response_text, version: r.version });
     }
