@@ -3,6 +3,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addFilesToRfp } from "@/lib/ingest/add-files";
+import { isAwaiting } from "@/lib/rfp/lifecycle";
 import { intakeDetail, reviewIntake, stagedText, type IntakeEventRow } from "./intake";
 
 /**
@@ -62,11 +63,10 @@ export function addendumTarget(db: Db, row: IntakeRowRef): AddendumTarget | null
  */
 const NOTICE =
   /\b(notice of (intent(ion)? to )?award|intent(ion)? to award|award(ed)? (notice|notification|letter|recommendation)|contract (has been |was )?awarded|has been awarded|regret|unsuccessful|not (been )?(selected|successful)|successful (proponent|bidder|respondent|vendor)|preferred (proponent|bidder|respondent|vendor)|debrief(ing)?)\b/i;
-const AWAITING: readonly string[] = ["submitted", "awaiting_outcome"];
 
 export function noticeTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
   const text = itemText(db, row);
-  return NOTICE.test(text) && !ADDENDUM.test(text) ? rfpNamedIn(db, row, text, (state) => AWAITING.includes(state)) : null;
+  return NOTICE.test(text) && !ADDENDUM.test(text) ? rfpNamedIn(db, row, text, isAwaiting) : null;
 }
 
 /**
