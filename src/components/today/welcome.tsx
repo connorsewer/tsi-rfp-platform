@@ -170,7 +170,7 @@ export function PracticeOffer({ again, minutes }: { again: boolean; minutes: num
       </p>
       <ul className="mt-3">
         <li>
-          <PracticeRow href={null} minutes={minutes} label={again ? "Start a fresh practice RFP" : "Start practising"} />
+          <PracticeRow href={null} minutes={minutes} label={again ? "Start a fresh practice RFP" : "Start practicing"} />
         </li>
       </ul>
     </section>

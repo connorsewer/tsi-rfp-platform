@@ -36,7 +36,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "keys", q: "use the keyboard", words: "shortcuts keys hotkeys keyboard", a: "Press ? on any page for the keys that work there. ⌘K searches and jumps anywhere.", href: "/today" },
   { id: "undo", q: "undo something", words: "undo mistake take back revert", a: "Acts on Today and approvals wait a few seconds before they're final. Press ⌘Z or Undo while they do.", href: "/today" },
   { id: "invite", q: "invite a teammate", words: "invite user account sign in role access password", a: "A super admin invites people from People › Sign-in and copies them a one-time link. The role decides what they can change.", href: "/people" },
-  { id: "practice", q: "practise without touching real work", words: "practice sandbox sample try learn", a: "Start a practice RFP from ⌘K. Only you see it, and the tour walks you through each act on it.", href: "/today?tour=start&chapter=practice" },
+  { id: "practice", q: "practice without touching real work", words: "practice sandbox sample try learn", a: "Start a practice RFP from ⌘K. Only you see it, and the tour walks you through each act on it.", href: "/today?tour=start&chapter=practice" },
 ];
 
 const STOP = new Set(["how", "do", "i", "can", "to", "a", "an", "the", "my", "is", "where", "what", "does", "of", "on", "in", "for", "with", "we", "you", "it", "this", "that", "and", "or", "me"]);

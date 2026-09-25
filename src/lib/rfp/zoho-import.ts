@@ -174,7 +174,7 @@ export async function readZohoExport(data: ArrayBuffer | Buffer): Promise<{ rows
     }
     return { rows, headers: headers.filter(Boolean) };
   }
-  throw new Error("This isn't a Zoho RFP module export: no sheet has the Record Id and RFP Name columns.");
+  throw new Error("This isn't an export of the CRM's RFP module: no sheet has the Record Id and RFP Name columns.");
 }
 
 const ENTITY_OF: Record<string, Entity> = { tsi: "TSI", "tsi canada": "TSI_CANADA", debtnext: "DEBTNEXT", uas: "UAS", vetvantage: "VETVANTAGE" };
