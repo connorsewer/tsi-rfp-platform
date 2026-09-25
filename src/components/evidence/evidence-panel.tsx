@@ -14,6 +14,7 @@ import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import type { Evidence, ItemEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton } from "@/components/library/copy-answer";
+import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { TSI_ZONE } from "@/lib/time/zone";
@@ -157,8 +158,8 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
         <div className="flex flex-col gap-3 p-4">
           <Tag>Facts registry</Tag>
           <p className="text-sm font-semibold">{data.fact.label}</p>
-          <p className="text-figure leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit ? <span className="ml-1 text-sm font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
-          <Facts rows={[["Source", data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-xs">{data.fact.fact_id}</span>]]} />
+          <p className="text-figure leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit && !data.fact.value_text.toLowerCase().includes(data.fact.unit.toLowerCase()) ? <span className="ml-1 text-sm font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
+          <Facts rows={[["Source", data.fact.source === "app" ? "Added in the app" : data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-xs">{data.fact.fact_id}</span>]]} />
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">
@@ -170,6 +171,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
               Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
             </p>
           )}
+          {!data.superseded_by && data.steward && <FactSteward data={data} />}
         </div>
       );
     case "run":

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { effectiveFacts, extractNumbers, flagFor, type FactRow } from "@/lib/governance/numbers";
+import { effectiveFacts, extractNumbers, flagFor, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 
@@ -265,5 +265,46 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
       metadata: { ...report },
     })
     .run();
+  return report;
+}
+
+/**
+ * D-100. A fact just added from figures the library states (facts/proposals.ts): each answer found
+ * stating it is read against it at once, with no model call, where the facts check has read the
+ * answer's current text. Its amber "not in the registry" flag for those words becomes green or
+ * red, and a link. An answer the check never read links when it is.
+ */
+export function linkNewFact(db: Db, fact: FactRow, mentions: Array<{ content_item_id: string; mention: NumberMention }>): { answers: number; disagree: number } {
+  const byItem = new Map<string, NumberMention[]>();
+  for (const m of mentions) (byItem.get(m.content_item_id) ?? byItem.set(m.content_item_id, []).get(m.content_item_id)!).push(m.mention);
+  const candidate = { label: fact.label, fact, superseded: null };
+  const update = rawClient(db).prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
+  const at = new Date().toISOString();
+  const report = { answers: 0, disagree: 0 };
+  for (const r of answerRows(db, [...byItem.keys()])) {
+    const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
+    const stored = meta.facts_check;
+    if (!stored || stored.text_hash !== textHashOf(r.body)) continue;
+    const said = byItem.get(r.id)!;
+    // The figure's digits: the check may have read it with marks around it ("**10,000**").
+    const digits = (t: string) => t.replace(/[^\d.]/g, "");
+    const words = new Set(said.map((m) => digits(m.text)));
+    const fresh = said.map((m) => flagFor(m, candidate));
+    const newLinks = linksFromFlags(fresh, undefined);
+    const facts_check: StoredCheck = {
+      ...stored,
+      flags: keptFlags([...(stored.flags ?? []).filter((f) => !(f.kind === "number_check" && f.verdict === "amber" && words.has(digits(quoted(f))))), ...fresh]),
+      links: [...(stored.links ?? []), ...newLinks],
+      unregistered: Math.max(0, (stored.unregistered ?? 0) - said.length),
+      at,
+    };
+    update.run(JSON.stringify({ ...meta, facts_check }), r.id);
+    const kept = linksOf(db, r.id)
+      .filter((l) => l.content_hash === r.hash)
+      .map(({ content_hash: _h, ...l }) => l);
+    writeLinks(db, r.id, r.hash, [...kept, ...newLinks]);
+    report.answers++;
+    if (fresh.some((f) => f.verdict === "red")) report.disagree++;
+  }
   return report;
 }

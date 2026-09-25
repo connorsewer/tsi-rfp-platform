@@ -1,0 +1,94 @@
+import { randomUUID } from "node:crypto";
+import type { Db } from "@/lib/domain/db";
+import { workflow_events } from "@/lib/domain/schema";
+import { factProposals, forgetProposals } from "@/lib/facts/proposals";
+import { stewardCounts } from "@/lib/facts/stewardship";
+import { refreshFactLinks } from "@/lib/library/fact-links";
+import { invalidateIndex } from "./embeddings";
+import { reindexAll, rawClient } from "./fts";
+import { libraryHealth, type LibraryHealth } from "./health";
+
+/**
+ * D-100 (AI plan 4.4). The weekly library sweep. Model-free: it puts back in step what drifts
+ * without a person (the word index, leftover vectors, fact links for gone entries or facts) and
+ * counts what needs one: facts due for a check or with no owner, facts the library proposes, and
+ * facts checks on changed text (those need Jev, so the Library's cleanup runs them). One event
+ * records each sweep; Settings shows the last one.
+ */
+
+export const SWEEP_EVERY_DAYS = 7;
+const DAY = 86_400_000;
+
+export interface SweepReport {
+  before: LibraryHealth;
+  after: LibraryHealth;
+  fixed: { word_index: number; vectors: number; fact_links: number };
+  facts: { total: number; due: number; unowned: number; proposed: number };
+}
+
+export interface LastSweep {
+  at: string;
+  report: SweepReport;
+}
+
+export function runLibrarySweep(db: Db, opts: { actor_id?: string; correlation_id?: string } = {}): SweepReport {
+  const before = libraryHealth(db);
+  const client = rawClient(db);
+  const fixed = { word_index: 0, vectors: 0, fact_links: 0 };
+
+  if (before.word_index_missing + before.word_index_orphans > 0) {
+    reindexAll(db);
+    fixed.word_index = before.word_index_missing + before.word_index_orphans;
+  }
+  if (before.vectors_orphaned > 0) {
+    fixed.vectors = client
+      .prepare(
+        `DELETE FROM content_embeddings WHERE rowid IN (
+           SELECT e.rowid FROM content_embeddings e LEFT JOIN content_items c ON c.content_item_id = e.content_item_id
+           WHERE c.content_item_id IS NULL OR (e.owner_type = 'passage' AND e.content_hash <> c.content_hash))`,
+      )
+      .run().changes;
+    invalidateIndex(db);
+  }
+  if (before.fact_links_stale > 0) {
+    // Links whose entry or fact is gone go; links on changed text are read again.
+    fixed.fact_links = client
+      .prepare(
+        `DELETE FROM fact_links WHERE NOT EXISTS (SELECT 1 FROM content_items c WHERE c.content_item_id = fact_links.content_item_id)
+            OR NOT EXISTS (SELECT 1 FROM facts_registry r WHERE r.fact_id = fact_links.fact_id)`,
+      )
+      .run().changes;
+    fixed.fact_links += refreshFactLinks(db).changed;
+  }
+
+  forgetProposals(db);
+  const steward = stewardCounts(db);
+  const report: SweepReport = {
+    before,
+    after: libraryHealth(db),
+    fixed,
+    facts: { total: steward.facts, due: steward.due, unowned: steward.unowned, proposed: factProposals(db).length },
+  };
+  db.insert(workflow_events)
+    .values({
+      correlation_id: opts.correlation_id ?? randomUUID(),
+      event_type: "library.swept",
+      actor_type: "system",
+      actor_id: opts.actor_id ?? "retrieve.runLibrarySweep",
+      metadata: { ...report },
+    })
+    .run();
+  return report;
+}
+
+export function lastSweep(db: Db): LastSweep | null {
+  const row = rawClient(db).prepare(`SELECT event_at AS at, metadata FROM workflow_events WHERE event_type = 'library.swept' ORDER BY sequence DESC LIMIT 1`).get() as { at: string; metadata: string } | undefined;
+  return row ? { at: row.at, report: JSON.parse(row.metadata) as SweepReport } : null;
+}
+
+/** Runs the sweep when the last one is a week old (or there never was one). Cheap to call often. */
+export function maybeSweep(db: Db, now = Date.now()): SweepReport | null {
+  const last = lastSweep(db);
+  if (last && now - Date.parse(last.at) < SWEEP_EVERY_DAYS * DAY) return null;
+  return runLibrarySweep(db);
+}

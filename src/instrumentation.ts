@@ -3,13 +3,31 @@
  * process left open and pick the interrupted ones back up (src/lib/extract/recover.ts).
  */
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.RECOVER_JOBS === "off") return;
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const [{ getDb }, { maybeSweep }] = await Promise.all([import("@/lib/domain/db"), import("@/lib/retrieve/sweep")]);
+  scheduleSweep(() => maybeSweep(getDb()));
+  if (process.env.RECOVER_JOBS === "off") return;
   const bootAt = new Date();
-  const [{ getDb }, { gateway }, { recoverJobs }] = await Promise.all([import("@/lib/domain/db"), import("@/lib/ai-gateway/index"), import("@/lib/extract/recover")]);
+  const [{ gateway }, { recoverJobs }] = await Promise.all([import("@/lib/ai-gateway/index"), import("@/lib/extract/recover")]);
   try {
     const r = recoverJobs(getDb(), gateway, bootAt);
     if (r.closed) console.log(`[recover] closed ${r.closed} interrupted run(s), resumed ${r.resumed.length}`);
   } catch (err) {
     console.error("[recover]", err);
   }
+}
+
+/** D-100. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
+function scheduleSweep(maybeSweep: () => import("@/lib/retrieve/sweep").SweepReport | null) {
+  if (process.env.LIBRARY_SWEEP === "off") return;
+  const tick = () => {
+    try {
+      const r = maybeSweep();
+      if (r) console.log(`[sweep] fixed ${r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links}; ${r.facts.due} facts due, ${r.facts.proposed} proposed`);
+    } catch (err) {
+      console.error("[sweep]", err);
+    }
+  };
+  setTimeout(tick, 5_000).unref();
+  setInterval(tick, 6 * 3_600_000).unref();
 }

@@ -1,0 +1,33 @@
+import { FactsRegistryView } from "@/components/write/facts-registry";
+import { PageFrame, PageHeader } from "@/components/tsi/page-header";
+import { getDb } from "@/lib/domain/db";
+import { people } from "@/lib/domain/schema";
+import { factProposals } from "@/lib/facts/proposals";
+import { factStewardship } from "@/lib/facts/stewardship";
+import { proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
+import { peopleWhoLeft } from "@/lib/people/directory";
+
+export const metadata = { title: "Facts · Library · TSI RFX" };
+export const dynamic = "force-dynamic";
+
+/**
+ * D-100. The facts registry for the whole library: every fact, who keeps it true, when it was
+ * last said to hold, and the facts the library states that the registry doesn't hold yet. The
+ * RFP's Write › Facts registry tab is the same table, opened on that RFP's facts.
+ */
+export default function LibraryFactsPage() {
+  const db = getDb();
+  maybeRefreshFactLinks(db);
+  const library = factLinkCounts(db);
+  const steward = factStewardship(db);
+  const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), steward: steward.get(r.fact_id)! }));
+  const left = peopleWhoLeft(db);
+  const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
+  return (
+    <PageFrame width="wide" className="gap-0">
+      <PageHeader title="Facts" className="px-6" />
+      <FactsRegistryView rfpId={null} rows={rows} proposals={factProposals(db)} people={roster} />
+    </PageFrame>
+  );
+}
