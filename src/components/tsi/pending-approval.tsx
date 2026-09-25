@@ -27,7 +27,7 @@ export function PendingApproval({
       href={href}
       title={title}
       className={cn(
-        "inline-flex items-center gap-1 border-b border-dotted border-border-strong text-xs whitespace-nowrap text-muted-foreground hover:text-foreground",
+        "inline-flex items-center gap-1 border-b border-dotted border-border-strong text-meta whitespace-nowrap text-muted-foreground hover:text-foreground",
         className,
       )}
     >

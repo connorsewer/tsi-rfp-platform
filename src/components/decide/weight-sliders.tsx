@@ -40,7 +40,7 @@ export function WeightSliders({
             <div key={dimension} className="contents">
               <label htmlFor={id} className="flex items-baseline justify-between gap-2">
                 {label(dimension)}
-                <span className="text-xs text-muted-foreground tabular-nums">{typeof score === "number" ? score.toFixed(2) : "not scored"}</span>
+                <span className="text-meta text-muted-foreground tabular-nums">{typeof score === "number" ? score.toFixed(2) : "not scored"}</span>
               </label>
               <input
                 id={id}
@@ -67,7 +67,7 @@ export function WeightSliders({
           {ranked.recommendation === systemRecommendation ? "Same as the system recommendation." : `The system recommendation stays ${label(systemRecommendation).toLowerCase()}; this view changes nothing on the record.`}
         </span>
       </p>
-      <p className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
         {judgeAdapter && `Scored by ${label(judgeAdapter)}.`}
         {moved && (
           <button type="button" onClick={() => setWeights(initialWeights)} className="text-link underline underline-offset-2 focus-visible:focus-ring">

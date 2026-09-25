@@ -172,10 +172,10 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                           <Link href={`/content/${m.id}`} target="_blank" className="min-w-0 flex-1 truncate text-table hover:underline" title={m.title}>
                             {m.title}
                           </Link>
-                          {m.count > 1 && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{m.count} places</span>}
+                          {m.count > 1 && <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{m.count} places</span>}
                           <GovernanceChip family={t.family} label={t.label} icon={t.icon} />
                         </span>
-                        <span className="text-xs leading-5 text-muted-foreground">
+                        <span className="text-meta leading-5 text-muted-foreground">
                           {m.context.where === "title" && <span className="text-tertiary">Question: </span>}
                           {m.context.pre}
                           <del className="bg-diff-del text-foreground decoration-1">{m.context.hit}</del>
@@ -188,7 +188,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                 );
               })}
             </ul>
-            {preview.files > 0 && <p className="px-4 pt-2 text-xs text-muted-foreground">{entries(preview.files)} on the document shelves also match. Their text comes from the file, so change it there.</p>}
+            {preview.files > 0 && <p className="px-4 pt-2 text-meta text-muted-foreground">{entries(preview.files)} on the document shelves also match. Their text comes from the file, so change it there.</p>}
             <div className="px-4 pt-3">
               <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
                 <span>
@@ -219,7 +219,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
               {!applying && picked.length > 0 && <KbdHint onDark>⌘↵</KbdHint>}
             </Button>
             {!picked.length && (
-              <span id={`${uid}-n`} className="text-xs text-muted-foreground">
+              <span id={`${uid}-n`} className="text-meta text-muted-foreground">
                 Tick at least one entry.
               </span>
             )}

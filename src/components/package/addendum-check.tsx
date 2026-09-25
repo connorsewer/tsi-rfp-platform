@@ -64,7 +64,7 @@ export function AddendumCheck({
                       <span>
                         Move the {FIELD[d.field].toLowerCase()} from {day(d.current)} to <b className="font-semibold">{day(d.proposed)}</b>
                       </span>
-                      <span className="text-xs text-muted-foreground">{d.excerpt}</span>
+                      <span className="text-meta text-muted-foreground">{d.excerpt}</span>
                     </span>
                   </label>
                 </li>
@@ -90,7 +90,7 @@ export function AddendumCheck({
                             {canSend ? "Send back" : m.response_item_id ? "Already back with its drafter" : "Not drafted yet, so the draft will read it"}
                           </span>
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-meta text-muted-foreground">
                           {m.by === "jev" && <span className="text-foreground">Doesn&rsquo;t name the question; Jev reads it as changing it. </span>}
                           {m.excerpt}
                         </span>
@@ -117,7 +117,7 @@ export function AddendumCheck({
                             {q.mandatory_level === "mandatory" ? ", mandatory" : ""}
                           </span>
                         </span>
-                        <span className="text-xs text-muted-foreground">{q.requirement_text.length > 280 ? `${q.requirement_text.slice(0, 280)}…` : q.requirement_text}</span>
+                        <span className="text-meta text-muted-foreground">{q.requirement_text.length > 280 ? `${q.requirement_text.slice(0, 280)}…` : q.requirement_text}</span>
                       </span>
                     </label>
                   </li>
@@ -135,7 +135,7 @@ export function AddendumCheck({
                       <span>
                         <span className="font-mono">{r.label}</span> <span className="text-muted-foreground">Reopen in the compliance matrix. It was met by &ldquo;{r.how}&rdquo;.</span>
                       </span>
-                      <span className="text-xs text-muted-foreground">{r.excerpt}</span>
+                      <span className="text-meta text-muted-foreground">{r.excerpt}</span>
                     </span>
                   </label>
                 </li>

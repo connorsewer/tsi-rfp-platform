@@ -97,12 +97,12 @@ export function ConfirmForm({
         )}
       </div>
       {suggested ? (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-muted-foreground">
           Suggested: <span className="font-mono text-foreground">{suggested}</span>
           {!usable && kind !== "text" && " · pick it above"}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">Nothing was read for this field. Enter what the package says, or what you know.</p>
+        <p className="text-meta text-muted-foreground">Nothing was read for this field. Enter what the package says, or what you know.</p>
       )}
       {error && (
         <p role="alert" className="text-table text-gov-contradicts">
@@ -113,7 +113,7 @@ export function ConfirmForm({
         <SubmitButton missing={value.trim() ? null : "Enter the confirmed value first."} pending={pending} keys={keys ? "⌘↵" : null} primary={false}>
           Confirm value
         </SubmitButton>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
       </div>

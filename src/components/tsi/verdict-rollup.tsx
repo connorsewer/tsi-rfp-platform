@@ -18,7 +18,7 @@ export function VerdictRollup({ className, suggested, ...counts }: VerdictCounts
           key={family}
           aria-hidden
           className={cn(
-            "inline-flex h-5 items-center gap-1 rounded-xs border pr-1.5 pl-1 text-xs leading-none font-semibold tabular-nums",
+            "inline-flex h-5 items-center gap-1 rounded-xs border pr-1.5 pl-1 text-meta leading-none font-semibold tabular-nums",
             FAMILY_CLASS[family],
             suggested && family !== "blocked" && "border-dashed bg-surface",
           )}

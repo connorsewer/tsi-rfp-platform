@@ -52,7 +52,7 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
           <>
             <Image src="/brand/tsi-primary-black.png" alt="TSI" width={44} height={18} priority className="h-[18px] dark:hidden" style={{ width: "auto" }} />
             <Image src="/brand/TSI_Primary_White.png" alt="TSI" width={44} height={18} priority className="hidden h-[18px] dark:block" style={{ width: "auto" }} />
-            <span className="border-l border-border-strong pl-2 text-xs text-muted-foreground">RFX</span>
+            <span className="border-l border-border-strong pl-2 text-meta text-muted-foreground">RFX</span>
           </>
         )}
       </Link>
@@ -83,7 +83,7 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
                     <Icon aria-hidden className="size-4 shrink-0" />
                     {!narrow && <span className="truncate">{item.label}</span>}
                     {!narrow && showCount && (
-                      <span className={cn("ml-auto text-xs tabular-nums", item.mine && count! > 0 ? "font-semibold text-foreground" : "text-tertiary")}>{count}</span>
+                      <span className={cn("ml-auto text-meta tabular-nums", item.mine && count! > 0 ? "font-semibold text-foreground" : "text-tertiary")}>{count}</span>
                     )}
                   </Link>
                 );
@@ -108,7 +108,7 @@ export function Rail({ counts, actorName, account, collapsed, density, onToggleC
         ))}
       </nav>
 
-      <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-xs text-muted-foreground", narrow && "flex-col px-0")}>
+      <div className={cn("mt-auto flex items-center gap-2 border-t border-border px-1 pt-2 text-meta text-muted-foreground", narrow && "flex-col px-0")}>
         {account ? (
           <PersonMenu name={actorName} role={account.role} narrow={narrow} signOut={account.signOut} />
         ) : (

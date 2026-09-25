@@ -205,7 +205,7 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
         </SubmitButton>
       </span>
       {error && (
-        <span role="alert" className="text-xs text-gov-contradicts">
+        <span role="alert" className="text-meta text-gov-contradicts">
           {error}
         </span>
       )}

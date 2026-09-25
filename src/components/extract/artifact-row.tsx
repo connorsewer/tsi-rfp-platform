@@ -172,8 +172,8 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
           </Button>
         )}
       </span>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">{line}</span>
-      {error && <span className="text-xs text-gov-contradicts">{error}</span>}
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">{line}</span>
+      {error && <span className="text-meta text-gov-contradicts">{error}</span>}
       <CitationList refs={a.citations} />
     </li>
   );

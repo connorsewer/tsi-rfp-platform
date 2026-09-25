@@ -59,7 +59,7 @@ export function AddFilesDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {asLink ? (
-        <DialogTrigger className="rounded-xs text-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">Add files</DialogTrigger>
+        <DialogTrigger className="rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">Add files</DialogTrigger>
       ) : (
         <DialogTrigger render={<Button variant="outline" />}>
           <FilePlus2 aria-hidden />
@@ -139,9 +139,9 @@ export function AddFilesDialog({
                   const list = Array.from(e.currentTarget.files ?? []);
                   setPicked({ count: list.length, bytes: list.reduce((n, f) => n + f.size, 0) });
                 }}
-                className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-semibold"
+                className="h-auto py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-body file:font-semibold"
               />
-              <p id="add-files-help" className={tooBig ? "text-xs text-gov-contradicts" : "text-xs text-muted-foreground"}>
+              <p id="add-files-help" className={tooBig ? "text-meta text-gov-contradicts" : "text-meta text-muted-foreground"}>
                 {tooBig
                   ? `${formatBytes(picked.bytes)} picked. Up to ${UPLOAD_LIMIT_MB} MB goes in one batch, so add these in smaller groups.`
                   : picked.count > 0
@@ -152,7 +152,7 @@ export function AddFilesDialog({
             <div className="grid gap-1.5">
               <Label htmlFor="add-files-note">Note</Label>
               <Input id="add-files-note" name="note" maxLength={ADD_FILES_NOTE_MAX} defaultValue={defaultNote?.slice(0, ADD_FILES_NOTE_MAX)} placeholder="Addendum 2" autoComplete="off" aria-describedby="add-files-note-help" />
-              <p id="add-files-note-help" className="text-xs text-muted-foreground">
+              <p id="add-files-note-help" className="text-meta text-muted-foreground">
                 Optional. Kept on the record with each file.
               </p>
             </div>
@@ -162,7 +162,7 @@ export function AddFilesDialog({
               </p>
             )}
             <DialogFooter className="items-center">
-              <span className="mr-auto text-xs text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
+              <span className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
               <Button type="submit" disabled={tooBig} pending={pending}>
                 Add to package
               </Button>

@@ -22,7 +22,7 @@ export const FIELD_LABEL = "text-table";
 export const CHOICE_INPUT = "shrink-0 accent-foreground focus-visible:focus-ring";
 export const RADIO = `size-3.5 ${CHOICE_INPUT}`;
 export const CHECKBOX = `size-4 ${CHOICE_INPUT}`;
-export const HELP = "text-xs text-pretty text-muted-foreground";
+export const HELP = "text-meta text-pretty text-muted-foreground";
 
 /** A radio as a bordered row, the gate sheet's pattern. */
 export function choiceClass(on: boolean): string {
@@ -179,7 +179,7 @@ export function ActFooter({
         <SubmitButton missing={missing} pending={pending}>
           {act}
         </SubmitButton>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
           {note}
         </span>
