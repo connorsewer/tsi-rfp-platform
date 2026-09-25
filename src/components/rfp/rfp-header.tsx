@@ -85,7 +85,16 @@ export function RfpHeader({
             submission_timezone: rfp.submission_timezone ?? "",
             questions_deadline: wallInput(rfp.questions_deadline, rfp.submission_timezone),
             rfx_type: rfp.rfx_type ?? "",
+            account_type: rfp.account_type,
+            estimated_annual_value: rfp.estimated_annual_value_usd === null ? "" : String(rfp.estimated_annual_value_usd),
+            estimated_total_value: rfp.estimated_total_value_usd === null ? "" : String(rfp.estimated_total_value_usd),
+            strategic_value: rfp.strategic_value,
+            complexity: rfp.complexity_candidate,
+            service_scope: rfp.service_scope.join(", "),
+            proposal_writer_ids: rfp.proposal_writer_ids,
+            submission_method: rfp.submission_method,
           }}
+          roster={roster}
           lines={rfp.line_of_business === "TSI_CANADA" ? [...RFP_LINES, "TSI_CANADA"] : RFP_LINES}
           entities={ENTITY}
           save={saveRfpDetails}

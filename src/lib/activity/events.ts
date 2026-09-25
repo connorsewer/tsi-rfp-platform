@@ -61,6 +61,7 @@ const EVENT_LABEL: Record<string, string> = {
   "submission.receipt_recorded": "Submission receipt recorded",
   "outcome.recorded": "Outcome recorded",
   "outcome.debrief_recorded": "Debrief recorded",
+  "outcome.debrief_edited": "Debrief edited",
   "response_item.outcome_marked": "Answer marked for reuse or rework",
   "ai_run.completed": "AI run completed",
 };

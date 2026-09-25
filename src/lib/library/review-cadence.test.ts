@@ -6,7 +6,7 @@ import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { libraryReviewQueue } from "@/lib/today/detail";
 import { openActs } from "@/lib/today/acts";
-import { cadenceMonths, recheckDue, rechecksDue } from "./review-cadence";
+import { cadenceMonths, cadenceWords, recheckDue, rechecksDue } from "./review-cadence";
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 
@@ -29,6 +29,18 @@ describe("recheck cadence", () => {
     expect(recheckDue({ next_review_due_at: "2026-10-01", last_reviewed_at: "2026-01-01T00:00:00.000Z", domain_tags: [] })).toBe("2026-10-01");
     expect(recheckDue({ next_review_due_at: null, last_reviewed_at: "2026-03-10T00:00:00.000Z", domain_tags: ["pricing"] })).toBe("2026-09-10T00:00:00.000Z");
     expect(recheckDue({ next_review_due_at: null, last_reviewed_at: null, domain_tags: [] })).toBeNull();
+  });
+
+  it("lets an entry's own cadence win over its subject areas' (audit AE-3)", () => {
+    expect(cadenceMonths(["pricing"], "monthly")).toBe(1);
+    expect(cadenceMonths(["legal"], "quarterly")).toBe(3);
+    // Stored values that aren't a period keep the policy's.
+    expect(cadenceMonths(["pricing"], "event_driven")).toBe(6);
+    expect(cadenceMonths(["pricing"], null)).toBe(6);
+    expect(recheckDue({ next_review_due_at: null, last_reviewed_at: "2026-03-10T00:00:00.000Z", domain_tags: ["pricing"], review_cadence: "quarterly" })).toBe("2026-06-10T00:00:00.000Z");
+    expect(cadenceWords(1)).toBe("Every month");
+    expect(cadenceWords(6)).toBe("Every 6 months");
+    expect(cadenceWords(12)).toBe("Every year");
   });
 });
 
