@@ -8,52 +8,14 @@ import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
  * and the selected answer with everything the column and the acts need.
  */
 
-/**
- * Audit W-09. "mine" reads as Needs me: questions I own that aren't approved yet. "flagged" is an
- * answer with a blocked or contradicting claim. Every filter always shows, so the bar never shifts.
- */
-export type AnswerFilter = "all" | "mine" | "todraft" | "review" | "flagged" | "approved";
-export const ANSWER_FILTERS: readonly AnswerFilter[] = ["all", "mine", "todraft", "review", "flagged", "approved"];
-
-export interface AnswerRow {
-  requirement_id: string;
-  label: string;
-  text: string;
-  section: string;
-  /** Latest version's status, or null when nothing is drafted. */
-  status: string | null;
-  version: number | null;
-  flags: Array<{ kind: string; verdict: string }>;
-  /** Who writes it: `requirements.proposed_domain_owner_id`, a person id or the actor's own id. */
-  owner_id: string | null;
-  owner_name: string | null;
-  mine: boolean;
-  /** A blocked or contradicting claim on the latest version. */
-  flagged: boolean;
-}
-
-const APPROVED = new Set(["approved", "final"]);
-
-export function filterOf(row: Pick<AnswerRow, "status" | "mine">): "todraft" | "review" | "approved" {
-  if (!row.status || row.status === "not_started") return "todraft";
-  return APPROVED.has(row.status) ? "approved" : "review";
-}
-
-export function matchesFilter(row: Pick<AnswerRow, "status" | "mine" | "flagged" | "label" | "text">, filter: AnswerFilter, q = ""): boolean {
-  const state = filterOf(row);
-  if (filter === "mine" && !(row.mine && state !== "approved")) return false;
-  if (filter === "flagged" && !row.flagged) return false;
-  if ((filter === "todraft" || filter === "review" || filter === "approved") && state !== filter) return false;
-  if (!q) return true;
-  const needle = q.toLowerCase();
-  return row.label.toLowerCase().includes(needle) || row.text.toLowerCase().includes(needle);
-}
+export { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 
 /**
  * Audit W-09. Where Write opens: the first answer waiting for a read, then the first question with

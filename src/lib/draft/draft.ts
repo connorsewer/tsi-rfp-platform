@@ -17,6 +17,7 @@ import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
 import { policy } from "@/config/policy";
+import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
@@ -226,7 +227,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       parent_context: parent?.requirement_text ?? null,
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
-      source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id)),
+      source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids)),
     },
     {
       rfp_id: input.rfp_id,

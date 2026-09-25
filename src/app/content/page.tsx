@@ -10,6 +10,7 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
+import { stewardCounts } from "@/lib/facts/stewardship";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { librarySearch } from "@/lib/library/search";
 
@@ -32,7 +33,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   return (
     <LibraryView
       rows={rows}
-      health={{ ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested }}
+      health={{ ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested, factsToCheck: factsToCheck(db) }}
       origins={origins}
       roster={roster}
       nowIso={now.toISOString()}
@@ -52,4 +53,10 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
       ]}
     />
   );
+}
+
+/** D-101: facts that need a person, for the health line's link to Library › Facts. */
+function factsToCheck(db: ReturnType<typeof getDb>): number {
+  const c = stewardCounts(db);
+  return c.due + c.unowned;
 }
