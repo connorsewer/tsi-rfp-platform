@@ -1,10 +1,11 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act, Viewer } from "@/lib/today/acts";
 import { railCounts, type RailCounts } from "./counts";
 import { isDemoMode } from "./demo";
+import { QUIET_KINDS } from "@/lib/chain/queue";
 
 /**
  * Audit T-08. What the shell shows around a page: rail counts, the names behind the ids in
@@ -31,7 +32,7 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
   const running = db
     .select()
     .from(jobs)
-    .where(inArray(jobs.status, ["queued", "running"]))
+    .where(and(inArray(jobs.status, ["queued", "running"]), notInArray(jobs.kind, [...QUIET_KINDS])))
     .all()
     .filter((j) => !rfpId || j.rfp_id !== rfpId);
   return {

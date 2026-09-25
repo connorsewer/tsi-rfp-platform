@@ -6,7 +6,8 @@ import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { acting } from "@/lib/shell/me";
 import { approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "@/lib/review/states";
-import { approveDispatch, draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
+import { approveDispatch, draftSmeQuestion, recordAnswer, setQuestionDue } from "@/lib/review/sme";
+import { monthDay } from "@/lib/format/date";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { readSmeReply } from "@/lib/review/sme-check";
 import { sme_questions } from "@/lib/domain/schema";
@@ -78,7 +79,7 @@ export async function approveAnswer(rfp_id: string, formData: FormData): Promise
   if (!checkedVersions(db, [response_item_id]).has(response_item_id)) {
     return {
       ok: false,
-      message: isChecking(response_item_id)
+      message: isChecking(db, response_item_id)
         ? "The checks are still reading this version. Approve it once they finish."
         : "The checks haven't run on this version, so it can't be approved yet. Run checks, then approve.",
     };
@@ -154,6 +155,22 @@ export async function approveQuestionDispatch(rfp_id: string, formData: FormData
   refresh(rfp_id);
   if (!link.ok) return { ok: false, message: `Approved, but the link failed: ${link.message}` };
   return { ok: true, message: "Link made. Nothing was sent: paste it into your own email or text.", path: link.path, expires_at: link.request.expires_at };
+}
+
+/**
+ * AE-2: a person moves when a question is due, before or after the link is made. An open link
+ * carries the new date; its expiry stays, so the message says when a link stops before the due day.
+ */
+export async function changeQuestionDue(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {
+  const result = setQuestionDue(getDb(), { sme_question_id: field(formData, "sme_question_id"), due: field(formData, "due"), actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  if (!result.changed) return { ok: true, message: "That's already the due date." };
+  const due = Date.parse(result.question.due_at ?? "");
+  const short = result.links.find((l) => Date.parse(l.expires_at) < due);
+  const link = result.links.length ? " The link shows the new date too." : "";
+  const warn = short ? ` The link stops working ${monthDay(short.expires_at)}, before it's due. Make a new link if they need the time.` : "";
+  return { ok: true, message: `Due date saved.${link}${warn}` };
 }
 
 export async function recordQuestionAnswer(rfp_id: string, formData: FormData): Promise<ReviewActionResult> {

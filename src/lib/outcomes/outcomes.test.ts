@@ -5,7 +5,7 @@ import { content_items, requirements, response_items, rfp_opportunities, workflo
 import { recordOutcome } from "@/lib/export/submission";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { searchContent } from "@/lib/retrieve/search";
-import { debriefAnswers, markAnswer, outcomePrior, outcomeSignals, recordDebrief, trackRecord, trackRecordSummary, winRate } from "./outcomes";
+import { debriefAnswers, editDebrief, listDebriefs, markAnswer, outcomePrior, outcomeSignals, recordDebrief, trackRecord, trackRecordSummary, winRate } from "./outcomes";
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
 
@@ -53,6 +53,45 @@ describe("recordDebrief", () => {
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "outcome.debrief_recorded")).all();
     expect(events).toHaveLength(1);
     expect(events[0].actor_type).toBe("user");
+  });
+});
+
+describe("editDebrief (audit AE-2)", () => {
+  it("corrects an earlier debrief in place, keeps who recorded it, and records both sides", () => {
+    const db = openDb(":memory:");
+    const { rfp } = rfpWith(db, "SGI collections", "SGI", [{ sources: [] }]);
+    outcome(db, rfp.rfp_id, "lost");
+    const first = recordDebrief(db, { rfp_id: rfp.rfp_id, what_worked: "Pricing", what_to_change: "Start security early.", recorded_by: "nikki.parker" });
+    if (!first.ok) throw new Error(first.error);
+    recordDebrief(db, { rfp_id: rfp.rfp_id, what_to_change: "Later notes.", recorded_by: "joana.x" });
+    expect(listDebriefs(db, rfp.rfp_id)).toHaveLength(2);
+
+    const r = editDebrief(db, { rfp_id: rfp.rfp_id, debrief_id: first.value.debrief_id, what_worked: "Pricing", what_to_change: "Start the security questionnaire in week one.", awarded_to: "Acme Recovery", actor_id: "connor.laughlin" });
+    expect(r).toMatchObject({ ok: true, value: { recorded_by: "nikki.parker", recorded_at: first.value.recorded_at, awarded_to: "Acme Recovery" } });
+    const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "outcome.debrief_edited")).all();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ actor_id: "connor.laughlin", actor_type: "user", related_object_id: first.value.debrief_id });
+    expect(events[0].metadata).toMatchObject({
+      fields: ["what_to_change", "awarded_to"],
+      before: { what_to_change: "Start security early.", awarded_to: null },
+      after: { what_to_change: "Start the security questionnaire in week one.", awarded_to: "Acme Recovery" },
+      recorded_by: "nikki.parker",
+    });
+  });
+
+  it("refuses no change, empty notes, another RFP's debrief and an empty actor", () => {
+    const db = openDb(":memory:");
+    const { rfp } = rfpWith(db, "SGI collections", "SGI", [{ sources: [] }]);
+    const other = rfpWith(db, "Denver Health AR", "Denver Health", [{ sources: [] }]).rfp;
+    outcome(db, rfp.rfp_id, "lost");
+    const d = recordDebrief(db, { rfp_id: rfp.rfp_id, what_worked: "Pricing", recorded_by: "nikki.parker" });
+    if (!d.ok) throw new Error(d.error);
+    const id = d.value.debrief_id;
+    expect(editDebrief(db, { rfp_id: rfp.rfp_id, debrief_id: id, what_worked: " Pricing ", actor_id: "n" })).toMatchObject({ ok: false, error: "Nothing changed." });
+    expect(editDebrief(db, { rfp_id: rfp.rfp_id, debrief_id: id, what_worked: "", what_to_change: " ", actor_id: "n" }).ok).toBe(false);
+    expect(editDebrief(db, { rfp_id: other.rfp_id, debrief_id: id, what_worked: "New", actor_id: "n" }).ok).toBe(false);
+    expect(editDebrief(db, { rfp_id: rfp.rfp_id, debrief_id: id, what_worked: "New", actor_id: " " }).ok).toBe(false);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "outcome.debrief_edited")).all()).toHaveLength(0);
   });
 });
 

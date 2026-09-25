@@ -131,11 +131,13 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
   return { ok: true };
 }
 
-/** The RFP's name, issuer, solicitation number, line, entity and dates, fixed from the header. */
+/** The RFP's name, issuer, solicitation number, line, entity, dates and the fields Zoho used to own, fixed from the header. */
 export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean; message: string; admin?: true }> {
   const gate = await superAdmin();
   if (!gate.ok) return gate;
   const f = (k: string) => String(formData.get(k) ?? "");
+  const has = (k: string) => formData.has(k);
+  const list = (k: string) => (has(k) ? f(k).split(",").map((x) => x.trim()).filter(Boolean) : undefined);
   const rfp_id = f("rfp_id");
   const r = updateRfpDetails(getDb(), {
     rfp_id,
@@ -148,6 +150,15 @@ export async function saveRfpDetails(formData: FormData): Promise<{ ok: boolean;
     submission_timezone: f("submission_timezone"),
     questions_deadline: f("questions_deadline"),
     rfx_type: f("rfx_type"),
+    // AE-2: the fields that used to come only from Zoho. Left out of the form, each stays as it is.
+    account_type: has("account_type") ? f("account_type") : undefined,
+    estimated_annual_value: has("estimated_annual_value") ? f("estimated_annual_value") : undefined,
+    estimated_total_value: has("estimated_total_value") ? f("estimated_total_value") : undefined,
+    strategic_value: has("strategic_value") ? f("strategic_value") : undefined,
+    complexity: has("complexity") ? f("complexity") : undefined,
+    service_scope: list("service_scope"),
+    proposal_writer_ids: list("proposal_writer_ids"),
+    submission_method: list("submission_method"),
     actor_id: gate.me.actorId,
   });
   if (r.ok && r.changed.length) revalidatePath("/", "layout");

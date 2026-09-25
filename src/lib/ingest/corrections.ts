@@ -1,0 +1,92 @@
+import { randomUUID } from "node:crypto";
+import { and, asc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { VERSION_STATUS } from "@/lib/domain/enums";
+import { package_items, workflow_events } from "@/lib/domain/schema";
+import { DOCUMENT_TYPES } from "./document-types";
+
+/**
+ * Admin-editing gap 6 (audit AE-2). The inventory (AI-TASK-002) types each package file:
+ * document type, version and whether it's required for the response. A person corrects any
+ * of the three in place. There is no confirmed_by column on package_items, so the record of
+ * a correction is its `package_item.corrected` event, and the inventory reads those events
+ * and leaves a corrected field alone when it runs again (same approach as RFP details and
+ * the Zoho import).
+ */
+
+
+export const CORRECTABLE = ["document_type", "version_status", "required_for_response"] as const;
+export type CorrectableField = (typeof CORRECTABLE)[number];
+
+export interface CorrectionInput {
+  rfp_id: string;
+  package_item_id: string;
+  actor_id: string;
+  document_type: string;
+  version_status: string;
+  required_for_response: boolean;
+}
+
+export interface CorrectionResult {
+  ok: boolean;
+  message: string;
+}
+
+export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionResult {
+  if (!input.actor_id) return { ok: false, message: "Correcting a file needs a named person." };
+  const item = db.select().from(package_items).where(eq(package_items.package_item_id, input.package_item_id)).get();
+  if (!item || item.rfp_id !== input.rfp_id) return { ok: false, message: "That file is gone. Reload and try again." };
+  // The model's type is free text, so the value already on the file is always allowed to stay.
+  if (!(DOCUMENT_TYPES as readonly string[]).includes(input.document_type) && input.document_type !== item.document_type) return { ok: false, message: "Pick a document type." };
+  if (!(VERSION_STATUS as readonly string[]).includes(input.version_status)) return { ok: false, message: "Pick a version." };
+
+  const next = {
+    document_type: input.document_type,
+    version_status: input.version_status as (typeof VERSION_STATUS)[number],
+    required_for_response: input.required_for_response,
+  };
+  const before = { document_type: item.document_type, version_status: item.version_status, required_for_response: item.required_for_response };
+  const changed = CORRECTABLE.filter((k) => next[k] !== before[k]);
+  const name = item.original_filename ?? item.normalized_display_name;
+  if (changed.length === 0) return { ok: true, message: "Nothing changed." };
+
+  db.update(package_items).set(next).where(eq(package_items.package_item_id, item.package_item_id)).run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id: randomUUID(),
+      rfp_id: input.rfp_id,
+      event_type: "package_item.corrected",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      related_object_type: "package_item",
+      related_object_id: item.package_item_id,
+      metadata: {
+        original_filename: name,
+        changed,
+        before: Object.fromEntries(changed.map((k) => [k, before[k]])),
+        after: Object.fromEntries(changed.map((k) => [k, next[k]])),
+        ai_run_id: item.ai_run_id,
+      },
+    })
+    .run();
+  return { ok: true, message: `${name} corrected.` };
+}
+
+/** Per file, the fields a person corrected and who did it last. The inventory skips these fields. */
+export function corrections(db: Db, rfp_id: string): Map<string, { fields: Set<CorrectableField>; by: string }> {
+  const out = new Map<string, { fields: Set<CorrectableField>; by: string }>();
+  const events = db
+    .select({ id: workflow_events.related_object_id, actor_id: workflow_events.actor_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.corrected")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  for (const e of events) {
+    if (!e.id) continue;
+    const hit = out.get(e.id) ?? { fields: new Set<CorrectableField>(), by: e.actor_id };
+    for (const f of (e.metadata.changed as string[] | undefined) ?? []) if ((CORRECTABLE as readonly string[]).includes(f)) hit.fields.add(f as CorrectableField);
+    hit.by = e.actor_id;
+    out.set(e.id, hit);
+  }
+  return out;
+}

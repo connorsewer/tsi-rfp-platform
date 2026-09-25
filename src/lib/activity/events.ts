@@ -7,6 +7,7 @@ const EVENT_LABEL: Record<string, string> = {
   "rfp.created": "RFP created",
   "rfp.state_changed": "RFP state changed",
   "rfp.owner_assigned": "Owner assigned",
+  "rfp.details_edited": "RFP details edited",
   "requirement.owner_assigned": "Question owner assigned",
   "final_qa.started": "Final QA started",
   "final_qa.signed_off": "Final QA signed off",
@@ -26,6 +27,12 @@ const EVENT_LABEL: Record<string, string> = {
   "extraction.field_confirmed": "Field confirmed",
   "extraction.requirements_recorded": "Requirements extracted",
   "requirement_gate.disposition_recorded": "Gate disposition recorded",
+  "requirement.added": "Question added by hand",
+  "requirement.edited": "Question corrected",
+  "requirement.removed": "Question removed",
+  "required_artifact.added": "Required form or attachment added",
+  "required_artifact.removed": "Required form or attachment removed",
+  "package_item.corrected": "Package file details corrected",
   "decision_package.generated": "Decision package generated",
   "bid_decision.recorded": "Bid decision recorded",
   "predecision_work.authorized": "Pre-decision work authorized",
@@ -37,6 +44,12 @@ const EVENT_LABEL: Record<string, string> = {
   "kickoff.answers_recorded": "Kick-off answers recorded",
   "task.owner_assigned": "Plan task assigned",
   "task.status_changed": "Plan task status changed",
+  "task.added": "Plan task added",
+  "task.renamed": "Plan task renamed",
+  "task.due_changed": "Plan task due date changed",
+  "task.removed": "Plan task removed",
+  "milestone.renamed": "Milestone renamed",
+  "milestone.date_changed": "Milestone date changed",
   "retrieval.snapshot_created": "Library sources retrieved",
   "response_item.drafted": "Answer drafted",
   "response_item.governance_checked": "Answer checked",
@@ -47,6 +60,7 @@ const EVENT_LABEL: Record<string, string> = {
   "sme_question.dispatch_approved": "SME question approved to send",
   "sme_question.answered": "SME answer recorded",
   "sme_question.overdue": "SME question overdue",
+  "sme_question.due_changed": "SME question due date changed",
   "buyer_question.drafted": "Question for the buyer written",
   "buyer_question.edited": "Question for the buyer edited",
   "buyer_question.sent": "Question sent to the buyer",
@@ -66,6 +80,7 @@ const EVENT_LABEL: Record<string, string> = {
   "submission.receipt_recorded": "Submission receipt recorded",
   "outcome.recorded": "Outcome recorded",
   "outcome.debrief_recorded": "Debrief recorded",
+  "outcome.debrief_edited": "Debrief edited",
   "response_item.outcome_marked": "Answer marked for reuse or rework",
   "ai_run.completed": "AI run completed",
 };
@@ -78,6 +93,8 @@ const FAMILY_LABEL: Record<string, string> = {
   portal_checklist: "Portal checklist",
   extraction: "Extraction",
   requirement_gate: "Requirement gate",
+  requirement: "Requirement",
+  required_artifact: "Required artifact",
   decision_package: "Decision package",
   bid_decision: "Bid decision",
   predecision_work: "Pre-decision work",
@@ -109,6 +126,28 @@ const sentence = (s: string) => {
 export const eventLabel = (type: string) => EVENT_LABEL[type] ?? sentence(type);
 export const familyOf = (type: string) => type.split(".")[0];
 export const familyLabel = (family: string) => FAMILY_LABEL[family] ?? sentence(family);
+
+const AI_WORK_NAME: Record<string, string> = {
+  "AI-TASK-001": "Sorting incoming email",
+  "AI-TASK-002": "Reading the package",
+  "AI-TASK-003": "Extracting the details",
+  "AI-TASK-004": "Splitting out requirements",
+  "AI-TASK-005": "Go/no-go gate read",
+  "AI-TASK-006": "Writing the decision package",
+  "AI-TASK-007": "Recommending a support tier",
+  "AI-TASK-008": "Drafting the kick-off plan",
+  "AI-TASK-009": "Drafting answers",
+  "AI-TASK-010": "Proposing library changes",
+  "AI-TASK-011": "Drafting expert questions",
+  "AI-TASK-012": "Summarizing library items",
+  "AI-TASK-013": "Finding related words",
+  "AI-TASK-014": "Meaning search",
+  JUDGE: "Jev reads (checks and ranking)",
+};
+
+/** What an AI call was for, in plain words. Every judge read is one kind of work. */
+export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? "JUDGE" : task_id);
+export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? key;
 
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and Zoho. */
 export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };

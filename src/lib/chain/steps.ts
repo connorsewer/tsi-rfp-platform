@@ -3,7 +3,8 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { failJobIfOpen, isJobLive, runDetached, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { defineJobKind, enqueue, type JobContext } from "./queue";
 import { extractionRefusal, runExtraction } from "@/lib/extract/run";
 import { runInventory } from "@/lib/ingest/inventory";
 import { generateDecisionPackage } from "@/lib/decide/package";
@@ -131,30 +132,35 @@ export function startStep(db: Db, gateway: AiGateway, rfp_id: string, kind: Step
   if (isJobLive(latestStepJob(db, rfp_id, kind))) return { ok: false, message: `${STEP_NAME[kind]} is already running.` };
 
   const correlation_id = `${kind}-${rfp_id}-${Date.now()}`;
-  const job = startJob(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind] });
-  if (opts.after) db.update(jobs).set({ payload: { after: opts.after } }).where(eq(jobs.job_id, job.job_id)).run();
-
-  runDetached(db, job.job_id, async () => {
-    if (kind === "extraction") {
-      await runExtraction(db, gateway, rfp_id, correlation_id, { job_id: job.job_id });
-    } else {
-      try {
-        const message = await WORK[kind](db, gateway, rfp_id, correlation_id);
-        db.update(jobs)
-          .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
-          .where(eq(jobs.job_id, job.job_id))
-          .run();
-      } catch (err) {
-        if (kind !== "coverage") throw err;
-        failJobIfOpen(db, job.job_id, err);
-      }
-    }
-    const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
-    // D-069: the library read only informs the package, so the package starts either way.
-    if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
-  });
+  const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: STEP_WORKING[kind], payload: opts.after ? { after: opts.after } : {} }, { gateway });
   return { ok: true, job_id: job.job_id, message: `${STEP_WORKING[kind]}. You can leave this page; the result stays.` };
 }
+
+/** AI plan 2.6: one step, run by the queue's worker from its row. */
+async function runStep({ db, gateway, job }: JobContext): Promise<void> {
+  const kind = job.kind as StepKind;
+  const rfp_id = job.rfp_id!;
+  if (kind === "extraction") {
+    await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id });
+  } else {
+    try {
+      const message = await WORK[kind](db, gateway, rfp_id, job.correlation_id);
+      db.update(jobs)
+        .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
+        .where(eq(jobs.job_id, job.job_id))
+        .run();
+    } catch (err) {
+      if (kind !== "coverage") throw err;
+      failJobIfOpen(db, job.job_id, err);
+    }
+  }
+  const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
+  // D-069: the library read only informs the package, so the package starts either way.
+  if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
+}
+
+// AI plan 2.6: a step runs again, after a restart or a passing failure, only while its result still isn't there.
+for (const kind of STEP_KINDS) defineJobKind(kind, { run: runStep, again: (db, job) => (job.rfp_id && readyToStart(db, job.rfp_id, kind) ? job.payload : null) });
 
 const stateOf = (db: Db, rfp_id: string) => db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s;
 

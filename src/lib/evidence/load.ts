@@ -2,6 +2,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { eventLabel, objectHome } from "@/lib/activity/events";
+import { runDetail, type RunDetail } from "@/lib/activity/ai-run";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { actorName } from "@/lib/shell/people";
 import { conditionsForUse } from "@/lib/library/entry-acts";
@@ -131,6 +132,8 @@ export interface FactEvidence {
 
 export interface RunEvidence {
   kind: "run";
+  /** AI plan phase 2: what it ran on, how it ended, and what people did with it after. */
+  detail: RunDetail;
   run: {
     ai_run_id: string;
     task_id: string;
@@ -242,7 +245,7 @@ function runSummary(r: typeof ai_runs.$inferSelect): RunEvidence["run"] {
 function loadRun(db: Db, ai_run_id: string): RunEvidence | MissingEvidence {
   const r = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
   if (!r) return missing("No AI run with this id.");
-  return { kind: "run", run: runSummary(r) };
+  return { kind: "run", run: runSummary(r), detail: runDetail(db, r) };
 }
 
 function loadEvent(db: Db, id: string): EventEvidence | MissingEvidence {

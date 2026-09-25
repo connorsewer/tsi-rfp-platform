@@ -34,7 +34,7 @@ The build runs as a Claude project: one coordinator session and one thread sessi
 ```
 src/lib/
   ai-gateway/    generate (Vercel AI SDK, generateObject), judge (TypeSafe "Jev" + LLM fallback), spend ceilings, cost telemetry
-  chain/         background jobs: the extraction chain, autopilot, recovery after a restart
+  chain/         the background job queue (claims, retries, recovery after a restart), the extraction chain
   intake/        mailbox import, AI-TASK-001 classification, triage, review outcomes, convert or add to an RFP
   ingest/        package upload and inventory, PDF/DOCX/XLSX text with locators -> document_chunks
   extract/       AI tasks 003, 004, 005 (metadata, requirements, gates) -> rows with source_references

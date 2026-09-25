@@ -12,7 +12,7 @@ import { rechecksDue } from "@/lib/library/review-cadence";
 import { committingTsi } from "@/lib/review/triage";
 import { byRisk, hasNewText, type RiskInput } from "@/lib/review/risk-order";
 import { checkedVersions } from "@/lib/governance/run";
-import { isChecking } from "@/lib/draft/check-answer";
+import { checkingIds } from "@/lib/draft/check-answer";
 import { REVIEWED, TOP100_POOL } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -255,6 +255,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   );
   const inReview = [...latest.values()].filter((v) => IN_REVIEW.has(v.status));
   const checked = checkedVersions(db, inReview.map((v) => v.response_item_id));
+  const checking = checkingIds(db, inReview.map((v) => v.response_item_id));
   const binding = committingTsi(db, inReview, (id) => reqs.get(id)?.text ?? "");
   const risk = new Map<string, RiskInput>(inReview.map((v) => [v.response_item_id, { flags: v.governance_flags, binding: binding.has(v.response_item_id), risk_score: v.risk_score, checked: checked.has(v.response_item_id) }]));
   const answers = inReview.map((v): AnswerInReview => {
@@ -272,7 +273,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
       binding: binding.has(v.response_item_id),
       newText: hasNewText(v.governance_flags),
       checked: checked.has(v.response_item_id),
-      checking: isChecking(v.response_item_id),
+      checking: checking.has(v.response_item_id),
     };
   });
   return byRisk(answers, (a) => risk.get(a.id)!, (a, b) => a.ordinal - b.ordinal);

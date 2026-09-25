@@ -36,8 +36,8 @@ describe("aiWork (AI plan phase 2)", () => {
       run({ kind: "judge", task_id: "JUDGE", judge_adapter: "llm-fallback", cost_usd: 0.001, latency_ms: 1500 }),
     ]);
     expect(work).toEqual([
-      { key: "AI-TASK-009", name: "Drafting answers", calls: 2, failed: 1, stand_in: 0, avg_seconds: 2, cost_usd: 0.01 },
-      { key: "JUDGE", name: "Jev reads (checks and ranking)", calls: 2, failed: 0, stand_in: 1, avg_seconds: 1, cost_usd: 0.001 },
+      { key: "AI-TASK-009", name: "Drafting answers", calls: 2, failed: 1, stand_in: 0, avg_seconds: 2, cost_usd: 0.01, runs: [] },
+      { key: "JUDGE", name: "Jev reads (checks and ranking)", calls: 2, failed: 0, stand_in: 1, avg_seconds: 1, cost_usd: 0.001, runs: [] },
     ]);
   });
 });
