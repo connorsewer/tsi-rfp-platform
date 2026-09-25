@@ -538,3 +538,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Each version's own read.** The commits-TSI read (D-044) was found by falling back to the version an answer was edited from, so an edit that added a fee still read as not committing TSI until the checks came back. A version now has only the read of its own words: until it lands, Today shows it as not yet checked rather than as committing TSI or not, and bulk approve leaves it out. The check after an edit reads the new words. Words read before, as a restored version's are, keep their read.
 - **What went out.** Start from last time reused the highest approved version of each past answer, which can be one approved after the bid went out. The Word export and each questionnaire fill now record the answer versions they wrote. The package is the last of each up to the submission's authorization, and last time reuses those versions. A question the package didn't answer isn't offered. When no export recorded its answers (sent outside the app, or exported before this), it falls back to the latest approved version, as before.
 - No migration, no new event type.
+
+## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
+- **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
+- **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
+- **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
+- **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
+- **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
+

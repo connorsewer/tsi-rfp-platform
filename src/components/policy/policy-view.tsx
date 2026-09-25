@@ -10,11 +10,10 @@ import { PageHeader } from "@/components/tsi/page-header";
 import { SettingsNav } from "@/components/shell/settings-nav";
 import { PendingApproval } from "@/components/tsi/pending-approval";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 
 /**
  * docs/ui/pages/policy.md (WO-UI-29). Every policy value the app runs on, grouped by its first
@@ -90,8 +89,8 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
   if (rows.length === 0) return <EmptyState variant="panel" title="No policy values" body="The app found no policy values to show." />;
 
   return (
-    <div data-bleed className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-col gap-4 px-6 pt-5 pb-3">
+    <div data-bleed className="@container flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 flex-col gap-4 px-4 pt-5 pb-3 @2xl:px-6">
         <PageHeader
           title="Policy"
           nav={<SettingsNav />}
@@ -116,115 +115,105 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
           </label>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[960px] table-fixed border-separate border-spacing-0 text-table tabular-nums" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
-          <thead>
-            <tr>
-              <th scope="col" className={cn(TH, "w-[280px] pl-6")}>
-                Setting
-              </th>
-              <th scope="col" className={cn(TH, "w-auto")}>
-                Value
-              </th>
-              <th scope="col" className={cn(TH, "w-[260px]")}>
-                {allPending ? "Approver" : "Status"}
-              </th>
-              <th scope="col" className={cn(TH, "w-[210px] pr-6")}>
-                Used on
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups
-              .filter((g) => shown.some((r) => r.group === g))
-              .map((g) => (
-                <Fragment key={g}>
-                  <tr>
-                    <th scope="colgroup" colSpan={4} className="border-b border-border bg-surface px-6 pt-5 pb-2 text-left text-table font-semibold">
-                      {GROUP_LABEL[g] ?? g}
-                      <span className="ml-2 text-meta font-normal text-muted-foreground">{shown.filter((r) => r.group === g).length}</span>
-                    </th>
-                  </tr>
-                  {shown
-                    .filter((r) => r.group === g)
-                    .map((r) => {
-                      const on = open.has(r.path);
-                      const selected = r.path === cursor;
-                      return (
-                        <Fragment key={r.path}>
-                          <tr
-                            id={r.path}
-                            data-selected={selected || undefined}
-                            onClick={(e) => {
-                              if ((e.target as HTMLElement).closest("a")) return;
-                              setCursor(r.path);
-                              toggle(r.path);
-                            }}
-                            className={cn("scroll-mt-10 cursor-pointer transition-colors duration-(--dur-1)", selected ? "bg-surface-selected" : "hover:bg-surface-hover")}
-                          >
-                            <th scope="row" className={cn(TD, "pl-6 text-left font-normal", selected && "shadow-[inset_2px_0_0_var(--activity)]")}>
-                              <button
-                                type="button"
-                                aria-expanded={on}
-                                aria-controls={`${r.path}-note`}
-                                title={r.path}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setCursor(r.path);
-                                  toggle(r.path);
-                                }}
-                                className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
-                              >
-                                <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
-                                {r.setting}
-                              </button>
-                            </th>
-                            <td className={cn(TD, "tabular-nums")}>{r.value}</td>
-                            <td className={TD}>
-                              {allPending ? (
-                                r.approver
-                              ) : r.status === "pending_approval" ? (
-                                <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} />
-                              ) : (
-                                <span className="text-meta">Approved by {r.approver}</span>
-                              )}
-                            </td>
-                            <td className={cn(TD, "pr-6 text-muted-foreground")}>{r.used_on.join(", ")}</td>
-                          </tr>
-                          {on && (
-                            <tr id={`${r.path}-note`} className={selected ? "bg-surface-selected" : undefined}>
-                              <td colSpan={4} className="border-b border-border py-2 pr-6 pl-[2.625rem]">
-                                <div className="flex max-w-[72ch] flex-col gap-1.5 text-table">
-                                  {r.note && <p className="text-pretty">{r.note}</p>}
-                                  {r.items && (
-                                    <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
-                                      {r.items.map((i) => (
-                                        <li key={i}>{i}</li>
-                                      ))}
-                                    </ul>
-                                  )}
-                                  <p className="text-meta text-muted-foreground">
-                                    Approver: {r.approvers.join(" and ")}. <span className="font-mono text-tertiary" title="Where the value is kept">{r.path}</span>
-                                  </p>
-                                </div>
-                              </td>
-                            </tr>
-                          )}
-                        </Fragment>
-                      );
-                    })}
-                </Fragment>
-              ))}
-            {shown.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-6 py-6 text-muted-foreground">
-                  Nothing matches the filters.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label={allPending ? "Policy values, all pending approval" : "Policy values"}>
+        <TableHeader sticky>
+          <TableRow>
+            <TableHead className="w-[280px] @max-2xl:w-1/2">Setting</TableHead>
+            <TableHead className="w-auto">Value</TableHead>
+            {/* A narrow pane keeps the approver in the row's note. */}
+            <TableHead hide="2xl" className="w-[260px]">
+              {allPending ? "Approver" : "Status"}
+            </TableHead>
+            <TableHead hide="4xl" className="w-[210px]">
+              Used on
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {groups
+            .filter((g) => shown.some((r) => r.group === g))
+            .map((g) => (
+              <Fragment key={g}>
+                <TableGroupRow colSpan={4}>
+                  {GROUP_LABEL[g] ?? g}
+                  <span className="ml-2 font-normal text-muted-foreground tabular-nums">{shown.filter((r) => r.group === g).length}</span>
+                </TableGroupRow>
+                {shown
+                  .filter((r) => r.group === g)
+                  .map((r) => {
+                    const on = open.has(r.path);
+                    const selected = r.path === cursor;
+                    return (
+                      <Fragment key={r.path}>
+                        <TableRow
+                          id={r.path}
+                          selected={selected}
+                          onOpen={() => {
+                            setCursor(r.path);
+                            toggle(r.path);
+                          }}
+                          className="scroll-mt-10"
+                        >
+                          <TableRowHead top>
+                            <button
+                              type="button"
+                              aria-expanded={on}
+                              aria-controls={`${r.path}-note`}
+                              title={r.path}
+                              onClick={() => {
+                                setCursor(r.path);
+                                toggle(r.path);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-xs text-left outline-none focus-visible:focus-ring"
+                            >
+                              <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", on && "rotate-90")} />
+                              {r.setting}
+                            </button>
+                          </TableRowHead>
+                          <TableCell top className="tabular-nums">
+                            {r.value}
+                          </TableCell>
+                          <TableCell top hide="2xl">
+                            {allPending ? (
+                              r.approver
+                            ) : r.status === "pending_approval" ? (
+                              <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} />
+                            ) : (
+                              <span className="text-meta">Approved by {r.approver}</span>
+                            )}
+                          </TableCell>
+                          <TableCell top hide="4xl" className="text-muted-foreground">
+                            {r.used_on.join(", ")}
+                          </TableCell>
+                        </TableRow>
+                        {on && (
+                          <TableFullRow colSpan={4} className="py-2 pl-[2.625rem]">
+                              <div id={`${r.path}-note`} className="flex max-w-measure flex-col gap-1.5 text-table">
+                                {r.note && <p className="text-pretty">{r.note}</p>}
+                                {r.items && (
+                                  <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
+                                    {r.items.map((i) => (
+                                      <li key={i}>{i}</li>
+                                    ))}
+                                  </ul>
+                                )}
+                                <p className="text-meta text-muted-foreground">
+                                  Approver: {r.approvers.join(" and ")}. <span className="@4xl:hidden">Used on {r.used_on.join(", ")}. </span>
+                                  <span className="font-mono text-tertiary" title="Where the value is kept">
+                                    {r.path}
+                                  </span>
+                                </p>
+                              </div>
+                          </TableFullRow>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+              </Fragment>
+            ))}
+          {shown.length === 0 && <TableEmpty colSpan={4}>Nothing matches the filters.</TableEmpty>}
+        </TableBody>
+      </Table>
     </div>
   );
 }

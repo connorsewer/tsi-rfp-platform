@@ -115,13 +115,17 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
 
 function DueTable({ rows }: { rows: DueRow[] }) {
   return (
-    <Table className="min-w-[720px] table-fixed">
+    <Table fixed>
       <TableHeader>
         <TableRow>
           <TableHead className="w-[34%]">RFP</TableHead>
           <TableHead className="w-[20%]">Due</TableHead>
-          <TableHead className="w-[16%]">State</TableHead>
-          <TableHead className="w-[18%]">Answers approved</TableHead>
+          <TableHead hide="2xl" className="w-[16%]">
+            State
+          </TableHead>
+          <TableHead hide="xl" className="w-[18%]">
+            Answers approved
+          </TableHead>
           <TableHead className="w-[12%]">Schedule</TableHead>
         </TableRow>
       </TableHeader>
@@ -142,10 +146,10 @@ function DueTable({ rows }: { rows: DueRow[] }) {
                   {late ? `Overdue by ${-r.days} ${r.days === -1 ? "day" : "days"}` : r.days === 0 ? "Today" : `In ${r.days} ${r.days === 1 ? "day" : "days"}`}
                 </span>
               </TableCell>
-              <TableCell>
+              <TableCell hide="2xl">
                 <LifecyclePill state={r.lifecycle_state} />
               </TableCell>
-              <TableCell>
+              <TableCell hide="xl">
                 {r.answers === 0 ? (
                   <span className="text-muted-foreground">No answers yet</span>
                 ) : (

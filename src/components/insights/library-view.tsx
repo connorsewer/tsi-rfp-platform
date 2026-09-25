@@ -171,13 +171,19 @@ function DueColumns({ months }: { months: MonthDue[] }) {
 
 function UsedTable({ rows }: { rows: UsedAnswer[] }) {
   return (
-    <Table className="min-w-[640px] table-fixed">
+    <Table fixed>
       <TableHeader>
         <TableRow>
           <TableHead className="w-[48%]">Answer</TableHead>
-          <TableHead className="w-[18%]">Trust</TableHead>
-          <TableHead className="w-[12%] text-right">Times used</TableHead>
-          <TableHead className="w-[22%]">Bid outcomes</TableHead>
+          <TableHead hide="xl" className="w-[18%]">
+            Trust
+          </TableHead>
+          <TableHead numeric className="w-[12%]">
+            Times used
+          </TableHead>
+          <TableHead hide="2xl" className="w-[22%]">
+            Bid outcomes
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -192,12 +198,13 @@ function UsedTable({ rows }: { rows: UsedAnswer[] }) {
                 </Link>
                 {r.topic && <span className="block truncate text-meta text-muted-foreground">{topicLabel(r.topic)}</span>}
               </TableCell>
-              <TableCell>
+              <TableCell hide="xl">
                 {/* Exceptions only: "not reviewed" is the norm for an imported library, so it stays quiet text. */}
                 {r.trust_status === "imported_unreviewed" ? <span className="text-meta text-muted-foreground">Unreviewed</span> : <GovernanceChip family={e.family} label={e.label} icon={e.icon} />}
               </TableCell>
-              <TableCell className="text-right">{fmt(r.usage_count)}</TableCell>
-              <TableCell className="text-meta text-muted-foreground">{decided ? `${r.signal.won} won, ${r.signal.lost} lost` : "No outcome yet"}</TableCell>
+              <TableCell numeric>{fmt(r.usage_count)}</TableCell>
+              <TableCell hide="2xl" className="text-meta text-muted-foreground">
+                {decided ? `${r.signal.won} won, ${r.signal.lost} lost` : "No outcome yet"}</TableCell>
             </TableRow>
           );
         })}

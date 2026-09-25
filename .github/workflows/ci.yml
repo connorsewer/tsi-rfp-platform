@@ -1,5 +1,5 @@
 # Every pull request and every push to main is type-checked, linted, tested and built.
-# Railway deploys main on its own; this is the check that runs before it gets there.
+# Railway deploys main to the staging copy on its own; Promote to live (promote.yml) needs this green.
 name: CI
 
 on:

@@ -67,18 +67,17 @@ export function WhoIsOnIt({
           <TableHeader>
             <TableRow>
               <TableHead>Person</TableHead>
-              <TableHead>Writes</TableHead>
-              <TableHead>Approved</TableHead>
+              <TableHead numeric>Writes</TableHead>
+              <TableHead hide="xl">Approved</TableHead>
               <TableHead>SME questions waiting</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {load.people.map((p) => (
-              // Audit 2 CS-18: a plain row, so no hover that promises a link.
-              <TableRow key={p.person_id} className="hover:bg-transparent">
+              <TableRow key={p.person_id}>
                 <TableCell className="font-semibold">{name(p.person_id)}</TableCell>
-                <TableCell>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
-                <TableCell>{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-muted-foreground">·</span>}</TableCell>
+                <TableCell numeric>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
+                <TableCell hide="xl">{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-muted-foreground">·</span>}</TableCell>
                 <TableCell>
                     {p.asked ? (
                       <TextLink href={`/rfps/${rfpId}/review`}>
