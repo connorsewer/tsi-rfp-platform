@@ -11,6 +11,7 @@ import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/li
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { gateway } from "@/lib/ai-gateway/index";
 import { startStep } from "@/lib/chain/steps";
+import { addRequiredArtifact, addRequirement, editRequirement, removeRequiredArtifact, removeRequirement } from "@/lib/extract/edit";
 
 export interface GateActionResult {
   ok: boolean;
@@ -109,6 +110,53 @@ export async function attachKeyPersonnelAction(rfp_id: string, formData: FormDat
     actor_id: await acting(),
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return result;
+}
+
+const requirementFields = (formData: FormData) => ({
+  text: String(formData.get("text") ?? ""),
+  label: String(formData.get("label") ?? ""),
+  mandatory_level: String(formData.get("mandatory_level") ?? ""),
+  kind: String(formData.get("kind") ?? ""),
+});
+
+function refreshQuestions(rfp_id: string): void {
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  revalidatePath("/today");
+}
+
+/** AE-2: a question extraction missed, added by a person. */
+export async function addRequirementAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = addRequirement(getDb(), { rfp_id, actor_id: await acting(), ...requirementFields(formData) });
+  if (result.ok) refreshQuestions(rfp_id);
+  return result;
+}
+
+/** AE-2: a question extraction got wrong, corrected in place. A re-run keeps the correction. */
+export async function editRequirementAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = editRequirement(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), actor_id: await acting(), ...requirementFields(formData) });
+  if (result.ok) refreshQuestions(rfp_id);
+  return result;
+}
+
+/** AE-2: a soft remove, refused while a draft, an SME question or a gate depends on it. */
+export async function removeRequirementAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = removeRequirement(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), actor_id: await acting() });
+  if (result.ok) refreshQuestions(rfp_id);
+  return result;
+}
+
+/** AE-2: a form or attachment the instructions name that extraction missed. */
+export async function addArtifactAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = addRequiredArtifact(getDb(), { rfp_id, name: String(formData.get("name") ?? ""), actor_id: await acting() });
+  if (result.ok) refreshQuestions(rfp_id);
+  return result;
+}
+
+/** AE-2: one the RFP doesn't ask for after all. Refused while it's marked provided. */
+export async function removeArtifactAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
+  const result = removeRequiredArtifact(getDb(), { rfp_id, required_artifact_id: String(formData.get("required_artifact_id") ?? ""), actor_id: await acting() });
+  if (result.ok) refreshQuestions(rfp_id);
   return result;
 }
 

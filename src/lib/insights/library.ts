@@ -78,13 +78,14 @@ export function libraryInsights(db: Db, now = new Date()): LibraryInsights {
       usage: content_items.usage_count,
       next_due: content_items.next_review_due_at,
       last_reviewed: content_items.last_reviewed_at,
+      cadence: content_items.review_cadence,
       folded: sql<string | null>`json_extract(${content_items.metadata}, '$.refine.duplicate_of')`,
     })
     .from(content_items)
     .all()
     .filter((i) => !RETIRED.has(i.trust) && !i.folded)
     // Adversarial M6: the same due date Today's recheck acts use, so the two never disagree.
-    .map((i) => ({ ...i, due: recheckDue({ next_review_due_at: i.next_due, last_reviewed_at: i.last_reviewed, domain_tags: i.topics }) }));
+    .map((i) => ({ ...i, due: recheckDue({ next_review_due_at: i.next_due, last_reviewed_at: i.last_reviewed, domain_tags: i.topics, review_cadence: i.cadence }) }));
 
   // Trust by topic. An item tagged with two topics counts under both; the folded tail sums the rest.
   const byTopic = new Map<string, TopicTrust>();

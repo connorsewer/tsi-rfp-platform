@@ -5,7 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
-import { markAnswer, recordDebrief } from "@/lib/outcomes/outcomes";
+import { editDebrief, markAnswer, recordDebrief } from "@/lib/outcomes/outcomes";
 import { acting } from "@/lib/shell/me";
 
 export interface DebriefActionResult {
@@ -45,4 +45,20 @@ export async function submitAnswerMark(rfp_id: string, formData: FormData): Prom
   if (!result.ok) return { ok: false, message: result.error };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: true, message: mark === "reuse" ? "Marked to reuse. Its library sources rank a little higher." : "Marked to rework. Its library sources rank a little lower." };
+}
+
+/** Audit AE-2: an earlier debrief's words corrected in place. Who recorded it stays on it. */
+export async function editDebriefAction(rfp_id: string, formData: FormData): Promise<DebriefActionResult> {
+  const actor_id = await acting();
+  const result = editDebrief(getDb(), {
+    rfp_id,
+    debrief_id: text(formData, "debrief_id"),
+    what_worked: text(formData, "what_worked"),
+    what_to_change: text(formData, "what_to_change"),
+    awarded_to: text(formData, "awarded_to"),
+    actor_id,
+  });
+  if (!result.ok) return { ok: false, message: result.error };
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: true, message: "Debrief saved under your name. It keeps its original recorder." };
 }

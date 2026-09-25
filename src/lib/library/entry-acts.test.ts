@@ -4,7 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { contentHash, editContentItem } from "./edit";
-import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryTags, setEntryType } from "./entry-acts";
+import { acceptSuggestions, editAndApprove, openSuggestions, replaceEntry, setEntryRecheck, setEntryTags, setEntryType } from "./entry-acts";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 
 function seed(over: Partial<typeof S.content_items.$inferInsert> = {}) {
@@ -93,5 +93,46 @@ describe("editing drops marks read from the old words (audit L-15)", () => {
     const m = itemOf(db, id).metadata as { refine?: unknown; refine_before_edit?: { version: number; duplicate_of: string } };
     expect(m.refine).toEqual({ variants: ["v1"] });
     expect(m.refine_before_edit).toMatchObject({ version: 1, duplicate_of: "x" });
+  });
+});
+
+describe("an entry's recheck date and cadence (audit AE-3)", () => {
+  it("sets the next recheck date and the entry's own cadence, each as an event with both sides", () => {
+    const { db, id } = seed({ trust_status: "approved_trusted", domain_tags: ["legal"], next_review_due_at: "2027-01-10T12:00:00.000Z" });
+    const r = setEntryRecheck(db, { content_item_id: id, date: "2026-11-02", cadence: "quarterly", actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "Next recheck date saved. Cadence saved." });
+    const item = itemOf(db, id);
+    expect(item).toMatchObject({ next_review_due_at: "2026-11-02T12:00:00.000Z", review_cadence: "quarterly", trust_status: "approved_trusted" });
+    expect((item.metadata as { set_in_app: Record<string, { by: string }> }).set_in_app).toMatchObject({ next_review_due_at: { by: "nikki.parker" }, review_cadence: { by: "nikki.parker" } });
+    expect(eventsOf(db, "content.review_date_set")[0]).toMatchObject({ previous_state: "2027-01-10T12:00:00.000Z", new_state: "2026-11-02T12:00:00.000Z", actor_id: "nikki.parker" });
+    expect(eventsOf(db, "content.review_cadence_set")[0]).toMatchObject({ previous_state: null, new_state: "quarterly", actor_id: "nikki.parker", related_object_id: id });
+  });
+
+  it("clears the cadence back to the policy's and leaves the date alone when it isn't given", () => {
+    const { db, id } = seed({ trust_status: "approved_trusted", review_cadence: "monthly", next_review_due_at: "2026-10-01T12:00:00.000Z" });
+    expect(setEntryRecheck(db, { content_item_id: id, cadence: null, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "Cadence back to the policy's." });
+    expect(itemOf(db, id)).toMatchObject({ review_cadence: null, next_review_due_at: "2026-10-01T12:00:00.000Z" });
+    expect(eventsOf(db, "content.review_date_set")).toHaveLength(0);
+    expect(eventsOf(db, "content.review_cadence_set")[0]).toMatchObject({ previous_state: "monthly", new_state: null });
+  });
+
+  it("refuses no change, a bad date, an unknown cadence, a document and an empty actor", () => {
+    const { db, id, add } = seed({ trust_status: "approved_trusted", next_review_due_at: "2026-10-01T12:00:00.000Z" });
+    expect(setEntryRecheck(db, { content_item_id: id, date: "2026-10-01", actor_id: "n" })).toMatchObject({ ok: false, message: "Nothing changed." });
+    expect(setEntryRecheck(db, { content_item_id: id, date: "next week", actor_id: "n" }).ok).toBe(false);
+    expect(setEntryRecheck(db, { content_item_id: id, cadence: "per_use", actor_id: "n" }).ok).toBe(false);
+    expect(setEntryRecheck(db, { content_item_id: id, date: "2026-12-01", actor_id: " " }).ok).toBe(false);
+    const doc = add("Insurance certificate", "", { content_type: "attachment", origin: "document_library" });
+    expect(setEntryRecheck(db, { content_item_id: doc, date: "2026-12-01", actor_id: "n" }).ok).toBe(false);
+    expect(db.select().from(S.workflow_events).all()).toHaveLength(0);
+  });
+
+  it("uses the entry's own cadence for the next date when it's approved again", () => {
+    const { db, id } = seed({ trust_status: "review_needed", domain_tags: ["legal"] });
+    setEntryRecheck(db, { content_item_id: id, cadence: "quarterly", actor_id: "nikki.parker" });
+    promoteContentItem(db, { content_item_id: id, to: "approved_trusted", actor_id: "nikki.parker" });
+    const item = itemOf(db, id);
+    const months = (new Date(item.next_review_due_at!).getTime() - new Date(item.last_reviewed_at!).getTime()) / 86_400_000 / 30.4;
+    expect(Math.round(months)).toBe(3);
   });
 });

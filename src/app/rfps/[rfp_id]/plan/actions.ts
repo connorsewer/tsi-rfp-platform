@@ -7,6 +7,7 @@ import { KICKOFF_QUESTIONS, approvePlan } from "@/lib/decide/plan";
 import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
+import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "@/lib/decide/plan-edits";
 import { acting } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
@@ -66,4 +67,44 @@ export async function submitTaskStatus(rfp_id: string, task_id: string, status: 
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   return { ok: true, message: status === "complete" ? "Task done." : "Task status saved." };
+}
+
+/** AE-2: a person adds a task the model didn't plan. */
+export async function submitNewTask(rfp_id: string, title: string, due: string): Promise<DecideActionResult> {
+  const result = addTask(getDb(), { rfp_id, title, due, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: "Task added." };
+}
+
+/** AE-2: a new name, a new due date, or both, saved in place on the row. */
+export async function submitTaskEdit(rfp_id: string, task_id: string, title: string, due: string): Promise<DecideActionResult> {
+  const result = editTask(getDb(), { rfp_id, task_id, title, due, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: result.changed ? "Task saved." : "Nothing changed." };
+}
+
+/** AE-2: only a task added by hand, or one nobody started, comes off the plan. */
+export async function submitTaskRemoval(rfp_id: string, task_id: string): Promise<DecideActionResult> {
+  const result = removeTask(getDb(), { rfp_id, task_id, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: "Task removed." };
+}
+
+/** AE-2: a milestone renamed or re-dated in place on the timeline. */
+export async function submitMilestoneEdit(rfp_id: string, milestone_id: string, title: string, date: string): Promise<DecideActionResult> {
+  const result = editMilestone(getDb(), { rfp_id, milestone_id, title, date, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: result.changed ? "Milestone saved." : "Nothing changed." };
+}
+
+/** AE-2: a person moves a milestone along. */
+export async function submitMilestoneStatus(rfp_id: string, milestone_id: string, status: string): Promise<DecideActionResult> {
+  const result = setMilestoneStatus(getDb(), { rfp_id, milestone_id, status, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.error };
+  refresh(rfp_id);
+  return { ok: true, message: status === "complete" ? "Milestone done." : "Milestone status saved." };
 }

@@ -179,7 +179,10 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
       confirmed_by: f.confirmed_by,
     }));
 
-  const reqRows = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  // A question a person removed (src/lib/extract/edit.ts) isn't part of what the RFP asks.
+  const allReqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqRows = allReqs.filter((r) => r.status !== "not_applicable");
+  const removed = new Set(allReqs.filter((r) => r.status === "not_applicable").map((r) => r.requirement_id));
   const counts: RequirementCounts = { total: reqRows.length, by_kind: {}, by_category: {}, by_mandatory_level: {} };
   for (const r of reqRows) {
     counts.by_kind[r.kind] = (counts.by_kind[r.kind] ?? 0) + 1;
@@ -193,6 +196,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     .from(requirement_gates)
     .where(eq(requirement_gates.rfp_id, rfp_id))
     .all()
+    .filter((g) => !removed.has(g.requirement_id))
     .map((g) => ({
       gate_id: g.gate_id,
       source_reference_ids: g.source_reference_ids as string[],

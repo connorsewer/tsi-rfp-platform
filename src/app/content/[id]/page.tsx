@@ -26,12 +26,14 @@ import {
   replaceWith,
   saveAndApprove,
   saveContentEdit,
+  setEntryRecheckAction,
   setEntryTagsAction,
   setEntryTypeAction,
 } from "./actions";
 import { TAG_VALUES } from "@/lib/library/bulk-choices";
 import { openSuggestions, SETTABLE_TYPES } from "@/lib/library/entry-acts";
-import { cadenceMonths, recheckDue } from "@/lib/library/review-cadence";
+import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CADENCES, isEntryCadence, recheckDue } from "@/lib/library/review-cadence";
+import { RecheckEditor } from "@/components/library/detail/recheck-editor";
 import { content_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
@@ -95,7 +97,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const verdicts = verdictsFor(db, id);
   const verdict = retired ? null : openVerdict(verdicts);
   const due = recheckDue(item);
-  const cadence = { months: cadenceMonths(item.domain_tags), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
+  const cadence = { months: cadenceMonths(item.domain_tags, item.review_cadence), due: approved ? due : null, overdue: approved && !!due && due < new Date().toISOString() };
   const open = openSuggestions(item);
   const suggestion = [open.topic ? `topic ${topicLabel(open.topic)}` : null, open.lob ? `line of business ${lobLabel(open.lob)}` : null].filter(Boolean).join(", ") || null;
   const typeOptions = (SETTABLE_TYPES as readonly string[]).includes(item.content_type) ? SETTABLE_TYPES.map((t) => ({ value: t, label: typeLabel(t) })) : null;
@@ -174,6 +176,18 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             roster={roster}
             refine={detail.refine}
             cadence={cadence}
+            recheck={
+              signed.role !== "viewer" && item.content_type !== "attachment" && !retired ? (
+                <RecheckEditor
+                  due={cadence.due?.slice(0, 10) ?? ""}
+                  cadence={isEntryCadence(item.review_cadence) ? item.review_cadence : ""}
+                  cadences={ENTRY_CADENCES.map((c) => ({ value: c, label: cadenceWords(ENTRY_CADENCE_MONTHS[c]) }))}
+                  policyWords={cadenceWords(cadenceMonths(item.domain_tags))}
+                  showDate={approved}
+                  save={setEntryRecheckAction.bind(null, item.content_item_id)}
+                />
+              ) : undefined
+            }
             tags={
               <EntryTags
                 topics={item.domain_tags}

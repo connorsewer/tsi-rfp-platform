@@ -6,6 +6,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addFilesToRfp } from "@/lib/ingest/add-files";
 import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
+import { correctPackageItem } from "@/lib/ingest/corrections";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
 import { acting } from "@/lib/shell/me";
@@ -44,6 +45,26 @@ export async function attest(rfp_id: string, formData: FormData): Promise<Packag
   } catch (err) {
     return { ok: false, message: `The attestation was not recorded: ${(err as Error).message}` };
   }
+}
+
+/**
+ * AE-2: a person corrects the inventory's type, version or Required on one file. The
+ * inventory leaves a corrected field alone when it runs again.
+ */
+export async function correctFile(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
+  const result = correctPackageItem(getDb(), {
+    rfp_id,
+    package_item_id: String(formData.get("package_item_id") ?? ""),
+    actor_id: await acting(),
+    document_type: String(formData.get("document_type") ?? ""),
+    version_status: String(formData.get("version_status") ?? ""),
+    required_for_response: formData.get("required_for_response") === "yes",
+  });
+  if (result.ok) {
+    refresh(rfp_id);
+    revalidatePath(`/rfps/${rfp_id}/requirements`);
+  }
+  return result;
 }
 
 /** AI-TASK-002 over the files already stored, as a background job (D-067). */

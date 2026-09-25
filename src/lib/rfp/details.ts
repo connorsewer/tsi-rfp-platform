@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ENTITY, LINE_OF_BUSINESS, RFX_TYPE, type Entity, type LineOfBusiness, type RfxType } from "@/lib/domain/enums";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { ACCOUNT_TYPE, COMPLEXITY, ENTITY, LINE_OF_BUSINESS, RFX_TYPE, STRATEGIC_VALUE, SUBMISSION_METHOD, type Entity, type LineOfBusiness, type RfxType } from "@/lib/domain/enums";
+import { people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } from "@/lib/time/zone";
 
 /**
@@ -9,6 +9,10 @@ import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } 
  * number, line of business, entity, the due date and its zone, and the questions deadline.
  * Extraction and the Zoho import fill these first; this is where someone fixes them. Once
  * edited, the RFP counts as the app's, so a Zoho re-import only fills what is still blank.
+ *
+ * Audit AE-2 (gap 11): account type, estimated values, strategic value, complexity, service
+ * scope, proposal writers and submission method came only from Zoho; they are edited here the
+ * same way. Each is optional in the input: left out, it stays as it is.
  */
 
 export interface RfpDetailsInput {
@@ -24,12 +28,41 @@ export interface RfpDetailsInput {
   questions_deadline: string;
   /** Set-aside M15: Zoho's RFP Type. Blank clears it; left out, it stays as it is. */
   rfx_type?: string;
+  /** ACCOUNT_TYPE. Left out, it stays as it is; so does every field below. */
+  account_type?: string;
+  /** Dollars as typed ("1,200,000", "$950000"). Blank clears it. */
+  estimated_annual_value?: string;
+  estimated_total_value?: string;
+  /** STRATEGIC_VALUE. */
+  strategic_value?: string;
+  /** COMPLEXITY, stored as `complexity_candidate`. */
+  complexity?: string;
+  /** What TSI would do, in the team's words ("Early out", "Bad debt"). */
+  service_scope?: string[];
+  /** People on the roster. */
+  proposal_writer_ids?: string[];
+  /** SUBMISSION_METHOD values. */
+  submission_method?: string[];
   actor_id: string;
 }
 
 export type RfpDetailsResult = { ok: true; message: string; changed: string[] } | { ok: false; message: string };
 
 const clean = (v: string) => v.trim().replace(/\s+/g, " ");
+
+/** Where a value typed here came from, for the tier's evidence (tier.ts reads `value_source`). */
+export const VALUE_SET_IN_APP = "Entered in the app";
+
+/** "$1,200,000", "950000.50" as dollars; blank as null; anything else as undefined (refused). */
+export function readUsd(s: string): number | null | undefined {
+  const t = s.trim().replace(/^\$/, "").replace(/,/g, "").trim();
+  if (!t) return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return undefined;
+  return Number(t);
+}
+
+const cleanList = (xs: string[]) => [...new Set(xs.map(clean).filter(Boolean))];
+const same = (a: unknown, b: unknown) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify(a ?? []) === JSON.stringify(b ?? []) : a === b);
 
 /** An instant as the `datetime-local` value a person edits, in the RFP's zone. */
 export function wallInput(iso: string | null | undefined, zone: string | null | undefined): string {
@@ -59,6 +92,22 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
   if (qs && !qsIso) return { ok: false, message: "Enter the questions deadline as a date and time." };
   const rfx = input.rfx_type?.trim();
   if (rfx && !(RFX_TYPE as readonly string[]).includes(rfx)) return { ok: false, message: "Pick an RFP type from the list." };
+  if (input.account_type !== undefined && !(ACCOUNT_TYPE as readonly string[]).includes(input.account_type)) return { ok: false, message: "Pick an account type from the list." };
+  if (input.strategic_value !== undefined && !(STRATEGIC_VALUE as readonly string[]).includes(input.strategic_value)) return { ok: false, message: "Pick a strategic value from the list." };
+  if (input.complexity !== undefined && !(COMPLEXITY as readonly string[]).includes(input.complexity)) return { ok: false, message: "Pick a complexity from the list." };
+  const annual = input.estimated_annual_value === undefined ? undefined : readUsd(input.estimated_annual_value);
+  const total = input.estimated_total_value === undefined ? undefined : readUsd(input.estimated_total_value);
+  if ((input.estimated_annual_value !== undefined && annual === undefined) || (input.estimated_total_value !== undefined && total === undefined)) {
+    return { ok: false, message: "Enter an estimated value in dollars, like 1,200,000." };
+  }
+  const methods = input.submission_method === undefined ? undefined : cleanList(input.submission_method);
+  if (methods?.some((m) => !(SUBMISSION_METHOD as readonly string[]).includes(m))) return { ok: false, message: "Pick submission methods from the list." };
+  const writers = input.proposal_writer_ids === undefined ? undefined : cleanList(input.proposal_writer_ids);
+  if (writers?.length) {
+    // A writer already on the RFP stays, even one the roster no longer lists.
+    const known = new Set([...rfp.proposal_writer_ids, ...db.select({ id: people.person_id }).from(people).where(inArray(people.person_id, writers)).all().map((p) => p.id)]);
+    if (writers.some((w) => !known.has(w))) return { ok: false, message: "Pick proposal writers from the roster." };
+  }
 
   const next = {
     rfp_name,
@@ -71,12 +120,27 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     submission_deadline: due && due === wallInput(rfp.submission_deadline, rfp.submission_timezone) && zone === rfp.submission_timezone ? rfp.submission_deadline : dueIso,
     ...(input.rfx_type === undefined ? {} : { rfx_type: (rfx || null) as RfxType | null }),
     questions_deadline: qs && qs === wallInput(rfp.questions_deadline, rfp.submission_timezone) && zone === rfp.submission_timezone ? rfp.questions_deadline : qsIso,
+    ...(input.account_type === undefined ? {} : { account_type: input.account_type as (typeof ACCOUNT_TYPE)[number] }),
+    ...(annual === undefined ? {} : { estimated_annual_value_usd: annual }),
+    ...(total === undefined ? {} : { estimated_total_value_usd: total }),
+    ...(input.strategic_value === undefined ? {} : { strategic_value: input.strategic_value as (typeof STRATEGIC_VALUE)[number] }),
+    ...(input.complexity === undefined ? {} : { complexity_candidate: input.complexity as (typeof COMPLEXITY)[number] }),
+    ...(input.service_scope === undefined ? {} : { service_scope: cleanList(input.service_scope) }),
+    ...(writers === undefined ? {} : { proposal_writer_ids: writers }),
+    ...(methods === undefined ? {} : { submission_method: methods }),
   };
+  // A value a person typed is theirs, so the tier's evidence stops calling it Zoho's.
+  const valueChanged = (annual !== undefined && annual !== rfp.estimated_annual_value_usd) || (total !== undefined && total !== rfp.estimated_total_value_usd);
+  if (valueChanged) {
+    const a = annual === undefined ? rfp.estimated_annual_value_usd : annual;
+    const t = total === undefined ? rfp.estimated_total_value_usd : total;
+    Object.assign(next, { value_source: a === null && t === null ? null : VALUE_SET_IN_APP });
+  }
   const before: Record<string, unknown> = {};
   const after: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(next)) {
     const cur = rfp[k as keyof typeof rfp] ?? null;
-    if (cur === v) continue;
+    if (same(cur, v)) continue;
     before[k] = cur;
     after[k] = v;
   }

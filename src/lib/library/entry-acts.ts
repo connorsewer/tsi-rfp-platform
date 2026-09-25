@@ -3,7 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { CONTENT_TYPE } from "@/lib/domain/enums";
 import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
-import { bulkRetag, type SetInApp } from "./bulk";
+import { bulkRetag, bulkSetReviewDate, reviewDateIso, type SetInApp } from "./bulk";
+import { isEntryCadence, type EntryCadence } from "./review-cadence";
 import { TAG_VALUES, type TagField } from "./bulk-choices";
 import { beforeApprove } from "./before-approve";
 import { editContentItem } from "./edit";
@@ -67,6 +68,54 @@ export function setEntryType(db: Db, input: { content_item_id: string; content_t
       .run();
   });
   return { ok: true, message: "Type saved." };
+}
+
+/**
+ * AE-3. One entry's next recheck date and its own cadence, set in place. The date goes through
+ * the bulk change's rules (one event, `content.review_date_set`); the cadence is its own event
+ * with both sides. `undefined` leaves a field as it is; `null` clears it (the cadence falls
+ * back to the policy's for the entry's topics).
+ */
+export function setEntryRecheck(db: Db, input: { content_item_id: string; date?: string | null; cadence?: string | null; actor_id: string }): ActResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+  if (!item) return { ok: false, message: "No such library item." };
+  if (item.content_type === "attachment") return { ok: false, message: "A document renews from its valid-through date." };
+  const cadence = input.cadence === undefined ? undefined : input.cadence || null;
+  if (cadence && !isEntryCadence(cadence)) return { ok: false, message: "Pick how often it's rechecked." };
+  const date = input.date === undefined ? undefined : input.date || null;
+  if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(reviewDateIso(date)).getTime()))) return { ok: false, message: "Pick a date." };
+  const next = date === undefined ? undefined : date ? reviewDateIso(date) : null;
+  const dateChanges = next !== undefined && next !== (item.next_review_due_at ?? null);
+  const cadenceChanges = cadence !== undefined && cadence !== (item.review_cadence ?? null);
+  if (!dateChanges && !cadenceChanges) return { ok: false, message: "Nothing changed." };
+  db.transaction(() => {
+    if (dateChanges) bulkSetReviewDate(db, { ids: [item.content_item_id], date: date ?? null, actor_id: input.actor_id });
+    if (cadenceChanges) {
+      const fresh = db.select({ metadata: content_items.metadata }).from(content_items).where(eq(content_items.content_item_id, item.content_item_id)).get()!;
+      const at = new Date().toISOString();
+      const set_in_app = { ...((fresh.metadata.set_in_app as Record<string, SetInApp> | undefined) ?? {}), review_cadence: { at, by: input.actor_id } };
+      db.update(content_items)
+        .set({ review_cadence: cadence as EntryCadence | null, metadata: { ...fresh.metadata, set_in_app } })
+        .where(eq(content_items.content_item_id, item.content_item_id))
+        .run();
+      db.insert(workflow_events)
+        .values({
+          correlation_id: `content-recheck-${item.content_item_id}`,
+          event_type: "content.review_cadence_set",
+          previous_state: item.review_cadence ?? null,
+          new_state: cadence,
+          actor_type: "user",
+          actor_id: input.actor_id,
+          related_object_type: "content_item",
+          related_object_id: item.content_item_id,
+          metadata: { before: item.review_cadence ?? null, after: cadence },
+        })
+        .run();
+    }
+  });
+  const said = [dateChanges ? (next ? "Next recheck date saved." : "Next recheck date cleared.") : null, cadenceChanges ? (cadence ? "Cadence saved." : "Cadence back to the policy's.") : null];
+  return { ok: true, message: said.filter(Boolean).join(" ") };
 }
 
 /** What the tagging pass suggested that the entry doesn't carry yet. */

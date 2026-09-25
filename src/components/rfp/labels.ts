@@ -32,6 +32,7 @@ const OVERRIDES: Record<string, string> = {
   approved_with_conditions: "Approved with conditions",
   white_glove: "White glove",
   usb: "USB",
+  tsi_prior_response: "TSI prior response",
   // Proof of receipt, in the team's words rather than the vault's.
   portal_screen: "Portal confirmation page",
   portal_email: "Portal confirmation email",
