@@ -25,6 +25,8 @@ const PER_PAGE = 200;
 const MAX_PAGES = 50;
 /** Refresh an access token this long before Zoho says it ends. */
 const EARLY_MS = 5 * 60_000;
+/** A CRM call that hasn't answered in this long has failed; the next sync tries again. */
+const TIMEOUT_MS = 20_000;
 
 type Env = Record<string, string | undefined>;
 type Fetch = typeof fetch;
@@ -60,7 +62,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     const body = new URLSearchParams({ grant_type: "refresh_token", client_id: k.id, client_secret: k.secret, refresh_token: k.refresh });
     let res: Response;
     try {
-      res = await doFetch(`${accounts}/oauth/v2/token`, { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded" } });
+      res = await doFetch(`${accounts}/oauth/v2/token`, { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch {
       throw new CrmError("Couldn't reach the CRM's sign-in service.");
     }
@@ -87,7 +89,7 @@ export function zohoAdapter(opts: { env?: Env; fetch?: Fetch; now?: () => number
     const t = await access();
     let res: Response;
     try {
-      res = await doFetch(`${t.api_domain}/crm/${API_VERSION}${path}`, { headers: { Authorization: `Zoho-oauthtoken ${t.access_token}` } });
+      res = await doFetch(`${t.api_domain}/crm/${API_VERSION}${path}`, { headers: { Authorization: `Zoho-oauthtoken ${t.access_token}` }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     } catch {
       throw new CrmError("Couldn't reach the CRM.");
     }
