@@ -69,7 +69,7 @@ Rail: navigation with live counts. Top bar: breadcrumb and the palette trigger. 
 | [ | Collapse or expand the rail |
 | ⌘\ | Toggle the evidence panel (reopens the last evidence) |
 | G then T / R / L / I | Go to Today, RFPs, Library, Intake |
-| 1 to 5 (inside an RFP, focus not in a field) | Package, Decide, Write, Submit, Activity |
+| 1 to 6 (inside an RFP, focus not in a field) | Triage, Plan & assign, Draft, Review, Submit, Debrief |
 | ⌘⇧D | Density toggle |
 | ? | Shortcuts dialog |
 | Esc | Close the topmost overlay; closes the panel when focus is in it |
