@@ -22,6 +22,7 @@ import { KbdHint } from "@/components/tsi/kbd-hint";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,8 +30,6 @@ import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/a
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 const trustWord = (t: string) => encode("trust", t).label;
 
 const OWNERS = "__owners";
@@ -417,114 +416,106 @@ export function LibraryUsedView({
           </div>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-        <table className="w-full min-w-[900px] table-fixed border-separate border-spacing-0 text-table" aria-label="Library entries this RFP cites">
-          <thead>
-            <tr>
-              <th scope="col" className={cn(TH, "w-[44px] pl-6")}>
-                <Checkbox aria-label="Select every item that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
-              </th>
-              <th scope="col" className={cn(TH, "w-auto")}>
-                Item
-              </th>
-              <th scope="col" className={cn(TH, "w-[190px]")}>
-                Trust
-              </th>
-              <th scope="col" className={cn(TH, "w-[120px]")}>
-                Cited by
-              </th>
-              {anyOwner && (
-                <th scope="col" className={cn(TH, "w-[140px]", !anyReviewed && "pr-6")}>
-                  Owner
-                </th>
-              )}
-              {anyReviewed && (
-                <th scope="col" className={cn(TH, "w-[180px] pr-6")}>
-                  Last reviewed
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.length === 0 && (
-              <tr>
-                <td colSpan={cols} className="px-6 py-6 text-muted-foreground">
-                  Nothing matches.{" "}
-                  <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ trust: null, topic: null, q: null })}>
-                    Clear filters
-                  </button>
-                </td>
-              </tr>
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Library entries this RFP cites">
+        <TableHeader sticky>
+          <TableRow>
+            <TableHead className="w-[44px]">
+              <Checkbox aria-label="Select every item that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
+            </TableHead>
+            <TableHead className="w-auto">Item</TableHead>
+            <TableHead className="w-[190px]">Trust</TableHead>
+            <TableHead hide="3xl" className="w-[120px]">
+              Cited by
+            </TableHead>
+            {anyOwner && (
+              <TableHead hide="4xl" className="w-[140px]">
+                Owner
+              </TableHead>
             )}
-            {shown.map((r) => {
-              const on = r.id === cursor || p.ev === `item:${r.id}`;
-              const canPick = needsReview(r);
-              return (
-                <tr
-                  key={r.id}
-                  data-row={r.id}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest("a,button,input,[role=checkbox]")) return;
-                    openItem(r.id);
-                  }}
-                  className={cn("cursor-pointer hover:bg-surface-hover", on && "row-selected hover:bg-surface-selected")}
-                >
-                  <td className={cn(TD, "pl-6")}>
-                    {/* Only an entry that needs review can go out; the others show no box at all. */}
-                    {canPick && <Checkbox aria-label={`Select ${r.title}`} checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} />}
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
-                    {/* Audit CS-13: the row opens on click; its title is the keyboard and screen reader way in. */}
-                    <button
-                      type="button"
-                      onClick={() => openItem(r.id)}
-                      aria-pressed={on}
-                      className="block max-w-full truncate rounded-xs text-left font-semibold outline-none hover:underline focus-visible:focus-ring"
-                      title={`${r.title}\n${r.id}`}
-                    >
-                      {r.title}
-                    </button>
-                    <span className="block truncate text-meta text-muted-foreground">
-                      {label(r.content_type)} · version {r.version}
-                      {r.usage_count ? ` · used in ${r.usage_count} RFPs` : ""}
+            {anyReviewed && (
+              <TableHead hide="5xl" className="w-[180px]">
+                Last reviewed
+              </TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {shown.length === 0 && (
+            <TableEmpty colSpan={cols}>
+              Nothing matches.{" "}
+              <button type="button" className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring" onClick={() => void setP({ trust: null, topic: null, q: null })}>
+                Clear filters
+              </button>
+            </TableEmpty>
+          )}
+          {shown.map((r) => {
+            const on = r.id === cursor || p.ev === `item:${r.id}`;
+            const canPick = needsReview(r);
+            return (
+              <TableRow key={r.id} data-row={r.id} selected={on} onOpen={() => openItem(r.id)}>
+                <TableCell top>
+                  {/* Only an entry that needs review can go out; the others show no box at all. */}
+                  {canPick && <Checkbox aria-label={`Select ${r.title}`} checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} />}
+                </TableCell>
+                <TableCell top className="max-w-0">
+                  {/* Audit CS-13: the row opens on click; its title is the keyboard and screen reader way in. */}
+                  <button
+                    type="button"
+                    onClick={() => openItem(r.id)}
+                    aria-pressed={on}
+                    className="block max-w-full truncate rounded-xs text-left font-semibold outline-none hover:underline focus-visible:focus-ring"
+                    title={`${r.title}\n${r.id}`}
+                  >
+                    {r.title}
+                  </button>
+                  <span className="block truncate text-meta text-muted-foreground">
+                    {label(r.content_type)} · version {r.version}
+                    {r.usage_count ? ` · used in ${r.usage_count} RFPs` : ""}
+                  </span>
+                </TableCell>
+                <TableCell top className="max-w-0">
+                  <GovernanceChip {...encode("trust", r.trust_status)} />
+                  {r.changed_since_cited && (
+                    <span className="mt-0.5 flex items-center gap-1 text-meta text-gov-unverified">
+                      <RotateCcw aria-hidden className="size-3" />
+                      Changed since cited
                     </span>
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
-                    <GovernanceChip {...encode("trust", r.trust_status)} />
-                    {r.changed_since_cited && (
-                      <span className="mt-0.5 flex items-center gap-1 text-meta text-gov-unverified">
-                        <RotateCcw aria-hidden className="size-3" />
-                        Changed since cited
-                      </span>
-                    )}
-                    {r.losses_only && (
-                      <span className="mt-0.5 block text-meta text-attention" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
-                        In {r.losses_only} lost bids, no wins
-                      </span>
-                    )}
-                    {r.review && (
-                      <span className="mt-0.5 block">
-                        <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at)}` : "Review requested"}</StatePill>
-                      </span>
-                    )}
-                  </td>
-                  <td className={cn(TD, "max-w-0")}>
-                    <span className="flex flex-wrap gap-x-2 tabular-nums">
-                      {r.cited_by.map((c) => (
-                        <Link key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
-                          {c.label}
-                        </Link>
-                      ))}
+                  )}
+                  {r.losses_only && (
+                    <span className="mt-0.5 block text-meta text-attention" title="Cited by the approved answers of lost bids, and never by a win or a reuse mark. Worth a rework.">
+                      In {r.losses_only} lost bids, no wins
                     </span>
-                  </td>
-                  {anyOwner && <td className={cn(TD, "max-w-0 truncate", !r.owner && "text-tertiary", !anyReviewed && "pr-6")}>{r.owner ?? "No owner"}</td>}
-                  {anyReviewed && <td className={cn(TD, "pr-6 tabular-nums", !r.last_reviewed_at && "text-tertiary")}>{r.last_reviewed_at ? formatDateTime(r.last_reviewed_at) : "Never"}</td>}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  )}
+                  {r.review && (
+                    <span className="mt-0.5 block">
+                      <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at)}` : "Review requested"}</StatePill>
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell top hide="3xl" className="max-w-0">
+                  <span className="flex flex-wrap gap-x-2 tabular-nums">
+                    {r.cited_by.map((c) => (
+                      <Link key={c.requirement_id} href={`/rfps/${rfpId}/drafting?requirement=${c.requirement_id}`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
+                        {c.label}
+                      </Link>
+                    ))}
+                  </span>
+                </TableCell>
+                {anyOwner && (
+                  <TableCell top hide="4xl" className={cn("max-w-0 truncate", !r.owner && "text-tertiary")}>
+                    {r.owner ?? "No owner"}
+                  </TableCell>
+                )}
+                {anyReviewed && (
+                  <TableCell top hide="5xl" className={cn("tabular-nums", !r.last_reviewed_at && "text-tertiary")}>
+                    {r.last_reviewed_at ? formatDateTime(r.last_reviewed_at) : "Never"}
+                  </TableCell>
+                )}
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
       <SendSheet key={opened} rfpId={rfpId} open={sheet} onOpenChange={setSheet} items={chosen} people={people} send={send} sendOwners={sendOwners} onSent={() => setSelected(new Set())} />
     </div>
   );

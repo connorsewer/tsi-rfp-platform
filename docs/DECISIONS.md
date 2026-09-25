@@ -539,3 +539,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Undo.** Records that move the person on (Today's acts, Approve and next in Write) are held six seconds on the device before they're written; Undo cancels them and puts back what was entered. Bulk Library changes are written at once and Undo reverses them (D-049). ⌘Z undoes the last. A held record is written at once on another act, a hidden tab or unload. The always-human list is unchanged.
 - **Feedback and focus.** `<Button pending>` keeps its label and focus. A submit is never disabled for missing input: pressed early it says what's missing and focuses the field. Focus rules 1 to 6 in the doc. Unsaved-edit questions use the app's own dialog; only optional fields are marked.
 - No migration.
+
+## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
+- **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
+- **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
+- **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
+- **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
+- **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
+

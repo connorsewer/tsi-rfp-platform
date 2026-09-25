@@ -238,14 +238,12 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
           }
         />
       ) : (
-        <>
-          <div className="md:hidden">
+        <div className="@container">
+          <div className="@2xl:hidden">
             <PortfolioList rows={shown} nowIso={nowIso} />
           </div>
-          <div className="@container overflow-x-auto border-t border-border max-md:hidden">
-            <PortfolioTable rows={shown} visible={visible} selectedId={selectedId} nowIso={nowIso} acts={acts} onOpen={open} />
-          </div>
-        </>
+          <PortfolioTable rows={shown} visible={visible} selectedId={selectedId} nowIso={nowIso} acts={acts} onOpen={open} />
+        </div>
       )}
 
       <HandoffSheet rfpName={handoff?.rfp_name ?? ""} card={handoff?.handoff ?? null} open={!!handoff} onOpenChange={(o) => !o && setHandoffId(null)} />

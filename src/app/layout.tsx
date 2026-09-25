@@ -17,6 +17,7 @@ import { getDb } from "@/lib/domain/db";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { isReviewPath } from "@/lib/shell/site-gate";
+import { isStagingCopy } from "@/lib/shell/site-env";
 import { requestActs, shellState } from "@/lib/shell/state";
 import "./globals.css";
 
@@ -80,7 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                     initialCollapsed={collapsed}
                     initialDensity={density}
                     initialEvidenceWidth={evidenceWidth}
-                    topBar={<TopBar />}
+                    topBar={<TopBar staging={isStagingCopy()} />}
                   >
                     {children}
                   </AppShell>

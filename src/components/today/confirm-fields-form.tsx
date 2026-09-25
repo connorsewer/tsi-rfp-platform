@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -106,57 +107,58 @@ export function ConfirmFieldsForm({
           <span className="text-table font-semibold text-foreground">{missingOnly ? "Missing" : "Open"}</span>
           {fields.length} {fields.length === 1 ? "field" : "fields"}
         </div>
-        <div className="border-y border-border">
-          <table className="w-full border-separate border-spacing-0 text-table" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
-            <thead>
-              <tr className="text-left text-meta text-muted-foreground">
-                <th className="h-row-head border-b border-border bg-surface-subtle px-3 font-normal">Field</th>
-                {!uniform && <th className="h-row-head w-[120px] border-b border-border bg-surface-subtle px-3 font-normal">Status</th>}
-                <th className="h-row-head w-[46%] border-b border-border bg-surface-subtle px-3 font-normal">Your value</th>
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((f, i) => {
-                const chip = encode("extracted_field", f.status);
-                const last = i === fields.length - 1;
-                const id = `today_value_${f.id}`;
-                return (
-                  <tr key={f.id}>
-                    <td className={`h-10 px-3 ${last ? "" : "border-b border-border"}`}>
-                      <label htmlFor={id} className="inline-flex items-center gap-2 whitespace-nowrap">
-                        {f.label}
-                        {f.critical && <Tag>Critical date</Tag>}
-                      </label>
-                    </td>
-                    {!uniform && (
-                      <td className={`h-10 px-3 ${last ? "" : "border-b border-border"}`}>
-                        <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
-                      </td>
+        <Table frameClassName="border-y border-border" aria-label={missingOnly ? "Missing fields" : "Open fields"}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Field</TableHead>
+              {!uniform && (
+                <TableHead hide="2xl" className="w-[120px]">
+                  Status
+                </TableHead>
+              )}
+              <TableHead className="w-[46%]">Your value</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {fields.map((f) => {
+              const chip = encode("extracted_field", f.status);
+              const id = `today_value_${f.id}`;
+              return (
+                <TableRow key={f.id}>
+                  <TableCell>
+                    <label htmlFor={id} className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                      {f.label}
+                      {f.critical && <Tag>Critical date</Tag>}
+                    </label>
+                  </TableCell>
+                  {!uniform && (
+                    <TableCell hide="2xl">
+                      <GovernanceChip family={chip.family} label={chip.label} icon={chip.icon} />
+                    </TableCell>
+                  )}
+                  <TableCell>
+                    <FieldValueInput
+                      name={f.name}
+                      id={id}
+                      value={values[f.id] ?? ""}
+                      onChange={(next) => setValues((v) => ({ ...v, [f.id]: next }))}
+                      placeholder={f.extracted ? `Read as "${f.extracted}"` : "Not stated in the package"}
+                      className="h-7 w-full"
+                      aria-invalid={errors[f.id] ? true : undefined}
+                      aria-describedby={errors[f.id] ? `${id}_error` : undefined}
+                    />
+                    {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
+                    {errors[f.id] && (
+                      <p id={`${id}_error`} role="alert" className="mt-1 text-meta text-gov-contradicts">
+                        {errors[f.id]}
+                      </p>
                     )}
-                    <td className={`h-10 px-3 py-1.5 ${last ? "" : "border-b border-border"}`}>
-                      <FieldValueInput
-                        name={f.name}
-                        id={id}
-                        value={values[f.id] ?? ""}
-                        onChange={(next) => setValues((v) => ({ ...v, [f.id]: next }))}
-                        placeholder={f.extracted ? `Read as "${f.extracted}"` : "Not stated in the package"}
-                        className="h-7 w-full"
-                        aria-invalid={errors[f.id] ? true : undefined}
-                        aria-describedby={errors[f.id] ? `${id}_error` : undefined}
-                      />
-                      {fieldKind(f.name) !== "text" && f.extracted && <p className="mt-1 truncate text-meta text-muted-foreground">Read as &ldquo;{f.extracted}&rdquo;</p>}
-                      {errors[f.id] && (
-                        <p id={`${id}_error`} role="alert" className="mt-1 text-meta text-gov-contradicts">
-                          {errors[f.id]}
-                        </p>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
         {settledLine && (
           <p className="mt-3 flex items-center gap-2 text-table text-muted-foreground">
             <CircleCheck aria-hidden className="size-4" />
