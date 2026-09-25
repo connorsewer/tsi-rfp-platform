@@ -51,12 +51,14 @@ const COL: Record<string, { w: string; hide?: TableHide; numeric?: boolean; td?:
   topic: { w: "w-[118px] @7xl:w-[180px]", hide: "2xl" },
   lob: { w: "w-[84px]", hide: "3xl" },
   used: { w: "w-[56px]", numeric: true },
+  // Chosen columns drop one by one as the frame narrows, so the title always keeps ~200 px or more.
+  // They all used to drop only below 36rem, so a phone on its side with every column on squeezed the title to nothing.
   owner: { w: "w-[120px]", hide: "xl" },
-  lastUsed: { w: "w-[92px]", hide: "xl", td: "tabular-nums" },
-  lastReviewed: { w: "w-[108px]", hide: "xl", td: "tabular-nums" },
-  origin: { w: "w-[132px]", hide: "xl" },
-  type: { w: "w-[112px]", hide: "xl" },
-  length: { w: "w-[76px]", hide: "xl", numeric: true },
+  lastUsed: { w: "w-[92px]", hide: "4xl", td: "tabular-nums" },
+  lastReviewed: { w: "w-[108px]", hide: "5xl", td: "tabular-nums" },
+  origin: { w: "w-[132px]", hide: "7xl" },
+  type: { w: "w-[112px]", hide: "7xl" },
+  length: { w: "w-[76px]", hide: "6xl", numeric: true },
 };
 
 /**

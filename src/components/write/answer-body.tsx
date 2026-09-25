@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef } from "react";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useKeys } from "@/components/shell/keymap";
 import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
 import { citePassage } from "@/components/evidence/cited-passage";
@@ -18,7 +19,8 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
   const ref = itemRef(target.content_item_id, responseItemId);
   const active = ev === ref;
   const name = target.rank !== null ? `Source ${target.rank}` : "A source added after drafting";
-  return (
+  const quote = passage ? `“${passage.length > 220 ? `${passage.slice(0, 219).trimEnd()}…` : passage}”` : null;
+  const pill = (
     <button
       type="button"
       onClick={() => {
@@ -27,10 +29,10 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
         void setEv(ref);
       }}
       aria-label={`${name}. Open in the evidence panel`}
-      aria-describedby={passage ? tip : undefined}
+      aria-describedby={quote ? tip : undefined}
       aria-pressed={active}
       className={cn(
-        "group/cite relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
+        "relative mx-px inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-xs border px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums after:absolute after:-inset-1 after:content-['']",
         "border-border-strong bg-surface text-muted-foreground hover:border-link hover:text-link focus-visible:focus-ring",
         target.rank === null && "text-tertiary italic",
         active && "border-link bg-selection text-link",
@@ -38,16 +40,23 @@ export function CitationRef({ target, responseItemId, className, passage }: { ta
       )}
     >
       {target.rank ?? "source"}
-      {passage && (
-        <span
-          id={tip}
-          role="tooltip"
-          className="pointer-events-none invisible absolute top-full right-0 z-20 mt-1.5 w-max max-w-72 rounded-md bg-foreground px-3 py-1.5 text-left text-meta leading-5 font-normal whitespace-normal text-background not-italic opacity-0 shadow-raised transition-opacity group-hover/cite:visible group-hover/cite:opacity-100 group-focus-visible/cite:visible group-focus-visible/cite:opacity-100"
-        >
-          “{passage.length > 220 ? `${passage.slice(0, 219).trimEnd()}…` : passage}”
+      {/* The passage stays the pill's description for screen readers; the tooltip is its visible twin. */}
+      {quote && (
+        <span id={tip} className="sr-only">
+          {quote}
         </span>
       )}
     </button>
+  );
+  if (!quote) return pill;
+  // Audit CS3-23: the shared tooltip closes on Esc or any key, and sits at popover elevation.
+  return (
+    <Tooltip>
+      <TooltipTrigger render={pill} />
+      <TooltipContent side="bottom" align="end" className="max-w-72 text-left text-meta leading-5 not-italic">
+        {quote}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -146,21 +155,27 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged, passages 
 function FlagMark({ tone, detail, children }: { tone: MarkTone; detail?: string; children: React.ReactNode }) {
   const id = useId();
   if (!detail) return <mark className={cn("bg-transparent text-inherit", MARK_CLASS[tone])}>{children}</mark>;
+  // Audit CS3-23: the shared tooltip, with the detail kept as the mark's description for screen readers.
   return (
-    <mark
-      tabIndex={0}
-      aria-describedby={id}
-      className={cn("group/mark relative rounded-[2px] bg-transparent text-inherit outline-none focus-visible:focus-ring", MARK_CLASS[tone])}
-    >
-      {children}
-      <span
-        id={id}
-        role="tooltip"
-        className="pointer-events-none invisible absolute top-full left-0 z-20 mt-1.5 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-meta leading-5 font-normal text-background no-underline opacity-0 shadow-raised transition-opacity group-hover/mark:visible group-hover/mark:opacity-100 group-focus/mark:visible group-focus/mark:opacity-100"
-      >
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <mark
+            tabIndex={0}
+            aria-describedby={id}
+            className={cn("rounded-[2px] bg-transparent text-inherit outline-none focus-visible:focus-ring", MARK_CLASS[tone])}
+          >
+            {children}
+            <span id={id} className="sr-only">
+              {plainDetail(detail)}
+            </span>
+          </mark>
+        }
+      />
+      <TooltipContent side="bottom" align="start" className="text-meta leading-5">
         {plainDetail(detail)}
-      </span>
-    </mark>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
