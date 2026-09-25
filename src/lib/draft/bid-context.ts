@@ -2,9 +2,8 @@ import { and, desc, eq, isNull, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { buyer_questions, requirements, sme_questions } from "@/lib/domain/schema";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
-import { KICKOFF_QUESTIONS } from "@/lib/decide/plan";
 import { kickoffAnswers } from "@/lib/decide/kickoff";
-import { latestWinThemes, WIN_THEMES_QUESTION } from "@/lib/decide/win-themes";
+import { latestWinThemes } from "@/lib/decide/win-themes";
 
 /**
  * AI gaps item 1 (D-114). What the team already knows about this bid, for the drafter:
@@ -18,8 +17,13 @@ import { latestWinThemes, WIN_THEMES_QUESTION } from "@/lib/decide/win-themes";
  * these boxes. None of it is a citable source; the prompt says how each one may be used.
  */
 
-/** The kick-off questions that say how to write the response. The rest (references, NDA, pricing committee) don't. */
-export const KICKOFF_FOR_DRAFTING = [0, 2, 3, 4, 6, 7, WIN_THEMES_QUESTION] as const;
+/**
+ * Kick-off questions (by their D-113 ids) that don't say how to write: who the competitors are
+ * (an answer never names them), and the checklist ones the plan already acts on. Every other
+ * answer goes, including a question a super admin added.
+ */
+export const KICKOFF_NOT_FOR_DRAFTING: ReadonlySet<string> = new Set(["competitors", "evaluation", "references", "nda", "pricing_legal"]);
+const THEMES = "themes";
 const ANSWER_CHARS = 1_200;
 /** Buyer answers about the RFP as a whole, newest first. Enough for the common clarifications, cheap per question. */
 const RFP_WIDE_ANSWERS = 5;
@@ -34,14 +38,10 @@ export interface BidContext {
 }
 
 export function bidContext(db: Db, rfp_id: string, requirement_id: string): BidContext {
-  const kickoff = kickoffAnswers(db, rfp_id);
-  const positioning: UntrustedText[] = [];
-  for (const i of KICKOFF_FOR_DRAFTING) {
-    const answer = kickoff?.answers[i]?.trim();
-    if (answer) positioning.push({ source_object_type: "kickoff_answer", source_object_id: `kickoff-${i + 1}`, text: `${KICKOFF_QUESTIONS[i]}\n${clip(answer)}` });
-  }
+  const items = (kickoffAnswers(db, rfp_id)?.items ?? []).filter((i) => i.answer.trim() && !KICKOFF_NOT_FOR_DRAFTING.has(i.id));
+  const positioning: UntrustedText[] = items.map((i) => ({ source_object_type: "kickoff_answer", source_object_id: `kickoff-${i.id}`, text: `${i.question}\n${clip(i.answer.trim())}` }));
   // Until a person saves the key-themes answer, the plan's drafted themes stand in for it.
-  if (!kickoff?.answers[WIN_THEMES_QUESTION]?.trim()) {
+  if (!items.some((i) => i.id === THEMES)) {
     const themes = latestWinThemes(db, rfp_id)?.themes ?? [];
     if (themes.length) positioning.push({ source_object_type: "win_themes", source_object_id: "win-themes", text: themes.map((t) => `- ${t.theme}`).join("\n") });
   }

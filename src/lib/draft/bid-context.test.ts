@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordKickoffAnswers } from "@/lib/decide/kickoff";
-import { KICKOFF_QUESTIONS } from "@/lib/decide/plan";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { bidContext, byWeight, hasBidContext, scoringWeights } from "./bid-context";
 import { autopilotPlan } from "./autopilot";
@@ -25,10 +24,8 @@ describe("the drafter's bid context (D-114)", () => {
     const { db, rfp_id, q } = seed();
     const mine = q(0).requirement_id;
     const other = q(1).requirement_id;
-    const answers = KICKOFF_QUESTIONS.map(() => "");
-    answers[2] = "Wait times over 20 minutes at peak.";
-    answers[10] = "Three references."; // references: not about how to write
-    recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers });
+    // References and competitors don't say how to write, so they stay out.
+    recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: { problem: "Wait times over 20 minutes at peak.", references: "Three references.", competitors: "Acme" } });
     db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id, event_type: "project_plan.generated", actor_type: "system", actor_id: "ai", metadata: { win_themes: [{ theme: "Canadian data residency", drawn_from: "2024 debrief" }] } }).run();
     const bq = (requirement_id: string | null, status: "answered" | "sent", answer_text: string | null) =>
       db.insert(S.buyer_questions).values({ rfp_id, requirement_id, question_text: `about ${requirement_id ?? "the RFP"}`, status, asked_by: "nikki.parker", answer_text, answered_at: "2026-09-20T00:00:00Z" }).run();
@@ -40,7 +37,7 @@ describe("the drafter's bid context (D-114)", () => {
     db.insert(S.sme_questions).values({ rfp_id, requirement_id: mine, domain: "information_security", subject: "Pending", body: "?", status: "awaiting_response" }).run();
 
     const c = bidContext(db, rfp_id, mine);
-    expect(c.positioning.map((p) => p.source_object_id)).toEqual(["kickoff-3", "win-themes"]);
+    expect(c.positioning.map((p) => p.source_object_id)).toEqual(["kickoff-problem", "win-themes"]);
     expect(c.positioning[0].text).toContain("What problem are we solving?\nWait times");
     expect(c.buyer_answers.map((b) => [b.source_object_type, b.text.split("\n")[1]])).toEqual([
       ["buyer_answer_this_question", "The buyer answered: Only English is required."],
@@ -49,9 +46,8 @@ describe("the drafter's bid context (D-114)", () => {
     expect(c.expert_replies.map((e) => e.text)).toEqual(["Asked: MFA. Which MFA?\nThe expert replied: Entrust for remote staff."]);
 
     // A saved key-themes answer replaces the drafted themes.
-    answers[8] = "- Local staff";
-    recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers });
-    expect(bidContext(db, rfp_id, mine).positioning.map((p) => p.source_object_id)).toEqual(["kickoff-3", "kickoff-9"]);
+    recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: { problem: "Wait times over 20 minutes at peak.", themes: "- Local staff" } });
+    expect(bidContext(db, rfp_id, mine).positioning.map((p) => p.source_object_id)).toEqual(["kickoff-problem", "kickoff-themes"]);
   });
 
   it("goes to the model fenced, after the sources, with the rules for each kind", () => {
