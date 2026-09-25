@@ -314,7 +314,7 @@ describe("Zoho import", () => {
     // A past deadline on a closed bid is history, not a deadline risk.
     expect(rows.filter((r) => inView(r, "due72", NOW))).toEqual([]);
     expect(rows.find((r) => r.rfp_name === "Harbor County Collections")?.priority).toBe(8);
-    expect(lifecycleFacts(rows)).toBe("2 RFPs · 1 owner review · 1 decision pending · 1 awaiting outcome · 4 closed");
+    expect(lifecycleFacts(rows)).toBe("2 RFPs · 1 in Triage · 1 in Review · 1 awaiting outcome · 4 closed");
 
     const f = funnel(db, NOW);
     expect(f.steps.map((s) => [s.key, s.count])).toEqual([["received", 7], ["pursued", 4], ["submitted", 3], ["won", 1]]);
