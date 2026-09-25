@@ -12,7 +12,8 @@ import { getDb } from "@/lib/domain/db";
 import { directoryView, isAway } from "@/lib/people/directory";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { TSI_ZONE } from "@/lib/time/zone";
-import { createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
+import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
+import { filesByPerson } from "@/lib/people/files";
 
 export const metadata = { title: "People · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -33,7 +34,9 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZO
  * an area. The SME import still seeds it; gaps are named here and on Today.
  */
 export default function PeoplePage() {
-  const { areas, people, domains } = directoryView(getDb());
+  const db = getDb();
+  const { areas, people, domains } = directoryView(db);
+  const files = filesByPerson(db, people);
   const today = todayIso();
   const byDomain = Map.groupBy(areas, (a) => a.domain);
   const order = [...domains].sort((a, b) => label(a).localeCompare(label(b)));
@@ -197,7 +200,7 @@ export default function PeoplePage() {
                 <TableCell className="max-w-0">
                   <span className="flex min-w-0 items-center gap-2" title={[p.title, p.phone, p.email].filter(Boolean).join(" · ") || undefined}>
                     <Avatar name={p.name} size="sm" />
-                    <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs }} save={savePerson} setLeft={setPersonLeft} />
+                    <PersonDialog trigger="name" person={{ ...p, covers: p.owns + p.backs, files: files.get(p.person_id) }} save={savePerson} setLeft={setPersonLeft} addFile={addPersonFile} />
                   </span>
                 </TableCell>
                 <TableCell className="max-w-0 max-sm:hidden">

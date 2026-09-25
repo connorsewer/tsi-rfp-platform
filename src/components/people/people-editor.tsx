@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { AddDocument } from "@/components/library/add-document";
+import { TextLink } from "@/components/tsi/text-link";
 
 /**
  * Settings › People, editable in place: who owns and backs up each subject area, the areas
@@ -43,6 +45,8 @@ export interface PersonDraft {
   rfp_responsibility: string | null;
   left: boolean;
   covers: number;
+  /** D-089: their resumes and bios on the People shelf, newest first. */
+  files?: Array<{ content_item_id: string; title: string; kind: "resume" | "bio"; current: boolean }>;
 }
 
 const form = (values: Record<string, string | null | undefined>) => {
@@ -291,7 +295,21 @@ const BLANK: PersonDraft = { person_id: "", name: "", title: null, department: n
  * for. Editing also offers "Mark as left", which ends the areas they cover today (and
  * "Back on the list" undoes it).
  */
-export function PersonDialog({ person, save, setLeft, trigger }: { person?: PersonDraft; save: Act; setLeft?: Act; trigger: "add" | "name" }) {
+export function PersonDialog({
+  person,
+  save,
+  setLeft,
+  addFile,
+  trigger,
+}: {
+  person?: PersonDraft;
+  save: Act;
+  setLeft?: Act;
+  /** D-089: adds a resume or bio for this person to the library's People shelf. */
+  addFile?: (fd: FormData) => Promise<{ ok: boolean; message: string; id?: string; admin?: true }>;
+  trigger: "add" | "name";
+}) {
+  const router = useRouter();
   const p = person ?? BLANK;
   const [open, setOpen] = useState(false);
   const [confirmLeft, setConfirmLeft] = useState(false);
@@ -346,6 +364,28 @@ export function PersonDialog({ person, save, setLeft, trigger }: { person?: Pers
             <FormField label="Answers for" hint="Free text from the SME list. Subject areas are set on the table.">
               <Input {...text("rfp_responsibility")} autoComplete="off" />
             </FormField>
+            {p.person_id && addFile && !p.left && (
+              <div className="grid gap-1.5 text-table">
+                <div className="flex items-center justify-between gap-2">
+                  <span id={`files-${p.person_id}`}>Resume and bio</span>
+                  <AddDocument add={withAdmin(addFile)} person={p.name} trigger="quiet" onAdded={() => router.refresh()} />
+                </div>
+                {p.files?.length ? (
+                  <ul aria-labelledby={`files-${p.person_id}`} className="grid gap-1">
+                    {p.files.map((f) => (
+                      <li key={f.content_item_id} className="flex min-w-0 items-baseline gap-2">
+                        <TextLink href={`/content/${f.content_item_id}`} className="truncate">
+                          {f.title}
+                        </TextLink>
+                        <span className="shrink-0 text-xs text-tertiary">{f.kind === "bio" ? "Bio" : "Resume"}{f.current ? "" : ", replaced"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-muted-foreground">None on file. Key personnel packs can only propose people with one.</p>
+                )}
+              </div>
+            )}
             <DialogFooter>
               {p.person_id && setLeft && (p.left || p.covers > 0) && (
                 <Button

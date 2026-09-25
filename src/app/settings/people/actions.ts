@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { addPerson, addSubjectArea, markLeft, markRejoined, removeSubjectArea, renameSubjectArea, setAreaPerson, updatePerson, type AreaKey } from "@/lib/people/directory";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { adminRefusal } from "@/lib/shell/admin-gate";
+import { addLibraryDocument } from "@/lib/library/document-upload";
 
 /**
  * Settings › People: the roster and the subject-area map, edited in place. Routing reads the
@@ -71,4 +72,25 @@ export async function removeArea(fd: FormData): Promise<PeopleActionResult> {
   const refused = await adminRefusal();
   if (refused) return refused;
   return refresh(removeSubjectArea(getDb(), { ...area(fd), actor_id: DEMO_ACTOR_ID }));
+}
+
+/** D-089. A resume or bio for one person, filed on the People shelf where key personnel packs look. */
+export async function addPersonFile(fd: FormData): Promise<PeopleActionResult & { id?: string }> {
+  const refused = await adminRefusal();
+  if (refused) return refused;
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a file." };
+  const doc_type = field(fd, "doc_type") === "bio" ? "bio" : "resume";
+  const r = await addLibraryDocument(getDb(), {
+    file_name: file.name,
+    buffer: Buffer.from(await file.arrayBuffer()),
+    actor_id: DEMO_ACTOR_ID,
+    title: field(fd, "title"),
+    doc_type,
+    person: field(fd, "person"),
+  });
+  if (!r.ok) return r;
+  revalidatePath("/people");
+  revalidatePath("/content");
+  return { ok: true, message: r.message, id: r.id };
 }

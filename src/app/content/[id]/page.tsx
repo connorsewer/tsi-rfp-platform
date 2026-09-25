@@ -35,8 +35,19 @@ import { cadenceMonths, recheckDue } from "@/lib/library/review-cadence";
 import { content_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
+import { AddDocument } from "@/components/library/add-document";
+import { addDocument } from "../actions";
+import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
 
 export const dynamic = "force-dynamic";
+
+/** D-089: a document's Replace file act, which adds the newer copy and retires this one. */
+function replaceFile(item: typeof content_items.$inferSelect) {
+  if (item.origin !== "document_library" || ["archived", "superseded", "rejected"].includes(item.trust_status)) return undefined;
+  const m = item.metadata as { doc_type?: unknown; entity?: unknown };
+  const doc_type: DocType = (DOC_TYPES as readonly unknown[]).includes(m.doc_type) ? (m.doc_type as DocType) : "document";
+  return <AddDocument add={addDocument} trigger="quiet" replaces={{ id: item.content_item_id, title: item.title, doc_type, entity: m.entity === "TSI Canada" ? "TSI Canada" : "TSI" }} />;
+}
 
 export async function generateMetadata({ params }: PageProps<"/content/[id]">) {
   const { id } = await params;
@@ -147,7 +158,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               copy={item.origin === "document_library" ? undefined : { trustStatus: item.trust_status, conditions: detail.conditions }}
               wordHref={`/content/${item.content_item_id}/word`}
             >
-              <ContentPanel item={item} />
+              <ContentPanel item={item} replace={replaceFile(item)} />
             </ContentEditor>
         }
         sections={[

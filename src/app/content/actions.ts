@@ -11,6 +11,7 @@ import { acceptOwnerSuggestions, suggestedEntries, type SuggestedEntry } from "@
 import { domainTagsFor } from "@/lib/retrieve/domains";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { startCleanup } from "@/lib/library/cleanup-run";
+import { addLibraryDocument } from "@/lib/library/document-upload";
 
 /** A hand-written entry. Topics come from its words, the same keyword table the import uses. */
 export async function createEntry(input: { title: string; body: string }): Promise<{ ok: boolean; message: string; id?: string }> {
@@ -23,6 +24,35 @@ export async function createEntry(input: { title: string; body: string }): Promi
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath("/content");
   return { ok: true, message: "Entry saved as version 1. It's unreviewed until its owner records trust.", id: result.item.content_item_id };
+}
+
+/**
+ * D-089. A document added in the app (a certificate, a policy, a resume). What it is comes from its
+ * name unless the person corrected it; with `replaces`, the older copy is marked replaced.
+ */
+export async function addDocument(fd: FormData): Promise<{ ok: boolean; message: string; id?: string }> {
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a file." };
+  const field = (k: string) => {
+    const v = fd.get(k);
+    return typeof v === "string" ? v : null;
+  };
+  const r = await addLibraryDocument(getDb(), {
+    file_name: file.name,
+    buffer: Buffer.from(await file.arrayBuffer()),
+    actor_id: DEMO_ACTOR_ID,
+    title: field("title"),
+    doc_type: field("doc_type"),
+    entity: field("entity"),
+    valid_through: field("valid_through"),
+    person: field("person"),
+    replaces: field("replaces") || null,
+  });
+  if (!r.ok) return r;
+  revalidatePath("/content");
+  if (field("replaces")) revalidatePath(`/content/${field("replaces")}`);
+  revalidatePath("/people");
+  return { ok: true, message: r.message, id: r.id };
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */

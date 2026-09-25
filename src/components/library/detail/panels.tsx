@@ -67,6 +67,8 @@ interface DocumentMeta {
   text_note?: string | null;
   page_count?: number | null;
   file?: { name: string; size_bytes: number; relative_path: string; mime: string };
+  /** D-089: added in the app rather than from the SharePoint folder. */
+  uploaded?: { by: string; at: string };
 }
 
 const dayMonthYear = (iso: string) =>
@@ -78,8 +80,11 @@ function fileSize(bytes: number): string {
   return `${(bytes / 1_048_576).toFixed(1)} MB`;
 }
 
-/** A SharePoint document on a library shelf: what it is, whose, good until when, and the file. */
-export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Date }) {
+/**
+ * A document on a library shelf, from the SharePoint folder or added in the app: what it is,
+ * whose, good until when, and the file. `replace` is the page's Replace file act (D-089).
+ */
+export function DocumentCard({ item, now = new Date(), replace }: { item: Item; now?: Date; replace?: React.ReactNode }) {
   const m = (item.metadata ?? {}) as DocumentMeta;
   if (!m.file) return null;
   const expired = !!m.valid_through && m.valid_through < now.toISOString().slice(0, 10);
@@ -95,14 +100,16 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
           {dayMonthYear(m.valid_through)}
           {expired ? " (expired)" : ""}
         </span>
-      ) : m.year ? (
-        `Dated ${m.dated ? dayMonthYear(m.dated) : m.year}; no expiry in the filename`
+      ) : m.year || m.dated ? (
+        `Dated ${m.dated ? dayMonthYear(m.dated) : m.year}; no expiry ${m.uploaded ? "given" : "in the filename"}`
       ) : (
-        <span className="text-tertiary">No date in the filename</span>
+        <span className="text-tertiary">{m.uploaded ? "No expiry given" : "No date in the filename"}</span>
       ),
     ],
     ["Shelf", shelfLabel(m.shelf ?? "documents")],
-    ["SharePoint path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
+    m.uploaded
+      ? ["Added", `${actorName(m.uploaded.by)}, ${dayMonthYear(m.uploaded.at)}`]
+      : ["SharePoint path", <span key="p" className="font-mono text-meta">{m.file.relative_path}</span>],
     ["File", `${fileSize(m.file.size_bytes)}${m.page_count ? `, ${countGrouped(m.page_count, "page")}` : ""}`],
   ];
   return (
@@ -120,6 +127,7 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
             <Download aria-hidden className="size-3.5" />
             Download
           </a>
+          {!m.superseded_by && replace}
         </div>
       </div>
       <dl className="mt-3 grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
@@ -147,12 +155,12 @@ export function DocumentCard({ item, now = new Date() }: { item: Item; now?: Dat
   );
 }
 
-export function ContentPanel({ item }: { item: Item }) {
+export function ContentPanel({ item, replace }: { item: Item; replace?: React.ReactNode }) {
   const body = item.content_text_or_reference;
   const images: Leaf = (t, key) => <Fragment key={key}>{withImages(t, item).map((part, i) => (typeof part === "string" ? <Fragment key={i}>{markFillIns(part)}</Fragment> : part))}</Fragment>;
   return (
     <div className="reading">
-      <DocumentCard item={item} />
+      <DocumentCard item={item} replace={replace} />
       {item.origin === "document_library" && body.trim() && <h2 className="mb-2 text-meta font-semibold text-muted-foreground">Text from the file</h2>}
       {/* D-060: bold, italic and lists read as formatting; tables and pictures as before. */}
       <RichBlocks

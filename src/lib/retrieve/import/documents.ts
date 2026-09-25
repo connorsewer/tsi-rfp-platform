@@ -166,6 +166,58 @@ function trustFor(facts: DocumentFacts, now: Date): string {
   return "imported_unreviewed";
 }
 
+/**
+ * The content row for one stored document: shared by the folder import and an upload in the app
+ * (library/document-upload.ts), so a file reads the same whichever way it arrived.
+ */
+export function documentRow(
+  facts: DocumentFacts,
+  file: StoredFile,
+  text: ExtractedDocText,
+  now: Date,
+  extra: { looks_old?: boolean; origin_ref?: string; metadata?: Record<string, unknown> } = {},
+): Parameters<typeof writeRow>[2] {
+  const label = DOC_TYPE_LABELS[facts.doc_type];
+  const body = text.text
+    ? text.text.slice(0, MAX_BODY_CHARS)
+    : `${facts.title}\n\n${label} for ${facts.entity}, on file as ${file.name}. ${text.note ?? ""}`.trim();
+  return {
+    title: facts.title,
+    content_type: "attachment",
+    body,
+    trust_status: trustFor(facts, now),
+    line_of_business_tags: facts.entity === "TSI Canada" ? ["TSI_CANADA"] : ["OTHER"],
+    domain_tags: [...new Set([...topicsForDocType(facts.doc_type), ...domainTagsFor("", facts.title)])],
+    origin: DOCUMENT_ORIGIN,
+    origin_ref: extra.origin_ref ?? file.relative_path,
+    usage_count: null,
+    last_used_at: null,
+    last_reviewed_at: null,
+    next_review_due_at: facts.valid_through ?? (facts.year ? `${facts.year}-12-31` : null),
+    metadata: {
+      shelf: facts.shelf,
+      doc_type: facts.doc_type,
+      doc_type_label: label,
+      entity: facts.entity,
+      valid_through: facts.valid_through,
+      dated: facts.dated,
+      year: facts.year,
+      person: facts.person,
+      folder: facts.folder,
+      family_key: facts.family_key,
+      superseded_by: null,
+      looks_old: extra.looks_old ?? false,
+      review_due_basis: facts.valid_through ? "valid-through date in the filename" : facts.year ? "end of the year in the filename" : null,
+      text_status: text.status,
+      text_note: text.note,
+      page_count: text.page_count,
+      file,
+      ...extra.metadata,
+    },
+    tag_text: [label, facts.entity, facts.person, facts.folder, facts.shelf].filter(Boolean).join(" "),
+  };
+}
+
 export async function importDocuments(db: Db, opts: DocumentImportOptions): Promise<DocumentImportReport> {
   const root = path.resolve(opts.root);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new Error(`No folder at ${root}.`);
@@ -214,6 +266,12 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
     const byRef = st.findByOrigin.get(DOCUMENT_ORIGIN, rel) as { content_item_id: string } | undefined;
     const sameBytes = bySha.all(sha) as Array<{ content_item_id: string; origin_ref: string }>;
     const twin = sameBytes.find((r) => seenIds.has(r.content_item_id));
+    // A copy someone added in the app carries their corrections (D-089); the folder's copy doesn't overwrite it.
+    const uploaded = sameBytes.find((r) => r.origin_ref?.startsWith("uploaded/"));
+    if (uploaded && !byRef) {
+      report.duplicates.push({ file: rel, same_as: uploaded.origin_ref });
+      continue;
+    }
     if (twin && !byRef) {
       report.duplicates.push({ file: rel, same_as: seenIds.get(twin.content_item_id)! });
       continue;
@@ -239,54 +297,9 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
       relative_path: rel,
       modified_at: stat.mtime.toISOString(),
     };
-    const label = DOC_TYPE_LABELS[facts.doc_type];
-    const body = text.text
-      ? text.text.slice(0, MAX_BODY_CHARS)
-      : `${facts.title}\n\n${label} for ${facts.entity}, on file as ${file.name}. ${text.note ?? ""}`.trim();
     const looksOld = !facts.archived && facts.year !== null && facts.year <= oldYear;
     const trust = trustFor(facts, now);
-    const next_review_due_at = facts.valid_through ?? (facts.year ? `${facts.year}-12-31` : null);
-
-    const id = writeRow(
-      db,
-      st,
-      {
-        title: facts.title,
-        content_type: "attachment",
-        body,
-        trust_status: trust,
-        line_of_business_tags: facts.entity === "TSI Canada" ? ["TSI_CANADA"] : ["OTHER"],
-        domain_tags: [...new Set([...topicsForDocType(facts.doc_type), ...domainTagsFor("", facts.title)])],
-        origin: DOCUMENT_ORIGIN,
-        origin_ref: rel,
-        usage_count: null,
-        last_used_at: null,
-        last_reviewed_at: null,
-        next_review_due_at,
-        metadata: {
-          shelf: facts.shelf,
-          doc_type: facts.doc_type,
-          doc_type_label: label,
-          entity: facts.entity,
-          valid_through: facts.valid_through,
-          dated: facts.dated,
-          year: facts.year,
-          person: facts.person,
-          folder: facts.folder,
-          family_key: facts.family_key,
-          superseded_by: null,
-          looks_old: looksOld,
-          review_due_basis: facts.valid_through ? "valid-through date in the filename" : facts.year ? "end of the year in the filename" : null,
-          text_status: text.status,
-          text_note: text.note,
-          page_count: text.page_count,
-          file,
-        },
-        tag_text: [label, facts.entity, facts.person, facts.folder, facts.shelf].filter(Boolean).join(" "),
-      },
-      existingId,
-      correlation_id,
-    );
+    const id = writeRow(db, st, documentRow(facts, file, text, now, { looks_old: looksOld }), existingId, correlation_id);
     // A person's trust decision stands; a status the importer set follows the file (moved to Archive, expired).
     if (existingId) {
       report.updated++;
@@ -313,7 +326,8 @@ export async function importDocuments(db: Db, opts: DocumentImportOptions): Prom
 
   report.superseded = markSuperseded(db);
   const all = client.prepare(`SELECT content_item_id, origin_ref FROM content_items WHERE origin = '${DOCUMENT_ORIGIN}'`).all() as Array<{ content_item_id: string; origin_ref: string }>;
-  report.missing = all.filter((r) => !seenIds.has(r.content_item_id)).map((r) => r.origin_ref);
+  // Files added in the app were never in the folder, so they aren't missing from it.
+  report.missing = all.filter((r) => !seenIds.has(r.content_item_id) && !r.origin_ref?.startsWith("uploaded/")).map((r) => r.origin_ref);
 
   db.insert(workflow_events)
     .values({
@@ -355,7 +369,8 @@ export function markSuperseded(db: Db): Array<{ file: string; by: string }> {
   const families = new Map<string, Array<{ id: string; ref: string; trust: string; meta: Record<string, unknown>; when: string }>>();
   for (const r of rows) {
     const meta = JSON.parse(r.metadata) as Record<string, unknown>;
-    if (r.trust === "archived" || typeof meta.family_key !== "string") continue;
+    // A person who replaced a file in the app already decided which copy is current (D-089).
+    if (r.trust === "archived" || typeof meta.family_key !== "string" || meta.replaced_in_app) continue;
     const when = versionDate({ valid_through: (meta.valid_through as string) ?? null, dated: (meta.dated as string) ?? null, year: (meta.year as number) ?? null });
     const list = families.get(meta.family_key) ?? [];
     list.push({ id: r.id, ref: r.ref, trust: r.trust, meta, when });
