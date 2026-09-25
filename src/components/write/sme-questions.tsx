@@ -239,7 +239,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
  * copy, and the two acts. Nothing here sends anything (rule 8).
  */
 /** D-022. The person asked is away today. */
-const awayNow = (r: SmeRow, now: Date) => !!r.person?.away_until && r.person.away_until >= now.toISOString().slice(0, 10);
+const awayNow = (r: SmeRow, now: Date) => !!r.person?.away_until && r.person.away_until >= dayInZone(now, TSI_ZONE);
 
 export function SmeQuestions({
   rfpId,

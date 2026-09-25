@@ -9,7 +9,8 @@ import { Tag } from "@/components/tsi/state-pill";
 import { LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
-import { daysUntil, formatDeadlineTime, isPast, tsiDeadlineTime } from "./dates";
+import { daysLeft } from "@/lib/time/zone";
+import { formatDeadlineTime, isPast, tsiDeadlineTime } from "./dates";
 import { label } from "./labels";
 import { firstName } from "@/lib/text/first-name";
 
@@ -23,7 +24,7 @@ function Fact({ term, children, className }: { term: string; children: React.Rea
 }
 
 function countdown(iso: string | null, timezone: string | null): string | null {
-  const days = daysUntil(iso, new Date(), timezone);
+  const days = daysLeft(iso, new Date(), timezone);
   if (days === null) return null;
   if (days < 0) return `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} overdue`;
   if (days === 0) return isPast(iso, new Date(), timezone) ? "passed today" : "today";

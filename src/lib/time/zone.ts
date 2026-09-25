@@ -137,6 +137,24 @@ export function calendarDaysBetween(from: Date, to: Date, zone: string): number 
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 }
 
+/** Midnight that starts the day `at` falls on in `zone` (TSI's unless given), moved `days` whole days. */
+export function startOfDayIn(at: Date, zone: string = TSI_ZONE, days = 0): Date {
+  const day = new Date(`${dayInZone(at, zone)}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return zonedWallToUtc(day.toISOString().slice(0, 10), "00:00", zone);
+}
+
+/**
+ * The one "days left" count: whole calendar days from `now` to `due`, both read on one clock.
+ * Due today is 0, tomorrow 1, yesterday -1. The clock is `zone` when it names one, else TSI's,
+ * so the answer never depends on the server's zone. A string is read like any stored deadline
+ * (`readInstant`, a zone-less wall clock in `zone`). Null when there is nothing to count to.
+ */
+export function daysLeft(due: string | Date | null | undefined, now: Date = new Date(), zone?: string | null): number | null {
+  const at = due instanceof Date ? due : readInstant(due, zone);
+  return at && !Number.isNaN(at.getTime()) ? calendarDaysBetween(now, at, zoneOr(zone)) : null;
+}
+
 /** End of a calendar day in a zone, for "due by" dates a person picks without a time. */
 export const endOfDayIn = (date: string, zone = TSI_ZONE): string => zonedWallToUtc(date, "23:59:00", zone).toISOString();
 

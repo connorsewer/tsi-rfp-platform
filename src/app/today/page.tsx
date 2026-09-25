@@ -61,7 +61,7 @@ import { me, myActs } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
 import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
-import { TSI_ZONE } from "@/lib/time/zone";
+import { daysLeft, TSI_ZONE } from "@/lib/time/zone";
 import { firstName } from "@/lib/text/first-name";
 
 export const metadata = { title: "Today · TSI RFX" };
@@ -69,8 +69,9 @@ export const dynamic = "force-dynamic";
 
 const VIEWS: TodayView[] = ["needs", "waiting", "done"];
 
-function countdown(iso: string, now: Date): string {
-  const days = Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000);
+function countdown(iso: string, now: Date, timezone: string | null): string | null {
+  const days = daysLeft(iso, now, timezone);
+  if (days === null) return null;
   if (days < 0) return `${Math.abs(days)} ${days === -1 ? "day" : "days"} overdue`;
   if (days === 0) return "today";
   return `${days} ${days === 1 ? "day" : "days"}`;
@@ -82,6 +83,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   const tsiAt = rfp ? tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource) : null;
+  const due = rfp?.submission_deadline ? countdown(rfp.submission_deadline, now, rfp.submission_timezone) : null;
   return (
     <>
       <div className="flex items-start gap-3">
@@ -92,7 +94,8 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
             {rfp?.submission_deadline && (
               <span className="tabular-nums">
                 Submission <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource)}</span>
-                {tsiAt && ` (${tsiAt})`} · {countdown(rfp.submission_deadline, now)}
+                {tsiAt && ` (${tsiAt})`}
+                {due && ` · ${due}`}
               </span>
             )}
             {stage && (
