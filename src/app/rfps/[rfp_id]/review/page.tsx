@@ -10,8 +10,7 @@ import { people, requirements, response_items } from "@/lib/domain/schema";
 import { reviewerPacket, reviewersWithPackets } from "@/lib/review/packets";
 import { reviewRequestsFor } from "@/lib/review/review-links";
 import { ownedDomains } from "@/lib/review/sme";
-import { isOpen, smeView } from "@/lib/review/sme-view";
-import { SubNav } from "@/components/tsi/sub-nav";
+import { smeView } from "@/lib/review/sme-view";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { approveQuestionDispatch, changeQuestionDue, draftQuestion, recordQuestionAnswer } from "./actions";
@@ -25,20 +24,6 @@ export const dynamic = "force-dynamic";
 
 const H3 = "text-meta font-semibold text-muted-foreground";
 
-/** Questions and packets are two views of the same people: one quiet switch, no help line (design audit). */
-function ViewToggle({ rfpId, packets, open }: { rfpId: string; packets: boolean; open: number }) {
-  const base = `/rfps/${rfpId}/review`;
-  return (
-    <SubNav
-      label="SME views"
-      items={[
-        { href: base, label: "Questions", count: open > 0 ? open : null, active: !packets },
-        { href: `${base}?view=packets`, label: "Reviewer packets", active: packets },
-      ]}
-    />
-  );
-}
-
 /**
  * docs/ui/pages/write-sme.md (WO-UI-25). Write › SME questions: every question on the
  * RFP in one list with dispatch and answer acts, and the reviewer packets view. Stays at
@@ -50,7 +35,6 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   const db = getDb();
   const rows = smeView(db, rfp_id);
   const packets = query.view === "packets";
-  const open = rows.filter(isOpen).length;
 
   const fix = labelFixer(db, rfp_id);
   if (!packets) {
@@ -74,12 +58,10 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         toolbar={
-          <>
-            <ViewToggle rfpId={rfp_id} packets={false} open={open} />
-            <div className="ml-auto">
-              <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={ownedDomains(db)} draft={draftQuestion} />
-            </div>
-          </>
+          // P1 (audit U3-20): questions and packets are tabs on the stage's one row, so only the act sits here.
+          <div className="ml-auto">
+            <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={ownedDomains(db)} draft={draftQuestion} />
+          </div>
         }
       />
     );
@@ -101,9 +83,6 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 @2xl:px-6">
-        <ViewToggle rfpId={rfp_id} packets open={open} />
-      </div>
       <div className="flex min-h-0 flex-1 flex-col @4xl:flex-row">
         {/* No packets yet: no empty column, the note sits above the links instead. */}
         {reviewers.length > 0 && (

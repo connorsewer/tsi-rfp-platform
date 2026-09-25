@@ -34,6 +34,7 @@ export function ReviewLinkForm({
   sources,
   domains,
   unsupportedFirst,
+  flagged = false,
   isLibraryItem,
   record,
 }: {
@@ -43,6 +44,8 @@ export function ReviewLinkForm({
   sources?: ReadonlyArray<{ content_item_id: string; rank: number }>;
   domains: string[];
   unsupportedFirst: boolean;
+  /** A blocked or contradicted claim stands on the answer (P3): lead with "Something's wrong", not Approve. */
+  flagged?: boolean;
   isLibraryItem: boolean;
   record: (input: { action: string; reason?: string; conditions?: string; edited_text?: string; requested_domain?: string }) => Promise<{ ok: boolean; message: string }>;
 }) {
@@ -128,7 +131,19 @@ export function ReviewLinkForm({
         submit();
       }}
     >
-      {!wrong ? (
+      {!wrong && flagged ? (
+        // P3 (audit U3-43): with a flagged claim above, the big button isn't Approve; approving stays one quiet step away.
+        <div className="flex flex-col gap-3">
+          <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
+          <p className="text-body text-muted-foreground">Our checks flagged a claim above. Tell us what to change, or approve it if the claim is right.</p>
+          <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" onClick={() => setWrong(true)}>
+            Something&rsquo;s wrong
+          </Button>
+          <Button type="button" variant="outline" className="h-11 w-full sm:w-auto sm:self-start" pending={pending} onClick={() => submit("approve_accurate")}>
+            The claim is right: approve as written
+          </Button>
+        </div>
+      ) : !wrong ? (
         <div className="flex flex-col gap-3">
           <h2 className="text-title-sm font-semibold">Does this answer hold up?</h2>
           <Button type="button" className="h-12 w-full text-reading sm:w-auto sm:self-start sm:px-6" pending={pending} onClick={() => submit("approve_accurate")}>

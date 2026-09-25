@@ -73,7 +73,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/drafting?filter=review",
     title: "Review",
-    body: "Drafts wait here for approval. Checks flag any claim its sources don't support. Questions sent to experts, and their replies, sit next door under SME questions.",
+    body: "Drafts wait here for approval. Checks flag any claim its sources don't support. Questions sent to experts, and their replies, sit next door under Expert questions.",
     anchor: "[data-stage='review']",
   },
   {
