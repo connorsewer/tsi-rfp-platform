@@ -9,7 +9,6 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Spinner } from "@/components/ui/spinner";
 import { VERSION_STATUS } from "@/lib/domain/enums";
 import { DOCUMENT_TYPES } from "@/lib/ingest/document-types";
 
@@ -67,6 +66,7 @@ export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: Fil
             className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
+              if (pending) return;
               const fd = new FormData();
               fd.set("package_item_id", file.package_item_id);
               fd.set("document_type", type);
@@ -104,8 +104,7 @@ export function FileCorrection({ rfpId, file, save }: { rfpId: string; file: Fil
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending}>
-                {pending && <Spinner />}
+              <Button type="submit" pending={pending}>
                 Save file details
               </Button>
             </DialogFooter>

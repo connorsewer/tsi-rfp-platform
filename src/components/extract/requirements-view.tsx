@@ -210,20 +210,23 @@ export function RequirementsView({
               {data.coverage?.at && (
                 <FacetMenu name="Library" value={p.library} options={COVERAGE_LEVELS} labelFor={(v) => COVERAGE_WORDS[v as keyof typeof COVERAGE_WORDS]} onChange={(v) => void setP({ library: v as (typeof COVERAGE_LEVELS)[number] | null })} />
               )}
-              <label className="ml-auto flex h-(--control-h) w-full max-w-[280px] items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
-                <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
-                <span className="sr-only">Find a requirement</span>
-                <input
-                  ref={findRef}
-                  value={p.q}
-                  onChange={(e) => void setP({ q: e.target.value || null })}
-                  onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
-                  placeholder="Find by label or text"
-                  className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
-                />
-                <KbdHint>/</KbdHint>
-              </label>
-              {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
+              {/* Find and Add question travel together, so a narrow page wraps them as one, still at the right. */}
+              <span className="ml-auto flex min-w-0 items-center gap-2">
+                <label className="flex h-(--control-h) w-[280px] min-w-0 shrink items-center gap-2 rounded-sm border border-input bg-surface px-2 transition-colors duration-(--dur-1) ease-out-ui focus-within:border-focus">
+                  <Search aria-hidden className="size-3.5 shrink-0 text-tertiary" />
+                  <span className="sr-only">Find a requirement</span>
+                  <input
+                    ref={findRef}
+                    value={p.q}
+                    onChange={(e) => void setP({ q: e.target.value || null })}
+                    onKeyDown={(e) => e.key === "Escape" && (e.currentTarget.blur(), void setP({ q: null }))}
+                    placeholder="Find by label or text"
+                    className="min-w-0 flex-1 bg-transparent text-table outline-none placeholder:text-tertiary"
+                  />
+                  <KbdHint>/</KbdHint>
+                </label>
+                {edit && <RequirementDialog rfpId={rfpId} save={edit.add} />}
+              </span>
             </>
           )}
         </div>

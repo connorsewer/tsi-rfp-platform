@@ -7,11 +7,11 @@ import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 
@@ -85,6 +85,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values }: { rfpI
             className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
+              if (pending) return;
               run(save, { ...v, ...(requirementId ? { requirement_id: requirementId } : {}) }, () => setOpen(false));
             }}
           >
@@ -95,10 +96,10 @@ export function RequirementDialog({ rfpId, save, requirementId, values }: { rfpI
               </DialogDescription>
             </DialogHeader>
             <FormField label="What the RFP asks">
-              <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={4} required className="text-reading" />
+              <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={4} className="text-reading" />
             </FormField>
             <div className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]">
-              <FormField label="Number" hint="Like 3.2.1. Optional.">
+              <FormField label="Number" optional hint="Like 3.2.1.">
                 <Input value={v.label} onChange={(e) => set("label")(e.target.value)} autoComplete="off" className="font-mono" />
               </FormField>
               <FormField label="How required">
@@ -117,10 +118,9 @@ export function RequirementDialog({ rfpId, save, requirementId, values }: { rfpI
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={pending || !v.text.trim()}>
-                {pending && <Spinner />}
+              <SubmitButton missing={v.text.trim() ? null : "Write what the RFP asks."} pending={pending} keys={null} primary={false} hintClassName="self-center sm:order-first sm:mr-auto">
                 {editing ? "Save question" : "Add question"}
-              </Button>
+              </SubmitButton>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -165,7 +165,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <Button
               variant="destructive"
-              disabled={pending}
+              pending={pending}
               onClick={() =>
                 run(remove, { requirement_id: requirementId }, () => {
                   setOpen(false);
@@ -173,7 +173,6 @@ export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemove
                 })
               }
             >
-              {pending && <Spinner />}
               Remove question
             </Button>
           </AlertDialogFooter>
@@ -192,18 +191,18 @@ export function AddArtifact({ rfpId, add }: { rfpId: string; add: Act }) {
       className="flex flex-col gap-1.5 border-b border-border px-6 py-3"
       onSubmit={(e) => {
         e.preventDefault();
+        if (pending) return;
         run(add, { name }, () => setName(""));
       }}
     >
-      <span className="flex items-center gap-2">
+      <span className="flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="add-artifact">
           Form or attachment the RFP asks for
         </label>
         <Input id="add-artifact" value={name} onChange={(e) => setName(e.target.value)} placeholder="A form or attachment the RFP asks for" autoComplete="off" className="max-w-sm" />
-        <Button type="submit" size="sm" variant="outline" disabled={pending || !name.trim()}>
-          {pending && <Spinner />}
+        <SubmitButton missing={name.trim() ? null : "Name the form or attachment."} pending={pending} keys={null} primary={false} variant="outline" className="h-7 gap-1">
           Add to list
-        </Button>
+        </SubmitButton>
       </span>
       {error && (
         <span role="alert" className="text-xs text-gov-contradicts">

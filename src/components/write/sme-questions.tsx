@@ -17,6 +17,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { PendingApproval } from "@/components/tsi/pending-approval";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -177,6 +178,9 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
   const [error, setError] = useState<string | null>(null);
   const id = useId();
   const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));
+  // Esc leaves the edit while focus is inside it (docs/ui/interaction.md, Keys).
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys([{ keys: "escape", label: "Cancel the new due date", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "SME question" });
   if (!editing) {
     return (
       <button
@@ -194,8 +198,8 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
   }
   return (
     <form
+      ref={formRef}
       className="flex basis-full flex-wrap items-center gap-2 text-meta"
-      onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), setEditing(false))}
       onSubmit={(e) => {
         e.preventDefault();
         if (pending || !day) return;
@@ -215,9 +219,9 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
         onChange={(e) => setDay(e.target.value)}
         className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-meta text-foreground tabular-nums focus-visible:focus-ring"
       />
-      <Button type="submit" size="xs" variant="outline" disabled={pending || !day}>
+      <SubmitButton missing={day ? null : "Pick a day."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
         Save
-      </Button>
+      </SubmitButton>
       <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
         Cancel
       </Button>

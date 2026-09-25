@@ -60,5 +60,5 @@ export async function editDebriefAction(rfp_id: string, formData: FormData): Pro
   });
   if (!result.ok) return { ok: false, message: result.error };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
-  return { ok: true, message: "Debrief saved. Who recorded it stays the same." };
+  return { ok: true, message: "Debrief saved under your name. It keeps its original recorder." };
 }

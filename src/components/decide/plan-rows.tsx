@@ -2,10 +2,12 @@
 
 import { Ellipsis, Flag, Plus, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { useKeys } from "@/components/shell/keymap";
 import { StatePill } from "@/components/tsi/state-pill";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -41,6 +43,17 @@ import { cn } from "@/lib/utils";
  */
 
 const DATE = "h-7 rounded-sm border border-input bg-surface px-1.5 text-table tabular-nums outline-none focus-visible:focus-ring";
+
+/** Esc leaves the edit while focus is inside it (docs/ui/interaction.md, Keys: a region's own binding). */
+function useEscToCancel<T extends HTMLElement>(on: boolean, cancel: () => void) {
+  const ref = useRef<T>(null);
+  useKeys([{ keys: "escape", label: "Cancel the edit", enabled: on, run: cancel }], { within: ref, group: "Plan" });
+  return ref;
+}
+
+/** What an edit still needs, in words, or null when it can save. */
+const needs = (title: string, day: string, what: string) =>
+  !title.trim() && !day ? `Name the ${what} and pick a date.` : !title.trim() ? `Name the ${what}.` : !day ? "Pick a date." : null;
 
 /** One save at a time, with the result as a toast and a refresh when it landed. */
 function useSave() {
@@ -98,8 +111,6 @@ export function TaskRow({
   const [due, setDue] = useState(plannedDate(task.due_at));
   const [asking, setAsking] = useState(false);
   const { pending, save } = useSave();
-  const formId = useId();
-
   const open = () => {
     setTitle(task.title);
     setDue(plannedDate(task.due_at));
@@ -107,23 +118,26 @@ export function TaskRow({
   };
   const cancel = () => setEditing(false);
   const submit = () => save(() => edit(task.task_id, title, due), () => setEditing(false));
+  const rowRef = useEscToCancel<HTMLTableRowElement>(editing, cancel);
 
   return (
-    <TableRow onKeyDown={editing ? (e) => e.key === "Escape" && (e.preventDefault(), cancel()) : undefined}>
+    <TableRow ref={rowRef}>
       {editing ? (
-        <TableCell className="py-1">
+        // The name takes the cell's width, with the date, Save and Cancel under it, so the edit row
+        // is no wider than the rows around it and the table never scrolls sideways.
+        <TableCell className="py-1.5 align-top">
           <form
-            id={formId}
-            className="flex items-center gap-1.5"
+            className="flex min-w-40 flex-wrap items-center gap-1.5"
             onSubmit={(e) => {
               e.preventDefault();
               if (!pending) submit();
             }}
           >
-            <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-full min-w-32 px-1.5" />
-            <Button type="submit" size="xs" variant="outline" disabled={pending || !title.trim() || !due}>
+            <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-full px-1.5" />
+            <input type="date" aria-label="Due date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={cn(DATE, "w-30 px-1")} />
+            <SubmitButton missing={needs(title, due, "task")} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
               Save
-            </Button>
+            </SubmitButton>
             <Button type="button" size="xs" variant="ghost" onClick={cancel}>
               Cancel
             </Button>
@@ -135,13 +149,8 @@ export function TaskRow({
         </TableCell>
       )}
       {cells.middle}
-      <TableCell className={cn("whitespace-nowrap", editing && "py-1")}>
-        {editing ? (
-          <input type="date" form={formId} aria-label="Due date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={DATE} />
-        ) : (
-          plannedDay(task.due_at)
-        )}
-      </TableCell>
+      {/* While the row is edited its date is in the form, under the name. */}
+      <TableCell className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at)}</TableCell>
       {cells.after}
       <TableCell className="w-9 py-0 text-right">
         {canEdit && !editing && (
@@ -168,7 +177,7 @@ export function TaskRow({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Keep it</AlertDialogCancel>
-                  <Button variant="destructive" disabled={pending} onClick={() => save(() => remove(task.task_id), () => setAsking(false))}>
+                  <Button variant="destructive" pending={pending} onClick={() => save(() => remove(task.task_id), () => setAsking(false))}>
                     Remove task
                   </Button>
                 </AlertDialogFooter>
@@ -187,6 +196,12 @@ export function AddTask({ lastDay, add }: { lastDay: string | null; add: (title:
   const [title, setTitle] = useState("");
   const [due, setDue] = useState("");
   const { pending, save } = useSave();
+  const close = () => {
+    setAdding(false);
+    setTitle("");
+    setDue("");
+  };
+  const formRef = useEscToCancel<HTMLFormElement>(adding, close);
 
   if (!adding) {
     return (
@@ -198,15 +213,10 @@ export function AddTask({ lastDay, add }: { lastDay: string | null; add: (title:
       </div>
     );
   }
-  const close = () => {
-    setAdding(false);
-    setTitle("");
-    setDue("");
-  };
   return (
     <form
+      ref={formRef}
       className="flex flex-wrap items-center gap-2"
-      onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), close())}
       onSubmit={(e) => {
         e.preventDefault();
         if (!pending) save(() => add(title, due), close);
@@ -217,9 +227,9 @@ export function AddTask({ lastDay, add }: { lastDay: string | null; add: (title:
         Due
         <input type="date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={DATE} />
       </label>
-      <Button type="submit" size="sm" variant="outline" disabled={pending || !title.trim() || !due}>
+      <SubmitButton missing={needs(title, due, "task")} pending={pending} keys={null} primary={false} variant="outline" className="h-7 gap-1" hintClassName="order-last basis-full">
         Add task
-      </Button>
+      </SubmitButton>
       <Button type="button" size="sm" variant="ghost" onClick={close}>
         Cancel
       </Button>
@@ -265,11 +275,12 @@ export function MilestoneRow({
     setDate(plannedDate(m.planned_at));
     setEditing(true);
   };
+  const rowRef = useEscToCancel<HTMLLIElement>(editing, () => setEditing(false));
 
   return (
     <li
+      ref={rowRef}
       className={cn("grid items-baseline gap-3 border-b border-border py-1.5 last:border-0", editing && !m.source_deadline ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[4.5rem_minmax(0,1fr)_auto]", m.source_deadline && "font-semibold", pending && "opacity-60")}
-      onKeyDown={editing ? (e) => e.key === "Escape" && (e.preventDefault(), setEditing(false)) : undefined}
     >
       {editing && !m.source_deadline ? (
         <input type="date" form={formId} aria-label="Milestone date" value={date} max={lastDay ?? undefined} onChange={(e) => setDate(e.target.value)} className={cn(DATE, "-my-1 font-normal")} />
@@ -279,16 +290,16 @@ export function MilestoneRow({
       {editing ? (
         <form
           id={formId}
-          className="-my-1 flex items-center gap-1.5 font-normal"
+          className="-my-1 flex flex-wrap items-center gap-1.5 font-normal"
           onSubmit={(e) => {
             e.preventDefault();
             if (!pending) save(() => edit(m.milestone_id, title, date), () => setEditing(false));
           }}
         >
           <Input aria-label="Milestone name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 min-w-0 flex-1 px-1.5" />
-          <Button type="submit" size="xs" variant="outline" disabled={pending || !title.trim() || !date}>
+          <SubmitButton missing={needs(title, date, "milestone")} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
             Save
-          </Button>
+          </SubmitButton>
           <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
             Cancel
           </Button>

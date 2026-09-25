@@ -76,6 +76,7 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit, in
         pending={pending}
         missing={missing}
         error={error}
+        note={initial && " · the debrief keeps its original recorder"}
       />
     </form>
   );

@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 type Result = { ok: boolean; message: string };
 
@@ -64,6 +65,7 @@ export function RecheckEditor({
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
+        if (pending) return;
         start(async () => {
           const r = await save({
             ...(showDate && date !== due ? { date: date || null } : {}),
@@ -79,7 +81,8 @@ export function RecheckEditor({
     >
       {showDate && (
         <>
-          <label htmlFor={did} className="text-meta text-muted-foreground">
+          {/* The row above already reads "Next recheck", so the field's label is for screen readers only. */}
+          <label htmlFor={did} className="sr-only">
             Next recheck
           </label>
           <input
@@ -101,9 +104,9 @@ export function RecheckEditor({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="sm" disabled={!changed || pending} aria-busy={pending}>
+        <SubmitButton missing={changed ? null : "Change something to save."} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save
-        </Button>
+        </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={close}>
           Cancel
         </Button>
