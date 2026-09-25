@@ -73,6 +73,53 @@ export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
   return { ok: true, value: row };
 }
 
+/** Every debrief on the RFP, newest first. */
+export function listDebriefs(db: Db, rfp_id: string): DebriefRow[] {
+  return db.select().from(debriefs).where(eq(debriefs.rfp_id, rfp_id)).orderBy(desc(debriefs.recorded_at)).all();
+}
+
+const DEBRIEF_FIELDS = ["what_worked", "what_to_change", "awarded_to"] as const;
+type DebriefFields = Pick<DebriefRow, (typeof DEBRIEF_FIELDS)[number]>;
+
+export interface DebriefEditInput {
+  rfp_id: string;
+  debrief_id: string;
+  what_worked?: string | null;
+  what_to_change?: string | null;
+  awarded_to?: string | null;
+  actor_id: string;
+}
+
+/**
+ * Audit AE-2. A debrief's words corrected in place. Who recorded it, and when, stay as they
+ * were; the person who changed it and both sides of every changed field go on the event.
+ */
+export function editDebrief(db: Db, input: DebriefEditInput): Result<DebriefRow> {
+  if (!input.actor_id.trim()) return { ok: false, error: "A person has to make this change." };
+  const row = db.select().from(debriefs).where(eq(debriefs.debrief_id, input.debrief_id)).get();
+  if (!row || row.rfp_id !== input.rfp_id) return { ok: false, error: "No such debrief on this RFP." };
+  const next: DebriefFields = { what_worked: clean(input.what_worked), what_to_change: clean(input.what_to_change), awarded_to: clean(input.awarded_to) };
+  if (!next.what_worked && !next.what_to_change) return { ok: false, error: "Write what worked, what to change, or both." };
+  const changed = DEBRIEF_FIELDS.filter((k) => (row[k] ?? null) !== next[k]);
+  if (!changed.length) return { ok: false, error: "Nothing changed." };
+  const before = Object.fromEntries(changed.map((k) => [k, row[k] ?? null]));
+  const after = Object.fromEntries(changed.map((k) => [k, next[k]]));
+  return db.transaction(() => {
+    const value = db.update(debriefs).set(next).where(eq(debriefs.debrief_id, row.debrief_id)).returning().get();
+    recordEvent(db, {
+      rfp_id: input.rfp_id,
+      event_type: "outcome.debrief_edited",
+      actor_id: input.actor_id.trim(),
+      actor_type: "user",
+      correlation_id: correlation(input.rfp_id),
+      related_object_type: "debrief",
+      related_object_id: row.debrief_id,
+      metadata: { fields: changed, before, after, recorded_by: row.recorded_by, recorded_at: row.recorded_at },
+    });
+    return { ok: true as const, value };
+  });
+}
+
 export interface MarkInput {
   rfp_id: string;
   requirement_id: string;

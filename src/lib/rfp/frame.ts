@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/domain/schema";
 import { stageOfState, STAGES, type StageFacts } from "@/components/rfp/stages";
 import { factUsage } from "@/lib/governance/registry";
+import { REMOVED_STATUS } from "@/lib/extract/edit";
 
 /**
  * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
@@ -60,7 +61,8 @@ export function rfpFrame(db: Db, rfpId: string) {
     sme: n(sql`select count(*) as n from sme_questions where rfp_id = ${rfpId} and status not in ('answered', 'withdrawn', 'draft')`),
     // Audit W-16: the facts this RFP's answers use; the tab opens on those.
     registry: factUsage(db, rfpId).size || (db.select({ n: sql<number>`count(*)` }).from(facts_registry).get()?.n ?? 0),
-    requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(eq(requirements.rfp_id, rfpId)).get()?.n ?? 0,
+    // AE-2: a question a person removed stays in the table as a record; the count leaves it out.
+    requirements: db.select({ n: sql<number>`count(*)` }).from(requirements).where(and(eq(requirements.rfp_id, rfpId), ne(requirements.status, REMOVED_STATUS))).get()?.n ?? 0,
     fieldsMissing: n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId} and status = 'missing'`),
   };
   return {

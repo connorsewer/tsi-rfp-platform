@@ -1,4 +1,4 @@
-import { TSI_ZONE } from "@/lib/time/zone";
+import { TSI_ZONE, dayInZone } from "@/lib/time/zone";
 
 /**
  * Moments on TSI's clock for display (audit CS-10, D-052). Every helper reads the instant in
@@ -27,11 +27,23 @@ export const monthDayTime = (iso: string): string =>
 /** "2:05 PM". */
 export const timeOfDay = (iso: string): string => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
 
+const BARE_DAY = /^\d{4}-\d{2}-\d{2}(T00:00(:00(\.0+)?)?Z)?$/;
+
 /**
  * "Sep 24" for a planned day (audit CS-10). A plan or SLA date the model wrote as a bare day
  * ("2026-11-10", or midnight UTC) reads as that day; a real instant reads on TSI's clock.
  */
 export const plannedDay = (iso: string): string =>
-  /^\d{4}-\d{2}-\d{2}(T00:00(:00(\.0+)?)?Z)?$/.test(iso)
+  BARE_DAY.test(iso)
     ? new Date(iso.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
     : monthDay(iso);
+
+/**
+ * The same day `plannedDay` prints, as a date input's value ("2026-11-10"), so a picker opens on
+ * the day the row shows (AE-2). Empty for an unreadable value.
+ */
+export function plannedDate(iso: string): string {
+  if (BARE_DAY.test(iso)) return iso.slice(0, 10);
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? "" : dayInZone(at, TSI_ZONE);
+}

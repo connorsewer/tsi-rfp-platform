@@ -121,7 +121,8 @@ function findRequirements(db: Db, q: string, rfpId: string | null): { requiremen
   const rows = db
     .select({ id: requirements.requirement_id, label: requirements.source_label, text: requirements.requirement_text, rfp_id: requirements.rfp_id })
     .from(requirements)
-    .where(inRfps ? and(inArray(requirements.rfp_id, inRfps), match) : match)
+    // A question a person removed (src/lib/extract/edit.ts) isn't offered.
+    .where(and(inRfps ? and(inArray(requirements.rfp_id, inRfps), match) : match, sql`${requirements.status} <> 'not_applicable'`))
     // "4.01" should find 4.01 before 14.01, so labels that start with the query sort first.
     .orderBy(sql`case when ${requirements.source_label} like ${`${escapeLike(text)}%`} escape ${esc} then 0 else 1 end`, requirements.ordinal)
     .limit(8)

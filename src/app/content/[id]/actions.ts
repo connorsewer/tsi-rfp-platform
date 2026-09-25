@@ -9,7 +9,7 @@ import { createReviewRequest } from "@/lib/review/review-links";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { acting } from "@/lib/shell/me";
-import { acceptSuggestions, editAndApprove, replaceEntry, setEntryTags, setEntryType } from "@/lib/library/entry-acts";
+import { acceptSuggestions, editAndApprove, replaceEntry, setEntryRecheck, setEntryTags, setEntryType } from "@/lib/library/entry-acts";
 import type { TagField } from "@/lib/library/bulk-choices";
 import { searchContent } from "@/lib/retrieve/search";
 import { resolvePair, type PairAct } from "@/lib/library/compare";
@@ -104,6 +104,12 @@ export async function setEntryTagsAction(content_item_id: string, input: { field
 
 export async function setEntryTypeAction(content_item_id: string, content_type: string): Promise<TrustDecisionActionResult> {
   return done(content_item_id, setEntryType(getDb(), { content_item_id, content_type, actor_id: (await acting()) }));
+}
+
+/** Audit AE-3: the next recheck date and how often the entry comes round, set on the entry. */
+export async function setEntryRecheckAction(content_item_id: string, input: { date?: string | null; cadence?: string | null }): Promise<TrustDecisionActionResult> {
+  const actor_id = await acting();
+  return done(content_item_id, setEntryRecheck(getDb(), { content_item_id, date: input.date, cadence: input.cadence, actor_id }));
 }
 
 export async function acceptSuggestionsAction(content_item_id: string): Promise<TrustDecisionActionResult> {
