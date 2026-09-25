@@ -386,7 +386,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "decision_package.generated", "bid_decision.recorded", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "task.owner_assigned", "task.status_changed",
-  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined",
+  "retrieval.snapshot_created", "response_item.drafted", "response_item.written", "response_item.governance_checked", "response_item.edited", "response_item.approved", "response_item.sent_back", "response_item.draft_declined", "response_item.renumbered",
   "final_qa.started", "final_qa.signed_off",
   "sme_question.drafted", "sme_question.dispatch_approved", "sme_question.answered", "sme_question.overdue",
   "person.away_set", "domain_owner.named",

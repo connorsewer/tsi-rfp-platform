@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { recordReceipt } from "@/lib/export/submission";
 import { answerRows } from "./answers";
 import { clientKey, lastBid, lastBidPhrase, lastTime, questionSimilarity, reusedFrom, startFromLastTime } from "./last-time";
 
@@ -102,5 +103,56 @@ describe("start from last time", () => {
     const r = startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW);
     expect(r.ok).toBe(false);
     expect(r.message).toContain("pursue decision");
+  });
+});
+
+describe("what was sent last time (adversarial M12)", () => {
+  /** The 2023 experience answer: v1 approved before the bid went out, v2 reworded and approved after. */
+  function rebid() {
+    const s = seed();
+    const oldExp = s.db.select().from(S.requirements).where(eq(S.requirements.rfp_id, s.old.rfp_id)).all().find((q) => q.ordinal === 0)!;
+    const v1 = s.db.select().from(S.response_items).where(eq(S.response_items.requirement_id, oldExp.requirement_id)).get()!;
+    s.db.update(S.response_items).set({ created_at: "2023-04-20T12:00:00.000Z", owner_approved_at: "2023-04-21T12:00:00.000Z" }).where(eq(S.response_items.response_item_id, v1.response_item_id)).run();
+    const v2 = s.db
+      .insert(S.response_items)
+      .values({ rfp_id: s.old.rfp_id, requirement_id: oldExp.requirement_id, version: 2, response_text: "Reworded for the library in August.", status: "approved", owner_approved_at: "2023-08-02T12:00:00.000Z", created_at: "2023-08-01T12:00:00.000Z" })
+      .returning()
+      .get();
+    const sentFor = () => lastTime(s.db, s.now.rfp_id)!.matches.find((m) => m.requirement_id === s.exp.requirement_id)!.sent;
+    return { ...s, oldExp, v1, v2, sentFor };
+  }
+  const shown = (r: typeof S.response_items.$inferSelect) => ({ response_item_id: r.response_item_id, response_text: r.response_text });
+
+  it("with no receipt, starts from the highest approved version, as before", () => {
+    const { v2, sentFor } = rebid();
+    expect(sentFor()).toEqual(shown(v2));
+  });
+
+  it("with a receipt from before shipped answers were kept, starts from the approved version current when it went out", () => {
+    const { db, old, v1, sentFor } = rebid();
+    db.insert(S.submission_receipts).values({ rfp_id: old.rfp_id, submitted_at: "2023-05-01T17:00:00.000Z", submission_method: "portal", submitted_by: NIKKI, confirmation_type: "portal_screen" }).run();
+    expect(sentFor()).toEqual(shown(v1));
+
+    // Approved only after the bid went out: the export left it out, so nothing counts as sent.
+    db.update(S.response_items).set({ owner_approved_at: "2023-05-02T09:00:00.000Z" }).where(eq(S.response_items.response_item_id, v1.response_item_id)).run();
+    expect(sentFor()).toBeNull();
+  });
+
+  it("with a receipt that names what shipped, starts from exactly that answer", () => {
+    const { db, old, v1, v2, oldExp, sentFor } = rebid();
+    // Without v2, v1 is the latest approved answer when the receipt is recorded, as in the export.
+    db.delete(S.response_items).where(eq(S.response_items.response_item_id, v2.response_item_id)).run();
+    db.insert(S.submission_authorizations).values({ rfp_id: old.rfp_id, package_version: "v1", package_checksum: "abc", submission_method: "portal", authorized_by: NIKKI }).run();
+    const receipt = recordReceipt(db, { rfp_id: old.rfp_id, submitted_by: NIKKI, submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [], submitted_at: "2023-05-01T17:00:00.000Z" });
+    expect(receipt.ok).toBe(true);
+    if (!receipt.ok) return;
+    const oldRates = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, old.rfp_id)).all().find((r) => r.response_text === "18% contingency.")!;
+    expect(new Set(receipt.value.shipped_response_item_ids)).toEqual(new Set([v1.response_item_id, oldRates.response_item_id]));
+    const event = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "submission.receipt_recorded")).get()!;
+    expect(event.metadata).toMatchObject({ shipped_answers: 2 });
+
+    // A later version, approved and even dated before the receipt, still isn't what shipped.
+    db.insert(S.response_items).values({ rfp_id: old.rfp_id, requirement_id: oldExp.requirement_id, version: 2, response_text: "Edited after.", status: "approved", created_at: "2023-04-30T00:00:00.000Z" }).run();
+    expect(sentFor()).toEqual(shown(v1));
   });
 });

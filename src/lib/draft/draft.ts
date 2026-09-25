@@ -1,5 +1,6 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
@@ -260,27 +261,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const blanks = blanksIn(response_text).map((b) => `The draft still has a blank to fill before it goes out: ${b}`);
   const cited = [...new Set(claims.flatMap((c) => c.source_ids))];
 
-  // One source_references row per cited item; the whole library answer is the locator.
   const captured_at = new Date().toISOString();
-  const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
-  const refIds = cited.map((content_item_id) => {
-    const source = byId.get(content_item_id);
-    return db
-      .insert(source_references)
-      .values({
-        source_object_type: "content_item",
-        source_object_id: content_item_id,
-        locator_type: "whole_document",
-        locator_value: source?.title ?? content_item_id,
-        evidence_text: null,
-        checksum: source?.content_hash ?? null,
-        captured_at,
-        captured_by: "draft.draftResponse",
-      })
-      .returning()
-      .get().source_reference_id;
-  });
-
+  // The next number is always one past the highest, so a redraft never reuses one (Adversarial H8).
   const previous = db
     .select()
     .from(response_items)
@@ -290,49 +272,77 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const profile: ConfidenceProfile = result.confidence_profile;
   const routing = routingFor(profile, policy, { claims: claims.length });
 
-  const row = db
-    .insert(response_items)
-    .values({
-      rfp_id: input.rfp_id,
-      requirement_id: input.requirement_id,
-      version: (previous?.version ?? 0) + 1,
-      response_text,
-      status: routing.status,
-      source_content_item_ids: cited,
-      source_reference_ids: refIds,
-      claims,
-      confidence_profile: profile,
-      unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks],
-      required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
-      retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
-      ai_run_id: run.ai_run_id,
-      change_history: previous ? [{ at: captured_at, actor_id: "draft.draftResponse", action: "redrafted", from_version: previous.version }] : [],
-    })
-    .returning()
-    .get();
+  // The sources, the answer and its event land together, or not at all when a save beat this one to the number.
+  const written = writeVersion(db, { requirement_id: input.requirement_id, open: previous?.version }, () => {
+    // One source_references row per cited item; the whole library answer is the locator.
+    const byId = new Map(frozen.used.map((s) => [s.content_item_id, s] as const));
+    const refIds = cited.map((content_item_id) => {
+      const source = byId.get(content_item_id);
+      return db
+        .insert(source_references)
+        .values({
+          source_object_type: "content_item",
+          source_object_id: content_item_id,
+          locator_type: "whole_document",
+          locator_value: source?.title ?? content_item_id,
+          evidence_text: null,
+          checksum: source?.content_hash ?? null,
+          captured_at,
+          captured_by: "draft.draftResponse",
+        })
+        .returning()
+        .get().source_reference_id;
+    });
 
-  db.insert(workflow_events)
-    .values({
-      correlation_id: input.correlation_id,
-      rfp_id: input.rfp_id,
-      event_type: "response_item.drafted",
-      actor_type: "system",
-      actor_id: "draft.draftResponse",
-      new_state: routing.status,
-      related_object_type: "response_item",
-      related_object_id: row.response_item_id,
-      metadata: {
+    const row = db
+      .insert(response_items)
+      .values({
+        rfp_id: input.rfp_id,
         requirement_id: input.requirement_id,
-        version: row.version,
-        cited_source_count: cited.length,
-        rejected_source_ids: rejected,
-        stale_source_ids,
-        required_reviews: routing.required_reviews,
-      },
-    })
-    .run();
+        version: (previous?.version ?? 0) + 1,
+        response_text,
+        status: routing.status,
+        source_content_item_ids: cited,
+        source_reference_ids: refIds,
+        claims,
+        confidence_profile: profile,
+        unsupported_inferences: [...result.unsupported_inferences, ...unsupported, ...blanks],
+        required_domain_reviews: [...new Set([...result.required_domain_reviews, ...routing.required_reviews])],
+        retrieval_snapshot_id: snapshot.retrieval_snapshot_id,
+        ai_run_id: run.ai_run_id,
+        change_history: previous ? [{ at: captured_at, actor_id: "draft.draftResponse", action: "redrafted", from_version: previous.version }] : [],
+      })
+      .returning()
+      .get();
 
-  db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
+    db.insert(workflow_events)
+      .values({
+        correlation_id: input.correlation_id,
+        rfp_id: input.rfp_id,
+        event_type: "response_item.drafted",
+        actor_type: "system",
+        actor_id: "draft.draftResponse",
+        new_state: routing.status,
+        related_object_type: "response_item",
+        related_object_id: row.response_item_id,
+        metadata: {
+          requirement_id: input.requirement_id,
+          version: row.version,
+          cited_source_count: cited.length,
+          rejected_source_ids: rejected,
+          stale_source_ids,
+          required_reviews: routing.required_reviews,
+        },
+      })
+      .run();
+
+    db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
+    return row;
+  });
+  if (!written.ok) {
+    return { status: "skipped", reason: written.error, ...empty, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, stale_source_ids, ...usage };
+  }
+  const row = written.value;
 
   return { status: "ok", response_item: row, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, ai_run_id: run.ai_run_id, rejected_source_ids: rejected, stale_source_ids, ...usage };
 }
