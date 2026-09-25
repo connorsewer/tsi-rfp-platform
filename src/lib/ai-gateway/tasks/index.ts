@@ -59,5 +59,5 @@ export const TASKS = {
   "AI-TASK-011": smeQuestionDrafterTask,
   "AI-TASK-012": libraryItemSummarizerTask,
   "AI-TASK-013": queryExpanderTask,
-  "AI-TASK-015": outcomeNotesReaderTask,
+  "AI-TASK-028": outcomeNotesReaderTask,
 } as const;
