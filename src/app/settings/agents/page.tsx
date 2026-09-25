@@ -103,7 +103,7 @@ export default async function AgentsPage() {
   return (
     <PageFrame width="pane">
       <PageHeader
-        title="Agents"
+        title="Settings"
         nav={<SettingsNav />}
         meta={
           <>
