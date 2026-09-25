@@ -542,3 +542,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Seen.** Library › Facts (`/content/facts`) is the registry for the whole library, with an Owner column, a Check filter and "Proposed from the library". The RFP's Facts registry tab is the same table. The fact drawer shows owner, backup, last check and next check, with Confirm still true, Change owner and (for app facts) Change value. The Library health line links "N facts to check"; Settings › Library search shows the last sweep and the fact counts. Every act is behind the admin gate.
 - Event types: `library.swept`, `fact.added`, `fact.value_changed`, `fact.confirmed`, `fact.owner_set`, `fact.proposal_dismissed`.
 - **Also (audit L-05, M12).** The drafter now hears an entry's conditions and its one-client mark (AI-TASK-009 v1.1.0): a conditional source supports a statement only where its conditions hold, and a one-client source gives only what holds for TSI in general.
+
+## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
+- **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
+- **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
+- **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
+- **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
+- **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
+
