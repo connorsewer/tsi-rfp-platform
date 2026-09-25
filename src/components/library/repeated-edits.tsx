@@ -47,7 +47,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
       <div className="flex flex-col gap-0.5">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link href={`/content/${p.content_item_id}`} className="text-table font-semibold text-pretty hover:underline">
+          <Link href={`/content/${p.content_item_id}`} className="text-table font-semibold text-pretty hover:underline focus-visible:focus-ring">
             {p.title}
           </Link>
           <TrustChip status={p.trust_status} />
@@ -64,7 +64,7 @@ function Proposal({ p, decide, onDone }: { p: EditProposal; decide: Decide; onDo
         {p.examples.map((e, i) => (
           <span key={e.requirement_id}>
             {i > 0 && ", "}
-            <Link href={`/rfps/${e.rfp_id}/drafting?requirement=${e.requirement_id}`} className="hover:underline">
+            <Link href={`/rfps/${e.rfp_id}/drafting?requirement=${e.requirement_id}`} className="hover:underline focus-visible:focus-ring">
               {e.rfp_name} {e.label}
             </Link>
           </span>

@@ -67,7 +67,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
         <p className="text-table font-semibold text-pretty">{c.question}</p>
         <p className="text-meta text-muted-foreground">
           {from} ·{" "}
-          <Link href={where} className="hover:underline">
+          <Link href={where} className="hover:underline focus-visible:focus-ring">
             {c.label ?? "Open the question"}
           </Link>
         </p>
@@ -79,7 +79,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
             <span>Close to a library entry, version {c.match.version}</span>
             <TrustChip status={c.match.trust_status} />
           </p>
-          <Link href={`/content/${c.match.content_item_id}`} className="line-clamp-2 font-semibold text-pretty text-foreground hover:underline">
+          <Link href={`/content/${c.match.content_item_id}`} className="line-clamp-2 font-semibold text-pretty text-foreground hover:underline focus-visible:focus-ring">
             {c.match.title}
           </Link>
           <p>Below, its words with this answer&rsquo;s changes marked.</p>
@@ -89,7 +89,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
       {c.kind === "create" && c.match && !editing && (
         <p className="text-meta text-pretty text-muted-foreground">
           Close in wording to{" "}
-          <Link href={`/content/${c.match.content_item_id}`} className="text-foreground hover:underline">
+          <Link href={`/content/${c.match.content_item_id}`} className="text-foreground hover:underline focus-visible:focus-ring">
             {c.match.title}
           </Link>
           , but Jev reads it as a different answer, so it goes in as new.
@@ -271,7 +271,7 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
         return (
           <section key={g.rfp_id} aria-labelledby={`rfp-${g.rfp_id}`} className="flex flex-col gap-2">
             <h2 id={`rfp-${g.rfp_id}`} className="text-table font-semibold">
-              <Link href={`/rfps/${g.rfp_id}`} className="hover:underline">
+              <Link href={`/rfps/${g.rfp_id}`} className="hover:underline focus-visible:focus-ring">
                 {g.rfp_name}
               </Link>{" "}
               <span className="font-normal text-muted-foreground tabular-nums">{g.items.length}</span>

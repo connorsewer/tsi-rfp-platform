@@ -145,7 +145,7 @@ export function DocumentCard({ item, now = new Date(), replace }: { item: Item; 
           {m.superseded_by && (
             <li>
               A newer version is on file.{" "}
-              <Link href={`/content/${m.superseded_by}`} className="text-foreground underline underline-offset-2">
+              <Link href={`/content/${m.superseded_by}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
                 Open the current version
               </Link>
             </li>
@@ -424,7 +424,7 @@ function RefineFacts({ id, r, unfold }: { id: string; r: RefineNotes; unfold?: R
   // L-14: no heading over nothing, e.g. a quality mark the page has no words for.
   if (!r.duplicate_of && !r.variants.length && !r.conflicts.length && !r.facts.length && !r.family && !r.quality.some((q) => QUALITY_WORDS[q])) return null;
   const link = (x: { id: string; title: string }) => (
-    <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2">
+    <Link href={`/content/${x.id}`} className="text-foreground underline underline-offset-2 focus-visible:focus-ring">
       {x.title.trim().replace(/[.?!:;]+$/, "")}
     </Link>
   );

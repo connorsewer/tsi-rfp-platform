@@ -61,7 +61,7 @@ function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; d
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4 first:border-t-0">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Link href={row.href} className="min-w-0 text-table font-semibold hover:underline">
+        <Link href={row.href} className="min-w-0 text-table font-semibold hover:underline focus-visible:focus-ring">
           {row.target_type === "response_item" ? `${row.label} · ` : ""}
           {row.question}
         </Link>

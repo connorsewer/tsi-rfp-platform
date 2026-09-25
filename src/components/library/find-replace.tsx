@@ -169,7 +169,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
                       <input type="checkbox" checked={!off.has(m.id)} onChange={() => toggle(m.id)} className={`mt-0.5 ${CHECKBOX}`} />
                       <span className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className="flex items-center gap-2">
-                          <Link href={`/content/${m.id}`} target="_blank" className="min-w-0 flex-1 truncate text-table hover:underline" title={m.title}>
+                          <Link href={`/content/${m.id}`} target="_blank" className="min-w-0 flex-1 truncate text-table hover:underline focus-visible:focus-ring" title={m.title}>
                             {m.title}
                           </Link>
                           {m.count > 1 && <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{m.count} places</span>}
