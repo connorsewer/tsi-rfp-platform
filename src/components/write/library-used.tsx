@@ -99,7 +99,7 @@ function SendSheet({
   const owners = new Set(items.map((i) => i.owner_id).filter(Boolean)).size;
   const ownerless = items.filter((i) => !i.owner_id).length;
   const missing = !n
-    ? "Select items to send."
+    ? "Select entries to send."
     : !reviewer
       ? "Choose a reviewer."
       : toOwners && owners === 0 && !fallback
@@ -145,7 +145,7 @@ function SendSheet({
       <SheetContent side="right">
         <SheetHeader>
           <SheetTitle>Send for review</SheetTitle>
-          <SheetDescription>Reviewers get a link to the item. Nothing is emailed, and trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
+          <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
         </SheetHeader>
         {links ? (
           <div className="flex flex-col gap-2 px-4 text-table">
@@ -387,18 +387,18 @@ export function LibraryUsedView({
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-3">
         <p className="text-table text-muted-foreground">
-          {rows.length} {rows.length === 1 ? "item" : "items"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
+          {rows.length} {rows.length === 1 ? "entry" : "entries"} cited by {answers} {answers === 1 ? "answer" : "answers"} · {approved} approved · {rows.length - approved} not approved
           {changed > 0 && ` · ${changed} changed since cited`}
           {lossesOnly > 0 && ` · ${lossesOnly} only ever in lost bids`}
           {retired > 0 && ` · ${retired} archived or replaced since cited, so the answers that cite them need a new draft`}
-          {allApproved && ". Every cited item is approved."}
+          {allApproved && ". Every cited entry is approved."}
           {nobody && `. None of them ${nobody} yet.`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Trust" value={p.trust} options={trusts} onChange={(v) => void setP({ trust: v })} labelFor={trustWord} />
           {topics.length > 0 && <FacetMenu name="Topic" value={p.topic} options={topics} onChange={(v) => void setP({ topic: v })} />}
           <label className="relative">
-            <span className="sr-only">Find an item</span>
+            <span className="sr-only">Find an entry</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
               ref={findRef}
@@ -415,7 +415,7 @@ export function LibraryUsedView({
                   Send {chosen.length} for review <KbdHint onDark>S</KbdHint>
                 </Button>
               ) : (
-                <span className="text-meta text-tertiary" title="X picks the row, Shift+X picks every row that needs review">Select items to send</span>
+                <span className="text-meta text-tertiary" title="X picks the row, Shift+X picks every row that needs review">Select entries to send</span>
               ))}
           </div>
         </div>
@@ -424,9 +424,9 @@ export function LibraryUsedView({
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[44px]">
-              <Checkbox aria-label="Select every item that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
+              <Checkbox aria-label="Select every entry that needs review" checked={pickable.length > 0 && pickable.every((r) => selected.has(r.id))} onCheckedChange={selectAll} />
             </TableHead>
-            <TableHead className="w-auto">Item</TableHead>
+            <TableHead className="w-auto">Entry</TableHead>
             <TableHead className="w-[190px]">Trust</TableHead>
             <TableHead hide="3xl" className="w-[120px]">
               Cited by

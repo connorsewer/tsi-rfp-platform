@@ -144,13 +144,13 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     <>
       {dialog}
       <Button onClick={() => setOpen(true)}>
-        Record trust decision <KbdHint onDark>T</KbdHint>
+        Record decision <KbdHint onDark>T</KbdHint>
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
         <SheetContent side="right" className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
-              <SheetTitle className="text-title-sm font-semibold">Record trust decision</SheetTitle>
+              <SheetTitle className="text-title-sm font-semibold">Trust decision</SheetTitle>
               <SheetDescription className="mt-1 line-clamp-2 text-table text-muted-foreground" title={title}>
                 {title}
               </SheetDescription>
@@ -239,7 +239,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               </p>
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${id}-why` : undefined}>
-                  {pending ? "Recording" : (spec?.act ?? "Record trust decision")}
+                  {pending ? "Recording" : (spec?.act ?? "Record decision")}
                   {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
                 </Button>
                 {missing && (

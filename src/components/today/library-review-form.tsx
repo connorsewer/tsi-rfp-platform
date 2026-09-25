@@ -168,7 +168,7 @@ export function LibraryReviewForm({
         )}
         <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
           {pending && <Spinner />}
-          {spec?.act ?? "Record trust decision"}
+          {spec?.act ?? "Record decision"}
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

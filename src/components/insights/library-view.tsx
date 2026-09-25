@@ -45,14 +45,14 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
           href={h.withReviewDates ? "/content?queue=expiring" : undefined}
           sub={
             !h.withReviewDates ? (
-              "No item has a review date yet"
+              "No entry has a review date yet"
             ) : d.overdue > 0 ? (
               <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                 <ClockAlert aria-hidden className="size-3" />
                 Approved answers past their review date
               </span>
             ) : (
-              `${countGrouped(dueSoon, "item")} due this month`
+              `${countGrouped(dueSoon, "entry", "entries")} due this month`
             )
           }
         />
@@ -60,14 +60,14 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
           label="No owner"
           value={unowned}
           href={h.suggestedOwners ? "/content/owners" : undefined}
-          sub={h.suggestedOwners ? `${fmt(h.suggestedOwners)} suggested from the SME map` : unowned ? "Items nobody keeps current" : h.total ? "Every item has an owner" : "Owners are set on each item"}
+          sub={h.suggestedOwners ? `${fmt(h.suggestedOwners)} suggested from the SME map` : unowned ? "Entries nobody keeps current" : h.total ? "Every entry has an owner" : "Owners are set on each item"}
         />
       </Tiles>
 
       <div className="grid gap-x-12 gap-y-10 @4xl:grid-cols-2">
         <Card
           title="Trust by topic"
-          note="Usable items per topic. Stale and set-aside items are left out."
+          note="Usable entries per topic. Stale and set-aside entries are left out."
           legend={
             d.topics.length > 0 && (
               <span className="flex flex-wrap items-center gap-3 text-meta text-muted-foreground">
@@ -82,17 +82,17 @@ export function LibraryView({ data: d }: { data: LibraryInsights }) {
         >
           {d.topics.length === 0 ? <Quiet>The library is empty. Items arrive from Upload from Word and from answers approved on RFPs.</Quiet> : <TopicBars topics={d.topics} />}
         </Card>
-        <Card title="Reviews coming due" note="Approved items by the month their review date falls in">
+        <Card title="Reviews coming due" note="Approved entries by the month their review date falls in">
           {h.withReviewDates === 0 ? (
-            <Quiet>No approved item has a review date yet. Set one when an item is approved and it will show here the month before it lapses.</Quiet>
+            <Quiet>No approved entry has a review date yet. Set one when an entry is approved and it shows here the month before it lapses.</Quiet>
           ) : (
             <DueColumns months={d.due} />
           )}
         </Card>
       </div>
 
-      <Card title="Most used answers" note="How often each item has gone into a response, and how those bids turned out">
-        {d.most_used.length === 0 ? <Quiet>No library item has been used in a response yet.</Quiet> : <UsedTable rows={d.most_used} />}
+      <Card title="Most used answers" note="How often each entry has gone into a response, and how those bids turned out">
+        {d.most_used.length === 0 ? <Quiet>No library entry has been used in a response yet.</Quiet> : <UsedTable rows={d.most_used} />}
       </Card>
 
       {d.gaps.length > 0 && (
@@ -159,7 +159,7 @@ function DueColumns({ months }: { months: MonthDue[] }) {
             </span>
             {hot && <span className="text-meta text-muted-foreground">overdue</span>}
             <span className="sr-only">
-              : {countGrouped(m.count, "item")}
+              : {countGrouped(m.count, "entry", "entries")}
               {hot ? ", overdue" : ""}
             </span>
           </li>

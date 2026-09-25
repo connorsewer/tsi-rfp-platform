@@ -30,7 +30,7 @@ const TITLES: Record<BulkMode, string> = {
   lob: "Change line of business",
   date: "Set next review date",
   review: "Send for review",
-  decision: "Record trust decision",
+  decision: "Record decision",
 };
 
 const ACTOR = "Nikki Parker";
@@ -334,7 +334,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           {mode === "decision"
             ? "Each entry gets its own decision on the record, under your name."
             : mode === "review"
-              ? "One link opens every entry for the reviewer. Nothing is emailed, and trust doesn't change until a person approves."
+              ? "One link opens every entry for the reviewer, and you send it. Trust doesn't change until a person approves."
               : "Each entry's history shows the change. You can undo it right after."}
         </SheetDescription>
       </SheetHeader>

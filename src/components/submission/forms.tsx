@@ -148,7 +148,7 @@ export function AuthorizationForm({
         placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
       />
       <Text id={`${ids}-rationale`} name="rationale" title="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
-      <p className={HELP}>Nothing is sent. This records who said go, for this exact package.</p>
+      <p className={HELP}>This records who said go, for this exact package. You submit it yourself.</p>
       <ActFooter act="Authorize submission" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
