@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { autopilotPlan, startAutopilot } from "./autopilot";
+import { askAboutThinDraft, autopilotPlan, startAutopilot } from "./autopilot";
+import type { DraftResult } from "./draft";
 
 function seed(levels: Array<"approved" | "partial" | "none" | null>) {
   const db = openDb(":memory:");
@@ -28,6 +29,44 @@ describe("autopilot first drafts (AI plan phase 3)", () => {
     expect(plan.draft).toEqual([qs[0].requirement_id, qs[2].requirement_id, qs[3].requirement_id]);
     expect(plan.gaps).toEqual([qs[1].requirement_id]);
     expect(plan.fits).toBe(3);
+  });
+
+  it("asks an expert where coverage is thin, unless one is already asked (AI plan 3.1)", () => {
+    const { db, rfp, qs } = seed(["approved", "partial", "partial", "none"]);
+    db.insert(S.sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: qs[2].requirement_id, domain: "information_security", subject: "s", body: "b", status: "pending_dispatch_approval" }).run();
+    expect(autopilotPlan(db, rfp.rfp_id, 0.03, 0.01).ask).toEqual([qs[1].requirement_id]);
+    // An answered question doesn't count: the new draft may still be missing something.
+    db.update(S.sme_questions).set({ status: "answered" }).run();
+    expect(autopilotPlan(db, rfp.rfp_id, 0.03, 0.01).ask).toEqual([qs[1].requirement_id, qs[2].requirement_id]);
+  });
+
+  it("keeps expert questions under the same spend cap", () => {
+    const { db, rfp } = seed(["partial", "partial", "partial"]);
+    const plan = autopilotPlan(db, rfp.rfp_id, 0.3, 0.2);
+    expect(plan.fits).toBe(2);
+    expect(plan.ask).toHaveLength(2);
+    expect(plan.estimated_usd).toBe(1);
+  });
+
+  it("asks for the answer itself when a thin question's draft is declined, and nothing when the draft found everything", async () => {
+    const { db, qs } = seed(["partial", "partial"]);
+    const calls: string[] = [];
+    const gw = {
+      async generate(_task: unknown, input: { open_question: string }) {
+        calls.push(input.open_question);
+        return { ai_run_id: null, output: { status: "ok", result: { subject: "s", body: "b", suggested_due_days: 3 }, failure: null }, usage: { cost_usd: 0 } };
+      },
+    } as unknown as AiGateway;
+    const declined = { status: "cannot_complete_safely", response_item: null } as unknown as DraftResult;
+    const asked = await askAboutThinDraft(db, gw, { requirement_id: qs[0].requirement_id, draft: declined, correlation_id: "c" });
+    expect(asked.sme_question_id).toBeTruthy();
+    expect(calls).toEqual(["q0"]);
+    const item = db.insert(S.response_items).values({ rfp_id: qs[1].rfp_id, requirement_id: qs[1].requirement_id, response_text: "Yes.", status: "drafted" }).returning().get();
+    const complete = { status: "ok", response_item: item } as unknown as DraftResult;
+    expect((await askAboutThinDraft(db, gw, { requirement_id: qs[1].requirement_id, draft: complete, correlation_id: "c" })).sme_question_id).toBeNull();
+    // Asked once: a second pass over the same question asks nothing.
+    expect((await askAboutThinDraft(db, gw, { requirement_id: qs[0].requirement_id, draft: declined, correlation_id: "c" })).sme_question_id).toBeNull();
+    expect(calls).toHaveLength(1);
   });
 
   it("stops at the spend cap", () => {
