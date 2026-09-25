@@ -19,7 +19,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type Tab
 import { canRemoveTask } from "@/lib/decide/task-status";
 import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
-import { KICKOFF_QUESTIONS, planFor, planTier } from "@/lib/decide/plan";
+import { planFor, planTier } from "@/lib/decide/plan";
+import { kickoffQuestions } from "@/lib/decide/kickoff-questions";
 import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib/decide/kickoff";
 import { TIER_DELIVERABLES, latestTierRecommendation, tierHistory } from "@/lib/decide/tier";
 import { latestPackage } from "@/lib/decide/context";
@@ -29,7 +30,7 @@ import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/sche
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpAssignments } from "@/lib/rfp/assignments";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
-import { me } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { isoOrNull } from "@/lib/extract/metadata";
@@ -39,6 +40,7 @@ import { cn } from "@/lib/utils";
 import {
   runPlanGeneration,
   submitKickoffAnswers,
+  submitKickoffQuestions,
   submitMilestoneEdit,
   submitMilestoneStatus,
   submitNewTask,
@@ -94,7 +96,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
   const planRunning = isJobLive(latestStepJob(db, rfp_id, "plan"));
   const canConfirm = pursued && milestones.length > 0 && !!suggested;
-  const kickoff = kickoffAnswers(db, rfp_id);
+  // D-113: the questions every plan asks; a super admin changes them here.
+  const questions = kickoffQuestions(db);
+  const kickoff = kickoffAnswers(db, rfp_id, questions);
+  const canEditQuestions = await seesSuperAdminEdits();
   const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
   const owners = [{ id: signed.actorId, name: `${signed.name} (you)` }, ...roster];
@@ -201,17 +206,19 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             <KickoffAnswers
               rfpId={rfp_id}
               actorName={signed.name}
-              questions={KICKOFF_QUESTIONS}
+              questions={questions}
               recorded={
                 kickoff
                   ? {
                       answers: kickoff.answers,
-                      line: `${answeredCount(kickoff.answers)} of ${KICKOFF_QUESTIONS.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
+                      retired: kickoff.retired,
+                      line: `${answeredCount(kickoff.answers)} of ${questions.length} answered. Recorded by ${actorName(kickoff.recorded_by, rosterNames)}, ${monthDay(kickoff.recorded_at)}.`,
                     }
                   : null
               }
-              suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id)}
+              suggestions={kickoff ? [] : kickoffPrefill(db, rfp_id, questions)}
               submit={submitKickoffAnswers}
+              editQuestions={canEditQuestions ? { save: submitKickoffQuestions.bind(null, rfp_id) } : null}
             />
           </section>
 

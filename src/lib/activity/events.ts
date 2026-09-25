@@ -42,6 +42,7 @@ const EVENT_LABEL: Record<string, string> = {
   "milestone.status_changed": "Milestone status changed",
   "kickoff.waived": "Plan approved, kickoff waived",
   "kickoff.answers_recorded": "Kick-off answers recorded",
+  "kickoff.questions_changed": "Kick-off questions changed",
   "task.owner_assigned": "Plan task assigned",
   "task.status_changed": "Plan task status changed",
   "task.added": "Plan task added",
@@ -83,6 +84,9 @@ const EVENT_LABEL: Record<string, string> = {
   "outcome.debrief_edited": "Debrief edited",
   "response_item.outcome_marked": "Answer marked for reuse or rework",
   "ai_run.completed": "AI run completed",
+  "agent_key.created": "Agent key made",
+  "agent_key.changed": "Agent key changed",
+  "agent_key.revoked": "Agent key revoked",
 };
 
 const FAMILY_LABEL: Record<string, string> = {
@@ -116,6 +120,7 @@ const FAMILY_LABEL: Record<string, string> = {
   person: "People",
   domain_owner: "Subject owner",
   document_import: "Word round-trip",
+  agent_key: "Agent key",
 };
 
 const sentence = (s: string) => {
