@@ -383,10 +383,10 @@ export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelle
 /** Workflow event types in use. The column is free text; new modules add here first (day-1 review S3). */
 export const WORKFLOW_EVENT_TYPES = [
   "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted", "intake_event.added_to_rfp",
-  "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.text_extracted", "package.inventory_recorded",
+  "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.text_extracted", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
+  "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",

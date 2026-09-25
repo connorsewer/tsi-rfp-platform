@@ -18,6 +18,8 @@ const day = (iso: string | null) =>
  * D-032. Package › Files: each file added after the questions were read, checked against them.
  * The questions it names and any date it moves are listed with a tick box; the person unticks
  * what doesn't hold and marks the file checked. Answers already drafted default to going back.
+ * D-130: what it asks that the RFP lacks is offered to add (questions ticked), and a confirmed
+ * instruction it names is offered to reopen in the compliance matrix.
  */
 export function AddendumCheck({
   impacts,
@@ -50,7 +52,7 @@ export function AddendumCheck({
         >
           <p className="text-pretty">
             <b className="font-semibold break-all">{a.name}</b> <span className="text-muted-foreground">arrived {formatDateTime(a.added_at)}, after the questions were read.</span>{" "}
-            {a.mentions.length === 0 && a.dates.length === 0 && <span className="text-muted-foreground">It names no question and moves no date. Read it, then mark it checked.</span>}
+            {a.mentions.length === 0 && a.dates.length === 0 && a.added.length === 0 && a.rechecks.length === 0 && <span className="text-muted-foreground">It names no question and moves no date. Read it, then mark it checked.</span>}
           </p>
           {a.dates.length > 0 && (
             <ul className="flex flex-col gap-1.5">
@@ -97,6 +99,47 @@ export function AddendumCheck({
                   </li>
                 );
               })}
+            </ul>
+          )}
+          {a.added.length > 0 && (
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1 text-muted-foreground">{a.added.length === 1 ? "It asks one thing the RFP doesn\u2019t have yet" : `It asks ${a.added.length} things the RFP doesn\u2019t have yet`}</legend>
+              <ul className="flex flex-col gap-1.5">
+                {a.added.map((q) => (
+                  <li key={q.key}>
+                    <label className="flex items-start gap-2">
+                      <input type="checkbox" name="add" value={q.key} defaultChecked={q.kind === "question"} className={`${CHECKBOX} mt-px`} />
+                      <span className="grid gap-0.5 text-pretty">
+                        <span>
+                          Add {q.source_label && <><span className="font-mono">{q.source_label}</span>{" "}</>}
+                          <span className="text-muted-foreground">
+                            as {q.kind === "question" ? "a question" : "an instruction"}
+                            {q.mandatory_level === "mandatory" ? ", mandatory" : ""}
+                          </span>
+                        </span>
+                        <span className="text-xs text-muted-foreground">{q.requirement_text.length > 280 ? `${q.requirement_text.slice(0, 280)}…` : q.requirement_text}</span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          )}
+          {a.rechecks.length > 0 && (
+            <ul className="flex flex-col gap-1.5">
+              {a.rechecks.map((r) => (
+                <li key={r.requirement_id}>
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" name="reopen" value={r.requirement_id} defaultChecked className={`${CHECKBOX} mt-px`} />
+                    <span className="grid gap-0.5 text-pretty">
+                      <span>
+                        <span className="font-mono">{r.label}</span> <span className="text-muted-foreground">Reopen in the compliance matrix. It was met by &ldquo;{r.how}&rdquo;.</span>
+                      </span>
+                      <span className="text-xs text-muted-foreground">{r.excerpt}</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
             </ul>
           )}
           <div>
