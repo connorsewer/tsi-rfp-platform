@@ -15,7 +15,7 @@ import { proseText } from "@/lib/text/rich";
  */
 
 /** The kinds this module owns. A re-run replaces these and leaves the rest alone. */
-const OWNED: GovernanceFlag["kind"][] = ["number_check", "d3_certification", "trust_status", "promise_expansion"];
+const OWNED: GovernanceFlag["kind"][] = ["number_check", "d3_certification", "trust_status", "promise_expansion", "restricted_source"];
 
 export interface GovernanceRunResult {
   flags: GovernanceFlag[];

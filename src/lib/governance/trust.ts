@@ -2,6 +2,7 @@ import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { expertReply, isExpertReplyId } from "@/lib/retrieve/expert-replies";
+import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 
 /**
  * WO-governance item 3. What the cited library items' trust status means for this
@@ -18,7 +19,7 @@ export function trustFlags(db: Db, response_item: typeof response_items.$inferSe
   const items = db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all();
   const byId = new Map(items.map((i) => [i.content_item_id, i] as const));
 
-  return ids.map((content_item_id) => {
+  const trust = ids.map((content_item_id): GovernanceFlag => {
     const item = byId.get(content_item_id);
     if (isExpertReplyId(content_item_id)) {
       const reply = expertReply(db, content_item_id);
@@ -43,4 +44,15 @@ export function trustFlags(db: Db, response_item: typeof response_items.$inferSe
         : `Not approved: ${status}. ${item.title}`;
     return { kind: "trust_status", verdict, claim_text: item.title, source_id: content_item_id, detail };
   });
+  // D-141: a restricted entry may be cited, and the reviewer is always told.
+  const restricted = [...restrictedIds(db, ids)].map(
+    ([source_id, r]): GovernanceFlag => ({
+      kind: "restricted_source",
+      verdict: "amber",
+      claim_text: r.title,
+      source_id,
+      detail: `Cites a restricted library entry: ${restrictedWords(r)}. Check it belongs in this bid, and that anyone named agreed to be, before it goes out.`,
+    }),
+  );
+  return [...trust, ...restricted];
 }

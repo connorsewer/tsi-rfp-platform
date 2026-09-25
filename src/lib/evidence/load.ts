@@ -1,4 +1,5 @@
 import { clipAtWord } from "@/lib/text/clip";
+import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
 import { asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -84,6 +85,8 @@ export interface ItemEvidence {
     length: number;
     /** What a writer must honour when using it (audit L-12). */
     conditions: string | null;
+    /** D-141: why the entry is restricted, in words, or null. */
+    restricted: string | null;
   };
   /** Present when the reference carried an answer: the frame the item was cited in. */
   answer?: {
@@ -311,6 +314,7 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       }
     : db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
   if (!c) return missing(isExpertReplyId(content_item_id) ? "This expert reply was changed or removed." : "No library item with this id.");
+  const mark = reply ? null : restrictedOf(c.metadata);
   const out: ItemEvidence = {
     kind: "item",
     item: {
@@ -321,6 +325,7 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
       last_reviewed_at: c.last_reviewed_at,
       content_hash: c.content_hash, body: clipAtWord(c.content_text_or_reference, BODY_LIMIT), length: c.content_text_or_reference.length,
       conditions: reply ? null : conditionsForUse(db, c as typeof content_items.$inferSelect),
+      restricted: mark ? restrictedWords(mark) : null,
     },
   };
   if (!response_item_id) return out;

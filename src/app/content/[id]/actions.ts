@@ -16,6 +16,7 @@ import { acceptSuggestions, editAndApprove, replaceEntry, setEntryRecheck, setEn
 import type { TagField } from "@/lib/library/bulk-choices";
 import { searchContent } from "@/lib/retrieve/search";
 import { resolvePair, type PairAct } from "@/lib/library/compare";
+import { RESTRICTED_REASONS, setRestricted, type RestrictedReason } from "@/lib/library/restricted";
 
 export interface TrustDecisionActionResult {
   ok: boolean;
@@ -117,6 +118,13 @@ export async function setEntryTypeAction(content_item_id: string, content_type: 
 export async function setEntryRecheckAction(content_item_id: string, input: { date?: string | null; cadence?: string | null }): Promise<TrustDecisionActionResult> {
   const actor_id = await acting();
   return done(content_item_id, setEntryRecheck(getDb(), { content_item_id, date: input.date, cadence: input.cadence, actor_id }));
+}
+
+/** D-141: mark the entry restricted, or lift the mark. Drafts may still cite it; each one says so. */
+export async function setRestrictedAction(content_item_id: string, input: { restricted: boolean; reasons?: string[] }): Promise<TrustDecisionActionResult> {
+  const reasons = (input.reasons ?? []).filter((r): r is RestrictedReason => (RESTRICTED_REASONS as readonly string[]).includes(r));
+  if (input.restricted && !reasons.length) return { ok: false, message: "Pick what it holds." };
+  return done(content_item_id, setRestricted(getDb(), { content_item_id, restricted: input.restricted, reasons, actor_id: await acting() }));
 }
 
 export async function acceptSuggestionsAction(content_item_id: string): Promise<TrustDecisionActionResult> {
