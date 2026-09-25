@@ -29,6 +29,9 @@ import { RevisedLine, ReviseButton, RevisionNotes, type NoteLine } from "@/compo
 import { kindsPhrase, revisedFrom, revisionNotes } from "@/lib/draft/revise";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
+import { SameQuestionLine } from "@/components/write/same-question-line";
+import { maybeLinkReworded, sameQuestionNote } from "@/lib/write/reworded";
+import { gateway } from "@/lib/ai-gateway/index";
 import { VersionSelect } from "@/components/write/version-select";
 import {
   Checks,
@@ -67,7 +70,7 @@ import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { contractTermFor } from "@/lib/write/contract-positions";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { approveCleanAnswersAction, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision } from "./actions";
+import { approveCleanAnswersAction, copySameAnswerAction, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction } from "./actions";
 import { assignOwnerGroup, assignQuestionOwner, fillOwnersFromDomains } from "./owner-actions";
 import { runGovernanceChecks } from "./governance-actions";
 import { checkedVersions } from "@/lib/governance/run";
@@ -243,6 +246,11 @@ export default async function WriteAnswersPage({
   const canAskBuyer = !questionsDue || new Date(questionsDue).getTime() > now.getTime();
   const qaHref = `/rfps/${rfp_id}/qa`;
   const term = contractTermFor(db, rfp_id, r.requirement_id);
+  // D-124: reworded repeats are found in the background; the note reads what was found.
+  maybeLinkReworded(db, gateway, rfp_id);
+  const same = sameQuestionNote(db, rfp_id, r.requirement_id);
+  const labelOf = new Map(rows.map((row) => [row.requirement_id, row.label] as const));
+  const sameHref = (id: string) => `${basePath}?requirement=${id}${filter !== "all" ? `&filter=${filter}` : ""}`;
   // Audit W-12: the notes about this question, shown whole when there's one and folded when there are more.
   const approvedNow = item?.status === "approved" || item?.status === "final";
   const notes: Array<{ key: string; kind: string; urgent: boolean; node: React.ReactNode }> = [
@@ -312,6 +320,30 @@ export default async function WriteAnswersPage({
         </p>
       ),
     })),
+    ...(same
+      ? [
+          {
+            key: "same",
+            kind: same.primary_id ? `the same question as ${labelOf.get(same.primary_id) ?? "another"}` : "asked again in other words",
+            urgent: same.drift || same.behind,
+            node: (
+              <SameQuestionLine
+                key="same"
+                rfpId={rfp_id}
+                requirementId={r.requirement_id}
+                others={same.others.map((id) => ({ id, label: labelOf.get(id) ?? "another question", href: sameHref(id) }))}
+                from={same.primary_id ? (labelOf.get(same.primary_id) ?? "the first") : null}
+                canUse={!!same.source && (!item || same.behind || same.drift)}
+                drift={same.drift}
+                behind={same.behind}
+                open={detail.latestVersion ?? undefined}
+                copy={copySameAnswerAction}
+                unlink={unlinkSameQuestionAction}
+              />
+            ),
+          },
+        ]
+      : []),
     ...(term?.last ? [{ key: "contract", kind: "a contract term answered before", urgent: false, node: <ContractLine key="contract" term={term} /> }] : []),
   ];
   const meta = [
