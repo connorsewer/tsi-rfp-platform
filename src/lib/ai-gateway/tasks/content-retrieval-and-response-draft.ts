@@ -39,6 +39,15 @@ export interface ContentRetrievalAndResponseDraftInput {
     /** What a TSI expert replied about this question. */
     expert_replies: UntrustedText[];
   };
+  /**
+   * D-115. Revise with a note: the answer as it stands (a person may have edited it) and what
+   * asks for a change: a reviewer's send-back reason, an expert's reply, a buyer's answer, the
+   * character limit. Both fenced.
+   */
+  revision?: {
+    current_answer: UntrustedText;
+    notes: UntrustedText[];
+  };
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
@@ -63,6 +72,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
           "kickoff_answer and win_themes segments say how TSI is positioning this bid: let them shape emphasis, order and wording where they fit this requirement, in the buyer's own terms. They are not sources: never cite them, and state nothing from them as fact that the retrieved sources don't back.",
           "buyer_answer segments are the buyer's own clarifications. Where one bears on this requirement, answer what it clarifies and never contradict it; one marked this_question outranks your own reading of the requirement.",
+          "When a current_answer segment is present, write its next version rather than a new answer: change what the revision_note segments ask for and keep everything else, including its wording, formatting marks and [id] citations wherever the retrieved sources still back them. A note over the character limit asks for the same answer, shorter, losing the least important detail first.",
           "expert_reply segments are what a TSI expert said about this question. Never contradict one. Where it gives a fact no retrieved source states, don't state that fact uncited: put it in open_questions as a point for a person to confirm and file.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
@@ -72,6 +82,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,
         ...(input.bid_context ? [...input.bid_context.positioning, ...input.bid_context.buyer_answers, ...input.bid_context.expert_replies] : []),
+        ...(input.revision ? [input.revision.current_answer, ...input.revision.notes] : []),
       ]),
     };
   },

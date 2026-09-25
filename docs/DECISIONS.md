@@ -754,6 +754,13 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Later.** Expert replies as citable sources belong to retrieval (the RAG thread): today they only guard against contradiction.
 - No migration, no new event type, no extra model call.
 
+## D-115 · 2026-09-25 · Revise with a note (AI gaps item 2)
+- **Why.** A reviewer's send-back reason, an expert's reply, the buyer's answer to a question about it and the character limit each asked for a change that a person then made by hand. Redraft started over from the library and lost the writer's edits.
+- **Where.** Write, above the answer: the notes asking the latest version to change. That means the send-back while the answer is back with the writer, expert and buyer replies recorded since the version was written, and the limit while the answer runs over it (counted as the buyer counts, like the compliance matrix). One act, "Revise with this note" (or these notes), takes them all; "Add a note" adds the writer's own words. With no note on file, Revise beside Redraft asks what should change.
+- **What it writes.** The next version of the answer as it stands, from the same retrieval snapshot, so the citations the writer kept still resolve. AI-TASK-009 gets the current answer and the notes as fenced text and changes only what they ask. The checks read it after, as after any draft. A version a revision wrote says "Revised from version N for the send-back note" with Undo, which brings version N's words back as the next version. Every version stays, and the reviewer's approval is the Accept.
+- **Not automatic.** A reply or an answer arriving does not revise anything by itself: each revision is one model call a person asks for.
+- No migration, no new event type: the drafted event records `revised_from` and the notes (kind, record, who). `lib/draft/revise.ts`, `components/write/revise-answer.tsx`.
+
 ## D-123 · 2026-09-25 · A figure the registry says differently comes with its edit (AI plan 4.1, gaps review item 13)
 - **Why.** Changing a registry fact re-read every answer that states it (D-085) and turned the ones that now disagree red, but each rewrite was left to a person. The plan promised "37 answers state 4,900. Review the edits".
 - **What.** The Library Inbox (From RFPs) opens with "Figures the registry says differently": one group per fact ("Company headcount · 12 answers say 4,900 employees. The registry says 10,000+."), each answer's words with the figure struck and the registry's value added, **Update** or **Dismiss** per answer and **Update all N** per fact. Changing a fact's value in the app says the edits are waiting there.
