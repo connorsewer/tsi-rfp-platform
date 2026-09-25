@@ -21,16 +21,17 @@ import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
 import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { signOutAction } from "./sign-in/actions";
 import { shellState } from "@/lib/shell/state";
+import { NONCE_HEADER } from "@/lib/shell/csp";
 import { isStagingCopy } from "@/lib/shell/site-env";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
 
-/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. */
-const themeHead = (
+/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. It carries the page's nonce (D-105). */
+const themeHead = (nonce: string | undefined) => (
   <head>
-    <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
   </head>
 );
 
@@ -45,13 +46,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046, audit E-02).
-  const path = (await headers()).get("x-pathname") ?? "/";
+  const head = await headers();
+  const path = head.get("x-pathname") ?? "/";
+  const theme = themeHead(head.get(NONCE_HEADER) ?? undefined);
   const review = isReviewPath(path);
   // Sign-in pages stand alone too: nobody is signed in yet (D-089).
   if (review || isSignInPath(path)) {
     return (
       <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
-        {themeHead}
+        {theme}
         <body className="min-h-full bg-background">
           <main id="main">{children}</main>
           <Toaster />
@@ -66,7 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
-      {themeHead}
+      {theme}
       <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
         <a
           href="#main"

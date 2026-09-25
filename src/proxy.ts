@@ -3,6 +3,7 @@ import { sessionPerson } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
 import { checkSiteGate, isAgentPath, isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
+import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
 import { clientAddress, counters, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -55,7 +56,16 @@ async function next(request: NextRequest, pathname: string, address: string, rev
 
   const headers = new Headers(request.headers);
   headers.set("x-pathname", pathname);
-  return NextResponse.next({ request: { headers } });
+  // D-105: a nonce per page. Next.js reads the policy off the request to stamp its own scripts.
+  const header = cspHeaderName(cspMode());
+  if (!header) return NextResponse.next({ request: { headers } });
+  const nonce = newNonce();
+  const policy = cspPolicy(nonce);
+  headers.set(NONCE_HEADER, nonce);
+  headers.set(header, policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set(header, policy);
+  return response;
 }
 
 /** Proxy buffers the body so it can be read here and again by the action (proxyClientMaxBodySize). */

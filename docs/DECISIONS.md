@@ -558,6 +558,12 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - No migration. Event `bid_decision.revised` beside `bid_decision.recorded`, naming the decision it replaces. `lib/decide/decision.ts` (`revises`), `components/decide/revise-decision.tsx`.
 - **Records as.** Every "Records as" line now reads the signed-in person (`components/shell/signed-in.tsx`) instead of a page's default of Nikki Parker.
 
+## D-105 · 2026-09-25 · Pages run only their own scripts (post-demo security item)
+- **Why.** The frame, base, form and object rules were enforced (next.config.ts), but nothing limited which scripts a page ran, so a stored script in imported content would have run with the person's session.
+- **Shape.** The proxy makes a nonce per page and sends `script-src 'self' 'nonce-…' 'strict-dynamic'` with images, fonts and connections limited to the site. Next.js stamps its own scripts with the nonce; the layout stamps the theme script. Inline style attributes stay allowed: they can't run code.
+- **Rollout.** `CSP` unset reports only (Content-Security-Policy-Report-Only): browsers log what would be blocked and nothing breaks. `CSP=enforce` blocks. `CSP=off` sends none. Checked enforced in a browser on Today, RFPs, Library, Policy, Triage, People and Settings: nothing refused.
+- `lib/shell/csp.ts`, `src/proxy.ts`, `app/layout.tsx`.
+
 ## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
 - **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
