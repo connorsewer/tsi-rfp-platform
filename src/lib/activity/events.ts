@@ -30,6 +30,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.added": "Question added by hand",
   "requirement.edited": "Question corrected",
   "requirement.removed": "Question removed",
+  "requirement.reworded_unlinked": "Questions marked as not the same",
   "required_artifact.added": "Required form or attachment added",
   "required_artifact.removed": "Required form or attachment removed",
   "package_item.corrected": "Package file details corrected",
