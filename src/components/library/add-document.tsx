@@ -135,7 +135,7 @@ export function AddDocument({
       >
         <DialogContent className="sm:max-w-lg">
           <form
-            className="grid gap-4"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               // Rendered inside another form (People's person dialog); a portal still bubbles through React.

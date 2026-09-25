@@ -672,7 +672,7 @@ export function SideFacts({
               )}
             </Fact>
           )}
-          <Fact k="From">{originLabel(item.origin)}</Fact>
+          <Fact k="From">{(item.metadata as { uploaded?: unknown } | null)?.uploaded ? "Added in the app" : originLabel(item.origin)}</Fact>
           <Fact k="Used">
             {used ?? missing("No use recorded")}
             {used && item.last_used_at ? `, last ${shortDate(item.last_used_at)}` : ""}
