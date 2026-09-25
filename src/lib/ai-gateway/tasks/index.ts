@@ -71,5 +71,5 @@ export const TASKS = {
   "AI-TASK-015": outcomeNotesReaderTask,
   "AI-TASK-016": responseConsistencyReaderTask,
   "AI-TASK-017": buyerQuestionProposerTask,
-  "AI-TASK-018": compliancePlacementTask,
+  "AI-TASK-029": compliancePlacementTask,
 } as const;

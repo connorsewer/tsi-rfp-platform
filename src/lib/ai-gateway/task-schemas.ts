@@ -384,7 +384,7 @@ export const BuyerQuestionSuggestionSchema = z.object({
 });
 export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
 
-// ------------------------------------------ AI-TASK-018 compliance_placement (D-121)
+// ------------------------------------------ AI-TASK-029 compliance_placement (D-121)
 export const CompliancePlacementSchema = z.object({
   placements: z
     .array(
@@ -417,5 +417,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-015": OutcomeNotesReadOutput,
   "AI-TASK-016": ResponseReadOutput,
   "AI-TASK-017": BuyerQuestionSuggestionOutput,
-  "AI-TASK-018": CompliancePlacementOutput,
+  "AI-TASK-029": CompliancePlacementOutput,
 } as const;
