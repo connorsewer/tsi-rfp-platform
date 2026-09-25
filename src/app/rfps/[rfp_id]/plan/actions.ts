@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { KICKOFF_QUESTIONS, confirmTierAndPlan } from "@/lib/decide/plan";
+import { confirmTierAndPlan } from "@/lib/decide/plan";
+import { kickoffQuestions, setKickoffQuestions, type KickoffQuestion } from "@/lib/decide/kickoff-questions";
 import type { SupportTier } from "@/lib/decide/tier";
 import { SUPPORT_TIER } from "@/lib/domain/enums";
 import { label } from "@/components/rfp/labels";
@@ -11,7 +12,7 @@ import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
 import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "@/lib/decide/plan-edits";
-import { acting } from "@/lib/shell/me";
+import { acting, superAdmin } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
@@ -67,12 +68,36 @@ export async function submitTierAndPlan(rfp_id: string, formData: FormData): Pro
   }
 }
 
+/** Answers come by question id (`answer:<id>`), with the questions the form showed (D-113). */
 export async function submitKickoffAnswers(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
-  const answers = KICKOFF_QUESTIONS.map((_, i) => String(formData.get(`answer_${i}`) ?? ""));
-  const result = recordKickoffAnswers(getDb(), { rfp_id, actor_id: (await acting()), answers });
+  const answers: Record<string, string> = {};
+  for (const [name, value] of formData) if (name.startsWith("answer:")) answers[name.slice(7)] = String(value);
+  let asked: KickoffQuestion[] = [];
+  try {
+    const raw: unknown = JSON.parse(String(formData.get("asked") ?? "[]"));
+    if (Array.isArray(raw)) asked = raw.filter((q): q is KickoffQuestion => typeof q?.id === "string" && typeof q?.text === "string").map((q) => ({ id: q.id, text: q.text.slice(0, 300) }));
+  } catch {
+    // An old form: answers alone.
+  }
+  const result = recordKickoffAnswers(getDb(), { rfp_id, actor_id: await acting(), answers, asked });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
-  return { ok: true, message: `Kick-off answers saved: ${result.answered} of ${KICKOFF_QUESTIONS.length}.` };
+  return { ok: true, message: `Kick-off answers saved: ${result.answered} of ${kickoffQuestions(getDb()).length}.` };
+}
+
+/**
+ * D-113 (AE-5). A super admin changes the kick-off questions every plan asks. Answers already
+ * recorded keep their question (kickoff.ts), so nothing moves between questions.
+ */
+export async function submitKickoffQuestions(rfp_id: string, questions: { id: string | null; text: string }[]): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const result = setKickoffQuestions(getDb(), { questions, actor_id: gate.me.actorId });
+  if (!result.ok) return { ok: false, message: result.error };
+  // Every RFP's plan asks these questions.
+  revalidatePath("/rfps", "layout");
+  refresh(rfp_id);
+  return { ok: true, message: result.changed ? `Saved the kick-off questions. ${result.summary}` : "The questions are as they were." };
 }
 
 export async function submitTaskOwner(rfp_id: string, task_id: string, owner_id: string | null): Promise<DecideActionResult> {

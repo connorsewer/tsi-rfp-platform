@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
-import { createAgentKey, revokeAgentKey } from "@/lib/agent/keys";
+import { createAgentKey, revokeAgentKey, updateAgentKey, type KeyChanges } from "@/lib/agent/keys";
 import { decideRequest } from "@/lib/agent/requests";
 import type { OpKind } from "@/lib/agent/ops";
 import type { Playbook } from "@/lib/agent/playbooks";
@@ -30,6 +30,23 @@ export async function revokeKeyAction(key_id: string): Promise<{ ok: boolean; me
   const done = revokeAgentKey(getDb(), key_id, (await acting()));
   revalidatePath("/settings/agents");
   return done ? { ok: true, message: "Revoked. The agent can't connect with that key any more." } : { ok: false, message: "That key is already revoked." };
+}
+
+const CHANGE_WORD: Record<keyof KeyChanges, string> = { name: "name", lanes: "lanes", daily_cap_usd: "daily cap", expires_at: "expiry" };
+const list = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
+
+/**
+ * D-113 (AE-4). A super admin changes a live key's name, lanes, daily cap or expiry. A key is a
+ * credential, so this is a super admin's alone. The secret is never sent back.
+ */
+export async function updateKeyAction(input: { key_id: string; name?: string; lanes?: string[]; daily_cap_usd?: number; days?: number }): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const result = updateAgentKey(getDb(), { ...input, actor_id: gate.me.actorId });
+  revalidatePath("/settings/agents");
+  if (!result.ok) return { ok: false, message: result.error };
+  const moved = (Object.keys(result.changes) as (keyof KeyChanges)[]).map((k) => CHANGE_WORD[k]);
+  return { ok: true, message: moved.length ? `Changed the ${list(moved)} of ${result.row.name}.` : "Nothing to change." };
 }
 
 /** A person closes an agent's request: approve its answers, mark it done, or decline it. */

@@ -45,23 +45,6 @@ export const KICKOFF_SECTIONS = [
   "Timeline",
 ] as const;
 
-/** The template's kick-off questions, verbatim in order. Not model output. */
-export const KICKOFF_QUESTIONS = [
-  "Describe the services we are bidding on.",
-  "Are we an incumbent or is this new business?",
-  "What problem are we solving?",
-  "What is our solution?",
-  "What are the client's pain points?",
-  "Who are our competitors?",
-  "How will we position ourselves to differentiate us from our competitors?",
-  "Is there any specific verbiage or images to use with this client?",
-  "What key themes should our response include?",
-  "Does the RFx include evaluation criteria?",
-  "Are references required?",
-  "Is an NDA required?",
-  "Has the RFx been submitted to the pricing committee and legal?",
-] as const;
-
 export interface GeneratePlanResult {
   status: "ok" | "skipped";
   reason?: string;
