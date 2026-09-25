@@ -7,6 +7,7 @@ import { inArray } from "drizzle-orm";
 import { UNUSABLE_TRUST, type SearchHit, type TrustStatus } from "./search";
 import { POOL_SIZE, findCandidates, type MeaningSearch, type PoolHit } from "./candidates";
 import { ownAnswerIds } from "./own-answers";
+import { expertReplySources } from "./expert-replies";
 import { rerankWithJudge } from "./rerank";
 import { createRetrievalSnapshot, loadSnapshotSources, type SnapshotRow, type SnapshotSource } from "./snapshot";
 
@@ -96,7 +97,8 @@ export async function retrieveForRequirement(
     requirement_id: input.requirement_id,
     query: input.requirement_text,
     filters,
-    hits: ranked,
+    // Gaps item 1: the expert's replies about this question, not yet in the library, come first.
+    hits: [...expertReplySources(db, { rfp_id: input.rfp_id, requirement_id: input.requirement_id }), ...ranked],
   });
   db.insert(workflow_events)
     .values({

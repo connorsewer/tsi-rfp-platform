@@ -404,15 +404,19 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <div className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <TrustChipFor status={i.trust_status} />
-                <Tag>Library entry</Tag>
+                <Tag>{i.origin === "sme_reply" ? "Expert reply, not in the library yet" : "Library entry"}</Tag>
               </div>
               <p className="text-title-sm font-semibold break-words">{i.title}</p>
               <Facts
                 rows={[
                   ["Cited by", a.cited_by_claims.length ? `Claim${a.cited_by_claims.length > 1 ? "s" : ""} ${list(a.cited_by_claims)}` : "No claim cites it"],
-                  ["LOB", lobText(i.line_of_business_tags)],
-                  ["Owner", i.owner_name ?? "No owner yet"],
-                  ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
+                  ...(i.origin === "sme_reply"
+                    ? ([["Expert", i.owner_name ?? "Not named"]] as Array<[string, string]>)
+                    : ([
+                        ["LOB", lobText(i.line_of_business_tags)],
+                        ["Owner", i.owner_name ?? "No owner yet"],
+                        ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
+                      ] as Array<[string, string]>)),
                   ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
                 ]}
               />
@@ -464,11 +468,13 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             <RunFacts run={a.run} />
           </div>
         )}
+        {i.origin !== "sme_reply" && (
         <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t border-border bg-surface p-3">
           <Link href={`/content/${i.content_item_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-table font-medium hover:bg-surface-hover focus-visible:focus-ring">
             <ExternalLink aria-hidden className="size-4" /> Open in library
           </Link>
         </div>
+        )}
       </div>
     </div>
   );

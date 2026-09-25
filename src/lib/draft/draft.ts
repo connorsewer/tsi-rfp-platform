@@ -22,6 +22,7 @@ import {
 import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
+import { expertReplyId, isExpertReplyId, smeIdOf } from "@/lib/retrieve/expert-replies";
 import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
@@ -243,7 +244,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
     : undefined;
   // D-114: the kick-off, win themes, buyer answers and expert replies on file for this bid.
-  const context = bidContext(db, input.rfp_id, requirement.requirement_id);
+  const bid = bidContext(db, input.rfp_id, requirement.requirement_id);
+  // Gaps item 1: a reply frozen as a source is read (and cited) there, not twice.
+  const context = { ...bid, expert_replies: bid.expert_replies.filter((r) => !frozen.ids.includes(expertReplyId(r.source_object_id))) };
   const run = await gateway.generate(
     contentRetrievalAndResponseDraftTask,
     {
@@ -309,8 +312,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       return db
         .insert(source_references)
         .values({
-          source_object_type: "content_item",
-          source_object_id: content_item_id,
+          ...(isExpertReplyId(content_item_id)
+            ? { source_object_type: "sme_question" as const, source_object_id: smeIdOf(content_item_id) }
+            : { source_object_type: "content_item" as const, source_object_id: content_item_id }),
           locator_type: "whole_document",
           locator_value: source?.title ?? content_item_id,
           evidence_text: null,

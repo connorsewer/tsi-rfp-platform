@@ -1,32 +1,52 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import type { MatrixRow } from "@/lib/export/compliance-matrix";
+import type { Placement, PlacementState } from "@/lib/export/compliance-suggest";
 import { cn } from "@/lib/utils";
 
 /**
  * D-030. The compliance matrix under Readiness: open rows first, the rest behind "Show all".
  * An open instruction can be confirmed in place by saying where the response meets it.
+ * D-121: a suggested place waits on the row; Use fills the field, and a person still confirms.
  */
+type Act = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+type Confirm = (rfp_id: string, requirement_id: string, how: string) => Promise<{ ok: boolean; message: string }>;
+
+const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:opacity-60";
+const howFrom = (p: Placement) => (p.passage ? `${p.where}: "${p.passage}"` : p.where);
+
 export function ComplianceMatrix({
   rfpId,
   rows,
   met,
   downloadHref,
   confirm,
+  placements,
+  suggest,
 }: {
   rfpId: string;
   rows: MatrixRow[];
   met: number;
   downloadHref: string;
-  confirm: (rfp_id: string, requirement_id: string, how: string) => Promise<{ ok: boolean; message: string }>;
+  confirm: Confirm;
+  placements: PlacementState;
+  suggest: Act;
 }) {
   const [all, setAll] = useState(false);
+  const router = useRouter();
+  // While the suggestions are being found, read the page again now and then so they appear.
+  useEffect(() => {
+    if (!placements.running) return;
+    const t = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(t);
+  }, [placements.running, router]);
   const open = rows.filter((r) => r.state !== "met");
   const shown = all ? [...open, ...rows.filter((r) => r.state === "met")] : open;
   if (rows.length === 0) return null;
@@ -41,9 +61,10 @@ export function ComplianceMatrix({
           Download .xlsx
         </a>
       </summary>
+      {placements.open > 0 && <SuggestLine rfpId={rfpId} state={placements} suggest={suggest} />}
       <ul className="flex flex-col border-t border-border">
         {shown.map((r) => (
-          <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={confirm} />
+          <MatrixLine key={r.id} rfpId={rfpId} row={r} confirm={confirm} placement={placements.suggested[r.id] ?? null} />
         ))}
         {shown.length === 0 && <li className="py-2 text-muted-foreground">Every row is met.</li>}
       </ul>
@@ -56,7 +77,48 @@ export function ComplianceMatrix({
   );
 }
 
-function MatrixLine({ rfpId, row: r, confirm }: { rfpId: string; row: MatrixRow; confirm: (rfp_id: string, requirement_id: string, how: string) => Promise<{ ok: boolean; message: string }> }) {
+function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: PlacementState; suggest: Act }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const found = Object.keys(state.suggested).length;
+  const ask = (label: string) => (
+    <button
+      type="button"
+      className={LINK}
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await suggest(rfpId);
+          if (!r.ok) toast.error(r.message);
+          router.refresh();
+        })
+      }
+    >
+      {label}
+    </button>
+  );
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-border py-1.5 text-meta text-muted-foreground">
+      {state.running ? (
+        <span role="status" className="inline-flex items-center gap-1.5 text-activity">
+          <Spinner className="size-3.5" /> Finding where each instruction is met
+        </span>
+      ) : state.failed ? (
+        <>
+          <span className="text-gov-contradicts">{state.failed}</span> {ask("Try again")}
+        </>
+      ) : state.last_at ? (
+        <>
+          <span>{found ? `Places suggested for ${found} of ${state.open} open instructions. Check each before confirming.` : "No places found in the answers or documents."}</span> {ask("Suggest again")}
+        </>
+      ) : (
+        ask("Suggest where each instruction is met")
+      )}
+    </p>
+  );
+}
+
+function MatrixLine({ rfpId, row: r, confirm, placement }: { rfpId: string; row: MatrixRow; confirm: Confirm; placement: Placement | null }) {
   const router = useRouter();
   const [how, setHow] = useState("");
   const [editing, setEditing] = useState(false);
@@ -77,6 +139,25 @@ function MatrixLine({ rfpId, row: r, confirm }: { rfpId: string; row: MatrixRow;
             </Button>
           )}
         </span>
+        {placement && !editing && (
+          <span className="flex flex-wrap items-baseline gap-x-2 text-meta">
+            <span className="min-w-0 text-pretty">
+              <span className="text-muted-foreground">Suggested: </span>
+              {placement.where}
+              {placement.passage && <span className="text-muted-foreground"> · “{placement.passage}”</span>}
+            </span>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => {
+                setHow(howFrom(placement));
+                setEditing(true);
+              }}
+            >
+              Use
+            </Button>
+          </span>
+        )}
         {editing && (
           <form
             className="mt-1 flex flex-wrap items-center gap-2"

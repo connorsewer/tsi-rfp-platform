@@ -17,6 +17,10 @@ import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
 import { draftAll, requirementsNeedingDraft, stopDrafting } from "./batch";
 import { summaryKind, summaryTooSoon } from "./summary";
+import { expertReplyId } from "@/lib/retrieve/expert-replies";
+import { trustFlags } from "@/lib/governance/trust";
+import { loadEvidence } from "@/lib/evidence/load";
+
 
 const SOURCES = [
   { title: "Do you enforce multi-factor authentication?", body: "TSI uses Entrust Identity Guard for two-factor authentication for remote users." },
@@ -276,6 +280,54 @@ describe("draftResponse", () => {
     const result = await draftResponse(db, stubGateway({ profile: { ...PROFILE, promise_risk: 0.4 } }), { rfp_id, requirement_id, correlation_id: "c1" });
     expect(result.response_item!.status).toBe("needs_domain_review");
     expect(result.response_item!.required_domain_reviews).toContain("ops_or_legal_review");
+  });
+});
+
+describe("expert replies as sources (gaps item 1)", () => {
+  function withReply(filed = false) {
+    const seeded = seed();
+    const { db, rfp_id, requirement_id } = seeded;
+    const q = db
+      .insert(sme_questions)
+      .values({ rfp_id, requirement_id, domain: "information_security", subject: "MFA roles", body: "Which roles need MFA?", status: "answered", answer_text: "All admins and every remote user.", answered_at: "2026-09-20T12:00:00Z" })
+      .returning()
+      .get();
+    // Another question's reply is not this one's source.
+    db.insert(sme_questions).values({ rfp_id, requirement_id: null, domain: "pricing", subject: "Rates", body: "?", status: "answered", answer_text: "18%." }).run();
+    if (filed)
+      db.insert(content_items)
+        .values({ title: "MFA roles", content_type: "atomic_answer", content_text_or_reference: "All admins.", content_hash: "h", origin: "sme_answer", origin_ref: q.sme_question_id })
+        .run();
+    return { ...seeded, reply_id: expertReplyId(q.sme_question_id), sme_question_id: q.sme_question_id };
+  }
+
+  it("freezes the reply first, lets a claim cite it, and never approves it", async () => {
+    const { db, rfp_id, requirement_id, reply_id, sme_question_id } = withReply();
+    const result = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const frozen = frozenSourcesFor(db, result.retrieval_snapshot_id!);
+    expect(frozen.ids[0]).toBe(reply_id);
+    expect(frozen.used[0]).toMatchObject({ title: "Expert reply, 2026-09-20", stale: false });
+    expect(frozen.used[0].body).toContain("All admins and every remote user.");
+
+    const row = result.response_item!;
+    expect(row.source_content_item_ids).toContain(reply_id);
+    const ref = db.select().from(source_references).where(eq(source_references.source_object_type, "sme_question")).get()!;
+    expect(ref.source_object_id).toBe(sme_question_id);
+    const flag = trustFlags(db, row).find((f) => f.source_id === reply_id)!;
+    expect(flag.verdict).toBe("amber");
+    expect(flag.detail).toMatch(/isn't in the library yet/);
+    const ev = loadEvidence(db, { kind: "item", id: reply_id, context: row.response_item_id });
+    expect(ev).toMatchObject({ kind: "item", item: { origin: "sme_reply", title: "Expert reply, 2026-09-20" }, answer: { rank: 1 } });
+
+    // The expert's words change: the frozen reply is stale, not silently re-read.
+    db.update(sme_questions).set({ answer_text: "Only admins." }).where(eq(sme_questions.sme_question_id, sme_question_id)).run();
+    expect(frozenSourcesFor(db, result.retrieval_snapshot_id!).stale.map((s) => s.content_item_id)).toEqual([reply_id]);
+  });
+
+  it("gives way to the library entry once the reply is filed", async () => {
+    const { db, rfp_id, requirement_id, reply_id } = withReply(true);
+    const result = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(frozenSourcesFor(db, result.retrieval_snapshot_id!).ids).not.toContain(reply_id);
   });
 });
 

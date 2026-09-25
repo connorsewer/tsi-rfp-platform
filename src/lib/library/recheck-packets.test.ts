@@ -7,7 +7,8 @@ import { approveResponse } from "@/lib/review/states";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { openActs } from "@/lib/today/acts";
 import { editContentItem } from "./edit";
-import { createRecheckPacket, packetChildToken, packetEntries, packetsToSend, parseChildToken } from "./recheck-packets";
+import { hashToken } from "@/lib/review/review-links";
+import { createRecheckPacket, packetChildToken, packetEntries, packetEntryPath, packetsToSend } from "./recheck-packets";
 import { rechecksDue } from "./review-cadence";
 import { sourceChanges } from "./source-changes";
 
@@ -49,9 +50,45 @@ describe("recheck packets", () => {
       [1, "Rates", "open"],
       [2, "Fees", "open"],
     ]);
-    expect(parseChildToken(packetChildToken(r.token, 2))).toEqual({ packet: r.token, index: 2 });
+    expect(packetEntryPath(r.token, 2)).toBe(`/r/${r.token}?entry=2`);
     expect(packetsToSend(db, NOW).map((p) => p.owner_id)).toEqual([dani.person_id]);
     expect(createRecheckPacket(db, { owner_id: shivam.person_id, requested_by: NIKKI, now: NOW }).ok).toBe(false);
+  });
+
+  it("an entry's own token reveals nothing about the packet or its other entries (D-125)", () => {
+    const { db, shivam } = seed();
+    const r = createRecheckPacket(db, { owner_id: shivam.person_id, requested_by: NIKKI, now: NOW });
+    if (!r.ok) throw new Error(r.message);
+    const [one, two] = packetEntries(db, r.token, NOW);
+    for (const e of [one, two]) {
+      expect(e.token).not.toContain(r.token);
+      expect(e.token).not.toContain(".");
+      expect(e.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(resolveReviewLink(db, e.token, NOW).state).toBe("open");
+    }
+    // Neither the old suffix trick nor treating a child as a packet reaches a sibling.
+    expect(resolveReviewLink(db, `${one.token.slice(0, -2)}.2`, NOW).state).toBe("unknown");
+    expect(packetEntries(db, one.token, NOW)).toEqual([]);
+    expect(resolveReviewLink(db, packetChildToken(one.token, 2), NOW).state).toBe("unknown");
+    expect(two.token).not.toBe(packetChildToken(one.token, 1));
+    // The legacy form of the packet's own entries doesn't open anything either.
+    expect(resolveReviewLink(db, `${r.token}.1`, NOW).state).toBe("unknown");
+  });
+
+  it("links made with the old `<packet>.<i>` tokens keep working, through the packet and on their own", () => {
+    const { db, shivam } = seed();
+    const r = createRecheckPacket(db, { owner_id: shivam.person_id, requested_by: NIKKI, now: NOW });
+    if (!r.ok) throw new Error(r.message);
+    // Re-key the rows the way a pre-D-125 packet was stored.
+    for (const i of [1, 2]) db.update(S.review_requests).set({ token_hash: hashToken(`${r.token}.${i}`) }).where(eq(S.review_requests.token_hash, hashToken(packetChildToken(r.token, i)))).run();
+    const list = packetEntries(db, r.token, NOW);
+    expect(list.map((e) => [e.index, e.title, e.token])).toEqual([
+      [1, "Rates", `${r.token}.1`],
+      [2, "Fees", `${r.token}.2`],
+    ]);
+    expect(resolveReviewLink(db, `${r.token}.2`, NOW).state).toBe("open");
+    expect(recordReview(db, { token: `${r.token}.1`, action: "approve_accurate", now: NOW }).ok).toBe(true);
+    expect(packetEntries(db, r.token, NOW).map((e) => e.link.state)).toEqual(["completed", "open"]);
   });
 
   it("an owner's approval through the packet is the recheck: the date moves on, trust stays", () => {

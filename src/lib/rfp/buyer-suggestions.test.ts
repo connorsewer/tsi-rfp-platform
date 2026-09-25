@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { openActs } from "@/lib/today/acts";
+import { buyerQa } from "./buyer-questions";
+import { dropSuggestion, keepSuggestion, withoutLead, openSuggestions, startBuyerSuggestions, suggestBuyerQuestions, suggestionsState } from "./buyer-suggestions";
+
+const NOW = new Date("2026-10-01T12:00:00Z");
+
+function seed(questions_deadline = "2026-10-06T21:00:00Z") {
+  const db = openDb(":memory:");
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "SGI 26-26", issuer_name: "Saskatchewan Government Insurance", questions_deadline }).returning().get();
+  const [q1, q2] = [
+    ["2.03", "Describe your call answering service levels for inbound calls."],
+    ["4.01", "Accounts will be placed monthly in the format described in Appendix C."],
+  ].map(([label, text], i) => db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, source_label: label, category: "operations", requirement_text: text, normalized_requirement: text }).returning().get());
+  db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name: "annual_volume", extracted_value: "12,000 or 18,000", confidence: 0.4, status: "conflicting" }).run();
+  db.insert(S.requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: q2.requirement_id, gate_category: "data", system_classification: "unresolved", system_rationale: "Appendix C is referenced but not in the package.", confidence: 0.3 }).run();
+  return { db, rfp, q1, q2 };
+}
+
+const gateway = (seen: { input?: unknown } = {}) =>
+  ({
+    generate: async (_task: unknown, input: unknown) => {
+      seen.input = input;
+      return {
+        ai_run_id: "r",
+        usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.03, latency_ms: 1 },
+        output: {
+          status: "ok",
+          failure: null,
+          result: {
+            suggestions: [
+              { question: "Please provide Appendix C, referenced in 4.01, or confirm the placement file format.", about: "4.01", why: "We can't confirm we can load the files without it.", basis: "missing_information" },
+              { question: "Please confirm the expected annual placement volume.", about: null, why: "The RFP gives two volumes, and pricing depends on it.", basis: "conflicting_terms" },
+            ],
+          },
+        },
+      };
+    },
+  }) as unknown as AiGateway;
+
+describe("suggested questions for the buyer (D-120)", () => {
+  it("reads the requirements, the open fields and gates, and what was already asked", async () => {
+    const { db, rfp, q2 } = seed();
+    db.insert(S.buyer_questions).values({ rfp_id: rfp.rfp_id, question_text: "When is the award expected?", asked_by: "nikki.parker" }).run();
+    const seen: { input?: Record<string, unknown> } = {};
+    const s = await suggestBuyerQuestions(db, gateway(seen), rfp.rfp_id, "c");
+    expect(seen.input).toMatchObject({
+      buyer: "Saskatchewan Government Insurance",
+      open_fields: [{ field: "annual_volume", status: "conflicting" }],
+      open_gates: [{ about: "4.01", category: "data" }],
+      already_asked: ["When is the award expected?"],
+    });
+    expect(s.map((x) => [x.label, x.requirement_id])).toEqual([["4.01", q2.requirement_id], [null, null]]);
+    expect(openSuggestions(db, rfp.rfp_id)).toHaveLength(2);
+  });
+
+  it("adds a suggestion as a draft to send, in the person's words, and drops another; neither shows again", async () => {
+    const { db, rfp, q2 } = seed();
+    const [a, b] = await suggestBuyerQuestions(db, gateway(), rfp.rfp_id, "c");
+    expect(keepSuggestion(db, { rfp_id: rfp.rfp_id, key: a.key, text: "Please share Appendix C.", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    expect(dropSuggestion(db, { rfp_id: rfp.rfp_id, key: b.key, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    expect(openSuggestions(db, rfp.rfp_id)).toEqual([]);
+    const qa = buyerQa(db, rfp.rfp_id);
+    expect(qa.drafts.map((d) => [d.question_text, d.requirement_id, d.asked_by])).toEqual([["Please share Appendix C.", q2.requirement_id, "nikki.parker"]]);
+    expect(keepSuggestion(db, { rfp_id: rfp.rfp_id, key: a.key, actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
+  it("shows on Today while the buyer takes questions, and stops once the deadline passes", async () => {
+    const { db, rfp } = seed();
+    await suggestBuyerQuestions(db, gateway(), rfp.rfp_id, "c");
+    const act = openActs(db, "nikki.parker", NOW).find((x) => x.kind === "send_buyer_questions");
+    expect(act?.title).toBe("Review 2 suggested questions for the buyer");
+    const late = new Date("2026-10-07T12:00:00Z");
+    expect(openActs(db, "nikki.parker", late).find((x) => x.kind === "send_buyer_questions")).toBeUndefined();
+    expect(suggestionsState(db, rfp.rfp_id, late)).toMatchObject({ open: [], can_suggest: false });
+  });
+
+  it("drops a lead-in naming the question, since the label already leads", () => {
+    expect(withoutLead("Regarding requirement 1.03, could SGI provide Schedule A?")).toBe("Could SGI provide Schedule A?");
+    expect(withoutLead("Regarding requirements 1.08 and 3.19.6, does the Canada-only rule apply to backups?")).toBe("Regarding requirements 1.08 and 3.19.6, does the Canada-only rule apply to backups?");
+  });
+
+  it("isn't started after the deadline, and the chain's start runs only the first time", async () => {
+    const past = seed("2026-01-01T00:00:00Z");
+    expect(startBuyerSuggestions(past.db, gateway(), past.rfp.rfp_id)).toMatchObject({ ok: false, message: "The questions deadline has passed." });
+    const { db, rfp } = seed("2099-01-01T00:00:00Z");
+    await suggestBuyerQuestions(db, gateway(), rfp.rfp_id, "c");
+    expect(startBuyerSuggestions(db, gateway(), rfp.rfp_id, { onlyFirst: true })).toMatchObject({ ok: false, message: "Questions were already suggested." });
+  });
+});
