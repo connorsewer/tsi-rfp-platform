@@ -2,7 +2,7 @@
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Command } from "cmdk";
-import { ArrowRight, BookOpen, CircleDot, CornerDownLeft, FileText, History, Layers, MessageSquareText, Search, TextQuote, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, CircleDot, CircleHelp, CornerDownLeft, FileText, History, Layers, MessageSquareText, Search, Sparkles, TextQuote, Zap } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KbdHint } from "@/components/tsi/kbd-hint";
@@ -13,6 +13,10 @@ import { goToEntries, matchesQuery, type PaletteEntry } from "@/lib/shell/palett
 import type { PaletteResults } from "@/lib/shell/palette";
 import { searchPaletteAction } from "@/lib/shell/palette-action";
 import { usePalette } from "./palette-context";
+import { asksHow, matchHelp } from "@/lib/tour/help";
+import { answerHowAction } from "@/app/onboarding-actions";
+import type { HowAnswer } from "@/lib/tour/help-answer";
+import { Spinner } from "@/components/ui/spinner";
 
 const RECENT_KEY = "tsi.palette.recent";
 const EMPTY: PaletteResults = { rfps: [], requirements: [], answers: [], library: [], acts: [] };
@@ -75,11 +79,24 @@ export function CommandPalette() {
     return () => window.clearTimeout(t);
   }, [open, query, rfpId]);
 
+  // D-134: "How do I…". Topics match as the person types; the AI answers only on Enter.
+  const help = useMemo(() => (query.trim() ? matchHelp(query) : []), [query]);
+  const [how, setHow] = useState<{ q: string; result: HowAnswer | { error: string } | null } | null>(null);
+  const askHow = async (q: string) => {
+    setHow({ q, result: null });
+    const result = await answerHowAction(q).catch(() => ({ error: "That didn't go through. Try again in a moment." }));
+    setHow((h) => (h?.q === q ? { q, result } : h));
+    setSelected("how:answer");
+  };
+  const howNow = how && how.q === query.trim() ? how : null;
+  const offerHow = asksHow(query) && query.trim().split(/\s+/).length >= 3 && !howNow;
+
   const onOpenChange = (next: boolean) => {
     if (!next) {
       setQuery("");
       setSelected("");
       setAnswered(null);
+      setHow(null);
     }
     setOpen(next);
   };
@@ -106,6 +123,9 @@ export function CommandPalette() {
   const todo = results.acts ?? [];
   const answers = results.answers ?? [];
   const values = [
+    ...(howNow?.result ? ["how:answer"] : []),
+    ...help.map((t) => `help:${t.id}`),
+    ...(offerHow ? ["how:ask"] : []),
     ...shownRecent.map((e) => `recent:${e.href}`),
     ...todo.map((e) => e.id),
     ...shownActs.map((a) => `act:${a.id}`),
@@ -119,7 +139,7 @@ export function CommandPalette() {
 
   // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
   const ask: PaletteEntry | null = query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
-  const nothing = !ask && values.length === 0;
+  const nothing = !ask && !howNow && values.length === 0;
   const searching = !!query && answered !== query;
 
   return (
@@ -147,6 +167,53 @@ export function CommandPalette() {
                 <div role="status" className="px-3 py-8 text-center text-table text-muted-foreground">
                   {searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search."}
                 </div>
+              )}
+              {howNow && (
+                <Command.Group heading="Answer">
+                  {howNow.result ? (
+                    <Command.Item
+                      value="how:answer"
+                      disabled={"error" in howNow.result || !howNow.result.topic}
+                      onSelect={() => {
+                        const r = howNow.result;
+                        if (r && "topic" in r && r.topic) go({ id: `help:${r.topic.id}`, label: `How do I ${r.topic.q}?`, href: r.topic.href });
+                      }}
+                      className={`${ITEM} items-start py-2`}
+                    >
+                      <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-tertiary" />
+                      <span role="status" className="min-w-0 flex-1 text-pretty whitespace-normal">
+                        {"error" in howNow.result ? howNow.result.error : howNow.result.answer}
+                        {"topic" in howNow.result && howNow.result.topic && <span className="mt-0.5 block text-meta text-link">Show me</span>}
+                      </span>
+                    </Command.Item>
+                  ) : (
+                    <div role="status" className="flex items-center gap-2.5 px-2 py-2 text-table text-muted-foreground">
+                      <Spinner className="size-4" />
+                      Reading the app&rsquo;s help…
+                    </div>
+                  )}
+                </Command.Group>
+              )}
+              {help.length > 0 && (
+                <Command.Group heading="How do I">
+                  {help.map((t) => (
+                    <Command.Item key={t.id} value={`help:${t.id}`} onSelect={() => go({ id: `help:${t.id}`, label: `How do I ${t.q}?`, href: t.href })} className={`${ITEM} items-start py-2`}>
+                      <CircleHelp aria-hidden className="mt-0.5 size-4 shrink-0 text-tertiary" />
+                      <span className="min-w-0 flex-1 whitespace-normal">
+                        <span className="block">How do I {t.q}?</span>
+                        <span className="block text-meta text-pretty text-muted-foreground">{t.a}</span>
+                      </span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {offerHow && (
+                <Command.Group heading={help.length ? undefined : "How do I"}>
+                  <Command.Item value="how:ask" onSelect={() => void askHow(query.trim())} className={ITEM}>
+                    <Sparkles aria-hidden className="size-4 shrink-0 text-tertiary" />
+                    <span className="min-w-0 flex-1 truncate">Ask the app: &ldquo;{query.trim()}&rdquo;</span>
+                  </Command.Item>
+                </Command.Group>
               )}
               {shownRecent.length > 0 && (
                 <Command.Group heading="Recent">

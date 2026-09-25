@@ -29,6 +29,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-016", // response_consistency_reader (D-119: the whole response read once at final QA)
   "AI-TASK-017", // buyer_question_proposer (D-120: questions for the buyer while there is time to ask)
   "AI-TASK-029", // compliance_placement (D-121: where the response meets each mandatory instruction)
+  "AI-TASK-030", // help_answerer (D-134: "How do I…" in ⌘K, from the app's own help topics only)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

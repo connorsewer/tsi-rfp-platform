@@ -47,6 +47,18 @@ function Notice({ title, children, level = 1 }: { title: string; children?: Reac
   );
 }
 
+/**
+ * D-133. An expert's first touch: what this link is and what happens after they reply, in one
+ * line under the ask, so nobody wonders whether the buyer sees it or whether they need an account.
+ */
+function FirstTouch({ who, kind }: { who: string; kind: "review" | "question" }) {
+  return (
+    <p className="text-meta text-pretty text-tertiary">
+      {kind === "review" ? "Read the answer and its sources, then record what you think." : "Answer in your own words; a sentence or two is plenty."} No account is needed. Only {who} sees your reply, nothing here reaches the buyer, and the link closes once you&rsquo;ve replied.
+    </p>
+  );
+}
+
 const isPast = (iso: string | null) => !!iso && new Date(iso).getTime() < Date.now();
 
 /** "Danielle (Dani) Smathers" goes by Dani. */
@@ -144,6 +156,7 @@ export default async function ReviewLinkPage({ params }: PageProps<"/r/[token]">
           {packet.rfp?.submission_deadline ? ` · RFP due ${formatDeadlineTime(packet.rfp.submission_deadline, packet.rfp.submission_timezone)}` : ""}
         </p>
         {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {link.state !== "completed" && <FirstTouch who={firstName(requester)} kind="review" />}
       </header>
 
       {request.requested_action && (
@@ -311,6 +324,7 @@ function ExpertQuestion({ db, token, request, done }: { db: ReturnType<typeof ge
           </p>
         )}
         {overdue && <p className="text-body text-attention">This was due {formatDeadline(request.due_at, null)}. The form stays open.</p>}
+        {!done && <FirstTouch who={firstName(requester)} kind="question" />}
       </header>
 
       <section aria-labelledby="ask-h" className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4 sm:p-5">

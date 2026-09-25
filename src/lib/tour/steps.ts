@@ -5,6 +5,7 @@
  * chapter they haven't finished.
  */
 import type { Role } from "@/lib/auth/accounts";
+import type { PracticeTask } from "./practice";
 
 export interface TourStep {
   /** Path with `{rfp}` for the RFP the chapter walks; may carry its own query. */
@@ -13,9 +14,11 @@ export interface TourStep {
   body: string;
   /** What the step is about on that page; the card rings the first match and sits beside it. */
   anchor: string;
+  /** Practice only (D-132): the act the card asks for, ticked once it's done on the practice RFP. */
+  task?: { key: PracticeTask; label: string };
 }
 
-export type ChapterKey = "flow" | "library" | "admin";
+export type ChapterKey = "flow" | "practice" | "library" | "admin";
 
 export interface TourChapter {
   key: ChapterKey;
@@ -87,6 +90,43 @@ const FLOW: TourStep[] = [
   },
 ];
 
+const PRACTICE: TourStep[] = [
+  {
+    path: "/rfps/{rfp}/decision",
+    title: "Make the call",
+    body: "This practice RFP is yours alone and touches no real work. Read the AI's suggestion and the gates, then record whether to pursue.",
+    anchor: "[data-stage='triage']",
+    task: { key: "decide", label: "Record the pursue decision" },
+  },
+  {
+    path: "/rfps/{rfp}/plan",
+    title: "Take the lead",
+    body: "Someone leads every bid. Use Assign at the top of the RFP and make yourself the lead.",
+    anchor: "[data-stage='plan']",
+    task: { key: "lead", label: "Make yourself the lead" },
+  },
+  {
+    path: "/rfps/{rfp}/drafting",
+    title: "Approve an answer",
+    body: "Two answers are already drafted from the library. Open one, check the sources it cites, and approve it.",
+    anchor: "[data-stage='draft']",
+    task: { key: "approve", label: "Approve one answer" },
+  },
+  {
+    path: "/rfps/{rfp}/drafting",
+    title: "Ask an expert",
+    body: "The licence question has no answer in the library. Open it and ask an expert. Nothing is emailed from practice; the question just waits for a reply.",
+    anchor: "[data-stage='draft']",
+    task: { key: "ask", label: "Ask an expert about the licence" },
+  },
+  {
+    path: "/rfps/{rfp}/submission",
+    title: "That's the loop",
+    body: "Submit gathers the final checks, the export and sign-off. You've done what a real bid asks of you. Start the practice over from ⌘K whenever you like.",
+    anchor: "[data-stage='submit']",
+  },
+];
+
 const LIBRARY: TourStep[] = [
   {
     path: "/content",
@@ -109,7 +149,7 @@ const LIBRARY: TourStep[] = [
   {
     path: "/content",
     title: "Search anything",
-    body: "⌘K finds any RFP, answer or act by its name or its words, and jumps to any page.",
+    body: "⌘K finds any RFP, answer or act by its name or its words, and jumps to any page. Ask it how to do something, too.",
     anchor: "[data-tour='search']",
   },
   {
@@ -124,7 +164,7 @@ const ADMIN: TourStep[] = [
   {
     path: "/settings",
     title: "The team",
-    body: "Who's on the team and what each person can do. With sign-in on, you invite people from here and they set their own password.",
+    body: "Whether each person signs in as themselves, and what each role can change. With sign-in on, you invite people from People and see how far each has got with getting started.",
     anchor: "main h1",
   },
   {
@@ -149,6 +189,7 @@ const ADMIN: TourStep[] = [
 
 export const TOUR_CHAPTERS: TourChapter[] = [
   { key: "flow", title: "One RFP, start to finish", blurb: "The six stages on a real bid", minutes: 2, roles: ["super_admin", "writer", "viewer"], rfp: true, steps: FLOW },
+  { key: "practice", title: "Practice on a sample RFP", blurb: "Do each act yourself on a bid only you can see", minutes: 5, roles: ["super_admin", "writer"], rfp: true, steps: PRACTICE },
   { key: "library", title: "The library and search", blurb: "Where answers come from and how they stay fresh", minutes: 1, roles: ["super_admin", "writer"], rfp: false, steps: LIBRARY },
   { key: "admin", title: "Running the workspace", blurb: "Team, policy, agents and models", minutes: 1, roles: ["super_admin"], rfp: false, steps: ADMIN },
 ];
@@ -201,6 +242,9 @@ export function chapterStart(key: ChapterKey, rfpId: string | null): string | nu
   return tourHref({ chapter: key, step: 0, rfpId: c.rfp ? rfpId : null });
 }
 
+/** Practice walks the person's own practice RFP, which they start on purpose; every other chapter can be walked straight away. */
+export const walksSample = (c: TourChapter) => c.key !== "practice";
+
 /** The chapters offered to a role, in order. */
 export function chaptersFor(role: Role): TourChapter[] {
   return TOUR_CHAPTERS.filter((c) => c.roles.includes(role));
@@ -213,7 +257,7 @@ export function chaptersFor(role: Role): TourChapter[] {
 export function tourResume(input: { role: Role; tourAt: string | null; done: string[]; sampleRfp: string | null }): string | null {
   const at = parseTour(input.tourAt);
   if (at) return tourHref(at);
-  const offered = chaptersFor(input.role);
+  const offered = chaptersFor(input.role).filter(walksSample);
   const next = offered.find((c) => !input.done.includes(c.key) && (!c.rfp || input.sampleRfp)) ?? offered[0];
   return next ? chapterStart(next.key, input.sampleRfp) : null;
 }

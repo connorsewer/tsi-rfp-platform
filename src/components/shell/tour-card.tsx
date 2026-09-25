@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { chapter, chaptersFor, parseTour, TOUR_PARAM, tourHref, tourValue } from "@/lib/tour/steps";
-import { tourEndedAction, tourSeenAction } from "@/app/onboarding-actions";
+import { chapter, chaptersFor, parseTour, walksSample, TOUR_PARAM, tourHref, tourValue } from "@/lib/tour/steps";
+import { practiceProgressAction, tourEndedAction, tourSeenAction } from "@/app/onboarding-actions";
 import { useShellState } from "./shell-state";
 import { scrollBehavior } from "@/lib/shell/motion";
 import { useKeys } from "./keymap";
+import { cn } from "@/lib/utils";
 
 /** Before D-131 the browser kept whether the tour was done; the account keeps it now. Today reads the old flag once. */
 export const TOUR_SEEN_KEY = "tsi:tour-done";
@@ -107,6 +108,25 @@ export function TourCard() {
   const nextRef = useRef<HTMLAnchorElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
+  // Practice (D-132): whether the act this card asks for is done yet. It checks while the card is up.
+  const task = step?.task ?? null;
+  const practiceRfp = tour?.chapter === "practice" ? tour.rfpId : null;
+  const [done, setDone] = useState<Partial<Record<string, boolean>>>({});
+  useEffect(() => {
+    if (!practiceRfp || !task) return;
+    let live = true;
+    const check = async () => {
+      const p = await practiceProgressAction(practiceRfp).catch(() => null);
+      if (live && p) setDone(p);
+    };
+    void check();
+    const t = window.setInterval(check, 2500);
+    return () => {
+      live = false;
+      window.clearInterval(t);
+    };
+  }, [practiceRfp, task]);
+
   // Remember the place, so leaving and coming back picks up here.
   useEffect(() => {
     if (value) void tourSeenAction(value);
@@ -141,7 +161,7 @@ export function TourCard() {
   // After a chapter's last card, the next chapter this person hasn't finished, if it needs no RFP or has this one.
   const nextChapter =
     tour && last
-      ? chaptersFor(onboarding.role).find((c) => c.key !== tour.chapter && !onboarding.chaptersDone.includes(c.key) && (!c.rfp || tour.rfpId))
+      ? chaptersFor(onboarding.role).filter(walksSample).find((c) => c.key !== tour.chapter && !onboarding.chaptersDone.includes(c.key) && (!c.rfp || (tour.rfpId && tour.chapter !== "practice")))
       : undefined;
 
   useKeys([{ keys: "escape", label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
@@ -161,7 +181,8 @@ export function TourCard() {
       {anchor && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-40 rounded-md shadow-[0_0_0_100vmax_var(--tour-dim)] ring-2 ring-activity ring-offset-2 ring-offset-background transition-[top,left,width,height] duration-(--dur-3) ease-(--ease-out-ui)"
+          // A card that asks for an act leaves the page undimmed: the person has work to do on it.
+          className={cn("pointer-events-none fixed z-40 rounded-md ring-2", !task && "shadow-[0_0_0_100vmax_var(--tour-dim)]", "ring-activity ring-offset-2 ring-offset-background transition-[top,left,width,height] duration-(--dur-3) ease-(--ease-out-ui)")}
           style={{ top: anchor.top, left: anchor.left, width: anchor.width, height: anchor.height }}
         />
       )}
@@ -182,6 +203,20 @@ export function TourCard() {
         </div>
         <h2 className="text-body font-semibold">{step.title}</h2>
         <p className="text-table text-pretty text-muted-foreground">{step.body}</p>
+        {task && (
+          <p role="status" className="flex items-center gap-2 rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
+            <span
+              aria-hidden
+              className={done[task.key] ? "inline-grid size-4 shrink-0 place-items-center rounded-full bg-foreground text-background" : "size-4 shrink-0 rounded-full border border-border-strong"}
+            >
+              {done[task.key] && <Check className="size-3" strokeWidth={3} />}
+            </span>
+            <span className={done[task.key] ? "text-muted-foreground" : undefined}>
+              {done[task.key] ? "Done: " : "Your turn: "}
+              {task.label}
+            </span>
+          </p>
+        )}
         <div aria-hidden className="flex gap-1 pt-1">
           {ch.steps.map((t, i) => (
             <span key={t.title + i} className={i <= tour.step ? "h-0.5 flex-1 rounded-full bg-foreground" : "h-0.5 flex-1 rounded-full bg-border"} />

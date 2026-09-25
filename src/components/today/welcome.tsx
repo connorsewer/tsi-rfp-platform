@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, Compass, X } from "lucide-react";
+import { ArrowRight, Compass, FlaskConical, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { forgetTourAction, welcomedAction } from "@/app/onboarding-actions";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { forgetTourAction, startPracticeAction, welcomedAction } from "@/app/onboarding-actions";
+import { Spinner } from "@/components/ui/spinner";
 import { TOUR_SEEN_KEY } from "@/components/shell/tour-card";
 
 export interface WelcomeChapter {
@@ -28,7 +29,20 @@ function readLegacy(): boolean {
  * D-131. A person's first visit to Today: who they are here, what their role does, and the tour
  * chapters for that role. It stays on top of the queue until they start a chapter or close it.
  */
-export function Welcome({ name, line, chapters, extra }: { name: string; line: string; chapters: WelcomeChapter[]; extra?: { label: string; href: string } }) {
+export function Welcome({
+  name,
+  line,
+  chapters,
+  practice,
+  extra,
+}: {
+  name: string;
+  line: string;
+  chapters: WelcomeChapter[];
+  /** D-132: writers and admins can practise; `href` when their practice RFP is already under way. */
+  practice?: { href: string | null; minutes: number };
+  extra?: { label: string; href: string };
+}) {
   const [closed, setClosed] = useState(false);
   // A chapter just started from here: the tour card has the screen.
   const touring = useSearchParams().has("tour");
@@ -72,6 +86,11 @@ export function Welcome({ name, line, chapters, extra }: { name: string; line: s
             </Link>
           </li>
         ))}
+        {practice && (
+          <li>
+            <PracticeRow href={practice.href} minutes={practice.minutes} />
+          </li>
+        )}
         {extra && (
           <li>
             <Link href={extra.href} onClick={close} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
@@ -82,6 +101,30 @@ export function Welcome({ name, line, chapters, extra }: { name: string; line: s
         )}
       </ul>
     </section>
+  );
+}
+
+/** Starts (or reopens) the person's practice RFP and its chapter. */
+export function PracticeRow({ href, minutes, label = "Practice on a sample RFP" }: { href: string | null; minutes: number; label?: string }) {
+  const [pending, start] = useTransition();
+  const row = "-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring";
+  const inner = (
+    <>
+      <FlaskConical aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">{href ? "Pick up your practice RFP" : label}</span>
+      <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{pending ? <Spinner className="size-3.5" /> : `${minutes} min`}</span>
+    </>
+  );
+  if (href)
+    return (
+      <Link href={href} className={row}>
+        {inner}
+      </Link>
+    );
+  return (
+    <button type="button" aria-busy={pending} onClick={() => start(() => startPracticeAction())} className={row}>
+      {inner}
+    </button>
   );
 }
 
@@ -110,5 +153,26 @@ export function TourResume({ href, where }: { href: string; where: string }) {
         <X aria-hidden className="size-3.5" />
       </button>
     </div>
+  );
+}
+
+/** ⌘K "Practice on a sample RFP" when there's none yet, or "Start the practice over". */
+export function PracticeOffer({ again, minutes }: { again: boolean; minutes: number }) {
+  return (
+    <section aria-labelledby="practice-title" className="border-b border-border px-4 py-4">
+      <h2 id="practice-title" className="text-body font-semibold">
+        {again ? "Start the practice over" : "Practice on a sample RFP"}
+      </h2>
+      <p className="mt-1 text-table text-pretty text-muted-foreground">
+        {again
+          ? "Your practice RFP is set aside and a fresh one starts at Triage. Only you see either."
+          : "A small made-up bid that only you can see. The tour asks you to do each act on it: decide, lead, approve and ask an expert. Nothing reaches real work."}
+      </p>
+      <ul className="mt-3">
+        <li>
+          <PracticeRow href={null} minutes={minutes} label={again ? "Start a fresh practice RFP" : "Start practising"} />
+        </li>
+      </ul>
+    </section>
   );
 }

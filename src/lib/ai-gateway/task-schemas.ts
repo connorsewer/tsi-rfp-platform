@@ -401,6 +401,15 @@ export const CompliancePlacementSchema = z.object({
 });
 export const CompliancePlacementOutput = taskOutput(CompliancePlacementSchema);
 
+// ------------------------------------------ AI-TASK-030 help_answerer (D-134)
+export const HelpAnswerSchema = z.object({
+  /** The help topic the answer comes from, as given, or null when none covers the question. */
+  topic_id: z.string().max(40).nullable(),
+  /** Two sentences at most, in the app's words. */
+  answer: z.string().max(400),
+});
+export const HelpAnswerOutput = taskOutput(HelpAnswerSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -418,4 +427,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-016": ResponseReadOutput,
   "AI-TASK-017": BuyerQuestionSuggestionOutput,
   "AI-TASK-029": CompliancePlacementOutput,
+  "AI-TASK-030": HelpAnswerOutput,
 } as const;

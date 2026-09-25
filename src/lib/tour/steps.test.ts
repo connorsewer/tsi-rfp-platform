@@ -26,9 +26,13 @@ describe("tour", () => {
   });
 
   it("offers each role its chapters, and admin only to a super admin", () => {
-    expect(chaptersFor("super_admin").map((c) => c.key)).toEqual(["flow", "library", "admin"]);
-    expect(chaptersFor("writer").map((c) => c.key)).toEqual(["flow", "library"]);
+    expect(chaptersFor("super_admin").map((c) => c.key)).toEqual(["flow", "practice", "library", "admin"]);
+    expect(chaptersFor("writer").map((c) => c.key)).toEqual(["flow", "practice", "library"]);
     expect(chaptersFor("viewer").map((c) => c.key)).toEqual(["flow"]);
+  });
+
+  it("never walks practice on the sample RFP: practice starts on purpose, on its own RFP", () => {
+    expect(tourResume({ role: "writer", tourAt: null, done: ["flow"], sampleRfp: "abc" })).not.toContain("practice");
   });
 
   it("picks up where the person left off, else the first chapter they haven't finished", () => {

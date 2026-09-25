@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
+import { notPractice } from "@/lib/tour/practice-scope";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { encode } from "@/components/tsi/governance-map";
 import type { Db } from "@/lib/domain/db";
@@ -42,7 +43,7 @@ export function searchPalette(db: Db, input: { query: string; rfpId?: string | n
 
   // Empty query: your open acts and the newest RFPs still being worked. A search still finds every RFP.
   if (!q) {
-    const recent = db.select().from(rfp_opportunities).where(notInArray(rfp_opportunities.lifecycle_state, states(DONE_STATES))).orderBy(desc(rfp_opportunities.created_at)).limit(6).all();
+    const recent = db.select().from(rfp_opportunities).where(and(notInArray(rfp_opportunities.lifecycle_state, states(DONE_STATES)), notPractice(rfp_opportunities.rfp_id))).orderBy(desc(rfp_opportunities.created_at)).limit(6).all();
     return { rfps: recent.map(rfpEntry), requirements: [], library: [], acts };
   }
 
@@ -52,6 +53,7 @@ export function searchPalette(db: Db, input: { query: string; rfpId?: string | n
   const rfps = db
     .select()
     .from(rfp_opportunities)
+    .where(notPractice(rfp_opportunities.rfp_id))
     .orderBy(desc(rfp_opportunities.created_at))
     .all()
     .map((r) => ({ r, short: rfpShortName(r) }))
@@ -92,6 +94,9 @@ function actEntries(db: Db, acts: Act[], q: string): PaletteEntry[] {
 
 type RfpRow = typeof rfp_opportunities.$inferSelect;
 
+/** D-132: practice RFPs are found only from inside one. */
+const outsidePractice = (column: typeof requirements.rfp_id | typeof response_items.rfp_id, rfpId: string | null) => (rfpId ? or(notPractice(column), eq(column, rfpId)) : notPractice(column));
+
 /**
  * Questions. Inside an RFP a plain query searches that RFP, labels that start with it first.
  * "sgi 4.01" (words that name an RFP, then a label) finds that RFP's 4.01 from anywhere; a bare
@@ -122,7 +127,7 @@ function findRequirements(db: Db, q: string, rfpId: string | null): { requiremen
     .select({ id: requirements.requirement_id, label: requirements.source_label, text: requirements.requirement_text, rfp_id: requirements.rfp_id })
     .from(requirements)
     // A question a person removed (src/lib/extract/edit.ts) isn't offered.
-    .where(and(inRfps ? and(inArray(requirements.rfp_id, inRfps), match) : match, sql`${requirements.status} <> 'not_applicable'`))
+    .where(and(inRfps ? and(inArray(requirements.rfp_id, inRfps), match) : match, sql`${requirements.status} <> 'not_applicable'`, outsidePractice(requirements.rfp_id, rfpId)))
     // "4.01" should find 4.01 before 14.01, so labels that start with the query sort first.
     .orderBy(sql`case when ${requirements.source_label} like ${`${escapeLike(text)}%`} escape ${esc} then 0 else 1 end`, requirements.ordinal)
     .limit(8)
@@ -150,7 +155,7 @@ function findAnswers(db: Db, q: string, rfpId: string | null): PaletteEntry[] {
     .select({ id: response_items.requirement_id, rfp_id: response_items.rfp_id, label: requirements.source_label, text: requirements.requirement_text })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
-    .where(and(latest, sql`${response_items.response_text} like ${likeAny(q)} escape ${esc}`, rfpId ? eq(response_items.rfp_id, rfpId) : undefined))
+    .where(and(latest, sql`${response_items.response_text} like ${likeAny(q)} escape ${esc}`, rfpId ? eq(response_items.rfp_id, rfpId) : outsidePractice(response_items.rfp_id, null)))
     .orderBy(requirements.ordinal)
     .limit(6)
     .all();

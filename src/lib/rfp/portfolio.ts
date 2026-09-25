@@ -9,6 +9,7 @@ import type { PortfolioRow } from "./portfolio-views";
 import { trackedOnlyRfpIds } from "./zoho-tracked";
 import { isDone } from "./lifecycle";
 import { QUIET_KINDS } from "@/lib/chain/queue";
+import { hiddenPractice } from "@/lib/tour/practice-scope";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
 
@@ -18,8 +19,10 @@ const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sm
  * where it's done. The stored `next_action` is a note from the last stage step and can go stale, so
  * it only shows when Today has nothing open for the RFP.
  */
-export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = []): PortfolioRow[] {
-  const all = db.select().from(rfp_opportunities).all();
+export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [], viewer: string[] | null = null): PortfolioRow[] {
+  // D-132: a practice RFP shows only to the person working it; with no viewer, to nobody.
+  const hidden = hiddenPractice(db, viewer);
+  const all = db.select().from(rfp_opportunities).all().filter((r) => !hidden.has(r.rfp_id));
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const signals = rfpSignalCounts(db);
   const spend = new Map(
