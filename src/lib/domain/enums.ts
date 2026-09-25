@@ -400,6 +400,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "outcome.debrief_recorded", "response_item.outcome_marked",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited",
   "agent_key.created", "agent_key.revoked", "agent_request.created", "agent_request.decided",
+  "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
   "zoho.rfps_imported",
 ] as const;
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
@@ -409,3 +410,14 @@ export const AGENT_LANE = ["read", "work", "propose", "ask"] as const;
 /** What an agent may ask a person to do (D-079). The person does it; the agent never does. */
 export const AGENT_REQUEST_KIND = ["approve_answers", "pursue_decision", "tier_assignment", "promote_to_trusted", "send_review_link", "authorize_submission", "other"] as const;
 export const AGENT_REQUEST_STATUS = ["open", "done", "declined", "withdrawn"] as const;
+
+/**
+ * D-102. What a routine asks the agent to do, and what wakes it. A playbook is instructions the
+ * agent follows with its own tools; the platform only sends the wake-up, never does the work.
+ */
+export const AGENT_PLAYBOOK = ["morning_brief", "triage_intake", "start_drafting", "fold_in_reply", "redraft_sent_back", "carry_on", "chase_experts"] as const;
+/** Events that can wake an agent. Each maps to one or more workflow event types (src/lib/agent/routines.ts). */
+export const AGENT_WAKE_EVENT = ["schedule", "rfp_arrived", "pursue_decided", "expert_replied", "answer_sent_back", "request_decided", "expert_overdue"] as const;
+/** How a wake-up is sent: a signed JSON post, or a Claude routine's API trigger. */
+export const AGENT_HOOK_FORMAT = ["signed_json", "claude_routine"] as const;
+export const AGENT_DELIVERY_STATUS = ["pending", "sent", "failed"] as const;

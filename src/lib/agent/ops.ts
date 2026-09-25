@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { AGENT_LANE } from "@/lib/domain/enums";
-import { content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
+import { agent_keys, content_items, jobs, response_items, workflow_events } from "@/lib/domain/schema";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { withExpiry } from "@/lib/extract/jobs";
@@ -13,6 +13,8 @@ import { rfpFrame } from "@/lib/rfp/frame";
 import { openActs } from "@/lib/today/acts";
 import { confirmFieldsDetail } from "@/lib/today/detail";
 import { smeQuestionsFor } from "@/lib/review/sme";
+import { playbookSpec } from "./playbooks";
+import { hookFor, recentDeliveries, routinesFor } from "./routines";
 import { agentSpendToday } from "./spend";
 
 /**
@@ -31,6 +33,10 @@ import { agentSpendToday } from "./spend";
  * `{ untrusted: true, text }` with planted lines removed, so the calling agent can tell data
  * from instructions.
  */
+
+function versionIds(db: Db, requirement_id: string): string[] {
+  return db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).all().map((r) => r.id);
+}
 
 export type OpKind = (typeof AGENT_LANE)[number];
 
@@ -202,13 +208,25 @@ export const READ_OPS: Op[] = [
   define({
     name: "get_answer",
     title: "Get an answer",
-    description: "The latest drafted answer to one question: text, status, version, cited claims, confidence and every governance flag the checks raised.",
+    description:
+      "The latest drafted answer to one question (by requirement_id, or by the response_item_id a wake-up names): text, status, version, cited claims, confidence, every governance flag the checks raised, and the last reviewer's send-back note.",
     kind: "read",
-    input: { requirement_id: z.string() },
-    run: ({ db }, { requirement_id }) => {
-      const r = db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+    input: { requirement_id: z.string().optional(), response_item_id: z.string().optional() },
+    run: ({ db }, { requirement_id, response_item_id }) => {
+      const req =
+        requirement_id ??
+        (response_item_id ? db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.response_item_id, response_item_id)).get()?.id : undefined);
+      if (!req) return { error: "Name the question (requirement_id) or the answer (response_item_id)." };
+      const r = db.select().from(response_items).where(eq(response_items.requirement_id, req)).orderBy(desc(response_items.version)).get();
       if (!r) return { error: "No answer drafted for this question yet." };
+      const sentBack = db
+        .select({ by: workflow_events.actor_id, at: workflow_events.event_at, note: workflow_events.reason })
+        .from(workflow_events)
+        .where(and(eq(workflow_events.event_type, "response_item.sent_back"), eq(workflow_events.related_object_type, "response_item"), inArray(workflow_events.related_object_id, versionIds(db, req))))
+        .orderBy(desc(workflow_events.sequence))
+        .get();
       return {
+        requirement_id: req,
         response_item_id: r.response_item_id,
         version: r.version,
         status: r.status,
@@ -218,6 +236,7 @@ export const READ_OPS: Op[] = [
         confidence: r.confidence_profile,
         flags: r.governance_flags,
         required_domain_reviews: r.required_domain_reviews,
+        last_sent_back: sentBack ?? null,
       };
     },
   }),
@@ -368,6 +387,27 @@ export const READ_OPS: Op[] = [
     kind: "read",
     input: {},
     run: ({ db, agent }) => ({ agent: agent.name, spent_today_usd: agentSpendToday(db, agent.name), daily_cap_usd: agent.daily_cap_usd }),
+  }),
+  define({
+    name: "my_routines",
+    title: "My routines",
+    description:
+      "The routines a person turned on for this agent (D-102): each playbook, what wakes it, and when it last did; whether the wake address is working; and the last few wake-ups. A person sets these in Settings › Agents.",
+    kind: "read",
+    input: {},
+    run: ({ db, agent }) => {
+      const key = db.select().from(agent_keys).where(eq(agent_keys.name, agent.name)).get();
+      if (!key) return { routines: [], note: "Routines belong to hosted keys. This agent runs on this computer, so nothing wakes it but you." };
+      const hook = hookFor(db, key.key_id);
+      return {
+        wake_address: hook ? { format: hook.format, host: new URL(hook.url).host, working: !hook.disabled_at, last_status: hook.last_status, off_because: hook.disabled_reason } : null,
+        routines: routinesFor(db, key.key_id).map((r) => {
+          const spec = playbookSpec(r.playbook);
+          return { playbook: r.playbook, title: spec.title, when: r.wake_on === "schedule" ? `${r.at_time} on days ${r.days?.join(",")} (TSI time)` : spec.when, next_at: r.next_fire_at, last_woke_at: r.last_fired_at };
+        }),
+        recent: recentDeliveries(db, key.key_id, 5).map((d) => ({ at: d.created_at, playbook: d.playbook, status: d.status, result: d.last_status })),
+      };
+    },
   }),
 ];
 

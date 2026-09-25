@@ -5,6 +5,8 @@ import { getDb } from "@/lib/domain/db";
 import { createAgentKey, revokeAgentKey } from "@/lib/agent/keys";
 import { decideRequest } from "@/lib/agent/requests";
 import type { OpKind } from "@/lib/agent/ops";
+import type { Playbook } from "@/lib/agent/playbooks";
+import { removeHook, removeRoutine, sendTest, setHook, setRoutine } from "@/lib/agent/routines";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 
 export type KeyActionResult = { ok: true; key: string; name: string } | { ok: false; error: string };
@@ -40,4 +42,39 @@ export async function decideRequestAction(input: { request_id: string; decision:
   if (input.decision === "done") return { ok: true, message: "Marked done." };
   const skipped = result.skipped.length ? ` ${result.skipped.length} couldn't be approved: ${result.skipped[0].error}` : "";
   return { ok: true, message: `Approved ${result.approved} ${result.approved === 1 ? "answer" : "answers"}.${skipped}` };
+}
+
+// ---------------------------------------------------------------- routines (D-102)
+
+type Result = { ok: boolean; message: string; secret?: string | null };
+
+export async function setHookAction(input: { key_id: string; url: string; format: "signed_json" | "claude_routine"; token?: string }): Promise<Result> {
+  const res = setHook(getDb(), { ...input, actor_id: DEMO_ACTOR_ID });
+  revalidatePath("/settings/agents");
+  if (!res.ok) return { ok: false, message: res.error };
+  return { ok: true, message: "Saved. Send a test to check it.", secret: res.secret };
+}
+
+export async function removeHookAction(key_id: string): Promise<Result> {
+  const done = removeHook(getDb(), key_id, DEMO_ACTOR_ID);
+  revalidatePath("/settings/agents");
+  return done ? { ok: true, message: "Removed. Nothing will wake this agent." } : { ok: false, message: "There was no address to remove." };
+}
+
+export async function testHookAction(key_id: string): Promise<Result> {
+  const res = sendTest(getDb(), key_id);
+  revalidatePath("/settings/agents");
+  return res.ok ? { ok: true, message: "Test queued. It goes out within a minute." } : { ok: false, message: res.error ?? "Couldn't queue a test." };
+}
+
+export async function setRoutineAction(input: { key_id: string; playbook: Playbook; on: boolean; at_time?: string; days?: number[] }): Promise<Result> {
+  const db = getDb();
+  if (!input.on) {
+    removeRoutine(db, input.key_id, input.playbook, DEMO_ACTOR_ID);
+    revalidatePath("/settings/agents");
+    return { ok: true, message: "Turned off." };
+  }
+  const res = setRoutine(db, { key_id: input.key_id, playbook: input.playbook, at_time: input.at_time, days: input.days, actor_id: DEMO_ACTOR_ID });
+  revalidatePath("/settings/agents");
+  return res.ok ? { ok: true, message: "Saved." } : { ok: false, message: res.error };
 }
