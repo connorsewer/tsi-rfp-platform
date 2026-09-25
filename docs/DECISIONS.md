@@ -822,3 +822,12 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Drift.** Write shows "The same question as 4.01" (or "Asked again in other words as 9.12") among the question's notes, and says so in amber when the two answers say different things (word overlap under 0.6) or the first changed after the copy, with "Use its new answer".
 - **Trust.** A copy is a new draft version of its own (`copied_from_same_question` in its history, `response_item.drafted` with `via: "same_question"`): its checks run again and it is approved on its own record. It never carries an approval. "Not the same" takes the question out of its group for good (`requirement.reworded_unlinked`, a new event type).
 - No migration.
+
+## D-135 · 2026-09-25 · The app says "CRM", not "Zoho"
+- **Why.** Connor asked for tool-agnostic words, in case TSI moves to Salesforce or another CRM. Zoho is the CRM today.
+- **What a person reads.** Every label, help line, error and AI prompt says "CRM" or "the CRM": Settings › CRM, the header's CRM line, "CRM disposition" on Debrief, "Tracked in the CRM", "Close, passed before the CRM" on Intake, Submit › Export's CRM preview and CSV.
+- **Where "Zoho" stays.** Only where it is Zoho's own format. The importer tells you to export the RFP module from Zoho, and it names Zoho when a file isn't one of its exports. `lib/rfp/zoho-import.ts` is the Zoho reader: column heads, picklist words, Record Id. The field map in `lib/export/crm.ts` holds Zoho's API names. A Salesforce reader or map would sit beside these and produce the same plan.
+- **Stored names don't change.** The `zoho_rfp_records` table and the `zoho_*` columns keep their names. So do the stored values `passed_before_zoho`, `closed_pre_zoho` and `zoho_record`, and the event types `zoho.rfps_imported` and `export.zoho_csv_created`. Workflow events are append-only, and renaming the rest would rewrite live rows. Code above storage uses CRM names: `crmPreview`, `crmCsv`, `crmLine`, `from_crm`, `RFX_TYPE_CRM`, `CrmImportPlan`.
+- **Old links.** `/settings/zoho` and `/rfps/[id]/export/zoho` redirect permanently to their `crm` addresses.
+- **Import rows.** New imports write "Recorded in the CRM" and "Passed in the CRM". A re-import still finds rows written as "Recorded in Zoho" and rewrites them, so it never adds a second decision.
+- No migration.

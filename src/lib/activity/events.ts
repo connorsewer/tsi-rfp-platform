@@ -77,7 +77,7 @@ const EVENT_LABEL: Record<string, string> = {
   "review_request.recorded": "Review recorded",
   "export.docx_created": "Word document exported",
   "export.xlsx_filled": "Questionnaire filled",
-  "export.zoho_csv_created": "Zoho CSV written",
+  "export.zoho_csv_created": "CRM CSV written",
   "content.import_completed": "Library imported",
   "content.trust_status_changed": "Library trust changed",
   "content.owner_assigned": "Library owner assigned",
@@ -164,7 +164,7 @@ const AI_WORK_NAME: Record<string, string> = {
 export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? "JUDGE" : task_id);
 export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? key;
 
-/** The three kinds of actor as a person reads them. Integrations are the AI gateway and Zoho. */
+/** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
 export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */

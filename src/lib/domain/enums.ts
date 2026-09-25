@@ -20,8 +20,8 @@ export const LINE_OF_BUSINESS = [
 export type LineOfBusiness = (typeof LINE_OF_BUSINESS)[number];
 
 /**
- * D-041. The legal entity that bids, Zoho's "Entity" (Subsidiary) picklist. Kept apart
- * from the line of business, as Zoho keeps it: a TSI Canada bid is still ARM work.
+ * D-041. The legal entity that bids, the CRM's "Entity" (Subsidiary) picklist. Kept apart
+ * from the line of business, as the CRM keeps it: a TSI Canada bid is still ARM work.
  */
 export const ENTITY = ["TSI", "TSI_CANADA", "DEBTNEXT", "UAS", "VETVANTAGE"] as const;
 export type Entity = (typeof ENTITY)[number];
@@ -114,11 +114,11 @@ export const PACKAGE_COMPLETENESS_STATE = [
   "complete_attested",
 ] as const;
 export const STRATEGIC_VALUE = ["unknown", "low", "moderate", "high", "critical"] as const;
-/** D-041, set-aside M15: Zoho's RFP Type picklist, kept on the RFP for the Zoho export. */
+/** D-041, set-aside M15: the CRM's RFP Type picklist, kept on the RFP for the CRM export. */
 export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_sought", "other"] as const;
 export type RfxType = (typeof RFX_TYPE)[number];
-/** Zoho's own words for each, in its picklist's order. */
-export const RFX_TYPE_ZOHO: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
+/** The CRM's own words for each, in its picklist's order. */
+export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
 export const COMPLEXITY = ["unknown", "low", "moderate", "high", "exceptional"] as const;
 export const SUPPORT_TIER = ["white_glove", "standard", "automated"] as const;
 export const RFP_LIFECYCLE_STATE = [

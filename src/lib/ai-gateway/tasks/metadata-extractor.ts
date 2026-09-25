@@ -34,7 +34,7 @@ export const metadataExtractorTask: AiTask<MetadataExtractorInput, MetadataExtra
           "Report all conflicting due dates and explain precedence (latest addendum wins).",
           "incumbent: the current provider only when the documents name one. objectives: the goals the buyer states for this contract. background: what the buyer says about their current situation and why they are buying. service_volumes: the volumes the buyer gives (contacts, users, sites, hours, languages), with their units. evaluation_criteria: how responses are scored, with each weight as stated. For these five, extracted_value is the buyer's own words (at most 600 characters, cut at a sentence) and normalized_value a plain summary of at most 300 characters. Mark one missing when the documents don't say it; never infer it.",
         ],
-        prohibited: ["Assume a time zone", "Infer contract value or profitability without supplied data", "Write to Zoho"],
+        prohibited: ["Assume a time zone", "Infer contract value or profitability without supplied data", "Write to the CRM"],
       }),
       user: userPrompt({ field_names: input.field_names }, input.documents),
     };

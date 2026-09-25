@@ -10,7 +10,7 @@ import { approveResponse, editResponse } from "@/lib/review/states";
 import { approveDispatch, draftSmeQuestion } from "@/lib/review/sme";
 import { exportApprovedDocx } from "@/lib/export/docx";
 import { fillQuestionnaire } from "@/lib/export/xlsx-fill";
-import { zohoCsv } from "@/lib/export/zoho";
+import { crmCsv } from "@/lib/export/crm";
 import { submissionChecklist } from "@/lib/export/submission";
 import { finalQaStatus, signOffFinalQa, startFinalQa } from "@/lib/export/final-qa";
 const db = openDb();
@@ -44,7 +44,7 @@ const c = (s: string) => `rehearsal-1-${s}-${Date.now()}`;
   const xlsx = db.select().from(package_items).where(eq(package_items.rfp_id, id)).all().find((p) => p.original_filename?.startsWith("RFP-26-26 Appendix E"))!;
   const f = await fillQuestionnaire(db, id, xlsx.package_item_id);
   console.log("XLSX", f.path, "written", JSON.stringify(f.written.map((w) => [w.sheet, w.cell, (w as { read_back?: string }).read_back?.slice(0, 40)])), "unslotted", f.unslotted.length);
-  console.log("CSV", await zohoCsv(db, id));
+  console.log("CSV", await crmCsv(db, id));
   // Final QA before any authorization: start and sign off when every question is approved.
   const qa = finalQaStatus(db, id);
   if (qa.state === "ready") {

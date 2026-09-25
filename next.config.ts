@@ -21,9 +21,14 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "50mb" },
     proxyClientMaxBodySize: "50mb",
   },
-  // Audit P6: People moved to its own top-level route to match the rail.
+  // Audit P6: People moved to its own top-level route to match the rail. D-135: Settings › Zoho
+  // and the CSV download became CRM, so old bookmarks still land.
   async redirects() {
-    return [{ source: "/settings/people", destination: "/people", permanent: false }];
+    return [
+      { source: "/settings/people", destination: "/people", permanent: false },
+      { source: "/settings/zoho", destination: "/settings/crm", permanent: true },
+      { source: "/rfps/:rfp_id/export/zoho", destination: "/rfps/:rfp_id/export/crm", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];

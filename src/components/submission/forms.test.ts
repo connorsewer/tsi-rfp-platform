@@ -45,7 +45,7 @@ describe("ReceiptForm and ResolveMismatchForm", () => {
     expect(checked(receipt)).toHaveLength(0);
     const resolve = renderToStaticMarkup(createElement(ResolveMismatchForm, { rfpId: "r", dealStatus: "Closed Lost", disposition: "Awarded to TSI", outcomes: FINAL_OUTCOME, submit }));
     expect(checked(resolve)).toHaveLength(0);
-    expect(resolve).toContain("Zoho says <b");
+    expect(resolve).toContain("The CRM says <b");
     expect(resolve).not.toContain('value="unknown"');
   });
 });

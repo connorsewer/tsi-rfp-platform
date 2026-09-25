@@ -247,7 +247,7 @@ export function latestOutcome(db: Db, rfp_id: string) {
 
 /**
  * The files an authorization covers (E8): the latest Word export and the latest fill of each
- * questionnaire, as their export events recorded them. Earlier exports and the Zoho CSV are not
+ * questionnaire, as their export events recorded them. Earlier exports and the CRM CSV are not
  * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
  */
 export function packageFiles(db: Db, rfp_id: string): string[] {
@@ -409,7 +409,7 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
 
 export interface OutcomeInput {
   rfp_id: string;
-  /** Zoho's Disposition (Won / Lost) value. */
+  /** The CRM's Disposition (Won / Lost) value. */
   deal_status: string | null;
   /** Older records only. Since D-041 the final outcome is the app's side of the check. */
   rfp_disposition?: string | null;
@@ -426,13 +426,13 @@ const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.R
   cancelled: "cancelled_closed",
 };
 
-/** Zoho's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
+/** The CRM's disposition and an older free-text disposition read as the same five words once you strip the wording around them. */
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
   if (!value) return null;
   const v = value.toLowerCase();
   if (/\bwon\b|\bwin\b|awarded/.test(v)) return "won";
   if (/\blost\b|\bloss\b|not award|unsuccessful/.test(v)) return "lost";
-  // Zoho's "Pass" is TSI stepping back from the bid (adversarial M7).
+  // The CRM's "Pass" is TSI stepping back from the bid (adversarial M7).
   if (/withdraw|\bpass(ed)?\b/.test(v)) return "withdrawn";
   if (/cancel/.test(v)) return "cancelled";
   if (/no decision|no award|pending|awaiting/.test(v)) return "no_decision";
@@ -440,10 +440,10 @@ function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number
 }
 
 /**
- * BR-010 and AGENTS.md rule 12: when Zoho's disposition and the final outcome disagree,
+ * BR-010 and AGENTS.md rule 12: when the CRM's disposition and the final outcome disagree,
  * the record says `mismatch` and stops. Resolving it is a form a person submits. D-041:
  * the final outcome is the app's side (an older free-text disposition still counts when
- * given); with Zoho's side blank the record waits on Zoho and the RFP stays open.
+ * given); with the CRM's side blank the record waits on the CRM and the RFP stays open.
  */
 export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcome_records.$inferSelect> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();

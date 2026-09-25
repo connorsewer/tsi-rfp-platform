@@ -4,7 +4,7 @@
  * Runs the whole export and submission path on the Saskatchewan RFP: approve two
  * drafts if nothing is approved yet, write the Word document, fill the blanked
  * Appendix E and read every written cell back out of the saved file, print the
- * Zoho preview and the submission checklist, then authorize with a condition,
+ * CRM preview and the submission checklist, then authorize with a condition,
  * record a receipt and record an aligned outcome.
  *
  * No model call and no network. It writes to the database, so run it against a
@@ -19,7 +19,7 @@ import { package_items, requirements, response_items, rfp_opportunities } from "
 import { approveResponse } from "@/lib/review/states";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
-import { zohoCsv, zohoPreview } from "./zoho";
+import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
 import { finalQaStatus, signOffFinalQa, startFinalQa } from "./final-qa";
 import { shortPath } from "./paths";
@@ -72,13 +72,13 @@ async function main() {
     for (const u of fill.unslotted) console.log(`    ${u.source_label ?? u.requirement_id.slice(0, 8)} — ${u.reason}`);
   }
 
-  rule("Zoho preview");
-  const preview = zohoPreview(db, rfp.rfp_id);
+  rule("CRM preview");
+  const preview = crmPreview(db, rfp.rfp_id);
   console.log(`  ${preview.note}`);
   for (const row of preview.rows) {
-    console.log(`    ${row.field.padEnd(9)} ${String(row.app_value).slice(0, 44).padEnd(46)} ${row.zoho_module}/${row.zoho_field} · ${row.conflict_policy}`);
+    console.log(`    ${row.field.padEnd(9)} ${String(row.app_value).slice(0, 44).padEnd(46)} ${row.crm_module}/${row.crm_field} · ${row.conflict_policy}`);
   }
-  say(true, shortPath(zohoCsv(db, rfp.rfp_id, `${ACTOR}.zoho`)));
+  say(true, shortPath(crmCsv(db, rfp.rfp_id, `${ACTOR}.crm`)));
 
   rule("Final QA");
   const qa = finalQaStatus(db, rfp.rfp_id);

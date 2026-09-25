@@ -114,8 +114,8 @@ describe("trackRecord: similar past bids", () => {
   it("carries why each is similar, the answers it used and where it came from", () => {
     const { db, now } = seed();
     const [springfield, shelbyville, ogdenville] = trackRecord(db, now, Infinity).lines;
-    expect(springfield).toMatchObject({ same_issuer: true, shared_questions: 2, answers: 2, from_zoho: false, at: "2022-05-01T00:00:00.000Z" });
-    expect(shelbyville).toMatchObject({ same_issuer: false, same_line: true, same_type: true, answers: 0, from_zoho: true });
+    expect(springfield).toMatchObject({ same_issuer: true, shared_questions: 2, answers: 2, from_crm: false, at: "2022-05-01T00:00:00.000Z" });
+    expect(shelbyville).toMatchObject({ same_issuer: false, same_line: true, same_type: true, answers: 0, from_crm: true });
     expect(ogdenville).toMatchObject({ same_line: false, shared_questions: 5 });
   });
 

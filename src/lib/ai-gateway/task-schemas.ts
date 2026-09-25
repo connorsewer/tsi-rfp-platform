@@ -60,7 +60,7 @@ export const IntakeClassificationSchema = z.object({
   classification: z.enum(INTAKE_CLASSIFICATION),
   recommended_action: z.enum(INTAKE_RECOMMENDED_ACTION).nullable(),
   recommended_line_of_business: z.enum(LINE_OF_BUSINESS).nullable(),
-  /** D-041: Zoho's RFP Type picklist (IFB, ITB, ITN, RFI, RFP, RFQ, Sources Sought, Other), plus unknown. */
+  /** D-041: the CRM's RFP Type picklist (IFB, ITB, ITN, RFI, RFP, RFQ, Sources Sought, Other), plus unknown. */
   rfx_type: z.enum(["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_sought", "other", "unknown"]),
   urgency: z.enum(["low", "normal", "high", "urgent", "unknown"]),
   recommendation_confidence: confidence,

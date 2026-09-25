@@ -11,7 +11,7 @@ import { DOCUMENT_TYPES } from "./document-types";
  * of the three in place. There is no confirmed_by column on package_items, so the record of
  * a correction is its `package_item.corrected` event, and the inventory reads those events
  * and leaves a corrected field alone when it runs again (same approach as RFP details and
- * the Zoho import).
+ * the CRM import).
  */
 
 

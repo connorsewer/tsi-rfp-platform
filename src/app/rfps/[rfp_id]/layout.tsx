@@ -10,7 +10,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { me, myActs, myViewer } from "@/lib/shell/me";
-import { zohoLine } from "@/lib/rfp/zoho-tracked";
+import { crmLine } from "@/lib/rfp/crm-tracked";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={signed.actorId} zoho={zohoLine(db, rfp_id)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} crm={crmLine(db, rfp_id)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} />} />
       </div>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @xl:px-6 has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">

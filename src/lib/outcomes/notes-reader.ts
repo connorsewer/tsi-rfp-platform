@@ -13,7 +13,7 @@ import { debriefAnswers } from "./outcomes";
  * sit in someone's notebook; both used to be retyped into Debrief, or not at all, so few outcomes
  * carried a winner, a reason or a mark. A person pastes either into Debrief, one fast call reads
  * it, and the outcome form, the debrief form and the answers' marks open filled in. Nothing is
- * recorded until the person records it, and the Zoho check (BR-010) still decides what counts.
+ * recorded until the person records it, and the CRM check (BR-010) still decides what counts.
  */
 
 export const NOTES_MIN = 20;

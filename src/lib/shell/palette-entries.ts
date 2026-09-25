@@ -16,11 +16,11 @@ export interface PaletteEntry {
 /** Rail pages, plus the current RFP's stages when the path is inside one. */
 export function goToEntries(pathname: string): PaletteEntry[] {
   const pages = [...NAV_GROUPS.flatMap((g) => g.items), ...LIBRARY_PAGES].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, href: i.href }));
-  // The Settings views besides Team (settings-nav.tsx SETTINGS_VIEWS), so "zoho" and "agents" find a page (audit 2 SH-21).
+  // The Settings views besides Team (settings-nav.tsx SETTINGS_VIEWS), so "crm" and "agents" find a page (audit 2 SH-21).
   const settings = [
     { href: "/policy", label: "Policy" },
     { href: "/settings/agents", label: "Agents" },
-    { href: "/settings/zoho", label: "Zoho import" },
+    { href: "/settings/crm", label: "CRM import" },
     { href: "/settings/system", label: "System: models, keys, spend" },
   ].map((i): PaletteEntry => ({ id: `go:${i.href}`, label: i.label, detail: "Settings", href: i.href }));
   const rfpId = /^\/rfps\/([^/]+)/.exec(pathname)?.[1];

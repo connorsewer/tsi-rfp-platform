@@ -10,7 +10,7 @@ import { isClosed } from "./lifecycle";
  * the app already reads: TSI withdrew (withdrawn_closed), the issuer cancelled
  * (cancelled_closed), or it was added twice (cancelled_closed, marked duplicate, so it
  * never counts as a bid). Nothing is deleted. The move is an ordinary `rfp.state_changed`
- * with `by_hand`, which is what Reopen looks for and what makes a Zoho re-import leave it be.
+ * with `by_hand`, which is what Reopen looks for and what makes a CRM re-import leave it be.
  */
 
 export const CLOSE_REASONS = {

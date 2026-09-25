@@ -38,9 +38,9 @@ function countdown(iso: string | null, timezone: string | null): string | null {
 const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 /** Audit W-17, IX-41: AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
-/** Where the RFP came from in Zoho, when it did: its number and Zoho's own status. */
-export interface ZohoLine {
-  zoho_number: string | null;
+/** Where the RFP came from in the CRM, when it did: its number and the CRM's own status. */
+export interface CrmLine {
+  crm_number: string | null;
   status: string | null;
   disposition: string | null;
 }
@@ -49,13 +49,13 @@ export function RfpHeader({
   frame,
   actorId,
   theRfp,
-  zoho,
+  crm,
   closeState = "open",
 }: {
   frame: RfpFrame;
   actorId: string;
   theRfp?: React.ReactNode;
-  zoho?: ZohoLine | null;
+  crm?: CrmLine | null;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
 }) {
@@ -144,10 +144,10 @@ export function RfpHeader({
           )}
         </Fact>
         {theRfp}
-        {zoho && (
-          <Fact term="Zoho" className="@max-xl:hidden">
-            <span className="text-muted-foreground" title="Imported from Zoho's RFP module under Settings › Zoho">
-              {[zoho.zoho_number, zoho.disposition ?? zoho.status].filter(Boolean).join(" · ") || "Linked"}
+        {crm && (
+          <Fact term="CRM" className="@max-xl:hidden">
+            <span className="text-muted-foreground" title="Imported from the CRM under Settings › CRM">
+              {[crm.crm_number, crm.disposition ?? crm.status].filter(Boolean).join(" · ") || "Linked"}
             </span>
           </Fact>
         )}

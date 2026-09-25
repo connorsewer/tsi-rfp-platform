@@ -7,17 +7,17 @@ import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { previewZohoImport, runZohoImport, type ZohoPreview } from "./actions";
+import { previewCrmImport, runCrmImport, type CrmImportPreview } from "./actions";
 
 /**
  * Pick the export, read what it would do, then Import. The file stays in the browser between
  * the two steps and is sent again for the import, so nothing is kept on the server until then.
  */
-export function ZohoImportForm() {
+export function CrmImportForm() {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<ZohoPreview | null>(null);
+  const [preview, setPreview] = useState<CrmImportPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reading, startRead] = useTransition();
   const [importing, startImport] = useTransition();
@@ -33,7 +33,7 @@ export function ZohoImportForm() {
     setPreview(null);
     setFile(f);
     startRead(async () => {
-      const r = await previewZohoImport(form(f));
+      const r = await previewCrmImport(form(f));
       if (input.current) input.current.value = "";
       if (!r.ok) return setError(r.message);
       setPreview(r.preview);
@@ -43,7 +43,7 @@ export function ZohoImportForm() {
   const run = () => {
     if (!file) return;
     startImport(async () => {
-      const r = await runZohoImport(form(file));
+      const r = await runCrmImport(form(file));
       if (!r.ok) return setError(r.message);
       toast(r.message);
       setPreview(null);
@@ -73,7 +73,7 @@ export function ZohoImportForm() {
         <span className="inline-flex flex-wrap items-center gap-3">
           <Button type="button" pending={reading} onClick={() => input.current?.click()}>
             {!reading && <FileUp aria-hidden className="size-3.5" />}
-            Choose the Zoho export
+            Choose the CRM export
           </Button>
         </span>
       )}
@@ -114,7 +114,7 @@ export function ZohoImportForm() {
               <Table aria-label="Records skipped or matched to RFPs already in the app">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Zoho record</TableHead>
+                    <TableHead>CRM record</TableHead>
                     <TableHead>What happens</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -123,7 +123,7 @@ export function ZohoImportForm() {
                     <TableRow key={`${r.line}-${r.record_id}`}>
                       <TableCell className="max-w-72">
                         <span className="block truncate">{r.name}</span>
-                        <span className="block text-meta text-muted-foreground">{[r.zoho_number, r.zoho_status].filter(Boolean).join(" · ")}</span>
+                        <span className="block text-meta text-muted-foreground">{[r.crm_number, r.crm_status].filter(Boolean).join(" · ")}</span>
                       </TableCell>
                       <TableCell className="text-pretty">{r.action === "skip" ? `Skipped. ${r.note}` : r.note}</TableCell>
                     </TableRow>
@@ -137,7 +137,7 @@ export function ZohoImportForm() {
             <details className="text-meta text-muted-foreground">
               <summary className="cursor-pointer rounded-xs outline-none focus-visible:focus-ring">Columns</summary>
               <p className="mt-2 text-pretty">Read into the app: {preview.mapped_columns.join(", ")}.</p>
-              {preview.kept_columns.length > 0 && <p className="mt-1 text-pretty">Kept with the Zoho record only: {preview.kept_columns.join(", ")}.</p>}
+              {preview.kept_columns.length > 0 && <p className="mt-1 text-pretty">Kept with the CRM record only: {preview.kept_columns.join(", ")}.</p>}
               {preview.missing_columns.length > 0 && <p className="mt-1 text-pretty">Not in this export: {preview.missing_columns.join(", ")}.</p>}
             </details>
           )}
