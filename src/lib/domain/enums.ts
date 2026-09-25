@@ -431,9 +431,35 @@ export const AGENT_REQUEST_STATUS = ["open", "done", "declined", "withdrawn"] as
  * D-103. What a routine asks the agent to do, and what wakes it. A playbook is instructions the
  * agent follows with its own tools; the platform only sends the wake-up, never does the work.
  */
-export const AGENT_PLAYBOOK = ["morning_brief", "triage_intake", "start_drafting", "fold_in_reply", "redraft_sent_back", "carry_on", "chase_experts"] as const;
+export const AGENT_PLAYBOOK = [
+  "morning_brief",
+  "triage_intake",
+  "start_drafting",
+  "fold_in_reply",
+  "redraft_sent_back",
+  "carry_on",
+  "chase_experts",
+  // D-122
+  "read_addendum",
+  "use_buyer_answer",
+  "ready_for_final_qa",
+  "learn_from_outcome",
+] as const;
 /** Events that can wake an agent. Each maps to one or more workflow event types (src/lib/agent/routines.ts). */
-export const AGENT_WAKE_EVENT = ["schedule", "rfp_arrived", "pursue_decided", "expert_replied", "answer_sent_back", "request_decided", "expert_overdue"] as const;
+export const AGENT_WAKE_EVENT = [
+  "schedule",
+  "rfp_arrived",
+  "pursue_decided",
+  "expert_replied",
+  "answer_sent_back",
+  "request_decided",
+  "expert_overdue",
+  // D-122
+  "addendum_arrived",
+  "buyer_answered",
+  "all_approved",
+  "outcome_recorded",
+] as const;
 /** How a wake-up is sent: a signed JSON post, or a Claude routine's API trigger. */
 export const AGENT_HOOK_FORMAT = ["signed_json", "claude_routine"] as const;
 export const AGENT_DELIVERY_STATUS = ["pending", "sent", "failed"] as const;

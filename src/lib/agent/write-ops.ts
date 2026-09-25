@@ -4,6 +4,7 @@ import { extracted_fields, requirements, response_items, sme_questions } from "@
 import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
 import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
+import { personNote, revisionNotes } from "@/lib/draft/revise";
 import { confirmField } from "@/lib/extract/confirm";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { askLibrary } from "@/lib/library/ask";
@@ -52,6 +53,45 @@ export const WORK_OPS: Op[] = [
         version: drafted.response_item.version,
         text: drafted.response_item.response_text,
         claims: drafted.response_item.claims.length,
+        citation_flags: check.citations.flags,
+        governance_flags: check.governance.flags,
+      };
+    },
+  }),
+  define({
+    name: "revise_answer",
+    title: "Revise an answer with a note",
+    description:
+      "Writes the next version of an answer as it stands, changing only what the notes ask: a reviewer's send-back reason, expert and buyer replies recorded since, the character limit, and your own note. Same sources and citations where they still hold; the checks run after. Costs about $0.01. The earlier version stays, and the new one waits for a person to approve it.",
+    kind: "work",
+    input: {
+      requirement_id: z.string(),
+      note: z.string().max(1500).optional().describe("Your own direction, in a sentence or two: what to change and why."),
+      dry_run: dryRun,
+    },
+    run: async ({ db, gateway, agent, correlation_id }, { requirement_id, note, dry_run }) => {
+      const req = requirementRow(db, requirement_id);
+      if (!req) return { error: `No question ${requirement_id}.` };
+      const refusal = draftingRefusal(db, req.rfp_id);
+      if (refusal) return { error: refusal };
+      const current = currentDraft(db, requirement_id);
+      if (!current) return { error: "There is no answer to revise yet. Draft it with draft_answer." };
+      const typed = note ? personNote(note, agent.actor_id) : null;
+      const notes = [...revisionNotes(db, requirement_id), ...(typed ? [typed] : [])];
+      if (!notes.length) return { error: "Nothing on this answer asks for a change. Say what to change with note." };
+      // What each note asks, as the drafter will read it. Replies and send-backs are other people's words.
+      const asks = notes.map((n) => ({ kind: n.kind, text: n.kind === "person" ? n.text : untrusted(n.text, n.kind === "buyer_answer" ? "buyer" : "record") }));
+      if (dry_run) return { would: "revise", requirement_id, from_version: current.version, notes: asks, estimated_usd: 0.013 };
+      const drafted = await draftResponse(db, gateway, { rfp_id: req.rfp_id, requirement_id, correlation_id, revise: { notes } });
+      if (drafted.status !== "ok" || !drafted.response_item) return { revised: false, status: drafted.status, reason: drafted.reason ?? "No revision." };
+      const check = await checkAnswer(db, gateway, drafted.response_item.response_item_id, correlation_id);
+      return {
+        revised: true,
+        from_version: current.version,
+        response_item_id: drafted.response_item.response_item_id,
+        version: drafted.response_item.version,
+        text: drafted.response_item.response_text,
+        notes: asks,
         citation_flags: check.citations.flags,
         governance_flags: check.governance.flags,
       };
@@ -112,7 +152,11 @@ export const WORK_OPS: Op[] = [
     description: "Finds the library answers that best answer a question in plain words; Jev reads the matches and ranks them. Costs a fraction of a cent.",
     kind: "work",
     input: { question: z.string().min(3) },
-    run: ({ db, gateway, correlation_id }, { question }) => askLibrary(db, gateway, question, correlation_id),
+    run: async ({ db, gateway, correlation_id }, { question }) => {
+      const found = await askLibrary(db, gateway, question, correlation_id);
+      // D-122: library titles are past buyer questions and snippets are TSI's text; both go out fenced.
+      return { ...found, hits: found.hits.map((h) => ({ ...h, title: untrusted(h.title), snippet: untrusted(h.snippet, "record") })) };
+    },
   }),
   define({
     name: "draft_sme_question",
@@ -247,7 +291,7 @@ export const ASK_OPS: Op[] = [
         status: r.status,
         decided_by: r.decided_by,
         decided_at: r.decided_at,
-        note: r.decision_note,
+        note: untrusted(r.decision_note, "record"),
       })),
   }),
 ];

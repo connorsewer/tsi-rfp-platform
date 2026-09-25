@@ -31,7 +31,9 @@ import { agentSpendToday } from "./spend";
  *
  * Text that came from a buyer's document is untrusted (AGENTS.md rule 6). It goes out inside
  * `{ untrusted: true, text }` with planted lines removed, so the calling agent can tell data
- * from instructions.
+ * from instructions. D-122: so does every other free text a person or a model wrote outside
+ * the agent's control (RFP names and issuers, library entries, expert replies, reasons in the
+ * log); only ids, states, dates, numbers and the app's own labels go out bare.
  */
 
 function versionIds(db: Db, requirement_id: string): string[] {
@@ -73,10 +75,14 @@ export interface Op<S extends z.ZodRawShape = z.ZodRawShape> {
 
 export const define = <S extends z.ZodRawShape>(op: Op<S>) => op as unknown as Op;
 
-/** Buyer text, fenced for the calling agent. */
-export function untrusted(text: string | null | undefined) {
+/**
+ * Text the agent must read as data, fenced. `buyer` also removes a buyer's line claiming TSI
+ * already meets a requirement; TSI's own text (library answers, expert replies, notes) says that
+ * legitimately, so it passes "record".
+ */
+export function untrusted(text: string | null | undefined, from: "buyer" | "record" = "buyer") {
   if (!text) return null;
-  const { text: clean, removed } = stripPlanted(text, { buyer: true });
+  const { text: clean, removed } = stripPlanted(text, { buyer: from === "buyer" });
   return removed.length ? { untrusted: true as const, text: clean, planted_lines_removed: removed.length } : { untrusted: true as const, text: clean };
 }
 
@@ -94,13 +100,13 @@ export const READ_OPS: Op[] = [
       openActs(db, person_id ?? agent.on_behalf_of).map((a) => ({
         id: a.id,
         kind: a.kind,
-        title: a.title,
+        title: untrusted(a.title),
         rfp_id: a.rfpId,
-        rfp: a.rfpName,
+        rfp: untrusted(a.rfpName),
         due: a.dueText,
         priority: a.priority,
         stage: a.stage,
-        evidence: a.evidenceSummary,
+        evidence: untrusted(a.evidenceSummary),
         waiting_on: a.waitingOn ?? null,
         running: a.running ?? null,
         open_in_app: a.href,
@@ -115,18 +121,18 @@ export const READ_OPS: Op[] = [
     run: ({ db }) =>
       portfolioRows(db).map((r) => ({
         rfp_id: r.rfp_id,
-        name: r.rfp_name,
-        issuer: r.issuer_name,
-        solicitation_number: r.solicitation_number,
+        name: untrusted(r.rfp_name),
+        issuer: untrusted(r.issuer_name),
+        solicitation_number: untrusted(r.solicitation_number),
         stage: r.lifecycle_state,
         tier: r.support_tier,
         deadline: r.submission_deadline,
         timezone: r.submission_timezone,
         owner: r.owner_name,
         lead: r.lead_name,
-        next_action: r.next_action,
+        next_action: untrusted(r.next_action, "record"),
         next_action_due_at: r.next_action_due_at,
-        blocker: r.blocker,
+        blocker: untrusted(r.blocker, "record"),
         open_gates: r.open_gate_count,
         awaiting_sme: r.awaiting_sme_count,
         schedule: r.schedule,
@@ -145,11 +151,13 @@ export const READ_OPS: Op[] = [
       if (!f) return { error: `No RFP ${rfp_id}.` };
       return {
         rfp_id,
-        name: f.rfp.rfp_name,
-        issuer: f.rfp.issuer_name,
+        name: untrusted(f.rfp.rfp_name),
+        issuer: untrusted(f.rfp.issuer_name),
+        solicitation_number: untrusted(f.rfp.solicitation_number),
         stage: f.rfp.lifecycle_state,
         package: f.rfp.package_completeness_state,
-        deadline: f.deadlineSource,
+        // As a person confirmed it or extraction read it from the buyer's documents.
+        deadline: untrusted(f.deadlineSource),
         decision: f.decision ? { decision: f.decision.decision, owner: f.decision.decision_owner_id, decided_at: f.decision.decided_at } : null,
         tier: f.tier?.assigned_tier ?? f.rfp.support_tier ?? null,
         facts: f.facts,
@@ -254,12 +262,13 @@ export const READ_OPS: Op[] = [
     run: ({ db }, { query, usable_only = false, limit = 10 }) =>
       searchContent(db, { query, usableOnly: usable_only, limit, mode: "library" }).map((h) => ({
         content_item_id: h.content_item_id,
-        title: h.title,
+        // A library title is usually the question a buyer once asked; the snippet is TSI's answer.
+        title: untrusted(h.title),
         trust_status: h.trust_status,
         usage_count: h.usage_count,
         lines_of_business: h.line_of_business_tags,
         subjects: h.domain_tags,
-        snippet: h.snippet,
+        snippet: untrusted(h.snippet, "record"),
         partial_match: h.near ?? false,
       })),
   }),
@@ -274,9 +283,9 @@ export const READ_OPS: Op[] = [
       if (!c) return { error: `No library entry ${content_item_id}.` };
       return {
         content_item_id,
-        title: c.title,
+        title: untrusted(c.title),
         type: c.content_type,
-        answer: c.content_text_or_reference,
+        answer: untrusted(c.content_text_or_reference, "record"),
         trust_status: c.trust_status,
         owner_id: c.owner_id,
         lines_of_business: c.line_of_business_tags,
@@ -316,7 +325,7 @@ export const READ_OPS: Op[] = [
           actor_type: e.actor_type,
           from: e.previous_state,
           to: e.new_state,
-          reason: e.reason ? clip(e.reason, 400) : null,
+          reason: e.reason ? untrusted(clip(e.reason, 400), "record") : null,
           object: e.related_object_type ? { type: e.related_object_type, id: e.related_object_id } : null,
         })),
         next_after_sequence: rows.at(-1)?.sequence ?? after_sequence,
@@ -362,11 +371,11 @@ export const READ_OPS: Op[] = [
         requirement_id: q.requirement_id,
         domain: q.domain,
         expert: q.sme_person_id,
-        subject: q.subject,
-        body: q.body,
+        subject: untrusted(q.subject, "record"),
+        body: untrusted(q.body, "record"),
         status: q.status,
         due_at: q.due_at,
-        answer: q.answer_text,
+        answer: untrusted(q.answer_text, "record"),
       })),
   }),
   define({
