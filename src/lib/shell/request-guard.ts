@@ -6,7 +6,9 @@
  * characters, the longest title about 2,200.
  *
  * The counters live in memory, so they reset when the site restarts. That is fine for one
- * Railway instance; several instances would need a shared store.
+ * Railway instance; several instances would need a shared store. Shared counters (S6) are moot
+ * while the site runs as one instance on one SQLite volume: a second instance couldn't share the
+ * database either, so the counters move to a shared store when the database does (D-125).
  */
 
 export const REQUEST_LIMITS = {
@@ -29,6 +31,13 @@ export const RATE_LIMITS = {
   posts: { max: 300, windowMs: 60_000 },
   /** Posts to review links from one address. A reviewer records one verdict per link. */
   reviewPosts: { max: 30, windowMs: 10 * 60_000 },
+  /**
+   * Calls to /api/mcp with one live agent key, counted by the key's id (D-125). An agent working
+   * through a queue makes a few calls a second at most, so 120 a minute (two a second, sustained)
+   * never slows real work, while a leaked or looping key can't hammer the database and the checks.
+   * The key's daily cap covers only model spend, not reads and writes.
+   */
+  agentCalls: { max: 120, windowMs: 60_000 },
 } as const;
 
 /**
@@ -125,7 +134,14 @@ export const counters = {
   failedSignIns: new WindowCounter(RATE_LIMITS.failedSignIns.max, RATE_LIMITS.failedSignIns.windowMs),
   posts: new WindowCounter(RATE_LIMITS.posts.max, RATE_LIMITS.posts.windowMs),
   reviewPosts: new WindowCounter(RATE_LIMITS.reviewPosts.max, RATE_LIMITS.reviewPosts.windowMs),
+  agentCalls: new WindowCounter(RATE_LIMITS.agentCalls.max, RATE_LIMITS.agentCalls.windowMs),
 };
+
+/** Counts one call with an accepted agent key. A refusal once the key is past its rate for the window. */
+export function agentCallRefusal(keyId: string, now = Date.now()): Refusal | null {
+  if (counters.agentCalls.hit(keyId, now)) return null;
+  return { status: 429, message: "Too many calls with this key. Wait a minute, then try again.", retryAfter: counters.agentCalls.retryAfter(keyId, now) };
+}
 
 /** Post counts per address, open review links counted on their own tighter limit as well. */
 export function rateRefusal(method: string, address: string, isReview: boolean, now = Date.now()): Refusal | null {
