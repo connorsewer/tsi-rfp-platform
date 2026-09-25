@@ -7,7 +7,7 @@ import { contentHash, contentVersions } from "@/lib/library/edit";
 import { currentVersion } from "@/lib/review/states";
 import { decideChange, documentImport, importEditedDocument, readTaggedDocx } from "./upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "./word";
-import { citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
+import { PLACEHOLDER, citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const B = "1ed2ea1f-3e4a-4363-ad69-85a2ac5d3584";
@@ -90,13 +90,14 @@ describe("Word round trip", () => {
       ],
       { insert: " Hardware keys too.", after: "MFA for every account.", author: "Shivam Raykhere" },
     );
-    // Word writes the new answer for 4.03 into its empty control.
+    // Word writes the new answer for 4.03 over its placeholder words and drops the placeholder flag.
     const zip = await JSZip.loadAsync(edited);
     let xml = await zip.file("word/document.xml")!.async("string");
     const tag = formatTag({ target_type: "response_item", target_id: q3.requirement_id, version: 0, mode: "w" });
     const at = xml.indexOf(tag);
     const content = xml.indexOf("<w:sdtContent>", at) + "<w:sdtContent>".length;
-    xml = `${xml.slice(0, content)}<w:p><w:r><w:t>Sessions time out after 15 minutes.</w:t></w:r></w:p>${xml.slice(content)}`;
+    const contentEnd = xml.indexOf("</w:sdtContent>", content);
+    xml = `${xml.slice(0, at)}${xml.slice(at, content).replace("<w:showingPlcHdr/>", "")}<w:p><w:r><w:t>Sessions time out after 15 minutes.</w:t></w:r></w:p>${xml.slice(contentEnd)}`;
     zip.file("word/document.xml", xml);
     const file = await zip.generateAsync({ type: "nodebuffer" });
 
@@ -139,6 +140,41 @@ describe("Word round trip", () => {
     const [change] = documentImport(db, r.document_import_id)!.changes;
     expect(change).toMatchObject({ base_version: 2, current_version: 3 });
     expect(decideChange(db, { change_id: change.document_import_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 4 });
+  });
+
+  it("gives an empty box placeholder words that read back as empty", async () => {
+    const { db, rfp_id, q3 } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const tag = formatTag({ target_type: "response_item", target_id: q3.requirement_id, version: 0, mode: "w" });
+    const box = xml.slice(xml.indexOf(tag), xml.indexOf("</w:sdt>", xml.indexOf(tag)));
+    expect(box).toContain("<w:showingPlcHdr/>");
+    expect(box).toContain(PLACEHOLDER);
+    expect(xml.match(/showingPlcHdr/g)).toHaveLength(1);
+    const { items } = await readTaggedDocx(buffer);
+    expect(items[2].text).toBe("");
+  });
+
+  it("reads an answer typed beside an empty box Word collapsed into its paragraph (DT-5)", async () => {
+    const { db, rfp_id, q3 } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const zip = await JSZip.loadAsync(buffer);
+    let xml = await zip.file("word/document.xml")!.async("string");
+    const tag = formatTag({ target_type: "response_item", target_id: q3.requirement_id, version: 0, mode: "w" });
+    const start = xml.lastIndexOf("<w:sdt>", xml.indexOf(tag));
+    const end = xml.indexOf("</w:sdt>", start) + "</w:sdt>".length;
+    // What Word saved for Connor's copy: a zero-width control, then the tracked typing after it.
+    const collapsed =
+      `<w:p><w:sdt><w:sdtPr><w:tag w:val="${tag}"/></w:sdtPr><w:sdtEndPr/><w:sdtContent/></w:sdt>` +
+      `<w:ins w:id="0" w:author="Laughlin, Connor"><w:r><w:t xml:space="preserve">TSI is </w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>fully</w:t></w:r><w:r><w:t xml:space="preserve"> licensed in Canada.</w:t></w:r></w:ins></w:p>`;
+    xml = `${xml.slice(0, start)}${collapsed}${xml.slice(end)}`;
+    zip.file("word/document.xml", xml);
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+
+    const { items } = await readTaggedDocx(file);
+    expect(items[2]).toMatchObject({ text: "TSI is **fully** licensed in Canada.", authors: ["Laughlin, Connor"] });
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "connor" });
+    expect(r).toMatchObject({ ok: true, found: 3, unchanged: 2, changed: 1 });
   });
 
   it("round-trips a library entry as its next version, via document_import", async () => {
