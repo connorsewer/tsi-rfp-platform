@@ -496,6 +496,7 @@ const HIDDEN = new Set([
   "set_in_app",
   "heavy_use",
   "not_in_export",
+  "image_dependent",
   "replaced_by",
   "superseded_by",
   "labels",

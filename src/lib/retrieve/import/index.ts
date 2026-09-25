@@ -434,6 +434,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
             alternate_questions: tidy.alternates,
             ...tidy.metadata,
             ...imagesOf(file, rec.images),
+            // The answer leans on its pictures; the cleanup list asks a person to check they came with it.
+            ...(rec.image_dependent ? { image_dependent: true } : {}),
             star_rating: m["Star Rating"] ?? null,
             status: status || null,
             created_date: dateOf(m["Created Date"]),
@@ -512,10 +514,11 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
       | undefined;
     const previousMeta: Record<string, unknown> = existing ? (JSON.parse(existing.metadata) as Record<string, unknown>) : {};
     let body = existing?.body ?? "";
-    let images = {};
+    let images: Record<string, unknown> = {};
     if (!body.trim() && rec.answer) {
       body = rec.answer;
-      images = imagesOf(paths.libraryDoc, rec.images);
+      // This doc's words and pictures become the answer, so its read of them replaces any earlier one.
+      images = { ...imagesOf(paths.libraryDoc, rec.images), image_dependent: rec.image_dependent || undefined };
       if (existing) counts.library_answer_wins++;
     }
     if (existing) counts.library_enriched++;

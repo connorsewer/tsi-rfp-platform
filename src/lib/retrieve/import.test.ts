@@ -497,6 +497,8 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       // The picture is copied out of the Word file, once, by its bytes.
       const [img] = r.metadata.images as { stored: string; mime: string }[];
       expect(img.mime).toBe("image/png");
+      // A short answer beside its picture needs the picture; the cleanup list says so.
+      expect(r.metadata.image_dependent).toBe(true);
       expect(fs.readFileSync(path.join(store, img.stored))).toEqual(PNG_1PX);
       expect(r.line_of_business_tags).toContain("DEBTNEXT");
       expect(r.metadata).toMatchObject({ labels: { line: "DEBTNEXT" }, written_for: ["CarMax"], blanks: ["XXX"], alert: "Specific for Current Client Only" });
