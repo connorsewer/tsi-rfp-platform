@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { handClose } from "@/lib/rfp/close";
+import { duplicateCandidates, handClose } from "@/lib/rfp/close";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { RfpHeader } from "@/components/rfp/rfp-header";
 import { ChainLine } from "@/components/rfp/chain-line";
@@ -33,7 +33,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <div className="shrink-0 bg-surface">
-        <RfpHeader frame={frame} actorId={signed.actorId} crm={crmLine(db, rfp_id)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} crm={crmLine(db, rfp_id)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
       </div>
       <div className="sticky top-0 z-20 shrink-0 bg-surface">
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} />} />

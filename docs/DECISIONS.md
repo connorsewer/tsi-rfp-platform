@@ -969,3 +969,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Nothing pursued.** The watch reads and adds. A person decides every item in Intake (rule 12); nothing is sent to a portal, and no account is used.
 - New event type `portal_watch.ran` (enums.ts, additive). No migration, no policy change.
 
+## D-144 · 2026-09-25 · Close a duplicate by naming the RFP to keep; the CRM link follows it
+- **Why.** Connor found SGI twice in the app (25 Sep): the copy the team worked for the demo, and the copy the CRM import linked. The app never deletes an RFP (its history is the audit trail). Closing one as a duplicate already takes it off the live lists, Today and the win rate, but a CRM link on the closed copy would have stopped the kept one getting CRM changes and write-back (D-139).
+- **What.** In the RFP's details, Close this RFP › It's a duplicate lists the RFPs with the same buyer or solicitation number and asks which to keep. When the closed copy is linked to the CRM and the kept one isn't, the link (record, deal and stored CRM row) moves to the kept one in the same transaction as the close. The close event records `duplicate_of` and `crm_moved`. With no candidate, the old free-text "Duplicate of" stays.
+- **Not moved.** Files, requirements, drafts and decisions stay on the copy they were made on. Reopen doesn't move the link back.
