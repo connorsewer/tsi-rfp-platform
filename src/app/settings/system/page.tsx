@@ -32,6 +32,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { measureAction, samplePairsAction } from "./labels/actions";
 import { PortalWatchForm } from "./portals/portal-watch-form";
 import { lastPortalWatch, portalSources, portalWatchStarted } from "@/lib/portals/watch";
+import { EmailForm } from "./email-form";
+import { people } from "@/lib/domain/schema";
+import { emailSetting, emailState } from "@/lib/email/setting";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
@@ -78,6 +82,12 @@ export default async function SystemSettingsPage() {
   // D-143: the portal watch, one row per portal.
   const watched = lastPortalWatch(db);
   const watching = portalWatchStarted(db);
+  // D-142: email to people, owned by one person, and any super admin.
+  const email = emailSetting(db);
+  const mailState = emailState(db);
+  const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
+  const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
+  const roster = isSuperAdmin ? db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all() : [];
 
   return (
     <PageFrame width="split">
@@ -239,6 +249,30 @@ export default async function SystemSettingsPage() {
             )}
             <PortalWatchForm started={watching} />
           </div>
+        </SettingsGroup>
+
+        <SettingsGroup
+          id="email"
+          title="Email"
+          description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
+        >
+          <ul className="grid gap-x-8 @xl:grid-cols-2">
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Email to people</span>
+              <span className={mailState === "on" ? "inline-flex items-center gap-1.5 text-foreground" : "text-muted-foreground"}>
+                {mailState === "on" && <CircleCheck aria-hidden className="size-3.5" />}
+                {mailState === "on" ? "On" : mailState === "off" ? "Off: links are shown to copy" : "On, but the server has no relay yet"}
+              </span>
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Owner</span>
+              <span className="text-muted-foreground">{email.owner ? `${email.owner.name}${email.owner.email ? "" : " (no email on People)"}` : "Nobody yet"}</span>
+            </li>
+          </ul>
+          {mayEmail && <EmailForm on={email.on} ownerId={email.owner?.person_id ?? null} people={roster} canPickOwner={isSuperAdmin} />}
+          <Advanced>
+            Only people on People are emailed, at the address on their row; a buyer never is. Mail goes through the relay named by the Railway variables SMTP_URL and EMAIL_FROM (any SMTP service: a Microsoft 365 mailbox, SendGrid, Resend); links open at APP_URL, or the site&rsquo;s Railway address. EMAIL=off stops every send. Each email is recorded on Activity without its link. Microsoft Graph replaces the relay once Entra is set up.
+          </Advanced>
         </SettingsGroup>
 
         <SettingsGroup id="keys" title="Keys" description="Whether each provider has a key. Keys stay on the server and are never shown.">

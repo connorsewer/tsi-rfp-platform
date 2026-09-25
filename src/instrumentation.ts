@@ -3,7 +3,7 @@
  * (src/lib/chain/queue.ts). It first closes the runs the previous process left open and puts the
  * interrupted ones it can resume back in line. RECOVER_JOBS=off leaves every row from before this
  * start alone; the worker then starts with the first new run. Then schedule the weekly library
- * sweep (D-101), start the agent routines tick (D-103),
+ * sweep (D-101), start the agent routines tick (D-103), the hourly email reminders (D-142),
  * the CRM sync (D-136) and the morning portal watch (D-143).
  */
 export async function register() {
@@ -33,6 +33,23 @@ export async function register() {
     setTimeout(tick, 60_000).unref();
     setInterval(tick, 30 * 60_000).unref();
   }
+  // D-142: once an hour, a reminder for each emailed link now past due. Nothing runs while email is off.
+  scheduleEmailReminders(getDb);
+}
+
+/** D-142. Reminds a person once when a link the app emailed them is overdue and still open. */
+function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
+  const tick = async () => {
+    try {
+      const { sendReminders } = await import("@/lib/email/send");
+      const n = await sendReminders(getDb());
+      if (n) console.log(`[email] sent ${n} reminder(s)`);
+    } catch (err) {
+      console.error("[email]", err);
+    }
+  };
+  setTimeout(tick, 60_000).unref();
+  setInterval(tick, 3_600_000).unref();
 }
 
 /** D-136. Reads the CRM every five minutes; each run writes only when the CRM changed something. */

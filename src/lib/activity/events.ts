@@ -80,6 +80,8 @@ const EVENT_LABEL: Record<string, string> = {
   "review_request.created": "Review link created",
   "review_request.revoked": "Review link withdrawn",
   "review_request.recorded": "Review recorded",
+  "email.sent": "Emailed",
+  "email.failed": "Email didn't go",
   "export.docx_created": "Word document exported",
   "export.xlsx_filled": "Questionnaire filled",
   "export.zoho_csv_created": "CRM CSV written",

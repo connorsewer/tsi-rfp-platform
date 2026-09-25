@@ -156,6 +156,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
   const [conditions, setConditions] = useState("");
   const [choice, setChoice] = useState<BulkTrustChoice | null>(null);
   const [link, setLink] = useState<string | null>(null);
+  const [emailedTo, setEmailedTo] = useState<string | null>(null);
   const [held, setHeld] = useState<BulkActionResult["held"] | null>(null);
   const ids = items.map((r) => r.id);
   const n = items.length;
@@ -192,6 +193,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
     if (mode === "review" && r.path) {
       toast(r.message);
       setLink(r.path);
+      setEmailedTo(r.emailed_to ?? null);
       onDone();
       return;
     }
@@ -256,7 +258,10 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       <>
         <SheetHeader className="pr-12">
           <SheetTitle>Link made</SheetTitle>
-          <SheetDescription>One link opens all the entries for {roster[reviewer] ?? "the reviewer"}. Copy it into your own email. It&rsquo;s shown once, and nothing was sent.</SheetDescription>
+          <SheetDescription>
+            One link opens all the entries for {roster[reviewer] ?? "the reviewer"}.{" "}
+            {emailedTo ? `It was emailed to ${emailedTo}. It\u2019s shown once here too.` : "Copy it into your own email. It\u2019s shown once, and nothing was sent."}
+          </SheetDescription>
         </SheetHeader>
         <div className="flex items-center gap-2 px-4">
           <code className="min-w-0 flex-1 truncate rounded-sm bg-surface-subtle px-2 py-1.5 text-meta">{url}</code>

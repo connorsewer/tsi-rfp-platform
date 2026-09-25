@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Audit E-01. A review link, shown once: the field to select, Copy, and what happens next.
- * Nothing sends from the app; the person pastes it into their own email or text.
+ * With email on (D-142) it has already gone to them by email; otherwise the person pastes it.
  */
-export function LinkBox({ path, expiresAt, who }: { path: string; expiresAt?: string | null; who: string }) {
+export function LinkBox({ path, expiresAt, who, emailedTo }: { path: string; expiresAt?: string | null; who: string; emailedTo?: string | null }) {
   const [copied, setCopied] = useState(false);
   const id = useId();
   const url = typeof window === "undefined" ? path : `${window.location.origin}${path}`;
@@ -37,7 +37,7 @@ export function LinkBox({ path, expiresAt, who }: { path: string; expiresAt?: st
         </Button>
       </div>
       <p role="status" className="text-meta text-pretty text-muted-foreground">
-        You send it: paste it into an email or text to {who}. They answer on any device, under their own name, and the answer comes back here.
+        {emailedTo ? `Emailed to ${emailedTo}. Copy it too if you want to send it another way.` : `You send it: paste it into an email or text to ${who}.`} They answer on any device, under their own name, and the answer comes back here.
         {expiresAt ? ` It stops working on ${formatDateTime(expiresAt)} or once they answer.` : ""} This is the only time it&rsquo;s shown.
       </p>
     </div>
