@@ -9,6 +9,7 @@ import { draftSmeQuestion } from "@/lib/review/sme";
 import { questionCover, questionDomains } from "@/lib/write/owners";
 import { enqueueDrafting, estimatedDraftCostUsd, estimatedTaskCostUsd, latestDraftingJob, requirementsNeedingDraft } from "./batch";
 import { draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
+import { byWeight, scoringWeights } from "./bid-context";
 
 /**
  * AI plan phase 3: autopilot to a reviewed first draft. Once the plan is approved, the questions
@@ -24,7 +25,7 @@ import { draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
  */
 
 export interface AutopilotPlan {
-  /** Questions to draft, in package order. */
+  /** Questions to draft, heaviest-scored first, then in package order. */
   draft: string[];
   /** Of `draft`, the ones the library covers only in part and nobody has asked an expert about yet. */
   ask: string[];
@@ -64,10 +65,14 @@ export function autopilotPlan(db: Db, rfp_id: string, per_draft_usd: number, per
   const asked = alreadyAsked(db, rfp_id);
   // A question the read didn't reach is drafted: the drafter says so itself when nothing fits.
   const gaps = open.filter((r) => levels.get(r.requirement_id) === "none").map((r) => r.requirement_id);
-  const draft = open.filter((r) => levels.get(r.requirement_id) !== "none").map((r) => r.requirement_id);
+  // D-114: the heaviest-scored questions first, so the cap is spent where the points are.
+  const draft = open
+    .filter((r) => levels.get(r.requirement_id) !== "none")
+    .map((r) => r.requirement_id)
+    .sort(byWeight(scoringWeights(db, rfp_id)));
   const thin = new Set(draft.filter((id) => levels.get(id) === "partial" && !asked.has(id)));
 
-  // Package order, until the next question would pass the cap.
+  // Heaviest first, then package order, until the next question would pass the cap.
   const cap = autopilotCapUsd();
   let spent = 0;
   let fits = 0;

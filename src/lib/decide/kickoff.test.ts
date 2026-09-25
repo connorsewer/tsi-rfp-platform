@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { debriefs, extracted_fields, outcome_records, people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
+import { debriefs, extracted_fields, outcome_records, people, policy_values, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
 import { assignTaskOwner, setTaskStatus, foundField, kickoffAnswers, kickoffPrefill, recordKickoffAnswers } from "./kickoff";
-import { KICKOFF_QUESTIONS } from "./plan";
+import { DEFAULT_KICKOFF_QUESTIONS as KICKOFF_QUESTIONS, kickoffQuestions, setKickoffQuestions } from "./kickoff-questions";
 
 function setup() {
   const db = openDb(":memory:");
@@ -59,6 +59,111 @@ describe("kick-off answers (D-066)", () => {
     db.insert(extracted_fields).values({ rfp_id, field_name: "submission_method", extracted_value: "Euna", normalized_value: '["Euna Procurement"]', confidence: 0.9, status: "found" }).run();
     expect(foundField(db, rfp_id, "submission_method")).toBe("Euna Procurement");
     expect(foundField(db, rfp_id, "questions_deadline")).toBeNull();
+  });
+});
+
+describe("kick-off questions a super admin changes (D-113)", () => {
+  const ids = (db: ReturnType<typeof openDb>) => kickoffQuestions(db).map((q) => q.id);
+
+  it("starts from the template, keeps a saved list, and records one event per change", () => {
+    const { db } = setup();
+    expect(kickoffQuestions(db)).toEqual(KICKOFF_QUESTIONS);
+    const list = kickoffQuestions(db);
+    const r = setKickoffQuestions(db, {
+      actor_id: "nikki.parker",
+      questions: [{ id: null, text: "  Who signs  the contract? " }, ...list.slice(1).map((q) => (q.id === "nda" ? { ...q, text: "Is a non-disclosure agreement required?" } : q))],
+    });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.summary).toBe("1 question added, 1 renamed and 1 removed.");
+    const after = kickoffQuestions(db);
+    expect(after).toHaveLength(13);
+    expect(after[0].text).toBe("Who signs the contract?");
+    expect(after[0].id).toMatch(/^q_[0-9a-f]{8}$/);
+    expect(after.find((q) => q.id === "nda")!.text).toBe("Is a non-disclosure agreement required?");
+    expect(ids(db)).not.toContain("services");
+
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "kickoff.questions_changed")).all();
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({ actor_id: "nikki.parker", rfp_id: null });
+    expect(ev[0].metadata).toMatchObject({ removed: [{ id: "services" }], renamed: [{ id: "nda", to: "Is a non-disclosure agreement required?" }], reordered: false });
+
+    // Saving the same list records nothing.
+    expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: after })).toMatchObject({ ok: true, changed: false });
+    // A removed question's id can't come back by id; typed back in, a template question takes its old id.
+    expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [...KICKOFF_QUESTIONS] }).ok).toBe(false);
+    const back = setKickoffQuestions(db, {
+      actor_id: "nikki.parker",
+      questions: KICKOFF_QUESTIONS.map((q) => (q.id === "services" ? { id: null, text: q.text } : q)),
+    });
+    expect(back.ok).toBe(true);
+    // The template again: the saved row goes and the list reads as the template's.
+    expect(kickoffQuestions(db)).toEqual(KICKOFF_QUESTIONS);
+    expect(db.select().from(policy_values).all()).toHaveLength(0);
+  });
+
+  it("refuses an empty list, duplicates, overlong questions and ids it doesn't know", () => {
+    const { db } = setup();
+    const list = kickoffQuestions(db);
+    expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [{ id: "services", text: " " }] }).ok).toBe(false);
+    expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [...list, { id: null, text: "what is our solution?" }] }).ok).toBe(false);
+    expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [{ id: null, text: "x".repeat(301) }] }).ok).toBe(false);
+    expect(setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [{ id: "made_up", text: "A question" }] }).ok).toBe(false);
+    expect(setKickoffQuestions(db, { actor_id: "", questions: list }).ok).toBe(false);
+  });
+
+  it("keeps every recorded answer on its own question through a rename, a reorder, an add and a removal", () => {
+    const { db, rfp_id } = setup();
+    // An answer saved before D-113, by position in the template's list.
+    db.insert(workflow_events)
+      .values({ rfp_id, correlation_id: "old", event_type: "kickoff.answers_recorded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "rfp_opportunity", related_object_id: rfp_id, metadata: { answers: ["Transit operations", "New business", "", "", "", "Acme"], answered: 3 } })
+      .run();
+    expect(kickoffAnswers(db, rfp_id)!.answers.slice(0, 6)).toEqual(["Transit operations", "New business", "", "", "", "Acme"]);
+
+    // Competitors moves to the top and is renamed, incumbent comes off, a new question goes last.
+    const list = kickoffQuestions(db);
+    const competitors = list.find((q) => q.id === "competitors")!;
+    const r = setKickoffQuestions(db, {
+      actor_id: "nikki.parker",
+      questions: [{ id: competitors.id, text: "Who else is bidding?" }, ...list.filter((q) => q.id !== "competitors" && q.id !== "incumbent"), { id: null, text: "Who signs the contract?" }],
+    });
+    if (!r.ok) throw new Error(r.error);
+
+    const read = kickoffAnswers(db, rfp_id)!;
+    const byQuestion = Object.fromEntries(kickoffQuestions(db).map((q, i) => [q.text, read.answers[i]]));
+    expect(byQuestion["Who else is bidding?"]).toBe("Acme");
+    expect(byQuestion["Describe the services we are bidding on."]).toBe("Transit operations");
+    expect(byQuestion["Who signs the contract?"]).toBe("");
+    expect(read.retired).toEqual([{ id: "incumbent", question: "Are we an incumbent or is this new business?", answer: "New business" }]);
+
+    // A new save by id keeps the removed question's answer on the record, in its own words.
+    const now = kickoffQuestions(db);
+    const signs = now.find((q) => q.text === "Who signs the contract?")!;
+    expect(recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: { [competitors.id]: "Acme and Beta", [signs.id]: "The CFO" }, asked: now })).toEqual({ ok: true, answered: 2 });
+    const again = kickoffAnswers(db, rfp_id)!;
+    expect(again.answers[0]).toBe("Acme and Beta");
+    expect(again.answers[now.indexOf(signs)]).toBe("The CFO");
+    expect(again.retired.map((i) => i.answer)).toEqual(["New business"]);
+
+    // A question removed while the form was open keeps what was typed for it, in the words it was asked.
+    const open = kickoffQuestions(db);
+    setKickoffQuestions(db, { actor_id: "nikki.parker", questions: open.filter((q) => q.id !== signs.id) });
+    recordKickoffAnswers(db, { rfp_id, actor_id: "nikki.parker", answers: { [competitors.id]: "Acme and Beta", [signs.id]: "The CFO, then legal" }, asked: open });
+    expect(kickoffAnswers(db, rfp_id)!.retired).toEqual(
+      expect.arrayContaining([
+        { id: signs.id, question: "Who signs the contract?", answer: "The CFO, then legal" },
+        { id: "incumbent", question: "Are we an incumbent or is this new business?", answer: "New business" },
+      ]),
+    );
+  });
+
+  it("suggests only for template questions still asked, and follows a rename", () => {
+    const { db, rfp_id } = setup();
+    db.insert(requirements).values({ rfp_id, requirement_text: "Sign the Non-Disclosure Agreement in Appendix C.", normalized_requirement: "x", category: "legal", source_label: "7.1" }).run();
+    const list = kickoffQuestions(db);
+    setKickoffQuestions(db, { actor_id: "nikki.parker", questions: [{ id: "nda", text: "NDA?" }, ...list.filter((q) => q.id !== "nda" && q.id !== "references")] });
+    const s = kickoffPrefill(db, rfp_id);
+    expect(s).toHaveLength(12);
+    expect(s[0]!.text).toContain("(7.1)");
   });
 });
 

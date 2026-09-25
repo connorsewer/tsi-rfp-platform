@@ -14,6 +14,7 @@ import { committingTsi } from "@/lib/review/triage";
 import { byRisk, hasNewText, type RiskInput } from "@/lib/review/risk-order";
 import { checkedVersions } from "@/lib/governance/run";
 import { checkingIds } from "@/lib/draft/check-answer";
+import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 import { REVIEWED, TOP100_POOL } from "./acts";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 
@@ -242,7 +243,7 @@ const IN_REVIEW = new Set(["drafted", "needs_domain_review", "owner_review"]);
 /**
  * The review_answers act's answers: the latest version per question in review, riskiest first
  * (AI plan 3.6, `byRisk`): blocked and contradicted claims, then answers that commit TSI (D-044),
- * then new text, then the rest; package order breaks ties.
+ * then new text, then the rest; the heaviest-scored question, then package order, breaks ties.
  */
 export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   const versions = db.select().from(response_items).where(eq(response_items.rfp_id, rfpId)).orderBy(asc(response_items.version)).all();
@@ -278,5 +279,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
       checking: checking.has(v.response_item_id),
     };
   });
-  return byRisk(answers, (a) => risk.get(a.id)!, (a, b) => a.ordinal - b.ordinal);
+  // D-114: among equal risk, the heaviest-scored question first.
+  const heaviest = byWeight(scoringWeights(db, rfpId));
+  return byRisk(answers, (a) => risk.get(a.id)!, (a, b) => heaviest(a.requirementId, b.requirementId) || a.ordinal - b.ordinal);
 }
