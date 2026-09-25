@@ -2,6 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, retrieval_snapshots, review_requests } from "@/lib/domain/schema";
 import { inLossesOnly, outcomeSignals } from "@/lib/outcomes/signals";
+import { APPROVED_TRUST, type LibraryUsedRow } from "./library-used-rows";
 
 /**
  * write-library-used.md (WO-UI-25). Every library item the RFP's current answers cite,
@@ -9,28 +10,7 @@ import { inLossesOnly, outcomeSignals } from "@/lib/outcomes/signals";
  * review request. Read-only; sending for review lives in the page's action.
  */
 
-export const APPROVED_TRUST = ["approved_trusted", "approved_with_conditions"] as const;
-/** Out of circulation: the row still shows, because an answer still cites it. */
-export const OUT_OF_CIRCULATION = ["superseded", "archived", "rejected"] as const;
-
-export interface LibraryUsedRow {
-  id: string;
-  title: string;
-  content_type: string;
-  version: number;
-  trust_status: string;
-  domain_tags: string[];
-  owner: string | null;
-  owner_id: string | null;
-  last_reviewed_at: string | null;
-  usage_count: number | null;
-  cited_by: Array<{ requirement_id: string; label: string }>;
-  /** The item's hash differs from the one frozen in a citing answer's snapshot. */
-  changed_since_cited: boolean;
-  review: { due_at: string | null; reviewer: string } | null;
-  /** Cited in this many lost bids and never in a win (D-033): worth a rework. Null otherwise. */
-  losses_only: number | null;
-}
+export { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "./library-used-rows";
 
 export interface LibraryUsed {
   rows: LibraryUsedRow[];
@@ -102,9 +82,4 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
   const weight = (r: LibraryUsedRow) => (APPROVED_TRUST.includes(r.trust_status as never) ? 2 : 0) + (r.changed_since_cited || r.losses_only ? -1 : 0);
   rows.sort((a, b) => weight(a) - weight(b) || a.title.localeCompare(b.title));
   return { rows, answers: answers.length };
-}
-
-/** Rows a bulk "Send for review" should pick up: not approved, changed, or only ever in losses; not already requested; still in circulation. */
-export function needsReview(r: LibraryUsedRow): boolean {
-  return !r.review && !OUT_OF_CIRCULATION.includes(r.trust_status as never) && (!APPROVED_TRUST.includes(r.trust_status as never) || r.changed_since_cited || !!r.losses_only);
 }
