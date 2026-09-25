@@ -30,9 +30,14 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
   return showSub ? [{ ...head, last: false }, { label: sub!.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
 }
 
-/** Audit SH-03: Policy is a Settings view, so it crumbs as Settings › Policy like Agents and CRM. */
+/**
+ * Audit U3-38: every Settings view is titled "Settings" and its tabs say which one you're on, so the
+ * tabs are the crumb. Policy lives at /policy but is one of those views. The system labels page sits
+ * a level down, so it keeps Settings › System as its way back.
+ */
 function settingsPlace(segments: string[]): Crumb[] | null {
-  return segments[0] === "policy" ? [{ label: "Settings", href: "/settings", last: false }, { label: "Policy", href: "/policy", last: true }] : null;
+  const tab = segments[0] === "policy" || (segments[0] === "settings" && segments.length === 2 && ["crm", "agents", "system"].includes(segments[1]));
+  return tab ? [] : null;
 }
 
 export function Breadcrumb() {

@@ -32,7 +32,7 @@ export default function CrmSettingsPage() {
   return (
     <PageFrame width="split">
       <PageHeader
-        title="CRM"
+        title="Settings"
         nav={<SettingsNav />}
         meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"}
       />
