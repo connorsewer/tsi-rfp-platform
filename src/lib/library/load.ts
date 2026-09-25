@@ -1,7 +1,7 @@
 import { and, count, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
-import { RETIRED_TRUST, cleanupFlags } from "./cleanup";
+import { RETIRED_TRUST, cleanupFlags, neverUsed } from "./cleanup";
 import { EXPIRING_DAYS, type LibraryRow } from "./facets";
 import { shelfOf } from "./shelves";
 
@@ -67,7 +67,7 @@ export function loadLibraryRows(db: Db): LibraryRow[] {
         lob: r.lob ?? [],
         topic: r.topic ?? [],
         shelf: shelfOf({ content_type: r.type, origin: r.origin, metadata: { shelf: storedShelf } }),
-        cleanup: cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }),
+        cleanup: [...cleanupFlags({ metadata, last_reviewed_at: r.lastReviewed, content_hash }), ...(neverUsed(r) ? (["never_used"] as const) : [])],
         heavy: !!m.heavy_use,
       };
     });

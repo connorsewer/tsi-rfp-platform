@@ -48,6 +48,22 @@ describe("the pictures flag (M13)", () => {
   });
 });
 
+describe("no recorded use (audit L-22)", () => {
+  it("names imported answers with no Responsive use, never ones written here, and holds nothing back", () => {
+    const db = openDb(":memory:");
+    db.insert(S.content_items)
+      .values([
+        { content_type: "atomic_answer", content_text_or_reference: "a", origin: "responsive_export", title: "Unused", content_hash: "a" },
+        { content_type: "atomic_answer", content_text_or_reference: "b", origin: "responsive_export", title: "Used", content_hash: "b", usage_count: 3 },
+        { content_type: "atomic_answer", content_text_or_reference: "c", origin: "manual", title: "Written here", content_hash: "c" },
+      ])
+      .run();
+    const rows = loadLibraryRows(db);
+    expect(titles(filterRows(rows, { cleanup: ["never_used"] }, NOW))).toEqual(["Unused"]);
+    expect(approvalHoldFrom(["never_used"])).toBeNull();
+  });
+});
+
 describe("facts and family flags (D-051)", () => {
   it("flags a facts-check finding until a review after it, and marks a family variant but not its main answer", () => {
     const facts_check = { flags: [{ kind: "d3_certification", verdict: "blocked", claim_text: "ISO 27001 certified", detail: "" }], at: "2026-09-24T01:00:00Z" };

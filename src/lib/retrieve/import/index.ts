@@ -40,9 +40,16 @@ export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
  * written row by row, so peak memory is one entry, not one corpus.
  */
 
+/**
+ * Where the source files live. They default to Connor's Mac; `RFX_DATA_ROOT` and
+ * `RFX_KNOWLEDGE_ROOT` point any other machine (the Railway volume, a teammate's laptop) at its
+ * own copy of the same folders (audit DT-3). Single documents also go in through Library › Add
+ * document (D-089).
+ */
 export const DEMO_DATA_ROOT =
+  process.env.RFX_DATA_ROOT ||
   "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/source/nikki-provided/2026-09-22_onedrive/00 - 2026 RFPs";
-const KNOWLEDGE_ROOT = "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/knowledge";
+const KNOWLEDGE_ROOT = process.env.RFX_KNOWLEDGE_ROOT || "/Users/connorlaughlin/Documents/Claude Cowork/TSI Marketing/knowledge";
 
 export const DEFAULT_PATHS = {
   libraryDoc: `${DEMO_DATA_ROOT}/Library Content Used 3X times used after 7-1-25.docx`,
