@@ -1,5 +1,6 @@
 "use server";
 
+import { acting } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { inArray } from "drizzle-orm";
@@ -20,7 +21,7 @@ export interface GateActionResult {
 export async function recordGateDisposition(rfp_id: string, formData: FormData): Promise<GateActionResult> {
   const gate_id = String(formData.get("gate_id") ?? "");
   const disposition = String(formData.get("final_disposition") ?? "");
-  const decided_by = String(formData.get("decided_by") ?? "");
+  const decided_by = await acting();
   const notes = String(formData.get("notes") ?? "");
 
   if (!GATE_FINAL_DISPOSITION.includes(disposition as GateFinalDisposition)) return { ok: false, message: "Pick a disposition." };
@@ -41,7 +42,7 @@ export async function recordGateDisposition(rfp_id: string, formData: FormData):
  */
 export async function recordSuggestedPasses(rfp_id: string, formData: FormData): Promise<GateActionResult> {
   const gate_ids = [...new Set(formData.getAll("gate_id").map(String).filter(Boolean))];
-  const decided_by = String(formData.get("decided_by") ?? "");
+  const decided_by = await acting();
   const notes = String(formData.get("notes") ?? "");
   if (gate_ids.length === 0) return { ok: false, message: "Pick at least one gate." };
   if (!notes.trim()) return { ok: false, message: "Say what settled them. The rationale stays on every gate with your name." };
@@ -72,7 +73,7 @@ export async function attachArtifactFile(rfp_id: string, formData: FormData): Pr
     rfp_id,
     required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
     content_item_id: String(formData.get("content_item_id") ?? ""),
-    actor_id: String(formData.get("actor_id") ?? ""),
+    actor_id: await acting(),
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;
@@ -83,7 +84,7 @@ export async function markArtifactProvidedAction(rfp_id: string, formData: FormD
   const result = markArtifactProvided(getDb(), {
     rfp_id,
     required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
-    actor_id: String(formData.get("actor_id") ?? ""),
+    actor_id: await acting(),
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;
@@ -93,7 +94,7 @@ export async function clearArtifactAction(rfp_id: string, formData: FormData): P
   const result = clearArtifact(getDb(), {
     rfp_id,
     required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
-    actor_id: String(formData.get("actor_id") ?? ""),
+    actor_id: await acting(),
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;
@@ -105,7 +106,7 @@ export async function attachKeyPersonnelAction(rfp_id: string, formData: FormDat
     rfp_id,
     required_artifact_id: String(formData.get("required_artifact_id") ?? ""),
     content_item_ids: formData.getAll("content_item_id").map(String).filter(Boolean),
-    actor_id: String(formData.get("actor_id") ?? ""),
+    actor_id: await acting(),
   });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return result;

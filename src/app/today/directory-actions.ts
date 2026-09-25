@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { leaversWithWork, nameSubjectPerson, setAway } from "@/lib/people/directory";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { assignQuestionOwners } from "@/lib/write/owners";
 
 /**
@@ -21,7 +21,7 @@ const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const refresh = () => revalidatePath("/", "layout");
 
 export async function setPersonAway(formData: FormData): Promise<DirectoryActionResult> {
-  const r = setAway(getDb(), { person_id: field(formData, "person_id"), until: field(formData, "until") || null, actor_id: DEMO_ACTOR_ID });
+  const r = setAway(getDb(), { person_id: field(formData, "person_id"), until: field(formData, "until") || null, actor_id: (await acting()) });
   if (r.ok) refresh();
   return r;
 }
@@ -37,7 +37,7 @@ export async function nameDirectoryPerson(formData: FormData): Promise<Directory
     line_of_business: field(formData, "line_of_business") || null,
     role,
     person_id,
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
   });
   if (r.ok) refresh();
   return r;
@@ -58,7 +58,7 @@ export async function moveLeaverWork(formData: FormData): Promise<DirectoryActio
       rfp_id,
       scope: { kind: "questions", requirement_ids },
       owner_id: leaver.successor.person_id,
-      actor_id: DEMO_ACTOR_ID,
+      actor_id: (await acting()),
       reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.`,
     });
     if (r.ok) moved += r.changed;

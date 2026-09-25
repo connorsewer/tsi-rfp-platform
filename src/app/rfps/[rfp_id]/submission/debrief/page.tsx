@@ -15,7 +15,7 @@ import { OutcomeForm } from "@/components/submission/forms";
 import * as E from "@/lib/domain/enums";
 import { submitOutcome } from "../actions";
 import { debriefAnswers, latestDebrief } from "@/lib/outcomes/outcomes";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { submitAnswerMark, submitDebrief } from "./actions";
@@ -45,6 +45,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
  * next decision package; the marks feed library ranking.
  */
 export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/submission/debrief">) {
+  const signed = await signedIn();
   const { rfp_id } = await params;
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -52,7 +53,7 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
 
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
-  const me = who(DEMO_ACTOR_ID);
+  const me = who(signed.actorId);
 
   const outcome = latestOutcome(db, rfp_id);
   const debrief = latestDebrief(db, rfp_id);

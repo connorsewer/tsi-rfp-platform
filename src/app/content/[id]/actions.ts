@@ -8,7 +8,7 @@ import { assignContentOwner } from "@/lib/library/owner";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { keepSeparate } from "@/lib/retrieve/refine";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import { acceptSuggestions, editAndApprove, replaceEntry, setEntryTags, setEntryType } from "@/lib/library/entry-acts";
 import type { TagField } from "@/lib/library/bulk-choices";
 import { searchContent } from "@/lib/retrieve/search";
@@ -31,7 +31,7 @@ export async function recordTrustDecision(
   const result = recordTrustDecisionCore(getDb(), {
     content_item_id,
     choice: input.choice,
-    actor_id: DEMO_ACTOR_ID,
+    actor_id: (await acting()),
     note: input.note,
     conditions: input.conditions,
   });
@@ -44,7 +44,7 @@ export async function recordTrustDecision(
 
 /** Owner assignment (content-detail.md). Recorded as the demo actor with the reason, if any. */
 export async function assignOwner(content_item_id: string, input: { owner_id: string | null; reason?: string }): Promise<TrustDecisionActionResult> {
-  const result = assignContentOwner(getDb(), { content_item_id, owner_id: input.owner_id, actor_id: DEMO_ACTOR_ID, reason: input.reason });
+  const result = assignContentOwner(getDb(), { content_item_id, owner_id: input.owner_id, actor_id: (await acting()), reason: input.reason });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/content/${content_item_id}`);
   revalidatePath("/content");
@@ -56,7 +56,7 @@ export async function saveContentEdit(
   content_item_id: string,
   input: { title: string; body: string; note?: string; base_version: number },
 ): Promise<TrustDecisionActionResult> {
-  const result = editContentItem(getDb(), { content_item_id, title: input.title, body: input.body, note: input.note, base_version: input.base_version, actor_id: DEMO_ACTOR_ID });
+  const result = editContentItem(getDb(), { content_item_id, title: input.title, body: input.body, note: input.note, base_version: input.base_version, actor_id: (await acting()) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/content/${content_item_id}`);
   revalidatePath("/content");
@@ -72,7 +72,7 @@ export async function createItemReviewLink(
     target_type: "content_item",
     target_id: content_item_id,
     reviewer_person_id: input.reviewer_person_id,
-    requested_by: DEMO_ACTOR_ID,
+    requested_by: (await acting()),
     requested_action: input.requested_action,
     due_at: endOfDayOrNull(input.due_at),
   });
@@ -83,7 +83,7 @@ export async function createItemReviewLink(
 
 /** D-047: a folded answer is not a duplicate. It goes back into drafting on its own. */
 export async function keepSeparateEntry(content_item_id: string): Promise<{ ok: boolean; message: string }> {
-  const r = await keepSeparate(getDb(), { content_item_id, actor_id: DEMO_ACTOR_ID });
+  const r = await keepSeparate(getDb(), { content_item_id, actor_id: (await acting()) });
   if (!r.ok) return r;
   revalidatePath("/content", "layout");
   return { ok: true, message: "Kept separate. Drafting can use this answer again." };
@@ -99,15 +99,15 @@ function done(content_item_id: string, r: { ok: boolean; message: string }) {
 
 /** Audit L-13: topics or lines of business set on one entry. Recorded; the entry stays where it is in review. */
 export async function setEntryTagsAction(content_item_id: string, input: { field: TagField; values: string[] }): Promise<TrustDecisionActionResult> {
-  return done(content_item_id, setEntryTags(getDb(), { content_item_id, field: input.field, values: input.values, actor_id: DEMO_ACTOR_ID }));
+  return done(content_item_id, setEntryTags(getDb(), { content_item_id, field: input.field, values: input.values, actor_id: (await acting()) }));
 }
 
 export async function setEntryTypeAction(content_item_id: string, content_type: string): Promise<TrustDecisionActionResult> {
-  return done(content_item_id, setEntryType(getDb(), { content_item_id, content_type, actor_id: DEMO_ACTOR_ID }));
+  return done(content_item_id, setEntryType(getDb(), { content_item_id, content_type, actor_id: (await acting()) }));
 }
 
 export async function acceptSuggestionsAction(content_item_id: string): Promise<TrustDecisionActionResult> {
-  return done(content_item_id, acceptSuggestions(getDb(), { content_item_id, actor_id: DEMO_ACTOR_ID }));
+  return done(content_item_id, acceptSuggestions(getDb(), { content_item_id, actor_id: (await acting()) }));
 }
 
 /** Audit L-17: new words on an approved entry, approved in the same act. */
@@ -115,12 +115,12 @@ export async function saveAndApprove(
   content_item_id: string,
   input: { title: string; body: string; note?: string; base_version: number },
 ): Promise<TrustDecisionActionResult> {
-  return done(content_item_id, editAndApprove(getDb(), { content_item_id, ...input, actor_id: DEMO_ACTOR_ID }));
+  return done(content_item_id, editAndApprove(getDb(), { content_item_id, ...input, actor_id: (await acting()) }));
 }
 
 /** Audit L-17: retire the entry as replaced by a newer one. */
 export async function replaceWith(content_item_id: string, input: { replacement_id: string; note?: string }): Promise<TrustDecisionActionResult> {
-  return done(content_item_id, replaceEntry(getDb(), { content_item_id, replacement_id: input.replacement_id, note: input.note, actor_id: DEMO_ACTOR_ID }));
+  return done(content_item_id, replaceEntry(getDb(), { content_item_id, replacement_id: input.replacement_id, note: input.note, actor_id: (await acting()) }));
 }
 
 /** Entries a person can pick as the replacement: words match, still in use, not this one. */
@@ -134,7 +134,7 @@ export async function findEntries(content_item_id: string, query: string): Promi
 
 /** D-072 (audit L-04): settle two entries compared side by side. `a` is the entry the page was opened from. */
 export async function resolvePairAction(a: string, b: string, input: { act: PairAct; merged_text?: string; base_version?: number }): Promise<TrustDecisionActionResult> {
-  const r = await resolvePair(getDb(), { a, b, ...input, actor_id: DEMO_ACTOR_ID });
+  const r = await resolvePair(getDb(), { a, b, ...input, actor_id: (await acting()) });
   if (r.ok) {
     revalidatePath(`/content/${a}`);
     revalidatePath(`/content/${b}`);
