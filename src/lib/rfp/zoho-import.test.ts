@@ -12,7 +12,7 @@ import { inView, lifecycleFacts } from "./portfolio-views";
 import { closeRfp } from "./close";
 import { updateRfpDetails, wallInput } from "./details";
 import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
-import { trackedOnlyRfpIds } from "./zoho-tracked";
+import { trackedOnlyRfpIds } from "./crm-tracked";
 
 const NOW = new Date("2026-09-24T12:00:00Z");
 
@@ -110,7 +110,7 @@ describe("Zoho import", () => {
 
     expect(winRate(db)).toMatchObject({ won: 1, lost: 1, rate: 0.5 });
     const passed = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900003")).get()!;
-    expect(db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, passed.rfp_id)).get()).toMatchObject({ decision: "no_pursue", rationale: "Reason for pass: Financially Inviable. Passed in Zoho." });
+    expect(db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, passed.rfp_id)).get()).toMatchObject({ decision: "no_pursue", rationale: "Reason for pass: Financially Inviable. Passed in the CRM." });
     expect(db.select().from(zoho_rfp_records).all()).toHaveLength(7);
 
     const again = planZohoImport(db, file.rows, file.headers);
@@ -119,6 +119,18 @@ describe("Zoho import", () => {
     expect(db.select().from(rfp_opportunities).all()).toHaveLength(7);
     expect(db.select().from(outcome_records).all()).toHaveLength(2);
     expect(db.select().from(bid_decisions).all()).toHaveLength(6);
+  });
+
+  it("rewrites a decision an import wrote before D-135 instead of adding a second one", async () => {
+    const { db, file } = await imported();
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+    const passed = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900003")).get()!;
+    db.update(bid_decisions).set({ next_action: "Recorded in Zoho" }).where(eq(bid_decisions.rfp_id, passed.rfp_id)).run();
+    const newer = await readZohoExport(await exportFile(ROWS.map((r) => (r["Record Id"] === "900003" ? { ...r, "Reason for Pass": "Services Not Offered" } : r))));
+    applyZohoImport(db, newer.rows, "nikki.parker", newer.headers);
+    const rows = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, passed.rfp_id)).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ next_action: "Recorded in the CRM", rationale: "Reason for pass: Services Not Offered. Passed in the CRM." });
   });
 
   it("follows a newer export, but never overwrites an RFP worked in the app", async () => {

@@ -289,11 +289,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           aside={
             outcome ? (
               outcome.reconciliation_status === "aligned" ? (
-                <span className="text-meta text-gov-supports">Zoho and this record agree</span>
+                <span className="text-meta text-gov-supports">The CRM and this record agree</span>
               ) : outcome.reconciliation_status === "mismatch" ? (
-                <span className="text-meta text-gov-contradicts">Zoho and this record disagree</span>
+                <span className="text-meta text-gov-contradicts">The CRM and this record disagree</span>
               ) : (
-                <span className="text-meta text-muted-foreground">Waiting on Zoho&rsquo;s disposition</span>
+                <span className="text-meta text-muted-foreground">Waiting on the CRM&rsquo;s disposition</span>
               )
             ) : null
           }
@@ -302,7 +302,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <Facts
               rows={[
                 ["Final outcome", label(outcome.final_outcome)],
-                ["Zoho disposition", outcome.deal_status ?? "Not recorded"],
+                ["CRM disposition", outcome.deal_status ?? "Not recorded"],
                 ...(outcome.rfp_disposition ? ([["RFP disposition", outcome.rfp_disposition]] as Array<[string, string]>) : []),
                 ["Confirmed by", outcome.confirmed_by ? `${who(outcome.confirmed_by)}${outcome.confirmed_at ? `, ${formatDateTime(outcome.confirmed_at)}` : ""}` : "Nobody yet"],
                 ...(outcome.outcome_reason ? ([["Why", outcome.outcome_reason]] as Array<[string, string]>) : []),

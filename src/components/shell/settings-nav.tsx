@@ -11,7 +11,7 @@ import { SubNav } from "@/components/tsi/sub-nav";
 export const SETTINGS_VIEWS = [
   { href: "/settings", label: "Team" },
   { href: "/policy", label: "Policy" },
-  { href: "/settings/zoho", label: "Zoho" },
+  { href: "/settings/crm", label: "CRM" },
   { href: "/settings/agents", label: "Agents" },
   { href: "/settings/system", label: "System" },
 ];

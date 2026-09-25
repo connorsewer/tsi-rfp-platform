@@ -28,7 +28,7 @@ export const LOSS_THEME_WORDS: Record<LossTheme, string> = {
  * Which results count, in words. The similar-bids list and the radar's fit line both say it;
  * the rule itself is `countedOutcomes` in outcomes.ts (D-109). Client-safe, like the words above.
  */
-export const COUNTED_OUTCOMES = "Only wins and losses the app and Zoho agree on count, from Debrief or the Zoho import.";
+export const COUNTED_OUTCOMES = "Only wins and losses the app and the CRM agree on count, from Debrief or the CRM import.";
 
 export const LOSS_THEME_ORDER: LossTheme[] = ["price", "incumbent", "experience", "compliance", "approach", "other"];
 

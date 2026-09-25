@@ -33,7 +33,7 @@ export function hoursUntil(iso: string | null, now: Date = new Date()): number |
 /**
  * The eight levels from the spec, in order. A row sits at its most severe level;
  * level 8 is the resting state. Level 7 is never reached in the demo — nothing
- * writes to Zoho or to an external content system, so there is no integration
+ * writes to the CRM or to an external content system, so there is no integration
  * exception to raise. It stays in the list so the order stays the spec's order.
  * `short` is the word that fits the portfolio's priority cell (audit P-02).
  */
@@ -44,7 +44,7 @@ export const PRIORITY_LEVELS = [
   { level: 4, label: "Unresolved gate", short: "Open gate", explain: "At least one requirement gate is still unresolved." },
   { level: 5, label: "Authorization or receipt risk", short: "Submit risk", explain: "Ready to submit or submitted, waiting on authorization or a receipt." },
   { level: 6, label: "Milestone or reviewer delay", short: "Delay", explain: "A milestone is at risk, or an SME question is awaiting a response." },
-  { level: 7, label: "Integration or content exception", short: "Exception", explain: "Not raised in the demo: nothing writes to Zoho or an external content system." },
+  { level: 7, label: "Integration or content exception", short: "Exception", explain: "Not raised in the demo: nothing writes to the CRM or an external content system." },
   { level: 8, label: "Informational", short: "No risk", explain: "No risk signal. Ordered by deadline, then by process order." },
 ] as const;
 

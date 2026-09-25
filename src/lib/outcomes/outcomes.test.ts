@@ -161,7 +161,7 @@ describe("trackRecord and winRate", () => {
 });
 
 describe("the search prior counts what shipped on reconciled bids (gaps review small fix)", () => {
-  it("skips a win Zoho hasn't confirmed, and reads the receipt's versions over the approved ones", () => {
+  it("skips a win the CRM hasn't confirmed, and reads the receipt's versions over the approved ones", () => {
     const db = openDb(":memory:");
     const a = item(db, "A", "text a", "ha");
     const b = item(db, "B", "text b", "hb");

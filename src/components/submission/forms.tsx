@@ -47,8 +47,8 @@ function Text({ id, name, title, help, value, onChange, placeholder, rows = 2 }:
   );
 }
 
-/** Zoho RFP module "Disposition (Won / Lost)" values (Connor's export, 2026-09-23), minus the stray "In Guatemala". */
-const ZOHO_DISPOSITIONS = ["Won", "Lost", "Cancelled", "Pass", "Awaiting Response from Client/Prospect"] as const;
+/** The CRM's "Disposition (Won / Lost)" values (Zoho's RFP module, Connor's export 2026-09-23), minus the stray "In Guatemala". */
+const CRM_DISPOSITIONS = ["Won", "Lost", "Cancelled", "Pass", "Awaiting Response from Client/Prospect"] as const;
 
 
 /**
@@ -281,13 +281,13 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       <Choices legend="Final outcome" name="final_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
-          Zoho disposition <Optional />
+          CRM disposition <Optional />
         </label>
         <ChoiceSelect
           id={`${ids}-deal`}
           value={deal || NOT_SET}
           onValueChange={(v) => setDeal(v === NOT_SET ? "" : v)}
-          options={[{ value: NOT_SET, label: "Not set in Zoho yet" }, ...ZOHO_DISPOSITIONS.map((d) => ({ value: d, label: d }))]}
+          options={[{ value: NOT_SET, label: "Not set in the CRM yet" }, ...CRM_DISPOSITIONS.map((d) => ({ value: d, label: d }))]}
           className="max-w-sm"
         />
       </div>
@@ -311,7 +311,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
       )}
       <Text id={`${ids}-reason`} name="outcome_reason" title={<>{outcome === "lost" ? "More detail" : "Why"} <Optional /></>} value={reason} onChange={setReason} placeholder="Awarded on price and Canadian footprint." />
       <Text id={`${ids}-feedback`} name="client_feedback" title={<>Client feedback <Optional /></>} value={feedback} onChange={setFeedback} placeholder="What the client said in the award letter or debrief call." />
-      <p className={HELP}>The RFP closes when Zoho&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
+      <p className={HELP}>The RFP closes when the CRM&rsquo;s disposition matches the final outcome. If they disagree, it&rsquo;s filed as a mismatch for a person to resolve.</p>
       <ActFooter act="Record outcome" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -361,7 +361,7 @@ export function ResolveMismatchForm({
       }}
     >
       <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
-        Zoho says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
+        The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Pick the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor; the disposition was entered early." />

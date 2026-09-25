@@ -7,11 +7,11 @@ import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } 
 /**
  * The RFP's own details, edited by a person from the header: name, issuer, solicitation
  * number, line of business, entity, the due date and its zone, and the questions deadline.
- * Extraction and the Zoho import fill these first; this is where someone fixes them. Once
- * edited, the RFP counts as the app's, so a Zoho re-import only fills what is still blank.
+ * Extraction and the CRM import fill these first; this is where someone fixes them. Once
+ * edited, the RFP counts as the app's, so a CRM re-import only fills what is still blank.
  *
  * Audit AE-2 (gap 11): account type, estimated values, strategic value, complexity, service
- * scope, proposal writers and submission method came only from Zoho; they are edited here the
+ * scope, proposal writers and submission method came only from the CRM; they are edited here the
  * same way. Each is optional in the input: left out, it stays as it is.
  */
 
@@ -26,7 +26,7 @@ export interface RfpDetailsInput {
   submission_deadline: string;
   submission_timezone: string;
   questions_deadline: string;
-  /** Set-aside M15: Zoho's RFP Type. Blank clears it; left out, it stays as it is. */
+  /** Set-aside M15: the CRM's RFP Type. Blank clears it; left out, it stays as it is. */
   rfx_type?: string;
   /** ACCOUNT_TYPE. Left out, it stays as it is; so does every field below. */
   account_type?: string;
@@ -129,7 +129,7 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     ...(writers === undefined ? {} : { proposal_writer_ids: writers }),
     ...(methods === undefined ? {} : { submission_method: methods }),
   };
-  // A value a person typed is theirs, so the tier's evidence stops calling it Zoho's.
+  // A value a person typed is theirs, so the tier's evidence stops calling it the CRM's.
   const valueChanged = (annual !== undefined && annual !== rfp.estimated_annual_value_usd) || (total !== undefined && total !== rfp.estimated_total_value_usd);
   if (valueChanged) {
     const a = annual === undefined ? rfp.estimated_annual_value_usd : annual;

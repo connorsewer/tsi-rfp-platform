@@ -549,9 +549,9 @@ export interface ConvertToRfpInput {
   rfp_name: string;
   issuer_name: string;
   line_of_business: (typeof E.LINE_OF_BUSINESS)[number];
-  /** D-041. Zoho's Entity; derived from the line when not given. */
+  /** D-041. The CRM's Entity; derived from the line when not given. */
   entity?: (typeof E.ENTITY)[number];
-  /** Set-aside M15. Zoho's RFP Type; the intake read's when not given. */
+  /** Set-aside M15. The CRM's RFP Type; the intake read's when not given. */
   rfx_type?: E.RfxType | null;
   solicitation_number?: string | null;
   /** AI plan 3.5: the due day the person kept from intake's read, "2026-10-14", stored as the end of that day on TSI's clock until extraction reads the exact time. */
