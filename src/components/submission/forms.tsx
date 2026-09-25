@@ -9,13 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { LossTheme } from "@/lib/outcomes/lessons";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER, reasonWithThemes } from "@/lib/outcomes/loss-themes";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 type Submit = (rfp_id: string, formData: FormData) => Promise<ActResult>;
 
 /** The "not set" row of a pick list; the ui Select shows an empty value as its placeholder. */
 const NOT_SET = "__not_set";
 
-const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground";
 
 /** A radio row per option, nothing checked until a person picks (DESIGN.md "Don't preselect the human choice"). */
 function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }: { legend: string; name: string; options: readonly string[]; value: string; onChange: (v: string) => void; suggested?: string | null; cols?: 2 | 3 }) {
@@ -27,7 +27,7 @@ function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }
           <label key={o} className={choiceClass(value === o)}>
             <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={RADIO} />
             <span className="truncate">{label(o)}</span>
-            {o === suggested && <span className={SUGGESTED}>suggested</span>}
+            {o === suggested && <SuggestedTag />}
           </label>
         ))}
       </div>

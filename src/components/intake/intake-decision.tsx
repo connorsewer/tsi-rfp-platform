@@ -17,8 +17,8 @@ import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view"
 import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
-const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs font-normal whitespace-nowrap text-muted-foreground";
 
 export interface IntakeDecisionActions {
   review: (formData: FormData) => Promise<ActionResult>;
@@ -153,7 +153,7 @@ export function IntakeDecisionFields({
   people: PersonChoice[];
   keys?: boolean;
 }) {
-  const tag = (on: boolean) => on && <span className={SUGGESTED}>suggested</span>;
+  const tag = (on: boolean) => on && <SuggestedTag />;
   return (
     <>
       <fieldset>

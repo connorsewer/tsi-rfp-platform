@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SUPPORT_TIER } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 /** Backlog M19: what the picked tier buys, in one line (the full list is TIER_DELIVERABLES in lib/decide/tier.ts). */
 const TIER_SUMMARY: Record<string, string> = {
@@ -15,7 +16,6 @@ const TIER_SUMMARY: Record<string, string> = {
   automated: "An asynchronous kickoff, lead oversight only, and template design.",
 };
 
-const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground";
 
 /**
  * AI plan 3.5: "Confirm tier and plan", one act where there were two (decide.md "Assign tier"
@@ -87,7 +87,7 @@ export function ConfirmTierPlanForm({
             <label key={t} className={choiceClass(tier === t)}>
               <input type="radio" name={`${ids}-tier`} value={t} checked={tier === t} onChange={() => setTier(t)} className={RADIO} />
               <span className="truncate">{label(t)}</span>
-              {t === recommendedTier && <span className={SUGGESTED}>suggested</span>}
+              {t === recommendedTier && <SuggestedTag />}
             </label>
           ))}
         </div>
