@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
-import { openActs, type Act } from "@/lib/today/acts";
+import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
@@ -17,7 +17,7 @@ export interface RailCounts {
 const NOT_LIVE = [...DONE_STATES];
 
 /** `acts` is the request's own Today list when the caller already has it (audit T-07). */
-export function railCounts(db: Db, actorId: string, now: Date = new Date(), acts?: Act[]): RailCounts {
+export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[]): RailCounts {
   const one = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const notLive = sql.join(NOT_LIVE.map((s) => sql`${s}`), sql`, `);
   return {

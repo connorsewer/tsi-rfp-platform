@@ -2,7 +2,7 @@ import { getDb } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { docxResponse } from "@/lib/export/download";
 import { libraryWorkingCopy } from "@/lib/export/word";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { actorId } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/content/[id]/wo
         correlation_id: `content-edit-${id}`,
         event_type: "export.word_downloaded",
         actor_type: "user",
-        actor_id: DEMO_ACTOR_ID,
+        actor_id: (await actorId()),
         related_object_type: "content_item",
         related_object_id: id,
         metadata: { copy: "working", file_name: copy.file_name },

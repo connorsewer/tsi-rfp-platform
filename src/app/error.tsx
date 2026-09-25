@@ -13,6 +13,26 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
     console.error(error);
   }, [error]);
 
+  // D-089. A viewer's change is refused on the server, and some acts land here when it is.
+  if (typeof document !== "undefined" && document.body.dataset.role === "viewer") {
+    return (
+      <PageFrame width="pane">
+        <EmptyState
+          variant="panel"
+          icon={<TriangleAlert aria-hidden />}
+          as="h1"
+          title={<>That didn&rsquo;t go through</>}
+          body={<span role="alert">Your role can see everything but not change it, so a change stops here. If you weren&rsquo;t changing anything, go back and try again.</span>}
+          action={
+            <Button type="button" onClick={() => retry()}>
+              Back to the page
+            </Button>
+          }
+        />
+      </PageFrame>
+    );
+  }
+
   return (
     <PageFrame width="pane">
       <EmptyState

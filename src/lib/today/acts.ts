@@ -21,7 +21,7 @@ import {
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";
@@ -126,6 +126,12 @@ export interface Act {
   waitingOn?: { name: string; status: string };
   /** Set when a running job owns the data behind this act ("Extraction running, 40%"). */
   running?: string | null;
+  /**
+   * Audit T-06. Today's "Mine": the person leads or owns the RFP, the act is theirs alone (their
+   * questions, an agent's ask for them, their library entries), or it is the keeper's upkeep and they
+   * are a keeper.
+   */
+  mine?: boolean;
 }
 
 export interface DoneAct {
@@ -234,7 +240,20 @@ export function compareActs(a: Act, b: Act): number {
 
 type Draft = Omit<Act, "group" | "dueText" | "dueNow"> & { group?: ActGroup };
 
-export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[] {
+/**
+ * D-089. Whose queue this is: the ids a person goes by (their `first.last` actor id and their
+ * People row), and whether they keep the library and directory (a super admin). A bare actor id
+ * reads as before: the team queue keeps, anyone else doesn't.
+ */
+export interface Viewer {
+  ids: string[];
+  keeper: boolean;
+}
+export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
+
+export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
+  const viewer = asViewer(who);
+  const isMe = (id: string | null | undefined) => !!id && viewer.ids.includes(id);
   const drafts: Draft[] = [];
   const today = startOfDay(now).getTime();
 
@@ -470,7 +489,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
       const mine = db
         .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
         .from(requirements)
-        .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"), eq(requirements.proposed_domain_owner_id, actorId)))
+        .where(and(eq(requirements.rfp_id, rfp.rfp_id), eq(requirements.kind, "question"), inArray(requirements.proposed_domain_owner_id, viewer.ids)))
         .orderBy(asc(requirements.ordinal))
         .all()
         .filter((q) => {
@@ -616,10 +635,10 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
         id: `sign_off_final_qa:${rfp.rfp_id}`,
         kind: "sign_off_final_qa",
         title: "Sign off final QA",
-        objectLabel: `${short} · ${qa.started_by ? `started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
+        objectLabel: `${short} · ${qa.started_by ? `started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${qa.started_by === actorId ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission can't be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
         href: `${root}/submission#s-final-qa`,
         stage: "Submit › Checklist",
         formKind: "stage_form",
@@ -676,7 +695,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
           priority: "authorization",
         });
       } else if (q.status === "awaiting_response" || q.status === "overdue") {
-        const byYou = q.dispatch_approved_by === actorId;
+        const byYou = isMe(q.dispatch_approved_by);
         const approver = byYou ? "you" : actorName(q.dispatch_approved_by, roster);
         drafts.push({
           ...base,
@@ -722,31 +741,31 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   }
 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
-  const libraryAct = libraryReview(db, actorId);
+  const libraryAct = libraryReview(db, viewer);
   if (libraryAct) drafts.push(libraryAct);
 
   // recheck_library (D-023): approved answers due for their periodic recheck, in one act.
-  const recheck = recheckLibrary(db, actorId, now);
+  const recheck = recheckLibrary(db, viewer, now);
   if (recheck) drafts.push(recheck);
 
   // source_changed (D-029): open answers whose cited library text changed, in one act.
-  const changed = sourceChangedAct(db, actorId);
+  const changed = sourceChangedAct(db, viewer);
   if (changed) drafts.push(changed);
 
   // expert_verdicts (D-071): what experts said through review links, waiting for a trust decision.
-  const verdicts = expertVerdictsAct(db, actorId);
+  const verdicts = expertVerdictsAct(db, viewer);
   if (verdicts) drafts.push(verdicts);
 
   // renew_documents (D-021): one act for every file that expires soon or has, never one per file.
-  const renewAct = renewDocuments(db, actorId, now);
+  const renewAct = renewDocuments(db, viewer, now);
   if (renewAct) drafts.push(renewAct);
 
   // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
-  const gapsAct = actorId === DEMO_ACTOR_ID ? directoryGapsAct(db) : null;
+  const gapsAct = viewer.keeper ? directoryGapsAct(db) : null;
   if (gapsAct) drafts.push(gapsAct);
 
   // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
-  const fresh = actorId === DEMO_ACTOR_ID ? freshnessChecks(db) : [];
+  const fresh = viewer.keeper ? freshnessChecks(db) : [];
   if (fresh.length) {
     const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
     drafts.push({
@@ -768,7 +787,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   }
 
   // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
-  for (const r of openRequestViews(db).filter((x) => x.on_behalf_of === actorId)) {
+  for (const r of openRequestViews(db).filter((x) => isMe(x.on_behalf_of))) {
     drafts.push({
       id: `agent_request:${r.request_id}`,
       kind: "agent_request",
@@ -786,8 +805,16 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     });
   }
 
+  // "Mine": the RFP's lead or owner, the person's own acts (marked where they're made), or the keeper's upkeep.
+  const leads = new Map(rfps.map((r) => [r.rfp_id, isMe(r.rfp_lead_id) || isMe(r.opportunity_owner_id)] as const));
+  const personal = new Set<ActKind>(["draft_assigned", "agent_request"]);
   return drafts
-    .map((d): Act => ({ ...d, group: d.group ?? groupFor(d.dueAt, now), ...dueTextFor(d.dueAt, d.dueLabel, now) }))
+    .map((d): Act => ({
+      ...d,
+      mine: d.mine ?? (personal.has(d.kind) || (d.rfpId ? (leads.get(d.rfpId) ?? false) : viewer.keeper || d.id.endsWith(`:${viewer.ids[0]}`))),
+      group: d.group ?? groupFor(d.dueAt, now),
+      ...dueTextFor(d.dueAt, d.dueLabel, now),
+    }))
     .sort(compareActs);
 }
 
@@ -845,14 +872,14 @@ export const REVIEWED = ["approved_trusted", "approved_with_conditions", "refere
  */
 export const TOP100_POOL = sql`trust_status not in ('archived', 'rejected', 'superseded') and json_extract(metadata, '$.refine.duplicate_of') is null`;
 
-function libraryReview(db: Db, actorId: string): Draft | null {
+function libraryReview(db: Db, viewer: Viewer): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   const waiting = n(sql`select count(*) as n from content_items where trust_status = 'review_needed'`);
   const reviewed = sql.join(REVIEWED.map((s) => sql`${s}`), sql`, `);
   // Audit T-05: library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
   // No custodian role exists yet; in the demo the RFP lead holds the library.
-  if (actorId === DEMO_ACTOR_ID) {
+  if (viewer.keeper) {
     const top = n(sql`select count(*) as n from (select content_item_id from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100)`);
     const done = n(sql`select count(*) as n from (select trust_status from content_items where ${TOP100_POOL} order by coalesce(usage_count, 0) desc limit 100) where trust_status in (${reviewed})`);
     if (top > 0 && done < top) {
@@ -874,10 +901,11 @@ function libraryReview(db: Db, actorId: string): Draft | null {
       };
     }
   }
-  const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id = ${actorId}`);
+  const owners = sql.join(viewer.ids.map((id) => sql`${id}`), sql`, `);
+  const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id in (${owners})`);
   if (mine === 0) return null;
   return {
-    id: `library_review:${actorId}`,
+    id: `library_review:${viewer.ids[0]}`,
     kind: "library_review",
     title: `Review ${count(mine, "library item")}`,
     objectLabel: `Library · you own ${mine === 1 ? "it" : "them"}`,
@@ -899,16 +927,16 @@ function libraryReview(db: Db, actorId: string): Draft | null {
  * area's cadence. The library holder gets every one; anyone else gets the ones they own or
  * cover. It resolves in place with the library review form: approving again restamps the date.
  */
-function recheckLibrary(db: Db, actorId: string, now: Date): Draft | null {
+function recheckLibrary(db: Db, viewer: Viewer, now: Date): Draft | null {
   const all = rechecksDue(db, now);
-  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((i) => i.owner_id === actorId);
+  const items = viewer.keeper ? all : all.filter((i) => !!i.owner_id && viewer.ids.includes(i.owner_id));
   if (items.length === 0) return null;
   const flagged = items.filter((i) => i.why).length;
   const overdue = items.filter((i) => i.overdue && !i.why).length;
   const soon = items.length - flagged - overdue;
   const parts = [flagged && `${flagged} flagged`, overdue && `${overdue} past due`, soon && `${soon} due within ${policy.library.review_due_window_days.value} days`].filter(Boolean);
   return {
-    id: actorId === DEMO_ACTOR_ID ? "recheck_library:library" : `recheck_library:${actorId}`,
+    id: viewer.keeper ? "recheck_library:library" : `recheck_library:${viewer.ids[0]}`,
     kind: "recheck_library",
     title: `Recheck ${count(items.length, "library answer")}`,
     objectLabel: `Library · ${parts.join(", ")}`,
@@ -936,14 +964,14 @@ function shortNameOf(db: Db, rfp_id: string): string | null {
   return rfp ? rfpShortName(rfp) : null;
 }
 
-function sourceChangedAct(db: Db, actorId: string): Draft | null {
+function sourceChangedAct(db: Db, viewer: Viewer): Draft | null {
   const all = sourceChanges(db);
-  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((c) => c.owner_id === actorId);
+  const items = viewer.keeper ? all : all.filter((c) => !!c.owner_id && viewer.ids.includes(c.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const rfps = new Set(items.map((c) => c.rfp_id)).size;
   return {
-    id: actorId === DEMO_ACTOR_ID ? "source_changed:library" : `source_changed:${actorId}`,
+    id: viewer.keeper ? "source_changed:library" : `source_changed:${viewer.ids[0]}`,
     kind: "source_changed",
     title: items.every((c) => c.kind === "retired")
       ? `Redraft ${count(items.length, "answer")} whose library sources were archived`
@@ -969,14 +997,14 @@ function sourceChangedAct(db: Db, actorId: string): Draft | null {
  * One act for every verdict still waiting on that decision; it opens the oldest one's trust
  * sheet with the verdict filled in, and recording any decision on the entry closes it.
  */
-function expertVerdictsAct(db: Db, actorId: string): Draft | null {
+function expertVerdictsAct(db: Db, viewer: Viewer): Draft | null {
   const all = verdictsToConfirm(db);
-  const items = actorId === DEMO_ACTOR_ID ? all : all.filter((v) => v.owner_id === actorId);
+  const items = viewer.keeper ? all : all.filter((v) => !!v.owner_id && viewer.ids.includes(v.owner_id));
   if (items.length === 0) return null;
   const first = items[0];
   const people = [...new Set(items.map((v) => v.reviewer))];
   return {
-    id: actorId === DEMO_ACTOR_ID ? "expert_verdicts:library" : `expert_verdicts:${actorId}`,
+    id: viewer.keeper ? "expert_verdicts:library" : `expert_verdicts:${viewer.ids[0]}`,
     kind: "expert_verdicts",
     title: items.length === 1 ? `Confirm ${first.reviewer}'s review` : `Confirm ${items.length} expert reviews`,
     objectLabel: items.length === 1 ? `Library · ${first.title}` : `Library · from ${people.length <= 2 ? people.join(" and ") : `${people.slice(0, 2).join(", ")} and ${people.length - 2} more`}`,
@@ -998,16 +1026,16 @@ function expertVerdictsAct(db: Db, actorId: string): Draft | null {
  * or within the Expiring window. The library holder gets all of them in one act; an owner
  * gets only theirs. Loading the renewed file supersedes the old one, which closes the act.
  */
-function renewDocuments(db: Db, actorId: string, now: Date): Draft | null {
+function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
   const all = documentsToRenew(db, now);
-  const docs = actorId === DEMO_ACTOR_ID ? all : all.filter((d) => d.owner_id === actorId);
+  const docs = viewer.keeper ? all : all.filter((d) => !!d.owner_id && viewer.ids.includes(d.owner_id));
   if (docs.length === 0) return null;
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
   const expiring = docs.length - expired;
   const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
   return {
-    id: actorId === DEMO_ACTOR_ID ? "renew_documents:library" : `renew_documents:${actorId}`,
+    id: viewer.keeper ? "renew_documents:library" : `renew_documents:${viewer.ids[0]}`,
     kind: "renew_documents",
     title: `Renew ${count(docs.length, "document")}`,
     objectLabel: `Library · ${expired ? `${expired} expired` : "expiring"}${expiring && expired ? `, ${expiring} expiring` : ""}`,
