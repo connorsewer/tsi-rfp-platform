@@ -19,12 +19,12 @@ import { cn } from "@/lib/utils";
 const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
 const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 
-/** `library`: D-085, the library answers that state the fact, and how many of them disagree. `steward`: D-100, who keeps it true. */
+/** `library`: D-085, the library answers that state the fact, and how many of them disagree. `steward`: D-101, who keeps it true. */
 export type RegistryRow = RegistryViewRow & { proof: Proof; used: FactUse[]; library?: FactLinkCount; steward: Stewardship };
 
 const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No owner", current: "Checked" };
 
-/** D-100: when the owner last said it holds, or since when a check is due. */
+/** D-101: when the owner last said it holds, or since when a check is due. */
 function checkLine(s: Stewardship): { text: string; due: boolean } {
   if (s.state === "current") return { text: `Checked ${monthDay(s.checked_at!)}`, due: false };
   if (!s.due_at) return { text: "Never checked", due: s.state === "due" };
@@ -76,7 +76,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
 
   const q = (p.q ?? "").toLowerCase().trim();
   // Audit W-16: inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
-  // D-100: a check filter asks about the whole registry, not only this RFP's facts.
+  // D-101: a check filter asks about the whole registry, not only this RFP's facts.
   const usedHere = !!rfpId && p.used !== "all" && !p.check && rows.some((r) => r.used.length > 0);
   const shown = rows.filter(
     (r) => (!p.proof || r.proof.kind === p.proof) && (!p.check || r.steward.state === p.check) && (!usedHere || r.used.length > 0) && (!q || r.label.toLowerCase().includes(q) || r.value_text.toLowerCase().includes(q)),

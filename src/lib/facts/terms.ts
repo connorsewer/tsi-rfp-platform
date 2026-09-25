@@ -1,5 +1,5 @@
 /**
- * D-100. The registry's stewardship terms, client-safe: the page and the drawer read them too.
+ * D-101. The registry's stewardship terms, client-safe: the page and the drawer read them too.
  */
 
 /** The source an in-app fact carries, so the import and the page can tell it from a KB row. */

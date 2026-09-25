@@ -269,7 +269,7 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
 }
 
 /**
- * D-100. A fact just added from figures the library states (facts/proposals.ts): each answer found
+ * D-101. A fact just added from figures the library states (facts/proposals.ts): each answer found
  * stating it is read against it at once, with no model call, where the facts check has read the
  * answer's current text. Its amber "not in the registry" flag for those words becomes green or
  * red, and a link. An answer the check never read links when it is.

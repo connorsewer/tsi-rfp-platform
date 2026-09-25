@@ -20,7 +20,7 @@ function seed() {
   return { db, add, nikki, joana };
 }
 
-describe("fact stewardship (D-100)", () => {
+describe("fact stewardship (D-101)", () => {
   it("a fact with no owner is unowned; owned and dated, it falls due after its review period", () => {
     const { db, nikki } = seed();
     const now = Date.parse("2026-09-25T00:00:00Z");
@@ -68,7 +68,7 @@ describe("fact stewardship (D-100)", () => {
   });
 });
 
-describe("fact proposals from the library (D-100)", () => {
+describe("fact proposals from the library (D-101)", () => {
   it("names what a figure counts, and skips noise", () => {
     const key = (t: string) => mentionKey(t, extractNumbers(t)[0]);
     expect(key("We employ 4,900 employees")).toBe("employee");

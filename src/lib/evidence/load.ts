@@ -121,7 +121,7 @@ export interface FactEvidence {
   source_label: string;
   supersedes: { fact_id: string; value_text: string } | null;
   superseded_by: { fact_id: string; value_text: string } | null;
-  /** D-100. Who keeps it true and when it was last said to be. */
+  /** D-101. Who keeps it true and when it was last said to be. */
   steward: Stewardship;
   /** The directory, for picking an owner. People who left are not offered. */
   people: Array<{ person_id: string; name: string }>;

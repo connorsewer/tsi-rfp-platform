@@ -86,7 +86,7 @@ export interface LibraryHealth {
   lastImportAt: string | null;
   /** D-042: unowned entries the SME map suggests an owner for. Set by the page (owner-suggest.ts). */
   suggestedOwners?: number;
-  /** D-100: registry facts due for their owner's check, or with no owner. Set by the page (facts/stewardship.ts). */
+  /** D-101: registry facts due for their owner's check, or with no owner. Set by the page (facts/stewardship.ts). */
   factsToCheck?: number;
 }
 

@@ -17,7 +17,8 @@ import type { CitedClaim } from "@/lib/domain/source-reference";
 import { retrieveForRequirement } from "@/lib/retrieve/retrieve";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
 import { policy } from "@/config/policy";
-import { frozenSourcesFor, sourceNotes, sourceStanding } from "./sources";
+import { sourceNotes } from "./source-notes";
+import { frozenSourcesFor, sourceStanding } from "./sources";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 

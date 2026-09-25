@@ -19,7 +19,7 @@ function seed() {
   return { db, add, a, b };
 }
 
-describe("weekly library sweep (D-100)", () => {
+describe("weekly library sweep (D-101)", () => {
   it("puts back in step what drifted without a person, and counts what needs one", () => {
     const { db, add, a, b } = seed();
     const client = rawClient(db);

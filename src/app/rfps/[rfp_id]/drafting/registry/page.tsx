@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * docs/ui/pages/write-registry.md (WO-UI-25). Write › Facts registry, under /drafting until
- * the Wave 2 route move (WO-UI-21). D-100: each fact has an owner and a date it was last said
+ * the Wave 2 route move (WO-UI-21). D-101: each fact has an owner and a date it was last said
  * to hold, and the library proposes the facts it states that the registry doesn't hold yet.
  */
 export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rfp_id]/drafting/registry">) {

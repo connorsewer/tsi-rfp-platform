@@ -19,7 +19,7 @@ const TD = "border-b border-border px-(--cell-px) py-1.5 align-top";
 type Result = { ok: boolean; message: string; admin?: true };
 
 /**
- * D-100. Facts the library states often that the registry doesn't hold, from the model-free read
+ * D-101. Facts the library states often that the registry doesn't hold, from the model-free read
  * in lib/facts/proposals.ts. A person adds one with the value they vouch for, or dismisses it.
  * The values the answers give are shown, never taken as the fact.
  */

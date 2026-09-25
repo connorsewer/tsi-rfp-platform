@@ -55,7 +55,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   );
 }
 
-/** D-100: facts that need a person, for the health line's link to Library › Facts. */
+/** D-101: facts that need a person, for the health line's link to Library › Facts. */
 function factsToCheck(db: ReturnType<typeof getDb>): number {
   const c = stewardCounts(db);
   return c.due + c.unowned;

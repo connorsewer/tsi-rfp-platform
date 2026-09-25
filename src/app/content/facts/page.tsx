@@ -12,7 +12,7 @@ export const metadata = { title: "Facts · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * D-100. The facts registry for the whole library: every fact, who keeps it true, when it was
+ * D-101. The facts registry for the whole library: every fact, who keeps it true, when it was
  * last said to hold, and the facts the library states that the registry doesn't hold yet. The
  * RFP's Write › Facts registry tab is the same table, opened on that RFP's facts.
  */

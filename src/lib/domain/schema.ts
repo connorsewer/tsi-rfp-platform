@@ -591,7 +591,7 @@ export const facts_registry = sqliteTable("facts_registry", {
 });
 
 /**
- * D-100. Who keeps each registry fact true, and when they last said it still is. Kept apart from
+ * D-101. Who keeps each registry fact true, and when they last said it still is. Kept apart from
  * `facts_registry` because the import rewrites registry rows from the KB and must not wipe this.
  */
 export const fact_stewardship = sqliteTable("fact_stewardship", {

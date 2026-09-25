@@ -10,7 +10,7 @@ import { proseText } from "@/lib/text/rich";
 import { addFact, type FactActResult } from "./stewardship";
 
 /**
- * D-100. The registry grows from what the library already says. Model-free: every figure an
+ * D-101. The registry grows from what the library already says. Model-free: every figure an
  * answer in use states is read with the number check's own reader (governance/numbers.ts), and
  * figures no registry fact covers are grouped by what they count ("employees", "% uptime").
  * A group stated in several answers is a fact someone should own: the page proposes it, with the

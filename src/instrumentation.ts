@@ -17,7 +17,7 @@ export async function register() {
   }
 }
 
-/** D-100. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
+/** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
 function scheduleSweep(maybeSweep: () => import("@/lib/retrieve/sweep").SweepReport | null) {
   if (process.env.LIBRARY_SWEEP === "off") return;
   const tick = () => {

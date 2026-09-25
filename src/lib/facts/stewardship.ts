@@ -7,7 +7,7 @@ import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
 
 /**
- * D-100. Every registry fact has a person who keeps it true and a date they last said it still
+ * D-101. Every registry fact has a person who keeps it true and a date they last said it still
  * is. A fact nobody has confirmed within its review period is due; the weekly sweep counts them
  * and the registry shows them first. Facts people add here (source "app") live beside the KB's
  * rows: the import rewrites KB rows by id and never touches these, or this table.

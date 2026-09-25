@@ -22,7 +22,7 @@ const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underli
 const NOBODY = "__none";
 
 /**
- * D-100. The fact drawer's stewardship: who keeps the fact true, when they last said it still
+ * D-101. The fact drawer's stewardship: who keeps the fact true, when they last said it still
  * is, and the acts that keep it so. A fact added in the app also takes a new value here.
  */
 export function FactSteward({ data }: { data: FactEvidence }) {

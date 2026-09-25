@@ -8,7 +8,7 @@ import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { adminRefusal } from "@/lib/shell/admin-gate";
 
 /**
- * D-100. Keeping the registry true: who owns each fact, the owner saying it still holds, a new
+ * D-101. Keeping the registry true: who owns each fact, the owner saying it still holds, a new
  * value for a fact added here, and facts added from what the library states. Super-admin edits:
  * the number check reads these values in every answer.
  */

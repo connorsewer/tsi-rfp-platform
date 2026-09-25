@@ -7,7 +7,8 @@ import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
 import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
 import type { RetrieveGateway } from "@/lib/retrieve/retrieve";
-import { frozenSlice, sourceNotes, sourceStanding } from "@/lib/draft/sources";
+import { sourceNotes } from "@/lib/draft/source-notes";
+import { frozenSlice, sourceStanding } from "@/lib/draft/sources";
 
 /**
  * Audit A-01 (D-065). Search and ask: a question in plain words, answered from the library the
