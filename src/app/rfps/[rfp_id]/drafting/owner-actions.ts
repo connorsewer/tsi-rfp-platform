@@ -4,7 +4,8 @@ import { count } from "@/lib/format/count";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import type { Me } from "@/lib/auth/accounts";
+import { acting, me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { gateway } from "@/lib/ai-gateway/index";
 import { assignQuestionOwners, type OwnerScope } from "@/lib/write/owners";
@@ -21,19 +22,19 @@ function refresh(rfp_id: string) {
   revalidatePath("/today");
 }
 
-function nameOf(owner_id: string | null): string {
+function nameOf(owner_id: string | null, who: Me): string {
   if (!owner_id) return "nobody";
   const roster = new Map(getDb().select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
-  return owner_id === DEMO_ACTOR_ID ? "you" : actorName(owner_id, roster);
+  return owner_id === who.actorId || owner_id === who.personId ? "you" : actorName(owner_id, roster);
 }
 
-function assign(rfp_id: string, scope: OwnerScope, owner_id: string | null, reason?: string): OwnerActionResult {
-  const result = assignQuestionOwners(getDb(), { rfp_id, scope, owner_id, actor_id: DEMO_ACTOR_ID, reason });
+async function assign(rfp_id: string, scope: OwnerScope, owner_id: string | null, reason?: string): Promise<OwnerActionResult> {
+  const result = assignQuestionOwners(getDb(), { rfp_id, scope, owner_id, actor_id: await acting(), reason });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   const what = scope.kind === "questions" && result.changed === 1 ? "this question" : count(result.changed, "question");
   const kept = result.unchanged ? ` ${count(result.unchanged, "question")} already had that owner.` : "";
-  return { ok: true, message: owner_id ? `Assigned ${what} to ${nameOf(owner_id)}.${kept}` : `Cleared the owner of ${what}.` };
+  return { ok: true, message: owner_id ? `Assigned ${what} to ${nameOf(owner_id, await me())}.${kept}` : `Cleared the owner of ${what}.` };
 }
 
 /** The owner picker on the selected answer. */

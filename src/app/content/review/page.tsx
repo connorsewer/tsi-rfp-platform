@@ -11,7 +11,7 @@ import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { REVIEW_VIEWS, REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "@/lib/library/review-queue";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
@@ -33,6 +33,7 @@ const WINDOW = 60;
  * toast carries Undo. J and K move through the queue; 1 to 6 pick a decision.
  */
 export default async function ReviewPage({ searchParams }: PageProps<"/content/review">) {
+  const signed = await me();
   const sp = await searchParams;
   const view = isReviewView(sp.v) ? sp.v : "all";
   const db = getDb();
@@ -157,7 +158,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
               id={item.content_item_id}
               title={item.title}
               nextHref={next ? href(next) : null}
-              actorName={actorName(DEMO_ACTOR_ID)}
+              actorName={signed.name}
               record={recordReview}
             />
           </div>

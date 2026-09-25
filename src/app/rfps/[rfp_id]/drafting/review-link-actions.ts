@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { endOfDayOrNull } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
 import { createReviewRequest, revokeReviewRequest } from "@/lib/review/review-links";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 
 export interface ReviewLinkActionResult {
   ok: boolean;
@@ -25,7 +25,7 @@ export async function createReviewLink(
     target_type: "response_item",
     target_id: response_item_id,
     reviewer_person_id: input.reviewer_person_id,
-    requested_by: DEMO_ACTOR_ID,
+    requested_by: (await acting()),
     requested_action: input.requested_action,
     due_at: due,
   });
@@ -35,7 +35,7 @@ export async function createReviewLink(
 }
 
 export async function withdrawReviewLink(rfp_id: string, review_id: string): Promise<ReviewLinkActionResult> {
-  const result = revokeReviewRequest(getDb(), { review_id, actor_id: DEMO_ACTOR_ID });
+  const result = revokeReviewRequest(getDb(), { review_id, actor_id: (await acting()) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/rfps/${rfp_id}/review`);
   return { ok: true, message: result.message };

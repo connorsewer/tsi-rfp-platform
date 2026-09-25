@@ -1,9 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
-import { cache } from "react";
 import { rfpShortName } from "@/components/rfp/short-name";
-import { getDb, type Db } from "@/lib/domain/db";
+import type { Db } from "@/lib/domain/db";
 import { content_items, jobs, rfp_opportunities } from "@/lib/domain/schema";
-import { openActs, type Act } from "@/lib/today/acts";
+import type { Act, Viewer } from "@/lib/today/acts";
 import { railCounts, type RailCounts } from "./counts";
 import { isDemoMode } from "./demo";
 
@@ -23,10 +22,7 @@ export interface ShellState {
   demo: boolean;
 }
 
-/** Audit T-07. One Today computation per request: the layout's rail count and the Today page share it. */
-export const requestActs = cache((actorId: string): Act[] => openActs(getDb(), actorId));
-
-export function shellState(db: Db, path: string, actorId: string, acts?: Act[]): ShellState {
+export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[]): ShellState {
   const rfpId = /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
   const itemId = /^\/content\/([0-9a-f-]{36})/.exec(path)?.[1] ?? null;
   const rfp = rfpId ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get() : undefined;

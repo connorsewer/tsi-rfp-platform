@@ -1,8 +1,7 @@
 import { RequirementsView } from "@/components/extract/requirements-view";
 import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
-import { actorName } from "@/lib/shell/people";
+import { me } from "@/lib/shell/me";
 import { readLibraryCoverage, recordGateDisposition, recordSuggestedPasses } from "./actions";
 
 export const metadata = { title: "Requirements · TSI RFX" };
@@ -10,13 +9,14 @@ export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/package.md Requirements (WO-UI-23): the table, the Gates filter and the gate sheet. */
 export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp_id]/requirements">) {
+  const signed = await me();
   const { rfp_id } = await params;
   return (
     <RequirementsView
       rfpId={rfp_id}
       data={requirementsView(getDb(), rfp_id)}
-      actorId={DEMO_ACTOR_ID}
-      actorName={actorName(DEMO_ACTOR_ID)}
+      actorId={signed.actorId}
+      actorName={signed.name}
       record={recordGateDisposition}
       recordPasses={recordSuggestedPasses}
       readCoverage={readLibraryCoverage}

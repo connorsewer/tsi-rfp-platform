@@ -7,7 +7,7 @@ import { KICKOFF_QUESTIONS, approvePlan } from "@/lib/decide/plan";
 import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { acting } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
@@ -30,7 +30,7 @@ export async function submitPlanApproval(rfp_id: string, formData: FormData): Pr
   try {
     const result = approvePlan(getDb(), {
       rfp_id,
-      approved_by: String(formData.get("approved_by") ?? ""),
+      approved_by: await acting(),
       kickoff_waiver_reason: reason || undefined,
       correlation_id: correlation(rfp_id),
     });
@@ -47,14 +47,14 @@ export async function submitPlanApproval(rfp_id: string, formData: FormData): Pr
 
 export async function submitKickoffAnswers(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
   const answers = KICKOFF_QUESTIONS.map((_, i) => String(formData.get(`answer_${i}`) ?? ""));
-  const result = recordKickoffAnswers(getDb(), { rfp_id, actor_id: DEMO_ACTOR_ID, answers });
+  const result = recordKickoffAnswers(getDb(), { rfp_id, actor_id: (await acting()), answers });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   return { ok: true, message: `Kick-off answers saved: ${result.answered} of ${KICKOFF_QUESTIONS.length}.` };
 }
 
 export async function submitTaskOwner(rfp_id: string, task_id: string, owner_id: string | null): Promise<DecideActionResult> {
-  const result = assignTaskOwner(getDb(), { rfp_id, task_id, owner_id, actor_id: DEMO_ACTOR_ID });
+  const result = assignTaskOwner(getDb(), { rfp_id, task_id, owner_id, actor_id: (await acting()) });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   return { ok: true, message: owner_id ? "Task assigned." : "Task back to its role." };
@@ -62,7 +62,7 @@ export async function submitTaskOwner(rfp_id: string, task_id: string, owner_id:
 
 /** Audit M5: a person moves a plan task along. */
 export async function submitTaskStatus(rfp_id: string, task_id: string, status: string): Promise<DecideActionResult> {
-  const result = setTaskStatus(getDb(), { rfp_id, task_id, status, actor_id: DEMO_ACTOR_ID });
+  const result = setTaskStatus(getDb(), { rfp_id, task_id, status, actor_id: (await acting()) });
   if (!result.ok) return { ok: false, message: result.error };
   refresh(rfp_id);
   return { ok: true, message: status === "complete" ? "Task done." : "Task status saved." };

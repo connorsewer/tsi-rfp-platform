@@ -22,7 +22,7 @@ import { lastEvent } from "@/lib/export/paths";
 import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me as signedIn } from "@/lib/shell/me";
 import { confirmInstructionAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
 
 export const metadata = { title: "Checklist · TSI RFX" };
@@ -60,6 +60,7 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
  * This app never submits (rule 8).
  */
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
+  const signed = await signedIn();
   const { rfp_id } = await params;
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -67,7 +68,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
 
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
-  const me = who(DEMO_ACTOR_ID);
+  const me = who(signed.actorId);
 
   const checklist = submissionChecklist(db, rfp_id);
   const matrix = complianceMatrix(db, rfp_id);

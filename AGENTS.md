@@ -7,7 +7,7 @@ Plan: `~/Documents/Claude Cowork/TSI Marketing/projects/2026-06_rfp-tool/spec/DE
 
 One Next.js app (App Router, TypeScript strict) that walks a real RFP through Nikki Parker's process: intake, inventory, extraction, requirements, decision package, tier, plan, cited drafts, SME questions, review, export, outcome. Around it sit the Library (about 3,200 answers), Today, Insights, People, Settings and an agent endpoint. Demo Friday 2026-09-25. SQLite. No Docker.
 
-**Where it runs.** Hosted on Railway. The live site (`https://tsi-rfp-platform-production.up.railway.app`) deploys the `production` branch, which moves only when someone runs Actions › Promote to live; every merge to `main` deploys the staging copy instead (D-104, `docs/DEPLOY.md`). Until Connor finishes that setup, the live site still deploys `main` on every merge (about a minute of restart; data survives). The database and files live on the `rfx-data` volume; `scripts/start-hosted.sh` starts the app there. A `SITE_PASSWORD` gate covers the whole site and `ADMIN_PASSWORD`, when set, gates admin edits. See `docs/DEPLOY.md`. A laptop copy still works (`npm run dev`, `data/rfp.sqlite`).
+**Where it runs.** Hosted on Railway. The live site (`https://tsi-rfp-platform-production.up.railway.app`) deploys the `production` branch, which moves only when someone runs Actions › Promote to live; every merge to `main` deploys the staging copy instead (D-104, `docs/DEPLOY.md`). Until Connor finishes that setup, the live site still deploys `main` on every merge (about a minute of restart; data survives). The database and files live on the `rfx-data` volume; `scripts/start-hosted.sh` starts the app there. A `SITE_PASSWORD` gate covers the whole site and `ADMIN_PASSWORD`, when set, gates admin edits. With `SIGN_IN=on` each person signs in instead and super admin is a role (D-089). See `docs/DEPLOY.md`. A laptop copy still works (`npm run dev`, `data/rfp.sqlite`).
 
 ## Roles
 
@@ -90,7 +90,7 @@ Only in `.env` (git-ignored) on a laptop and in Railway variables when hosted. N
 
 ## Conventions
 
-- `workflow_events.actor_id`: humans are `first.last` (demo constant in `src/lib/shell/actor.ts`); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
+- `workflow_events.actor_id`: humans are `first.last` (the signed-in person from `acting()` in `src/lib/shell/me.ts`; the demo constant when sign-in is off); system actors are `<module>.<function>` (e.g. `ingest.extractText`). `event_type` values come from `WORKFLOW_EVENT_TYPES` in `enums.ts`; add there first.
 - Run `npm test` before and after every change.
 - Conventional commits (coordinator only).
 - Directory names in the Cowork workspace contain spaces. Quote paths.
