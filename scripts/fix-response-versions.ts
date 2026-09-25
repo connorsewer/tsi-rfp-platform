@@ -2,7 +2,7 @@
  * `npx tsx scripts/fix-response-versions.ts [--apply] [--actor connor.laughlin]`
  *
  * Adversarial H8. Two saves of one answer could once both write the same version number.
- * Migration 0017 adds a unique index on response_items (requirement_id, version); before it
+ * The versions migration (response_versions_shipped) adds a unique index on response_items (requirement_id, version); before it
  * does, it moves every second row of a pair to the next free version for that question, so the
  * index can't fail on live data. This script is the readable side of that fix:
  *
@@ -13,7 +13,7 @@
  *   one `response_item.renumbered` event per move. Rows the migration already moved have a note
  *   in their change_history but no event; `--apply` records theirs too.
  *
- * It opens the database without running migrations (openDb would apply 0017 first, and the
+ * It opens the database without running migrations (openDb would apply it first, and the
  * preview would find nothing). No model is called.
  * Env: DATABASE_PATH overrides the sqlite file (default ./data/rfp.sqlite).
  */
@@ -27,7 +27,7 @@ function flag(name: string): string | null {
 }
 const apply = process.argv.includes("--apply");
 const actor = flag("actor") || "scripts.fixResponseVersions";
-const MIGRATION_ACTOR = "migration.0017_response_versions_shipped";
+const MIGRATION_ACTOR = "migration.response_versions_shipped";
 
 interface Move {
   rid: number;
@@ -42,7 +42,7 @@ interface Move {
   kept_response_item_id: string;
 }
 
-/** The same plan as migration 0017: oldest row of a pair keeps its number, the rest go past the highest, in order. */
+/** The same plan as the versions migration (response_versions_shipped): oldest row of a pair keeps its number, the rest go past the highest, in order. */
 const PLAN = `
   WITH ranked AS (
     SELECT ri.rowid AS rid, ri.response_item_id, ri.rfp_id, ri.requirement_id, ri.version, ri.created_at, ri.status,
@@ -58,7 +58,7 @@ const PLAN = `
   WHERE r.pos > 1
   ORDER BY r.rfp_id, r.requirement_id, r.version, r.created_at, r.rid`;
 
-/** Rows migration 0017 moved that have no renumbered event yet. */
+/** Rows the versions migration moved that have no renumbered event yet. */
 const MIGRATED = `
   SELECT ri.response_item_id, ri.rfp_id, ri.requirement_id, q.source_label, ri.version AS to_version,
     json_extract(h.value, '$.from_version') AS from_version, json_extract(h.value, '$.at') AS at
@@ -81,7 +81,7 @@ function main() {
   const label = (m: { source_label: string | null; requirement_id: string }) => m.source_label || m.requirement_id;
 
   const out: string[] = [`# Answer versions ${apply ? "(applied)" : "(preview: nothing written)"}`, ""];
-  out.push(`${file}: the unique index on (question, version) is ${indexed ? "in place (migration 0017 has run)" : "not in place yet (migration 0017 hasn't run)"}.`, "");
+  out.push(`${file}: the unique index on (question, version) is ${indexed ? "in place (the versions migration has run)" : "not in place yet (the versions migration hasn't run)"}.`, "");
   if (!moves.length) out.push("No two rows share a version of one answer.", "");
   else {
     out.push(`${moves.length} ${moves.length === 1 ? "row shares" : "rows share"} a version number with an older row and ${apply ? "moved" : "would move"}:`, "");
@@ -91,7 +91,7 @@ function main() {
     out.push("");
   }
   if (migrated.length) {
-    out.push(`${migrated.length} ${migrated.length === 1 ? "row was" : "rows were"} moved by migration 0017 with no event ${apply ? "until now" : "yet"}:`, "");
+    out.push(`${migrated.length} ${migrated.length === 1 ? "row was" : "rows were"} moved by the versions migration with no event ${apply ? "until now" : "yet"}:`, "");
     for (const m of migrated) out.push(`- RFP ${m.rfp_id}, question ${label(m)}: version ${m.from_version} became version ${m.to_version} (${m.at}).`);
     out.push("");
   }
@@ -106,7 +106,7 @@ function main() {
       for (const m of moves) setVersion.run(m.to_version, at, actor, m.from_version, m.rid);
       const events = [
         ...moves.map((m) => ({ ...m, reason: `Two saves wrote version ${m.from_version} of this answer. The older one keeps it; this one is now version ${m.to_version}.` })),
-        ...migrated.map((m) => ({ ...m, kept_response_item_id: null, reason: `Migration 0017 moved this answer from version ${m.from_version} to ${m.to_version}, because another row held version ${m.from_version}.` })),
+        ...migrated.map((m) => ({ ...m, kept_response_item_id: null, reason: `The versions migration moved this answer from version ${m.from_version} to ${m.to_version}, because another row held version ${m.from_version}.` })),
       ];
       for (const e of events) {
         db.insert(schema.workflow_events)
