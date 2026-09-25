@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-view";
 import { actorName } from "@/lib/shell/people";
 import { usePolicy } from "@/components/policy/policy-provider";
+import { TSI_ZONE, dayInZone } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
 
@@ -162,6 +163,66 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
 }
 
 /**
+ * AE-2 (admin-editing gap 9). When the question is due, changed where the date is shown. The
+ * day picked means the end of that day; an open link on the question shows the new date too.
+ */
+export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; now: Date; setDue: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
+  const today = dayInZone(now, TSI_ZONE);
+  const [editing, setEditing] = useState(false);
+  const [day, setDay] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const id = useId();
+  const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setDay(row.due_at ? dayInZone(new Date(row.due_at), TSI_ZONE) : today);
+          setError(null);
+          setEditing(true);
+        }}
+        className="rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring"
+      >
+        Change due date
+      </button>
+    );
+  }
+  return (
+    <form
+      className="flex basis-full flex-wrap items-center gap-2 text-meta"
+      onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), setEditing(false))}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pending || !day) return;
+        const fd = new FormData();
+        fd.set("sme_question_id", row.id);
+        fd.set("due", day);
+        run(fd, setError);
+      }}
+    >
+      <label htmlFor={id}>Due by the end of</label>
+      <input
+        id={id}
+        type="date"
+        min={today}
+        value={day}
+        autoFocus
+        onChange={(e) => setDay(e.target.value)}
+        className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-meta text-foreground tabular-nums focus-visible:focus-ring"
+      />
+      <Button type="submit" size="xs" variant="outline" disabled={pending || !day}>
+        Save
+      </Button>
+      <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
+        Cancel
+      </Button>
+      {error && <span className="basis-full text-gov-contradicts">{error}</span>}
+    </form>
+  );
+}
+
+/**
  * write-sme.md Questions view (WO-UI-25): every SME question on the RFP in one list,
  * the open one in the detail with its routing, the answer it hangs off, the body to
  * copy, and the two acts. Nothing here sends anything (rule 8).
@@ -177,6 +238,7 @@ export function SmeQuestions({
   actorName: actor = "Nikki Parker",
   approve,
   record,
+  setDue,
   toolbar,
 }: {
   rfpId: string;
@@ -186,6 +248,8 @@ export function SmeQuestions({
   actorName?: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   record: (rfp_id: string, fd: FormData) => Promise<ActResult>;
+  /** AE-2: moves a question's due date. Left out, the date reads only. */
+  setDue?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   toolbar: React.ReactNode;
 }) {
   const now = new Date(nowIso);
@@ -327,7 +391,7 @@ export function SmeQuestions({
                   <h2 id="sme-subject" className="text-title font-semibold text-balance">
                     {open.subject}
                   </h2>
-                  <p className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2 text-table text-muted-foreground">
                     <StatePill mine={open.status === "pending_dispatch_approval"}>{statusWord(open, now)}</StatePill>
                     {isOverdue(open, now) && open.due_at ? (
                       <span className="inline-flex items-center gap-1">
@@ -341,7 +405,8 @@ export function SmeQuestions({
                     ) : (
                       <span>No due date yet. The clock starts at dispatch approval.</span>
                     )}
-                  </p>
+                    {setDue && !open.answer && open.status !== "answered" && open.status !== "withdrawn" && <DueEditor key={open.id} rfpId={rfpId} row={open} now={now} setDue={setDue} />}
+                  </div>
                   <p className="text-table">
                     {open.person ? (
                       <>

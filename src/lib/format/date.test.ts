@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthDay, monthDayTime, monthDayYear, plannedDay, timeOfDay, weekdayMonthDay } from "./date";
+import { monthDay, monthDayTime, monthDayYear, plannedDate, plannedDay, timeOfDay, weekdayMonthDay } from "./date";
 
 // 03:30 UTC on Sep 25 is still the evening of Sep 24 in Fort Washington (EDT, UTC-4).
 const LATE = "2026-09-25T03:30:00Z";
@@ -39,5 +39,14 @@ describe("plannedDay (audit CS-10)", () => {
     expect(plannedDay("2026-11-10")).toBe("Nov 10");
     expect(plannedDay("2026-11-10T00:00:00.000Z")).toBe("Nov 10");
     expect(plannedDay(LATE)).toBe("Sep 24");
+  });
+});
+
+describe("plannedDate (AE-2)", () => {
+  it("opens a date picker on the day plannedDay shows", () => {
+    expect(plannedDate("2026-11-10")).toBe("2026-11-10");
+    expect(plannedDate("2026-11-10T00:00:00.000Z")).toBe("2026-11-10");
+    expect(plannedDate(LATE)).toBe("2026-09-24");
+    expect(plannedDate("not a date")).toBe("");
   });
 });

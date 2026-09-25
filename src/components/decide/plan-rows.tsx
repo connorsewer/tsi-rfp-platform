@@ -1,0 +1,335 @@
+"use client";
+
+import { Ellipsis, Flag, Plus, TriangleAlert } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { toast } from "sonner";
+import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
+import { StatePill } from "@/components/tsi/state-pill";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { TableCell, TableRow } from "@/components/ui/table";
+import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS } from "@/lib/decide/task-status";
+import { plannedDate, plannedDay } from "@/lib/format/date";
+import { cn } from "@/lib/utils";
+
+/**
+ * AE-2 (admin-editing gaps 4 and 9). The plan's rows, editable where they sit: a row menu opens
+ * the name and the date in place, Enter saves, Esc puts the row back. Nothing opens a page or a
+ * sheet. A viewer who can't change the plan gets no menu at all.
+ */
+
+const DATE = "h-7 rounded-sm border border-input bg-surface px-1.5 text-table tabular-nums outline-none focus-visible:focus-ring";
+
+/** One save at a time, with the result as a toast and a refresh when it landed. */
+function useSave() {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const save = (run: () => Promise<DecideActionResult>, done?: () => void) =>
+    start(async () => {
+      const r = await run();
+      if (!r.ok) return void toast.error(r.message);
+      toast(r.message);
+      done?.();
+      router.refresh();
+    });
+  return { pending, save };
+}
+
+function RowMenuTrigger({ label }: { label: string }) {
+  return (
+    <DropdownMenuTrigger aria-label={label} render={<Button variant="ghost" size="icon-sm" className="text-muted-foreground data-popup-open:bg-surface-hover" />}>
+      <Ellipsis aria-hidden />
+    </DropdownMenuTrigger>
+  );
+}
+
+export interface PlanTask {
+  task_id: string;
+  title: string;
+  due_at: string;
+  removable: boolean;
+}
+
+/**
+ * A task row. The owner and status cells are the existing pickers, passed in as they render
+ * today; this row adds the in-place edit of the name and due date and the remove act.
+ */
+export function TaskRow({
+  task,
+  canEdit,
+  lastDay,
+  cells,
+  edit,
+  remove,
+}: {
+  task: PlanTask;
+  canEdit: boolean;
+  /** The deadline day ("2026-11-20"), the latest a date picker offers. */
+  lastDay: string | null;
+  /** The row's cells between the name and the due date, and after it, in column order. */
+  cells: { middle: React.ReactNode; after: React.ReactNode };
+  edit: (task_id: string, title: string, due: string) => Promise<DecideActionResult>;
+  remove: (task_id: string) => Promise<DecideActionResult>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(task.title);
+  const [due, setDue] = useState(plannedDate(task.due_at));
+  const [asking, setAsking] = useState(false);
+  const { pending, save } = useSave();
+  const formId = useId();
+
+  const open = () => {
+    setTitle(task.title);
+    setDue(plannedDate(task.due_at));
+    setEditing(true);
+  };
+  const cancel = () => setEditing(false);
+  const submit = () => save(() => edit(task.task_id, title, due), () => setEditing(false));
+
+  return (
+    <TableRow onKeyDown={editing ? (e) => e.key === "Escape" && (e.preventDefault(), cancel()) : undefined}>
+      {editing ? (
+        <TableCell className="py-1">
+          <form
+            id={formId}
+            className="flex items-center gap-1.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!pending) submit();
+            }}
+          >
+            <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 min-w-[10rem] px-1.5" />
+            <Button type="submit" size="xs" variant="outline" disabled={pending || !title.trim() || !due}>
+              Save
+            </Button>
+            <Button type="button" size="xs" variant="ghost" onClick={cancel}>
+              Cancel
+            </Button>
+          </form>
+        </TableCell>
+      ) : (
+        <TableCell className="max-w-[10rem] truncate font-semibold @2xl:max-w-[360px]" title={task.title}>
+          {task.title}
+        </TableCell>
+      )}
+      {cells.middle}
+      <TableCell className={cn("whitespace-nowrap", editing && "py-1")}>
+        {editing ? (
+          <input type="date" form={formId} aria-label="Due date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={DATE} />
+        ) : (
+          plannedDay(task.due_at)
+        )}
+      </TableCell>
+      {cells.after}
+      <TableCell className="w-9 py-0 text-right">
+        {canEdit && !editing && (
+          <>
+            <DropdownMenu>
+              <RowMenuTrigger label={`More for ${task.title}`} />
+              <DropdownMenuContent align="end" className="w-auto min-w-44">
+                <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>
+                {task.removable && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
+                      Remove task
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AlertDialog open={asking} onOpenChange={setAsking}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Remove &ldquo;{task.title}&rdquo;?</AlertDialogTitle>
+                  <AlertDialogDescription>It comes off the plan. Activity keeps a record that you removed it.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Keep it</AlertDialogCancel>
+                  <Button variant="destructive" disabled={pending} onClick={() => save(() => remove(task.task_id), () => setAsking(false))}>
+                    Remove task
+                  </Button>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/** Under the task table: one quiet button that opens a name and a due date in place. */
+export function AddTask({ lastDay, add }: { lastDay: string | null; add: (title: string, due: string) => Promise<DecideActionResult> }) {
+  const [adding, setAdding] = useState(false);
+  const [title, setTitle] = useState("");
+  const [due, setDue] = useState("");
+  const { pending, save } = useSave();
+
+  if (!adding) {
+    return (
+      <div>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setAdding(true)}>
+          <Plus aria-hidden />
+          Add a task
+        </Button>
+      </div>
+    );
+  }
+  const close = () => {
+    setAdding(false);
+    setTitle("");
+    setDue("");
+  };
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2"
+      onKeyDown={(e) => e.key === "Escape" && (e.preventDefault(), close())}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!pending) save(() => add(title, due), close);
+      }}
+    >
+      <Input aria-label="Task name" placeholder="What needs doing" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-72 max-w-full px-1.5" />
+      <label className="flex items-center gap-1.5 text-table text-muted-foreground">
+        Due
+        <input type="date" value={due} max={lastDay ?? undefined} onChange={(e) => setDue(e.target.value)} className={DATE} />
+      </label>
+      <Button type="submit" size="sm" variant="outline" disabled={pending || !title.trim() || !due}>
+        Add task
+      </Button>
+      <Button type="button" size="sm" variant="ghost" onClick={close}>
+        Cancel
+      </Button>
+    </form>
+  );
+}
+
+export interface PlanMilestone {
+  milestone_id: string;
+  title: string;
+  planned_at: string;
+  status: string;
+  source_deadline: boolean;
+  roleText: string | null;
+  late: boolean;
+}
+
+/**
+ * A timeline row. The menu renames or re-dates it and sets its status. The deadline milestone
+ * keeps its date, since it is the RFP's deadline; its name and status still change here.
+ */
+export function MilestoneRow({
+  milestone: m,
+  canEdit,
+  lastDay,
+  edit,
+  setStatus,
+}: {
+  milestone: PlanMilestone;
+  canEdit: boolean;
+  lastDay: string | null;
+  edit: (milestone_id: string, title: string, date: string) => Promise<DecideActionResult>;
+  setStatus: (milestone_id: string, status: string) => Promise<DecideActionResult>;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState(m.title);
+  const [date, setDate] = useState(plannedDate(m.planned_at));
+  const { pending, save } = useSave();
+  const formId = useId();
+
+  const open = () => {
+    setTitle(m.title);
+    setDate(plannedDate(m.planned_at));
+    setEditing(true);
+  };
+
+  return (
+    <li
+      className={cn("grid items-baseline gap-3 border-b border-border py-1.5 last:border-0", editing && !m.source_deadline ? "grid-cols-[auto_minmax(0,1fr)_auto]" : "grid-cols-[4.5rem_minmax(0,1fr)_auto]", m.source_deadline && "font-semibold", pending && "opacity-60")}
+      onKeyDown={editing ? (e) => e.key === "Escape" && (e.preventDefault(), setEditing(false)) : undefined}
+    >
+      {editing && !m.source_deadline ? (
+        <input type="date" form={formId} aria-label="Milestone date" value={date} max={lastDay ?? undefined} onChange={(e) => setDate(e.target.value)} className={cn(DATE, "-my-1 font-normal")} />
+      ) : (
+        <span className="tabular-nums text-muted-foreground">{plannedDay(m.planned_at)}</span>
+      )}
+      {editing ? (
+        <form
+          id={formId}
+          className="-my-1 flex items-center gap-1.5 font-normal"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!pending) save(() => edit(m.milestone_id, title, date), () => setEditing(false));
+          }}
+        >
+          <Input aria-label="Milestone name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 min-w-0 flex-1 px-1.5" />
+          <Button type="submit" size="xs" variant="outline" disabled={pending || !title.trim() || !date}>
+            Save
+          </Button>
+          <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+        </form>
+      ) : (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
+          {m.title}
+          {m.source_deadline && <span className="text-meta">Deadline</span>}
+          {m.roleText && <span className="text-meta font-normal text-muted-foreground">{m.roleText}</span>}
+          {m.late && (
+            <span className="inline-flex items-center gap-1 text-meta font-normal text-muted-foreground">
+              <TriangleAlert aria-hidden className="size-3" />
+              Past the deadline
+            </span>
+          )}
+          {m.status !== "not_started" && <StatePill state={m.status} />}
+        </span>
+      )}
+      <span className="-my-1 self-center">
+        {canEdit && !editing && (
+          <DropdownMenu>
+            <RowMenuTrigger label={`More for ${m.title}`} />
+            <DropdownMenuContent align="end" className="w-auto min-w-44">
+              <DropdownMenuItem onClick={open}>{m.source_deadline ? "Rename" : "Rename or change date"}</DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>Status</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuRadioGroup value={m.status} onValueChange={(v: string) => v !== m.status && save(() => setStatus(m.milestone_id, v))}>
+                    {MILESTONE_STATUS_CHOICES.map((s) => (
+                      <DropdownMenuRadioItem key={s} value={s}>
+                        {PLAN_STATUS_WORDS[s]}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </span>
+    </li>
+  );
+}

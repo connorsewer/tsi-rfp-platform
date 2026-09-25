@@ -6,17 +6,8 @@ import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { StatePill } from "@/components/tsi/state-pill";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
-import { TASK_STATUS_CHOICES } from "@/lib/decide/task-status";
+import { PLAN_STATUS_WORDS as WORDS, TASK_STATUS_CHOICES } from "@/lib/decide/task-status";
 import { cn } from "@/lib/utils";
-
-const WORDS: Record<(typeof TASK_STATUS_CHOICES)[number], string> = {
-  not_started: "Not started",
-  in_progress: "In progress",
-  at_risk: "At risk",
-  blocked: "Blocked",
-  complete: "Done",
-  cancelled: "Dropped",
-};
 
 /**
  * Audit M5 (backlog M2). Where a plan task stands. Not started reads as plain muted text, the

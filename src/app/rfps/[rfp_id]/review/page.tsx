@@ -14,7 +14,8 @@ import { isOpen, smeView } from "@/lib/review/sme-view";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
-import { approveQuestionDispatch, draftQuestion, recordQuestionAnswer } from "./actions";
+import { approveQuestionDispatch, changeQuestionDue, draftQuestion, recordQuestionAnswer } from "./actions";
+import { me } from "@/lib/shell/me";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { readableCitations } from "@/components/write/citations";
@@ -60,6 +61,8 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
       .orderBy(asc(requirements.ordinal))
       .all()
       .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
+    // AE-2: a viewer reads the due date; the act would refuse them anyway.
+    const canEdit = (await me()).role !== "viewer";
     const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
     return (
       <SmeQuestions
@@ -69,6 +72,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         roster={roster}
         approve={approveQuestionDispatch}
         record={recordQuestionAnswer}
+        setDue={canEdit ? changeQuestionDue : undefined}
         toolbar={
           <>
             <ViewToggle rfpId={rfp_id} packets={false} open={open} />
