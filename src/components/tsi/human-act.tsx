@@ -14,6 +14,8 @@ export interface ActResult {
   /** A review link the act made, shown once (audit E-01). */
   path?: string;
   expires_at?: string;
+  /** D-142: who a link went to by email, when it did. */
+  emailed_to?: string | null;
 }
 
 export const LEGEND = "mb-1.5 text-table";

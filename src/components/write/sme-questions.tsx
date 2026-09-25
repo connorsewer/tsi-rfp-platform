@@ -27,6 +27,7 @@ import { usePolicy } from "@/components/policy/policy-provider";
 import { TSI_ZONE, dayInZone } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
+import { useEmailOn } from "@/components/shell/email-provider";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -54,7 +55,7 @@ function RowState({ row, now }: { row: SmeRow; now: Date }) {
 /** "Danielle (Dani) Smathers" goes by Dani. */
 const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
-export type MadeLink = { id: string; path: string; expires_at?: string };
+export type MadeLink = { id: string; path: string; expires_at?: string; emailed_to?: string | null };
 
 export function ApproveDispatch({
   rfpId,
@@ -75,8 +76,9 @@ export function ApproveDispatch({
   const [error, setError] = useState<string | null>(null);
   const [who, setWho] = useState("");
   const due = usePolicy("question_due_days");
+  const emailOn = useEmailOn();
   const pickId = useId();
-  const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at }), {
+  const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to }), {
     // The expert's link is shown once, so approving is written at once, never held (D-100).
     hold: false,
   });
@@ -118,7 +120,8 @@ export function ApproveDispatch({
             {" "}(<PendingApproval approver={due.approver} href="/policy#sme.default_question_due_days" className="align-baseline" />)
           </>
         )}{" "}
-        and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device. It doesn&rsquo;t send anything: you paste the link.
+        and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device.{" "}
+        {emailOn ? "The app emails them the question and the link." : "It doesn\u2019t send anything: you paste the link."}
       </p>
       <ActFooter act="Approve and make link" actorName={actor} pending={pending} missing={missing} error={error} />
     </form>
@@ -267,6 +270,7 @@ export function SmeQuestions({
   const answerRef = useRef<HTMLTextAreaElement>(null);
   const names = new Map(Object.entries(roster));
   const [made, setMade] = useState<MadeLink | null>(null);
+  const emailOn = useEmailOn();
   const [relinking, startRelink] = useTransition();
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now));
@@ -445,10 +449,12 @@ export function SmeQuestions({
                     <>
                       <p className="flex flex-wrap items-center gap-2 text-table">
                         <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
-                        <span className="text-muted-foreground">{formatDateTime(open.dispatch.at)}. You send it from your own email.</span>
+                        <span className="text-muted-foreground">
+                          {formatDateTime(open.dispatch.at)}.{emailOn ? "" : " You send it from your own email."}
+                        </span>
                       </p>
                       {made?.id === open.id ? (
-                        <LinkBox path={made.path} expiresAt={made.expires_at} who={open.person ? firstName(open.person.name) : "them"} />
+                        <LinkBox path={made.path} expiresAt={made.expires_at} who={open.person ? firstName(open.person.name) : "them"} emailedTo={made.emailed_to} />
                       ) : (
                         !open.answer &&
                         open.person && (
@@ -464,7 +470,7 @@ export function SmeQuestions({
                                   fd.set("sme_question_id", open.id);
                                   const r = await approve(rfpId, fd);
                                   if (!r.ok || !r.path) return void toast.error(r.message);
-                                  setMade({ id: open.id, path: r.path, expires_at: r.expires_at });
+                                  setMade({ id: open.id, path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
                                   router.refresh();
                                 })
                               }

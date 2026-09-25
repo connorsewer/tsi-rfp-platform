@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { endOfDayOrNull } from "@/lib/time/zone";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
+import { content_items } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { assignContentOwner } from "@/lib/library/owner";
 import { createReviewRequest } from "@/lib/review/review-links";
+import { emailLink, linkNote } from "@/lib/email/send";
 import { recordTrustDecisionCore } from "@/lib/library/trust-decision-record";
 import { keepSeparate } from "@/lib/retrieve/refine";
 import { acting } from "@/lib/shell/me";
@@ -63,12 +66,13 @@ export async function saveContentEdit(
   return { ok: true, message: result.demoted ? `Saved as version ${result.version}. It's back in review, since the approval covered the old words.` : `Saved as version ${result.version}.` };
 }
 
-/** D-018 link for one entry at its current version. Nothing sends; trust doesn't change. */
+/** D-018 link for one entry at its current version. With email on (D-142) the reviewer gets it by email. Trust doesn't change. */
 export async function createItemReviewLink(
   content_item_id: string,
   input: { reviewer_person_id: string; requested_action?: string; due_at?: string },
-): Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }> {
-  const result = createReviewRequest(getDb(), {
+): Promise<{ ok: boolean; message: string; path?: string; expires_at?: string; emailed_to?: string | null }> {
+  const db = getDb();
+  const result = createReviewRequest(db, {
     target_type: "content_item",
     target_id: content_item_id,
     reviewer_person_id: input.reviewer_person_id,
@@ -78,7 +82,10 @@ export async function createItemReviewLink(
   });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/content/${content_item_id}`);
-  return { ok: true, message: "Link made. Nothing was sent.", path: result.path, expires_at: result.request.expires_at };
+  const r = result.request;
+  const title = db.select({ title: content_items.title }).from(content_items).where(eq(content_items.content_item_id, content_item_id)).get()?.title;
+  const mailed = await emailLink(db, { kind: "library_review", person_id: r.reviewer_person_id, path: result.path, requested_by: r.requested_by, review_ids: [r.review_id], due_at: r.due_at, expires_at: r.expires_at, topic: title });
+  return { ok: true, message: `Link made. ${linkNote(mailed, "Nothing was sent.")}`, path: result.path, expires_at: r.expires_at, emailed_to: mailed.sent ? mailed.to : null };
 }
 
 /** D-047: a folded answer is not a duplicate. It goes back into drafting on its own. */

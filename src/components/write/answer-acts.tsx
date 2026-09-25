@@ -27,6 +27,7 @@ import { useHeld, useUndo } from "@/components/shell/undo";
 import { focusWhenReady } from "@/components/shell/focus";
 import { citationAtoms, stripMarkers } from "./citations";
 import { LinkBox } from "./link-box";
+import { useEmailOn } from "@/components/shell/email-provider";
 import { ReviewLinkForm } from "./review-link-form";
 import { Spinner } from "@/components/ui/spinner";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -638,7 +639,7 @@ export function AskExpertSheet({
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
-  const [made, setMade] = useState<{ path: string; expires_at?: string } | null>(null);
+  const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
   // Audit RF-24: one form at a time. A question for a subject area's owner, or a review of the whole answer by a person you pick.
   const [kind, setKind] = useState<"question" | "review">("question");
@@ -661,6 +662,7 @@ export function AskExpertSheet({
   };
   const act = useAct();
   const linking = useAct();
+  const emailOn = useEmailOn();
   const qid = useId();
   const did = useId();
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
@@ -671,8 +673,8 @@ export function AskExpertSheet({
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-table">
             {kind === "review"
-              ? "Make a link a person opens to review this answer on any device. Nothing sends: you paste the link."
-              : "AI writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. Nothing sends: you paste the link."}
+              ? `Make a link a person opens to review this answer on any device. ${emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."}`
+              : `AI writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing sends: you paste the link."}`}
           </SheetDescription>
         </SheetHeader>
         {reviewLink && !drafted && (
@@ -703,14 +705,14 @@ export function AskExpertSheet({
               <p className="text-table leading-5 whitespace-pre-wrap text-pretty">{drafted.body}</p>
             </div>
             {made && who ? (
-              <LinkBox path={made.path} expiresAt={made.expires_at} who={who} />
+              <LinkBox path={made.path} expiresAt={made.expires_at} who={who} emailedTo={made.emailed_to} />
             ) : drafted.to ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   pending={linking.pending}
                   onClick={() =>
                     linking.run(link, { sme_question_id: drafted.id }, undefined, (r) => {
-                      if (r.path) setMade({ path: r.path, expires_at: r.expires_at });
+                      if (r.path) setMade({ path: r.path, expires_at: r.expires_at, emailed_to: r.emailed_to });
                       router.refresh();
                     })
                   }

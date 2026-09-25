@@ -50,6 +50,10 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `SEED_FIXTURE_ON_EMPTY` | `1` only if starting from the fixture (below) |
    | `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN` | the CRM connection (D-136): a Zoho Self Client and a read-only refresh token. Without them Settings › CRM offers only the Excel import |
    | `CRM_SYNC` | `off` stops the five-minute CRM sync; Sync now still works |
+   | `SMTP_URL` | the mail relay the app sends through (D-142), e.g. `smtp://user:password@smtp.office365.com:587` or `smtps://apikey:KEY@smtp.sendgrid.net:465`, the password URL-encoded. Without it nothing is emailed and every link is shown to copy |
+   | `EMAIL_FROM` | the sender people see, e.g. `TSI RFX <rfx@tsico.com>`; the relay must be allowed to send as it |
+   | `APP_URL` | optional; the site address emailed links open at. Defaults to the Railway domain |
+   | `EMAIL` | `off` stops every email whatever Settings › System › Email says |
 
 6. **Settings → Networking → Generate Domain.** That URL plus the password is what Nikki gets.
 
