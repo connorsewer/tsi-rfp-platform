@@ -1,9 +1,10 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act } from "@/lib/today/acts";
 import { buyerQaCounts } from "./buyer-questions";
 import { fieldLabel } from "@/lib/today/fields";
+import { REMOVED_STATUS } from "@/lib/extract/edit";
 
 /** Where the full views of The RFP live, under /rfps/[id]/. */
 const RFP_PATHS = /\/(package|extraction|requirements|qa)(?:[?#]|$)/;
@@ -58,7 +59,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
     requirements: {
       questions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))),
       instructions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"))),
-      mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"))),
+      mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"), ne(requirements.status, REMOVED_STATUS))),
     },
     qa: { ...buyerQaCounts(db, rfp_id), questions_deadline: rfp?.questions_deadline ?? null },
   };

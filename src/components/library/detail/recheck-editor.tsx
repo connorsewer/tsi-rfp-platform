@@ -94,7 +94,7 @@ export function RecheckEditor({
       <label htmlFor={cid} className="text-meta text-muted-foreground">
         How often
       </label>
-      <ChoiceSelect id={cid} value={every} onValueChange={setEvery} options={[{ value: POLICY, label: `${policyWords}, by policy` }, ...cadences]} className="w-auto" />
+      <ChoiceSelect id={cid} value={every} onValueChange={setEvery} options={[{ value: POLICY, label: `${policyWords}, by policy` }, ...cadences]} className="w-auto self-start" />
       {error && (
         <p role="alert" className="text-meta text-gov-contradicts">
           {error}
@@ -102,7 +102,7 @@ export function RecheckEditor({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={!changed || pending} aria-busy={pending}>
-          Save recheck
+          Save
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={close}>
           Cancel

@@ -97,7 +97,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values }: { rfpI
             <FormField label="What the RFP asks">
               <Textarea value={v.text} onChange={(e) => set("text")(e.target.value)} rows={4} required className="text-reading" />
             </FormField>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)]">
               <FormField label="Number" hint="Like 3.2.1. Optional.">
                 <Input value={v.label} onChange={(e) => set("label")(e.target.value)} autoComplete="off" className="font-mono" />
               </FormField>

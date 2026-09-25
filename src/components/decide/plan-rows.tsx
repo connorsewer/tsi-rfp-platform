@@ -120,7 +120,7 @@ export function TaskRow({
               if (!pending) submit();
             }}
           >
-            <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 min-w-[10rem] px-1.5" />
+            <Input aria-label="Task name" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} className="h-7 w-full min-w-32 px-1.5" />
             <Button type="submit" size="xs" variant="outline" disabled={pending || !title.trim() || !due}>
               Save
             </Button>
