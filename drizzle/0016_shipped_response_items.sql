@@ -1,1 +1,0 @@
-ALTER TABLE `submission_receipts` ADD `shipped_response_item_ids` text DEFAULT '[]' NOT NULL;
