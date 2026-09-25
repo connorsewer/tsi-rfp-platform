@@ -146,7 +146,7 @@ export function IntakeDecisionFields({
     <>
       <fieldset>
         <legend className={LEGEND}>Outcome</legend>
-        <div className="grid gap-1.5 sm:grid-cols-2">
+        <div className="grid gap-1.5 @xl:grid-cols-2">
           {INTAKE_DECISIONS.map((o, i) => (
             <label key={o.value} className={choiceClass(d.outcome === o.value)}>
               <input type="radio" name={`${id}-outcome`} value={o.value} checked={d.outcome === o.value} onChange={() => d.setOutcome(o.value)} className={RADIO} />
@@ -193,7 +193,7 @@ export function IntakeDecisionFields({
       )}
 
       {d.converting && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 @xl:grid-cols-2">
           <label className="flex flex-col gap-1.5">
             <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP name {tag(!!d.name && d.name === item.convert.rfp_name)}</span>
             <Input value={d.name} onChange={(e) => d.setName(e.target.value)} autoComplete="off" />

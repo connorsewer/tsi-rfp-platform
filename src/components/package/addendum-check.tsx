@@ -85,7 +85,7 @@ export function AddendumCheck({
                         <span>
                           <span className="font-mono">{m.label}</span>{" "}
                           <span className="text-muted-foreground">
-                            {canSend ? "Send the answer back for another look" : m.response_item_id ? "Already back with its drafter" : "Not drafted yet, so the draft will read it"}
+                            {canSend ? "Send back" : m.response_item_id ? "Already back with its drafter" : "Not drafted yet, so the draft will read it"}
                           </span>
                         </span>
                         <span className="text-xs text-muted-foreground">

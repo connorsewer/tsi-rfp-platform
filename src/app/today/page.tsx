@@ -273,7 +273,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
           actor={act.waitingOn?.name ?? actor}
           note={
             <>
-              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>. Nothing was sent from this app.
+              Waiting on <span className="text-foreground">{act.waitingOn?.name ?? "someone else"}</span>. You send it from your own email.
             </>
           }
         />
@@ -329,7 +329,7 @@ function DoneDetail({ done, actor }: { done: DoneAct; actor: string }) {
 /** Audit SH-19: with nothing selected the pane says so and offers the one useful move. */
 function NothingOpen({ view, needs }: { view: TodayView; needs: number }) {
   return (
-    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10 max-lg:hidden">
+    <div className="flex flex-1 flex-col items-start justify-center gap-2 px-6 py-10">
       <p className="text-table text-muted-foreground">{view === "done" ? "Acts you record today collect here, with who recorded them and why." : "Nothing to open here."}</p>
       {view !== "needs" && needs > 0 && (
         <Link href={todayHref("needs")} className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
@@ -414,15 +414,15 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     { key: "people", label: "Add experts and their backups", detail: peopleCount ? `${peopleCount} people` : "SME list", done: peopleCount > 0, href: "/people" },
     { key: "rfp", label: "Bring in the first RFP", detail: rfpCount ? `${rfpCount} RFPs` : "Add, forward or try a sample", done: rfpCount > 0, href: "/rfps" },
   ];
-  // Audit T-16: below 1024 px the list and the open act stack; an act picked from the list takes the screen.
+  // Audit T-16: below a 48rem pane the list and the open act stack; an act picked from the list takes the screen.
   const picked = found >= 0;
 
   const selectedAct = view !== "done" ? (selected as Act | null) : null;
   const selectedDone = view === "done" ? (selected as DoneAct | null) : null;
 
   return (
-    <div data-bleed className="flex h-full min-h-0">
-      <section aria-label="Acts" className={cn("w-full min-w-0 shrink-0 flex-col border-border bg-surface lg:flex lg:w-[420px] lg:border-r", picked ? "hidden" : "flex")}>
+    <div data-bleed className="@container/today flex h-full min-h-0">
+      <section aria-label="Acts" className={cn("@container w-full min-w-0 shrink-0 flex-col border-border bg-surface @3xl/today:flex @3xl/today:w-[360px] @5xl/today:w-[420px] @3xl/today:border-r", picked ? "hidden" : "flex")}>
         <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {view === "needs" && <SetupCard steps={setup} />}
@@ -439,9 +439,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         </div>
         {list.length > 0 && <KeyHints />}
       </section>
-      <section aria-label={selected?.title ?? "Nothing selected"} className={cn("min-w-0 flex-1 flex-col lg:flex", picked ? "flex" : "hidden")}>
+      <section aria-label={selected?.title ?? "Nothing selected"} className={cn("@container min-w-0 flex-1 flex-col @3xl/today:flex", picked ? "flex" : "hidden")}>
         {picked && (
-          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table text-link lg:hidden">
+          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table text-link @3xl/today:hidden">
             <ChevronLeft aria-hidden className="size-4" />
             All acts
           </Link>

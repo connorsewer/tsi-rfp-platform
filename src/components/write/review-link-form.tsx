@@ -83,7 +83,7 @@ export function ReviewLinkForm({
           </Button>
         </div>
         <p role="status" className="text-meta text-muted-foreground">
-          Nothing was sent. Paste it into your own email. It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
+          You send it: paste it into your own email. It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
         </p>
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(""), setAsk(""), setDue(""), setCopied(false))}>
           Make another

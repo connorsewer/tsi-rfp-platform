@@ -109,7 +109,7 @@ export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Park
         </p>
       )}
       {/* Audit SH-18: the same act bar as Today's intake step, who records on the left, the act on the right. */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 max-sm:[&_kbd]:hidden">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 @max-xl:[&_kbd]:hidden">
         <span className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
           <Avatar name={actorName} size="sm" />
           <span className="min-w-0">

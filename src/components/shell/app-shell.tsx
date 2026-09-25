@@ -147,7 +147,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   );
 
   const page = (
-    <main id="main" tabIndex={-1} className="relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
+    <main id="main" tabIndex={-1} className="@container relative h-full min-w-0 overflow-y-auto px-4 pt-5 pb-10 outline-none sm:px-6 has-[[data-bleed]]:p-0">
       {children}
     </main>
   );

@@ -184,7 +184,7 @@ export function Confidence({ detail }: { detail: AnswerDetail }) {
           <TooltipContent>{BAND_LEGEND}</TooltipContent>
         </Tooltip>
       </div>
-      <dl className="grid gap-x-6 gap-y-2 text-table sm:grid-cols-3">
+      <dl className="grid gap-x-6 gap-y-2 text-table @xl:grid-cols-3">
         {(
           [
             ["Source support", item.claims.length === 0 ? null : c.source_support],

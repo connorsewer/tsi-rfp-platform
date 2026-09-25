@@ -10,6 +10,7 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { parseLibraryParams } from "@/lib/library/facets";
 import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
+import { stewardCounts } from "@/lib/facts/stewardship";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { librarySearch } from "@/lib/library/search";
 
@@ -32,7 +33,7 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
   return (
     <LibraryView
       rows={rows}
-      health={{ ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested }}
+      health={{ ...libraryHealth(db, now), suggestedOwners: ownerSuggestions(db, now).suggested, factsToCheck: factsToCheck(db) }}
       origins={origins}
       roster={roster}
       nowIso={now.toISOString()}
@@ -45,11 +46,17 @@ export default async function LibraryPage({ searchParams }: PageProps<"/content"
             {u.pending} {u.pending === 1 ? "change" : "changes"} from Word to review
           </Link>
         )),
-        <span key="upload" className="max-sm:hidden">
+        <span key="upload" className="@max-xl:hidden">
           <UploadCopy upload={uploadLibraryCopy} label="Upload from Word" labelClassName="@max-3xl:sr-only" />
         </span>,
         <NewEntry key="new-entry" create={createEntry} />,
       ]}
     />
   );
+}
+
+/** D-101: facts that need a person, for the health line's link to Library › Facts. */
+function factsToCheck(db: ReturnType<typeof getDb>): number {
+  const c = stewardCounts(db);
+  return c.due + c.unowned;
 }

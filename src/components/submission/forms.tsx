@@ -22,7 +22,7 @@ function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }
   return (
     <fieldset>
       <legend className={LEGEND}>{legend}</legend>
-      <div className={cols === 3 ? "grid gap-1.5 @min-[34rem]:grid-cols-3" : "grid gap-1.5 @min-[26rem]:grid-cols-2"}>
+      <div className={cols === 3 ? "grid gap-1.5 @lg:grid-cols-3" : "grid gap-1.5 @md:grid-cols-2"}>
         {options.map((o) => (
           <label key={o} className={choiceClass(value === o)}>
             <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={RADIO} />
@@ -161,7 +161,7 @@ export function AuthorizationForm({
         placeholder="Pricing appendix covers 4.01; legal signed off by email on October 20."
       />
       <Text id={`${ids}-rationale`} name="rationale" title="Why it's ready" value={rationale} onChange={setRationale} placeholder="Every answer approved, final QA signed off, pricing confirmed by Finance." />
-      <p className={HELP}>Nothing is sent. This records who said go, for this exact package.</p>
+      <p className={HELP}>This records who said go, for this exact package. You submit it yourself.</p>
       <ActFooter act="Authorize submission" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
@@ -287,7 +287,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
           <legend className={LEGEND}>
             Main reasons <Optional />
           </legend>
-          <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
+          <div className="grid gap-1.5 @lg:grid-cols-3">
             {LOSS_THEME_ORDER.map((t) => {
               const on = themes.includes(t);
               return (

@@ -126,7 +126,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
     return (
       <EmptyState
         variant="panel"
-        className="px-4 sm:px-6"
+        className="px-4 @xl:px-6"
         title="No activity yet"
         body="Every act on this RFP lands here, in order, and nothing is ever edited or removed. Load a package or record a decision to start the trail."
         action={<TextLink href={`/rfps/${rfpId}/package`}>Go to Package</TextLink>}
@@ -159,7 +159,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           <label className="relative">
             <span className="sr-only">Find an event</span>
             <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7 max-sm:w-36" />
+            <Input ref={findRef} value={p.q ?? ""} onChange={(e) => void setP({ q: e.target.value || null })} placeholder="Find" className="h-7 w-52 pl-7 @max-xl:w-36" />
           </label>
           <Toggle variant="outline" size="sm" pressed={ai} onPressedChange={(on) => void setP({ ai: on ? "1" : null })}>
             AI run detail <KbdHint>A</KbdHint>

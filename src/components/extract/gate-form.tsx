@@ -129,7 +129,7 @@ export function GateForm({
       )}
       <fieldset>
         <legend className="mb-1.5 text-table">Disposition</legend>
-        <div className="grid grid-cols-2 gap-1.5 @min-[560px]:grid-cols-3">
+        <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-3">
           {GATE_FINAL_DISPOSITION.map((d, i) => {
             const e = encode("gate_disposition", d);
             return (

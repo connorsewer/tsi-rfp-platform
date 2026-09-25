@@ -92,7 +92,7 @@ export function MarkAnswerForm({ rfpId, requirementId, actorName = "Nikki Parker
     >
       <fieldset>
         <legend className={LEGEND}>For the next bid</legend>
-        <div className="grid gap-1.5 sm:grid-cols-2">
+        <div className="grid gap-1.5 @xl:grid-cols-2">
           {(["reuse", "rework"] as const).map((m) => (
             <label key={m} className={choiceClass(mark === m)}>
               <input type="radio" name={`${ids}-mark`} value={m} checked={mark === m} onChange={() => setMark(m)} className={RADIO} />

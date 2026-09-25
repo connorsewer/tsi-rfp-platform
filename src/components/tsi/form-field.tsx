@@ -5,12 +5,21 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { cn } from "@/lib/utils";
 
 /**
+ * The one marker for a field a person may leave blank (audit IX-26). The convention: mark only
+ * optional fields; a field with no marker is needed. Never "(required)", never a swapped label.
+ */
+export function Optional({ className }: { className?: string }) {
+  return <span className={cn("font-normal text-muted-foreground", className)}>(optional)</span>;
+}
+
+/**
  * A label, one control, an optional hint and an error, wired together: the label points
  * at the control and the hint and error are its description. Pass the control as the
  * child; it receives `id`, `aria-describedby` and `aria-invalid`.
  */
 export function FormField({
   label,
+  optional = false,
   hint,
   error,
   orientation = "vertical",
@@ -18,6 +27,8 @@ export function FormField({
   children,
 }: {
   label: React.ReactNode;
+  /** Adds the one "(optional)" marker after the label. */
+  optional?: boolean;
   hint?: React.ReactNode;
   error?: string | null;
   orientation?: "vertical" | "horizontal";
@@ -37,6 +48,7 @@ export function FormField({
     <Field orientation={orientation} data-invalid={error ? true : undefined} className={cn("gap-1.5", className)}>
       <FieldLabel htmlFor={children.props.id ?? id} className="text-table">
         {label}
+        {optional && <Optional />}
       </FieldLabel>
       {control}
       {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
@@ -45,7 +57,3 @@ export function FormField({
   );
 }
 
-/** Audit IX-26, D-100. Required is the default and unmarked; an optional field's label ends in this. */
-export function Optional() {
-  return <span className="font-normal text-muted-foreground">(optional)</span>;
-}

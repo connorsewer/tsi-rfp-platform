@@ -94,7 +94,7 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
             <span className="text-muted-foreground">Suggested tier: {lower(pkg.recommended_support_tier)}</span>
           </p>
           {pkg.executive_summary && <p className="text-reading text-pretty">{pkg.executive_summary}</p>}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 @xl:grid-cols-2">
             <Lines title="Blockers and conditions" lines={[...factorLines("Candidate blocker", gate.blockers), ...factorLines("Condition", gate.conditions)]} />
             <Lines title="For it" lines={factorLines("Factor", attr.positive_factors)} />
             <Lines title="Against it" lines={[...factorLines("Concern", attr.concerns), ...factorLines("Risk", risk.risks)]} />

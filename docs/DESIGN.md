@@ -279,7 +279,7 @@ Geist for everything, Geist Mono for identifiers. Both load through `next/font/g
 - **RFP frame.** One header block (name, state, deadline with timezone and countdown, owner, decision, tier, spend), then the stage bar (Package, Decide, Write, Submit, Activity), then the stage's sub-nav as a segmented control. Nothing else repeats the stage name.
 - **Grid.** Content fills the width between rail and panel with 24 px side padding. List-detail screens use a fixed list (320 to 400 px) and a flexible detail. Reading columns cap at 68ch. Nothing scrolls horizontally except a table that the user widened on purpose, and then only inside its own scroller.
 - **Density.** Comfortable (36 px rows, 32 px controls, 12 px cell padding) is the default. Compact (28 / 28 / 8) is a per-user toggle in the rail footer and `⌘⇧D`; it changes only those three tokens. The SME packet ignores density and uses comfortable.
-- **Container queries** size components (tables drop low-priority columns, cards stack) so a panel opening doesn't break the page. Viewport breakpoints only switch the shell: below 1024 px the rail becomes a sheet and the evidence panel becomes a bottom drawer.
+- **Container queries** size components (tables drop low-priority columns, cards stack) so a panel opening doesn't break the page. Viewport breakpoints only switch the shell: below 1024 px the rail becomes a sheet and the evidence panel becomes a bottom drawer. `<main>` is the page's size container, so page content uses `@xl`, `@2xl`, `@4xl` and so on (Tailwind's named sizes, never arbitrary widths). A split pane (Today's list and open act, the library's filters and table) is a container of its own, and a show/hide pair that must agree across panes queries one named container (`@container/today`, `@2xl/library:hidden`). Dialogs, sheets and popovers render in a portal with no container above them, so they keep viewport breakpoints.
 - **Phone.** Only the SME packet (`/r/[review_id]`) is designed for 375 px. Other pages stay usable, not optimized.
 
 ## Elevation & Depth
@@ -324,6 +324,10 @@ Policy values from `src/config/policy.ts` show the value followed by a dotted-un
 
 Every act on the always-human list (AGENTS.md rule 12) uses one pattern: a side sheet or inline form with the evidence summary at the top, the system's recommendation labelled as such and never preselected, a required rationale field, the actor's name printed above the submit button ("Records as Nikki Parker"), and a primary button that names the act ("Record pursue decision", never "Submit" or "OK"). After submit, the result lands as a solid, named chip and a toast with Undo where the domain allows it. Overrides of a recommendation reveal an override-reason field and keep both values on the record.
 
+### Form fields
+
+A field with no marker is needed. Only a field a person may leave blank carries a marker: "(optional)" after its label, in secondary text, from `Optional` or `FormField`'s `optional` prop (`src/components/tsi/form-field.tsx`). Never "(required)", and never a label that swaps its words when the need changes. Help sits under the control and is its description (`aria-describedby`).
+
 ### Buttons
 
 Primary (ink), secondary (bordered), ghost. One primary per region. Labels are verbs plus objects. A button whose act has a shortcut shows the key in a `kbd` hint. Destructive acts are secondary buttons that open a confirmation naming the consequence.
@@ -333,6 +337,8 @@ Primary (ink), secondary (bordered), ghost. One primary per region. Labels are v
 13/18 text, one line per row with truncation and a title tooltip, left-aligned text and right-aligned numbers, sticky sentence-case header on `surface-subtle`, row hover `surface-hover` only on a row that opens something, selection `surface-selected` plus a 2 px blue inset on the first cell. Column visibility, sort and filters sync to the URL. Rows open a detail panel or page; they never expand inline to 300 px.
 
 Every table renders through `src/components/ui/table.tsx`; there are no hand-built tables. The frame is a size container: each column names the container size it drops below (`hide="3xl"`), lowest priority first, so a table fits its pane at any width and nothing scrolls sideways. A table scrolls sideways only when the user widened it on purpose (AI run detail on Activity, optional columns on RFPs). `scroll="pane"` makes the frame the pane's scroller so the header stays put; `inset="page"` lines the first and last columns up with the page gutter.
+
+Where a row opens (D-105): a page when the row is a workspace (an RFP, an intake item, a library entry opened on purpose); the evidence panel when the detail is something to read beside the list (a preview, a source, an event, a fact); the dock under the table only when the detail holds a decision whose citations must open in the evidence panel (Requirements, Fields). Sheets carry acts, never detail.
 
 ## Motion
 

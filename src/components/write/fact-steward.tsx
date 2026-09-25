@@ -1,0 +1,155 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { changeFactValueAct, confirmFactAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
+import { withAdmin } from "@/components/shell/admin-prompt";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { FormField } from "@/components/tsi/form-field";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { FactEvidence } from "@/lib/evidence/load";
+import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
+import { monthDayYear } from "@/lib/format/date";
+import { actorName } from "@/lib/shell/people";
+import { cn } from "@/lib/utils";
+
+type Result = { ok: boolean; message: string; admin?: true };
+
+const LINK = "rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring disabled:opacity-60";
+const NOBODY = "__none";
+
+/**
+ * D-101. The fact drawer's stewardship: who keeps the fact true, when they last said it still
+ * is, and the acts that keep it so. A fact added in the app also takes a new value here.
+ */
+export function FactSteward({ data }: { data: FactEvidence }) {
+  const { steward, fact } = data;
+  const [editing, setEditing] = useState<"owner" | "value" | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const run = (act: () => Promise<Result>, then?: () => void) =>
+    start(async () => {
+      const r = await withAdmin(act)();
+      if (!r.ok) return void toast.error(r.message);
+      toast(r.message);
+      then?.();
+      clearEvidenceCache();
+      router.refresh();
+    });
+
+  const checked = steward.checked_at ? `${monthDayYear(steward.checked_at)}${steward.checked_by ? ` by ${actorName(steward.checked_by)}` : ""}` : "Never";
+  const due = steward.due_at ? monthDayYear(steward.due_at) : "Now";
+  const overdue = steward.state === "due";
+
+  return (
+    <section aria-label="Who keeps this fact true" className="flex flex-col gap-3 border-t border-border pt-3">
+      {editing === "owner" ? (
+        <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
+      ) : (
+        <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
+          <dt className="text-muted-foreground">Owner</dt>
+          <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <span className={cn(!steward.owner && "text-gov-unverified")}>{steward.owner?.name ?? "No owner"}</span>
+            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it's checked">
+              Change
+            </button>
+          </dd>
+          <dt className="text-muted-foreground">Backup</dt>
+          <dd className={cn(!steward.backup && "text-tertiary")}>{steward.backup?.name ?? "None"}</dd>
+          <dt className="text-muted-foreground">Checked</dt>
+          <dd>{checked}</dd>
+          <dt className="text-muted-foreground">Next check</dt>
+          <dd className={cn(overdue && steward.owner && "text-gov-unverified")}>
+            {overdue ? (steward.due_at ? `Due since ${due}` : "Due now") : due}
+            <span className="text-muted-foreground"> · {everyWords(steward.review_every_days).toLowerCase()}</span>
+          </dd>
+        </dl>
+      )}
+
+      {editing === "value" ? (
+        <ValueForm value={fact.value_text} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => changeFactValueAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
+      ) : (
+        editing === null && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant={overdue ? "default" : "outline"} disabled={pending} onClick={() => run(() => confirmFactAct(fact.fact_id))} title="Say the value above is still true today">
+              Confirm still true
+            </Button>
+            {data.value_editable && (
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("value")}>
+                Change value
+              </Button>
+            )}
+          </div>
+        )
+      )}
+      {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the KB registry file. Change it there; the next import reads every answer that states it again.</p>}
+    </section>
+  );
+}
+
+function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pending: boolean; onSave: (v: { owner_id: string | null; backup_id: string | null; review_every_days: number }) => void; onCancel: () => void }) {
+  const [owner, setOwner] = useState(data.steward.owner?.person_id ?? "");
+  const [backup, setBackup] = useState(data.steward.backup?.person_id ?? NOBODY);
+  const [every, setEvery] = useState(String(data.steward.review_every_days));
+  const people = data.people.map((p) => ({ value: p.person_id, label: p.name }));
+  const choices = [...new Set([...REVIEW_CHOICES, data.steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: Number(every) });
+      }}
+    >
+      <FormField label="Owner" hint="Keeps the value true and confirms it when it falls due.">
+        <ChoiceSelect value={owner} onValueChange={setOwner} options={people} placeholder="Choose a person" />
+      </FormField>
+      <FormField label="Backup">
+        <ChoiceSelect value={backup} onValueChange={setBackup} options={[{ value: NOBODY, label: "None" }, ...people.filter((p) => p.value !== owner)]} />
+      </FormField>
+      <FormField label="Check it">
+        <ChoiceSelect value={every} onValueChange={setEvery} options={choices} />
+      </FormField>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" disabled={pending || !owner}>
+          Save owner
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function ValueForm({ value, pending, onSave, onCancel }: { value: string; pending: boolean; onSave: (v: { value_text: string; where: string }) => void; onCancel: () => void }) {
+  const [next, setNext] = useState(value);
+  const [where, setWhere] = useState("");
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave({ value_text: next, where });
+      }}
+    >
+      <FormField label="New value" hint="Every library answer that states this fact is read again against it.">
+        <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus />
+      </FormField>
+      <FormField label="Where it comes from" hint="A document or a person, so the next check can find it.">
+        <Input value={where} onChange={(e) => setWhere(e.target.value)} />
+      </FormField>
+      <div className="flex gap-2">
+        <Button type="submit" size="sm" disabled={pending || !next.trim() || next.trim() === value || !where.trim()}>
+          Save value
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

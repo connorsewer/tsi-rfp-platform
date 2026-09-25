@@ -47,7 +47,7 @@ export function CommandPalette() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PaletteResults>(EMPTY);
-  // The query the server results answer. Until they catch up with what's typed, "Nothing matches" waits (audit IX-31).
+  // The query the results on screen answer. Until it catches up, a search is in flight (IX-31).
   const [answered, setAnswered] = useState<string | null>(null);
   const [selected, setSelected] = useState("");
   const seq = useRef(0);
@@ -119,7 +119,8 @@ export function CommandPalette() {
 
   // Audit A-01: a question of three words or more can go to Search and ask, where Jev reads the matches.
   const ask: PaletteEntry | null = query.trim().split(/\s+/).length >= 3 ? { id: "ask", label: `Ask the library: \u201c${query.trim()}\u201d`, href: `/content/search?q=${encodeURIComponent(query.trim())}` } : null;
-  const nothing = !ask && values.length === 0 && answered === query;
+  const nothing = !ask && values.length === 0;
+  const searching = !!query && answered !== query;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -142,7 +143,11 @@ export function CommandPalette() {
               <KbdHint>Esc</KbdHint>
             </div>
             <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-label-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-tertiary">
-              {nothing && <div className="px-3 py-8 text-center text-table text-muted-foreground">{query ? `Nothing matches “${query}”.` : "Type to search."}</div>}
+              {nothing && (
+                <div role="status" className="px-3 py-8 text-center text-table text-muted-foreground">
+                  {searching ? "Searching…" : query ? `Nothing matches “${query}”.` : "Type to search."}
+                </div>
+              )}
               {shownRecent.length > 0 && (
                 <Command.Group heading="Recent">
                   {shownRecent.map((e) => (

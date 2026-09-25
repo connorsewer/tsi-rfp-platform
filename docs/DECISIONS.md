@@ -555,13 +555,22 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Feedback and focus.** `<Button pending>` keeps its label and focus. A submit is never disabled for missing input: pressed early it says what's missing and focuses the field. Focus rules 1 to 6 in the doc. Unsaved-edit questions use the app's own dialog; only optional fields are marked.
 - No migration.
 
+## D-101 · 2026-09-25 · Facts have owners and dates, the library proposes new ones, and a weekly sweep keeps retrieval in step (AI plan 4.1 and 4.4, knowledge base thread)
+- **Why.** The registry held 22 facts that nobody owned and nobody had dated, and it could only change by re-import. The AI plan asked for about 150 owned, dated facts and weekly sweeps. The app can't invent TSI's facts, so it helps people add the ones the library already states and keeps them checked.
+- **Owners and dates.** `fact_stewardship` (migration 0015) holds each fact's owner, backup, how often it is checked (90, 180 or 365 days) and when a person last confirmed it. It sits apart from `facts_registry` because the import rewrites registry rows from the KB. A fact is due when its last confirmation (else its as-of date) is older than its period; one with no owner is unowned. `lib/facts/stewardship.ts`.
+- **Proposals.** `lib/facts/proposals.ts` reads every figure an answer in use states with the number check's own reader, keeps the ones no registry fact covers, and groups them by what they count ("employees", "% uptime", the noun after a scale). A group stated in three or more answers is proposed with the values the answers give. Model-free. A person adds it with the value they vouch for and where it comes from, or dismisses it (`fact.proposal_dismissed`, kept). Added facts carry source `app`; the import never touches them.
+- **Linked at once.** Adding a proposed fact reads the answers that state it against it with no model call, where the facts check has read their current text: the amber "not in the registry" flag for those words becomes green or red, and a fact link (`linkNewFact`). A fact added in the app takes a new value in the app, and every linked answer is read again (D-085). A KB fact changes in the KB.
+- **Weekly sweep.** `lib/retrieve/sweep.ts` rebuilds a word index out of step, drops leftover vectors and fact links for gone entries or facts, and counts facts due, unowned and proposed, plus facts checks on old text (those need Jev). Model-free. It runs at boot and every six hours once a week has passed (`LIBRARY_SWEEP=off` turns it off) and records `library.swept`.
+- **Seen.** Library › Facts (`/content/facts`) is the registry for the whole library, with an Owner column, a Check filter and "Proposed from the library". The RFP's Facts registry tab is the same table. The fact drawer shows owner, backup, last check and next check, with Confirm still true, Change owner and (for app facts) Change value. The Library health line links "N facts to check"; Settings › Library search shows the last sweep and the fact counts. Every act is behind the admin gate.
+- Event types: `library.swept`, `fact.added`, `fact.value_changed`, `fact.confirmed`, `fact.owner_set`, `fact.proposal_dismissed`.
+- **Also (audit L-05, M12).** The drafter now hears an entry's conditions and its one-client mark (AI-TASK-009 v1.1.0): a conditional source supports a statement only where its conditions hold, and a one-client source gives only what holds for TSI in general.
+
 ## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
 - **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.
 - **Marker.** Any Railway environment other than `production` shows a Staging tag on every page (`lib/shell/site-env.ts`), so no one does real work there.
 - **Not chosen.** Railway PR environments: a fresh empty volume per PR, a cost per open PR, and nothing to show without seeding each one. A `staging` branch that threads merge into first: it changes every thread's flow for the same result.
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
-
 
 ## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
 - **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
@@ -591,6 +600,15 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
 - **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
 - Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
+
+## D-105 · 2026-09-25 · Where a row's detail opens (design audit IX-30)
+- **Why.** Row detail opened in four places (a dock under Requirements and Fields, the evidence panel for Library and Write, a sheet from RFPs, full pages elsewhere), and the audit asked for one decision.
+- **Rule.** A row opens in one of three places, chosen by what the detail is:
+  1. **A page** when the row is a workspace you work inside: an RFP, an intake item, a library entry opened on purpose (Enter or double-click).
+  2. **The evidence panel** (right) when the detail is something to read beside the list: a library entry's preview, a cited source, an activity event, a registry fact. The panel is also where citations open, so it is the one reading slot.
+  3. **The dock** (below the table) only when the detail itself holds citations or a decision form whose citations must open in the evidence panel beside it: Requirements (gate decisions) and Fields (confirmations).
+- Sheets are for acts, not detail: a handoff, a trust decision, a bulk change. No row expands inline.
+- DESIGN.md Tables records the rule. No code moves; each screen already follows it. Keyboard focus into the dock belongs to the interaction-model work (IX-15).
 
 ## D-107 · 2026-09-25 · A deploy healthcheck that opens the database
 - **Why.** Migrations run when the database first opens. A deploy whose migration failed took traffic and errored on every page until a revert deployed.
