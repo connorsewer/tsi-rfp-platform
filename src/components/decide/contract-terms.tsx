@@ -7,7 +7,8 @@ const ended = (o: string | null) => (o === "won" ? ", won" : o === "lost" ? ", l
 /**
  * D-036. Decide › Risk: the contract terms this RFP asks TSI to accept, each beside the position
  * TSI took on the same term before and who approved it. Legal still decides; a term TSI hasn't
- * answered before says so.
+ * answered before says so. D-121: the exceptions table many RFPs ask for downloads prepared
+ * from those positions, with the decision columns left for legal.
  */
 export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: ContractTerm[] }) {
   if (!terms.length) return null;
@@ -15,8 +16,12 @@ export function ContractTermsList({ rfpId, terms }: { rfpId: string; terms: Cont
   const fresh = terms.filter((t) => !t.last);
   return (
     <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3">
-      <p className="text-table font-semibold">
-        Contract terms <span className="font-normal text-muted-foreground">· {known.length === terms.length ? `TSI has taken a position on all ${terms.length} before` : `${known.length} of ${terms.length} answered before`}</span>
+      <p className="flex flex-wrap items-baseline gap-x-2 text-table">
+        <span className="font-semibold">Contract terms</span>
+        <span className="text-muted-foreground">· {known.length === terms.length ? `TSI has taken a position on all ${terms.length} before` : `${known.length} of ${terms.length} answered before`}</span>
+        <a href={`/rfps/${rfpId}/decision/exceptions`} className="ml-auto rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+          Download exceptions table
+        </a>
       </p>
       {known.length > 0 && (
         <ul className="flex flex-col gap-1 text-table">
