@@ -19,8 +19,8 @@ import { ActBar, DetailScroll } from "./act-parts";
 import { SubmitButton } from "@/components/tsi/submit-button";
 
 /**
- * review_answers inline. One answer at a time, the ones with no flags first and, within each,
- * the ones that commit TSI (D-044). A clean answer approves here through Write's own
+ * review_answers inline. One answer at a time, riskiest first (AI plan 3.6): blocked and
+ * contradicted claims, then the ones that commit TSI (D-044), then new text. A clean answer approves here through Write's own
  * `approveAnswer`; one whose checks haven't run gets them run here first (audit W-01); a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
  * go back to drafting here with a reason, through `sendAnswerBack`.
@@ -132,7 +132,7 @@ export function AnswersInlineForm({
         <section aria-labelledby={`${ids}-q`} className="mt-5 flex flex-col gap-3">
           <div className="flex items-baseline gap-2">
             <h3 id={`${ids}-q`} className="text-table font-semibold">
-              {item.label} <span className="font-normal text-muted-foreground">· version {item.version} · {label(item.status).toLowerCase()}{item.binding ? " · commits TSI" : ""}</span>
+              {item.label} <span className="font-normal text-muted-foreground">· version {item.version} · {label(item.status).toLowerCase()}{item.binding ? " · commits TSI" : item.newText ? " · new text" : ""}</span>
             </h3>
             <span className="ml-auto shrink-0 text-meta text-muted-foreground tabular-nums">
               {index + 1} of {answers.length}

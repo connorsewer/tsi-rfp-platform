@@ -10,11 +10,11 @@ describe("answer list helpers", () => {
   });
 
   it("files each row under one state filter", () => {
-    expect(filterOf({ status: null, mine: false })).toBe("todraft");
-    expect(filterOf({ status: "not_started", mine: false })).toBe("todraft");
-    expect(filterOf({ status: "needs_domain_review", mine: false })).toBe("review");
-    expect(filterOf({ status: "approved", mine: false })).toBe("approved");
-    expect(filterOf({ status: "final", mine: false })).toBe("approved");
+    expect(filterOf({ status: null })).toBe("todraft");
+    expect(filterOf({ status: "not_started" })).toBe("todraft");
+    expect(filterOf({ status: "needs_domain_review" })).toBe("review");
+    expect(filterOf({ status: "approved" })).toBe("approved");
+    expect(filterOf({ status: "final" })).toBe("approved");
   });
 
   const row = (id: string, status: string | null, extra: Partial<AnswerRow> = {}): AnswerRow => ({
@@ -29,6 +29,7 @@ describe("answer list helpers", () => {
     owner_name: null,
     mine: false,
     flagged: false,
+    risk_rank: null,
     ...extra,
   });
   const rows = [row("a", "approved", { mine: true }), row("b", null, { mine: true }), row("c", "drafted", { flagged: true }), row("d", "needs_source"), row("e", "drafted")];
@@ -45,5 +46,13 @@ describe("answer list helpers", () => {
     expect(nextOpenRow(rows, "c", "all")?.requirement_id).toBe("d");
     expect(nextOpenRow(rows, "e", "all")?.requirement_id).toBe("c");
     expect(nextOpenRow([row("x", "drafted")], "x", "all")).toBeNull();
+  });
+
+  it("lands on the riskiest answer and moves through the queue by risk, not list order (AI plan 3.6)", () => {
+    const ranked = [row("a", "drafted", { risk_rank: 2 }), row("b", null), row("c", "drafted", { risk_rank: 0 }), row("d", "drafted", { risk_rank: 1 })];
+    expect(landingRow(ranked, "all")?.requirement_id).toBe("c");
+    expect(nextOpenRow(ranked, "c", "all")?.requirement_id).toBe("d");
+    expect(nextOpenRow(ranked, "d", "all")?.requirement_id).toBe("a");
+    expect(nextOpenRow(ranked, "a", "all")?.requirement_id).toBe("c");
   });
 });

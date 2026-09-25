@@ -199,7 +199,7 @@ describe("response states", () => {
 });
 
 describe("triage", () => {
-  it("orders by risk score, then blocked, red and amber counts, then weakest confidence", () => {
+  it("orders by risk (AI plan 3.6), then weakest confidence", () => {
     const { db, items } = seed([
       { text: "no flags, strong", overall: 0.95 },
       { text: "amber only", flags: [flag("amber")], overall: 0.6 },
@@ -210,11 +210,12 @@ describe("triage", () => {
     ]);
 
     const order = triageQueue(db, items[0].item.rfp_id).map((row) => row.response_item.response_text);
-    expect(order).toEqual(["scored by governance", "blocked", "red", "amber only", "no flags, weak", "no flags, strong"]);
+    // An amber citation read is a sentence no source backs: new text, read before the rest.
+    expect(order).toEqual(["blocked", "red", "amber only", "scored by governance", "no flags, weak", "no flags, strong"]);
 
-    const scored = triageQueue(db, items[0].item.rfp_id)[0];
+    const scored = triageQueue(db, items[0].item.rfp_id)[3];
     expect(scored.risk_score).toBe(4.5);
-    expect(triageQueue(db, items[0].item.rfp_id)[2].counts).toEqual({ blocked: 0, red: 1, amber: 1, green: 0 });
+    expect(triageQueue(db, items[0].item.rfp_id)[1].counts).toEqual({ blocked: 0, red: 1, amber: 1, green: 0 });
   });
 
   it("stands in for an unscored answer without a model call", () => {
