@@ -29,12 +29,16 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
 
   return (
-    <div data-bleed className="flex h-full min-h-0 flex-col">
+    // P5 (audit U3-07): on phones the whole frame scrolls, so the header scrolls away and the stage bar sticks.
+    // Split-pane pages (data-page-bleed) keep their own scrolling, header fixed, as on wider screens.
+    <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:not-has-[[data-page-bleed]]:overflow-y-auto">
       <div className="shrink-0 bg-surface">
         <RfpHeader frame={frame} actorId={signed.actorId} crm={crmLine(db, rfp_id)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} />} />
+      </div>
+      <div className="sticky top-0 z-20 shrink-0 bg-surface">
         <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} status={<ChainLine status={status} />} />
       </div>
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @xl:px-rfp has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 @xl:px-rfp @max-xl:not-has-[[data-page-bleed]]:flex-none @max-xl:not-has-[[data-page-bleed]]:overflow-visible has-[[data-page-bleed]]:overflow-hidden has-[[data-page-bleed]]:p-0">
         {children}
       </div>
     </div>
