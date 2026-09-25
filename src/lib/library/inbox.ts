@@ -18,6 +18,7 @@ import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { actorName } from "@/lib/shell/people";
 import { createContentItem, editContentItem } from "./edit";
 import { editProposals, lastEditSweep } from "./edit-proposals";
+import { factEditCount } from "@/lib/facts/edits";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an SME
@@ -366,13 +367,14 @@ const counted = new WeakMap<Db, { key: string; n: number }>();
  * a library edit or import, a decision here) appends a workflow event, so the count is kept
  * until the event log moves on instead of re-matching every answer on every page. AI plan 4.3:
  * repeated edits count too; a new sweep or a new day (a proposal can lapse) reads them again.
+ * D-123: so do figures the registry says differently.
  */
 export function inboxCount(db: Db, now: Date = new Date()): number {
   const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
   const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${now.toISOString().slice(0, 10)}`;
   const hit = counted.get(db);
   if (hit && hit.key === key) return hit.n;
-  const n = libraryInbox(db).open.length + editProposals(db, now).proposals.length;
+  const n = libraryInbox(db).open.length + editProposals(db, now).proposals.length + factEditCount(db);
   counted.set(db, { key, n });
   return n;
 }
