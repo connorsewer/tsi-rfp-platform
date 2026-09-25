@@ -32,7 +32,7 @@ export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [
         href: "/settings",
         label: "Settings",
         icon: Settings,
-        // Every Settings view: Team, Policy, Zoho, Agents, System.
+        // Every Settings view: Team, Policy, CRM, Agents, System.
         match: (p) => p === "/settings" || p.startsWith("/settings/") || p.startsWith("/policy"),
       },
     ],
@@ -58,7 +58,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   people: "People",
   policy: "Policy",
   agents: "Agents",
-  zoho: "Zoho",
+  crm: "CRM",
   package: "Files",
   extraction: "Fields",
   requirements: "Requirements",

@@ -5,9 +5,9 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { SettingsGroup } from "@/components/tsi/settings-group";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { ZohoImportForm } from "./zoho-import-form";
+import { CrmImportForm } from "./crm-import-form";
 
-export const metadata = { title: "Zoho · Settings · TSI RFX" };
+export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** Audit SH-25: what an import does, beside the act that runs it. */
@@ -18,8 +18,11 @@ const WHAT_IT_DOES = [
   ["Work in the app", "Is never overwritten"],
 ] as const;
 
-/** Brings the Zoho RFP module in as RFP history and live pipeline. Zoho itself is never called. */
-export default function ZohoSettingsPage() {
+/**
+ * Brings the CRM's RFP records in as RFP history and live pipeline (D-135). The CRM is Zoho today,
+ * read from an export of its RFP module; the CRM itself is never called.
+ */
+export default function CrmSettingsPage() {
   const db = getDb();
   const linked = db.select({ n: sql<number>`count(*)` }).from(rfp_opportunities).where(isNotNull(rfp_opportunities.zoho_rfp_record_id)).get()?.n ?? 0;
   const last = db.select().from(workflow_events).where(eq(workflow_events.event_type, "zoho.rfps_imported")).orderBy(desc(workflow_events.sequence)).limit(1).get();
@@ -29,14 +32,14 @@ export default function ZohoSettingsPage() {
   return (
     <PageFrame width="split">
       <PageHeader
-        title="Zoho"
+        title="CRM"
         nav={<SettingsNav />}
-        meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to Zoho${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No Zoho records yet"}
+        meta={linked > 0 ? `${linked.toLocaleString()} RFPs linked to the CRM${last ? ` · last import ${monthDayTime(last.event_at)}` : ""}` : "No CRM records yet"}
       />
       <div>
-        <SettingsGroup id="import" title="Import from Zoho" description="Export the RFP module from Zoho as Excel and choose it here. You see what it would do before anything is written.">
+        <SettingsGroup id="import" title="Import from the CRM" description="Export the RFP module from Zoho, the CRM, as Excel and choose it here. You see what it would do before anything is written.">
           <div className="grid gap-x-10 gap-y-5 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <ZohoImportForm />
+            <CrmImportForm />
             <dl className="grid content-start gap-x-4 text-table grid-cols-[auto_minmax(0,1fr)]">
               {WHAT_IT_DOES.map(([what, happens]) => (
                 <div key={what} className="contents">

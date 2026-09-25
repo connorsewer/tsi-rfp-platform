@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { acting } from "@/lib/shell/me";
-import { applyZohoImport, planZohoImport, readZohoExport, type ZohoPlan } from "@/lib/rfp/zoho-import";
+import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
 
 /** What the preview shows: the plan without each record's full row. */
-export type ZohoPreview = Omit<ZohoPlan, "rows"> & {
-  rows: Array<Omit<ZohoPlan["rows"][number], "record"> & { record?: undefined }>;
+export type CrmImportPreview = Omit<CrmImportPlan, "rows"> & {
+  rows: Array<Omit<CrmImportPlan["rows"][number], "record"> & { record?: undefined }>;
 };
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -20,8 +20,8 @@ async function read(formData: FormData) {
   return readZohoExport(Buffer.from(await file.arrayBuffer()));
 }
 
-/** Step one. Reads the file and says what importing it would do; writes nothing. */
-export async function previewZohoImport(formData: FormData): Promise<{ ok: true; preview: ZohoPreview } | { ok: false; message: string }> {
+/** Step one. The CRM is Zoho today, so the file is an export of its RFP module (D-135). Reads the file and says what importing it would do; writes nothing. */
+export async function previewCrmImport(formData: FormData): Promise<{ ok: true; preview: CrmImportPreview } | { ok: false; message: string }> {
   try {
     const { rows, headers } = await read(formData);
     const plan = planZohoImport(getDb(), rows, headers);
@@ -33,11 +33,11 @@ export async function previewZohoImport(formData: FormData): Promise<{ ok: true;
 }
 
 /** Step two, only from the preview's Import button. Re-reads the same file and writes it in one go. */
-export async function runZohoImport(formData: FormData): Promise<{ ok: boolean; message: string }> {
+export async function runCrmImport(formData: FormData): Promise<{ ok: boolean; message: string }> {
   try {
     const { rows, headers } = await read(formData);
     const r = applyZohoImport(getDb(), rows, (await acting()), headers);
-    for (const path of ["/rfps", "/insights", "/today", "/settings/zoho"]) revalidatePath(path);
+    for (const path of ["/rfps", "/insights", "/today", "/settings/crm"]) revalidatePath(path);
     const parts = [
       r.created && `${r.created} added`,
       r.updated && `${r.updated} updated`,
@@ -45,7 +45,7 @@ export async function runZohoImport(formData: FormData): Promise<{ ok: boolean; 
       r.skipped && `${r.skipped} skipped`,
       r.people_added && `${r.people_added} ${r.people_added === 1 ? "person" : "people"} added to People`,
     ].filter(Boolean);
-    return { ok: true, message: `Imported from Zoho: ${parts.join(", ") || "nothing to change"}.` };
+    return { ok: true, message: `Imported from the CRM: ${parts.join(", ") || "nothing to change"}.` };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : String(error) };
   }

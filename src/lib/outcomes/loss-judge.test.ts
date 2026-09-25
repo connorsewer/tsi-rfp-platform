@@ -47,7 +47,7 @@ const record = (reasons: string[]): TrackRecord => ({
     awarded_to: null,
     at: null,
     answers: 0,
-    from_zoho: false,
+    from_crm: false,
   })),
 });
 

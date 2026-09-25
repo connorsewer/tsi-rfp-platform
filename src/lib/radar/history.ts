@@ -28,7 +28,7 @@ export function loadFitHistory(db: Db): FitHistory {
 /**
  * For each questionnaire that went out and was answered in the app: its questions, and how many
  * of their latest answers cite a library answer that is still in use. A question with no answer
- * counts as not backed. RFPs imported from Zoho have no questions and drop out.
+ * counts as not backed. RFPs imported from the CRM have no questions and drop out.
  */
 function questionnaires(db: Db, sent: Array<{ rfp_id: string; line_of_business: LineOfBusiness; rfx_type: RfxType | null }>): PastQuestionnaire[] {
   if (!sent.length) return [];

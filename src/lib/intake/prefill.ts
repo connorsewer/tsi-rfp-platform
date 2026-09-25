@@ -8,7 +8,7 @@
 
 export interface IntakePrefill {
   solicitation_number: string | null;
-  /** A bare day, "2026-10-14", as the RFP stores a deadline with no time (the Zoho import does the same). */
+  /** A bare day, "2026-10-14", as the RFP stores a deadline with no time (the CRM import does the same). */
   due: string | null;
   /** The words the day was read from, for the form's help line. */
   due_said: string | null;

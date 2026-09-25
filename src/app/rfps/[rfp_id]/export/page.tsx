@@ -19,7 +19,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
-import { zohoPreview } from "@/lib/export/zoho";
+import { crmPreview } from "@/lib/export/crm";
 import { uploadEditedCopy } from "./actions";
 
 export const metadata = { title: "Export · TSI RFX" };
@@ -60,13 +60,13 @@ const n = (v: unknown) => Number(v ?? 0);
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Export: a pre-flight line, the response files
  * (the Word document and each questionnaire, filled as it downloads), the working copy that comes
- * back from Word, and the Zoho CSV. Every export is a new file, reused while its inputs are
- * unchanged; nothing is written to Zoho (rule 8).
+ * back from Word, and the CRM CSV. Every export is a new file, reused while its inputs are
+ * unchanged; nothing is written to the CRM (rule 8).
  */
 export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
   const { rfp_id } = await params;
   const db = getDb();
-  // Dates in the Zoho preview read on the RFP header's clock, zone named (audit 2 RF-03).
+  // Dates in the CRM preview read on the RFP header's clock, zone named (audit 2 RF-03).
   const frame = rfpFrame(db, rfp_id);
   const when = (iso: string) => (frame ? formatDeadlineTime(iso, frame.rfp.submission_timezone, frame.deadlineSource) : formatDateTime(iso));
 
@@ -90,7 +90,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const filled = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
   const csv = lastEvent(db, rfp_id, "export.zoho_csv_created");
-  const preview = zohoPreview(db, rfp_id);
+  const preview = crmPreview(db, rfp_id);
   const uploads = documentImportsFor(db, rfp_id);
 
   const approvedCount = questions.length - open.length;
@@ -212,26 +212,26 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
         </div>
       </StageColumns>
 
-      <section aria-labelledby="s-zoho-h" className="flex flex-col gap-3">
+      <section aria-labelledby="s-crm-h" className="flex flex-col gap-3">
         <SectionHeading
-          id="s-zoho-h"
-          title="Zoho"
+          id="s-crm-h"
+          title="CRM"
           meta={csv ? <FileLine event={csv} counts={countLocale(n(csv.metadata.row_count), "row")} inline /> : `${preview.rows.length} fields`}
           actions={
-            <a href={`/rfps/${rfp_id}/export/zoho`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <a href={`/rfps/${rfp_id}/export/crm`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
               Download the CSV
             </a>
           }
         />
-        <Quiet>What this RFP would send to Zoho&rsquo;s RFP record. {preview.note} Zoho isn&rsquo;t connected, so its current values aren&rsquo;t shown.</Quiet>
+        <Quiet>What this RFP would send to its CRM record. {preview.note} The CRM isn&rsquo;t connected, so its current values aren&rsquo;t shown.</Quiet>
         <details className="group">
           <summary className="w-fit cursor-default rounded-xs text-table text-muted-foreground hover:text-foreground focus-visible:focus-ring">Show the {preview.rows.length} fields</summary>
-          <Table frameClassName="border-t border-border" aria-label="Zoho field preview">
+          <Table frameClassName="border-t border-border" aria-label="CRM field preview">
             <TableHeader>
               <TableRow>
                 <TableHead>Field</TableHead>
                 <TableHead>Value here</TableHead>
-                <TableHead hide="2xl">Zoho field</TableHead>
+                <TableHead hide="2xl">CRM field</TableHead>
                 <TableHead hide="3xl">On conflict</TableHead>
               </TableRow>
             </TableHeader>
@@ -241,7 +241,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                   <TableRowHead className="whitespace-nowrap">{row.field}</TableRowHead>
                   <TableCell className="whitespace-normal text-pretty">{/^\d{4}-\d\d-\d\dT/.test(row.app_value) ? when(row.app_value) : label(row.app_value)}</TableCell>
                   <TableCell hide="2xl" className="text-muted-foreground">
-                    {row.zoho_module === "unmapped" ? "Unmapped" : row.zoho_field === "unmapped" ? `${row.zoho_module}, field not confirmed` : `${row.zoho_module} · ${row.zoho_field}`}
+                    {row.crm_module === "unmapped" ? "Unmapped" : row.crm_field === "unmapped" ? `${row.crm_module}, field not confirmed` : `${row.crm_module} · ${row.crm_field}`}
                   </TableCell>
                   <TableCell hide="3xl" className="text-muted-foreground">{row.conflict_policy.replace(/_/g, " ")}</TableCell>
                 </TableRow>

@@ -124,9 +124,9 @@ export async function submitOutcome(rfp_id: string, formData: FormData): Promise
     }),
     (row) =>
       row.reconciliation_status === "mismatch"
-        ? "Recorded as a mismatch: Zoho and this record disagree. Resolve it below."
+        ? "Recorded as a mismatch: the CRM and this record disagree. Resolve it below."
         : row.reconciliation_status === "pending_confirmation"
-          ? `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. The RFP closes once Zoho's disposition is recorded and matches.`
+          ? `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}. The RFP closes once the CRM's disposition is recorded and matches.`
           : `Outcome recorded: ${(row.final_outcome ?? "unknown").replace(/_/g, " ")}.`,
   );
   if (result.ok) void readLossOnRecord(db, gateway, rfp_id);

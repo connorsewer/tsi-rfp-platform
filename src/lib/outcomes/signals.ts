@@ -25,9 +25,9 @@ type CountedRow = OutcomeRow & { final_outcome: CountedOutcome };
 /**
  * The one rule for which outcomes count wherever the app says how past bids went: the
  * decision package's similar bids, the plan's win themes and the radar's fit line (D-108,
- * D-109). Reconciled means both sides agree: the app's outcome and Zoho's disposition matched
- * (or the Zoho import wrote it, which is Zoho's own record), or a person resolved the mismatch
- * (AGENTS.md rule 12). An outcome still waiting on Zoho, or an open mismatch, doesn't count.
+ * D-109). Reconciled means both sides agree: the app's outcome and the CRM's disposition matched
+ * (or the CRM import wrote it, which is the CRM's own record), or a person resolved the mismatch
+ * (AGENTS.md rule 12). An outcome still waiting on the CRM, or an open mismatch, doesn't count.
  * Of those, only a win or a loss counts.
  */
 export function countedOutcomes(db: Db): Map<string, CountedRow> {
