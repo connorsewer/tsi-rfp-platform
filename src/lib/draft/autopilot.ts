@@ -118,6 +118,30 @@ export async function askAboutThinDraft(
   return { sme_question_id: asked.question.sme_question_id, cost_usd: cost ?? 0 };
 }
 
+export interface FirstDraftsPreview {
+  /** Questions autopilot would draft now, under the cap. */
+  fits: number;
+  /** Questions the library covers, drafted or not. */
+  covered: number;
+  /** Questions the library has nothing for. */
+  gaps: number;
+  estimated_usd: number;
+  cap_usd: number;
+}
+
+/**
+ * Gaps review small fix: what confirming the tier and plan will spend, said before it runs.
+ * Null when confirming starts nothing (autopilot off, or the RFP already has answers).
+ */
+export async function firstDraftsPreview(db: Db, rfp_id: string): Promise<FirstDraftsPreview | null> {
+  if (!autopilotOn()) return null;
+  if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).get()) return null;
+  const per = (await estimatedDraftCostUsd(db, rfp_id)) ?? 0.03;
+  const perQuestion = (await estimatedTaskCostUsd(db, "AI-TASK-011", { input: 1_500, output: 500 })) ?? 0.01;
+  const plan = autopilotPlan(db, rfp_id, per, perQuestion);
+  return { fits: plan.fits, covered: plan.draft.length, gaps: plan.gaps.length, estimated_usd: plan.estimated_usd, cap_usd: autopilotCapUsd() };
+}
+
 export type AutopilotStart = { started: true; job_id: string; plan: AutopilotPlan } | { started: false; reason: string };
 
 /** Starts first drafts in the background when the RFP is ready and has none. Returns at once. */

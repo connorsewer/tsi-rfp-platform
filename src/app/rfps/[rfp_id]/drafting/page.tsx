@@ -574,6 +574,7 @@ export default async function WriteAnswersPage({
                           text={item.response_text}
                           responseItemId={item.response_item_id}
                           sourceSet={detail.sourceSet}
+                          passages={detail.passages}
                           flagged={[
                             ...item.flags
                               .filter(

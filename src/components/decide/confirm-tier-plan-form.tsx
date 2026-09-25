@@ -33,6 +33,7 @@ export function ConfirmTierPlanForm({
   assignedTier = null,
   held = false,
   submit,
+  firstDrafts,
 }: {
   rfpId: string;
   actorName?: string;
@@ -44,6 +45,8 @@ export function ConfirmTierPlanForm({
   /** Kick-off answers are recorded, so there is no kick-off to waive. */
   held?: boolean;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
+  /** What confirming starts: the first drafts, how many and what they cost (FirstDraftsNote). */
+  firstDrafts?: React.ReactNode;
 }) {
   const [tier, setTier] = useState(assignedTier ?? "");
   const [override, setOverride] = useState("");
@@ -108,7 +111,7 @@ export function ConfirmTierPlanForm({
           The plan was drafted for {label(plannedTier).toLowerCase()}. This records {label(tier).toLowerCase()} and redraws the plan for it; you confirm the new plan here.
         </p>
       ) : held ? (
-        <p className={HELP}>The kick-off answers are on the record. Confirming moves the RFP into drafting, and first drafts start on what the library covers.</p>
+        <p className={HELP}>The kick-off answers are on the record. Confirming moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}</p>
       ) : (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-waiver`} className={FIELD_LABEL}>
@@ -122,7 +125,7 @@ export function ConfirmTierPlanForm({
             placeholder="Held offline with the team"
             className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 placeholder:text-tertiary focus-visible:focus-ring"
           />
-          <p className={HELP}>No kick-off answers are recorded, so confirming notes the kick-off as skipped. It moves the RFP into drafting, and first drafts start on what the library covers.</p>
+          <p className={HELP}>No kick-off answers are recorded, so confirming notes the kick-off as skipped. It moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}</p>
         </div>
       )}
 

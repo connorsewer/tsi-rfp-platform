@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerSentences, bestPassage, contentWords, isNewText, bracketMarkers } from "./sentences";
+import { answerSentences, bestPassage, contentWords, isNewText, bracketMarkers, citedPassages } from "./sentences";
 
 describe("answerSentences", () => {
   it("splits prose, drops marks, markers, lead-ins and fragments", () => {
@@ -43,5 +43,20 @@ describe("bracketMarkers (DT-5)", () => {
   });
   it("leaves brackets and ordinary parentheses alone", () => {
     expect(bracketMarkers(`Yes [${a}] (see Schedule A).`)).toBe(`Yes [${a}] (see Schedule A).`);
+  });
+});
+
+describe("citedPassages (citation hover)", () => {
+  it("finds the passage of each source that backs the sentences citing it", () => {
+    const a = "11111111-1111-4111-8111-111111111111";
+    const b = "22222222-2222-4222-8222-222222222222";
+    const md = `TSI encrypts data at rest with AES-256 keys. [${a}] Staff finish privacy training every year [${b}].`;
+    const sources = new Map([
+      [a, "Our history goes back decades. All stored data is encrypted at rest using AES-256 keys held in a managed vault. Offices are in Regina."],
+      [b, "Every employee completes privacy training each year, tracked in the learning system."],
+    ]);
+    const p = citedPassages(md, sources, 120);
+    expect(p.get(a)).toContain("encrypted at rest using AES-256");
+    expect(p.get(b)).toMatch(/privacy training/);
   });
 });
