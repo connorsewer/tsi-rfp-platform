@@ -52,11 +52,12 @@ export function blockedPattern(phrase: string): RegExp {
 
 /**
  * Connor, 2026-09-24: TSI holds neither HITRUST nor ISO 27001 (certification is under way). Each
- * may be called "aligned" and nothing more, and even that is best left out.
+ * may be called "aligned" and nothing more, and even that is best left out, so the blocked message
+ * says only to leave it out rather than coaching the "aligned" wording (audit U3-44).
  */
 function allowedPhrasing(phrase: string): string {
-  if (/hitrust/i.test(phrase)) return 'HITRUST is not held. The most an answer may say is "HITRUST aligned", and it is better left out.';
-  if (/iso/i.test(phrase)) return 'ISO 27001 is not held. The most an answer may say is "ISO 27001 aligned", and it is better left out.';
+  if (/hitrust/i.test(phrase)) return "TSI doesn't hold HITRUST. Leave it out.";
+  if (/iso/i.test(phrase)) return "TSI doesn't hold ISO 27001. Leave it out.";
   return "Compliance has to supply the allowed phrasing.";
 }
 

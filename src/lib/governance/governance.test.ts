@@ -170,8 +170,8 @@ describe("certificationCheck", () => {
     const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
     expect(blocked).toHaveLength(5);
     expect(blocked.every((f) => f.kind === "d3_certification")).toBe(true);
-    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain('"HITRUST aligned"');
-    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain('"ISO 27001 aligned"');
+    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("TSI doesn't hold HITRUST. Leave it out.");
+    expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("TSI doesn't hold ISO 27001. Leave it out.");
   });
 
   it("blocks any HITRUST token and any ISO 27001 mention not described as aligned", () => {
