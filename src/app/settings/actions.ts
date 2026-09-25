@@ -27,7 +27,7 @@ export async function saveTiers(formData: FormData): Promise<ActionResult> {
   }
 
   await setTiers(next, db);
-  revalidatePath("/settings");
+  revalidatePath("/settings", "layout");
   return { ok: true, message: "Models saved." };
 }
 
