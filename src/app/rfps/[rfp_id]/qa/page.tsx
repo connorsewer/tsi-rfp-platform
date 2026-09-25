@@ -8,11 +8,11 @@ import { suggestionsState } from "@/lib/rfp/buyer-suggestions";
 import { openAddendumAnswers } from "@/lib/rfp/addendum-answers";
 import { actorName } from "@/lib/shell/people";
 import { askBuyerAction, dropAddendumAnswerAction, dropSuggestionAction, editBuyerQuestionAction, keepSuggestionAction, markSentAction, recordAddendumAnswerAction, recordAnswerAction, suggestAction, withdrawAction } from "./actions";
+import { clip } from "@/lib/text/clip";
 
 export const metadata = { title: "Q&A · TSI RFX" };
 export const dynamic = "force-dynamic";
 
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** D-102. The RFP › Q&A: questions to the buyer, the answers, and the addenda. */
 export default async function QaPage({ params }: PageProps<"/rfps/[rfp_id]/qa">) {

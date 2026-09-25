@@ -28,6 +28,7 @@ import { TSI_ZONE, dayInZone } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
 import { useEmailOn } from "@/components/shell/email-provider";
+import { firstName } from "@/lib/text/first-name";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -53,7 +54,6 @@ function RowState({ row, now }: { row: SmeRow; now: Date }) {
 }
 
 /** "Danielle (Dani) Smathers" goes by Dani. */
-const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 export type MadeLink = { id: string; path: string; expires_at?: string; emailed_to?: string | null };
 

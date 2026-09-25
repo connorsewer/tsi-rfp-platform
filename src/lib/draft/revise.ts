@@ -6,6 +6,7 @@ import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { textForMode } from "@/lib/export/word-tags";
 import type { ResponseItemRow } from "./draft";
+import { clip as clipTo } from "@/lib/text/clip";
 
 /**
  * AI gaps item 2 (D-115). Revise with a note. A send-back reason, an expert's reply, the
@@ -33,7 +34,7 @@ export interface RevisionNote {
 /** How long a typed note may be. Enough for a paragraph of direction. */
 export const NOTE_CHARS = 1_500;
 const QUOTE_CHARS = 1_200;
-const clip = (s: string, n = QUOTE_CHARS) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+const clip = (s: string, n = QUOTE_CHARS) => clipTo(s, n);
 
 /** The characters the buyer counts: no formatting marks, no citation markers. Same count as the compliance matrix. */
 export const shippedLength = (text: string) => textForMode(plainText(text), "s").length;

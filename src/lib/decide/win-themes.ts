@@ -4,6 +4,7 @@ import { requirements, workflow_events } from "@/lib/domain/schema";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { pickedThemes } from "@/lib/outcomes/lessons";
 import { trackRecord } from "@/lib/outcomes/outcomes";
+import { clip } from "@/lib/text/clip";
 
 /**
  * AI plan 6.2. Win themes drafted into the plan: two to four lines the response should keep
@@ -39,7 +40,6 @@ export interface WinThemeInputs {
   criteria: string[];
 }
 
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** What the plan call reads to draft themes. Empty lists mean there is nothing to draft from. */
 export function winThemeInputs(db: Db, rfp_id: string): WinThemeInputs {
