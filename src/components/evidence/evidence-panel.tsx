@@ -87,15 +87,15 @@ export function EvidencePanel({ ev, onClose, onSelect }: { ev: string | null; on
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {!ev && <p className="p-4 text-sm text-muted-foreground">Select a citation, a claim or a source to see its evidence here.</p>}
+        {!ev && <p className="p-4 text-body text-muted-foreground">Select a citation, a claim or a source to see its evidence here.</p>}
         <div role="status">
           {loading && (
-            <p className="flex items-center gap-2 p-4 text-xs text-activity">
+            <p className="flex items-center gap-2 p-4 text-meta text-activity">
               <Spinner className="size-4" /> Loading evidence
             </p>
           )}
           {error && (
-            <p className="p-4 text-sm text-gov-contradicts">
+            <p className="p-4 text-body text-gov-contradicts">
               {error}{" "}
               <button type="button" onClick={retry} className="rounded-sm text-link hover:underline focus-visible:focus-ring">
                 Retry
@@ -129,7 +129,7 @@ const list = (ns: number[]) => (ns.length <= 1 ? ns.join("") : `${ns.slice(0, -1
 function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: string) => void }) {
   switch (data.kind) {
     case "missing":
-      return <p className="p-4 text-sm text-muted-foreground">{data.message}</p>;
+      return <p className="p-4 text-body text-muted-foreground">{data.message}</p>;
     case "item":
       return data.answer ? <ItemInAnswer data={data} onSelect={onSelect} /> : <ItemCard data={data} />;
     case "chunk":
@@ -137,13 +137,13 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
         <div className="flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <Tag>Package text</Tag>
-            <span className="font-mono text-xs text-muted-foreground">{data.locator}</span>
+            <span className="font-mono text-meta text-muted-foreground">{data.locator}</span>
           </div>
-          <p className="text-sm font-semibold break-words">{data.file_name}</p>
+          <p className="text-body font-semibold break-words">{data.file_name}</p>
           {data.evidence_text && (
             <blockquote className="border-l-2 border-activity pl-3 text-table text-foreground">&ldquo;{data.evidence_text}&rdquo;</blockquote>
           )}
-          {data.chunks.length === 0 && <p className="text-sm text-muted-foreground">No extracted text sits at this locator. Open the file in Package to check it.</p>}
+          {data.chunks.length === 0 && <p className="text-body text-muted-foreground">No extracted text sits at this locator. Open the file in Package to check it.</p>}
           <ol className="flex flex-col gap-2">
             {data.chunks.map((c) => (
               <li key={c.chunk_id} className={cn("rounded-sm border p-3 text-table leading-5", c.match ? "border-activity bg-surface-selected" : "border-border text-muted-foreground")}>
@@ -158,18 +158,18 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
       return (
         <div className="flex flex-col gap-3 p-4">
           <Tag>Facts registry</Tag>
-          <p className="text-sm font-semibold">{data.fact.label}</p>
-          <p className="text-figure leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit && !data.fact.value_text.toLowerCase().includes(data.fact.unit.toLowerCase()) ? <span className="ml-1 text-sm font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
-          <Facts rows={[["Source", data.fact.source === "app" ? "Added in the app" : data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-xs">{data.fact.fact_id}</span>]]} />
+          <p className="text-body font-semibold">{data.fact.label}</p>
+          <p className="text-figure leading-7 font-semibold tabular-nums">{data.fact.value_text}{data.fact.unit && !data.fact.value_text.toLowerCase().includes(data.fact.unit.toLowerCase()) ? <span className="ml-1 text-body font-normal text-muted-foreground">{data.fact.unit}</span> : null}</p>
+          <Facts rows={[["Source", data.fact.source === "app" ? "Added in the app" : data.source_label[0].toUpperCase() + data.source_label.slice(1)], ["Proof", data.proof], ["As of", date(data.fact.as_of) ?? "Not dated"], ["Id", <span key="id" className="font-mono text-meta">{data.fact.fact_id}</span>]]} />
           {data.fact.note && <p className="text-table text-muted-foreground">{data.fact.note}</p>}
           {data.supersedes && (
             <p className="text-table">
-              Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
+              Replaces the registry row, which says <Link href={`?ev=fact:${data.supersedes.fact_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">{data.supersedes.value_text}</Link>. The number check reads this value until sign-off settles it.
             </p>
           )}
           {data.superseded_by && (
             <p className="text-table">
-              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
+              Replaced by <Link href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">{data.superseded_by.value_text}</Link>. An answer that uses this value comes back red.
             </p>
           )}
           {!data.superseded_by && data.steward && <FactSteward data={data} />}
@@ -182,20 +182,20 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
       return (
         <div className="flex flex-col gap-3 p-4">
           <Tag>Event {data.event.sequence}</Tag>
-          <p className="text-sm font-semibold" title={data.event.event_type}>
+          <p className="text-body font-semibold" title={data.event.event_type}>
             {data.label}
           </p>
           <Facts
             rows={[
-              ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-xs">{data.actor}</span>],
+              ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-meta">{data.actor}</span>],
               ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: TSI_ZONE })],
               ...(data.event.previous_state || data.event.new_state ? ([["State", `${data.event.previous_state ? label(data.event.previous_state) : "None"} → ${label(data.event.new_state)}`]] as Array<[string, React.ReactNode]>) : []),
-              ["Type", <span key="t" className="font-mono text-xs">{data.event.event_type}</span>],
+              ["Type", <span key="t" className="font-mono text-meta">{data.event.event_type}</span>],
             ]}
           />
           {data.event.reason && <p className="text-table text-pretty whitespace-pre-wrap">{data.event.reason}</p>}
           {meta.length > 0 && (
-            <details className="border-t border-border pt-3 text-xs">
+            <details className="border-t border-border pt-3 text-meta">
               <summary className="cursor-default rounded-xs text-muted-foreground hover:text-foreground focus-visible:focus-ring">Details</summary>
               <dl className="mt-2 flex flex-col gap-1">
                 {meta.map(([k, v]) => (
@@ -209,12 +209,12 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           )}
           <div className="flex flex-wrap gap-3 text-table">
             {data.home && (
-              <Link href={data.home.href} className="text-link underline underline-offset-2">
+              <Link href={data.home.href} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
                 Open in {data.home.stage}
               </Link>
             )}
             {data.run_id && (
-              <Link href={`?ev=run:${data.run_id}`} scroll={false} className="text-link underline underline-offset-2">
+              <Link href={`?ev=run:${data.run_id}`} scroll={false} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
                 Open the AI run
               </Link>
             )}
@@ -226,7 +226,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
 }
 
 function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) {
-  if (!run) return <p className="text-sm text-muted-foreground">No AI run recorded for this version.</p>;
+  if (!run) return <p className="text-body text-muted-foreground">No AI run recorded for this version.</p>;
   return (
     <Facts
       rows={[
@@ -238,7 +238,7 @@ function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) 
         ["Time", <span key="l" className="tabular-nums">{(run.latency_ms / 1000).toFixed(1)} s</span>],
         ["Status", label(run.status)],
         ["When", new Date(run.generated_at).toLocaleString("en-US")],
-        ["Prompt", <span key="p" className="font-mono text-xs break-all">{run.prompt_hash.slice(0, 16)}</span>],
+        ["Prompt", <span key="p" className="font-mono text-meta break-all">{run.prompt_hash.slice(0, 16)}</span>],
       ]}
     />
   );
@@ -253,7 +253,7 @@ function RunCard({ data }: { data: RunEvidence }) {
     <div className="flex flex-col gap-4 p-4">
       <div className="flex flex-col gap-1.5">
         <Tag>AI run</Tag>
-        <p className="text-sm font-semibold">{d.name}</p>
+        <p className="text-body font-semibold">{d.name}</p>
         <p className="text-table text-pretty">{d.outcome}</p>
       </div>
       <Facts
@@ -306,8 +306,8 @@ function RunCard({ data }: { data: RunEvidence }) {
               ["Task", `${run.task_id} v${run.task_version}`],
               ["Model", `${label(run.provider)} ${run.model_id}`],
               ["Tokens", <span key="t" className="tabular-nums">{run.input_tokens.toLocaleString()} in · {run.output_tokens.toLocaleString()} out</span>],
-              ["Prompt", <span key="p" className="font-mono text-xs break-all">{run.prompt_hash.slice(0, 16)}</span>],
-              ["Run", <span key="r" className="font-mono text-xs break-all">{run.ai_run_id}</span>],
+              ["Prompt", <span key="p" className="font-mono text-meta break-all">{run.prompt_hash.slice(0, 16)}</span>],
+              ["Run", <span key="r" className="font-mono text-meta break-all">{run.ai_run_id}</span>],
             ]}
           />
         </div>
@@ -392,9 +392,9 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
             )}
           >
             {t}
-            {t === "Source" && a.rank !== null && <span className="text-xs font-normal text-tertiary">[{a.rank}]</span>}
-            {t === "Sources seen" && a.snapshot && <span className="text-xs font-normal text-tertiary tabular-nums">{a.snapshot.length}</span>}
-            {t === "Registry" && a.facts.length > 0 && <span className="text-xs font-normal text-tertiary tabular-nums">{a.facts.length}</span>}
+            {t === "Source" && a.rank !== null && <span className="text-meta font-normal text-tertiary">[{a.rank}]</span>}
+            {t === "Sources seen" && a.snapshot && <span className="text-meta font-normal text-tertiary tabular-nums">{a.snapshot.length}</span>}
+            {t === "Registry" && a.facts.length > 0 && <span className="text-meta font-normal text-tertiary tabular-nums">{a.facts.length}</span>}
           </button>
         ))}
       </div>
@@ -445,16 +445,16 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               <FrozenList data={data} onSelect={onSelect} />
             </div>
           ) : (
-            <p className="p-4 text-sm text-muted-foreground">Not recorded for this version.</p>
+            <p className="p-4 text-body text-muted-foreground">Not recorded for this version.</p>
           ))}
         {tab === "Registry" && (
           <div className="flex flex-col gap-3 p-4">
-            {a.facts.length === 0 && <p className="text-sm text-muted-foreground">No number in this answer was matched to the registry.</p>}
+            {a.facts.length === 0 && <p className="text-body text-muted-foreground">No number in this answer was matched to the registry.</p>}
             {a.facts.map((f) => (
               <div key={f.fact_id} className="rounded-md border border-border p-3">
                 <p className="text-table font-semibold">{f.label}</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums">{f.value_text}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-title font-semibold tabular-nums">{f.value_text}</p>
+                <p className="mt-1 text-meta text-muted-foreground">
                   {label(f.source)} · {label(f.governance)}
                   {f.as_of ? ` · as of ${date(f.as_of)}` : ""}
                 </p>
@@ -498,7 +498,7 @@ function FrozenList({ data, onSelect, limit }: { data: ItemEvidence; onSelect: (
                 selected && "bg-surface-selected",
               )}
             >
-              <span className="w-5 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{s.rank}</span>
+              <span className="w-5 shrink-0 text-right text-meta text-muted-foreground tabular-nums">{s.rank}</span>
               <span className="min-w-0 flex-1 truncate" title={s.title}>{s.title}</span>
               {s.cited ? <Check aria-label="cited" className="size-3.5 shrink-0" /> : <span className="sr-only">not cited</span>}
             </button>

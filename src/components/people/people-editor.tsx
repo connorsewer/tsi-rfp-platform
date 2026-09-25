@@ -390,12 +390,12 @@ export function PersonDialog({
                         <TextLink href={`/content/${f.content_item_id}`} className="truncate">
                           {f.title}
                         </TextLink>
-                        <span className="shrink-0 text-xs text-tertiary">{f.kind === "bio" ? "Bio" : "Resume"}{f.current ? "" : ", replaced"}</span>
+                        <span className="shrink-0 text-meta text-tertiary">{f.kind === "bio" ? "Bio" : "Resume"}{f.current ? "" : ", replaced"}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-muted-foreground">None on file. Key personnel packs can only propose people with one.</p>
+                  <p className="text-meta text-muted-foreground">None on file. Key personnel packs can only propose people with one.</p>
                 )}
               </div>
             )}

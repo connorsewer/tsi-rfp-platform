@@ -151,7 +151,7 @@ export function MailboxActions({
                     <span>
                       <span className={line.status === "failed" ? "text-gov-contradicts" : undefined}>{STATUS_WORD[line.status]}: </span>
                       {line.intake_event_id ? (
-                        <Link href={`/intake/${line.intake_event_id}`} className="text-link underline underline-offset-2" onClick={() => setOpen(false)}>
+                        <Link href={`/intake/${line.intake_event_id}`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs" onClick={() => setOpen(false)}>
                           {line.detail}
                         </Link>
                       ) : (

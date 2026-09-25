@@ -22,6 +22,7 @@ import { isClassifying } from "@/lib/intake/auto-classify";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
   );
 }
 
-const Suggested = () => <span className="ml-1.5 inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs text-muted-foreground">suggested</span>;
+const Suggested = () => <SuggestedTag className="ml-1.5" />;
 
 /**
  * docs/ui/pages/intake.md (WO-UI-28). List-detail: the queue stays on the left so J/K walks

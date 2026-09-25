@@ -38,7 +38,7 @@ export function HandoffSheet({ rfpName, card, open, onOpenChange }: { rfpName: s
           <dl className="grid gap-4 px-4">
             {QUESTIONS.map(([key, term]) => (
               <div key={key}>
-                <dt className="text-xs text-muted-foreground">{term}</dt>
+                <dt className="text-meta text-muted-foreground">{term}</dt>
                 <dd className="mt-0.5 text-reading text-pretty">{card[key]}</dd>
               </div>
             ))}

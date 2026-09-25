@@ -13,7 +13,7 @@ const FIT_SCOPE = `${COUNTED_OUTCOMES} Read from TSI's own records; no model.`;
 export function FitLine({ fit, className }: { fit: FitText | null; className?: string }) {
   if (!fit) return null;
   return (
-    <p className={cn("text-xs text-pretty text-muted-foreground", className)} title={FIT_SCOPE}>
+    <p className={cn("text-meta text-pretty text-muted-foreground", className)} title={FIT_SCOPE}>
       <span className="text-foreground">Past bids like this:</span> {fit.full}.
     </p>
   );

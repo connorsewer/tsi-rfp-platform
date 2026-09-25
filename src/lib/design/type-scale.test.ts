@@ -23,6 +23,18 @@ describe("type scale", () => {
   });
 
   /**
+   * Audit 3 CS3-09: Tailwind's own sizes bypass the scale (text-lg is 18/28, the scale's title is 18/24).
+   * text-base stays allowed: 16px on touch inputs keeps iOS from zooming, with a pointer-fine: size after it.
+   */
+  it("has no Tailwind default text size outside components/ui", () => {
+    const src = join(process.cwd(), "src");
+    const offenders = sources(src)
+      .filter((file) => !file.includes(join("components", "ui")))
+      .flatMap((file) => [...readFileSync(file, "utf8").matchAll(/(?<![\w-])text-(xs|sm|lg|xl|[2-9]xl)(?![\w-])/g)].map((m) => `${file.slice(src.length + 1)}: ${m[0]}`));
+    expect(offenders).toEqual([]);
+  });
+
+  /**
    * Audit 2 CS-03, DESIGN.md Typography: 400 for content, 600 for titles and the one emphasized value
    * in a row, 500 only on button and tab labels. These files hold a button, tab, segment or the rail's
    * label-xs group label; anything else that reaches for font-medium picks 400 or 600 instead.

@@ -125,7 +125,7 @@ export default async function WriteAnswersPage({
         </p>
         <Link
           href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}
-          className="mt-3 inline-block text-table text-link underline underline-offset-2"
+          className="mt-3 inline-block text-table text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs"
         >
           {attested ? "Open Requirements" : "Attest the package to extract questions"}
         </Link>
@@ -428,7 +428,7 @@ export default async function WriteAnswersPage({
             {toDraft > 0 && filter !== "todraft" ? (
               <p className="mt-1 text-table text-muted-foreground">
                 {toDraft === 1 ? "1 question still needs" : `${toDraft} questions still need`} a draft.{" "}
-                <Link href={`${basePath}?filter=todraft`} className="text-link underline underline-offset-2">
+                <Link href={`${basePath}?filter=todraft`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
                   Show them
                 </Link>
               </p>

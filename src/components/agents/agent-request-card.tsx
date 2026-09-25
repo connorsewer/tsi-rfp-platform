@@ -49,7 +49,7 @@ export function AgentRequestCard({ r, actionsOnly = false }: { r: AgentRequestVi
           Mark done
         </Button>
       )}
-      <Link href={r.href} className="inline-flex h-7 items-center rounded-sm px-2.5 text-table text-link hover:underline">
+      <Link href={r.href} className="inline-flex h-7 items-center rounded-sm px-2.5 text-table text-link hover:underline outline-none focus-visible:focus-ring">
         {r.kind === "approve_answers" ? "Review first" : "Open"}
       </Link>
       <Button size="sm" variant="ghost" disabled={pending && !on("decline")} pending={on("decline")} onClick={() => act("decline")}>

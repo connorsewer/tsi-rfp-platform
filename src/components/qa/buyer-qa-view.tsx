@@ -271,7 +271,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
         )}
         <p className="text-meta text-pretty text-muted-foreground">
           In{" "}
-          <Link href={`/rfps/${rfpId}/package`} className="text-link underline-offset-2 hover:underline">
+          <Link href={`/rfps/${rfpId}/package`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
             {a.file}
           </Link>
           {where(a.locator)}
@@ -458,7 +458,7 @@ export function BuyerQaView({
         {nothing && (
           <p className="text-table text-pretty text-muted-foreground">
             No questions for the buyer yet. Ask from a question in{" "}
-            <Link href={`/rfps/${rfpId}/drafting`} className="text-link underline-offset-2 hover:underline">
+            <Link href={`/rfps/${rfpId}/drafting`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
               Draft
             </Link>{" "}
             when its wording leaves something open, or write one here.
@@ -508,7 +508,7 @@ export function BuyerQaView({
                   {a.checked ? (
                     `checked by ${who(a.checked.by)}`
                   ) : (
-                    <Link href={`/rfps/${rfpId}/package`} className="text-link underline-offset-2 hover:underline">
+                    <Link href={`/rfps/${rfpId}/package`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
                       Check what it changes
                     </Link>
                   )}

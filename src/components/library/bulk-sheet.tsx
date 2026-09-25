@@ -86,7 +86,7 @@ function TagToggles({ field, items, value, onChange }: { field: TagField; items:
                 <Checkbox.Indicator className="text-primary-foreground">{now === "some" ? <Minus aria-hidden strokeWidth={3} className="size-3" /> : <Check aria-hidden strokeWidth={3} className="size-3" />}</Checkbox.Indicator>
               </Checkbox.Root>
               <span className="min-w-0 flex-1 truncate">{labelFor(v)}</span>
-              <span className={cn("text-xs tabular-nums", v in value ? "text-foreground" : "text-tertiary")}>
+              <span className={cn("text-meta tabular-nums", v in value ? "text-foreground" : "text-tertiary")}>
                 {v in value ? (value[v] ? `all ${fmt(items.length)}` : "none") : have ? `${fmt(have)} of ${fmt(items.length)}` : ""}
               </span>
             </label>
@@ -111,7 +111,7 @@ function Picked({ items }: { items: LibraryRow[] }) {
         ))}
       </ul>
       {items.length > 5 && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-xs text-link hover:underline">
+        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-meta text-link hover:underline outline-none focus-visible:focus-ring rounded-xs">
           {all ? "Show fewer" : `and ${fmt(items.length - 5)} more`}
         </button>
       )}
@@ -259,7 +259,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           <SheetDescription>One link opens all the entries for {roster[reviewer] ?? "the reviewer"}. Copy it into your own email. It&rsquo;s shown once, and nothing was sent.</SheetDescription>
         </SheetHeader>
         <div className="flex items-center gap-2 px-4">
-          <code className="min-w-0 flex-1 truncate rounded-sm bg-surface-subtle px-2 py-1.5 text-xs">{url}</code>
+          <code className="min-w-0 flex-1 truncate rounded-sm bg-surface-subtle px-2 py-1.5 text-meta">{url}</code>
           <Button
             type="button"
             size="sm"
@@ -289,10 +289,10 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         <ul className="flex flex-col gap-1 overflow-y-auto px-4 text-table">
           {held.map((h) => (
             <li key={h.id} className="flex items-baseline gap-2">
-              <Link href={`/content/${h.id}`} className="min-w-0 flex-1 truncate text-link hover:underline" title={h.title}>
+              <Link href={`/content/${h.id}`} className="min-w-0 flex-1 truncate text-link hover:underline outline-none focus-visible:focus-ring rounded-xs" title={h.title}>
                 {h.title}
               </Link>
-              <span className="shrink-0 text-xs text-muted-foreground">{h.why}</span>
+              <span className="shrink-0 text-meta text-muted-foreground">{h.why}</span>
             </li>
           ))}
         </ul>
@@ -397,8 +397,8 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
                     <Radio.Indicator className="size-2 rounded-full bg-primary" />
                   </Radio.Root>
                   <span className="min-w-0">
-                    <span className="block text-sm">{s.label}</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-body">{s.label}</span>
+                    <span className="block text-meta text-muted-foreground">
                       {tooMany ? `Up to ${approveMax} at a time. ` : ""}
                       {s.hint}
                       {s.needs === "note" && " A note is required."}

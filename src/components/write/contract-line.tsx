@@ -21,7 +21,7 @@ export function ContractLine({ term }: { term: ContractTerm }) {
   return (
     <p className="mt-1 text-table text-pretty text-muted-foreground">
       <span className="font-semibold text-foreground">{term.clause.label}.</span> Last time TSI {POSITION_WORDS[last.position]} (
-      <Link href={`/rfps/${last.rfp_id}/drafting?requirement=${last.requirement_id}`} className="text-link underline-offset-2 hover:underline">
+      <Link href={`/rfps/${last.rfp_id}/drafting?requirement=${last.requirement_id}`} className="text-link underline-offset-2 hover:underline outline-none focus-visible:focus-ring rounded-xs">
         {last.rfp_label}
         {last.label ? ` ${last.label}` : ""}
       </Link>

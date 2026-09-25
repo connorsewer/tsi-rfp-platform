@@ -115,7 +115,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
           {field("opportunity_owner_id", "Opportunity owner")}
           {field("rfp_lead_id", "RFP lead")}
           {roster.length === 0 && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               No people have been imported yet, so type a name as first.last. Import the SME list from Settings to pick from the roster.
             </p>
           )}
@@ -123,7 +123,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
             <p role="alert" className="text-table text-gov-contradicts">{error}</p>
           )}
           <DialogFooter className="items-center">
-            <p className="mr-auto text-xs text-muted-foreground">Records as <Recorder fallback="Nikki Parker" /></p>
+            <p className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback="Nikki Parker" /></p>
             <Button type="submit" disabled={changed.length === 0} pending={pending}>
               Save owner and lead
             </Button>

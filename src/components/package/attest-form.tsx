@@ -101,7 +101,7 @@ export function AttestForm({
         />
         <span className="text-pretty">
           Package complete: every file the response needs is here
-          <span className="block text-xs font-normal text-muted-foreground">Counts only when all nine checks are ticked and nothing blocks access.</span>
+          <span className="block text-meta font-normal text-muted-foreground">Counts only when all nine checks are ticked and nothing blocks access.</span>
         </span>
       </label>
 
@@ -133,7 +133,7 @@ export function AttestForm({
         <Button type="submit" pending={pending}>
           Attest package
         </Button>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
         {result && !result.ok && (

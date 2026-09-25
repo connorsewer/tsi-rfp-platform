@@ -65,7 +65,7 @@ function ChangeCard({ row, decide, busy, locked, onDecide }: { row: ChangeRow; d
           {row.target_type === "response_item" ? `${row.label} · ` : ""}
           {row.question}
         </Link>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-meta text-muted-foreground">
           Edited from {from}
           {row.authors.length > 0 && ` · tracked by ${row.authors.join(", ")}`}
         </span>

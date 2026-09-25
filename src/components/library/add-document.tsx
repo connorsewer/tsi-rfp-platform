@@ -176,7 +176,7 @@ export function AddDocument({
                 <span>
                   <span className="text-foreground underline underline-offset-2">Choose a file</span> or drop it here
                 </span>
-                <span id={ids.hint} className="text-xs text-tertiary">
+                <span id={ids.hint} className="text-meta text-tertiary">
                   PDF, Word, Excel, PowerPoint, images or text, up to {UPLOAD_MAX_MB} MB
                 </span>
                 <input

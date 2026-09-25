@@ -51,6 +51,7 @@ import {
   submitTaskStatus,
   submitTierAndPlan,
 } from "./actions";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -182,7 +183,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
             </span>
             {shownTier ? <Tag>{label(shownTier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
-            {!tier && shownTier && <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs text-muted-foreground">suggested</span>}
+            {!tier && shownTier && <SuggestedTag />}
           </dd>
           {shownTier && <dd className="text-meta text-muted-foreground">{TIER_DELIVERABLES[shownTier].length} deliverables at this tier</dd>}
         </div>

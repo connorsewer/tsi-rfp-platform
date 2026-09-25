@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit, CHOICE_INPUT } from "@/components/tsi/human-act";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
 
 /**
  * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
@@ -186,7 +187,7 @@ export function DecisionForm({
               <span className="flex min-w-0 flex-1 items-center gap-1.5">
                 <span className="truncate">{label(d)}</span>
                 {d === systemRecommendation && (
-                  <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground">suggested</span>
+                  <SuggestedTag />
                 )}
               </span>
               <KbdHint>{String(i + 1)}</KbdHint>

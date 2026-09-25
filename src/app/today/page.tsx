@@ -510,7 +510,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       </section>
       <section aria-label={selected?.title ?? "Nothing selected"} className={cn("@container min-w-0 flex-1 flex-col @3xl/today:flex", picked ? "flex" : "hidden")}>
         {picked && (
-          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table text-link @3xl/today:hidden">
+          <Link href={todayHref(view, null, facet)} scroll={false} replace className="flex h-10 shrink-0 items-center gap-1 border-b border-border px-4 text-table text-link @3xl/today:hidden outline-none focus-visible:focus-ring rounded-xs">
             <ChevronLeft aria-hidden className="size-4" />
             All acts
           </Link>

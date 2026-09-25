@@ -88,7 +88,7 @@ export function NewEntry({ create }: { create: (input: { title: string; body: st
                 Answer
               </label>
               <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={setBody} contentClassName="min-h-64" />
-              <p className="text-xs text-tertiary">Topics are tagged from the words, the same way the import tags them.</p>
+              <p className="text-meta text-tertiary">Topics are tagged from the words, the same way the import tags them.</p>
             </div>
             {error && (
               <p role="alert" className="text-table text-gov-contradicts">

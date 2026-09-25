@@ -153,7 +153,7 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
         {row.requirement_id ? (
           <>
             Approve it in{" "}
-            <Link href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+            <Link href={`/rfps/${rfpId}/drafting?requirement=${row.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
               its answer
             </Link>
             .
@@ -433,7 +433,7 @@ export function SmeQuestions({
                     <p className="text-table text-muted-foreground">
                       On {open.requirement_label ?? "its requirement"}
                       {open.response_version ? `, version ${open.response_version}` : ""}{" "}
-                      <Link href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+                      <Link href={`/rfps/${rfpId}/drafting?requirement=${open.requirement_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
                         Open answer
                       </Link>
                     </p>

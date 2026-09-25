@@ -150,7 +150,7 @@ export function EditableBody({
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
       <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} />
-      <p className={cn("text-xs tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
+      <p className={cn("text-meta tabular-nums", characterLimit !== null && count > characterLimit ? "text-gov-contradicts" : "text-tertiary")}>
         {count.toLocaleString()} characters
         {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Citations move and delete as one piece.
       </p>
@@ -744,7 +744,7 @@ export function AskExpertSheet({
             ) : (
               <p className="text-table text-muted-foreground">
                 Choose who to ask in{" "}
-                <Link href={`/rfps/${rfpId}/review?q=${drafted.id}`} className="text-link underline underline-offset-2">
+                <Link href={`/rfps/${rfpId}/review?q=${drafted.id}`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
                   SME questions
                 </Link>
                 , then make the link there.
@@ -1051,7 +1051,7 @@ function WriteYourself({
         Your answer, saved as version 1 under your name
       </label>
       <RichTextEditor ariaLabelledBy={id} autoFocus value={text} onChange={setText} />
-      <p className={cn("mt-1.5 text-xs tabular-nums", over ? "text-gov-contradicts" : "text-tertiary")}>
+      <p className={cn("mt-1.5 text-meta tabular-nums", over ? "text-gov-contradicts" : "text-tertiary")}>
         {count.toLocaleString()} characters
         {characterLimit ? ` of ${characterLimit.toLocaleString()}` : ""}. Checks run on it like any draft; it cites no library source unless you add one later.
       </p>

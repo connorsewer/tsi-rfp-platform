@@ -61,7 +61,7 @@ function ReviewItem({ review: r }: { review: AnswerReview }) {
         <span className="font-semibold text-foreground">{r.person}</span>
         <span className={cn(r.attention ? "text-foreground" : "text-muted-foreground")}>· {r.state}</span>
         {r.older && <span className="text-muted-foreground">· on {r.older}</span>}
-        <Link href={r.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+        <Link href={r.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
           Open
         </Link>
       </p>
@@ -81,7 +81,7 @@ function ExpertItem({ ask, hasDraft }: { ask: ExpertAsk; hasDraft: boolean }) {
         <span className="text-muted-foreground">{ask.answer ? "Expert reply" : "Asked"}</span>
         <span className="font-semibold text-foreground">{ask.person ?? "an expert"}</span>
         <span className={cn(ask.overdue ? "text-attention" : "text-muted-foreground")}>· {ask.state}</span>
-        <Link href={ask.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+        <Link href={ask.href} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring rounded-xs">
           Open
         </Link>
       </p>

@@ -68,7 +68,7 @@ export function Dock({
         <h2 ref={heading} tabIndex={-1} className="min-w-0 truncate text-table font-semibold outline-none">
           {title}
         </h2>
-        <span className="ml-auto hidden text-xs text-tertiary @xl:inline">{hint}</span>
+        <span className="ml-auto hidden text-meta text-tertiary @xl:inline">{hint}</span>
         <button type="button" onClick={onClose} aria-label="Close" className="inline-grid size-7 place-items-center rounded-sm text-muted-foreground hover:bg-surface-hover focus-visible:focus-ring">
           <X aria-hidden className="size-4" />
         </button>
