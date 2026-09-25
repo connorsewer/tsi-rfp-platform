@@ -106,6 +106,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
   const versions = draftVersions(db, rfpId, requirementId);
   const item = versions.find((v) => String(v.version) === version) ?? versions[0] ?? null;
   const frozen = item?.retrieval_snapshot_id ? frozenSourcesFor(db, item.retrieval_snapshot_id) : null;
+  // How this version's words came to be: the last edit or restore in its history.
+  const made = item?.change_history.findLast((h) => h.action === "edited" || h.action === "restored");
   return {
     requirement: {
       requirement_id: q.requirement_id,
@@ -133,7 +135,11 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       created_at: item.created_at,
       ai_run_id: item.ai_run_id,
       risk_score: item.risk_score,
+      // Backlog M7: the version whose words a restore brought back, for the answer's header.
+      restored_from: made?.action === "restored" ? (made.from_version ?? null) : null,
     },
+    /** An older version whose words differ from the latest's, so restoring it writes something new. */
+    restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,
     approval: item ? approvalFor(db, item) : null,
     /** Null when the version has no recorded snapshot (old drafts). */
     sourceSet: frozen ? frozen.used.map((s) => ({ content_item_id: s.content_item_id, rank: s.rank, title: s.title, trust_status: s.trust_status })) : null,
