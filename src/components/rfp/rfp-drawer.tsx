@@ -14,15 +14,17 @@ import type { RfpBrief } from "@/lib/rfp/brief";
 import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 
-function Section({ title, href, more, children }: { title: string; href: string; more: string; children: React.ReactNode }) {
+function Section({ title, href, more, children }: { title: string; href?: string; more?: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2 border-b border-border px-5 py-4 last:border-b-0">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-table font-semibold">{title}</h3>
-        <Link href={href} className="inline-flex items-center gap-1 rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
-          {more}
-          <ArrowRight aria-hidden className="size-3" />
-        </Link>
+        {href && (
+          <Link href={href} className="inline-flex items-center gap-1 rounded-xs text-meta text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+            {more}
+            <ArrowRight aria-hidden className="size-3" />
+          </Link>
+        )}
       </div>
       {children}
     </section>
@@ -161,6 +163,28 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
             )}
             {!brief.attested && <p className="text-meta text-muted-foreground">Not attested yet.</p>}
           </Section>
+
+          {/* D-138: what the CRM record adds that the app doesn't keep as fields. */}
+          {brief.crm.length > 0 && (
+            <Section title="From the CRM">
+              <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
+                {brief.crm.map((f) => (
+                  <div key={f.label} className="contents">
+                    <dt className="text-muted-foreground max-sm:mt-1.5 max-sm:first:mt-0 max-sm:text-meta">{f.label}</dt>
+                    <dd className="min-w-0 break-words text-pretty">
+                      {f.href ? (
+                        <a href={f.href} target="_blank" rel="noopener noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                          {f.value}
+                        </a>
+                      ) : (
+                        f.value
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+          )}
         </SheetContent>
       </Sheet>
     </>
