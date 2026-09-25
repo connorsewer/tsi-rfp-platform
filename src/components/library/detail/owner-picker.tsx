@@ -1,11 +1,12 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { Optional } from "@/components/tsi/form-field";
 
 type Result = { ok: boolean; message: string };
 
@@ -34,7 +35,10 @@ export function OwnerPicker({
   const sid = useId();
   const rid = useId();
 
-  const submit = (ownerId: string | null, why = reason) =>
+  // Clearing and saving share the form, so only the pressed button shows the Spinner.
+  const [clearing, setClearing] = useState(false);
+  const submit = (ownerId: string | null, why = reason) => {
+    setClearing(ownerId === null);
     start(async () => {
       const r = await assign({ owner_id: ownerId, reason: why });
       if (!r.ok) return setError(r.message);
@@ -45,6 +49,7 @@ export function OwnerPicker({
       setError(null);
       router.refresh();
     });
+  };
 
   if (!open) {
     return (
@@ -85,7 +90,7 @@ export function OwnerPicker({
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        if (owner) submit(owner);
+        if (owner && !pending) submit(owner);
       }}
     >
       <label htmlFor={sid} className="sr-only">
@@ -114,11 +119,11 @@ export function OwnerPicker({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="sm" disabled={!owner || pending} aria-busy={pending}>
+        <SubmitButton missing={owner ? null : "Choose a person to save."} pending={pending && !clearing} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save owner
-        </Button>
+        </SubmitButton>
         {ownerName && (
-          <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => submit(null)}>
+          <Button type="button" size="sm" variant="ghost" disabled={pending && !clearing} pending={pending && clearing} onClick={() => submit(null)}>
             Clear owner
           </Button>
         )}
@@ -126,7 +131,6 @@ export function OwnerPicker({
           Cancel
         </Button>
       </div>
-      {!owner && <p className="text-meta text-tertiary">Choose a person to save.</p>}
     </form>
   );
 }

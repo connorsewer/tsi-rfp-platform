@@ -2,14 +2,13 @@
 
 import { Recorder } from "@/components/shell/signed-in";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { overlayOpen } from "@/components/tsi/unsaved-guard";
+import { useId, useRef, useState, useTransition } from "react";
+import { useKeys } from "@/components/shell/keymap";
 import { toast } from "sonner";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { FieldValueInput, fieldKind, pickable } from "./field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * package.md Fields sheet, in the HumanActForm shape: the suggested value sits beside an
@@ -66,21 +65,12 @@ export function ConfirmForm({
     });
   };
 
-  useEffect(() => {
-    if (!keys) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.defaultPrevented || overlayOpen()) return;
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-        e.preventDefault();
-        submit();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const formRef = useRef<HTMLFormElement>(null);
+  useKeys([{ keys: "mod+enter", label: "Confirm the value", enabled: keys, run: () => submit() }], { layer: "page", within: formRef, group: "Extracted fields" });
 
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault();
@@ -120,11 +110,9 @@ export function ConfirmForm({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={!value.trim() || pending} aria-busy={pending}>
-          {pending && <Spinner />}
+        <SubmitButton missing={value.trim() ? null : "Enter the confirmed value first."} pending={pending} keys={keys ? "⌘↵" : null} primary={false}>
           Confirm value
-          {keys && <KbdHint onDark>⌘↵</KbdHint>}
-        </Button>
+        </SubmitButton>
         <span className="text-xs text-muted-foreground">
           Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>

@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
 import type { ActKind } from "@/lib/today/acts";
+import { Recorder } from "@/components/shell/signed-in";
 
 /** One Lucide icon per act kind (DESIGN.md Iconography). Waiting items show the person instead. */
 export const ACT_ICON: Record<ActKind, LucideIcon> = {
@@ -77,7 +78,7 @@ export function ActBar({ actor, note, children }: { actor: string; note?: React.
         <span className="min-w-0">
           {note ?? (
             <>
-              Records as <span className="text-foreground">{actor}</span>
+              Records as <span className="text-foreground"><Recorder fallback={actor} /></span>
             </>
           )}
         </span>

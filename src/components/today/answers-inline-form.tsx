@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
-import { FIELD_LABEL, HELP, markRecorded } from "@/components/tsi/human-act";
+import { FIELD_LABEL, HELP, useMoveOn } from "@/components/tsi/human-act";
+import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { readableCitations } from "@/components/write/citations";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import type { AnswerInReview } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 /**
  * review_answers inline. One answer at a time, the ones with no flags first and, within each,
@@ -26,10 +27,9 @@ import { Spinner } from "@/components/ui/spinner";
  */
 export function AnswersInlineForm({
   rfpId,
-  answers,
+  answers: all,
   actorName,
   writeHref,
-  nextHref,
   head,
   approve,
   sendBack,
@@ -48,11 +48,23 @@ export function AnswersInlineForm({
 }) {
   const ids = useId();
   const router = useRouter();
-  const [currentId, setCurrentId] = useState(answers[0]?.id ?? "");
+  const [currentId, setCurrentId] = useState(all[0]?.id ?? "");
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { hold } = useUndo();
+  // D-100: an answer approved or sent back leaves at once and waits for Undo.
+  const heldKeys = useHeldKeys();
+  const answers = all.filter((a) => !heldKeys.includes(`answer:${a.id}`));
+  const restore = (d: { id: string; reason: string }) => {
+    setCurrentId(d.id);
+    setReturning(!!d.reason);
+    setReason(d.reason);
+    setError(null);
+  };
+  const moveOn = useMoveOn(restore);
+  useRestore("answer:*", restore);
 
   const index = Math.max(0, answers.findIndex((a) => a.id === currentId));
   const item = answers[index] ?? null;
@@ -86,22 +98,16 @@ export function AnswersInlineForm({
     fd.set("response_item_id", item.id);
     if (kind === "send_back") fd.set("reason", reason.trim());
     setError(null);
-    start(async () => {
-      const r = kind === "approve" ? await approve(rfpId, fd) : await sendBack(rfpId, fd);
-      if (!r.ok) {
-        setError(r.message);
-        return;
-      }
-      toast(kind === "approve" ? `Approved ${item.label} as ${actorName}` : `Sent ${item.label} back to drafting`, { description: r.message });
-      const rest = answers.filter((a) => a.id !== item.id);
-      if (rest.length === 0) {
-        markRecorded();
-        router.replace(nextHref, { scroll: false });
-        return;
-      }
-      pick(rest[Math.min(index, rest.length - 1)].id);
-      router.refresh();
-    });
+    const commit = () => (kind === "approve" ? approve(rfpId, fd) : sendBack(rfpId, fd));
+    const what = kind === "approve" ? `Approved ${item.label}` : `Sent ${item.label} back`;
+    const data = { id: item.id, reason: kind === "send_back" ? reason : "" };
+    const rest = answers.filter((a) => a.id !== item.id);
+    if (rest.length === 0) {
+      moveOn.record(commit, { what, data });
+      return;
+    }
+    hold({ key: `answer:${item.id}`, message: what, back: `${window.location.pathname}${window.location.search}`, data, commit });
+    pick(rest[Math.min(index, rest.length - 1)].id);
   }
 
   if (!item) return null;
@@ -115,9 +121,7 @@ export function AnswersInlineForm({
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (returning) {
-          if (reason.trim()) act("send_back");
-        } else if (unchecked) {
+        if (returning) act("send_back"); else if (unchecked) {
           if (!item.checking) check();
         }
         else if (!flagged) act("approve");
@@ -182,7 +186,7 @@ export function AnswersInlineForm({
       </DetailScroll>
       <ActBar actor={actorName}>
         {answers.length > 1 && (
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => pick(answers[(index + 1) % answers.length].id)}>
+          <Button type="button" variant="ghost" onClick={() => pick(answers[(index + 1) % answers.length].id)}>
             Skip for now
           </Button>
         )}
@@ -191,11 +195,9 @@ export function AnswersInlineForm({
             <Button type="button" variant="ghost" onClick={() => setReturning(false)}>
               Cancel
             </Button>
-            <Button type="submit" data-primary-act disabled={!reason.trim() || pending} aria-busy={pending}>
-              {pending && <Spinner />}
+            <SubmitButton hintBefore missing={reason.trim() ? null : "Say what's missing."}>
               Send back
-              <KbdHint onDark>⌘↵</KbdHint>
-            </Button>
+            </SubmitButton>
           </>
         ) : (
           <>
@@ -203,9 +205,8 @@ export function AnswersInlineForm({
               Send back
             </Button>
             {unchecked ? (
-              <Button type="submit" data-primary-act disabled={pending || item.checking} aria-busy={pending || item.checking}>
-                {(pending || item.checking) && <Spinner />}
-                {item.checking ? "Checking" : "Run checks"}
+              <Button type="submit" data-primary-act pending={pending || item.checking}>
+                Run checks
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>
             ) : flagged ? (
@@ -214,8 +215,7 @@ export function AnswersInlineForm({
                 Review in Write
               </Button>
             ) : (
-              <Button type="submit" data-primary-act disabled={pending} aria-busy={pending}>
-                {pending && <Spinner />}
+              <Button type="submit" data-primary-act>
                 Approve answer
                 <KbdHint onDark>⌘↵</KbdHint>
               </Button>

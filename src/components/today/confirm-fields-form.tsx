@@ -1,22 +1,21 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
-import { markRecorded } from "@/components/tsi/human-act";
+import { markRecorded, useMoveOn } from "@/components/tsi/human-act";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Tag } from "@/components/tsi/state-pill";
 import { FieldValueInput, fieldKind } from "@/components/extract/field-value-input";
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Recorder } from "@/components/shell/signed-in";
 
 /**
  * confirm_fields inline (WO-UI-06). One row per open field; every filled row goes
@@ -50,13 +49,14 @@ export function ConfirmFieldsForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const router = useRouter();
+  const moveOn = useMoveOn<Record<string, string>>(setValues);
   const filled = fields.filter((f) => (values[f.id] ?? "").trim());
   const missingOnly = fields.every((f) => f.status === "missing");
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (filled.length === 0) return;
-    start(async () => {
+    const confirmAll = async () => {
       const failed: Record<string, string> = {};
       let done = 0;
       for (const f of filled) {
@@ -68,6 +68,23 @@ export function ConfirmFieldsForm({
         if (result.ok) done += 1;
         else failed[f.id] = result.message;
       }
+      return { done, failed };
+    };
+    // D-100: every field filled finishes the act, so the queue moves on and the values wait for Undo.
+    if (filled.length === fields.length) {
+      const data = { ...values };
+      moveOn.record(
+        async () => {
+          const { done, failed } = await confirmAll();
+          const first = Object.values(failed)[0];
+          return { ok: !first, message: first ? `${done} of ${filled.length} confirmed. ${first}` : "" };
+        },
+        { what: `${filled.length} ${filled.length === 1 ? "field" : "fields"} confirmed`, data },
+      );
+      return;
+    }
+    start(async () => {
+      const { done, failed } = await confirmAll();
       setErrors(failed);
       if (done > 0) toast(`Confirmed ${done} ${done === 1 ? "field" : "fields"} as ${actorName}`);
       if (Object.keys(failed).length === 0 && done === fields.length) {
@@ -157,16 +174,14 @@ export function ConfirmFieldsForm({
         actor={actorName}
         note={
           <>
-            Records as <span className="text-foreground">{actorName}</span>
+            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
             {filled.length === 0 ? ", once you type a value" : `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
           </>
         }
       >
-        <Button type="submit" data-primary-act disabled={pending || filled.length === 0} aria-busy={pending}>
-          {pending && <Spinner />}
+        <SubmitButton hint={false} missing={filled.length === 0 ? "Type a value first." : null} pending={pending}>
           Confirm fields
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        </SubmitButton>
       </ActBar>
     </form>
   );

@@ -24,6 +24,7 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const formData = new FormData(event.currentTarget);
     setError(null);
     setPending(true);
@@ -88,8 +89,8 @@ export function AddRfpDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             </p>
           )}
           <DialogFooter>
-            <Button type="submit" disabled={pending} aria-busy={pending}>
-              {pending ? "Adding…" : "Add RFP"}
+            <Button type="submit" pending={pending}>
+              Add RFP
             </Button>
           </DialogFooter>
         </form>

@@ -3,8 +3,8 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
-import { useEffect, useRef, useState } from "react";
-import { typingIn } from "@/components/library/keys";
+import { useRef, useState } from "react";
+import { useKeys } from "@/components/shell/keymap";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { PendingApproval } from "@/components/tsi/pending-approval";
@@ -91,33 +91,32 @@ export function FactsRegistryView({ rfpId, rows, proposals, people }: { rfpId: s
     void setP({ ev: `fact:${id}` });
   };
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      const k = e.key.toLowerCase();
-      const ids = shown.map((r) => r.fact_id);
-      const at = cursor ? ids.indexOf(cursor) : -1;
-      if (k === "j" || k === "k") {
-        e.preventDefault();
-        const next = ids[Math.min(ids.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
-        if (next) {
-          setCursor(next);
-          document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
-        }
-      } else if (k === "enter" && cursor && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
-        e.preventDefault();
-        openFact(cursor);
-      } else if (k === "u" && rfpId) {
-        e.preventDefault();
-        void setP({ used: usedHere ? "all" : null });
-      } else if (e.key === "/") {
-        e.preventDefault();
-        findRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const move = (step: 1 | -1) => {
+    const ids = shown.map((r) => r.fact_id);
+    const at = cursor ? ids.indexOf(cursor) : -1;
+    const next = ids[Math.min(ids.length - 1, Math.max(0, at + step))];
+    if (!next) return;
+    setCursor(next);
+    document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+
+  useKeys(
+    [
+      { keys: "j", label: "Next fact", run: () => move(1) },
+      { keys: "k", label: "Previous fact", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected fact",
+        run: (e) => {
+          if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
+          openFact(cursor);
+        },
+      },
+      { keys: "u", label: "Facts this RFP uses, or all", enabled: !!rfpId, run: () => void setP({ used: usedHere ? "all" : null }) },
+      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+    ],
+    { group: "Facts registry" },
+  );
 
   if (rows.length === 0) {
     return <p className="px-6 py-8 text-table text-muted-foreground">The registry is empty. Rebuild it from the KB with the import script in the README.</p>;

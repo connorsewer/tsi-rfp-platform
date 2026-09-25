@@ -1,6 +1,5 @@
 "use client";
 
-import { Spinner } from "@/components/ui/spinner";
 import {FilePlus2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -12,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } from "@/lib/ingest/upload-limits";
 import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
+import { Recorder } from "@/components/shell/signed-in";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -162,9 +162,8 @@ export function AddFilesDialog({
               </p>
             )}
             <DialogFooter className="items-center">
-              <span className="mr-auto text-xs text-muted-foreground">Records as {actorName(actorId)}</span>
-              <Button type="submit" disabled={pending || tooBig} aria-busy={pending}>
-                {pending && <Spinner />}
+              <span className="mr-auto text-xs text-muted-foreground">Records as <Recorder fallback={actorName(actorId)} /></span>
+              <Button type="submit" disabled={tooBig} pending={pending}>
                 Add to package
               </Button>
             </DialogFooter>

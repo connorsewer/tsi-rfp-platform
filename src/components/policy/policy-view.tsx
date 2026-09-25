@@ -3,7 +3,7 @@
 import { ChevronRight, Search } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
@@ -62,30 +62,31 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
     return () => window.removeEventListener("hashchange", land);
   }, [rows]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      const k = e.key.toLowerCase();
-      const ids = shown.map((r) => r.path);
-      const at = cursor ? ids.indexOf(cursor) : -1;
-      if (k === "j" || k === "k") {
-        e.preventDefault();
-        const next = ids[Math.min(ids.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
-        if (next) {
-          setCursor(next);
-          document.getElementById(next)?.scrollIntoView({ block: "nearest" });
-        }
-      } else if (k === "enter" && cursor && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
-        e.preventDefault();
-        toggle(cursor);
-      } else if (e.key === "/") {
-        e.preventDefault();
-        findRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const move = (step: 1 | -1) => {
+    const ids = shown.map((r) => r.path);
+    const at = cursor ? ids.indexOf(cursor) : -1;
+    const next = ids[Math.min(ids.length - 1, Math.max(0, at + step))];
+    if (!next) return;
+    setCursor(next);
+    document.getElementById(next)?.scrollIntoView({ block: "nearest" });
+  };
+
+  useKeys(
+    [
+      { keys: "j", label: "Next value", run: () => move(1) },
+      { keys: "k", label: "Previous value", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open or close the selected value",
+        run: (e) => {
+          if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
+          toggle(cursor);
+        },
+      },
+      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+    ],
+    { group: "Policy" },
+  );
 
   if (rows.length === 0) return <EmptyState variant="panel" title="No policy values" body="The app found no policy values to show." />;
 

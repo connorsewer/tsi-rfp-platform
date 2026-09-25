@@ -318,11 +318,7 @@ export default async function WriteAnswersPage({
     }));
 
   return (
-    <div
-      data-page-bleed
-      data-owns-number-keys
-      className="@container h-full min-h-0"
-    >
+    <div data-page-bleed className="@container h-full min-h-0">
       <AutoRefresh active={drafting || checkingNow} />
       <WriteSplit
         current={selectedId}
@@ -575,6 +571,7 @@ export default async function WriteAnswersPage({
                 rfpId={rfp_id}
                 responseItemId={item.response_item_id}
                 requirementId={r.requirement_id}
+                label={r.label}
                 version={item.version}
                 latestVersion={detail.latestVersion ?? item.version}
                 status={item.status}

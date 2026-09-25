@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { assignOwner } from "@/app/work/actions";
+import { Recorder } from "@/components/shell/signed-in";
 
 export interface OwnerFormProps {
   rfp_id: string;
@@ -122,9 +123,9 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
             <p role="alert" className="text-table text-gov-contradicts">{error}</p>
           )}
           <DialogFooter className="items-center">
-            <p className="mr-auto text-xs text-muted-foreground">Records as Nikki Parker</p>
-            <Button type="submit" disabled={pending || changed.length === 0} aria-busy={pending}>
-              {pending ? "Saving…" : "Save owner and lead"}
+            <p className="mr-auto text-xs text-muted-foreground">Records as <Recorder fallback="Nikki Parker" /></p>
+            <Button type="submit" disabled={changed.length === 0} pending={pending}>
+              Save owner and lead
             </Button>
           </DialogFooter>
         </form>

@@ -1,16 +1,17 @@
 "use client";
 
 import { Recorder } from "@/components/shell/signed-in";
+import { Optional } from "@/components/tsi/form-field";
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Check, CircleX, Copy, Minus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { bulkDecision, bulkOwner, bulkReviewDate, bulkSendForReview, bulkTags, undoBulk, type BulkActionResult } from "@/app/content/bulk-actions";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -21,7 +22,7 @@ import type { LibraryRow } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
 import { fmt, lobLabel, topicLabel } from "./labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { Optional } from "@/components/tsi/form-field";
+import { useUndo } from "@/components/shell/undo";
 
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
@@ -38,22 +39,11 @@ const ACTOR = "Nikki Parker";
 const SELECT = "h-8 rounded-sm border border-input bg-surface px-2 text-table font-normal focus-visible:focus-ring";
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
-/** Owner, topics, line of business and date come with Undo on the toast, for as long as it shows. */
-export function announce(r: BulkActionResult, refresh: () => void) {
-  if (!r.undoable || !r.batch_id) return toast(r.message);
+/** Owner, topics, line of business and date come with Undo on the toast and ⌘Z, a reversing record (D-049, D-100). */
+function announce(r: BulkActionResult, offer: ReturnType<typeof useUndo>["offer"]) {
+  if (!r.undoable || !r.batch_id) return void toast(r.message);
   const batch = r.batch_id;
-  toast(r.message, {
-    duration: 12_000,
-    action: {
-      label: "Undo",
-      onClick: () =>
-        void undoBulk(batch).then((u) => {
-          if (u.ok) toast(u.message);
-          else toast.error(u.message);
-          refresh();
-        }),
-    },
-  });
+  offer({ message: r.message, undo: () => undoBulk(batch), duration: 12_000 });
 }
 
 /**
@@ -154,7 +144,6 @@ export function BulkSheet({
 
 function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items: LibraryRow[]; roster: Record<string, string>; onClose: () => void; onDone: () => void }) {
   const router = useRouter();
-  const id = useId();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [owner, setOwner] = useState("");
@@ -196,6 +185,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
     }
   })();
 
+  const { offer } = useUndo();
   const finish = (r: BulkActionResult) => {
     if (!r.ok) return setError(r.message);
     router.refresh();
@@ -205,7 +195,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       onDone();
       return;
     }
-    announce(r, () => router.refresh());
+    announce(r, offer);
     // M21: owner, topics, LOB and date keep the picks so a second change needs no re-pick; a trust decision ends the batch.
     if (mode === "decision") onDone();
     if (r.held?.length) return setHeld(r.held);
@@ -325,7 +315,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
-          submit();
+          e.currentTarget.requestSubmit();
         }
       }}
     >
@@ -456,15 +446,9 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
           Records as <span className="text-foreground"><Recorder fallback={ACTOR} /></span>
         </p>
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={!!missing || pending} aria-describedby={missing ? `${id}-why` : undefined}>
-            {pending ? "Saving" : submitLabel}
-            {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
-          </Button>
-          {missing && (
-            <span id={`${id}-why`} className="text-xs text-muted-foreground">
-              {missing}
-            </span>
-          )}
+          <SubmitButton missing={missing} pending={pending} primary={false}>
+            {submitLabel}
+          </SubmitButton>
         </div>
       </SheetFooter>
     </form>

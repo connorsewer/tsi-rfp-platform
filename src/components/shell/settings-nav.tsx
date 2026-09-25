@@ -5,13 +5,15 @@ import { SubNav } from "@/components/tsi/sub-nav";
 
 /**
  * Flow review FX-07: Settings holds the workspace's configuration as views, so Policy left the
- * rail. Add a view here (one line) rather than a new rail item.
+ * rail. Add a view here (one line) rather than a new rail item. Team comes first and System last
+ * (audit C-05, D-112): what an admin changes about people, then how the app itself runs.
  */
 export const SETTINGS_VIEWS = [
-  { href: "/settings", label: "Workspace" },
+  { href: "/settings", label: "Team" },
   { href: "/policy", label: "Policy" },
-  { href: "/settings/agents", label: "Agents" },
   { href: "/settings/zoho", label: "Zoho" },
+  { href: "/settings/agents", label: "Agents" },
+  { href: "/settings/system", label: "System" },
 ];
 
 export function SettingsNav() {

@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { previewZohoImport, runZohoImport, type ZohoPreview } from "./actions";
-import { Spinner } from "@/components/ui/spinner";
 
 /**
  * Pick the export, read what it would do, then Import. The file stays in the browser between
@@ -72,9 +71,9 @@ export function ZohoImportForm() {
       />
       {!preview && (
         <span className="inline-flex flex-wrap items-center gap-3">
-          <Button type="button" disabled={reading} aria-busy={reading} onClick={() => input.current?.click()}>
-            {reading ? <Spinner /> : <FileUp aria-hidden className="size-3.5" />}
-            {reading ? "Reading the export" : "Choose the Zoho export"}
+          <Button type="button" pending={reading} onClick={() => input.current?.click()}>
+            {!reading && <FileUp aria-hidden className="size-3.5" />}
+            Choose the Zoho export
           </Button>
         </span>
       )}
@@ -144,8 +143,7 @@ export function ZohoImportForm() {
           )}
 
           <span className="inline-flex flex-wrap items-center gap-3">
-            <Button type="button" disabled={importing || writes === 0} aria-busy={importing} onClick={run}>
-              {importing && <Spinner />}
+            <Button type="button" disabled={writes === 0} pending={importing} onClick={run}>
               {writes === 0 ? "Nothing to import" : `Import ${countLocale(writes, "record")}`}
             </Button>
             <Button type="button" variant="ghost" disabled={importing} onClick={() => input.current?.click()}>
