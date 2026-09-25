@@ -356,9 +356,3 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
   };
   return out;
 }
-
-/** Package-text references for a set of source_reference ids, for citation lists. */
-export function sourceRefsFor(db: Db, ids: string[]) {
-  if (ids.length === 0) return [];
-  return db.select().from(source_references).where(inArray(source_references.source_reference_id, ids)).all();
-}

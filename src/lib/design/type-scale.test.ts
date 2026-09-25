@@ -58,12 +58,9 @@ describe("type scale", () => {
       "components/ui/button.tsx",
       "components/ui/input.tsx",
       "components/ui/toggle.tsx",
-      "components/write/answer-acts.tsx",
       "components/write/answer-body.tsx",
       "components/write/answer-list.tsx",
       "components/write/facts-registry.tsx",
-      "components/write/review-link-form.tsx",
-      "components/write/sme-questions.tsx",
     ]);
     const src = join(process.cwd(), "src");
     const offenders = sources(src)

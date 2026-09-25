@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openDb, type Db } from "@/lib/domain/db";
+import { openDb } from "@/lib/domain/db";
 import { content_items, people, review_requests, verification_ledger } from "@/lib/domain/schema";
 import { openActs } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";

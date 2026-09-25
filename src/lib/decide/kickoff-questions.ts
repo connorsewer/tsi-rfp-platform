@@ -49,12 +49,6 @@ export function kickoffQuestions(db: Db): KickoffQuestion[] {
   return DEFAULT_KICKOFF_QUESTIONS.map((q) => ({ ...q }));
 }
 
-/** Who last changed the list and when, or null while it is the template's. */
-export function kickoffQuestionsChanged(db: Db): { by: string; at: string } | null {
-  const row = db.select().from(policy_values).where(eq(policy_values.path, KICKOFF_QUESTIONS_PATH)).get();
-  return row ? { by: row.approved_by, at: row.approved_at } : null;
-}
-
 export type QuestionsResult = { ok: true; changed: boolean; questions: KickoffQuestion[]; summary: string } | { ok: false; error: string };
 
 /**

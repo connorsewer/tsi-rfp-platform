@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type * as E from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { answer_outcome_marks, debriefs, outcome_records, requirements, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { answer_outcome_marks, debriefs, requirements, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { latestOutcome, type Result } from "@/lib/export/submission";
 import { countedOutcomes, latestOutcomes, type CountedOutcome } from "./signals";

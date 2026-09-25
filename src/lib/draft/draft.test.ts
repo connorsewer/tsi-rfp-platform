@@ -774,7 +774,7 @@ describe("revise with a note (D-115)", () => {
 });
 
 describe("executive summary and cover letter (D-127)", () => {
-  function withSummary(db: Db, rfp_id: string, content_ids: string[]) {
+  function withSummary(db: Db, rfp_id: string, _content_ids: string[]) {
     const ask = (text: string, label: string) =>
       db.insert(requirements).values({ rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", source_label: label, ordinal: label === "1.1" ? 0 : 50 }).returning().get().requirement_id;
     const summary = ask("Provide an executive summary of your proposal.", "1.1");

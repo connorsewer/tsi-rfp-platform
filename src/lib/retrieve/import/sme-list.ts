@@ -273,14 +273,3 @@ export async function readSmeRoster(file: string): Promise<SmeRoster> {
   }
   return { layout, contacts: [...contacts.values()], assignments, leaving: [...leaving], warnings };
 }
-
-/** The v3 per-person view of the roster, as the first import read it. */
-export async function readSmeList(file: string): Promise<SmePerson[]> {
-  const roster = await readSmeRoster(file);
-  return roster.contacts
-    .filter((c) => roster.assignments.some((a) => a.name === c.name && a.role === "primary") || !roster.assignments.some((a) => a.name === c.name))
-    .map((c) => ({
-      ...c,
-      domains: [...new Set(roster.assignments.filter((a) => a.name === c.name && a.role === "primary").map((a) => a.domain))],
-    }));
-}
