@@ -40,7 +40,7 @@ export async function previewPortalWatch(): Promise<{ ok: true; preview: PortalP
       },
     };
   } catch (error) {
-    return { ok: false, message: plainError(error) };
+    return { ok: false, message: plainError(error, "The buyer portal") };
   }
 }
 
@@ -56,6 +56,6 @@ export async function runPortalWatch(): Promise<{ ok: boolean; message: string }
     for (const path of ["/intake", "/today", "/settings/system"]) revalidatePath(path);
     return { ok: true, message: watchSummary(plan.sources, ids.length) };
   } catch (error) {
-    return { ok: false, message: plainError(error) };
+    return { ok: false, message: plainError(error, "The buyer portal") };
   }
 }
