@@ -5,6 +5,8 @@ import type { ActResult } from "@/components/tsi/human-act";
 import { getDb } from "@/lib/domain/db";
 import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer, withdrawBuyerQuestion } from "@/lib/rfp/buyer-questions";
 import { writer } from "@/lib/shell/me";
+import { gateway } from "@/lib/ai-gateway/index";
+import { dropSuggestion, keepSuggestion, startBuyerSuggestions } from "@/lib/rfp/buyer-suggestions";
 
 /** D-102. The buyer Q&A acts. Each records one event under the actor's name; nothing sends. */
 
@@ -65,4 +67,24 @@ export async function withdrawAction(rfp_id: string, fd: FormData): Promise<ActR
   const a = await actor();
   if (!("id" in a)) return a;
   return done(rfp_id, withdrawBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), actor_id: a.id }));
+}
+
+/** D-120: a suggested question joins the ones to send, with the person's wording if they changed it. */
+export async function keepSuggestionAction(rfp_id: string, fd: FormData): Promise<ActResult> {
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, keepSuggestion(getDb(), { rfp_id, key: str(fd, "key"), text: str(fd, "question"), actor_id: a.id }));
+}
+
+export async function dropSuggestionAction(rfp_id: string, fd: FormData): Promise<ActResult> {
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, dropSuggestion(getDb(), { rfp_id, key: str(fd, "key"), actor_id: a.id }));
+}
+
+/** D-120: suggest questions again, from the RFP as it reads now. */
+export async function suggestAction(rfp_id: string): Promise<ActResult> {
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, startBuyerSuggestions(getDb(), gateway, rfp_id));
 }

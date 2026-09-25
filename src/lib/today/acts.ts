@@ -29,6 +29,7 @@ import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-m
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
+import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { documentsToRenew } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
@@ -623,19 +624,27 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     // send_buyer_questions, waiting_buyer (D-102): questions written for the buyer and not sent,
     // due by the questions deadline; the sent ones wait on the buyer until an answer is recorded.
     const buyer = buyerQa(db, rfp.rfp_id);
-    if (buyer.drafts.length) {
-      const due = buyer.questions_deadline;
-      const passed = !!due && new Date(due).getTime() < now.getTime();
+    const due = buyer.questions_deadline;
+    const passed = !!due && new Date(due).getTime() < now.getTime();
+    // D-120: suggested questions count here too while the buyer still takes questions.
+    const suggested = passed ? 0 : openSuggestions(db, rfp.rfp_id).length;
+    if (buyer.drafts.length || suggested) {
+      const n = buyer.drafts.length;
       drafts.push({
         ...base,
         id: `send_buyer_questions:${rfp.rfp_id}`,
         kind: "send_buyer_questions",
-        title: passed ? `Send or drop ${count(buyer.drafts.length, "question")} for the buyer` : `Send ${count(buyer.drafts.length, "question")} to the buyer`,
+        title: n
+          ? passed
+            ? `Send or drop ${count(n, "question")} for the buyer`
+            : `Send ${count(n, "question")} to the buyer`
+          : `Review ${count(suggested, "suggested question")} for the buyer`,
         objectLabel: `${short} · ${due ? `${passed ? "questions deadline passed" : "questions due"} ${monthDay(due)}` : "no questions deadline stated"}`,
         dueAt: due,
         dueLabel: null,
         evidenceSummary:
-          `${count(buyer.drafts.length, "question")} for the buyer ${buyer.drafts.length === 1 ? "is" : "are"} written and not sent. ` +
+          (n ? `${count(n, "question")} for the buyer ${n === 1 ? "is" : "are"} written and not sent. ` : "") +
+          (suggested ? `${count(suggested, "question")} ${suggested === 1 ? "was" : "were"} suggested from what the RFP leaves unclear: add the ones worth asking. ` : "") +
           (passed ? "The questions deadline has passed: send them if the buyer still takes questions, or drop them. " : "") +
           "Copy them on The RFP › Q&A, send them the way the RFP asks, and mark them sent. Nothing sends from this app.",
         href: `${root}/qa`,

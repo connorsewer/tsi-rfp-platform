@@ -6,6 +6,9 @@ import "./steps";
 import "@/lib/draft/batch";
 import "@/lib/draft/check-answer";
 import "@/lib/library/cleanup-run";
+import "@/lib/export/response-read";
+import "@/lib/rfp/buyer-suggestions";
+import "@/lib/export/compliance-suggest";
 import "@/lib/evals/label-store";
 
 export { startWorker } from "./queue";

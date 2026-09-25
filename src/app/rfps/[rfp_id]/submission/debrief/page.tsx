@@ -18,7 +18,9 @@ import { debriefAnswers, listDebriefs } from "@/lib/outcomes/outcomes";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { editDebriefAction, submitAnswerMark, submitDebrief } from "./actions";
+import { editDebriefAction, readNotesAction, submitAnswerMark, submitDebrief } from "./actions";
+import { ReadNotes } from "@/components/submission/read-notes";
+import { pendingNotes } from "@/lib/outcomes/notes-reader";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -61,6 +63,12 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
   const canEdit = signed.role !== "viewer";
   const answers = debriefAnswers(db, rfp_id);
   const marked = answers.filter((a) => a.mark).length;
+  const receipt = latestReceipt(db, rfp_id);
+  // D-118: what the last pasted notice or notes proposed, for the forms nobody has recorded since.
+  const notes = canEdit ? pendingNotes(db, rfp_id) : null;
+  const p = notes?.proposal;
+  const readKey = p?.read_at ?? "none";
+  const leftToFill = !outcome || !debrief || answers.some((a) => !a.mark);
   const ev = (type: Parameters<typeof lastEvent>[2]) => {
     const e = lastEvent(db, rfp_id, type);
     return e ? `event:${e.sequence}` : undefined;
@@ -70,6 +78,14 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
     <div className="@container flex w-full max-w-split flex-col gap-4">
       {/* No intro paragraph: where each part goes is said beside it (the form's help, the answers' aside). */}
       <SectionHeading title="Debrief" meta={answers.length && (outcome || marked > 0) ? `${marked} of ${answers.length} ${answers.length === 1 ? "answer" : "answers"} marked` : undefined} />
+
+      {canEdit && receipt && leftToFill && (
+        <ReadNotes
+          rfpId={rfp_id}
+          read={readNotesAction}
+          hint={!outcome ? "Got the award or regret notice? Paste it here and the outcome fills in." : "Paste your notes from the debrief call or the score sheet, and the debrief and the answers' marks fill in."}
+        />
+      )}
 
       <div className="flex flex-col">
         <Section
@@ -90,8 +106,24 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
             />
           ) : (
             // Flow review Phase 2: the outcome is recorded here, where the post-mortem starts, once a receipt exists.
-            latestReceipt(db, rfp_id) ? (
-              <OutcomeForm rfpId={rfp_id} actorName={me} outcomes={E.FINAL_OUTCOME} submit={submitOutcome} />
+            receipt ? (
+              <OutcomeForm
+                key={readKey}
+                rfpId={rfp_id}
+                actorName={me}
+                outcomes={E.FINAL_OUTCOME}
+                submit={submitOutcome}
+                suggested={
+                  notes?.outcome && p?.final_outcome
+                    ? {
+                        final_outcome: p.final_outcome,
+                        reason: [p.awarded_to && !p.outcome_reason.includes(p.awarded_to) ? `Awarded to ${p.awarded_to}.` : "", p.outcome_reason].filter(Boolean).join(" "),
+                        themes: p.loss_themes,
+                        feedback: p.client_feedback,
+                      }
+                    : undefined
+                }
+              />
             ) : (
               <Quiet>
                 No outcome yet. It can be recorded here once the receipt is on the{" "}
@@ -135,11 +167,17 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
             </div>
           ))}
           {outcome ? (
-            <details open={!debrief} className="group/later">
+            <details key={readKey} open={!debrief || !!notes?.debrief} className="group/later">
               <summary className={cn(OPENER, "group-open/later:mb-3")}>
                 {debrief ? "Record a new debrief" : "Record the debrief"}
               </summary>
-              <DebriefForm rfpId={rfp_id} actorName={me} won={outcome.final_outcome === "won"} submit={submitDebrief} />
+              <DebriefForm
+                rfpId={rfp_id}
+                actorName={me}
+                won={outcome.final_outcome === "won"}
+                submit={submitDebrief}
+                suggested={notes?.debrief && p ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to } : undefined}
+              />
             </details>
           ) : (
             <Quiet>Opens once the outcome is on record.</Quiet>
@@ -178,9 +216,9 @@ export default async function DebriefPage({ params }: PageProps<"/rfps/[rfp_id]/
                     <span className="text-meta text-tertiary tabular-nums">
                       Version {a.version} · {a.source_count} library {a.source_count === 1 ? "source" : "sources"}
                     </span>
-                    <details className="group/later">
-                      <summary className={cn(OPENER, "group-open/later:mb-3")}>{a.mark ? "Change the mark" : "Mark this answer"}</summary>
-                      <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} />
+                    <details key={readKey} open={!!notes?.marks.get(a.requirement_id)} className="group/later">
+                      <summary className={cn(OPENER, "group-open/later:mb-3")}>{notes?.marks.get(a.requirement_id) ? "Mark suggested from the notes" : a.mark ? "Change the mark" : "Mark this answer"}</summary>
+                      <MarkAnswerForm rfpId={rfp_id} requirementId={a.requirement_id} actorName={me} submit={submitAnswerMark} suggested={notes?.marks.get(a.requirement_id)} />
                     </details>
                   </div>
                 </li>

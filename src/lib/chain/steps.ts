@@ -17,6 +17,7 @@ import { fillDefaultOwners } from "@/lib/write/owners";
 import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/coverage";
 import { readAddendumChanges } from "@/lib/ingest/addendum-impact";
+import { startBuyerSuggestions } from "@/lib/rfp/buyer-suggestions";
 
 /**
  * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
@@ -96,6 +97,8 @@ const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
     const r = await generateDecisionPackage(db, gateway, rfp_id, correlation_id);
     if (r.status !== "ok" || !r.decision_package) throw new Error(r.reason ?? "no detail recorded");
     void readSimilarLosses(db, gateway, rfp_id);
+    // D-120: the RFP is read and its gates assessed, so questions for the buyer can be suggested while there is time.
+    startBuyerSuggestions(db, gateway, rfp_id, { onlyFirst: true });
     return `Decision package version ${r.decision_package.version} is ready.`;
   },
   tier_recommendation: async (db, gateway, rfp_id, correlation_id) => {
