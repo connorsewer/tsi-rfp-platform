@@ -158,6 +158,14 @@ function stubPlan(input: KickoffAndProjectPlanInput) {
       assumptions: ["Stub gateway: standard business days, no holidays, no capacity constraints."],
       // AI plan 6.2: the stub drafts one theme per past bid it was given, so a test can see what the call read.
       win_themes: (input.past_bids ?? []).slice(0, 4).map((b, i) => ({ theme: `Stub theme ${i + 1}`, drawn_from: b.split(" (")[0] })),
+      // D-117: the stub quotes the first few words of the buyer's text it was given.
+      kickoff_drafts: stubKickoffDrafts(input.buyer_context ?? []),
     },
   };
+}
+
+function stubKickoffDrafts(context: ReadonlyArray<{ text: string }>) {
+  const first = context[0]?.text.split(": ").slice(1).join(": ") ?? "";
+  const phrase = first.split(/\s+/).slice(0, 4).join(" ");
+  return first ? { problem: `Stub problem: ${first.slice(0, 80)}`, pain_points: "", solution: "", verbiage: phrase ? [phrase, "not in the buyer's text"] : [] } : { problem: "", pain_points: "", solution: "", verbiage: [] };
 }
