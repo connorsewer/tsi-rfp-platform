@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef } from "react";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { cn } from "@/lib/utils";
+import { useKeys } from "@/components/shell/keymap";
 import { byRank, citationOrder, citedIds, mapCitationMarkers, markPhrases, type CitationTarget, type MarkTone } from "./citations";
 
 export const itemRef = (contentItemId: string, responseItemId: string) => `item:${contentItemId}:${responseItemId}`;
@@ -69,21 +70,18 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged }: BodyPro
     }
   }, [responseItemId, order, text, ev, setEv]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.closest("[role=dialog]"))) return;
-      const n = Number(e.key);
-      const hit = order.find((o) => o.rank === n) ?? order[n - 1];
-      if (hit) {
-        e.preventDefault();
-        void setEv(itemRef(hit.content_item_id, responseItemId));
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [order, responseItemId, setEv]);
+  // 1 to 9 open citation N. They shadow the stage digits while an answer is open, even past the last citation.
+  useKeys(
+    Array.from({ length: 9 }, (_, i) => ({
+      keys: String(i + 1),
+      label: i === 0 ? "Open a citation (1 to 9)" : undefined,
+      run: () => {
+        const hit = order.find((o) => o.rank === i + 1) ?? order[i];
+        if (hit) void setEv(itemRef(hit.content_item_id, responseItemId));
+      },
+    })),
+    { group: "Draft › Answers" },
+  );
 
   // D-060: bold, italic and lists read as formatting; markers and flagged phrases inside each run of words.
   const leaf: Leaf = (words, key) =>

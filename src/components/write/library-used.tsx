@@ -1,13 +1,14 @@
 "use client";
 
+import { Optional } from "@/components/tsi/form-field";
 import { monthDay } from "@/lib/format/date";
 import { Copy, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsString, useQueryStates } from "nuqs";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { formatDateTime } from "@/components/rfp/dates";
 import { usePolicy } from "@/components/policy/policy-provider";
 import { label } from "@/components/rfp/labels";
@@ -18,6 +19,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { FIELD_LABEL, HELP } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { StatePill } from "@/components/tsi/state-pill";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -27,7 +29,6 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
-import { Optional } from "@/components/tsi/form-field";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -94,7 +95,6 @@ function SendSheet({
   const [sentTitles, setSentTitles] = useState<Map<string, string>>(new Map());
   const [pending, start] = useTransition();
   const router = useRouter();
-  const ids = useId();
   const n = items.length;
   const toOwners = reviewer === OWNERS;
   const owners = new Set(items.map((i) => i.owner_id).filter(Boolean)).size;
@@ -149,53 +149,59 @@ function SendSheet({
           <SheetDescription>Each reviewer gets a link to the entry, and you send it. Trust doesn&rsquo;t change until a person approves it in the library.</SheetDescription>
         </SheetHeader>
         {links ? (
-          <div className="flex flex-col gap-2 px-4 text-table">
-            <p>Copy each link and send it yourself. They&rsquo;re shown once.</p>
-            <ul className="flex flex-col gap-1.5">
-              {packets?.map((l) => (
-                <li key={l.path} className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate">
-                    {l.reviewer} <span className="text-muted-foreground">· {l.count === 1 ? "1 entry" : `${l.count} entries`}</span>
-                  </span>
-                  <CopyLink path={l.path} />
-                </li>
-              ))}
-              {links.map((l) => (
-                <li key={l.content_item_id} className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate" title={sentTitles.get(l.content_item_id)}>
-                    {sentTitles.get(l.content_item_id)}
-                  </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      void navigator.clipboard
-                        .writeText(`${window.location.origin}${l.path}`)
-                        .then(() => toast("Link copied."))
-                        .catch(() => toast.error("The browser blocked the copy."));
-                    }}
-                  >
-                    <Copy aria-hidden />
-                    Copy link
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            {error && (
-              <p role="alert" className="text-gov-contradicts">
-                {error}
-              </p>
-            )}
-          </div>
+          <>
+            <div className="flex flex-col gap-2 px-4 text-table">
+              <p>Copy each link and send it yourself. They&rsquo;re shown once.</p>
+              <ul className="flex flex-col gap-1.5">
+                {packets?.map((l) => (
+                  <li key={l.path} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate">
+                      {l.reviewer} <span className="text-muted-foreground">· {l.count === 1 ? "1 entry" : `${l.count} entries`}</span>
+                    </span>
+                    <CopyLink path={l.path} />
+                  </li>
+                ))}
+                {links.map((l) => (
+                  <li key={l.content_item_id} className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate" title={sentTitles.get(l.content_item_id)}>
+                      {sentTitles.get(l.content_item_id)}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        void navigator.clipboard
+                          .writeText(`${window.location.origin}${l.path}`)
+                          .then(() => toast("Link copied."))
+                          .catch(() => toast.error("The browser blocked the copy."));
+                      }}
+                    >
+                      <Copy aria-hidden />
+                      Copy link
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              {error && (
+                <p role="alert" className="text-gov-contradicts">
+                  {error}
+                </p>
+              )}
+            </div>
+            <SheetFooter className="flex-row items-center gap-3">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Done
+              </Button>
+            </SheetFooter>
+          </>
         ) : (
           <form
-            id={`${ids}-form`}
-            className="flex flex-col gap-3 px-4"
+            className="flex min-h-0 flex-1 flex-col gap-4"
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
                 e.preventDefault();
-                submit();
+                e.currentTarget.requestSubmit();
               }
             }}
             onSubmit={(e) => {
@@ -203,70 +209,62 @@ function SendSheet({
               submit();
             }}
           >
-            <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
-              {items.map((i) => (
-                <li key={i.id} className="truncate" title={i.title}>
-                  {i.title}
-                </li>
-              ))}
-            </ul>
-            <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-              Reviewer
-              <ChoiceSelect
-                value={reviewer}
-                onValueChange={setReviewer}
-                className="font-normal"
-                options={[{ value: OWNERS, label: "Each entry’s owner" }, ...people.map((p) => ({ value: p.id, label: p.title ? `${p.name}, ${p.title}` : p.name }))]}
-              />
-            </label>
-            {toOwners && (
-              <p className={HELP}>
-                {owners ? `${owners === 1 ? "One owner gets" : `${owners} owners each get`} one link for their entries.` : ""}
-                {ownerless ? ` ${ownerless === 1 ? "One has" : `${ownerless} have`} no owner:` : ""}
-              </p>
-            )}
-            {toOwners && ownerless > 0 && (
-              <ChoiceSelect
-                aria-label="Who gets the entries with no owner"
-                value={fallback || LEAVE_OUT}
-                onValueChange={(v) => setFallback(v === LEAVE_OUT ? "" : v)}
-                options={[{ value: LEAVE_OUT, label: "Leave them out" }, ...people.map((p) => ({ value: p.id, label: `Send them to ${p.name}` }))]}
-              />
-            )}
-            <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-              <span>
-                Due <Optional />
-              </span>
-              <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
-              <span className="text-meta font-normal text-muted-foreground">Links stop working after {linkDays} days.</span>
-            </label>
-            <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
-              What should they check?
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
-            </label>
-            <p className={HELP}>Records as Nikki Parker. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
-            {error && (
-              <p role="alert" className="text-table text-gov-contradicts">
-                {error}
-              </p>
-            )}
+            <div className="flex flex-col gap-3 px-4">
+              <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto rounded-sm bg-surface-subtle px-2 py-1.5 text-table">
+                {items.map((i) => (
+                  <li key={i.id} className="truncate" title={i.title}>
+                    {i.title}
+                  </li>
+                ))}
+              </ul>
+              <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
+                Reviewer
+                <ChoiceSelect
+                  value={reviewer}
+                  onValueChange={setReviewer}
+                  className="font-normal"
+                  options={[{ value: OWNERS, label: "Each entry’s owner" }, ...people.map((p) => ({ value: p.id, label: p.title ? `${p.name}, ${p.title}` : p.name }))]}
+                />
+              </label>
+              {toOwners && (
+                <p className={HELP}>
+                  {owners ? `${owners === 1 ? "One owner gets" : `${owners} owners each get`} one link for their entries.` : ""}
+                  {ownerless ? ` ${ownerless === 1 ? "One has" : `${ownerless} have`} no owner:` : ""}
+                </p>
+              )}
+              {toOwners && ownerless > 0 && (
+                <ChoiceSelect
+                  aria-label="Who gets the entries with no owner"
+                  value={fallback || LEAVE_OUT}
+                  onValueChange={(v) => setFallback(v === LEAVE_OUT ? "" : v)}
+                  options={[{ value: LEAVE_OUT, label: "Leave them out" }, ...people.map((p) => ({ value: p.id, label: `Send them to ${p.name}` }))]}
+                />
+              )}
+              <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
+                <span>
+                  Due <Optional />
+                </span>
+                <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
+                <span className="text-meta font-normal text-muted-foreground">Links stop working after {linkDays} days.</span>
+              </label>
+              <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
+                What should they check?
+                <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
+              </label>
+              <p className={HELP}>Records as Nikki Parker. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
+              {error && (
+                <p role="alert" className="text-table text-gov-contradicts">
+                  {error}
+                </p>
+              )}
+            </div>
+            <SheetFooter className="flex-row items-center gap-3">
+              <SubmitButton missing={missing} pending={pending} primary={false}>
+                Send {n} for review
+              </SubmitButton>
+            </SheetFooter>
           </form>
         )}
-        <SheetFooter className="flex-row items-center gap-3">
-          {links ? (
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Done
-            </Button>
-          ) : (
-            <>
-              <Button type="submit" form={`${ids}-form`} disabled={!!missing || pending} aria-busy={pending}>
-                Send {n} for review
-                <KbdHint onDark>⌘↵</KbdHint>
-              </Button>
-              {missing && <span className="text-meta text-muted-foreground">{missing}</span>}
-            </>
-          )}
-        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
@@ -334,37 +332,35 @@ export function LibraryUsedView({
 
   usePaletteActs(chosen.length ? [{ id: "lib.send", label: `Send ${chosen.length} for review`, shortcut: "S", run: () => setSheet(true) }] : []);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || sheet || typingIn(e.target)) return;
-      const k = e.key.toLowerCase();
-      const ids = shown.map((r) => r.id);
-      const at = cursor ? ids.indexOf(cursor) : -1;
-      if (k === "j" || k === "k") {
-        e.preventDefault();
-        const next = ids[Math.min(ids.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
-        if (next) {
-          setCursor(next);
-          document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
-        }
-      } else if (k === "x") {
-        e.preventDefault();
-        if (e.shiftKey) selectAll();
-        else if (cursor) toggle(cursor);
-      } else if (k === "enter" && cursor && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
-        e.preventDefault();
-        openItem(cursor);
-      } else if (k === "s" && chosen.length) {
-        e.preventDefault();
-        setSheet(true);
-      } else if (e.key === "/") {
-        e.preventDefault();
-        findRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  const move = (step: 1 | -1) => {
+    const ids = shown.map((r) => r.id);
+    const at = cursor ? ids.indexOf(cursor) : -1;
+    const next = ids[Math.min(ids.length - 1, Math.max(0, at + step))];
+    if (!next) return;
+    setCursor(next);
+    document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+
+  // The send sheet is a dialog, so the keymap stands these down while it is open.
+  useKeys(
+    [
+      { keys: "j", label: "Next entry", run: () => move(1) },
+      { keys: "k", label: "Previous entry", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected entry",
+        run: (e) => {
+          if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
+          openItem(cursor);
+        },
+      },
+      { keys: "x", label: "Pick the selected entry", run: () => void (cursor && toggle(cursor)) },
+      { keys: "shift+x", label: "Pick every entry that needs review", run: () => selectAll() },
+      { keys: "s", label: "Send the picked entries for review", enabled: chosen.length > 0, run: () => setSheet(true) },
+      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+    ],
+    { group: "Library used" },
+  );
 
   if (rows.length === 0) {
     return (

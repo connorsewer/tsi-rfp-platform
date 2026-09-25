@@ -36,7 +36,13 @@ export function TierForm({
   const [override, setOverride] = useState("");
   const [error, setError] = useState<string | null>(null);
   const ids = useId();
-  const { pending, run } = useActSubmit(rfpId, submit, () => setOverride(""));
+  const { pending, run } = useActSubmit(rfpId, submit, () => setOverride(""), {
+    snapshot: () => ({ tier, override }),
+    restore: (d) => {
+      setTier(d.tier);
+      setOverride(d.override);
+    },
+  });
   const differs = tier !== "" && tier !== recommendedTier;
   const missing = !tier ? "Choose a tier." : differs && !override.trim() ? "Say why this differs from the suggestion." : null;
 

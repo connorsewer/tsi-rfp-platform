@@ -5,8 +5,9 @@ import { usd } from "@/lib/format/money";
 import { ArrowDown, ArrowUp, Cpu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { label } from "@/components/rfp/labels";
 import { Avatar } from "@/components/tsi/avatar";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -78,42 +79,48 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
     void setP({ ev: `event:${seq}` });
   };
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      const k = e.key.toLowerCase();
-      const seqs = shown.map((r) => r.sequence);
-      const at = cursor !== null ? seqs.indexOf(cursor) : -1;
-      if (k === "j" || k === "k") {
-        e.preventDefault();
-        const next = seqs[Math.min(seqs.length - 1, Math.max(0, at + (k === "j" ? 1 : -1)))];
-        if (next !== undefined) {
-          setCursor(next);
-          document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
-        }
-      } else if (k === "enter" && cursor !== null && !(e.target as HTMLElement | null)?.closest?.("button,a,input")) {
-        e.preventDefault();
-        open(cursor);
-      } else if (k === "r" && cursor !== null) {
-        const row = rows.find((r) => r.sequence === cursor);
-        if (row) {
-          e.preventDefault();
+  const move = (step: 1 | -1) => {
+    const seqs = shown.map((r) => r.sequence);
+    const at = cursor !== null ? seqs.indexOf(cursor) : -1;
+    const next = seqs[Math.min(seqs.length - 1, Math.max(0, at + step))];
+    if (next === undefined) return;
+    setCursor(next);
+    document.querySelector(`[data-row="${next}"]`)?.scrollIntoView({ block: "nearest" });
+  };
+
+  useKeys(
+    [
+      { keys: "j", label: "Next event", run: () => move(1) },
+      { keys: "k", label: "Previous event", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Open the selected event",
+        run: (e) => {
+          if (cursor === null || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
+          open(cursor);
+        },
+      },
+      {
+        keys: "r",
+        label: "Show only the selected event's run",
+        run: () => {
+          const row = cursor !== null ? rows.find((r) => r.sequence === cursor) : undefined;
+          if (!row) return false;
           void setP({ correlation_id: row.correlation_id });
-        }
-      } else if (e.key === "Escape" && p.correlation_id && !p.ev) {
-        e.preventDefault();
-        void setP({ correlation_id: null });
-      } else if (k === "a") {
-        e.preventDefault();
-        void setP({ ai: ai ? null : "1" });
-      } else if (e.key === "/") {
-        e.preventDefault();
-        findRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+        },
+      },
+      {
+        keys: "escape",
+        label: "Show every run",
+        enabled: !!p.correlation_id && !p.ev,
+        // Esc in the find box belongs to the box.
+        run: (e) => (typingIn(e.target) ? false : void setP({ correlation_id: null })),
+      },
+      { keys: "a", label: "Show or hide AI work", run: () => void setP({ ai: ai ? null : "1" }) },
+      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+    ],
+    { group: "Timeline" },
+  );
 
   if (rows.length === 0) {
     return (

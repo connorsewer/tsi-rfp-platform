@@ -53,7 +53,7 @@ List of requirements with answer state. Answer column in reading width. Evidence
 | Answer | Not drafted state | `EmptyState` + button | | | "Draft this answer" (`draftOneAnswer`), cost estimate line from the existing page ("about $0.10") |
 | Bar | Ask an expert | `sheet` with the existing draft form | existing | `draftQuestion` | Opens the SME draft; dispatch approval lives in Write › SME questions |
 | Bar | Send back | `HumanActForm` inline | existing | `sendAnswerBack` | Requires a reason |
-| Bar | Run checks | button + `JobStatus` | existing | `runGovernanceChecks` (`drafting/governance-actions.ts`) | Spinner and "Checking claims 4 of 6" while running |
+| Bar | Run checks | button + `JobStatus` | existing | `runGovernanceChecks` (`drafting/governance-actions.ts`) | `pending` while running: Spinner before the fixed label (interaction.md Feedback) |
 | Bar | Edit answer | inline editor (textarea in Wave 1, Tiptap in Wave 2) | existing | `saveEdit` | Save writes a new version and clears an approval; the button says so on hover |
 | Bar | Approve answer | `HumanActForm` inline | existing | `approveAnswer` | Primary only when the latest version isn't approved. With blocked or red flags present, the form requires an override reason and names each flag it overrides |
 | Header | Draft all remaining | button in the list header, with cost line | existing | `draftRemainingAnswers` (runs detached per D-014) | "82 without a draft · about $0.98 for the next 10" |

@@ -9,6 +9,9 @@ import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
 import { Toaster } from "@/components/ui/sonner";
 import { AdminPrompt } from "@/components/shell/admin-prompt";
+import { KeymapProvider } from "@/components/shell/keymap";
+import { UndoProvider } from "@/components/shell/undo";
+import { LeaveConfirmHost } from "@/components/tsi/unsaved-guard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { PolicyProvider } from "@/components/policy/policy-provider";
@@ -56,7 +59,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
         {theme}
         <body className="min-h-full bg-background">
-          <main id="main">{children}</main>
+          <KeymapProvider>
+            <main id="main">{children}</main>
+          </KeymapProvider>
           <Toaster />
         </body>
       </html>
@@ -77,27 +82,32 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <NuqsAdapter>
-          <PolicyProvider values={clientPolicy()}>
-            <SignedInProvider name={name}>
-              <TooltipProvider>
-                <Suspense>
-                  <AppShell
-                    rail={{ actorName: name, account }}
-                    initialState={shell}
-                    initialCollapsed={collapsed}
-                    initialDensity={density}
-                    initialEvidenceWidth={evidenceWidth}
-                    topBar={<TopBar staging={isStagingCopy()} />}
-                  >
-                    {children}
-                  </AppShell>
-                </Suspense>
-              </TooltipProvider>
-            </SignedInProvider>
-          </PolicyProvider>
-        </NuqsAdapter>
+        <KeymapProvider>
+          <UndoProvider>
+            <NuqsAdapter>
+              <PolicyProvider values={clientPolicy()}>
+                <SignedInProvider name={name}>
+                  <TooltipProvider>
+                    <Suspense>
+                      <AppShell
+                        rail={{ actorName: name, account }}
+                        initialState={shell}
+                        initialCollapsed={collapsed}
+                        initialDensity={density}
+                        initialEvidenceWidth={evidenceWidth}
+                        topBar={<TopBar staging={isStagingCopy()} />}
+                      >
+                        {children}
+                      </AppShell>
+                    </Suspense>
+                  </TooltipProvider>
+                </SignedInProvider>
+              </PolicyProvider>
+            </NuqsAdapter>
+          </UndoProvider>
+        </KeymapProvider>
         <AdminPrompt />
+        <LeaveConfirmHost />
         {signInOn() && who.role === "viewer" && <ReadOnlyNotice message={READ_ONLY} />}
         <Toaster />
       </body>

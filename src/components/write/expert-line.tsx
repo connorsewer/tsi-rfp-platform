@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { label } from "@/components/rfp/labels";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import type { Contact, SubjectCover } from "@/lib/people/directory";
 
@@ -131,9 +132,9 @@ export function ExpertLine({
             onChange={(e) => setUntil(e.target.value)}
             className="h-7 rounded-sm border border-border-strong bg-surface px-1.5 text-meta focus-visible:focus-ring"
           />
-          <Button type="submit" size="xs" variant="outline" disabled={pending || !until}>
+          <SubmitButton missing={until ? null : "Pick the last day they're away."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last">
             Save
-          </Button>
+          </SubmitButton>
           <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
             Cancel
           </Button>

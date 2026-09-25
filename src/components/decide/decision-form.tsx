@@ -1,5 +1,7 @@
 "use client";
 
+import { KbdHint } from "@/components/tsi/kbd-hint";
+import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -7,7 +9,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit, CHOICE_INPUT } from "@/components/tsi/human-act";
-import { Optional } from "@/components/tsi/form-field";
 
 /**
  * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
@@ -77,6 +78,17 @@ export function DecisionForm({
     setRationale("");
     setNextAction("");
     setNextEdited(false);
+  }, {
+    snapshot: () => ({ lane, decision, executive, rationale, passReason, nextAction, nextEdited }),
+    restore: (d) => {
+      setLane(d.lane);
+      setDecision(d.decision);
+      setExecutive(d.executive);
+      setRationale(d.rationale);
+      setPassReason(d.passReason);
+      setNextAction(d.nextAction);
+      setNextEdited(d.nextEdited);
+    },
   });
 
   const choose = (d: string) => {
@@ -141,7 +153,7 @@ export function DecisionForm({
             <label key={l.value} className={choiceClass(lane === l.value)}>
               <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
               <span className="flex-1 truncate">{l.label}</span>
-              <kbd aria-hidden className="kbd">⇧{i + 1}</kbd>
+              <KbdHint>{`⇧${i + 1}`}</KbdHint>
             </label>
           ))}
         </div>
@@ -177,7 +189,7 @@ export function DecisionForm({
                   <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs whitespace-nowrap text-muted-foreground">suggested</span>
                 )}
               </span>
-              <kbd aria-hidden className="kbd">{i + 1}</kbd>
+              <KbdHint>{String(i + 1)}</KbdHint>
             </label>
           ))}
         </div>

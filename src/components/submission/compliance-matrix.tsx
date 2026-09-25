@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MatrixRow } from "@/lib/export/compliance-matrix";
@@ -78,9 +79,10 @@ function MatrixLine({ rfpId, row: r, confirm }: { rfpId: string; row: MatrixRow;
         </span>
         {editing && (
           <form
-            className="mt-1 flex items-center gap-2"
+            className="mt-1 flex flex-wrap items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
+              if (!how.trim() || pending) return;
               start(async () => {
                 const res = await confirm(rfpId, r.id, how);
                 if (!res.ok) return void toast.error(res.message);
@@ -90,10 +92,10 @@ function MatrixLine({ rfpId, row: r, confirm }: { rfpId: string; row: MatrixRow;
               });
             }}
           >
-            <Input value={how} onChange={(e) => setHow(e.target.value)} placeholder="Where the response meets it, e.g. Cover letter, page 2" className="h-7" autoFocus />
-            <Button size="xs" type="submit" variant="outline" disabled={pending || !how.trim()}>
+            <Input value={how} onChange={(e) => setHow(e.target.value)} placeholder="Where the response meets it, e.g. Cover letter, page 2" className="h-7 min-w-0 flex-1 basis-60" autoFocus />
+            <SubmitButton missing={how.trim() ? null : "Say where the response meets it."} pending={pending} keys={null} primary={false} variant="outline" className="h-6 gap-1 px-2 text-meta" hintClassName="order-last basis-full">
               Confirm
-            </Button>
+            </SubmitButton>
             <Button size="xs" type="button" variant="ghost" onClick={() => setEditing(false)}>
               Cancel
             </Button>

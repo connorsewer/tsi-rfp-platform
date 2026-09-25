@@ -1,46 +1,40 @@
 "use client";
 
 import { Recorder } from "@/components/shell/signed-in";
+import { Optional } from "@/components/tsi/form-field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { CircleX } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { useUndo } from "@/components/shell/undo";
 import { undoBulk } from "@/app/content/bulk-actions";
 import { FIELD_LABEL } from "@/components/tsi/human-act";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { confirmLeave, overlayOpen } from "@/components/tsi/unsaved-guard";
+import { confirmLeave } from "@/components/tsi/unsaved-guard";
+import { useKeys } from "@/components/shell/keymap";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, isApproval, type BulkTrustChoice } from "@/lib/library/bulk-choices";
 import { cn } from "@/lib/utils";
-import { Optional } from "@/components/tsi/form-field";
 
 type RecordFn = (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => Promise<{ ok: boolean; message: string; batch_id?: string }>;
 
-/** Keys stay out of the way while someone is typing. */
-function typing(e: KeyboardEvent) {
-  const t = e.target as HTMLElement | null;
-  return !!t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
-}
-const plain = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && !e.altKey;
-
 /**
- * D-049 (audit L-02). The decision under the entry on the review page. 1 to 6 pick, N goes to
- * the note, ⌘↵ records and opens the next entry. The toast offers Undo for ten seconds, which
- * brings the entry back.
+ * D-049 (audit L-02). The decision under the entry on the review page. 1 to 6 pick, ⌘↵ records
+ * and opens the next entry. The toast offers Undo for ten seconds, which brings the entry back.
  */
 export function ReviewCard({ id, title, nextHref, actorName, record, blocking = false }: { id: string; title: string; nextHref: string | null; actorName: string; record: RecordFn; /** Audit A-02: approving needs a note. */ blocking?: boolean }) {
   const router = useRouter();
   const formId = useId();
-  const noteRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [choice, setChoice] = useState<BulkTrustChoice | null>(null);
   const [note, setNote] = useState("");
   const [conditions, setConditions] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const { offer } = useUndo();
   const spec = choice ? BULK_TRUST_SPEC[choice] : null;
   const noteNeeded = spec?.needs === "note" || (blocking && !!choice && isApproval(choice));
 
@@ -52,40 +46,37 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
         ? "Write why."
         : null;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // Audit IX-09: keys typed in a sheet or the palette stay there.
-      if (e.defaultPrevented || overlayOpen(formRef.current)) return;
-      // ⌘↵ records from anywhere on the page, the note included.
-      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-        // ⌘↵ inside another form (the entry's editor) saves that form, not the decision.
-        const other = (e.target as HTMLElement | null)?.closest?.("form");
-        if (other && other !== formRef.current) return;
-        e.preventDefault();
-        formRef.current?.requestSubmit();
-        return;
-      }
-      if (typing(e) || !plain(e)) return;
-      const n = Number(e.key);
-      if (Number.isInteger(n) && n >= 1 && n <= BULK_TRUST_CHOICES.length) {
-        e.preventDefault();
-        setChoice(BULK_TRUST_CHOICES[n - 1]);
-        setError(null);
-      } else if (e.key === "n" || e.key === "N") {
-        e.preventDefault();
-        noteRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useKeys(
+    [
+      {
+        // ⌘↵ records from anywhere on the page, the note included.
+        keys: "mod+enter",
+        label: nextHref ? "Record and open the next entry" : "Record the decision",
+        run: (e) => {
+          // ⌘↵ inside another form (the entry's editor) saves that form, not the decision.
+          const other = (e.target as HTMLElement | null)?.closest?.("form");
+          if (other && other !== formRef.current) return false;
+          formRef.current?.requestSubmit();
+        },
+      },
+      ...BULK_TRUST_CHOICES.map((c, i) => ({
+        keys: String(i + 1),
+        label: i === 0 ? `Pick a decision (1 to ${BULK_TRUST_CHOICES.length})` : undefined,
+        run: () => {
+          setChoice(c);
+          setError(null);
+        },
+      })),
+    ],
+    { layer: "page", within: formRef, group: "Review queue" },
+  );
 
-  const submit = () => {
+  const submit = async () => {
     if (pending) return;
     // Audit IX-05: the button stays live and says what's missing, instead of sitting disabled.
     if (missing || !choice) return setError(missing ?? "Pick a decision.");
     // Audit IX-25: an unsaved edit in the editor would be lost, and the decision would land on the saved words.
-    if (!confirmLeave()) return;
+    if (!(await confirmLeave())) return;
     const here = `${window.location.pathname}${window.location.search}`;
     start(async () => {
       const r = await record(id, { choice, note, conditions });
@@ -94,21 +85,10 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
         return;
       }
       const batch = r.batch_id;
-      toast(`${r.message.replace(/\.$/, "")}: ${title}`, {
-        duration: 10_000,
-        action: batch
-          ? {
-              label: "Undo",
-              onClick: () =>
-                void undoBulk(batch).then((u) => {
-                  if (!u.ok) return toast.error(u.message);
-                  toast(u.message);
-                  router.push(here);
-                  router.refresh();
-                }),
-            }
-          : undefined,
-      });
+      const message = `${r.message.replace(/\.$/, "")}: ${title}`;
+      // D-049, D-100: written at once (it is a batch record), with a reversing Undo on the toast and ⌘Z.
+      if (batch) offer({ message, undo: () => undoBulk(batch), back: here });
+      else toast(message);
       if (nextHref) router.push(nextHref);
       else router.refresh();
     });
@@ -162,7 +142,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
         <span>
           Why {!noteNeeded && <Optional />}
         </span>
-        <Textarea ref={noteRef} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14 font-normal" />
+        <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14 font-normal" />
       </label>
 
       {error && (
@@ -173,9 +153,9 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending} aria-describedby={missing ? `${formId}-why` : undefined}>
-          {pending ? "Saving" : nextHref ? "Record and next" : "Record"}
-          {!missing && !pending && <KbdHint onDark>⌘↵</KbdHint>}
+        <Button type="submit" pending={pending} aria-describedby={missing ? `${formId}-why` : undefined}>
+          {nextHref ? "Record and next" : "Record"}
+          <KbdHint onDark>⌘↵</KbdHint>
         </Button>
         {missing && (
           <span id={`${formId}-why`} className="text-meta text-muted-foreground">
@@ -193,18 +173,17 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
 /** J opens the next entry in the queue, K the one before. */
 export function ReviewKeys({ prevHref, nextHref }: { prevHref: string | null; nextHref: string | null }) {
   const router = useRouter();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (typing(e) || !plain(e) || overlayOpen()) return;
-      const to = e.key === "j" ? nextHref : e.key === "k" ? prevHref : null;
-      if (!to) return;
-      e.preventDefault();
-      if (!confirmLeave()) return;
-      router.push(to);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router, prevHref, nextHref]);
+  const go = (to: string | null) => {
+    if (!to) return false;
+    void confirmLeave().then((leave) => leave && router.push(to));
+  };
+  useKeys(
+    [
+      { keys: "j", label: "Next entry", run: () => go(nextHref) },
+      { keys: "k", label: "Previous entry", run: () => go(prevHref) },
+    ],
+    { group: "Review queue" },
+  );
   return (
     <p className="sr-only" aria-live="off">
       J for the next entry, K for the one before.

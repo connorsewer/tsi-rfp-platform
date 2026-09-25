@@ -20,6 +20,8 @@ export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: 
   const [links, setLinks] = useState<Record<string, { name: string; count: number; url: string }>>({});
   const [copied, setCopied] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // The owner whose link is being made, so that row alone shows the Spinner.
+  const [making, setMaking] = useState<string | null>(null);
   // An owner whose link was just made drops off the server's list; keep showing their link.
   const rows: PacketOwner[] = [
     ...Object.entries(links)
@@ -63,15 +65,17 @@ export function RecheckPackets({ owners, make }: { owners: PacketOwner[]; make: 
                 <Button
                   size="xs"
                   variant="outline"
-                  disabled={pending}
-                  onClick={() =>
+                  disabled={pending && making !== o.owner_id}
+                  pending={pending && making === o.owner_id}
+                  onClick={() => {
+                    setMaking(o.owner_id);
                     start(async () => {
                       const r = await make(o.owner_id);
                       if (!r.ok || !r.path) return void toast.error(r.message);
                       toast(r.message);
                       setLinks((l) => ({ ...l, [o.owner_id]: { name: o.owner_name, count: o.count, url: `${window.location.origin}${r.path}` } }));
-                    })
-                  }
+                    });
+                  }}
                 >
                   Make link
                 </Button>

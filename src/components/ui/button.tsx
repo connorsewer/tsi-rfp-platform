@@ -1,12 +1,13 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 const SECONDARY =
   "border-border-strong bg-surface text-foreground shadow-raised hover:bg-surface-hover aria-expanded:bg-surface-hover"
 
 const variants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-sm border border-transparent bg-clip-padding text-table font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none select-none focus-visible:focus-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-sm border border-transparent bg-clip-padding text-table font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none select-none focus-visible:focus-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 data-pending:cursor-progress aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -17,7 +18,7 @@ const variants = cva(
         ghost:
           "text-muted-foreground hover:bg-surface-hover hover:text-foreground aria-expanded:bg-surface-hover aria-expanded:text-foreground",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/15 dark:bg-destructive/20 dark:hover:bg-destructive/30",
+          "bg-destructive text-background hover:bg-destructive/90",
         link: "text-link underline-offset-2 hover:underline",
       },
       size: {
@@ -41,18 +42,34 @@ const variants = cva(
   }
 )
 
+/**
+ * `pending` (D-100, docs/ui/interaction.md Feedback): the Spinner leads the label, the button
+ * says it's busy and ignores presses, and it keeps its look and its focus, so the person's place
+ * isn't lost while the act runs. The label never changes to "Saving…".
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
+  pending,
+  disabled,
+  focusableWhenDisabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof variants>) {
+}: ButtonPrimitive.Props & VariantProps<typeof variants> & { pending?: boolean }) {
   return (
     <ButtonPrimitive
       data-slot="button"
+      data-pending={pending || undefined}
+      aria-busy={pending || undefined}
+      disabled={disabled || pending}
+      focusableWhenDisabled={focusableWhenDisabled || (pending && !disabled)}
       className={buttonVariants({ variant, size, className })}
       {...props}
-    />
+    >
+      {pending && <Spinner />}
+      {children}
+    </ButtonPrimitive>
   )
 }
 

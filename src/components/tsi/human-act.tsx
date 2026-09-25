@@ -2,11 +2,10 @@
 
 import { Recorder } from "@/components/shell/signed-in";
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useTransition } from "react";
+import { createContext, useContext, useMemo, useTransition } from "react";
+import { useRestore, useUndo } from "@/components/shell/undo";
 import { toast } from "sonner";
-import { KbdHint } from "@/components/tsi/kbd-hint";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { SubmitButton } from "@/components/tsi/submit-button";
 
 /** Every act server action returns this shape. */
 export interface ActResult {
@@ -32,10 +31,23 @@ export function choiceClass(on: boolean): string {
 
 /**
  * Where to go once an act is recorded, when the form is hosted somewhere other than its
- * own page. Today wraps a stage's form in this so recording it moves to the next act;
- * on the stage page nothing provides it and the page refreshes in place.
+ * own page. Today wraps a stage's form in this so recording it moves to the next act at
+ * once, with the record held for Undo (D-100); on the stage page nothing provides it and
+ * the page refreshes in place once the record is written.
  */
-const AfterActContext = createContext<string | null>(null);
+interface After {
+  href: string;
+  /** The Today act: its row hides while the record is held. */
+  actId: string;
+  /** What the act is about, for the Undo toast: "SGI". */
+  object?: string;
+  /** What recording did, in the past tense: "Tier assigned". */
+  what?: string;
+}
+
+/** "Tier assigned · SGI", the Undo toast's line. */
+const told = (after: After, what?: string) => [what ?? after.what ?? "Recorded", after.object].filter(Boolean).join(" · ");
+const AfterActContext = createContext<After | null>(null);
 
 /** When an act inside AfterAct last recorded, so the next act can settle in (audit 2 P10). */
 let recordedAt = 0;
@@ -45,17 +57,52 @@ export const markRecorded = (): void => {
   recordedAt = Date.now();
 };
 
-export function AfterAct({ href, children }: { href: string; children: React.ReactNode }) {
-  return <AfterActContext.Provider value={href}>{children}</AfterActContext.Provider>;
+export function AfterAct({ href, actId, object, what, children }: After & { children: React.ReactNode }) {
+  const value = useMemo(() => ({ href, actId, object, what }), [href, actId, object, what]);
+  return <AfterActContext.Provider value={value}>{children}</AfterActContext.Provider>;
 }
 
-/** Runs an act's server action: a toast on success, the guard's message inline on failure. */
-export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: FormData) => Promise<ActResult>, onDone?: (result: ActResult) => void) {
+export interface ActSubmitOptions<D> {
+  /** What the form holds, taken when it records and given back after Undo. */
+  snapshot?: () => D;
+  restore?: (data: D) => void;
+  /** False for an act whose result the person must see at once (a review link): it's written straight away. */
+  hold?: boolean;
+}
+
+/**
+ * Runs an act's server action. On a stage page: written at once, a toast on success, the guard's
+ * message inline on failure. Inside AfterAct (Today): held for Undo and the queue moves on at once.
+ */
+export function useActSubmit<D = undefined>(
+  rfpId: string,
+  submit: (rfp_id: string, formData: FormData) => Promise<ActResult>,
+  onDone?: (result: ActResult) => void,
+  options: ActSubmitOptions<D> = {},
+) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const after = useContext(AfterActContext);
+  const { hold } = useUndo();
+  const held = !!after && options.hold !== false;
+  const key = after ? `act:${after.actId}` : null;
+  useRestore<D>(held ? key : null, (d) => options.restore?.(d));
+
   const run = (formData: FormData, setError: (m: string | null) => void) => {
     setError(null);
+    if (held && after && key) {
+      hold({
+        key,
+        message: told(after),
+        back: `${window.location.pathname}${window.location.search}`,
+        data: options.snapshot?.(),
+        commit: () => submit(rfpId, formData),
+        onCommitted: (r) => onDone?.(r as ActResult),
+      });
+      markRecorded();
+      router.replace(after.href, { scroll: false });
+      return;
+    }
     start(async () => {
       const r = await submit(rfpId, formData);
       if (!r.ok) {
@@ -66,14 +113,45 @@ export function useActSubmit(rfpId: string, submit: (rfp_id: string, formData: F
       onDone?.(r);
       if (after) {
         markRecorded();
-        router.replace(after, { scroll: false });
+        router.replace(after.href, { scroll: false });
       } else router.refresh();
     });
   };
   return { pending, run };
 }
 
-/** HumanActForm footer: the error, one act-named button with ⌘↵, and who it records as. */
+/**
+ * For a Today form that records outside `useActSubmit`: holds the record for Undo, moves the
+ * queue on at once, and gives the form back what it held after Undo (D-100). Outside Today
+ * (no AfterAct) it writes at once and returns the result.
+ */
+export function useMoveOn<D = undefined>(restore?: (data: D) => void) {
+  const after = useContext(AfterActContext);
+  const { hold } = useUndo();
+  const router = useRouter();
+  const key = after ? `act:${after.actId}` : null;
+  useRestore<D>(key, (d) => restore?.(d));
+  return {
+    /** Held: false on a page without AfterAct, where the caller writes and moves on itself. */
+    held: !!after,
+    record(commit: () => Promise<{ ok: boolean; message: string }>, options: { what?: string; data?: D; onCommitted?: () => void } = {}) {
+      if (!after || !key) return false;
+      hold({
+        key,
+        message: told(after, options.what),
+        back: `${window.location.pathname}${window.location.search}`,
+        data: options.data,
+        commit,
+        onCommitted: options.onCommitted,
+      });
+      markRecorded();
+      router.replace(after.href, { scroll: false });
+      return true;
+    },
+  };
+}
+
+/** HumanActForm footer: the error, one act-named button with ⌘↵ that says what's missing when pressed early (IX-05), and who it records as. */
 export function ActFooter({
   act,
   actorName,
@@ -85,7 +163,7 @@ export function ActFooter({
   act: string;
   actorName: string;
   pending: boolean;
-  /** Why the button is disabled, in words. */
+  /** What the act still needs, in words. */
   missing: string | null;
   error: string | null;
   note?: React.ReactNode;
@@ -97,16 +175,13 @@ export function ActFooter({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
-          {pending && <Spinner />}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <SubmitButton missing={missing} pending={pending}>
           {act}
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        </SubmitButton>
         <span className="text-xs text-muted-foreground">
           Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
           {note}
-          {missing ? ` · ${missing}` : ""}
         </span>
       </div>
     </>

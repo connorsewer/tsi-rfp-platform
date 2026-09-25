@@ -5,6 +5,17 @@ import { Copy } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormField } from "@/components/tsi/form-field";
+import { SubmitButton } from "@/components/tsi/submit-button";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createKeyAction, revokeKeyAction } from "./actions";
@@ -24,6 +35,7 @@ export function NewKeyForm() {
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!name.trim() || pending) return;
     const form = new FormData(event.currentTarget);
     setError(null);
     start(async () => {
@@ -69,7 +81,7 @@ export function NewKeyForm() {
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 @lg:grid-cols-3">
         <FormField label="Name" hint="Who uses it, e.g. connor-claude.">
-          <Input name="name" required maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input name="name" aria-required maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
         </FormField>
         <FormField label="Daily cap, USD" hint="Model spend per day. $0 to $10.">
           <Input name="cap" type="number" min={0} max={10} step={0.5} defaultValue={1} required />
@@ -101,33 +113,47 @@ export function NewKeyForm() {
           {error}
         </p>
       )}
-      <div>
-        <Button type="submit" disabled={pending || !name.trim()} aria-busy={pending}>
+      <div className="flex flex-wrap items-center gap-3">
+        <SubmitButton missing={name.trim() ? null : "Name the key first."} pending={pending} keys={null} primary={false}>
           Make key
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );
 }
 
+/** DESIGN "Buttons": a destructive act is a secondary button that opens a confirmation naming the consequence (audit DS-16). */
 export function RevokeButton({ keyId, name }: { keyId: string; name: string }) {
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
   return (
-    <Button
-      size="xs"
-      variant="destructive"
-      disabled={pending}
-      aria-label={`Revoke ${name}`}
-      onClick={() =>
-        start(async () => {
-          const res = await revokeKeyAction(keyId);
-          if (res.ok) toast.success(res.message);
-          else toast.error(res.message);
-        })
-      }
-    >
-      Revoke
-    </Button>
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger render={<Button size="xs" variant="secondary" aria-label={`Revoke ${name}`} />}>Revoke</AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Revoke {name}?</AlertDialogTitle>
+          <AlertDialogDescription>The agent using this key is refused from its next call. Its past acts stay on the record. You can make a new key later.</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <Button
+            variant="destructive"
+            pending={pending}
+            onClick={() =>
+              start(async () => {
+                const res = await revokeKeyAction(keyId);
+                if (res.ok) {
+                  toast.success(res.message);
+                  setOpen(false);
+                } else toast.error(res.message);
+              })
+            }
+          >
+            Revoke key
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 

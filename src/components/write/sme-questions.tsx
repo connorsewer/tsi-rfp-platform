@@ -1,14 +1,15 @@
 "use client";
 
+import { KbdHint } from "@/components/tsi/kbd-hint";
 import { monthDay } from "@/lib/format/date";
 import { rovingKeys } from "@/components/tsi/roving";
 import { ClockAlert, Copy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { typingIn } from "@/components/library/keys";
+import { useKeys } from "@/components/shell/keymap";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
@@ -73,7 +74,10 @@ export function ApproveDispatch({
   const [who, setWho] = useState("");
   const due = usePolicy("question_due_days");
   const pickId = useId();
-  const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at }));
+  const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at }), {
+    // The expert's link is shown once, so approving is written at once, never held (D-100).
+    hold: false,
+  });
   // Audit E-06: nobody on file for this subject area, so the approver picks who to ask right here.
   const missing = row.person || who ? null : "Choose who to ask.";
   return (
@@ -123,7 +127,7 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const id = useId();
-  const { pending, run } = useActSubmit(rfpId, record, () => setText(""));
+  const { pending, run } = useActSubmit(rfpId, record, () => setText(""), { snapshot: () => text, restore: setText });
   const missing = text.trim() ? null : "Paste what they said.";
   return (
     <form
@@ -221,33 +225,25 @@ export function SmeQuestions({
       : [],
   );
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || typingIn(e.target)) return;
-      const k = e.key.toLowerCase();
-      if (k === "j" || k === "k") {
-        e.preventDefault();
-        move(k === "j" ? 1 : -1);
-      } else if (k === "enter" && open && !(e.target as HTMLElement | null)?.closest?.("button,a")) {
-        e.preventDefault();
-        document.getElementById("sme-detail")?.focus();
-      } else if (k === "c" && open) {
-        e.preventDefault();
-        void copyQuestion(open);
-      } else if (k === "a" && open?.status === "pending_dispatch_approval") {
-        e.preventDefault();
-        approveNow();
-      } else if (k === "r" && open && !open.answer) {
-        e.preventDefault();
-        answerNow();
-      } else if (k === "p") {
-        e.preventDefault();
-        router.push(`/rfps/${rfpId}/review?view=packets`);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  useKeys(
+    [
+      { keys: "j", label: "Next question", run: () => move(1) },
+      { keys: "k", label: "Previous question", run: () => move(-1) },
+      {
+        keys: "enter",
+        label: "Go to the open question",
+        run: (e) => {
+          if (!open || (e.target as HTMLElement | null)?.closest?.("button,a")) return false;
+          document.getElementById("sme-detail")?.focus();
+        },
+      },
+      { keys: "c", label: "Copy subject and body", enabled: !!open, run: () => void (open && copyQuestion(open)) },
+      { keys: "a", label: "Approve and make link", enabled: open?.status === "pending_dispatch_approval", run: approveNow },
+      { keys: "r", label: "Record answer", enabled: !!open && !open.answer, run: answerNow },
+      { keys: "p", label: "Go to review packets", run: () => router.push(`/rfps/${rfpId}/review?view=packets`) },
+    ],
+    { group: "SME questions" },
+  );
 
   const empty = SME_FILTERS.find((f) => f.key === p.status)?.empty ?? "";
 
@@ -381,7 +377,7 @@ export function SmeQuestions({
                     <Button type="button" variant="outline" size="sm" onClick={() => void copyQuestion(open)}>
                       <Copy aria-hidden />
                       Copy subject and body
-                      <kbd aria-hidden className="kbd ml-1">C</kbd>
+                      <KbdHint className="ml-1">C</KbdHint>
                     </Button>
                   </div>
                 </section>
@@ -403,8 +399,7 @@ export function SmeQuestions({
                               type="button"
                               variant="outline"
                               size="sm"
-                              disabled={relinking}
-                              aria-busy={relinking}
+                              pending={relinking}
                               onClick={() =>
                                 startRelink(async () => {
                                   const fd = new FormData();

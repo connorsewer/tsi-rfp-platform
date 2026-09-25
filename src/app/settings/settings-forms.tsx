@@ -15,7 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
-import { Spinner } from "@/components/ui/spinner";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -171,8 +170,7 @@ export function ModelForm({
       })}
       {(dirty || error) && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={pending || !dirty} aria-busy={pending}>
-            {pending && <Spinner />}
+          <Button type="submit" disabled={!dirty} pending={pending}>
             Save models
             <KbdHint onDark>⌘↵</KbdHint>
           </Button>
@@ -198,8 +196,7 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
         <Button
           type="button"
           variant="secondary"
-          disabled={pending}
-          aria-busy={pending}
+          pending={pending}
           aria-describedby="demo-load-status"
           onClick={() => {
             setResult(null);
@@ -211,8 +208,7 @@ export function DemoDataForm({ packages }: { packages: string[] }) {
             });
           }}
         >
-          {pending && <Spinner />}
-          {pending ? "Loading packages" : "Load demo packages"}
+          Load demo packages
         </Button>
         <p id="demo-load-status" role="status" aria-live="polite" className="text-table">
           {pending ? (

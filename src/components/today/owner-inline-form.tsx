@@ -1,14 +1,9 @@
 "use client";
 
-
-import { Spinner } from "@/components/ui/spinner";
-import { markRecorded } from "@/components/tsi/human-act";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useState } from "react";
+import { useMoveOn } from "@/components/tsi/human-act";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { Button } from "@/components/ui/button";
-import { KbdHint } from "@/components/tsi/kbd-hint";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import type { AssignOwnerResult } from "@/app/work/actions";
 import { ActBar, DetailScroll } from "./act-parts";
 
@@ -23,7 +18,6 @@ export function OwnerInlineForm({
   actorId,
   actorName,
   roster,
-  nextHref,
   head,
   assign,
 }: {
@@ -38,8 +32,10 @@ export function OwnerInlineForm({
   const [owner, setOwner] = useState("");
   const [lead, setLead] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const router = useRouter();
+  const moveOn = useMoveOn<{ owner: string; lead: string }>((d) => {
+    setOwner(d.owner);
+    setLead(d.lead);
+  });
   const people = [{ person_id: actorId, name: `${actorName} (you)` }, ...roster.filter((p) => p.person_id !== actorId)];
   const ready = !!owner || !!lead;
 
@@ -51,16 +47,14 @@ export function OwnerInlineForm({
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         setError(null);
-        start(async () => {
-          const result = await assign(formData);
-          if (!result.ok) {
-            setError(result.error ?? "The owner wasn't recorded.");
-            return;
-          }
-          toast(`Assigned ${owner && lead ? "an owner and lead" : owner ? "an owner" : "a lead"} as ${actorName}`);
-          markRecorded();
-          router.replace(nextHref, { scroll: false });
-        });
+        // D-100: the queue moves on now; the assignment is written once its Undo runs out.
+        moveOn.record(
+          async () => {
+            const r = await assign(formData);
+            return { ok: r.ok, message: r.ok ? "" : (r.error ?? "The owner wasn't recorded.") };
+          },
+          { what: owner && lead ? "Owner and lead assigned" : owner ? "Owner assigned" : "Lead assigned", data: { owner, lead } },
+        );
       }}
     >
       <input type="hidden" name="rfp_id" value={rfpId} />
@@ -100,12 +94,7 @@ export function OwnerInlineForm({
         )}
       </DetailScroll>
       <ActBar actor={actorName}>
-        {!ready && <span className="text-meta text-muted-foreground">Choose an owner, a lead, or both</span>}
-        <Button type="submit" data-primary-act disabled={pending || !ready} aria-busy={pending}>
-          {pending && <Spinner />}
-          Assign
-          <KbdHint onDark>⌘↵</KbdHint>
-        </Button>
+        <SubmitButton hintBefore missing={ready ? null : "Choose an owner, a lead, or both."}>Assign</SubmitButton>
       </ActBar>
     </form>
   );
