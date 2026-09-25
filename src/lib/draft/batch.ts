@@ -10,6 +10,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
 import { byWeight, scoringWeights } from "./bid-context";
+import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -101,6 +102,14 @@ export async function draftAll(
     const batch = refusal ? [] : opts.limit ? queue.slice(0, opts.limit) : queue;
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
+    // D-124: a question asked twice in other words is drafted once; the later one copies it.
+    if (!refusal && batch.length) {
+      try {
+        await linkReworded(db, gateway, rfp_id, correlation_id);
+      } catch (err) {
+        console.warn(`[draft-batch] reworded questions not linked: ${plainError(err)}`);
+      }
+    }
     db.update(jobs)
       .set({ payload: { ...opts.payload, queued: batch.length, outstanding: queue.length }, progress_message: `${batch.length} to draft`, heartbeat_at: new Date().toISOString() })
       .where(eq(jobs.job_id, job_id))
@@ -113,7 +122,13 @@ export async function draftAll(
         break;
       }
       try {
-        const result = await draftResponse(db, gateway, { rfp_id, requirement_id: requirement.requirement_id, correlation_id });
+        const copied = sameAnswerSource(db, rfp_id, requirement.requirement_id)
+          ? copySameAnswer(db, { rfp_id, requirement_id: requirement.requirement_id, actor_id: "draft.sameQuestion", actor_type: "system", correlation_id })
+          : null;
+        const result: DraftResult =
+          copied?.ok && copied.response_item
+            ? { status: "ok", response_item: copied.response_item, retrieval_snapshot_id: copied.response_item.retrieval_snapshot_id, ai_run_id: null, rejected_source_ids: [], stale_source_ids: [], cost_usd: 0, input_tokens: 0, output_tokens: 0 }
+            : await draftResponse(db, gateway, { rfp_id, requirement_id: requirement.requirement_id, correlation_id });
         cost_usd += result.cost_usd;
         if (result.status === "ok" && result.response_item) {
           drafted += 1;
@@ -127,7 +142,8 @@ export async function draftAll(
             console.warn(`[draft-batch] checks failed on ${requirement.requirement_id}: ${plainError(err)}`);
           }
         } else skipped.push({ requirement_id: requirement.requirement_id, reason: result.reason ?? "No draft." });
-        if (opts.afterEach) {
+        // A copy's expert question, if any, was asked for the question it copies.
+        if (opts.afterEach && !copied?.ok) {
           const after = await opts.afterEach({ requirement_id: requirement.requirement_id, draft: result });
           cost_usd += after.cost_usd;
           if (after.sme_question_id) asked.push(after.sme_question_id);

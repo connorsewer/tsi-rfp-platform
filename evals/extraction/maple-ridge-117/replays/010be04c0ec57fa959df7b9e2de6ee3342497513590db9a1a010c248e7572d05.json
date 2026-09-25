@@ -1,0 +1,247 @@
+{
+  "task_id": "AI-TASK-004",
+  "task_version": "1.0.0",
+  "prompt_hash": "010be04c0ec57fa959df7b9e2de6ee3342497513590db9a1a010c248e7572d05",
+  "provider": "openai",
+  "recorded_at": "2026-09-25T04:43:24.725Z",
+  "cost_usd": 0.0014684000000000001,
+  "output": {
+    "status": "ok",
+    "result": {
+      "requirements": [
+        {
+          "temp_id": "r1",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your company, including years in business and number of employees.",
+          "normalized_requirement": "Describe the company and provide its years in business and number of employees.",
+          "category": "experience",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.01",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 2",
+              "evidence_text": "A: 1.01 | B: Describe your company, including years in business and number of employees."
+            }
+          ]
+        },
+        {
+          "temp_id": "r2",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your experience providing collection services to Canadian municipalities.",
+          "normalized_requirement": "Describe experience providing collection services to Canadian municipalities.",
+          "category": "experience",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.02",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 3",
+              "evidence_text": "A: 1.02 | B: Describe your experience providing collection services to Canadian municipalities."
+            }
+          ]
+        },
+        {
+          "temp_id": "r3",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your collection methodology for utility accounts, including contact strategy.",
+          "normalized_requirement": "Describe the collection methodology for utility accounts and the associated contact strategy.",
+          "category": "operations",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.03",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 4",
+              "evidence_text": "A: 1.03 | B: Describe your collection methodology for utility accounts, including contact strategy."
+            }
+          ]
+        },
+        {
+          "temp_id": "r4",
+          "parent_temp_id": null,
+          "requirement_text": "Describe how you protect personal information and comply with FIPPA and PIPEDA.",
+          "normalized_requirement": "Describe personal information protections and compliance with FIPPA and PIPEDA.",
+          "category": "privacy",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.04",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 5",
+              "evidence_text": "A: 1.04 | B: Describe how you protect personal information and comply with FIPPA and PIPEDA."
+            }
+          ]
+        },
+        {
+          "temp_id": "r5",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your client reporting, including frequency and format.",
+          "normalized_requirement": "Describe client reporting, including its frequency and format.",
+          "category": "reporting",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.05",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 6",
+              "evidence_text": "A: 1.05 | B: Describe your client reporting, including frequency and format."
+            }
+          ]
+        },
+        {
+          "temp_id": "r6",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your complaint handling process.",
+          "normalized_requirement": "Describe the complaint handling process.",
+          "category": "operations",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.06",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 7",
+              "evidence_text": "A: 1.06 | B: Describe your complaint handling process."
+            }
+          ]
+        },
+        {
+          "temp_id": "r7",
+          "parent_temp_id": null,
+          "requirement_text": "Provide three references from Canadian municipalities.",
+          "normalized_requirement": "Provide three references from Canadian municipalities.",
+          "category": "references",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.07",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 8",
+              "evidence_text": "A: 1.07 | B: Provide three references from Canadian municipalities."
+            }
+          ]
+        },
+        {
+          "temp_id": "r8",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your approach to transitioning accounts from the incumbent agency.",
+          "normalized_requirement": "Describe the approach to transitioning accounts from the incumbent agency.",
+          "category": "implementation",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.08",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 9",
+              "evidence_text": "A: 1.08 | B: Describe your approach to transitioning accounts from the incumbent agency."
+            }
+          ]
+        },
+        {
+          "temp_id": "r9",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your payment options for debtors.",
+          "normalized_requirement": "Describe the payment options available to debtors.",
+          "category": "operations",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.09",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 10",
+              "evidence_text": "A: 1.09 | B: Describe your payment options for debtors."
+            }
+          ]
+        },
+        {
+          "temp_id": "r10",
+          "parent_temp_id": null,
+          "requirement_text": "Describe your quality assurance and call monitoring program.",
+          "normalized_requirement": "Describe the quality assurance and call monitoring program.",
+          "category": "operations",
+          "kind": "question",
+          "mandatory_level": "requested",
+          "response_type": "narrative",
+          "character_limit": null,
+          "page_limit": null,
+          "evaluation_weight": null,
+          "source_label": "1.1",
+          "citations": [
+            {
+              "source_object_type": "package_item",
+              "source_object_id": "cc4f3e19-ed08-b138-9a65-f23cf1a839f2",
+              "locator_type": "row",
+              "locator_value": "Questionnaire row 11",
+              "evidence_text": "A: 1.1 | B: Describe your quality assurance and call monitoring program."
+            }
+          ]
+        }
+      ],
+      "required_artifacts": []
+    },
+    "failure": null
+  }
+}

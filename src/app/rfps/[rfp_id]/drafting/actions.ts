@@ -12,6 +12,7 @@ import { response_items } from "@/lib/domain/schema";
 import { enqueueDrafting, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { isJobLive } from "@/lib/extract/jobs";
 import { startFromLastTime } from "@/lib/write/last-time";
+import { unlinkSameQuestion, copySameAnswer } from "@/lib/write/reworded";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { acting } from "@/lib/shell/me";
@@ -138,4 +139,21 @@ export async function undoRevision(rfp_id: string, response_item_id: string): Pr
   } catch (err) {
     return { ok: false, message: plainError(err) };
   }
+}
+
+/** D-124. This question's next version from the answer to the question it repeats. No model call. */
+export async function copySameAnswerAction(input: { rfp_id: string; requirement_id: string; open?: number }): Promise<DraftActionResult> {
+  const actor_id = await acting();
+  const db = getDb();
+  const r = copySameAnswer(db, { ...input, actor_id });
+  if (r.response_item) checkInBackground(db, gateway, r.response_item.response_item_id);
+  revalidatePath(`/rfps/${input.rfp_id}`, "layout");
+  return { ok: r.ok, message: r.message };
+}
+
+/** D-124. "Not the same": the question leaves its group for good. */
+export async function unlinkSameQuestionAction(input: { rfp_id: string; requirement_id: string }): Promise<DraftActionResult> {
+  const r = unlinkSameQuestion(getDb(), { ...input, actor_id: await acting() });
+  revalidatePath(`/rfps/${input.rfp_id}/drafting`);
+  return r;
 }

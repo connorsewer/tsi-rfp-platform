@@ -25,6 +25,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      # D-116: stored eval outputs only, no key, no spend. Under a floor in evals/floors.json fails.
+      - run: npm run eval:ci
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
