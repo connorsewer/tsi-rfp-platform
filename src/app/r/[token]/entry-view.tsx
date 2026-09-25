@@ -93,8 +93,9 @@ export function ReviewEntry({ db, token, link, nav }: { db: Db; token: string; l
           </p>
           {nav && entries.length > 1 &&
             (next ? (
-              <a href={packetEntryPath(nav.packet, next.index)} className="inline-flex min-h-11 items-center self-start rounded-sm bg-primary px-4 text-body font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
-                Next: {next.title} ({next.index} of {entries.length})
+              <a href={packetEntryPath(nav.packet, next.index)} className="inline-flex min-h-11 max-w-full items-center gap-1 self-start rounded-sm bg-primary px-4 text-body font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:focus-ring">
+                <span className="truncate">Next: {next.title}</span>
+                <span className="shrink-0">({next.index} of {entries.length})</span>
               </a>
             ) : (
               <p className="text-body">That was the last one. All {entries.length} are done.</p>
