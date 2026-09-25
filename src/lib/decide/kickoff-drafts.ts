@@ -4,6 +4,7 @@ import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/doma
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import type { KickoffDrafts } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
 import { fieldLabel } from "@/lib/today/fields";
+import { clip } from "@/lib/text/clip";
 
 /**
  * D-117 (AI gaps item 8). Most kick-off questions started blank although the RFP answers them:
@@ -48,7 +49,6 @@ export function buyerContext(db: Db, rfp_id: string): UntrustedText[] {
 }
 
 const squash = (s: string) => s.replace(/[\s ]+/g, " ").trim();
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 export const VERBIAGE_MAX = 6;
 
 /**

@@ -62,6 +62,7 @@ import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
 import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 import { TSI_ZONE } from "@/lib/time/zone";
+import { firstName } from "@/lib/text/first-name";
 
 export const metadata = { title: "Today · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -373,7 +374,6 @@ const ROLE_LINE: Record<Me["role"], string> = {
   viewer: "You can see every RFP, the library and how bids are going. Nothing you open here can be changed by accident.",
 };
 
-const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 /** D-131. The welcome for a first visit, then a line to pick the tour back up; nothing once neither applies. */
 function GettingStarted({

@@ -3,6 +3,10 @@
  * before `max` (unless that throws away more than a fifth of it), with no ellipsis:
  * callers add their own.
  */
+/** Cuts to `max` characters with an ellipsis, trimming the space before it. */
+export const clip = (text: string, max: number): string =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+
 export function clipAtWord(text: string, max: number): string {
   if (text.length <= max) return text;
   const space = text.lastIndexOf(" ", max);

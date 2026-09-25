@@ -4,6 +4,7 @@ import { buyer_questions, requirements, sme_questions } from "@/lib/domain/schem
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { kickoffAnswers } from "@/lib/decide/kickoff";
 import { latestWinThemes } from "@/lib/decide/win-themes";
+import { clip as clipTo } from "@/lib/text/clip";
 
 /**
  * AI gaps item 1 (D-114). What the team already knows about this bid, for the drafter:
@@ -29,7 +30,7 @@ const ANSWER_CHARS = 1_200;
 const RFP_WIDE_ANSWERS = 5;
 const EXPERT_REPLIES = 3;
 
-const clip = (s: string, n = ANSWER_CHARS) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+const clip = (s: string, n = ANSWER_CHARS) => clipTo(s, n);
 
 export interface BidContext {
   positioning: UntrustedText[];

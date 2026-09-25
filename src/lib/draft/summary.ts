@@ -5,6 +5,7 @@ import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
 import { createRetrievalSnapshot, type SnapshotRow } from "@/lib/retrieve/snapshot";
+import { clip } from "@/lib/text/clip";
 
 /**
  * D-127 (AI gaps item 11). Drafting is one question at a time from the library, which suits
@@ -65,7 +66,6 @@ export function summaryBasis(db: Db, rfp_id: string, requirement: typeof require
   const ordered = [...current.filter((r) => approved(r.item.status)), ...current.filter((r) => !approved(r.item.status))];
   const counts = new Map<string, number>();
   for (const r of ordered) for (const id of new Set(r.item.source_content_item_ids ?? [])) counts.set(id, (counts.get(id) ?? 0) + (approved(r.item.status) ? 2 : 1));
-  const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
   return {
     kind,
     answers: ordered.slice(0, MAX_ANSWERS).map((r) => ({

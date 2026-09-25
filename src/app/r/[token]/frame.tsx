@@ -30,4 +30,4 @@ export function Notice({ title, children, level = 1 }: { title: string; children
 export const isPast = (iso: string | null) => !!iso && new Date(iso).getTime() < Date.now();
 
 /** "Danielle (Dani) Smathers" goes by Dani. */
-export const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
+export { firstName } from "@/lib/text/first-name";

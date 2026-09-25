@@ -11,6 +11,7 @@ import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
 import { daysUntil, formatDeadlineTime, isPast, tsiDeadlineTime } from "./dates";
 import { label } from "./labels";
+import { firstName } from "@/lib/text/first-name";
 
 function Fact({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
   return (
@@ -35,7 +36,6 @@ function countdown(iso: string | null, timezone: string | null): string | null {
  * system's suggestion beside the person's choice.
  */
 /** "Danielle (Dani) Smathers" goes by Dani. */
-const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
 /** Audit W-17, IX-41: AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
 /** Where the RFP came from in the CRM, when it did: its number and the CRM's own status. */
