@@ -190,15 +190,18 @@ defineJobKind("drafting", {
   run: async ({ db, gateway, job }) => {
     const p = job.payload as DraftingPayload;
     const ask = new Set(Array.isArray(p.ask) ? p.ask : []);
-    // Loaded here, not at the top: autopilot imports this module.
-    const { askAboutThinDraft } = await import("./autopilot");
     await draftAll(db, gateway, job.rfp_id!, job.correlation_id, {
       job_id: job.job_id,
       limit: p.limit,
       only: Array.isArray(p.only) ? new Set(p.only) : undefined,
       payload: p,
       afterEach: ask.size
-        ? async ({ requirement_id, draft }) => (ask.has(requirement_id) ? askAboutThinDraft(db, gateway, { requirement_id, draft, correlation_id: job.correlation_id }) : { sme_question_id: null, cost_usd: 0 })
+        ? async ({ requirement_id, draft }) => {
+            if (!ask.has(requirement_id)) return { sme_question_id: null, cost_usd: 0 };
+            // Loaded here, not at the top: autopilot imports this module.
+            const { askAboutThinDraft } = await import("./autopilot");
+            return askAboutThinDraft(db, gateway, { requirement_id, draft, correlation_id: job.correlation_id });
+          }
         : undefined,
     });
   },
