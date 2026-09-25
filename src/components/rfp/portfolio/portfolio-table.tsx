@@ -229,7 +229,7 @@ function useColumns(nowIso: string, acts: RowActs) {
         },
       }),
       helper.accessor("open_gate_count", { id: "gates", header: "Gates", cell: (c) => <Count n={c.getValue()} unit="unresolved gates" /> }),
-      helper.accessor("awaiting_sme_count", { id: "sme", header: "SME", cell: (c) => <Count n={c.getValue()} unit="SME questions waiting" /> }),
+      helper.accessor("awaiting_sme_count", { id: "sme", header: "Experts", cell: (c) => <Count n={c.getValue()} unit="expert questions waiting" /> }),
       helper.accessor("package_completeness_state", { id: "package", header: "Package", cell: (c) => label(c.getValue()) }),
       helper.accessor("at_risk_milestone_count", { id: "milestones", header: "Milestones", cell: (c) => <Count n={c.getValue()} unit="milestones at risk" /> }),
       helper.accessor("spend_usd", {

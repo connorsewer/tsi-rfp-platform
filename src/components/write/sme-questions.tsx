@@ -180,7 +180,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
   const { pending, run } = useActSubmit(rfpId, setDue, () => setEditing(false));
   // Esc leaves the edit while focus is inside it (docs/ui/interaction.md, Keys).
   const formRef = useRef<HTMLFormElement>(null);
-  useKeys([{ keys: "escape", label: "Cancel the new due date", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "SME question" });
+  useKeys([{ keys: "escape", label: "Cancel the new due date", enabled: editing, run: () => setEditing(false) }], { within: formRef, group: "Expert question" });
   if (!editing) {
     return (
       <button
@@ -231,7 +231,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
 }
 
 /**
- * write-sme.md Questions view (WO-UI-25): every SME question on the RFP in one list,
+ * write-sme.md Questions view (WO-UI-25): every expert question on the RFP in one list,
  * the open one in the detail with its routing, the answer it hangs off, the body to
  * copy, and the two acts. Nothing here sends anything (rule 8).
  */
@@ -310,7 +310,7 @@ export function SmeQuestions({
       { keys: "r", label: "Record answer", enabled: !!open && !open.answer, run: answerNow },
       { keys: "p", label: "Go to review packets", run: () => router.push(`/rfps/${rfpId}/review?view=packets`) },
     ],
-    { group: "SME questions" },
+    { group: "Expert questions" },
   );
 
   const empty = SME_FILTERS.find((f) => f.key === p.status)?.empty ?? "";
@@ -320,7 +320,7 @@ export function SmeQuestions({
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 @2xl:px-6">{toolbar}</div>
       {rows.length === 0 ? (
         <p className="px-6 py-8 text-body text-muted-foreground">
-          No SME questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
+          No expert questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
           <Link href={`/rfps/${rfpId}/drafting`} className="rounded-xs text-link underline decoration-link/40 underline-offset-2 outline-none hover:decoration-link focus-visible:focus-ring">
             Answers
           </Link>
@@ -348,7 +348,7 @@ export function SmeQuestions({
                 </button>
               ))}
             </div>
-            <ul aria-label="SME questions" className="min-h-0 flex-1 overflow-y-auto border-t border-border">
+            <ul aria-label="Expert questions" className="min-h-0 flex-1 overflow-y-auto border-t border-border">
               {shown.length === 0 && (
                 <li className="px-4 py-6 text-table text-muted-foreground">
                   {empty}{" "}

@@ -72,7 +72,7 @@ export interface TeamInsights {
   open_tasks: number;
   overdue_tasks: number;
   sme_waiting: number;
-  /** Whole days the longest-waiting SME question has waited. */
+  /** Whole days the longest-waiting expert question has waited. */
   oldest_wait_days: number | null;
   reviews_waiting: number;
   reply_median_days: number | null;

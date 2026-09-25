@@ -27,7 +27,7 @@ export interface TriageRow {
   counts: FlagCounts;
   confidence_overall: number | null;
   required_reviews: string[];
-  /** Open SME questions on this answer, worst status first. */
+  /** Open expert questions on this answer, worst status first. */
   sme_statuses: string[];
   /** D-044: the binding read says it commits TSI. */
   binding: boolean;

@@ -19,13 +19,13 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { readableCitations } from "@/components/write/citations";
 
-export const metadata = { title: "SME questions · TSI RFX" };
+export const metadata = { title: "Expert questions · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 const H3 = "text-meta font-semibold text-muted-foreground";
 
 /**
- * docs/ui/pages/write-sme.md (WO-UI-25). Write › SME questions: every question on the
+ * docs/ui/pages/write-sme.md (WO-UI-25). Write › Expert questions: every question on the
  * RFP in one list with dispatch and answer acts, and the reviewer packets view. Stays at
  * /review until the Wave 2 route move (WO-UI-21). Per-answer approval lives in Answers.
  */

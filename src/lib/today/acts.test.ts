@@ -193,7 +193,7 @@ describe("openActs", () => {
     expect(by("recheck_override").dueText).toBe("Before export");
     expect(by("waiting_sme").title).toBe("Dani Smathers: MFA coverage");
     expect(by("waiting_sme").objectLabel).toContain("you approved dispatch, nothing was sent");
-    expect(by("approve_dispatch").title).toBe("Approve SME question to Dani Smathers");
+    expect(by("approve_dispatch").title).toBe("Approve expert question to Dani Smathers");
     // A read item still waits on a person (audit I-01), so the classified one counts too.
     expect(by("classify_intake").title).toBe("Decide 3 intake items");
     expect(by("library_review").title).toBe("Continue the top-100 review");

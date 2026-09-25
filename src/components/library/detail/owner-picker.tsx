@@ -23,7 +23,7 @@ export function OwnerPicker({
   ownerName: string | null;
   people: Array<{ id: string; name: string; department: string | null }>;
   assign: (input: { owner_id: string | null; reason?: string }) => Promise<Result>;
-  /** D-042: the SME the subject-area map names for this entry's topic, when it has no owner. */
+  /** D-042: the expert the subject-area map names for this entry's topic, when it has no owner. */
   suggestion?: { person_id: string; name: string; backup: string | null; subject: string } | null;
 }) {
   const [open, setOpen] = useState(false);

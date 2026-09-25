@@ -311,7 +311,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
     return `/content/export${s ? `?${s}` : ""}`;
   }, [p]);
 
-  // Entries written here, or added from an approved RFP answer or an SME reply, weren't imported.
+  // Entries written here, or added from an approved RFP answer or an expert reply, weren't imported.
   const originText = joinAnd(origins.filter((o) => !IN_APP.has(o)).map((o) => ORIGIN_WORDS[o] ?? o));
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;

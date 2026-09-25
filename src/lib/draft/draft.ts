@@ -50,7 +50,7 @@ export interface DraftInput {
 }
 
 export interface DraftResult {
-  /** `cannot_complete_safely`: nothing relevant in the library. The answer needs an SME, not a model. */
+  /** `cannot_complete_safely`: nothing relevant in the library. The answer needs an expert, not a model. */
   status: "ok" | "skipped" | "cannot_complete_safely";
   reason?: string;
   response_item: ResponseItemRow | null;
@@ -77,7 +77,7 @@ export const lobFilter = (lob: string, entity?: string | null): LineOfBusiness[]
   return [...new Set<LineOfBusiness>([lob as LineOfBusiness, ...(tag ? [tag] : []), ...(ADJACENT_LOB[lob as LineOfBusiness] ?? []), "OTHER"])];
 };
 
-export const NO_RELEVANT_SOURCE = "No relevant approved-or-candidate source in the library for this question. It needs an SME.";
+export const NO_RELEVANT_SOURCE = "No relevant approved-or-candidate source in the library for this question. It needs an expert.";
 
 const DRAFTABLE_FROM = RFP_LIFECYCLE_STATE.indexOf("pursue_approved");
 /** The task type a pre-decision authorization has to permit before anything is drafted. */
@@ -383,7 +383,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 /**
  * The drafter's open questions, read back out of the `ai_runs` row the gateway
  * already wrote. No column and no second table for them (AGENTS.md rule 4);
- * the review module turns them into AI-TASK-011 SME questions.
+ * the review module turns them into AI-TASK-011 expert questions.
  */
 export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {
   if (!ai_run_id) return [];

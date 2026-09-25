@@ -43,7 +43,7 @@ export const PRIORITY_LEVELS = [
   { level: 3, label: "Blocker", short: "Blocker", explain: "A package or access blocker is recorded." },
   { level: 4, label: "Unresolved gate", short: "Open gate", explain: "At least one requirement gate is still unresolved." },
   { level: 5, label: "Authorization or receipt risk", short: "Submit risk", explain: "Ready to submit or submitted, waiting on authorization or a receipt." },
-  { level: 6, label: "Milestone or reviewer delay", short: "Delay", explain: "A milestone is at risk, or an SME question is awaiting a response." },
+  { level: 6, label: "Milestone or reviewer delay", short: "Delay", explain: "A milestone is at risk, or an expert question is awaiting a response." },
   { level: 7, label: "Integration or content exception", short: "Exception", explain: "Not raised in the demo: nothing writes to the CRM or an external content system." },
   { level: 8, label: "Informational", short: "No risk", explain: "No risk signal. Ordered by deadline, then by process order." },
 ] as const;

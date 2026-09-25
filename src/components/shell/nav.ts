@@ -74,7 +74,7 @@ export const SEGMENT_LABELS: Record<string, string> = {
   timeline: "Activity",
 };
 
-/** Library pages whose segment means something else under an RFP ("review" is SME questions there). */
+/** Library pages whose segment means something else under an RFP ("review" is expert questions there). */
 export const CONTENT_SEGMENT_LABELS: Record<string, string> = {
   review: "To review",
   owners: "Suggested owners",

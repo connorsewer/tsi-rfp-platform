@@ -120,7 +120,7 @@ export interface LeaverWork {
   name: string;
   /** Open questions (no approved answer yet) that still name them as owner. */
   questions: Array<{ requirement_id: string; rfp_id: string }>;
-  /** SME questions still waiting on them. */
+  /** expert questions still waiting on them. */
   sme_questions: number;
   /** Who takes their work: the backup on their subject area, when one is on file. */
   successor: Contact | null;
@@ -162,7 +162,7 @@ export function directoryGaps(db: Db): DirectoryGap[] {
 
 /**
  * People the list marked leaving (every ownership ended, none current) who still own open
- * questions or have SME questions waiting on them.
+ * questions or have expert questions waiting on them.
  */
 export function leaversWithWork(db: Db): LeaverWork[] {
   const all = db.select().from(domain_owners).all();

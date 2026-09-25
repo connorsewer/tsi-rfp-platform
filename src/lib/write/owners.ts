@@ -161,7 +161,7 @@ function judgedOwnerFor(db: Db, judged: JudgedSubject | undefined, lob: string |
   return recipient.person_id ? { domain: judged.domain, recipient, judged } : null;
 }
 
-/** The first of the question's domains with an owner on file, routed the way SME questions are. */
+/** The first of the question's domains with an owner on file, routed the way expert questions are. */
 export function defaultOwnerFor(db: Db, q: Pick<Question, "category" | "requirement_text">, opts: { lob?: string | null; now?: Date } = {}): DefaultRoute | null {
   for (const domain of questionDomains(q)) {
     const recipient = routeToOwner(db, domain, opts);

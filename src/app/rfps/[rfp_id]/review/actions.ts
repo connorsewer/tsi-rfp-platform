@@ -25,7 +25,7 @@ export interface ReviewActionResult {
   expires_at?: string;
 }
 
-// The stage bar counts SME questions and approved answers, so the whole RFP layout refreshes.
+// The stage bar counts expert questions and approved answers, so the whole RFP layout refreshes.
 const refresh = (rfp_id: string) => revalidatePath(`/rfps/${rfp_id}`, "layout");
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();

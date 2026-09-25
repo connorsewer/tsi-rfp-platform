@@ -21,7 +21,7 @@ export interface ReviewLinkRow {
 
 const STATUS_WORD = { open: "Open", completed: "Recorded", revoked: "Withdrawn", expired: "Expired" } as const;
 
-/** D-018 on Write › SME questions: every review link on this RFP, and withdraw for the open ones. */
+/** D-018 on Write › Expert questions: every review link on this RFP, and withdraw for the open ones. */
 export function ReviewLinksPanel({ rows, withdraw }: { rows: ReviewLinkRow[]; withdraw: (review_id: string) => Promise<{ ok: boolean; message: string }> }) {
   return (
     <section aria-labelledby="links-h" className="flex flex-col gap-3">

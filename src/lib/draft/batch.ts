@@ -31,7 +31,7 @@ export interface DraftAllOptions {
   /**
    * AI plan 3.1: runs after each question, drafted or declined, inside the run (so Stop and the
    * ceiling end it too). Autopilot asks an expert here where the library covers a question only in part.
-   * Returns the SME question it drafted, if any, and what that cost.
+   * Returns the expert question it drafted, if any, and what that cost.
    */
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
 }
@@ -47,7 +47,7 @@ export interface DraftAllResult {
   skipped: Array<{ requirement_id: string; reason: string }>;
   /** Question requirements still without a draft when the run ended. */
   remaining: number;
-  /** AI plan 3.1: SME questions `afterEach` drafted, each waiting for a person to approve it. */
+  /** AI plan 3.1: expert questions `afterEach` drafted, each waiting for a person to approve it. */
   asked: string[];
   stopped_reason: string | null;
   cost_usd: number;
@@ -279,7 +279,7 @@ export async function estimatedDraftCostUsd(db: Db = getDb(), rfp_id?: string): 
 
 /**
  * The same estimate for any reasoning-tier task: its observed average, or the tier's price against
- * an assumed shape. AI plan 3.1 prices an SME question (AI-TASK-011) with it.
+ * an assumed shape. AI plan 3.1 prices an expert question (AI-TASK-011) with it.
  */
 export async function estimatedTaskCostUsd(db: Db, task_id: string, assumed: { input: number; output: number }, rfp_id?: string): Promise<number | null> {
   // Audit W-14: the average in SQL, not every run loaded to take it. avg() skips null costs.

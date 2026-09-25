@@ -131,7 +131,7 @@ export function RequirementDialog({ rfpId, save, requirementId, values }: { rfpI
 
 /**
  * AE-2. Take a question off the list. The confirmation says what happens; the server
- * refuses, in a sentence, when a draft, an SME question or a gate still needs it.
+ * refuses, in a sentence, when a draft, an expert question or a gate still needs it.
  */
 export function RemoveRequirement({ rfpId, requirementId, name, remove, onRemoved }: { rfpId: string; requirementId: string; name: string; remove: Act; onRemoved: () => void }) {
   const [open, setOpen] = useState(false);
