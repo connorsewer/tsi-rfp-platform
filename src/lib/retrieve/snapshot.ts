@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, retrieval_snapshots } from "@/lib/domain/schema";
 import type { SearchHit } from "./search";
+import { expertReply, isExpertReplyId } from "./expert-replies";
 
 /**
  * Phase 1 of two-phase retrieval (WO-retrieve item 10, plan §5b rule 2).
@@ -70,6 +71,11 @@ export function loadSnapshotSources(db: Db, retrieval_snapshot_id: string): Snap
     .get();
   if (!snap) throw new Error(`loadSnapshotSources: no snapshot ${retrieval_snapshot_id}`);
   return snap.source_set.map((entry) => {
+    // An expert's reply is frozen by its words, like a library entry (retrieve/expert-replies.ts).
+    if (isExpertReplyId(entry.content_item_id)) {
+      const reply = expertReply(db, entry.content_item_id);
+      return { ...entry, body: reply?.body ?? "", current_hash: reply?.hash ?? "", stale: !reply || reply.hash !== entry.content_hash, missing: !reply };
+    }
     const item = db.select().from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get();
     return {
       ...entry,
