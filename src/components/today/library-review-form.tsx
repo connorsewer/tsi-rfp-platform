@@ -16,6 +16,7 @@ import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { ActBar, DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Spinner } from "@/components/ui/spinner";
+import { Optional } from "@/components/tsi/form-field";
 
 /**
  * library_review inline. The next library item in the act's order, its text and facts,
@@ -147,7 +148,7 @@ export function LibraryReviewForm({
           )}
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${ids}-note`} className={FIELD_LABEL}>
-              Why <span className="font-normal text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
+              Why {!noteNeeded && <Optional />}
             </label>
             <Textarea id={`${ids}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-14" rows={2} placeholder="Saved with your name" />
           </div>
@@ -167,7 +168,7 @@ export function LibraryReviewForm({
         )}
         <Button type="submit" data-primary-act disabled={!!missing || pending} aria-busy={pending}>
           {pending && <Spinner />}
-          {spec?.act ?? "Record trust decision"}
+          {spec?.act ?? "Record decision"}
           <KbdHint onDark>⌘↵</KbdHint>
         </Button>
       </ActBar>

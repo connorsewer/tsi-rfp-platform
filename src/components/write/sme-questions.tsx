@@ -391,7 +391,7 @@ export function SmeQuestions({
                     <>
                       <p className="flex flex-wrap items-center gap-2 text-table">
                         <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
-                        <span className="text-muted-foreground">{formatDateTime(open.dispatch.at)}. Nothing was sent from this app.</span>
+                        <span className="text-muted-foreground">{formatDateTime(open.dispatch.at)}. You send it from your own email.</span>
                       </p>
                       {made?.id === open.id ? (
                         <LinkBox path={made.path} expiresAt={made.expires_at} who={open.person ? firstName(open.person.name) : "them"} />

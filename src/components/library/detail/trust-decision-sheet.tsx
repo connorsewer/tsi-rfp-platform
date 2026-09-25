@@ -20,6 +20,7 @@ import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
 import { typingIn } from "../keys";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { Optional } from "@/components/tsi/form-field";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -144,13 +145,13 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
     <>
       {dialog}
       <Button onClick={() => setOpen(true)}>
-        Record trust decision <KbdHint onDark>T</KbdHint>
+        Record decision <KbdHint onDark>T</KbdHint>
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>
         <SheetContent side="right" className="gap-0 p-0">
           <form ref={formRef} onSubmit={submit} onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()} className="flex h-full flex-col">
             <div className="border-b border-border px-5 pt-4 pb-3.5 pr-12">
-              <SheetTitle className="text-title-sm font-semibold">Record trust decision</SheetTitle>
+              <SheetTitle className="text-title-sm font-semibold">Trust decision</SheetTitle>
               <SheetDescription className="mt-1 line-clamp-2 text-table text-muted-foreground" title={title}>
                 {title}
               </SheetDescription>
@@ -210,7 +211,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               {choice === "approve_conditions" && (
                 <div className="mt-4">
                   <label htmlFor={`${id}-conditions`} className="mb-1.5 block text-table">
-                    Conditions <span className="text-muted-foreground">(required)</span>
+                    Conditions
                   </label>
                   <Textarea id={`${id}-conditions`} value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16" />
                 </div>
@@ -220,7 +221,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
               <div className="mt-4">
                 <label htmlFor={`${id}-note`} className="mb-1.5 block text-table">
-                  Why (saved with your name) <span className="text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
+                  Why (saved with your name) {!noteNeeded && <Optional />}
                 </label>
                 <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
               </div>
@@ -295,7 +296,7 @@ function ReplacementPicker({
   return (
     <div className="mt-4 text-table">
       <label htmlFor={id} className="mb-1.5 block">
-        Replaced by <span className="text-muted-foreground">(required)</span>
+        Replaced by
       </label>
       <input
         id={id}

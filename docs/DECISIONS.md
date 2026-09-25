@@ -599,6 +599,15 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
 - Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
 
+## D-105 · 2026-09-25 · Where a row's detail opens (design audit IX-30)
+- **Why.** Row detail opened in four places (a dock under Requirements and Fields, the evidence panel for Library and Write, a sheet from RFPs, full pages elsewhere), and the audit asked for one decision.
+- **Rule.** A row opens in one of three places, chosen by what the detail is:
+  1. **A page** when the row is a workspace you work inside: an RFP, an intake item, a library entry opened on purpose (Enter or double-click).
+  2. **The evidence panel** (right) when the detail is something to read beside the list: a library entry's preview, a cited source, an activity event, a registry fact. The panel is also where citations open, so it is the one reading slot.
+  3. **The dock** (below the table) only when the detail itself holds citations or a decision form whose citations must open in the evidence panel beside it: Requirements (gate decisions) and Fields (confirmations).
+- Sheets are for acts, not detail: a handoff, a trust decision, a bulk change. No row expands inline.
+- DESIGN.md Tables records the rule. No code moves; each screen already follows it. Keyboard focus into the dock belongs to the interaction-model work (IX-15).
+
 ## D-107 · 2026-09-25 · A deploy healthcheck that opens the database
 - **Why.** Migrations run when the database first opens. A deploy whose migration failed took traffic and errored on every page until a revert deployed.
 - **Shape.** `GET /api/health` opens the database (running the migrations), runs `select 1` and answers `ok`, or 503 when the open fails. `railway.json` sets it as Railway's healthcheck with a 300-second timeout, which also covers a library pack restore at start. The path is open without the site password and says nothing about the workspace.

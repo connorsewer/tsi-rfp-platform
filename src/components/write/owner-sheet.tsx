@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
+import { Optional } from "@/components/tsi/form-field";
 
 export interface OwnerPerson {
   id: string;
@@ -175,7 +176,7 @@ export function OwnerSheet({
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${ids}-reason`} className={FIELD_LABEL}>
-                Why them <span className="font-normal text-muted-foreground">(optional)</span>
+                Why them <Optional />
               </label>
               <Textarea id={`${ids}-reason`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-14" />
             </div>
