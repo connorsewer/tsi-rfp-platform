@@ -1,13 +1,15 @@
 import { InboxRead, InboxReview } from "@/components/library/inbox-review";
 import { CompareEditsLine, RepeatedEdits } from "@/components/library/repeated-edits";
+import { FactEdits } from "@/components/library/fact-edits";
 import { countGrouped } from "@/lib/format/count";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { editProposals } from "@/lib/library/edit-proposals";
+import { factEdits } from "@/lib/facts/edits";
 import { libraryInbox } from "@/lib/library/inbox";
-import { compareEdits, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev } from "../actions";
+import { compareEdits, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev } from "../actions";
 
 export const metadata = { title: "From RFPs · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,12 +18,20 @@ export const dynamic = "force-dynamic";
  * D-028. Answers approved on RFPs and answers SMEs sent, offered back to the library. A person
  * adds each one, updates the close entry with it, or dismisses it. Nothing enters on its own.
  * AI plan 4.3: above them, the edits people made to an entry's words on more than one RFP.
+ * D-123: first, answers that state a registry fact differently, with the edit that fixes each.
  */
 export default function LibraryInboxPage() {
   const db = getDb();
   const { open, unread, in_library } = libraryInbox(db);
   const { proposals, swept_at } = editProposals(db);
-  const waiting = open.length + proposals.length;
+  const facts = factEdits(db);
+  const factCount = facts.reduce((n, g) => n + g.edits.length, 0);
+  const waiting = open.length + proposals.length + factCount;
+  const parts = [
+    open.length ? `${countGrouped(open.length, "answer")} to decide` : null,
+    factCount ? countGrouped(factCount, "figure") + " to update" : null,
+    proposals.length ? countGrouped(proposals.length, "repeated edit") : null,
+  ].filter(Boolean);
   return (
     <PageFrame width="pane">
       <PageHeader
@@ -29,9 +39,7 @@ export default function LibraryInboxPage() {
         meta={
           waiting || in_library ? (
             <>
-              {open.length ? `${countGrouped(open.length, "answer")} to decide` : proposals.length ? null : "Nothing to decide"}
-              {open.length > 0 && proposals.length > 0 && " · "}
-              {proposals.length > 0 && countGrouped(proposals.length, "repeated edit")}
+              {parts.length ? parts.join(" · ") : "Nothing to decide"}
               {in_library > 0 && ` · ${countGrouped(in_library, "approved answer")} already in the library word for word`}
             </>
           ) : undefined
@@ -39,6 +47,7 @@ export default function LibraryInboxPage() {
       />
       {waiting ? (
         <>
+          <FactEdits groups={facts} decide={decideFactEditsAction} />
           <RepeatedEdits proposals={proposals} decide={decideRepeatedEdit} />
           {open.length > 0 && (
             <>

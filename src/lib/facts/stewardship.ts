@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { extractNumbers, type FactRow } from "@/lib/governance/numbers";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { factEdits } from "./edits";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
 
 /**
@@ -189,5 +190,8 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   event(db, "fact.value_changed", input.actor_id, fact.fact_id, { from: fact.value_text, to: value_text }, input.where.trim());
   const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id });
   const reread = report?.answers ? ` ${report.answers} library ${report.answers === 1 ? "answer was" : "answers were"} read again${report.now_disagree ? `; ${report.now_disagree} now disagree` : ""}.` : "";
-  return { ok: true, message: `Changed to ${value_text}.${reread}`, fact_id: fact.fact_id };
+  // D-123: the answers that now disagree come with their edits in the Library Inbox.
+  const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;
+  const inbox = edits ? ` ${edits === 1 ? "Its edit is" : "Their edits are"} in the Library Inbox.` : "";
+  return { ok: true, message: `Changed to ${value_text}.${reread}${inbox}`, fact_id: fact.fact_id };
 }
