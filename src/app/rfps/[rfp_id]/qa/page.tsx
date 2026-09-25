@@ -4,8 +4,9 @@ import { getDb } from "@/lib/domain/db";
 import { people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
+import { suggestionsState } from "@/lib/rfp/buyer-suggestions";
 import { actorName } from "@/lib/shell/people";
-import { askBuyerAction, editBuyerQuestionAction, markSentAction, recordAnswerAction, withdrawAction } from "./actions";
+import { askBuyerAction, dropSuggestionAction, editBuyerQuestionAction, keepSuggestionAction, markSentAction, recordAnswerAction, suggestAction, withdrawAction } from "./actions";
 
 export const metadata = { title: "Q&A · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -46,7 +47,8 @@ export default async function QaPage({ params }: PageProps<"/rfps/[rfp_id]/qa">)
       deadline={deadline}
       names={names}
       dates={dates}
-      acts={{ ask: askBuyerAction, edit: editBuyerQuestionAction, markSent: markSentAction, answer: recordAnswerAction, withdraw: withdrawAction }}
+      suggestions={suggestionsState(db, rfp_id, now)}
+      acts={{ ask: askBuyerAction, edit: editBuyerQuestionAction, markSent: markSentAction, answer: recordAnswerAction, withdraw: withdrawAction, keep: keepSuggestionAction, dropSuggestion: dropSuggestionAction, suggest: suggestAction }}
     />
   );
 }

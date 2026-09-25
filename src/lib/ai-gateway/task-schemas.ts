@@ -341,6 +341,25 @@ export const ResponseReadSchema = z.object({
 });
 export const ResponseReadOutput = taskOutput(ResponseReadSchema);
 
+// ------------------------------------------ AI-TASK-016 buyer_question_proposer (D-120)
+export const BUYER_QUESTION_BASIS = ["unclear_requirement", "conflicting_terms", "missing_information", "open_gate", "open_field"] as const;
+export const BuyerQuestionSuggestionSchema = z.object({
+  suggestions: z
+    .array(
+      z.object({
+        /** The question as TSI would submit it: neutral, one issue, citing the RFP section. */
+        question: z.string().max(600),
+        /** The requirement label it is about, as given, or null for the whole RFP. */
+        about: z.string().max(40).nullable(),
+        /** One sentence for the TSI team: what the answer changes. */
+        why: z.string().max(240),
+        basis: z.enum(BUYER_QUESTION_BASIS),
+      }),
+    )
+    .max(10),
+});
+export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -355,4 +374,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-012": LibraryItemSummaryOutput,
   "AI-TASK-013": QueryExpansionOutput,
   "AI-TASK-015": ResponseReadOutput,
+  "AI-TASK-016": BuyerQuestionSuggestionOutput,
 } as const;

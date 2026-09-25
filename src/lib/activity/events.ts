@@ -67,6 +67,8 @@ const EVENT_LABEL: Record<string, string> = {
   "buyer_question.sent": "Question sent to the buyer",
   "buyer_question.answered": "Buyer's answer recorded",
   "buyer_question.withdrawn": "Question for the buyer dropped",
+  "buyer_question.suggested": "Questions for the buyer suggested",
+  "buyer_question.suggestion_dropped": "Suggested question for the buyer dropped",
   "review_request.created": "Review link created",
   "review_request.revoked": "Review link withdrawn",
   "review_request.recorded": "Review recorded",
@@ -144,6 +146,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-013": "Finding related words",
   "AI-TASK-014": "Meaning search",
   "AI-TASK-015": "Reading the whole response",
+  "AI-TASK-016": "Suggesting questions for the buyer",
   JUDGE: "Jev reads (checks and ranking)",
 };
 
