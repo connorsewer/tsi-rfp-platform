@@ -33,7 +33,7 @@ export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Dat
         and coalesce(json_extract(metadata, '$.shelf'), 'answers') = 'answers'
         and json_extract(metadata, '$.refine.duplicate_of') is null
         and not exists (select 1 from json_each(coalesce(json_extract(metadata, '$.refine.quality'), '[]')) where value in ('empty', 'pointer_only')))`),
-    // D-028: approved and SME answers waiting to be offered to the library.
+    // D-028: approved and expert answers waiting to be offered to the library.
     inbox: inboxCount(db),
   };
 }

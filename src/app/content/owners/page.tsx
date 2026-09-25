@@ -12,7 +12,7 @@ export const metadata = { title: "Suggested owners · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /**
- * D-042. Entries with no owner, grouped by the SME the subject-area map names for their topic
+ * D-042. Entries with no owner, grouped by the expert the subject-area map names for their topic
  * and line of business. A person assigns each group; an entry can also be assigned on its own page.
  */
 export default function SuggestedOwnersPage() {
@@ -22,7 +22,7 @@ export default function SuggestedOwnersPage() {
     <PageFrame width="pane">
       <PageHeader
         title="Suggested owners"
-        meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "SME")} by topic and line of business` : undefined}
+        meta={s.groups.length ? `${countGrouped(s.suggested, "entry", "entries")} matched to ${countGrouped(s.groups.length, "expert")} by topic and line of business` : undefined}
       />
       {s.groups.length ? (
         <>
@@ -36,7 +36,7 @@ export default function SuggestedOwnersPage() {
           title="No suggestions right now"
           body={
             uncovered.length > 0
-              ? "No topic below has an SME on the list yet, so there is nobody to suggest. Add people to the SME list, or assign an entry on its own page."
+              ? "No topic below has an expert on the list yet, so there is nobody to suggest. Add people to the SME list, or assign an entry on its own page."
               : "Every entry the SME map covers has an owner. An entry can also be assigned on its own page."
           }
           action={uncovered.length > 0 ? <TextLink href="/settings/people">Open the SME list</TextLink> : <TextLink href="/content">Open the Library</TextLink>}

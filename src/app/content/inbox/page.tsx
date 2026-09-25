@@ -61,7 +61,7 @@ export default function LibraryInboxPage() {
         <EmptyState
           variant="panel"
           title="Nothing waiting"
-          body="Answers land here once they're approved on an RFP or an SME replies, so the next draft can start from them."
+          body="Answers land here once they're approved on an RFP or an expert replies, so the next draft can start from them."
           action={<TextLink href="/content">Open the Library</TextLink>}
         />
       )}

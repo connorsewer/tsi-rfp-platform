@@ -58,7 +58,7 @@ function seed(db: Db) {
     .values({ rfp_id: rfp.rfp_id, requirement_id: qSme.requirement_id, domain: "information_security", sme_person_id: sme.person_id, subject: "Secondary site", body: "Where?", status: "answered", answer_text: "Our secondary data center is in Kansas City, Missouri, 180 miles from the primary site.", answered_at: "2026-09-21T10:00:00Z" })
     .returning()
     .get();
-  // An SME answer whose question already has an approved answer is not offered twice.
+  // An expert answer whose question already has an approved answer is not offered twice.
   db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: qDr.requirement_id, domain: "information_security", subject: "DR", body: "How often?", status: "answered", answer_text: "Twice a year." }).run();
   return { entry, rfp, copy, newer, dr, smeQ };
 }
@@ -72,7 +72,7 @@ describe("issuerNamedIn", () => {
 });
 
 describe("libraryInbox", () => {
-  it("offers approved and SME answers: copies stay out, close ones revise their entry, the rest are new", () => {
+  it("offers approved and expert answers: copies stay out, close ones revise their entry, the rest are new", () => {
     const db = openDb(":memory:");
     const s = seed(db);
     const inbox = libraryInbox(db);
@@ -96,7 +96,7 @@ describe("libraryInbox", () => {
     expect(railCounts(db, "nikki.parker").inbox).toBe(3);
   });
 
-  it("D-132: never offers a practice RFP's approved or SME answers", () => {
+  it("D-132: never offers a practice RFP's approved or expert answers", () => {
     const db = openDb(":memory:");
     seed(db);
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Practice: City of Fairview", issuer_name: "City of Fairview (practice)", line_of_business: "ARM" }).returning().get();

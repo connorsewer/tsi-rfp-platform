@@ -250,7 +250,7 @@ export function recordReview(
 
 /**
  * Audit E-01. The expert answers the drafted question through the link, in their own words. The
- * answer lands on the SME question under their name, exactly as a pasted reply would, and the
+ * answer lands on the expert question under their name, exactly as a pasted reply would, and the
  * link is spent. Nothing is approved and no model runs on a public link.
  */
 export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; now?: Date }): RecordResult {
@@ -294,7 +294,7 @@ export function revokeReviewRequest(db: Db, input: { review_id: string; actor_id
   return { ok: true, request: row, message: "Link withdrawn. It no longer opens." };
 }
 
-/** Every link on an RFP, newest first, with the reviewer's name, for Write › SME questions. */
+/** Every link on an RFP, newest first, with the reviewer's name, for Write › Expert questions. */
 export function reviewRequestsFor(db: Db, rfp_id: string, now = new Date()) {
   return db
     .select({ request: review_requests, reviewer: people.name, department: people.department })

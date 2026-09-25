@@ -92,7 +92,7 @@ describe("smeReplyNote", () => {
   });
 });
 
-it("shows the note in the SME panel once the answer is recorded", () => {
+it("shows the note in the expert panel once the answer is recorded", () => {
   const { db, rfp_id, question } = seed(true);
   recordAnswer(db, { sme_question_id: question.sme_question_id, answer_text: "Yearly.", actor_id: "nikki.parker", reply_read: { answers: 0.8, contradicts: 0.97, calibrated: true } });
   const row = smeView(db, rfp_id).find((r) => r.id === question.sme_question_id)!;

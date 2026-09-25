@@ -33,7 +33,7 @@ export const JUDGED_LINES: JudgedLine[] = [
   { path: "drafting.requirement_coverage_min", acts: "below", act: "sends a draft back as incomplete" },
   { path: "drafting.stale_read_accept", acts: "above", act: "marks a cited source out of date" },
   { path: "drafting.binding_accept", acts: "above", act: "marks a draft as committing TSI" },
-  { path: "sme.reply_answers_min", acts: "below", act: "suggests a follow-up to an SME reply" },
+  { path: "sme.reply_answers_min", acts: "below", act: "suggests a follow-up to an expert reply" },
   { path: "sme.reply_contradicts_accept", acts: "above", act: "asks for the answer to be revised" },
   { path: "sme.subject_judge_accept", acts: "above", act: "routes a question by its judged subject" },
 ];

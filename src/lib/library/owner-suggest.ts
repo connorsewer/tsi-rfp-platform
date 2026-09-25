@@ -6,8 +6,8 @@ import { assignContentOwner } from "./owner";
 import { SUBJECT_ACCEPT } from "@/lib/retrieve/enrich";
 
 /**
- * D-042. Who should own a library answer that has none: the SME the subject-area map names for
- * its topic and line of business (the same `coverFor` that routes SME questions), with that
+ * D-042. Who should own a library answer that has none: the expert the subject-area map names for
+ * its topic and line of business (the same `coverFor` that routes expert questions), with that
  * person's backup. Responsive only records who wrote an answer (the proposal team), so the
  * suggestion comes from the map, not the export. A person confirms every suggestion, one entry
  * at a time or all of one person's at once; nothing is assigned on its own.

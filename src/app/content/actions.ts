@@ -76,7 +76,7 @@ export async function decideLibraryChange(input: { change_id: string; decision: 
   return { ok: r.ok, message: r.message };
 }
 
-/** An approved answer or SME answer offered to the library (D-028): add, update the close entry, or dismiss. */
+/** An approved answer or expert answer offered to the library (D-028): add, update the close entry, or dismiss. */
 export async function decideInboxCandidate(input: {
   candidate_id: string;
   as: "new" | "update" | "dismiss";

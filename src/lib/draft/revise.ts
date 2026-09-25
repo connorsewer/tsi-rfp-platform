@@ -20,7 +20,7 @@ export type RevisionNoteKind = "sent_back" | "expert_reply" | "buyer_answer" | "
 
 export interface RevisionNote {
   kind: RevisionNoteKind;
-  /** The record it came from: the send-back event, the SME or buyer question; the kind for the limit and a typed note. */
+  /** The record it came from: the send-back event, the expert or buyer question; the kind for the limit and a typed note. */
   id: string;
   /** What it asks, as the drafter reads it. */
   text: string;

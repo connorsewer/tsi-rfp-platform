@@ -6,7 +6,7 @@ import * as S from "@/lib/domain/schema";
 /**
  * AI plan 3.1, end to end with the model mocked: a first-drafts run drafts every covered question,
  * and where the library covers one only in part, asks an expert for the fact the draft is missing.
- * Drafting and its checks are stubbed here; the SME question goes through the real `draftSmeQuestion`
+ * Drafting and its checks are stubbed here; the expert question goes through the real `draftSmeQuestion`
  * against a gateway that never touches the network.
  */
 

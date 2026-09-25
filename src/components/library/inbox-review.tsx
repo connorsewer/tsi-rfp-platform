@@ -58,7 +58,7 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
   const from =
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
-      : `Answered by ${c.by ?? "an SME"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
+      : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
   const where = c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
   return (

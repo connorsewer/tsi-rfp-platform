@@ -17,11 +17,11 @@ import { byWeight, scoringWeights } from "./bid-context";
  * drafts waiting for review, not a queue waiting for a click. It decides from the library read
  * (D-069) which questions are worth a draft:
  * - covered, by an approved entry or only by unreviewed ones: drafted;
- * - covered only in part (AI plan 3.1): drafted, and where the draft is missing a fact, an SME
+ * - covered only in part (AI plan 3.1): drafted, and where the draft is missing a fact, an expert
  *   question naming it is drafted too, waiting for a person to approve it (nothing sends, rule 8);
  * - nothing in the library: left for an expert, and counted as a gap.
  * It never redrafts: it runs only while the RFP has no answer at all, and only up to the policy's
- * spend cap, SME questions included. A person still reads and approves every answer.
+ * spend cap, expert questions included. A person still reads and approves every answer.
  */
 
 export interface AutopilotPlan {
@@ -31,7 +31,7 @@ export interface AutopilotPlan {
   ask: string[];
   /** Questions the library has nothing for: an expert's, not the drafter's. */
   gaps: string[];
-  /** Estimated cost of the drafts (and SME questions) that fit under the cap. */
+  /** Estimated cost of the drafts (and expert questions) that fit under the cap. */
   estimated_usd: number;
   /** How many of `draft` fit under the cap. */
   fits: number;
@@ -45,7 +45,7 @@ export const autopilotCapUsd = () => {
   return Number.isFinite(env) && env > 0 ? env : policy.drafting.autopilot_cap_usd.value;
 };
 
-/** Requirements with an SME question not yet answered or withdrawn: drafted, waiting, or overdue. */
+/** Requirements with an expert question not yet answered or withdrawn: drafted, waiting, or overdue. */
 function alreadyAsked(db: Db, rfp_id: string): Set<string> {
   return new Set(
     db
@@ -58,7 +58,7 @@ function alreadyAsked(db: Db, rfp_id: string): Set<string> {
   );
 }
 
-/** `per_question_usd` is what one SME question is estimated to cost; each thin question reserves it. */
+/** `per_question_usd` is what one expert question is estimated to cost; each thin question reserves it. */
 export function autopilotPlan(db: Db, rfp_id: string, per_draft_usd: number, per_question_usd = 0): AutopilotPlan {
   const open = requirementsNeedingDraft(db, rfp_id);
   const levels = new Map((latestCoverage(db, rfp_id)?.rows ?? []).map((r) => [r.requirement_id, r.level] as const));
@@ -87,7 +87,7 @@ export function autopilotPlan(db: Db, rfp_id: string, per_draft_usd: number, per
 
 /**
  * AI plan 3.1. After a thin question's draft: the facts the drafter said it couldn't find
- * (`open_questions`, which feed AI-TASK-011) go to the subject area's expert as one SME question,
+ * (`open_questions`, which feed AI-TASK-011) go to the subject area's expert as one expert question,
  * waiting for approval. A draft that found everything asks nothing. A declined draft asks for the
  * answer itself. The question is routed as "Ask an expert" routes it.
  */
@@ -165,7 +165,7 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   return { started: true, job_id: job.job_id, plan };
 }
 
-/** AI plan 3.1: of the SME questions a finished autopilot run drafted, how many still wait for a person's approval. */
+/** AI plan 3.1: of the expert questions a finished autopilot run drafted, how many still wait for a person's approval. */
 export function asksWaiting(db: Db, job: { payload: unknown; result: unknown } | null | undefined): number {
   const ids = (job?.result as { asked?: string[] } | null)?.asked ?? [];
   if (!(job?.payload as { autopilot?: boolean } | null)?.autopilot || !ids.length) return 0;

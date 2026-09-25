@@ -139,7 +139,7 @@ export async function editRequirementAction(rfp_id: string, formData: FormData):
   return result;
 }
 
-/** AE-2: a soft remove, refused while a draft, an SME question or a gate depends on it. */
+/** AE-2: a soft remove, refused while a draft, an expert question or a gate depends on it. */
 export async function removeRequirementAction(rfp_id: string, formData: FormData): Promise<GateActionResult> {
   const result = removeRequirement(getDb(), { rfp_id, requirement_id: String(formData.get("requirement_id") ?? ""), actor_id: await acting() });
   if (result.ok) refreshQuestions(rfp_id);

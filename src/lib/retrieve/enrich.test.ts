@@ -139,7 +139,7 @@ describe("enrichLibrary", () => {
     expect(deps.calls.judge).toBe(4);
   });
 
-  it("gives an unreviewed answer whose title isn't a question the plain question, reads the SME subject, and asks about the bid it was written for (D-045)", async () => {
+  it("gives an unreviewed answer whose title isn't a question the plain question, reads the expert subject, and asks about the bid it was written for (D-045)", async () => {
     const db = openDb(":memory:");
     const items = seed(db);
     const dani = db.insert(people).values({ name: "Dani Smathers", department: "InfoSec" }).returning().get();

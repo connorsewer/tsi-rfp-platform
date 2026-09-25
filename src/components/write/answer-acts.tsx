@@ -608,7 +608,7 @@ function InlineForm({
   );
 }
 
-/** The SME draft form. Dispatch approval lives in Write › SME questions; nothing sends. */
+/** The SME draft form. Dispatch approval lives in Write › Expert questions; nothing sends. */
 export function AskExpertSheet({
   rfpId,
   prefill,
@@ -745,7 +745,7 @@ export function AskExpertSheet({
               <p className="text-table text-muted-foreground">
                 Choose who to ask in{" "}
                 <Link href={`/rfps/${rfpId}/review?q=${drafted.id}`} className="text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs">
-                  SME questions
+                  Expert questions
                 </Link>
                 , then make the link there.
               </p>
@@ -755,7 +755,7 @@ export function AskExpertSheet({
                 {linking.error}
               </p>
             )}
-            {!made && drafted.to && <p className="text-meta text-tertiary">Later leaves it in SME questions, waiting for your approval.</p>}
+            {!made && drafted.to && <p className="text-meta text-tertiary">Later leaves it in Expert questions, waiting for your approval.</p>}
             {made && (
               <Button variant="outline" className="self-start" onClick={close}>
                 Done

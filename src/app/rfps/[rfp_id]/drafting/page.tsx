@@ -174,7 +174,7 @@ export default async function WriteAnswersPage({
   const unassigned = rows.filter((row) => !row.owner_id).length;
   const sections = [...rows.reduce((m, row) => m.set(row.section, (m.get(row.section) ?? 0) + 1), new Map<string, number>())].map(([section, count]) => ({ section, count }));
 
-  // AI plan 3.1: SME questions first drafts wrote where the library covers a question only in part.
+  // AI plan 3.1: expert questions first drafts wrote where the library covers a question only in part.
   const waiting = drafting ? 0 : asksWaiting(db, job);
   const tail = `${declined ? ` · ${declined} the library couldn't answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =

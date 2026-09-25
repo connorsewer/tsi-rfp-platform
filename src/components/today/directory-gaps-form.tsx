@@ -117,7 +117,7 @@ export function DirectoryGapsForm({
                   <span className="min-w-0 flex-1">
                     {l.name}{" "}
                     <span className="text-muted-foreground">
-                      · {[l.questions.length && count(l.questions.length, "open question"), l.sme_questions && `${count(l.sme_questions, "SME question")} waiting`].filter(Boolean).join(", ")}
+                      · {[l.questions.length && count(l.questions.length, "open question"), l.sme_questions && `${count(l.sme_questions, "expert question")} waiting`].filter(Boolean).join(", ")}
                     </span>
                   </span>
                   {l.successor && l.questions.length > 0 ? (
@@ -136,7 +136,7 @@ export function DirectoryGapsForm({
                       Move to {l.successor.name}
                     </Button>
                   ) : (
-                    <span className="text-meta text-muted-foreground">{l.questions.length ? "Name an owner for their area first" : "Draft the SME questions again for the new owner"}</span>
+                    <span className="text-meta text-muted-foreground">{l.questions.length ? "Name an owner for their area first" : "Draft the expert questions again for the new owner"}</span>
                   )}
                 </li>
               ))}
