@@ -30,6 +30,8 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { ActButton } from "@/components/evals/check-accuracy-acts";
 import { buttonVariants } from "@/components/ui/button";
 import { measureAction, samplePairsAction } from "./labels/actions";
+import { PortalWatchForm } from "./portals/portal-watch-form";
+import { lastPortalWatch, portalSources, portalWatchStarted } from "@/lib/portals/watch";
 import { EmailForm } from "./email-form";
 import { people } from "@/lib/domain/schema";
 import { emailSetting, emailState } from "@/lib/email/setting";
@@ -77,6 +79,9 @@ export default async function SystemSettingsPage() {
   const measured = latestMeasurement(db);
   const measuring = isJobLive(latestMeasureJob(db));
   const greenLine = measured?.lines.find((l) => l.line.view === "green");
+  // D-143: the portal watch, one row per portal.
+  const watched = lastPortalWatch(db);
+  const watching = portalWatchStarted(db);
   // D-142: email to people, owned by one person, and any super admin.
   const email = emailSetting(db);
   const mailState = emailState(db);
@@ -213,6 +218,37 @@ export default async function SystemSettingsPage() {
             )}
           </div>
           <Advanced>Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
+        </SettingsGroup>
+
+        <SettingsGroup
+          id="portals"
+          title="Portal watch"
+          description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs on its own each morning.") : "Starts once you read the portals and add what they found."}`}
+        >
+          <div className="flex flex-col gap-4">
+            <ul className="grid gap-x-8 @xl:grid-cols-2">
+              {portalSources().map((s) => {
+                const last = watched?.sources.find((x) => x.id === s.id);
+                const missing = s.missing();
+                return (
+                  <li key={s.id} className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+                    <a href={s.home} target="_blank" rel="noreferrer" className="rounded-xs outline-none hover:underline focus-visible:focus-ring">
+                      {s.name}
+                    </a>
+                    <span className="min-w-0 truncate text-muted-foreground tabular-nums" title={last?.error ?? missing ?? undefined}>
+                      {missing ?? (last?.error ? "Couldn\u2019t read last time" : last ? `${last.matched} matched of ${last.read.toLocaleString()}` : "Not read yet")}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {watched && (
+              <p className="text-meta text-muted-foreground">
+                Last read {monthDayYear(watched.at)}: {watched.added === 0 ? "nothing new" : `${watched.added} added to Intake`}.
+              </p>
+            )}
+            <PortalWatchForm started={watching} />
+          </div>
         </SettingsGroup>
 
         <SettingsGroup

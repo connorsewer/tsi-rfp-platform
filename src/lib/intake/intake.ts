@@ -15,6 +15,7 @@ import { READABLE } from "@/lib/ingest/add-files";
 import { extractText } from "@/lib/ingest/extract-text";
 import { pathInside, safeFileName } from "@/lib/ingest/file-name";
 import { endOfDayOrNull } from "@/lib/time/zone";
+import type { PortalPackage } from "@/lib/portals/types";
 
 /**
  * WO-command-center item 1. Intake is the stage before an RFP exists: something
@@ -63,6 +64,8 @@ export interface CreateIntakeEventInput {
   correlation_id?: string;
   /** Seeded rows carry this so the queue can label them. */
   demo?: boolean;
+  /** D-143: a watched portal notice's package (why it came in, why it may fit). */
+  portal_package?: PortalPackage;
 }
 
 /**
@@ -119,7 +122,7 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
       actor_id: input.actor_id ?? "intake.createIntakeEvent",
       related_object_type: "intake_event",
       related_object_id: intake_event_id,
-      metadata: { notes: input.notes ?? null, files: staged, demo: input.demo === true },
+      metadata: { notes: input.notes ?? null, files: staged, demo: input.demo === true, ...(input.portal_package ? { portal: input.portal_package } : {}) },
     })
     .run();
 
@@ -127,14 +130,14 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
 }
 
 /** The created event's metadata, which is where notes and staged files live. */
-export function intakeDetail(db: Db, intake_event_id: string): { notes: string | null; files: StagedFile[]; demo: boolean } {
+export function intakeDetail(db: Db, intake_event_id: string): { notes: string | null; files: StagedFile[]; demo: boolean; portal: PortalPackage | null } {
   const created = db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.created")))
     .get();
-  const meta = (created?.metadata ?? {}) as { notes?: string | null; files?: StagedFile[]; demo?: boolean };
-  return { notes: meta.notes ?? null, files: meta.files ?? [], demo: meta.demo === true };
+  const meta = (created?.metadata ?? {}) as { notes?: string | null; files?: StagedFile[]; demo?: boolean; portal?: PortalPackage };
+  return { notes: meta.notes ?? null, files: meta.files ?? [], demo: meta.demo === true, portal: meta.portal ?? null };
 }
 
 // ------------------------------------------------------------- classify

@@ -3,7 +3,8 @@
  * (src/lib/chain/queue.ts). It first closes the runs the previous process left open and puts the
  * interrupted ones it can resume back in line. RECOVER_JOBS=off leaves every row from before this
  * start alone; the worker then starts with the first new run. Then schedule the weekly library
- * sweep (D-101), start the agent routines tick (D-103), and the hourly email reminders (D-142).
+ * sweep (D-101), start the agent routines tick (D-103), the hourly email reminders (D-142),
+ * the CRM sync (D-136) and the morning portal watch (D-143).
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -23,6 +24,15 @@ export async function register() {
   if (process.env.AGENT_ROUTINES !== "off") (await import("@/lib/agent/ticker")).startAgentTicker(getDb);
   // D-136: the CRM sync, every five minutes once a person has run the first one.
   if (process.env.CRM_SYNC !== "off") void scheduleCrmSync(getDb);
+  // D-143: the portal watch, each morning once a person has run the first one. Checks every half
+  // hour and runs once a day, after 10:00 UTC. Imported here, inside the Node-only branch, so the
+  // edge build never traces the database.
+  if (process.env.PORTAL_WATCH !== "off") {
+    const [{ tickPortalWatch }, { gateway }] = await Promise.all([import("@/lib/portals/watch"), import("@/lib/ai-gateway/index")]);
+    const tick = () => void tickPortalWatch(getDb(), gateway);
+    setTimeout(tick, 60_000).unref();
+    setInterval(tick, 30 * 60_000).unref();
+  }
   // D-142: once an hour, a reminder for each emailed link now past due. Nothing runs while email is off.
   scheduleEmailReminders(getDb);
 }

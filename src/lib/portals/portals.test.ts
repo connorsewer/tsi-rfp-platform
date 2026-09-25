@@ -1,0 +1,227 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { openDb, type Db } from "@/lib/domain/db";
+import { intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { intakeDetail } from "@/lib/intake/intake";
+import { parseCsv, plainText } from "./csv";
+import { matchNotice } from "./match";
+import { packageFor } from "./package";
+import { canadaBuysNotice } from "./sources/canadabuys";
+import { samBuyer, samNotice, samSource } from "./sources/sam";
+import type { PortalNotice, PortalSource } from "./types";
+import { applyPortalWatch, MAX_PER_RUN, planPortalWatch, portalWatchStarted, readSince, watchDue } from "./watch";
+
+const notice = (o: Partial<PortalNotice> = {}): PortalNotice => ({
+  source: "nyc_city_record",
+  notice_id: "n1",
+  solicitation_number: null,
+  title: "Debt Collection Services",
+  description: "",
+  buyer: "New York City Finance",
+  office: null,
+  contact: null,
+  posted: "2026-09-24",
+  due: "2026-10-30T15:00:00.000",
+  notice_type: "Competitive Sealed Proposals",
+  rfx_type: "rfp",
+  codes: {},
+  set_aside: null,
+  set_aside_label: null,
+  url: "https://example.test/n1",
+  documents: [],
+  country: "US",
+  ...o,
+});
+
+describe("parseCsv", () => {
+  it("reads quoted cells with commas, quotes and line breaks, and drops a BOM", () => {
+    const rows = parseCsv('﻿a,b\r\n"x, y","say ""hi""\nthere"\n1,2\n');
+    expect(rows).toEqual([
+      { a: "x, y", b: 'say "hi"\nthere' },
+      { a: "1", b: "2" },
+    ]);
+  });
+  it("strips HTML to text", () => {
+    expect(plainText("<p>One &amp; <b>two</b></p><p>three</p>")).toBe("One & two\nthree");
+  });
+});
+
+describe("matchNotice (D-143 saved searches)", () => {
+  it("keeps a collections notice on its title", () => {
+    const m = matchNotice(notice());
+    expect(m).toMatchObject({ line_of_business: "ARM", search: "Collections" });
+    expect(m!.matched).toContain("debt collection");
+  });
+  it("keeps a notice on a NAICS code alone", () => {
+    expect(matchNotice(notice({ title: "Services for the Bureau", codes: { naics: ["561440"] } }))?.matched).toEqual(["NAICS 561440"]);
+  });
+  it("never reads waste collection as collections", () => {
+    expect(matchNotice(notice({ title: "Solid Waste Collection Services" }))).toBeNull();
+    expect(matchNotice(notice({ title: "Residential Garbage Collection Services" }))).toBeNull();
+  });
+  it("drops construction and equipment, however the rest reads", () => {
+    expect(matchNotice(notice({ title: "Construction of a 311 Call Center" }))).toBeNull();
+  });
+  it("needs more than one passing mention in a description", () => {
+    expect(matchNotice(notice({ title: "Janitorial Services", description: "Clean the call center twice a week." }))).toBeNull();
+  });
+  it("makes a hospital's collections healthcare revenue cycle work", () => {
+    expect(matchNotice(notice({ title: "Post Acute Care Debt Collection Services", buyer: "New York City NYC Health + Hospitals" }))).toMatchObject({ line_of_business: "HCRCM" });
+  });
+  it("reads contact centers and French notices", () => {
+    expect(matchNotice(notice({ title: "After-Hours Answering Services", buyer: "City of Modesto" }))?.line_of_business).toBe("CXBPO");
+    expect(matchNotice(notice({ title: "Services d'agence de recouvrement", buyer: "Ville de Québec" }))?.line_of_business).toBe("ARM");
+  });
+  it("reads student loan administration as loan servicing", () => {
+    expect(matchNotice(notice({ title: "Canada Student Financial Assistance (CSFA) Program - Request for Information (RFI)" }))?.line_of_business).toBe("LOAN_SERVICING");
+  });
+});
+
+describe("portal readers", () => {
+  it("names a SAM.gov buyer by its department and office", () => {
+    expect(samBuyer("VETERANS AFFAIRS, DEPARTMENT OF.VETERANS AFFAIRS, DEPARTMENT OF.244-NETWORK CONTRACT OFFICE 4 (36C244)")).toEqual({
+      buyer: "Department of Veterans Affairs",
+      office: "244-Network Contract Office 4 (36C244)",
+    });
+    expect(samBuyer("TREASURY, DEPARTMENT OF THE.BUREAU OF THE FISCAL SERVICE").buyer).toBe("Department of the Treasury");
+  });
+  it("reads a SAM.gov row, set-aside and codes included", () => {
+    const n = samNotice({ noticeId: "abc", title: "Third Party Collections", type: "Sources Sought", typeOfSetAside: "SDVOSBC", typeOfSetAsideDescription: "Service-Disabled Veteran-Owned Small Business (SDVOSB) Set-Aside (FAR 19.14)", naicsCode: "561440", postedDate: "2026-09-24", fullParentPathName: "DEFENSE HEALTH AGENCY (DHA)" });
+    expect(n).toMatchObject({ rfx_type: "sources_sought", set_aside: "SDVOSBC", codes: { naics: ["561440"] }, url: "https://sam.gov/opp/abc/view", buyer: "Defense Health Agency (DHA)" });
+  });
+  it("won't read SAM.gov without a key, and says so", async () => {
+    delete process.env.SAM_API_KEY;
+    const s = samSource(() => Promise.reject(new Error("no call")));
+    expect(s.missing()).toMatch(/SAM_API_KEY/);
+    await expect(s.read(new Date(), new Date())).rejects.toThrow(/SAM_API_KEY/);
+  });
+  it("pages SAM.gov and keeps only notices that invite a response", async () => {
+    process.env.SAM_API_KEY = "k";
+    const urls: string[] = [];
+    const fake = (async (url: string) => {
+      urls.push(url);
+      return new Response(JSON.stringify({ totalRecords: 2, opportunitiesData: [{ noticeId: "a", title: "Collections", type: "Solicitation", postedDate: "2026-09-24" }, { noticeId: "b", title: "Collections", type: "Award Notice", postedDate: "2026-09-24" }] }));
+    }) as unknown as typeof fetch;
+    const out = await samSource(fake).read(new Date("2026-09-23T00:00:00Z"), new Date("2026-09-25T00:00:00Z"));
+    expect(out.map((n) => n.notice_id)).toEqual(["a"]);
+    expect(urls[0]).toContain("postedFrom=09%2F23%2F2026");
+    delete process.env.SAM_API_KEY;
+  });
+  it("reads a CanadaBuys row in both languages", () => {
+    const n = canadaBuysNotice({
+      "referenceNumber-numeroReference": "cb-1",
+      "title-titre-eng": "Collection Agency Services",
+      "title-titre-fra": "Services d'agence de recouvrement",
+      "contractingEntityName-nomEntitContractante-eng": "Canada Post Corporation",
+      "publicationDate-datePublication": "2026-09-24",
+      "tenderClosingDate-appelOffresDateCloture": "2026-10-20T14:00:00",
+      "noticeType-avisType-eng": "Request for Proposal",
+      unspsc: "*84141600\n*80161500",
+      "attachment-piecesJointes-eng": "https://a.test/1.pdf\nhttps://a.test/2.pdf",
+    });
+    expect(n).toMatchObject({ rfx_type: "rfp", country: "CA", codes: { unspsc: ["84141600", "80161500"] }, documents: ["https://a.test/1.pdf", "https://a.test/2.pdf"], url: "https://canadabuys.canada.ca/en/tender-opportunities/tender-notice/cb-1" });
+    expect(n.description).toContain("recouvrement");
+  });
+});
+
+describe("packageFor", () => {
+  const history = { bids: [], questionnaires: [] };
+  const now = new Date("2026-09-25T12:00:00Z");
+  it("says why it came in and what to check", () => {
+    const n = notice({ due: "2026-09-30T15:00:00Z", set_aside: "SBA", set_aside_label: "Total Small Business Set-Aside (FAR 19.5)", rfx_type: "sources_sought" });
+    const p = packageFor(n, matchNotice(n)!, history, now);
+    expect(p.why[0]).toBe("Matched the Collections search (ARM) on “debt collection” and “collection services”.");
+    expect(p.watch.join(" ")).toMatch(/in 5 days/);
+    expect(p.watch.join(" ")).toMatch(/can't bid as the prime/);
+    expect(p.watch.join(" ")).toMatch(/not for a priced proposal/);
+  });
+  it("names VetVantage on a veteran set-aside, TSI Canada on a Canadian buyer", () => {
+    const vet = notice({ set_aside: "SDVOSBC", set_aside_label: "SDVOSB Set-Aside" });
+    expect(packageFor(vet, matchNotice(vet)!, history, now).why.join(" ")).toMatch(/VetVantage/);
+    const ca = notice({ country: "CA", source: "canadabuys" });
+    const p = packageFor(ca, matchNotice(ca)!, history, now);
+    expect(p.entity).toBe("TSI_CANADA");
+    expect(p.why.join(" ")).toMatch(/TSI Canada/);
+  });
+  it("names TSI's own record with the buyer", () => {
+    const bid = { rfp_id: "r1", rfp_name: "Collections", issuer_name: "New York City Finance", entity: "TSI" as const, line_of_business: "ARM" as const, rfx_type: "rfp" as const, sector: null, final_outcome: "won" as const, reason: null, what_to_change: null };
+    const n = notice();
+    const p = packageFor(n, matchNotice(n)!, { bids: [bid], questionnaires: [] }, now);
+    expect(p.why).toContain("TSI has bid to New York City Finance before: 1 won, 0 lost.");
+    expect(p.fit_at_import).toMatch(/New York City Finance 1 won/);
+  });
+});
+
+describe("the watch (D-143)", () => {
+  let db: Db;
+  beforeEach(() => {
+    process.env.INTAKE_STAGE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "portal-stage-"));
+    db = openDb(":memory:");
+  });
+  const source = (notices: PortalNotice[], fail?: string): PortalSource => ({
+    id: "nyc_city_record",
+    name: "NYC City Record",
+    home: "https://example.test",
+    missing: () => null,
+    read: async () => {
+      if (fail) throw new Error(fail);
+      return notices;
+    },
+  });
+  const now = new Date("2026-09-25T12:00:00Z");
+
+  it("adds matching notices to Intake with their package, and skips the rest", async () => {
+    const plan = await planPortalWatch(db, [source([notice(), notice({ notice_id: "n2", title: "Park Snack Bar Concession" }), notice({ notice_id: "n3", due: "2026-09-01T00:00:00Z" })])], now);
+    expect(plan.sources[0]).toMatchObject({ read: 3, matched: 2 });
+    expect(plan.add).toHaveLength(1);
+    expect(plan.skipped.closed).toBe(1);
+    expect(portalWatchStarted(db)).toBe(false);
+
+    const ids = applyPortalWatch(db, plan, { id: "nikki.parker", type: "user" }, now);
+    expect(ids).toHaveLength(1);
+    const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, ids[0]!)).get()!;
+    expect(row).toMatchObject({ source_channel: "portal_notification", sender_name: "New York City Finance", subject_line: "Debt Collection Services", raw_message_reference: "portal:nyc_city_record:n1", classification: "unclassified", review_outcome: null });
+    const detail = intakeDetail(db, ids[0]!);
+    expect(detail.portal?.why[0]).toMatch(/Collections search/);
+    expect(detail.notes).toContain("Buyer: New York City Finance");
+    expect(portalWatchStarted(db)).toBe(true);
+
+    // The same notice again is already in Intake.
+    const again = await planPortalWatch(db, [source([notice()])], now);
+    expect(again.add).toHaveLength(0);
+    expect(again.skipped.already_in_intake).toBe(1);
+  });
+
+  it("leaves out a notice that is already an RFP", async () => {
+    db.insert(rfp_opportunities).values({ rfp_name: "NYC DOF Collections", issuer_name: "NYC Department of Finance", solicitation_number: "836-26-001" }).run();
+    const plan = await planPortalWatch(db, [source([notice({ solicitation_number: "836 26 001" })])], now);
+    expect(plan.add).toHaveLength(0);
+    expect(plan.skipped.already_an_rfp).toBe(1);
+  });
+
+  it("caps a run, surest first, and records a portal that couldn't be read", async () => {
+    const many = Array.from({ length: MAX_PER_RUN + 3 }, (_, i) => notice({ notice_id: `m${i}`, title: i === 7 ? "Debt Collection Services for Delinquent Accounts" : "Debt Collection Services" }));
+    const plan = await planPortalWatch(db, [source(many), { ...source([], "NYC Open Data answered 503."), id: "canadabuys", name: "CanadaBuys" }], now);
+    expect(plan.add).toHaveLength(MAX_PER_RUN);
+    expect(plan.add[0]!.notice.notice_id).toBe("m7");
+    expect(plan.skipped.over_cap).toBe(3);
+    expect(plan.sources[1]!.error).toMatch(/503/);
+    applyPortalWatch(db, plan, { id: "portals.watch", type: "system" }, now);
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "portal_watch.ran")).get()!;
+    expect(ev.reason).toBe(`${MAX_PER_RUN} added to Intake`);
+  });
+
+  it("runs each morning once started, and reads from the last run", async () => {
+    expect(watchDue(db, now)).toBe(false);
+    expect(readSince(db, now).toISOString()).toBe("2026-09-22T12:00:00.000Z");
+    applyPortalWatch(db, await planPortalWatch(db, [source([])], now), { id: "nikki.parker", type: "user" }, new Date("2026-09-24T15:00:00Z"));
+    expect(watchDue(db, new Date("2026-09-25T09:00:00Z"))).toBe(false);
+    expect(watchDue(db, now)).toBe(true);
+    expect(readSince(db, now).toISOString()).toBe("2026-09-23T15:00:00.000Z");
+    applyPortalWatch(db, await planPortalWatch(db, [source([])], now), { id: "portals.watch", type: "system" }, now);
+    expect(watchDue(db, new Date("2026-09-25T20:00:00Z"))).toBe(false);
+  });
+});
