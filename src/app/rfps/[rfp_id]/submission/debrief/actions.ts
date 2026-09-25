@@ -7,6 +7,8 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 import { editDebrief, markAnswer, recordDebrief } from "@/lib/outcomes/outcomes";
 import { acting } from "@/lib/shell/me";
+import { readOutcomeNotes } from "@/lib/outcomes/notes-reader";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 
 export interface DebriefActionResult {
   ok: boolean;
@@ -61,4 +63,22 @@ export async function editDebriefAction(rfp_id: string, formData: FormData): Pro
   if (!result.ok) return { ok: false, message: result.error };
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: true, message: "Debrief saved under your name. It keeps its original recorder." };
+}
+
+/** D-118. Reads a pasted award or regret notice, or the debrief notes, into the forms below. Records nothing else. */
+export async function readNotesAction(rfp_id: string, formData: FormData): Promise<DebriefActionResult> {
+  try {
+    const actor_id = await acting();
+    const r = await readOutcomeNotes(getDb(), gateway, { rfp_id, text: text(formData, "notes"), actor_id, correlation_id: `outcome-notes-${rfp_id}-${Date.now()}` });
+    if (!r.ok) return { ok: false, message: r.error };
+    revalidatePath(`/rfps/${rfp_id}/submission/debrief`);
+    const p = r.proposal;
+    const filled = [p.final_outcome && "the outcome", (p.what_worked || p.what_to_change) && "the debrief", p.marks.length && `${p.marks.length} ${p.marks.length === 1 ? "mark" : "marks"}`].filter(Boolean) as string[];
+    return {
+      ok: true,
+      message: filled.length ? `Filled in ${filled.length > 1 ? `${filled.slice(0, -1).join(", ")} and ${filled.at(-1)}` : filled[0]}. Check them, then record.` : "Read it, but it doesn't say the outcome or give debrief points.",
+    };
+  } catch (err) {
+    return { ok: false, message: plainError(err) };
+  }
 }

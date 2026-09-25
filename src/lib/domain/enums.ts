@@ -404,7 +404,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "fact.added", "fact.value_changed", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
-  "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked",
+  "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",

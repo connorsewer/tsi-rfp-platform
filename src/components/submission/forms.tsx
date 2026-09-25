@@ -233,13 +233,21 @@ export function ReceiptForm({
 }
 
 /** submit.md "Record the outcome". Final outcome has no default; two disagreeing sources file a mismatch. */
-export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submit }: { rfpId: string; actorName?: string; outcomes: readonly string[]; submit: Submit }) {
+/** D-118. What a read of the notice or the debrief notes proposes for the outcome form. */
+export interface OutcomeSuggestion {
+  final_outcome: string;
+  reason: string;
+  themes: LossTheme[];
+  feedback: string;
+}
+
+export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submit, suggested }: { rfpId: string; actorName?: string; outcomes: readonly string[]; submit: Submit; suggested?: OutcomeSuggestion }) {
   const ids = useId();
-  const [outcome, setOutcome] = useState("");
+  const [outcome, setOutcome] = useState(suggested?.final_outcome ?? "");
   const [deal, setDeal] = useState("");
-  const [reason, setReason] = useState("");
-  const [themes, setThemes] = useState<LossTheme[]>([]);
-  const [feedback, setFeedback] = useState("");
+  const [reason, setReason] = useState(suggested?.reason ?? "");
+  const [themes, setThemes] = useState<LossTheme[]>(suggested?.themes ?? []);
+  const [feedback, setFeedback] = useState(suggested?.feedback ?? "");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, undefined, {
     snapshot: () => ({ outcome, deal, reason, themes, feedback }),
@@ -269,6 +277,7 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
         run(fd, setError);
       }}
     >
+      {suggested && <p className={HELP}>Filled in from the notes you pasted. Check each field, then record it.</p>}
       <Choices legend="Final outcome" name="final_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-deal`} className={FIELD_LABEL}>
