@@ -221,7 +221,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts }: Portfoli
               <Button size="sm" render={<Link href="/intake" />} nativeButton={false}>
                 Open the intake queue
               </Button>
-              <TextLink href="/settings#demo-data" className="text-table">
+              <TextLink href="/settings/system#demo-data" className="text-table">
                 Load demo data
               </TextLink>
             </span>

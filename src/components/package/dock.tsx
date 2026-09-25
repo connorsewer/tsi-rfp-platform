@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { activatable } from "@/components/library/keys";
 import { Citation } from "@/components/rfp/citation";
@@ -53,7 +54,8 @@ export function Dock({
         // J or K remounted the dock for the next row: it has focus already.
         if (document.activeElement?.closest("[data-dock]")) return;
         const row = document.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"]`);
-        const target = row?.querySelector<HTMLElement>("a[href], button, [tabindex='0']") ?? row;
+        // The row itself when it is the tab stop, else its first control.
+        const target = row && row.tabIndex >= 0 ? row : (row?.querySelector<HTMLElement>("a[href], button, [tabindex='0']") ?? row);
         if (!row || !target) return;
         if (target === row && !row.hasAttribute("tabindex")) row.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });
@@ -123,4 +125,29 @@ export function rowKeys(
     return true;
   }
   return false;
+}
+
+/**
+ * Audit C-09, U4. A row's name is a real link to the row opened (`?param=id`), so it can be copied
+ * or opened in a new tab. A plain click opens it in place, as the row does; the row stays the one
+ * tab stop, so the link is out of the tab order.
+ */
+export function RowLink({ param, id, onOpen, className, children }: { param: string; id: string; onOpen: () => void; className?: string; children: React.ReactNode }) {
+  const search = useSearchParams();
+  const next = new URLSearchParams(search?.toString());
+  next.set(param, id);
+  return (
+    <a
+      href={`?${next}`}
+      tabIndex={-1}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onOpen();
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
 }

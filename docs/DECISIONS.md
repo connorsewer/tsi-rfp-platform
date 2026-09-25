@@ -640,6 +640,11 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **An answer that changes a draft.** Recording an answer about a question with a drafted answer offers to send that answer back, with the buyer's words as the reason, as a checked addendum does.
 - `lib/rfp/buyer-questions.ts`. The drafter does not read buyer answers yet; the drafting thread can add them to the question it drafts from.
 
+## D-112 · 2026-09-25 · Settings opens on Team; System goes last (audit C-05)
+- **Why.** Settings opened on model ids, key presence, spend tables and demo data: a developer console. What an admin decides about people (who can sign in, what each role can change, whether edits need the admin password) had no home in Settings.
+- **Shape.** Settings views, in order: Team (`/settings`: sign-in, roles, admin edits while sign-in is off, display), Policy, Zoho, Agents, System (`/settings/system`: models, library search, keys, spend, demo data). People stays in the rail and is still where people are invited and roles set; Team counts and links to it rather than repeating the table.
+- **Not chosen.** Moving the sign-in column off People into Settings: the role sits best beside the person it belongs to. Hiding System from non-admins: it shows state everyone may need (the working provider, spend against the ceiling), and its edits are already gated.
+
 ## D-097 · 2026-09-25 · Documents are added in the app (backlog M14, adversarial H11)
 - **Why.** Certificates, insurance forms, policies, resumes and bios reached the library only through `scripts/import-library-docs.ts` on Connor's Mac. Nobody on Nikki's team could add the renewed certificate or a new hire's resume.
 - **Add document.** The Library header has Add document: pick or drop one file (PDF, Word, Excel, PowerPoint, image or text, up to 40 MB). The dialog reads the name the way the folder import does (`document-classify.ts`, now client-safe) and fills in what it is, the entity and the valid-through date; a person corrects anything that's off. The file is stored by its hash under `data/library`, its text is read and indexed, and it lands on its shelf unreviewed, recorded under the person's name (`content.created`, `via: document_upload`). The same bytes a second time open the copy already there.
