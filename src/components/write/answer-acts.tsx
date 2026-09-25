@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
+import { ChevronDown, History, MessageCircleQuestion, Pencil, RefreshCw, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
@@ -219,6 +219,11 @@ export interface ActionBarProps {
   nextHref?: string | null;
   approve: Act;
   save: Act;
+  /** Backlog M7: an older version whose words differ from the latest's can come back as the next version. */
+  restore?: Act;
+  restorable?: boolean;
+  /** The latest version is approved, so restoring an older one clears that approval. */
+  latestApproved?: boolean;
   sendBack: Act;
   askExpert: Act;
   /** Audit E-01: approves a drafted question and makes its link. */
@@ -264,6 +269,8 @@ export function ActionBar(props: ActionBarProps) {
   const approved = status === "approved" || status === "final";
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
+  // Backlog M7: an older version is read, not edited. Its one act is to come back as the next version.
+  const canRestore = !isLatest && !!props.restorable && !!props.restore;
   const dirty = text !== original;
   // Design audit RF-18: a blocked claim can't be approved over. It comes out of the text first.
   const blocked = overrides.filter((f) => f.verdict === "blocked");
@@ -311,6 +318,10 @@ export function ActionBar(props: ActionBarProps) {
     act.run(props.save, { response_item_id: responseItemId, response_text: text });
   }, [dirty, idle, act, props.save, responseItemId, text]);
 
+  const restore = useCallback(() => {
+    if (canRestore) act.run(props.restore!, { response_item_id: responseItemId });
+  }, [canRestore, act, props.restore, responseItemId]);
+
   const discard = useDiscardConfirm();
   const leave = useCallback(async () => {
     if (mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
@@ -342,7 +353,7 @@ export function ActionBar(props: ActionBarProps) {
         return;
       }
       if (mod || e.altKey || typing(e.target)) return;
-      if (e.key.toLowerCase() === "e" && mode === "idle") {
+      if (e.key.toLowerCase() === "e" && mode === "idle" && isLatest) {
         e.preventDefault();
         setMode("edit");
       } else if (e.key.toLowerCase() === "c" && mode === "idle" && !checking) {
@@ -352,7 +363,7 @@ export function ActionBar(props: ActionBarProps) {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mode, save, approve, canApprove, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason, twice]);
+  }, [mode, save, approve, canApprove, isLatest, leave, setMode, runChecks, checking, act, props.sendBack, responseItemId, reason, twice]);
 
   const nextVersion = latestVersion + 1;
   const overrideCount = contradicted.length;
@@ -362,9 +373,10 @@ export function ActionBar(props: ActionBarProps) {
       ? []
       : [
           ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
-          { id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") },
+          ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
+          ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
-          ...(!approved ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
+          ...(!approved && isLatest ? [{ id: "sendback", label: "Send back", run: () => (act.setError(null), setMode("sendback")) }] : []),
           { id: "ask", label: "Ask an expert", run: () => ask() },
         ],
   );
@@ -413,7 +425,7 @@ export function ActionBar(props: ActionBarProps) {
               <MessageCircleQuestion aria-hidden />
               Ask an expert
             </Button>
-            {!approved && (
+            {!approved && isLatest && (
               <Button variant="outline" onClick={() => (act.setError(null), setMode("sendback"))} className={WIDE}>
                 <Undo2 aria-hidden />
                 Send back
@@ -432,7 +444,7 @@ export function ActionBar(props: ActionBarProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" side="top" className="min-w-48">
                 <DropdownMenuItem onClick={() => ask()}>Ask an expert</DropdownMenuItem>
-                {!approved && <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>}
+                {!approved && isLatest && <DropdownMenuItem onClick={() => (act.setError(null), setMode("sendback"))}>Send back</DropdownMenuItem>}
                 <DropdownMenuItem disabled={checking} onClick={runChecks}>
                   {checking ? "Checking claims" : "Run checks"}
                 </DropdownMenuItem>
@@ -449,16 +461,29 @@ export function ActionBar(props: ActionBarProps) {
                 {blockedLine}
               </p>
             )}
-            <Button
-              variant={canApprove && !mustEdit ? "outline" : "default"}
-              onClick={() => setMode("edit")}
-              aria-describedby={mustEdit ? "blocked-line" : undefined}
-              title={approved ? `Saving writes version ${nextVersion} and clears this approval.` : `Saving writes version ${nextVersion}.`}
-            >
-              <Pencil aria-hidden />
-              Edit answer
-              <KbdHint className={HINT} onDark={!canApprove || mustEdit}>E</KbdHint>
-            </Button>
+            {isLatest && (
+              <Button
+                variant={canApprove && !mustEdit ? "outline" : "default"}
+                onClick={() => setMode("edit")}
+                aria-describedby={mustEdit ? "blocked-line" : undefined}
+                title={approved ? `Saving writes version ${nextVersion} and clears this approval.` : `Saving writes version ${nextVersion}.`}
+              >
+                <Pencil aria-hidden />
+                Edit answer
+                <KbdHint className={HINT} onDark={!canApprove || mustEdit}>E</KbdHint>
+              </Button>
+            )}
+            {canRestore && (
+              <Button
+                onClick={restore}
+                disabled={act.pending}
+                aria-busy={act.pending}
+                title={`Saves these words as version ${nextVersion}${props.latestApproved ? " and clears the approval on the latest" : ""}. Every version stays.`}
+              >
+                {act.pending ? <Spinner /> : <History aria-hidden />}
+                Restore this version
+              </Button>
+            )}
             {canApprove && !mustEdit && (
               <Button onClick={approve} disabled={act.pending} aria-busy={act.pending}>
                 {act.pending && <Spinner />}
