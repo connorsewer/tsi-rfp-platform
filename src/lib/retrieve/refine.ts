@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { textHash32 } from "@/lib/text/hash";
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
@@ -295,7 +296,7 @@ const arr = (v: unknown) => (Array.isArray(parse(v)) ? (parse(v) as unknown[]).m
  * Verdicts are about the answers, so they key on the answer text: a new title (the D-045 retitle)
  * keeps them. Older caches keyed on content_hash are still read.
  */
-const bodyHash = (it: Item) => createHash("sha256").update(it.body, "utf8").digest("hex").slice(0, 32);
+const bodyHash = (it: Item) => textHash32(it.body);
 const pairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:b:${[bodyHash(a), bodyHash(b)].sort().join(":")}`;
 const oldPairKey = (kind: "same" | "conflict", a: Item, b: Item) => `${kind}:${[a.hash, b.hash].sort().join(":")}`;
 

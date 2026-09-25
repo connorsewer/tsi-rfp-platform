@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { textHash32 } from "@/lib/text/hash";
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
@@ -51,7 +52,7 @@ export interface FactsCheckReport {
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
 
 const parse = (v: unknown): unknown => (typeof v === "string" ? JSON.parse(v || "null") : v);
-export const textHash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 32);
+export const textHash = textHash32;
 
 /** Words a sentence uses when it states a registry fact in other words than its label. */
 const SYNONYMS: Record<string, string[]> = {

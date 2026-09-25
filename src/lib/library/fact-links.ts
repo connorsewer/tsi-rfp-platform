@@ -1,4 +1,5 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -28,8 +29,8 @@ export interface FactLink {
 
 const ANSWER_TYPES = ["atomic_answer", "past_response_example"];
 
-/** facts-check.ts's hash of an answer's text, repeated so this module doesn't import the checker. */
-const textHashOf = (text: string) => createHash("sha256").update(text, "utf8").digest("hex").slice(0, 32);
+/** facts-check.ts's hash of an answer's text. */
+const textHashOf = textHash32;
 
 /** The words a number flag is about: its detail opens with them in quotes. */
 const quoted = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
