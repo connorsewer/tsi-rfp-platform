@@ -20,7 +20,7 @@ import { CLASSIFIER_FAILED, decisionItem, intakeList, outcomeLabel, routeChoices
 import { openRfps } from "@/lib/intake/addenda";
 import { isClassifying } from "@/lib/intake/auto-classify";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +53,7 @@ const Suggested = () => <span className="ml-1.5 inline-flex h-[18px] items-cente
  * it; the detail reads the system's suggestion, then records a person's outcome.
  */
 export default async function IntakeDetailPage({ params, searchParams }: PageProps<"/intake/[intake_event_id]">) {
+  const signed = await me();
   const { intake_event_id } = await params;
   const tab = ((await searchParams) as Record<string, string | undefined>).tab ?? "source";
   const db = getDb();
@@ -185,12 +186,12 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 <details>
                   <summary className="w-fit cursor-pointer rounded-xs text-table text-link underline-offset-2 outline-none select-none hover:underline focus-visible:focus-ring">Change outcome</summary>
                   <div className="pt-3">
-                    <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(DEMO_ACTOR_ID)} />
+                    <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} />
                   </div>
                 </details>
               </>
             ) : (
-              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(DEMO_ACTOR_ID)} />
+              <IntakeDecisionForm item={item} rfps={rfps} people={routeTo} actorName={who(signed.actorId)} />
             )}
           </section>
 

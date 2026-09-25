@@ -33,7 +33,7 @@ export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
   const changed = new Set(sourceChanges(db, { rfp_id }).map((c) => c.response_item_id));
   // An answer that commits TSI (a price, a service level, a legal term) is read on its own, never in
   // bulk. It needs a read of these very words: an edit that added a commitment has no read yet.
-  const binding = storedBinding(db, open.map(({ r, requirement }) => ({ key: r.response_item_id, requirement, answers: [r.response_text] })));
+  const binding = storedBinding(db, open.map(({ r, requirement }) => ({ key: r.response_item_id, requirement, answer: r.response_text })));
   const commitLine = policy.drafting.binding_accept.value;
   return open
     .filter(({ r, limit }) => {

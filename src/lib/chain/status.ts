@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import { isJobLive } from "@/lib/extract/jobs";
-import { compareActs, openActs, type Act } from "@/lib/today/acts";
+import { compareActs, openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { STEP_NAME, STEP_PATH, STEP_WORKING, stepJobs, type StepKind } from "./steps";
 
 /**
@@ -34,7 +34,7 @@ export interface ChainStatus {
 const RECENT_MS = 30 * 60_000;
 
 /** `acts`: this RFP's open acts when the caller already read them (the RFP layout does, for The RFP drawer). */
-export function chainStatus(db: Db, rfp_id: string, actor_id: string, now: Date = new Date(), acts?: Act[]): ChainStatus {
+export function chainStatus(db: Db, rfp_id: string, actor_id: string | Viewer, now: Date = new Date(), acts?: Act[]): ChainStatus {
   const jobs: ChainJob[] = stepJobs(db, rfp_id).map((j) => {
     const kind = j.kind as StepKind;
     const live = isJobLive(j);

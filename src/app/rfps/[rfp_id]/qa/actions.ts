@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { ActResult } from "@/components/tsi/human-act";
 import { getDb } from "@/lib/domain/db";
 import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer, withdrawBuyerQuestion } from "@/lib/rfp/buyer-questions";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { writer } from "@/lib/shell/me";
 
 /** D-102. The buyer Q&A acts. Each records one event under the actor's name; nothing sends. */
 
@@ -16,24 +16,38 @@ function refresh(rfp_id: string): void {
 }
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
+/** Who is acting, or the refusal a viewer reads inline. */
+async function actor(): Promise<{ id: string } | ActResult> {
+  const g = await writer();
+  return g.ok ? { id: g.me.actorId } : { ok: false, message: g.message };
+}
+
 const done = (rfp_id: string, r: { ok: boolean; message: string }): ActResult => {
   if (r.ok) refresh(rfp_id);
   return { ok: r.ok, message: r.message };
 };
 
 export async function askBuyerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  return done(rfp_id, askBuyer(getDb(), { rfp_id, requirement_id: str(fd, "requirement_id") || null, text: str(fd, "question"), actor_id: DEMO_ACTOR_ID }));
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, askBuyer(getDb(), { rfp_id, requirement_id: str(fd, "requirement_id") || null, text: str(fd, "question"), actor_id: a.id }));
 }
 
 export async function editBuyerQuestionAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  return done(rfp_id, editBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), text: str(fd, "question"), actor_id: DEMO_ACTOR_ID }));
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, editBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), text: str(fd, "question"), actor_id: a.id }));
 }
 
 export async function markSentAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  return done(rfp_id, markBuyerQuestionsSent(getDb(), { rfp_id, ids: fd.getAll("id").map(String), actor_id: DEMO_ACTOR_ID }));
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, markBuyerQuestionsSent(getDb(), { rfp_id, ids: fd.getAll("id").map(String), actor_id: a.id }));
 }
 
 export async function recordAnswerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
+  const a = await actor();
+  if (!("id" in a)) return a;
   return done(
     rfp_id,
     recordBuyerAnswer(getDb(), {
@@ -42,11 +56,13 @@ export async function recordAnswerAction(rfp_id: string, fd: FormData): Promise<
       answer: str(fd, "answer"),
       package_item_id: str(fd, "source") || null,
       send_back: fd.get("send_back") === "on",
-      actor_id: DEMO_ACTOR_ID,
+      actor_id: a.id,
     }),
   );
 }
 
 export async function withdrawAction(rfp_id: string, fd: FormData): Promise<ActResult> {
-  return done(rfp_id, withdrawBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), actor_id: DEMO_ACTOR_ID }));
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, withdrawBuyerQuestion(getDb(), { rfp_id, id: str(fd, "id"), actor_id: a.id }));
 }

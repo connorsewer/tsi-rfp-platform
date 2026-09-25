@@ -1,5 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { checkSiteGate, isReviewPath } from "@/lib/shell/site-gate";
+import { sessionPerson } from "@/lib/auth/accounts";
+import { getDb } from "@/lib/domain/db";
+import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
+import { checkSiteGate, HEALTH_PATH, isAgentPath, isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { clientAddress, counters, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
@@ -18,6 +21,20 @@ export default async function proxy(request: NextRequest) {
   if (!review && counters.failedSignIns.blocked(address)) {
     return refuse({ status: 429, message: "Too many wrong passwords. Wait a few minutes, then try again.", retryAfter: counters.failedSignIns.retryAfter(address) });
   }
+  if (signInOn()) {
+    // D-089. Each person signs in; the site password is no longer asked for.
+    const open = review || isAgentPath(pathname) || isSignInPath(pathname) || pathname === HEALTH_PATH;
+    if (!open && !sessionPerson(getDb(), request.cookies.get(SESSION_COOKIE)?.value)) {
+      if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
+        const to = new URL("/sign-in", request.url);
+        if (pathname !== "/") to.searchParams.set("next", pathname + request.nextUrl.search);
+        return NextResponse.redirect(to);
+      }
+      return new NextResponse("Sign in to use the TSI RFX workspace.", { status: 401, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    return next(request, pathname, address, review);
+  }
+
   const authorization = request.headers.get("authorization");
   const gate = checkSiteGate(pathname, authorization);
   if (gate === "challenge") {
@@ -29,7 +46,10 @@ export default async function proxy(request: NextRequest) {
     });
   }
   if (gate === "allowed") counters.failedSignIns.reset(address);
+  return next(request, pathname, address, review);
+}
 
+async function next(request: NextRequest, pathname: string, address: string, review: boolean) {
   const refusal = rateRefusal(request.method, address, review) ?? sizeRefusal(request.method, pathname, request.headers, review) ?? (await formCheck(request));
   if (refusal) return refuse(refusal);
 

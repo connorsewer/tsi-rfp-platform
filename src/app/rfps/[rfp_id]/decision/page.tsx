@@ -32,7 +32,7 @@ import { gateway } from "@/lib/ai-gateway/index";
 import { trackRecord } from "@/lib/outcomes/outcomes";
 import { contractTerms } from "@/lib/write/contract-positions";
 import { ContractTermsList } from "@/components/decide/contract-terms";
-import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
+import { me } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
@@ -70,6 +70,7 @@ interface Summary {
  * act that is open now (design plan: the act never sits below the reading).
  */
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
+  const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();
   const v = decisionView(db, rfp_id);
@@ -213,7 +214,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           </h2>
           <DecisionForm
             rfpId={rfp_id}
-            actorId={DEMO_ACTOR_ID}
+            actorId={signed.actorId}
             systemRecommendation={pkg.recommended_decision}
             decisionPackageId={pkg.decision_package_id}
             executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
@@ -242,7 +243,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <div className="mt-3">
             <PreDecisionForm
               rfpId={rfp_id}
-              actorId={DEMO_ACTOR_ID}
+              actorId={signed.actorId}
               defaultCapHours={policy.decision.pre_decision_effort_cap_hours.value}
               capApprover={policy.decision.pre_decision_effort_cap_hours.approver}
               permitted={policy.decision.pre_decision_permitted_task_types.value}
@@ -258,7 +259,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <h2 id="tier-h" className="text-title-sm font-semibold">
             Assign the support tier
           </h2>
-          <TierForm rfpId={rfp_id} actorId={DEMO_ACTOR_ID} recommendedTier={tierSuggested} submit={submitTierAssignment} />
+          <TierForm rfpId={rfp_id} actorId={signed.actorId} recommendedTier={tierSuggested} submit={submitTierAssignment} />
         </section>
       )}
     </>
