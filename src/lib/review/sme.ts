@@ -3,11 +3,12 @@ import { and, eq, isNull, lt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { smeQuestionDrafterTask } from "@/lib/ai-gateway/tasks/sme-question-drafter";
-import { domain_owners, people, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { domain_owners, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
+import { TSI_ZONE, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -212,6 +213,52 @@ export function recordAnswer(db: Db, input: { sme_question_id: string; answer_te
     ...(input.reply_read ? { reply_read: input.reply_read } : {}),
   });
   return { ok: true, question };
+}
+
+/** What `setQuestionDue` hands back: the question, and the open links whose due date moved with it. */
+export type DueUpdate =
+  | { ok: true; question: SmeQuestionRow; changed: boolean; links: Array<{ review_id: string; expires_at: string }> }
+  | { ok: false; error: string };
+
+/**
+ * AE-2 (admin-editing gap 9). A person moves when a question is due, before or after its link is
+ * made. The day picked means the end of that day on TSI's clock. An open link on the question
+ * takes the same due date, so the expert reads the date the team does; the link's expiry doesn't
+ * move, because that is the credential's life and policy sets it. An overdue question given a
+ * later day is waiting again. One `sme_question.due_changed` event names the links it moved.
+ */
+export function setQuestionDue(db: Db, input: { sme_question_id: string; due: string; actor_id: string; now?: Date }): DueUpdate {
+  const actor_id = input.actor_id.trim();
+  if (!actor_id) return { ok: false, error: "A person has to make this change." };
+  const existing = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, input.sme_question_id)).get();
+  if (!existing) return { ok: false, error: "No such question." };
+  if (existing.status === "answered" || existing.status === "withdrawn") return { ok: false, error: `This question is ${existing.status}, so it has no due date to move.` };
+  const due_at = endOfDayOrNull(input.due);
+  if (!due_at) return { ok: false, error: "Pick a due date." };
+  const now = input.now ?? new Date();
+  if (input.due.trim() < dayInZone(now, TSI_ZONE)) return { ok: false, error: "Pick today or a later day." };
+  if (existing.due_at === due_at) return { ok: true, question: existing, changed: false, links: [] };
+
+  const waiting = existing.status === "overdue" && Date.parse(due_at) > now.getTime();
+  const question = db
+    .update(sme_questions)
+    .set({ due_at, ...(waiting ? { status: "awaiting_response" as const } : {}) })
+    .where(eq(sme_questions.sme_question_id, existing.sme_question_id))
+    .returning()
+    .get();
+  const links = db
+    .update(review_requests)
+    .set({ due_at })
+    .where(and(eq(review_requests.sme_question_id, existing.sme_question_id), eq(review_requests.status, "open")))
+    .returning({ review_id: review_requests.review_id, expires_at: review_requests.expires_at })
+    .all();
+  writeEvent(db, question, "sme_question.due_changed", "user", actor_id, existing.status, question.status, {
+    domain: question.domain,
+    previous_due_at: existing.due_at,
+    due_at,
+    review_ids: links.map((l) => l.review_id),
+  });
+  return { ok: true, question, changed: true, links };
 }
 
 /** Past due and unanswered. The row stays open: overdue is a state, not a close. */
