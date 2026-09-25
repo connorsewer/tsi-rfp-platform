@@ -1,8 +1,9 @@
-import { editResponse } from "@/lib/review/states";
+import { editResponse, sendBack } from "@/lib/review/states";
+import { kindsPhrase, personNote, revisedFrom, revisionNotes } from "./revise";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, jobs, pre_decision_work_authorizations, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
+import { buyer_questions, content_items, jobs, sme_questions, pre_decision_work_authorizations, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
@@ -86,17 +87,20 @@ interface StubScript {
   onGenerate?: (n: number) => void;
 }
 
-function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; judgeStates: Array<Record<string, unknown>> } {
+function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: GenerateOptions[]; inputs: unknown[]; judgeStates: Array<Record<string, unknown>> } {
   const generateCalls: GenerateOptions[] = [];
+  const inputs: unknown[] = [];
   const judgeStates: Array<Record<string, unknown>> = [];
   let judgeIndex = 0;
   return {
     generateCalls,
+    inputs,
     judgeStates,
-    async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, _input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
+    async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>, input: TInput, opts: GenerateOptions): Promise<AiRunResult<TOutput>> {
       // D-080: retrieval's question expansion is not a drafting call; it finds nothing extra here.
       if (task.id === "AI-TASK-013") throw new Error("no expansion in this test");
       generateCalls.push(opts);
+      inputs.push(input);
       script.onGenerate?.(generateCalls.length);
       if (script.failAfter !== undefined && generateCalls.length > script.failAfter) throw new SpendCeilingError("openai", 10.5, 10);
       if (script.crashAfter !== undefined && generateCalls.length > script.crashAfter) throw new Error("The OpenAI provider refused the call: 503");
@@ -613,5 +617,65 @@ describe("audit fixes", () => {
     const job = db.insert(jobs).values({ kind: "drafting", rfp_id, correlation_id: "c", status: "running", started_at: old }).returning().get();
     expect(withExpiry(job)!.status).toBe("failed");
     expect(withExpiry({ ...job, started_at: new Date().toISOString() })!.status).toBe("running");
+  });
+});
+
+describe("revise with a note (D-115)", () => {
+  it("writes the next version of the answer as it stands, from the same sources, and says what for", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const first = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const v1 = first.response_item!;
+    // A person edits it, then a reviewer sends it back.
+    const edited = editResponse(db, { response_item_id: v1.response_item_id, response_text: "TSI uses **Entrust** for remote staff.", actor_id: "nikki.parker" });
+    expect(edited.ok).toBe(true);
+    const v2 = edited.ok ? edited.response_item : v1;
+    sendBack(db, { response_item_id: v2.response_item_id, actor_id: "alex.chen", reason: "Say which roles need MFA." });
+    db.update(requirements).set({ character_limit: 20 }).where(eq(requirements.requirement_id, requirement_id)).run();
+
+    const notes = revisionNotes(db, requirement_id);
+    expect(notes.map((n) => n.kind)).toEqual(["sent_back", "over_limit"]);
+    expect(notes[0]).toMatchObject({ by: "alex.chen", quote: "Say which roles need MFA." });
+
+    const gw = stubGateway();
+    const revised = await draftResponse(db, gw, { rfp_id, requirement_id, correlation_id: "c2", revise: { notes } });
+    expect(revised.status).toBe("ok");
+    const v3 = revised.response_item!;
+    expect(v3.version).toBe(3);
+    // Same snapshot, no new retrieval: the citations the person kept still resolve.
+    expect(v3.retrieval_snapshot_id).toBe(v1.retrieval_snapshot_id);
+    const input = gw.inputs.at(-1) as { revision: { current_answer: { text: string }; notes: Array<{ text: string }> } };
+    expect(input.revision.current_answer.text).toBe("TSI uses **Entrust** for remote staff.");
+    expect(input.revision.notes.map((n) => n.text)).toEqual([expect.stringContaining("Say which roles need MFA"), expect.stringContaining("over the buyer's limit of 20")]);
+    expect(v3.change_history.at(-1)).toMatchObject({ action: "revised", from_version: 2 });
+    expect(revisedFrom(db, v3.response_item_id)).toEqual({ from_version: 2, kinds: ["sent_back", "over_limit"] });
+    // The send-back is answered by the new version; the limit still reads until the words fit.
+    expect(revisionNotes(db, requirement_id).map((n) => n.kind)).toEqual(["over_limit"]);
+    expect(draftDeclines(db, rfp_id).size).toBe(0);
+  });
+
+  it("an expert reply and a buyer answer recorded after the version ask for a change; older ones don't", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const v1 = (await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" })).response_item!;
+    const before = new Date(Date.parse(v1.created_at) - 60_000).toISOString();
+    const after = new Date(Date.parse(v1.created_at) + 60_000).toISOString();
+    db.insert(sme_questions).values({ rfp_id, requirement_id, domain: "information_security", subject: "MFA", body: "Which?", status: "answered", answer_text: "Old reply.", answered_at: before }).run();
+    db.insert(sme_questions).values({ rfp_id, requirement_id, domain: "information_security", subject: "MFA roles", body: "Which roles?", status: "answered", answer_text: "All admins and remote staff.", answered_at: after, sme_person_id: null }).run();
+    db.insert(buyer_questions).values({ rfp_id, requirement_id, question_text: "Is SMS acceptable?", status: "answered", asked_by: "nikki.parker", answer_text: "No, app or token only.", answered_at: after }).run();
+    expect(revisionNotes(db, requirement_id).map((n) => [n.kind, n.quote])).toEqual([
+      ["expert_reply", "All admins and remote staff."],
+      ["buyer_answer", "No, app or token only."],
+    ]);
+  });
+
+  it("with nothing on file, the writer's own note is the note", () => {
+    expect(personNote("  ", "nikki.parker")).toBeNull();
+    expect(personNote("Lead with the service desk.", "nikki.parker")).toMatchObject({ kind: "person", by: "nikki.parker", quote: "Lead with the service desk." });
+    expect(kindsPhrase(["sent_back", "over_limit"])).toBe("the send-back note and the character limit");
+  });
+
+  it("refuses when there is no answer to revise", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const r = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1", revise: { notes: [personNote("Shorter.", "nikki.parker")!] } });
+    expect(r).toMatchObject({ status: "skipped", reason: "There is no answer to revise yet." });
   });
 });
