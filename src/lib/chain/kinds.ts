@@ -6,5 +6,6 @@ import "./steps";
 import "@/lib/draft/batch";
 import "@/lib/draft/check-answer";
 import "@/lib/library/cleanup-run";
+import "@/lib/export/response-read";
 
 export { startWorker } from "./queue";

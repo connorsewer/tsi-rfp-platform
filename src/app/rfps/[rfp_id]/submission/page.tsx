@@ -16,6 +16,8 @@ import { getDb } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { finalQaStatus } from "@/lib/export/final-qa";
+import { responseRead } from "@/lib/export/response-read";
+import { ResponseReadPanel } from "@/components/submission/response-read";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
@@ -23,7 +25,7 @@ import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
-import { confirmInstructionAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
+import { confirmInstructionAction, readResponseAgain, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -73,6 +75,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const checklist = submissionChecklist(db, rfp_id);
   const matrix = complianceMatrix(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
+  const whole = responseRead(db, rfp_id);
   const unmet = checklist.filter((i) => i.blocking && !i.ok);
   const authorization = latestAuthorization(db, rfp_id);
   const receipt = latestReceipt(db, rfp_id);
@@ -231,6 +234,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                   : []),
               ]}
             />
+          )}
+          {(qa.state === "in_qa" || qa.state === "signed_off") && (
+            <ResponseReadPanel rfpId={rfp_id} read={whole} when={whole.read ? formatDateTime(whole.read.at) : null} readAgain={readResponseAgain} />
           )}
           {qa.state === "in_qa" && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
         </Section>

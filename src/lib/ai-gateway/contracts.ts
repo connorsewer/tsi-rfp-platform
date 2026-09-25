@@ -25,6 +25,7 @@ export const AI_TASK_IDS = [
   "AI-TASK-012", // library_item_summarizer (D-020: one line per library item, dates read from certificates)
   "AI-TASK-013", // query_expander (D-080: other words for a question before the word search)
   "AI-TASK-014", // content_embedder (D-083: meaning vectors; an embedding call, not a prompt)
+  "AI-TASK-015", // response_consistency_reader (D-119: the whole response read once at final QA)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

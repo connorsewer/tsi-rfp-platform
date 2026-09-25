@@ -322,6 +322,25 @@ export const QueryExpansionSchema = z.object({
 });
 export const QueryExpansionOutput = taskOutput(QueryExpansionSchema);
 
+// ------------------------------------------ AI-TASK-015 response_consistency_reader (D-119)
+export const RESPONSE_READ_KIND = ["conflict", "other_client", "wrong_entity"] as const;
+export const ResponseReadSchema = z.object({
+  findings: z
+    .array(
+      z.object({
+        kind: z.enum(RESPONSE_READ_KIND),
+        /** One or two plain sentences: what differs or is wrong, and where. */
+        summary: z.string().max(300),
+        /** The question labels the finding is about, as given in the input. */
+        labels: z.array(z.string().max(40)).min(1).max(6),
+        /** The words from the answers that show it, each at most a sentence. */
+        quotes: z.array(z.string().max(240)).max(4),
+      }),
+    )
+    .max(25),
+});
+export const ResponseReadOutput = taskOutput(ResponseReadSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -335,4 +354,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-011": SmeQuestionDraftOutput,
   "AI-TASK-012": LibraryItemSummaryOutput,
   "AI-TASK-013": QueryExpansionOutput,
+  "AI-TASK-015": ResponseReadOutput,
 } as const;

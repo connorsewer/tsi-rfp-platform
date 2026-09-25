@@ -9,6 +9,7 @@ import { confirmInstruction } from "@/lib/export/compliance-matrix";
 import { acting } from "@/lib/shell/me";
 import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
+import { startResponseRead } from "@/lib/export/response-read";
 
 export interface SubmissionActionResult {
   ok: boolean;
@@ -34,7 +35,19 @@ const fromQa = (r: FinalQaResult): Result<FinalQaResult & { ok: true }> => (r.ok
 
 /** Final QA, start: allowed once every question is approved. Moves the RFP to final_qa. */
 export async function submitStartFinalQa(rfp_id: string, formData: FormData): Promise<SubmissionActionResult> {
-  return finish(rfp_id, fromQa(startFinalQa(getDb(), { rfp_id, started_by: (await acting()), note: text(formData, "note") })), () => "Final QA started. The RFP is in final QA.");
+  const db = getDb();
+  const started_by = await acting();
+  const r = fromQa(startFinalQa(db, { rfp_id, started_by, note: text(formData, "note") }));
+  // D-119: the whole response is read once as QA starts; the result shows on this step.
+  if (r.ok) startResponseRead(db, gateway, rfp_id, started_by);
+  return finish(rfp_id, r, () => "Final QA started. The whole response is being read for conflicts.");
+}
+
+/** D-119: read the whole response again, after edits or when the last read didn't finish. */
+export async function readResponseAgain(rfp_id: string): Promise<SubmissionActionResult> {
+  startResponseRead(getDb(), gateway, rfp_id, await acting());
+  revalidatePath(`/rfps/${rfp_id}/submission`);
+  return { ok: true, message: "Reading the whole response." };
 }
 
 /** Final QA, sign-off with a note. The RFP stays at final_qa until the submission is authorized. */
