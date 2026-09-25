@@ -7,6 +7,7 @@ import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer,
 import { writer } from "@/lib/shell/me";
 import { gateway } from "@/lib/ai-gateway/index";
 import { dropSuggestion, keepSuggestion, startBuyerSuggestions } from "@/lib/rfp/buyer-suggestions";
+import { dropAddendumAnswer, recordAddendumAnswer } from "@/lib/rfp/addendum-answers";
 
 /** D-102. The buyer Q&A acts. Each records one event under the actor's name; nothing sends. */
 
@@ -87,4 +88,17 @@ export async function suggestAction(rfp_id: string): Promise<ActResult> {
   const a = await actor();
   if (!("id" in a)) return a;
   return done(rfp_id, startBuyerSuggestions(getDb(), gateway, rfp_id));
+}
+
+/** AG-14: an answer an addendum gives goes into the log, in the person's wording if they changed it. */
+export async function recordAddendumAnswerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, recordAddendumAnswer(getDb(), { rfp_id, key: str(fd, "key"), answer: str(fd, "answer"), send_back: fd.get("send_back") === "on", actor_id: a.id }));
+}
+
+export async function dropAddendumAnswerAction(rfp_id: string, fd: FormData): Promise<ActResult> {
+  const a = await actor();
+  if (!("id" in a)) return a;
+  return done(rfp_id, dropAddendumAnswer(getDb(), { rfp_id, key: str(fd, "key"), actor_id: a.id }));
 }

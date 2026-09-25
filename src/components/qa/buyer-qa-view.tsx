@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { AddendumLogRow, BuyerQa, BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
 import { questionsToSend } from "@/lib/rfp/buyer-questions-text";
 import type { BuyerSuggestion, SuggestionsState } from "@/lib/rfp/buyer-suggestions";
+import type { OpenAddendumAnswer } from "@/lib/rfp/addendum-answers";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -27,6 +28,8 @@ export interface BuyerQaActs {
   keep: Act;
   dropSuggestion: Act;
   suggest: (rfp_id: string) => Promise<ActResult>;
+  recordFromAddendum: Act;
+  dropFromAddendum: Act;
 }
 
 /** One question as the buyer will read it: its RFP number, then the words. */
@@ -239,6 +242,74 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
   );
 }
 
+/** "2" is a page; a row or a sheet names itself. */
+const where = (locator: string | null) => (!locator ? "" : /^\d+$/.test(locator) ? `, page ${locator}` : `, ${locator}`);
+
+/**
+ * AG-14. An answer an addendum gives: record it as printed, edit it first, or drop it. One to a
+ * question TSI asked is recorded against that question; one to another bidder's joins the log.
+ */
+function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumAnswer; acts: BuyerQaActs }) {
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const record = useActSubmit(rfpId, acts.recordFromAddendum);
+  const drop = useActSubmit(rfpId, acts.dropFromAddendum);
+  const sendBack = a.drafted && (
+    <label className="flex items-start gap-2 text-table">
+      <input type="checkbox" name="send_back" defaultChecked className={`${CHECKBOX} mt-px`} />
+      <span>
+        Send the drafted answer to {a.label ?? "this question"} back for another look
+        <span className={`block ${HELP}`}>Its drafter reads the buyer&rsquo;s answer as the reason.</span>
+      </span>
+    </label>
+  );
+  return (
+    <li className="flex flex-col gap-1.5 py-3">
+      <QuestionText q={{ label: a.label, question_text: a.question }} />
+      <p className="text-meta text-pretty text-muted-foreground">
+        {a.logged_question && a.logged_question !== a.question ? <>Answers your question &ldquo;{a.logged_question}&rdquo;</> : a.buyer_question_id ? "Answers your question" : "Asked by another bidder"}
+      </p>
+      <form className="flex flex-col gap-2" onKeyDown={(e) => (e.key === "Escape" ? setEditing(false) : submitOnModEnter(e))} action={(fd) => record.run(fd, setError)}>
+        <input type="hidden" name="key" value={a.key} />
+        {editing ? (
+          <Textarea name="answer" aria-label="The buyer's answer, as you'll record it" defaultValue={a.answer} autoFocus className="min-h-20" />
+        ) : (
+          <blockquote className="border-l-2 border-border pl-3 text-reading text-pretty whitespace-pre-line">{a.answer}</blockquote>
+        )}
+        <p className="text-meta text-pretty text-muted-foreground">
+          In{" "}
+          <Link href={`/rfps/${rfpId}/package`} className="text-link underline-offset-2 hover:underline">
+            {a.file}
+          </Link>
+          {where(a.locator)}
+          {a.quote.trim() === a.answer.trim() ? "." : <>: &ldquo;{a.quote}&rdquo;</>}
+        </p>
+        {sendBack}
+        <div className="-ml-2 flex items-center gap-1 text-meta">
+          <Button type="submit" size="xs" variant="ghost" disabled={record.pending} aria-busy={record.pending}>
+            {record.pending && <Spinner />}
+            Record
+          </Button>
+          {editing ? (
+            <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+          ) : (
+            <Button type="button" size="xs" variant="ghost" onClick={() => setEditing(true)}>
+              Edit
+            </Button>
+          )}
+          <Button type="submit" size="xs" variant="ghost" formAction={(fd) => drop.run(fd, setError)} disabled={drop.pending} aria-busy={drop.pending}>
+            {drop.pending && <Spinner />}
+            Drop
+          </Button>
+          {error && <span role="alert" className="text-gov-contradicts">{error}</span>}
+        </div>
+      </form>
+    </li>
+  );
+}
+
 /** D-120: suggest questions from the RFP, and show the run while it goes. */
 function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: SuggestionsState; suggest: BuyerQaActs["suggest"] }) {
   const router = useRouter();
@@ -292,12 +363,15 @@ export function BuyerQaView({
   names,
   dates,
   suggestions,
+  fromAddenda,
 }: {
   rfpId: string;
   rfpName: string;
   qa: BuyerQa;
   /** D-120: suggested questions and the suggestion run. */
   suggestions: SuggestionsState;
+  /** AG-14: answers the addenda give that nobody has recorded or dropped. */
+  fromAddenda: OpenAddendumAnswer[];
   /** The RFP's questions, for "About". */
   about: Array<{ value: string; label: string }>;
   acts: BuyerQaActs;
@@ -312,7 +386,7 @@ export function BuyerQaView({
   const sent = useActSubmit(rfpId, acts.markSent);
   const day = (iso: string) => dates[iso] ?? iso.slice(0, 10);
   const who = (id: string | null) => (id ? (names[id] ?? id) : "someone");
-  const nothing = !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
+  const nothing = !fromAddenda.length && !qa.drafts.length && !qa.sent.length && !qa.answered.length && !qa.addenda.length;
   const copy = () =>
     void navigator.clipboard.writeText(questionsToSend(qa.drafts, rfpName)).then(
       () => toast("Copied as a numbered list. Send it the way the RFP asks, then mark them sent."),
@@ -329,6 +403,18 @@ export function BuyerQaView({
           : "The RFP states no questions deadline."}{" "}
         Nothing sends from here: send them the way the RFP asks and mark them sent.
       </p>
+
+      {fromAddenda.length > 0 && (
+        <section aria-labelledby="qa-from-addenda-h" className="flex flex-col gap-1">
+          <SectionHeading id="qa-from-addenda-h" title="Answers in the addenda" meta={String(fromAddenda.length)} />
+          <p className={HELP}>Read from the addenda. Record the ones that hold; nothing goes in the log until you do.</p>
+          <ul className="flex flex-col divide-y divide-border">
+            {fromAddenda.map((a) => (
+              <AddendumAnswerRow key={a.key} rfpId={rfpId} a={a} acts={acts} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {suggestions.open.length > 0 && (
         <section aria-labelledby="qa-suggested-h" className="flex flex-col gap-1">
