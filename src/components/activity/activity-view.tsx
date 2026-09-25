@@ -1,8 +1,8 @@
 "use client";
 
-import { timeOfDay } from "@/lib/format/date";
+import { monthDayTime, timeOfDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
-import { ArrowDown, ArrowUp, Cpu, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, Cpu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
@@ -144,7 +144,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           </span>{" "}
           · {runs} AI {runs === 1 ? "run" : "runs"} · {usd(spend)} spent
         </p>
-        {work.length > 0 && <AiWork work={work} />}
+        {work.length > 0 && <AiWork work={work} openRun={(id) => void setP({ ev: `run:${id}` })} openId={p.ev?.startsWith("run:") ? p.ev.slice(4) : null} />}
         <div className="flex flex-wrap items-center gap-2">
           <FacetMenu name="Actor" value={p.actor_type} options={actorKinds} onChange={(v) => void setP({ actor_type: v })} labelFor={(v) => ACTOR_KIND_LABEL[v] ?? label(v)} />
           <FacetMenu name="Event" value={p.family} options={families} onChange={(v) => void setP({ family: v })} labelFor={familyLabel} />
@@ -308,8 +308,13 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
   );
 }
 
-/** AI plan phase 2. What the AI did on this RFP, by kind of work: calls, failures, stand-in reads, time and cost. */
-function AiWork({ work }: { work: AiWorkRow[] }) {
+/**
+ * AI plan phase 2. What the AI did on this RFP, by kind of work: calls, failures, stand-in reads,
+ * time and cost. A kind of work opens to its newest runs, and a run opens in the evidence panel.
+ */
+function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: string) => void; openId: string | null }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [shown, setShown] = useState(RUNS_SHOWN);
   const standIn = work.reduce((n, w) => n + w.stand_in, 0);
   const failed = work.reduce((n, w) => n + w.failed, 0);
   return (
@@ -330,22 +335,77 @@ function AiWork({ work }: { work: AiWorkRow[] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {work.map((w) => (
-            <TableRow key={w.key}>
-              <TableCell>
-                {w.name}
-                {w.stand_in > 0 && <span className="text-meta text-muted-foreground"> · {w.stand_in} by the stand-in model</span>}
-              </TableCell>
-              <TableCell numeric>{w.calls}</TableCell>
-              <TableCell numeric className={w.failed > 0 ? "text-gov-contradicts" : "text-tertiary"}>
-                {w.failed}
-              </TableCell>
-              <TableCell numeric>{w.avg_seconds.toFixed(1)} s</TableCell>
-              <TableCell numeric>{usd(w.cost_usd, w.cost_usd > 0 && w.cost_usd < 0.1 ? 3 : 2)}</TableCell>
-            </TableRow>
-          ))}
+          {work.map((w) => {
+            const open = openKey === w.key;
+            return (
+              <Fragment key={w.key}>
+                <TableRow>
+                  <TableCell>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={`runs-${w.key}`}
+                      onClick={() => {
+                        setOpenKey(open ? null : w.key);
+                        setShown(RUNS_SHOWN);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-xs text-left outline-none hover:underline focus-visible:focus-ring"
+                    >
+                      <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform duration-(--dur-1)", open && "rotate-90")} />
+                      {w.name}
+                    </button>
+                    {w.stand_in > 0 && <span className="text-meta text-muted-foreground"> · {w.stand_in} by the stand-in model</span>}
+                  </TableCell>
+                  <TableCell numeric>{w.calls}</TableCell>
+                  <TableCell numeric className={w.failed > 0 ? "text-gov-contradicts" : "text-tertiary"}>
+                    {w.failed}
+                  </TableCell>
+                  <TableCell numeric>{w.avg_seconds.toFixed(1)} s</TableCell>
+                  <TableCell numeric>{usd(w.cost_usd, w.cost_usd > 0 && w.cost_usd < 0.1 ? 3 : 2)}</TableCell>
+                </TableRow>
+                {open && (
+                  <TableRow id={`runs-${w.key}`}>
+                    <TableCell colSpan={5} className="pb-2 pl-5">
+                      <ul aria-label={`${w.name}: runs`} className="flex flex-col">
+                        {w.runs.slice(0, shown).map((r) => {
+                          const on = openId === r.ai_run_id;
+                          return (
+                            <li key={r.ai_run_id}>
+                              <button
+                                type="button"
+                                onClick={() => openRun(r.ai_run_id)}
+                                aria-current={on || undefined}
+                                className={cn(
+                                  "grid w-full grid-cols-[7.5rem_minmax(0,1fr)_auto_4.5rem] items-baseline gap-x-3 rounded-xs py-0.5 pr-1 text-left outline-none focus-visible:focus-ring",
+                                  on ? "bg-surface-selected" : "hover:bg-surface-hover",
+                                )}
+                              >
+                                <span className="text-muted-foreground">{monthDayTime(r.at)}</span>
+                                <span className="truncate">{r.on}</span>
+                                <span className={r.ok ? "text-muted-foreground" : "text-gov-contradicts"}>{r.ok ? `${r.seconds.toFixed(1)} s` : "Failed"}</span>
+                                <span className="text-right">{r.cost_usd === null ? <span className="text-muted-foreground">Unpriced</span> : usd(r.cost_usd, r.cost_usd > 0 && r.cost_usd < 0.1 ? 3 : 2)}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {w.runs.length > shown ? (
+                        <button type="button" onClick={() => setShown(w.runs.length)} className={cn(LINK, "mt-1 text-meta")}>
+                          Show {w.runs.length - shown} more
+                        </button>
+                      ) : (
+                        w.calls > w.runs.length && <p className="mt-1 text-meta text-muted-foreground">The newest {w.runs.length} of {w.calls}.</p>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })}
         </TableBody>
       </Table>
     </details>
   );
 }
+
+const RUNS_SHOWN = 8;

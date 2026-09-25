@@ -1022,6 +1022,11 @@ export const jobs = sqliteTable(
     created_at: now().notNull(),
     started_at: text(),
     finished_at: text(),
+    // AI plan 2.6: the durable queue. How many times a worker has started it, the earliest it may
+    // start again (a retry's backoff), and the last time a live worker vouched for it.
+    attempts: integer().notNull().default(0),
+    run_after: text(),
+    heartbeat_at: text(),
   },
   (t) => [index("jobs_status_idx").on(t.status, t.created_at)],
 );

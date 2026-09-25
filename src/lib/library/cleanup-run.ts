@@ -8,7 +8,8 @@ import { generate } from "@/lib/ai-gateway/gateway";
 import { judge } from "@/lib/ai-gateway/judge";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
 import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks";
-import { isJobLive, runDetached, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { enrichLibrary, type EnrichDeps } from "@/lib/retrieve/enrich";
 import { refineLibrary, type RefineDeps } from "@/lib/retrieve/refine";
 import { readStaleness } from "./stale-read";
@@ -135,11 +136,15 @@ export type StartCleanup = { ok: true; message: string } | { ok: false; message:
 export function startCleanup(db: Db, deps: CleanupDeps = live): StartCleanup {
   if (isJobLive(latestCleanupJob(db))) return { ok: false, message: "Library cleanup is already running." };
   const correlation_id = `library-cleanup-${randomUUID()}`;
-  const job = startJob(db, { kind: CLEANUP_KIND, rfp_id: null, correlation_id, progress_message: "Starting library cleanup" });
-  const say = (m: string) => db.update(jobs).set({ progress_message: m, payload: { heartbeat_at: new Date().toISOString() } }).where(eq(jobs.job_id, job.job_id)).run();
-  runDetached(db, job.job_id, async () => {
-    const message = await runCleanup(db, deps, correlation_id, say);
-    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
-  });
+  enqueue(db, { kind: CLEANUP_KIND, rfp_id: null, correlation_id, progress_message: "Starting library cleanup" }, { deps });
   return { ok: true, message: "Library cleanup started. You can leave this page; the result stays." };
 }
+
+// AI plan 2.6: a run in the queue. It is paid and capped, so a run cut short is closed, not repeated.
+defineJobKind(CLEANUP_KIND, {
+  run: async ({ db, job, deps }) => {
+    const say = (m: string) => db.update(jobs).set({ progress_message: m }).where(eq(jobs.job_id, job.job_id)).run();
+    const message = await runCleanup(db, (deps as CleanupDeps | undefined) ?? live, job.correlation_id, say);
+    db.update(jobs).set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
+  },
+});
