@@ -6,6 +6,7 @@ import { acting, writer } from "@/lib/shell/me";
 import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
 import { crm } from "@/lib/crm/zoho";
 import { previewCrmSync as planSync, runCrmSync as applySync, summary } from "@/lib/crm/sync";
+import { applyCrmWriteBack, planCrmWriteBack, writeSummary, type CrmWritePlan } from "@/lib/crm/write-back";
 
 /** What the preview shows: the plan without each record's full row. */
 export type CrmImportPreview = Omit<CrmImportPlan, "rows"> & {
@@ -88,6 +89,33 @@ export async function runCrmSync(): Promise<{ ok: boolean; message: string }> {
     const r = await applySync(getDb(), crm(), await acting());
     for (const path of ["/rfps", "/insights", "/today", "/settings/crm"]) revalidatePath(path);
     return { ok: true, message: summary(r) };
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
+}
+
+/** D-139. What writing back would do: reads the CRM now and compares. Writes nothing. */
+export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan } | { ok: false; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  try {
+    const { rows } = await crm().readRfps();
+    return { ok: true, plan: planCrmWriteBack(getDb(), rows) };
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
+}
+
+/** D-139. Only from the preview's Write button. Reads the CRM again, so it writes against what the CRM holds now. */
+export async function runCrmWrite(): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  try {
+    const db = getDb();
+    const { rows } = await crm().readRfps();
+    const r = await applyCrmWriteBack(db, crm(), planCrmWriteBack(db, rows), await acting());
+    revalidatePath("/settings/crm");
+    return { ok: r.failed.length === 0, message: writeSummary(r) };
   } catch (error) {
     return { ok: false, message: message(error) };
   }

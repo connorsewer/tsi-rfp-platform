@@ -32,7 +32,7 @@ export const ZOHO_IMPORT_ACTOR = "zoho.import";
  * written before D-135 say "Recorded in Zoho", so a re-import finds both and rewrites them.
  */
 const IMPORTED_DECISION = "Recorded in the CRM";
-const IMPORTED_DECISIONS = [IMPORTED_DECISION, "Recorded in Zoho"];
+export const IMPORTED_DECISIONS = [IMPORTED_DECISION, "Recorded in Zoho"];
 
 export interface ZohoRow {
   /** Header (trimmed) -> cell text, every column the export has. */
@@ -363,6 +363,15 @@ function sameRow(a: Record<string, string> | null | undefined, b: Record<string,
 const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
 
 /** Read-only. What importing these rows would do, row by row. */
+/** RFPs someone worked in the app: files, requirements, or a stage or detail set by hand. The app owns these. */
+export function workedRfpIds(db: Db): Set<string> {
+  return new Set(
+    db
+      .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements union select rfp_id from workflow_events where event_type = 'rfp.details_edited' or (event_type = 'rfp.state_changed' and json_extract(metadata, '$.by_hand') = 1)`)
+      .map((r) => r.rfp_id),
+  );
+}
+
 export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): CrmImportPlan {
   // D-132: a CRM record never matches a practice RFP, even one named the same.
   const rfps = db.select().from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all();
@@ -376,11 +385,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     const n = norm(r.rfp_name);
     if (n) byName.set(n, byName.has(n) ? null : r);
   }
-  const worked = new Set(
-    db
-      .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements union select rfp_id from workflow_events where event_type = 'rfp.details_edited' or (event_type = 'rfp.state_changed' and json_extract(metadata, '$.by_hand') = 1)`)
-      .map((r) => r.rfp_id),
-  );
+  const worked = workedRfpIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
   const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
 

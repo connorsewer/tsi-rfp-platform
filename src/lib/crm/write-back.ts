@@ -1,0 +1,380 @@
+import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { bid_decisions, outcome_records, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { IMPORTED_DECISIONS, workedRfpIds, ZOHO_IMPORT_ACTOR, zohoInstant, type ZohoRow } from "@/lib/rfp/zoho-import";
+import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate } from "./adapter";
+
+/**
+ * D-139 phase 2: the app writes its own fields back to the CRM, so nobody copies a stage, a date
+ * or an outcome across by hand. It writes only what the app owns:
+ *
+ * - Status, and only forward: the CRM never moves back a step because the app is behind.
+ * - Disposition, from an outcome or a pass a person recorded here, and "Awaiting Response" once
+ *   the bid went out. A different outcome already in the CRM is never overwritten (rule 12): it
+ *   is held for a person.
+ * - Submission Date, from the receipt.
+ * - The dates the app keeps: release, questions due, answers due, pre-bid, due.
+ *
+ * Only RFPs worked in the app (the import's own test: files, requirements, a stage or detail set
+ * by hand, or a receipt) get their status and dates written; the rest follow the CRM already.
+ * An outcome or pass a person recorded is written for any RFP.
+ *
+ * A field someone changed in the CRM since the app last wrote it is held, not overwritten.
+ * A person writes first, from the preview in Settings › CRM; after that each five-minute sync
+ * writes what changed. CRM_WRITE=off stops the automatic writes; the button still works.
+ */
+
+export const CRM_WRITE_EVENT = "crm.fields_written" as const;
+const DEFAULT_ZONE = "America/New_York";
+
+type Kind = "status" | "disposition" | "date" | "datetime";
+interface Field {
+  api: string;
+  label: string;
+  kind: Kind;
+}
+
+/** Field api names are Zoho's; labels are the export's column heads, which the rows carry. */
+const FIELDS = {
+  status: { api: "Status_Determining_In_Progress", label: "Status", kind: "status" },
+  disposition: { api: "Disposition_Won_Lost", label: "Disposition (Won / Lost)", kind: "disposition" },
+  submitted: { api: "Submission_Date", label: "Submission Date", kind: "date" },
+  release: { api: "RFx_Release_Date", label: "RFx Release Date", kind: "date" },
+  questions: { api: "Questions_Due_Date", label: "Questions Due Date", kind: "datetime" },
+  answers: { api: "Responses_to_Questions_Due", label: "Responses to Questions Due", kind: "datetime" },
+  pre_bid: { api: "Pre_Bid_Conference", label: "Pre-Bid Conference", kind: "datetime" },
+  due: { api: "Due_Date", label: "Due Date", kind: "datetime" },
+} as const satisfies Record<string, Field>;
+
+/** The CRM's Status picklist, in the order a bid moves through it. Pass ends it like Submitted. */
+const STATUS_RANK: Record<string, number> = {
+  "Determining Whether to Respond": 1,
+  "In Progress - Analyst Assigned": 2,
+  "In Progress - Draft with Sales": 3,
+  "In Progress - Final Review": 4,
+  Submitted: 5,
+  Pass: 5,
+};
+
+/** The CRM Status for an app stage. Null leaves the CRM's alone (a cancelled or withdrawn bid). */
+export function crmStatusOf(state: RfpLifecycleState): string | null {
+  switch (state) {
+    case "package_acquisition":
+    case "package_ready":
+    case "analysis_in_progress":
+    case "decision_package_ready":
+    case "decision_pending":
+    case "work_started_decision_pending":
+      return "Determining Whether to Respond";
+    case "pursue_approved":
+    case "tier_assigned":
+    case "kickoff_pending":
+    case "planning":
+    case "drafting":
+      return "In Progress - Analyst Assigned";
+    case "owner_review":
+    case "domain_review":
+      return "In Progress - Draft with Sales";
+    case "final_qa":
+    case "submission_ready":
+      return "In Progress - Final Review";
+    case "submitted":
+    case "awaiting_outcome":
+    case "won_closed":
+    case "lost_closed":
+      return "Submitted";
+    case "no_pursue_closed":
+      return "Pass";
+    default:
+      return null;
+  }
+}
+
+const AWAITING = "Awaiting Response from Client/Prospect";
+const OUTCOME_WORD: Record<string, string> = { won: "Won", lost: "Lost", cancelled: "Cancelled" };
+
+export interface CrmWriteChange {
+  api: string;
+  label: string;
+  /** What the CRM holds now, as a person reads it. */
+  from: string | null;
+  /** What the app would write, as a person reads it. */
+  to: string;
+  /** The value sent to the CRM. */
+  value: string;
+}
+
+export interface CrmWriteRow {
+  record_id: string;
+  rfp_id: string;
+  name: string;
+  changes: CrmWriteChange[];
+  /** Differences the app leaves for a person, with why. */
+  held: Array<CrmWriteChange & { reason: string }>;
+}
+
+export interface CrmWritePlan {
+  rows: CrmWriteRow[];
+  counts: { records: number; fields: number; held: number };
+}
+
+interface Linked {
+  record_id: string;
+  rfp_id: string;
+  rfp_name: string;
+  lifecycle_state: RfpLifecycleState;
+  release_datetime: string | null;
+  questions_deadline: string | null;
+  q_and_a_release_datetime: string | null;
+  pre_bid_datetime: string | null;
+  submission_deadline: string | null;
+  submission_timezone: string | null;
+}
+
+/** The date of an instant where the bid is due, as the CRM's date fields hold it. */
+function dateIn(instant: string, zone: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(instant)) return instant;
+  const d = new Date(instant);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
+/** Zoho takes a datetime with an offset, not "Z". */
+const zohoDatetime = (instant: string) => new Date(instant).toISOString().replace(/\.\d{3}Z$/, "+00:00");
+
+function shown(kind: Kind, value: string | null, zone: string): string | null {
+  if (!value) return null;
+  if (kind === "date") {
+    const d = new Date(`${value}T12:00:00Z`);
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+  }
+  if (kind === "datetime") {
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleString("en-US", { timeZone: zone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+  return value;
+}
+
+/** Whether the CRM's text and the app's value are the same thing. */
+function same(kind: Kind, crm: string | null, value: string): boolean {
+  if (!crm) return false;
+  if (kind === "datetime") return zohoInstant(crm) === new Date(value).toISOString();
+  return crm.trim() === value;
+}
+
+/** What the app wrote last, per record and field: the latest write event for each. */
+function lastWritten(db: Db): Map<string, Record<string, string>> {
+  const out = new Map<string, Record<string, string>>();
+  const events = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(eq(workflow_events.event_type, CRM_WRITE_EVENT))
+    .orderBy(workflow_events.sequence)
+    .all();
+  for (const e of events) {
+    const m = e.metadata as { zoho_record_id?: string; fields?: Record<string, string> } | null;
+    if (!m?.zoho_record_id || !m.fields) continue;
+    out.set(m.zoho_record_id, { ...(out.get(m.zoho_record_id) ?? {}), ...m.fields });
+  }
+  return out;
+}
+
+/**
+ * What writing back would do, from the CRM's records as just read. Read only.
+ * Only records linked to an app RFP are considered; a record the app doesn't know stays as it is.
+ */
+export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan {
+  const fresh = new Map(rows.map((r) => [r.cells["Record Id"] ?? "", r.cells]));
+  const linked = db
+    .select({
+      record_id: zoho_rfp_records.zoho_record_id,
+      rfp_id: rfp_opportunities.rfp_id,
+      rfp_name: rfp_opportunities.rfp_name,
+      lifecycle_state: rfp_opportunities.lifecycle_state,
+      release_datetime: rfp_opportunities.release_datetime,
+      questions_deadline: rfp_opportunities.questions_deadline,
+      q_and_a_release_datetime: rfp_opportunities.q_and_a_release_datetime,
+      pre_bid_datetime: rfp_opportunities.pre_bid_datetime,
+      submission_deadline: rfp_opportunities.submission_deadline,
+      submission_timezone: rfp_opportunities.submission_timezone,
+    })
+    .from(zoho_rfp_records)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, zoho_rfp_records.rfp_id))
+    .all() as Linked[];
+  const ids = linked.map((l) => l.rfp_id);
+  if (!ids.length) return { rows: [], counts: { records: 0, fields: 0, held: 0 } };
+
+  // A person's outcome and pass, not the ones the import or sync wrote from the CRM itself.
+  const outcomes = new Map<string, string>();
+  for (const o of db
+    .select({ rfp_id: outcome_records.rfp_id, final_outcome: outcome_records.final_outcome, confirmed_by: outcome_records.confirmed_by })
+    .from(outcome_records)
+    .where(and(inArray(outcome_records.rfp_id, ids), isNotNull(outcome_records.confirmed_by)))
+    .orderBy(outcome_records.confirmed_at)
+    .all()) {
+    if (o.confirmed_by === ZOHO_IMPORT_ACTOR || o.confirmed_by === CRM_SYNC_ACTOR || !o.final_outcome) continue;
+    outcomes.set(o.rfp_id, o.final_outcome);
+  }
+  const passed = new Set(
+    db
+      .select({ rfp_id: bid_decisions.rfp_id })
+      .from(bid_decisions)
+      .where(and(inArray(bid_decisions.rfp_id, ids), eq(bid_decisions.decision, "no_pursue"), notInArray(bid_decisions.next_action, IMPORTED_DECISIONS)))
+      .all()
+      .map((d) => d.rfp_id),
+  );
+  const submittedAt = new Map<string, string>();
+  for (const r of db
+    .select({ rfp_id: submission_receipts.rfp_id, submitted_at: submission_receipts.submitted_at })
+    .from(submission_receipts)
+    .where(inArray(submission_receipts.rfp_id, ids))
+    .orderBy(desc(submission_receipts.submitted_at))
+    .all()) {
+    if (!submittedAt.has(r.rfp_id)) submittedAt.set(r.rfp_id, r.submitted_at);
+  }
+  const written = lastWritten(db);
+  const worked = workedRfpIds(db);
+
+  const out: CrmWriteRow[] = [];
+  for (const l of linked) {
+    const cells = fresh.get(l.record_id);
+    if (!cells) continue;
+    const own = worked.has(l.rfp_id) || submittedAt.has(l.rfp_id);
+    const outcome = outcomes.get(l.rfp_id);
+    const pass = l.lifecycle_state === "no_pursue_closed" && passed.has(l.rfp_id);
+    if (!own && !outcome && !pass) continue;
+    const zone = l.submission_timezone || DEFAULT_ZONE;
+    const wrote = written.get(l.record_id) ?? {};
+    const row: CrmWriteRow = { record_id: l.record_id, rfp_id: l.rfp_id, name: l.rfp_name, changes: [], held: [] };
+    const crmOf = (f: Field) => cells[f.label]?.trim() || null;
+
+    const want = (f: Field, value: string | null, heldReason?: string) => {
+      if (!value) return;
+      const crm = crmOf(f);
+      if (same(f.kind, crm, value)) return;
+      const change: CrmWriteChange = {
+        api: f.api,
+        label: f.label === "Disposition (Won / Lost)" ? "Disposition" : f.label,
+        from: shown(f.kind, crm, zone),
+        to: shown(f.kind, value, zone) ?? value,
+        value: f.kind === "datetime" ? zohoDatetime(value) : value,
+      };
+      const last = wrote[f.api];
+      if (heldReason) row.held.push({ ...change, reason: heldReason });
+      else if (last !== undefined && !same(f.kind, crm, last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
+      else row.changes.push(change);
+    };
+
+    // Status: only forward.
+    const status = own || pass ? crmStatusOf(l.lifecycle_state) : null;
+    const crmStatus = crmOf(FIELDS.status);
+    if (status && (STATUS_RANK[status] ?? 0) > (STATUS_RANK[crmStatus ?? ""] ?? 0)) want(FIELDS.status, status);
+
+    // Disposition: a person's outcome or pass; Awaiting once a bid worked here went out.
+    const disposition =
+      (outcome && OUTCOME_WORD[outcome]) ||
+      (pass ? "Pass" : null) ||
+      (own && (l.lifecycle_state === "submitted" || l.lifecycle_state === "awaiting_outcome") ? AWAITING : null);
+    const crmDisposition = crmOf(FIELDS.disposition);
+    if (disposition && crmDisposition !== disposition) {
+      if (disposition === AWAITING) {
+        if (!crmDisposition) want(FIELDS.disposition, disposition);
+      } else if (!crmDisposition || crmDisposition === AWAITING) want(FIELDS.disposition, disposition);
+      else want(FIELDS.disposition, disposition, "The CRM records a different outcome; a person decides which is right");
+    }
+
+    if (!own) {
+      if (row.changes.length || row.held.length) out.push(row);
+      continue;
+    }
+    const sub = submittedAt.get(l.rfp_id);
+    if (sub) want(FIELDS.submitted, dateIn(sub, zone));
+    if (l.release_datetime) want(FIELDS.release, dateIn(l.release_datetime, zone));
+    // A datetime field needs a time; a bare date the app holds stays out.
+    const instant = (v: string | null) => (v && !/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v).getTime()) ? v : null);
+    want(FIELDS.questions, instant(l.questions_deadline));
+    want(FIELDS.answers, instant(l.q_and_a_release_datetime));
+    want(FIELDS.pre_bid, instant(l.pre_bid_datetime));
+    want(FIELDS.due, instant(l.submission_deadline));
+
+    if (row.changes.length || row.held.length) out.push(row);
+  }
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  return {
+    rows: out,
+    counts: {
+      records: out.filter((r) => r.changes.length).length,
+      fields: out.reduce((n, r) => n + r.changes.length, 0),
+      held: out.reduce((n, r) => n + r.held.length, 0),
+    },
+  };
+}
+
+export interface CrmWriteResult {
+  records: number;
+  fields: number;
+  held: number;
+  failed: Array<{ name: string; message: string }>;
+}
+
+/** Whether a person has written to the CRM from Settings. Until then the timer writes nothing. */
+export function crmWriteStarted(db: Db): boolean {
+  return Boolean(
+    db
+      .select({ n: sql<number>`1` })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.event_type, CRM_WRITE_EVENT), eq(workflow_events.actor_type, "user")))
+      .limit(1)
+      .get(),
+  );
+}
+
+/**
+ * Writes the plan's changes (never the held ones) and records one event per record written,
+ * with the values sent, so the next plan can tell a CRM edit from the app's own write.
+ */
+export async function applyCrmWriteBack(
+  db: Db,
+  adapter: CrmAdapter,
+  plan: CrmWritePlan,
+  actor_id: string,
+  actor_type: "user" | "integration" = "user",
+): Promise<CrmWriteResult> {
+  const todo = plan.rows.filter((r) => r.changes.length);
+  const result: CrmWriteResult = { records: 0, fields: 0, held: plan.counts.held, failed: [] };
+  if (!todo.length) return result;
+  const updates: CrmUpdate[] = todo.map((r) => ({ id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.value])) }));
+  const answers = await adapter.updateRfps(updates);
+  const byId = new Map(answers.map((a) => [a.id, a]));
+  for (const r of todo) {
+    const a = byId.get(r.record_id);
+    if (!a?.ok) {
+      result.failed.push({ name: r.name, message: a?.message ?? "The CRM didn't answer for this record." });
+      continue;
+    }
+    result.records++;
+    result.fields += r.changes.length;
+    db.insert(workflow_events)
+      .values({
+        correlation_id: `crm-write-${r.record_id}`,
+        rfp_id: r.rfp_id,
+        event_type: CRM_WRITE_EVENT,
+        actor_type,
+        actor_id,
+        reason: `Wrote ${r.changes.map((c) => c.label).join(", ")} to the CRM`,
+        metadata: { zoho_record_id: r.record_id, fields: Object.fromEntries(r.changes.map((c) => [c.api, c.value])) },
+      })
+      .run();
+  }
+  return result;
+}
+
+export function writeSummary(r: CrmWriteResult): string {
+  const parts = [
+    r.records ? `${r.fields} ${r.fields === 1 ? "field" : "fields"} on ${r.records} ${r.records === 1 ? "record" : "records"} written` : "nothing to write",
+    r.held && `${r.held} held for a person`,
+    r.failed.length && `${r.failed.length} the CRM turned down (${r.failed[0].name}: ${r.failed[0].message})`,
+  ].filter(Boolean);
+  return `Wrote to the CRM: ${parts.join(", ")}.`;
+}
