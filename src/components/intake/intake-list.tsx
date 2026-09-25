@@ -11,14 +11,13 @@ import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { Segmented } from "@/components/tsi/sub-nav";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
 import { readInstant, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
 
-const TH = "sticky top-0 z-10 h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left text-meta font-normal whitespace-nowrap text-muted-foreground";
-const TD = "border-b border-border px-(--cell-px) py-2 align-top";
 // TSI's clock, the same one the detail page shows (D-052), not the browser's.
 const day = (iso: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE }) ?? iso;
 
@@ -170,91 +169,72 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 sm:px-6">
+    <div className="@container flex min-h-0 flex-1 flex-col">
+      <div className="flex max-w-lg shrink-0 flex-wrap items-center gap-3 px-4 pb-3 @2xl:px-6">
         {tabs}
         {find}
       </div>
-      {list("min-h-0 flex-1 overflow-y-auto border-t border-border md:hidden")}
-      <div className="min-h-0 flex-1 overflow-auto border-t border-border max-md:hidden">
-        <table className="w-full min-w-[1100px] table-fixed border-separate border-spacing-0 text-table" aria-label="Intake queue">
-          <thead>
-            <tr>
-              <th scope="col" className={cn(TH, "w-[90px] pl-6")}>
-                Received
-              </th>
-              <th scope="col" className={cn(TH, "w-auto")}>
-                Subject
-              </th>
-              <th scope="col" className={cn(TH, "w-[170px]")}>
-                Source
-              </th>
-              {/* Audit 2 SH-14: one "System read" cell instead of three that sat empty until the classifier ran. */}
-              <th scope="col" className={cn(TH, "w-[240px]", show !== "all" && "pr-6")}>
-                System read
-              </th>
-              {show === "all" && (
-                <th scope="col" className={cn(TH, "w-[180px] pr-6")}>
-                  State
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((r) => (
-              <tr
-                key={r.id}
-                data-row={r.id}
-                onClick={(e) => {
-                  if ((e.target as HTMLElement).closest("a,button")) return;
-                  router.push(href(r.id));
-                }}
-                data-selected={r.id === cursor || undefined}
-                className="group cursor-pointer transition-colors duration-(--dur-1) hover:bg-surface-hover data-selected:bg-surface-selected"
-              >
-                <td className={cn(TD, "pl-6 text-muted-foreground tabular-nums group-data-selected:shadow-[inset_2px_0_0_var(--activity)]")}>{day(r.received)}</td>
-                <th scope="row" className={cn(TD, "max-w-0 text-left font-normal")}>
-                  <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
-                    {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
-                    <span className="truncate">{r.subject}</span>
-                  </Link>
-                  {(r.demo || r.duplicate_of) && (
-                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                      {r.demo && <Tag>Demo data</Tag>}
-                      <DuplicateFlag duplicateOf={r.duplicate_of} />
-                    </span>
-                  )}
-                </th>
-                <td className={cn(TD, "max-w-0")}>
-                  <span className="block truncate">{label(r.channel)}</span>
-                  {r.sender && <span className="block truncate text-meta text-muted-foreground">{r.sender}</span>}
-                </td>
-                <td className={cn(TD, "max-w-0", show !== "all" && "pr-6")}>
-                  <ClassificationChip classification={r.classification} unavailable={r.failed} />
-                  {!r.failed && r.classification !== "unclassified" && (
-                    <span className="mt-1 flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
-                      <ConfidenceMeter value={r.confidence} />
-                      {r.recommended_action && <span className="truncate">{label(r.recommended_action)}</span>}
-                    </span>
-                  )}
-                </td>
-                {show === "all" && (
-                  <td className={cn(TD, "max-w-0 pr-6")}>
-                    <State r={r} />
-                  </td>
-                )}
-              </tr>
-            ))}
-            {shown.length === 0 && (
-              <tr>
-                <td colSpan={show === "all" ? 5 : 4} className="px-6 py-6 text-muted-foreground">
-                  {noMatch ?? "Nothing is waiting on a person. All shows what was decided."}
-                </td>
-              </tr>
+      {list("min-h-0 flex-1 overflow-y-auto border-t border-border @2xl:hidden")}
+      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border @max-2xl:hidden" aria-label="Intake queue">
+        <TableHeader sticky>
+          <TableRow>
+            <TableHead className="w-[90px]">Received</TableHead>
+            <TableHead className="w-auto">Subject</TableHead>
+            <TableHead hide="4xl" className="w-[170px]">
+              Source
+            </TableHead>
+            {/* Audit 2 SH-14: one "System read" cell instead of three that sat empty until the classifier ran. */}
+            <TableHead className="w-[240px]">System read</TableHead>
+            {show === "all" && (
+              <TableHead hide="5xl" className="w-[180px]">
+                State
+              </TableHead>
             )}
-          </tbody>
-        </table>
-      </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {shown.map((r) => (
+            <TableRow key={r.id} data-row={r.id} selected={r.id === cursor} onOpen={() => router.push(href(r.id))}>
+              <TableCell top className="text-muted-foreground tabular-nums">
+                {day(r.received)}
+              </TableCell>
+              <TableRowHead top className="max-w-0">
+                <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>
+                  {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
+                  <span className="truncate">{r.subject}</span>
+                </Link>
+                {(r.demo || r.duplicate_of) && (
+                  <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    {r.demo && <Tag>Demo data</Tag>}
+                    <DuplicateFlag duplicateOf={r.duplicate_of} />
+                  </span>
+                )}
+              </TableRowHead>
+              <TableCell top hide="4xl" className="max-w-0">
+                <span className="block truncate">{label(r.channel)}</span>
+                {r.sender && <span className="block truncate text-meta text-muted-foreground">{r.sender}</span>}
+              </TableCell>
+              <TableCell top className="max-w-0">
+                <ClassificationChip classification={r.classification} unavailable={r.failed} />
+                {!r.failed && r.classification !== "unclassified" && (
+                  <span className="mt-1 flex min-w-0 items-center gap-2 text-meta text-muted-foreground">
+                    <ConfidenceMeter value={r.confidence} />
+                    {r.recommended_action && <span className="truncate">{label(r.recommended_action)}</span>}
+                  </span>
+                )}
+              </TableCell>
+              {show === "all" && (
+                <TableCell top hide="5xl" className="max-w-0">
+                  <State r={r} />
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+          {shown.length === 0 && (
+            <TableEmpty colSpan={show === "all" ? 5 : 4}>{noMatch ?? "Nothing is waiting on a person. All shows what was decided."}</TableEmpty>
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 }

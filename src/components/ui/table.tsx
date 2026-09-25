@@ -3,26 +3,129 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/*
+ * The one table (DESIGN.md Tables, audit DS-04 / U9). Every data table in the app renders through
+ * these parts, so row height, header, hover, selection, pane gutters and column dropping match
+ * everywhere.
+ *
+ * - The frame is a size container. Columns drop with `hide` as the frame narrows, so a table fits
+ *   its pane instead of scrolling sideways (IX-47). The frame only scrolls sideways when a table
+ *   sets a `min-w-*` on purpose.
+ * - `scroll` says what scrolls the table: "x" (default) scrolls sideways inside the frame when a
+ *   table sets a `min-w-*`; "pane" makes the frame the pane's scroller, which keeps the header
+ *   sticky; "page" leaves scrolling to the page, so a sticky header sticks to the page scroller.
+ * - Borders sit on cells, not rows, so a sticky header keeps its rule (border-separate).
+ * - `inset="page"` lines the first and last columns up with the page's 24 px gutter.
+ * - Full-width rows (TableGroupRow, TableEmpty) span only the columns on screen. A colspan that
+ *   counted a dropped column would make a phantom column that takes a share of the width.
+ */
+
+/** Container widths a column can drop below. Tailwind v4 named container sizes. */
+const HIDE = {
+  xl: "@max-xl:hidden", // 36rem
+  "2xl": "@max-2xl:hidden", // 42rem
+  "3xl": "@max-3xl:hidden", // 48rem
+  "4xl": "@max-4xl:hidden", // 56rem
+  "5xl": "@max-5xl:hidden", // 64rem
+  "6xl": "@max-6xl:hidden", // 72rem
+  "7xl": "@max-7xl:hidden", // 80rem
+} as const
+
+export type TableHide = keyof typeof HIDE
+
+const INSET = {
+  none: "",
+  page: "[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4 @2xl:[&_tr>*:first-child]:pl-6 @2xl:[&_tr>*:last-child]:pr-6",
+} as const
+
+/** How many columns the header shows right now; null before the first measure. */
+const ColumnsShown = React.createContext<number | null>(null)
+
+function countShown(table: HTMLTableElement | null): number | null {
+  const row = table?.tHead?.rows[0]
+  if (!row) return null
+  let n = 0
+  for (const cell of Array.from(row.cells)) if (getComputedStyle(cell).display !== "none") n += cell.colSpan
+  return n
+}
+
+function Table({
+  className,
+  frameClassName,
+  scroll = "x",
+  fixed = false,
+  inset = "none",
+  ref,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** Classes for the scrolling frame (borders, visibility). */
+  frameClassName?: string
+  scroll?: "x" | "pane" | "page"
+  /** Fixed layout: column widths come from the header cells. */
+  fixed?: boolean
+  inset?: keyof typeof INSET
+}) {
+  const tableRef = React.useRef<HTMLTableElement | null>(null)
+  const frameRef = React.useRef<HTMLDivElement>(null)
+  const [shown, setShown] = React.useState<number | null>(null)
+  React.useLayoutEffect(() => {
+    const frame = frameRef.current
+    if (!frame) return
+    const measure = () => setShown(countShown(tableRef.current))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(frame)
+    const mo = new MutationObserver(measure)
+    if (tableRef.current?.tHead) mo.observe(tableRef.current.tHead, { childList: true, subtree: true })
+    return () => {
+      ro.disconnect()
+      mo.disconnect()
+    }
+  }, [])
+  const setTable = React.useCallback(
+    (node: HTMLTableElement | null) => {
+      tableRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
   return (
     <div
+      ref={frameRef}
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn(
+        "@container relative w-full",
+        scroll === "pane" ? "min-h-0 flex-1 overflow-auto" : scroll === "x" && "overflow-x-auto",
+        frameClassName
+      )}
     >
+      <ColumnsShown.Provider value={shown}>
       <table
+        ref={setTable}
         data-slot="table"
-        className={cn("w-full caption-bottom text-table tabular-nums", className)}
+        className={cn(
+          "w-full caption-bottom border-separate border-spacing-0 text-table",
+          fixed && "table-fixed",
+          INSET[inset],
+          className
+        )}
         {...props}
       />
+      </ColumnsShown.Provider>
     </div>
   )
 }
 
-function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+function TableHeader({
+  className,
+  sticky = false,
+  ...props
+}: React.ComponentProps<"thead"> & { sticky?: boolean }) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:hover:bg-transparent", className)}
+      className={cn(sticky && "[&_th]:sticky [&_th]:top-0 [&_th]:z-10", className)}
       {...props}
     />
   )
@@ -32,7 +135,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn("[&>tr:last-child>*]:border-b-0", className)}
       {...props}
     />
   )
@@ -42,21 +145,44 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn(
-        "border-t bg-surface-subtle [&>tr]:last:border-b-0",
-        className
-      )}
+      className={cn("bg-surface-subtle [&>tr>*]:border-t [&>tr>*]:border-b-0", className)}
       {...props}
     />
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({
+  className,
+  selected,
+  onOpen,
+  onClick,
+  ...props
+}: React.ComponentProps<"tr"> & {
+  /** The row the keyboard cursor or the open detail is on: fill plus a 2 px blue inset. */
+  selected?: boolean
+  /**
+   * Opens the row's detail on a click anywhere in the row. Clicks on links, buttons and inputs keep
+   * their own meaning. The row still needs a link or button inside for keyboard users.
+   */
+  onOpen?: () => void
+}) {
   return (
     <tr
       data-slot="table-row"
+      data-selected={selected || undefined}
+      onClick={(e) => {
+        onClick?.(e)
+        if (!onOpen || e.defaultPrevented) return
+        if ((e.target as HTMLElement).closest("a,button,input,label,select,textarea,[role=checkbox],[role=menu],[role=dialog]")) return
+        onOpen()
+      }}
       className={cn(
-        "border-b border-border transition-colors duration-(--dur-1) hover:bg-surface-hover has-aria-expanded:bg-surface-hover data-[state=selected]:row-selected data-selected:row-selected",
+        // Hover promises an act, so only a row that opens something gets it (audit 2 CS-18).
+        "group/row transition-colors duration-(--dur-1) has-aria-expanded:bg-surface-hover",
+        (onOpen || onClick) && "hover:bg-surface-hover",
+        "data-selected:bg-surface-selected data-[state=selected]:bg-surface-selected",
+        "data-selected:[&>*:first-child]:shadow-[inset_2px_0_0_var(--activity)] data-[state=selected]:[&>*:first-child]:shadow-[inset_2px_0_0_var(--activity)]",
+        onOpen && "cursor-pointer",
         className
       )}
       {...props}
@@ -64,12 +190,28 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+type CellProps = {
+  /** Drop the column when the table's frame is narrower than this size. */
+  hide?: TableHide
+  /** Right-aligned tabular figures. */
+  numeric?: boolean
+}
+
+function TableHead({
+  className,
+  hide,
+  numeric,
+  scope = "col",
+  ...props
+}: React.ComponentProps<"th"> & CellProps) {
   return (
     <th
       data-slot="table-head"
+      scope={scope}
       className={cn(
-        "h-row-head bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-row-head border-b border-border bg-surface-subtle px-(--cell-px) text-left align-middle text-meta font-normal whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        numeric && "text-right",
+        hide && HIDE[hide],
         className
       )}
       {...props}
@@ -77,16 +219,93 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({
+  className,
+  hide,
+  numeric,
+  top = false,
+  ...props
+}: React.ComponentProps<"td"> & CellProps & { top?: boolean }) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
-        "h-(--row-h) px-(--cell-px) py-1.5 align-middle [&:has([role=checkbox])]:pr-0",
+        "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 [&:has([role=checkbox])]:pr-0",
+        top ? "align-top" : "align-middle",
+        numeric && "text-right tabular-nums",
+        hide && HIDE[hide],
         className
       )}
       {...props}
     />
+  )
+}
+
+/** A row header cell (`<th scope="row">`) that looks like a body cell. */
+function TableRowHead({
+  className,
+  hide,
+  top = false,
+  ...props
+}: React.ComponentProps<"th"> & CellProps & { top?: boolean }) {
+  return (
+    <th
+      data-slot="table-row-head"
+      scope="row"
+      className={cn(
+        "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 text-left font-normal",
+        top ? "align-top" : "align-middle",
+        hide && HIDE[hide],
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** A row whose one cell spans every column on screen. */
+function TableFullRow({
+  className,
+  colSpan,
+  children,
+}: {
+  className?: string
+  /** Every column the table can show; narrowed to the ones on screen after the first measure. */
+  colSpan: number
+  children: React.ReactNode
+}) {
+  const shown = React.useContext(ColumnsShown)
+  return (
+    <tr data-slot="table-full-row">
+      <td colSpan={shown ?? colSpan} className={cn("h-(--row-h) border-b border-border px-(--cell-px) py-1.5", className)}>
+        {children}
+      </td>
+    </tr>
+  )
+}
+
+/** The "nothing here" line. */
+function TableEmpty({ className, ...props }: React.ComponentProps<typeof TableFullRow>) {
+  return <TableFullRow className={cn("border-b-0 py-6 text-muted-foreground", className)} {...props} />
+}
+
+/** A group heading inside the body (a day, a policy group), full width. */
+function TableGroupRow({
+  className,
+  colSpan,
+  children,
+}: {
+  className?: string
+  colSpan: number
+  children: React.ReactNode
+}) {
+  const shown = React.useContext(ColumnsShown)
+  return (
+    <tr data-slot="table-group-row">
+      <th scope="colgroup" colSpan={shown ?? colSpan} className={cn("border-b border-border bg-surface px-(--cell-px) pt-4 pb-1.5 text-left text-meta font-semibold text-foreground", className)}>
+        {children}
+      </th>
+    </tr>
   )
 }
 
@@ -110,6 +329,10 @@ export {
   TableFooter,
   TableHead,
   TableRow,
+  TableRowHead,
   TableCell,
+  TableEmpty,
+  TableFullRow,
+  TableGroupRow,
   TableCaption,
 }
