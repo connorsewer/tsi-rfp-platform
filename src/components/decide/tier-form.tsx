@@ -48,7 +48,7 @@ export function TierForm({
     >
       <fieldset>
         <legend className={LEGEND}>Tier</legend>
-        <div className="grid gap-1.5 @min-[34rem]:grid-cols-3">
+        <div className="grid gap-1.5 @lg:grid-cols-3">
           {SUPPORT_TIER.map((t) => (
             <label key={t} className={choiceClass(tier === t)}>
               <input type="radio" name="tier_choice" value={t} checked={tier === t} onChange={() => setTier(t)} className={RADIO} />

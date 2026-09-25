@@ -310,8 +310,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const total = health.total;
 
   return (
-    <div data-bleed className="flex min-h-full flex-col">
-      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 max-sm:gap-4 max-sm:px-4">
+    <div data-bleed className="@container/library flex min-h-full flex-col">
+      <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 @max-xl:gap-4 @max-xl:px-4">
         <PageHeader
           title="Library"
           meta={
@@ -325,7 +325,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             <>
               {newEntry}
               {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
-              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "outline", className: "max-sm:hidden" })}>
+              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "outline", className: "@max-xl:hidden" })}>
                 <FileOutput aria-hidden className="size-3.5" />
                 <span className="@max-3xl:sr-only">Export CSV</span>
               </a>
@@ -357,7 +357,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   }}
                   className="h-9 pr-9 pl-8 text-body [&::-webkit-search-cancel-button]:hidden"
                 />
-                <kbd aria-hidden className="kbd absolute top-1/2 right-2.5 -translate-y-1/2 max-sm:hidden">
+                <kbd aria-hidden className="kbd absolute top-1/2 right-2.5 -translate-y-1/2 @max-xl:hidden">
                   /
                 </kbd>
               </div>
@@ -371,9 +371,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           <EmptyState variant="panel" title="The library is empty" body="Use Upload from Word above to bring in the answer library, or add entries one at a time with New entry." />
         </div>
       ) : (
-        <div className="grid flex-1 border-t border-border md:grid-cols-[184px_minmax(0,1fr)]">
+        <div className="grid flex-1 border-t border-border @2xl/library:grid-cols-[184px_minmax(0,1fr)]">
           <FacetColumn counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} />
-          <div className="@container min-w-0 md:border-l md:border-border">
+          <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
                 <span aria-live="polite" className="truncate font-semibold">
@@ -460,9 +460,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               <FacetSheet counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
-              <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-[36rem]:px-1.5">
+              <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-xl:px-1.5">
                 <Replace aria-hidden />
-                <span className="@max-[36rem]:hidden">Find and replace</span>
+                <span className="@max-xl:hidden">Find and replace</span>
               </Button>
             </div>
             )}
