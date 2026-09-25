@@ -33,6 +33,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
     .select({ id: workflow_events.related_object_id, actor: workflow_events.actor_id, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.answered")))
+    .orderBy(workflow_events.sequence)
     .all();
   const answeredBy = new Map(answeredEvents.map((e) => [e.id, e.actor] as const));
   // D-037: Jev's read of the reply rides on the same event.

@@ -216,6 +216,7 @@ export function addendaLog(db: Db, rfp_id: string): AddendumLogRow[] {
       .select({ id: workflow_events.related_object_id, by: workflow_events.actor_id, at: workflow_events.event_at })
       .from(workflow_events)
       .where(and(eq(workflow_events.event_type, "package_item.addendum_checked"), inArray(workflow_events.related_object_id, later.map((i) => i.package_item_id))))
+      .orderBy(workflow_events.sequence)
       .all()
       .map((e) => [e.id, { by: e.by, at: e.at }] as const),
   );

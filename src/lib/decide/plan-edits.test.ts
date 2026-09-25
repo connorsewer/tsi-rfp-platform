@@ -34,7 +34,7 @@ function setup() {
   return { db, rfp_id, planned, review, submission };
 }
 
-const eventsOf = (db: Db, type: string) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type as never)).all();
+const eventsOf = (db: Db, type: string) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type as never)).orderBy(workflow_events.sequence).all();
 const taskRow = (db: Db, task_id: string) => db.select().from(tasks).where(eq(tasks.task_id, task_id)).get();
 
 describe("plan days (AE-2)", () => {

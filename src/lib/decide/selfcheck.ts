@@ -78,7 +78,7 @@ async function realGateway(): Promise<AiGateway | null> {
 }
 
 function eventsSince(db: Db, rfp_id: string, sequence: number) {
-  return db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).all().filter((e) => e.sequence > sequence);
+  return db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(workflow_events.sequence).all().filter((e) => e.sequence > sequence);
 }
 
 function printEvents(db: Db, rfp_id: string, since: number, headline: string): number {
@@ -92,7 +92,7 @@ function printEvents(db: Db, rfp_id: string, since: number, headline: string): n
 }
 
 function lastSequence(db: Db, rfp_id: string): number {
-  const rows = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).all();
+  const rows = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).orderBy(workflow_events.sequence).all();
   return rows.length ? rows[rows.length - 1].sequence : 0;
 }
 

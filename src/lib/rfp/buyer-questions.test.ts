@@ -29,7 +29,7 @@ function seed() {
   return { db, rfp, reqs, draft, addendum };
 }
 
-const types = (db: ReturnType<typeof openDb>) => db.select({ t: S.workflow_events.event_type }).from(S.workflow_events).all().map((e) => e.t);
+const types = (db: ReturnType<typeof openDb>) => db.select({ t: S.workflow_events.event_type }).from(S.workflow_events).orderBy(S.workflow_events.sequence).all().map((e) => e.t);
 
 describe("buyer questions (D-102)", () => {
   it("writes, edits, sends and answers a question, with an event for each step", () => {

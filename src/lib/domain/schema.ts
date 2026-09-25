@@ -247,7 +247,7 @@ export const document_chunks = sqliteTable(
     text: text().notNull(),
     char_count: integer().notNull(),
   },
-  (t) => [index("document_chunks_item_idx").on(t.package_item_id, t.ordinal)],
+  (t) => [index("document_chunks_item_idx").on(t.package_item_id, t.ordinal), index("document_chunks_rfp_idx").on(t.rfp_id, t.package_item_id, t.ordinal)],
 );
 
 export const portal_checklists = sqliteTable("portal_checklists", {
@@ -319,7 +319,13 @@ export const ai_runs = sqliteTable(
     error: text(),
     generated_at: now().notNull(),
   },
-  (t) => [index("ai_runs_rfp_idx").on(t.rfp_id), index("ai_runs_provider_idx").on(t.provider)],
+  (t) => [
+    index("ai_runs_rfp_idx").on(t.rfp_id),
+    index("ai_runs_provider_idx").on(t.provider),
+    // The drafting page's cache key and the judge's stored-read lookup.
+    index("ai_runs_prompt_idx").on(t.prompt_hash, t.status, t.generated_at),
+    index("ai_runs_task_idx").on(t.task_id, t.status),
+  ],
 );
 
 /** Phase 1 of two-phase retrieval: the frozen source set the drafter sees. */
@@ -654,7 +660,7 @@ export const verification_ledger = sqliteTable("verification_ledger", {
   actor_id: text().notNull(),
   note: text(),
   at: now().notNull(),
-});
+}, (t) => [index("verification_ledger_item_idx").on(t.content_item_id, t.at)]);
 
 /** Canonical-facts registry rows plus the demo overlay (D1, D3). */
 export const facts_registry = sqliteTable("facts_registry", {
@@ -1057,7 +1063,14 @@ export const workflow_events = sqliteTable(
     related_object_id: text(),
     metadata: json<Record<string, unknown>>().notNull().default({}),
   },
-  (t) => [index("workflow_events_rfp_idx").on(t.rfp_id, t.sequence)],
+  (t) => [
+    index("workflow_events_rfp_idx").on(t.rfp_id, t.sequence),
+    // About 40 queries filter events by type and object, by actor, by intake event or by run.
+    index("workflow_events_type_object_idx").on(t.event_type, t.related_object_id),
+    index("workflow_events_actor_idx").on(t.actor_id, t.event_at),
+    index("workflow_events_intake_idx").on(t.intake_event_id, t.event_type),
+    index("workflow_events_correlation_idx").on(t.correlation_id),
+  ],
 );
 
 // ------------------------------------------------------------ jobs, settings
@@ -1084,7 +1097,7 @@ export const jobs = sqliteTable(
     run_after: text(),
     heartbeat_at: text(),
   },
-  (t) => [index("jobs_status_idx").on(t.status, t.created_at)],
+  (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
 );
 
 /** Key-value settings: provider per tier, model ids, price table. Keys never store secrets. */
