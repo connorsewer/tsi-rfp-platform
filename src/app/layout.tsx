@@ -11,6 +11,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
+import { PolicyProvider } from "@/components/policy/policy-provider";
+import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { me, myActs, myViewer, READ_ONLY } from "@/lib/shell/me";
@@ -72,20 +74,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <NuqsAdapter>
-          <TooltipProvider>
-            <Suspense>
-              <AppShell
-                rail={{ actorName: name, account }}
-                initialState={shell}
-                initialCollapsed={collapsed}
-                initialDensity={density}
-                initialEvidenceWidth={evidenceWidth}
-                topBar={<TopBar staging={isStagingCopy()} />}
-              >
-                {children}
-              </AppShell>
-            </Suspense>
-          </TooltipProvider>
+          <PolicyProvider values={clientPolicy()}>
+            <TooltipProvider>
+              <Suspense>
+                <AppShell
+                  rail={{ actorName: name, account }}
+                  initialState={shell}
+                  initialCollapsed={collapsed}
+                  initialDensity={density}
+                  initialEvidenceWidth={evidenceWidth}
+                  topBar={<TopBar staging={isStagingCopy()} />}
+                >
+                  {children}
+                </AppShell>
+              </Suspense>
+            </TooltipProvider>
+          </PolicyProvider>
         </NuqsAdapter>
         <AdminPrompt />
         {signInOn() && who.role === "viewer" && <ReadOnlyNotice message={READ_ONLY} />}

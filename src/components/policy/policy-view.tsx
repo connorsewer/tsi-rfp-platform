@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { PageHeader } from "@/components/tsi/page-header";
 import { SettingsNav } from "@/components/shell/settings-nav";
 import { PendingApproval } from "@/components/tsi/pending-approval";
+import { PolicyDecision, type PolicyActs } from "./policy-decision";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableFullRow, TableGroupRow, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import { GROUP_LABEL, type PolicyViewRow } from "@/lib/policy/policy-view";
@@ -17,10 +18,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * docs/ui/pages/policy.md (WO-UI-29). Every policy value the app runs on, grouped by its first
- * path segment, each naming who must approve it. Read-only: approval is a code change
- * (AGENTS.md rule 9). A row's id is its path, so `/policy#decision.decision_sla_hours` lands on it.
+ * path segment, each naming who must approve it. A super admin approves or changes a value
+ * under its open row (D-090). A row's id is its path, so `/policy#decision.decision_sla_hours` lands on it.
  */
-export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
+export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: PolicyActs | null }) {
   const [p, setP] = useQueryStates({ group: parseAsString, approver: parseAsString, q: parseAsString }, { history: "replace" });
   const [cursor, setCursor] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -172,6 +173,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                           </TableRowHead>
                           <TableCell top className="tabular-nums">
                             {r.value}
+                            {r.proposed && <span className="block text-meta text-muted-foreground">Proposed {r.proposed}</span>}
                           </TableCell>
                           <TableCell top hide="2xl">
                             {allPending ? (
@@ -179,7 +181,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                             ) : r.status === "pending_approval" ? (
                               <PendingApproval approver={r.approver} href={`/policy#${r.path}`} title={r.note || undefined} />
                             ) : (
-                              <span className="text-meta">Approved by {r.approver}</span>
+                              <span className="text-meta">Approved by {r.approved?.by ?? r.approver}</span>
                             )}
                           </TableCell>
                           <TableCell top hide="4xl" className="text-muted-foreground">
@@ -203,6 +205,7 @@ export function PolicyView({ rows }: { rows: PolicyViewRow[] }) {
                                     {r.path}
                                   </span>
                                 </p>
+                                {edit && <PolicyDecision row={r} acts={edit} />}
                               </div>
                           </TableFullRow>
                         )}

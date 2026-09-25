@@ -1,0 +1,152 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { withAdmin } from "@/components/shell/admin-prompt";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { monthDay } from "@/lib/format/date";
+import type { PolicyViewRow } from "@/lib/policy/policy-view";
+import type { PolicyEditor } from "@/lib/policy/values";
+
+/**
+ * D-090. Under an open policy row, for a super admin: approve the value as it is, or change it
+ * (which approves the new value), or put the code's proposal back. Lists change in code.
+ */
+type Result = { ok: boolean; message: string; admin?: true };
+export interface PolicyActs {
+  editors: Record<string, PolicyEditor>;
+  approve: (path: string, note: string | null) => Promise<Result>;
+  change: (path: string, value: unknown, note: string | null) => Promise<Result>;
+  reset: (path: string) => Promise<Result>;
+}
+
+const label = (k: string) => {
+  const w = k.replace(/_/g, " ");
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject" };
+
+export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: PolicyActs }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const editor = acts.editors[row.path] ?? null;
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [note, setNote] = useState("");
+
+  const run = (act: () => Promise<Result>, after?: () => void) =>
+    start(async () => {
+      const r = await withAdmin(act)();
+      if (!r.ok) return void toast.error(r.message);
+      toast(r.message);
+      after?.();
+      router.refresh();
+    });
+
+  const openEditor = () => {
+    const raw = row.raw;
+    setDraft(
+      editor?.kind === "map"
+        ? Object.fromEntries(editor.keys.map((k) => [k, String((raw as Record<string, number>)[k] ?? "")]))
+        : { value: String(raw ?? "") },
+    );
+    setNote("");
+    setEditing(true);
+  };
+
+  const valueOf = (): unknown => {
+    if (!editor) return row.raw;
+    if (editor.kind === "choice") return draft.value;
+    if (editor.kind === "number") return draft.value.trim() === "" ? NaN : Number(draft.value);
+    return Object.fromEntries(editor.keys.map((k) => [k, (draft[k] ?? "").trim() === "" ? NaN : Number(draft[k])]));
+  };
+
+  if (editing && editor) {
+    const number = (key: string, name: string) => (
+      <label key={key} className="flex items-center gap-2">
+        <span className="w-28 shrink-0 text-muted-foreground">{name}</span>
+        <Input
+          type="number"
+          inputMode="decimal"
+          min={editor.kind === "choice" ? undefined : editor.min}
+          max={editor.kind === "choice" ? undefined : editor.max}
+          step={editor.kind === "choice" ? undefined : editor.step}
+          value={draft[key] ?? ""}
+          onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
+          className="h-7 w-32 tabular-nums"
+          autoFocus={key === (editor.kind === "map" ? editor.keys[0] : "value")}
+        />
+      </label>
+    );
+    return (
+      <form
+        className="flex flex-col gap-2 pt-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(() => acts.change(row.path, valueOf(), note.trim() || null), () => setEditing(false));
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            setEditing(false);
+          }
+        }}
+      >
+        {editor.kind === "choice" ? (
+          <label className="flex items-center gap-2">
+            <span className="w-28 shrink-0 text-muted-foreground">Value</span>
+            <ChoiceSelect value={draft.value} onValueChange={(v) => setDraft({ value: String(v) })} options={editor.options.map((o) => ({ value: o, label: CHOICE_LABEL[o] ?? label(o) }))} />
+          </label>
+        ) : editor.kind === "number" ? (
+          number("value", "Value")
+        ) : (
+          editor.keys.map((k) => number(k, label(k)))
+        )}
+        <label className="flex items-center gap-2">
+          <span className="w-28 shrink-0 text-muted-foreground">Why</span>
+          <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" maxLength={500} className="h-7 max-w-80" />
+        </label>
+        <div className="flex items-center gap-2 pt-1">
+          <Button type="submit" size="sm" disabled={pending}>
+            {pending && <Spinner />}
+            Save and approve
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+      {row.approved ? (
+        <p className="text-meta text-muted-foreground">
+          Approved by {row.approved.by}
+          {row.approved.at && `, ${monthDay(row.approved.at)}`}.{row.approved.note && ` ${row.approved.note}`}
+        </p>
+      ) : (
+        <Button size="xs" variant="outline" disabled={pending} onClick={() => run(() => acts.approve(row.path, null))}>
+          {pending && <Spinner />}
+          Approve {row.value}
+        </Button>
+      )}
+      {editor && (
+        <Button size="xs" variant="ghost" disabled={pending} onClick={openEditor}>
+          Change
+        </Button>
+      )}
+      {row.approved && (
+        <Button size="xs" variant="ghost" disabled={pending} onClick={() => run(() => acts.reset(row.path))}>
+          Back to proposal
+        </Button>
+      )}
+      {!editor && <span className="text-meta text-tertiary">Lists change in code.</span>}
+    </div>
+  );
+}

@@ -4,7 +4,7 @@ import { rovingKeys } from "@/components/tsi/roving";
 import { Copy } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { formatDateTime } from "@/components/rfp/dates";
-import { policy } from "@/config/policy";
+import { usePolicy } from "@/components/policy/policy-provider";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +50,7 @@ export function ReviewLinkForm({
   create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result>;
 }) {
   const [reviewer, setReviewer] = useState("");
+  const linkDays = usePolicy("review_link_expiry_days").value;
   const [ask, setAsk] = useState("");
   const [due, setDue] = useState("");
   const [missing, setMissing] = useState(false);
@@ -141,7 +142,7 @@ export function ReviewLinkForm({
           })}
         </div>
         <p className="text-meta text-muted-foreground">
-          {due ? `Due ${dayWords(due)}. ` : ""}The link stops working after {policy.sme.review_link_expiry_days.value} days.
+          {due ? `Due ${dayWords(due)}. ` : ""}The link stops working after {linkDays} days.
         </p>
       </fieldset>
       {result && !result.ok && (

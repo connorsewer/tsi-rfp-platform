@@ -543,6 +543,14 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Entra later.** Signing in with TSI accounts (Nikki ask A2) only replaces how a person proves who they are; accounts, roles and sessions stay.
 - Migration 0014 (`accounts`, `sessions`). Events `account.invited`, `account.activated`, `account.role_changed`, `account.turned_off`, `account.signed_out_everywhere`. `lib/auth/accounts.ts`, `lib/shell/me.ts`, `app/sign-in`, `app/welcome/[token]`, `components/people/sign-in-cell.tsx`.
 
+## D-090 · 2026-09-25 · A super admin approves or changes a policy value on /policy (audit C-04 / D7, Connor after the demo)
+- **Why.** Every value in `src/config/policy.ts` was a proposal shown as pending approval, and approving one meant a code change. Nikki approves most of them; Connor held editing until after the demo and limited it to super admins.
+- **Shape.** Opening a row on /policy shows Approve (the value as it is) and Change (a new value, approved by whoever saves it, with an optional reason). Back to proposal removes the decision. Lists (task types, blocked claims, complexity levels) are approved here but still change in code. A changed row shows the code's proposal under the value.
+- **Where it lives.** A `policy_values` row per decided path (migration 0015). `lib/policy/values.ts` lays the rows over the shared `policy` object when the app opens its database and again on each save, so every reader keeps reading `policy.x.y.value`. Client components read the few values they show through `usePolicy()`, which the layout fills from the server. Environment overrides readers already honour still win.
+- **Who.** `superAdmin()`. With sign-in off, the controls show only when `ADMIN_PASSWORD` is set, so the shared site password alone never offers them.
+- **Markers.** A "pending approval" marker elsewhere (Settings spend, the decision SLA, the effort cap, service tiers, SME due days) disappears once its value is approved.
+- Events `policy.approved`, `policy.changed` (both sides kept), `policy.reset`. `lib/policy/values.ts`, `lib/policy/client-values.ts`, `components/policy/policy-decision.tsx`, `components/policy/policy-provider.tsx`, `app/policy/actions.ts`.
+
 ## D-104 · 2026-09-25 · Merges go to a staging copy; the live site moves only on Promote to live (post-demo item D11)
 - **Why.** Every merge to `main` restarted the live site for about a minute, mid-use. Connor asked for the post-demo work to be built, D11 among it.
 - **Shape.** `main` deploys a Railway `staging` environment with its own volume, database, password and spend ceiling. The live site deploys a `production` branch. `.github/workflows/promote.yml` fast-forwards `production` to a green commit on `main`, by hand from Actions. Threads keep merging to `main` as before.

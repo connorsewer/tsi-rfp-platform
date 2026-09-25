@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { typingIn } from "@/components/library/keys";
 import { formatDateTime } from "@/components/rfp/dates";
-import { policy } from "@/config/policy";
+import { usePolicy } from "@/components/policy/policy-provider";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -82,6 +82,7 @@ function SendSheet({
 }) {
   // Audit W-15: by default each entry goes to its own owner, one link per owner, with a note from the citing questions.
   const [reviewer, setReviewer] = useState(OWNERS);
+  const linkDays = usePolicy("review_link_expiry_days").value;
   const [fallback, setFallback] = useState("");
   const [due, setDue] = useState("");
   const [note, setNote] = useState(() => defaultNote(items));
@@ -236,7 +237,7 @@ function SendSheet({
                 Due <span className="font-normal text-muted-foreground">(optional)</span>
               </span>
               <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
-              <span className="text-meta font-normal text-muted-foreground">Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
+              <span className="text-meta font-normal text-muted-foreground">Links stop working after {linkDays} days.</span>
             </label>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               What should they check?

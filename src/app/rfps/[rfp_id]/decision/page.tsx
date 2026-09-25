@@ -245,7 +245,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               rfpId={rfp_id}
               actorId={signed.actorId}
               defaultCapHours={policy.decision.pre_decision_effort_cap_hours.value}
-              capApprover={policy.decision.pre_decision_effort_cap_hours.approver}
+              capApprover={policy.decision.pre_decision_effort_cap_hours.status === "pending_approval" ? policy.decision.pre_decision_effort_cap_hours.approver : null}
               permitted={policy.decision.pre_decision_permitted_task_types.value}
               prohibited={policy.decision.pre_decision_prohibited_task_types.value}
               submit={submitPreDecisionAuthorization}
@@ -292,7 +292,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
             </Section>
 
-            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
+            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={sla.status === "pending_approval" ? <PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" /> : undefined}>
               <p className="text-table">
                 {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
@@ -418,7 +418,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   ))}
                 </div>
                 <p className="mt-2 flex items-center gap-2 text-meta text-muted-foreground">
-                  Service packages are the vault&rsquo;s proposed set. <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />
+                  Service packages are the vault&rsquo;s proposed set.{" "}
+                  {policy.tiers.white_glove_min_annual_value_usd.status === "pending_approval" && <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />}
                 </p>
               </details>
             </Section>
