@@ -124,7 +124,7 @@ describe("undo a bulk change", () => {
 
 describe("bulk send for review", () => {
   it("makes one packet link whose entries each open their own review, and refuses more than a link carries", async () => {
-    const { createReviewPacket, packetEntries, PACKET_MAX } = await import("./recheck-packets");
+    const { createReviewPacket, packetChildToken, packetEntries, PACKET_MAX } = await import("./recheck-packets");
     const { db, a, b, dani } = seed();
     const r = createReviewPacket(db, { content_item_ids: [a, b], reviewer_person_id: dani, requested_by: NIKKI, ask: (i, n) => `Check these. It is ${i} of ${n} in this review.` });
     if (!r.ok) throw new Error(r.message);
@@ -134,6 +134,10 @@ describe("bulk send for review", () => {
       [2, "Encryption at rest"],
     ]);
     expect(list[1].link.state === "open" && list[1].link.request.requested_action).toBe("Check these. It is 2 of 2 in this review.");
+    // D-125: each entry's link is derived from the packet, but holds nothing of it or of its sibling.
+    expect(list.map((e) => e.token)).toEqual([packetChildToken(r.token, 1), packetChildToken(r.token, 2)]);
+    expect(list.every((e) => !e.token.includes(r.token) && !e.token.includes("."))).toBe(true);
+    expect(packetEntries(db, list[0].token)).toEqual([]);
     const tooMany = Array.from({ length: PACKET_MAX + 1 }, () => a).map((_, i) => `${a}-${i}`);
     expect(createReviewPacket(db, { content_item_ids: tooMany, reviewer_person_id: dani, requested_by: NIKKI, ask: () => "x" })).toMatchObject({ ok: false, message: /up to 50/ });
   });
