@@ -9,7 +9,7 @@ import { Tag } from "@/components/tsi/state-pill";
 import { LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
-import { daysUntil, formatDeadlineTime, isPast } from "./dates";
+import { daysUntil, formatDeadlineTime, isPast, tsiDeadlineTime } from "./dates";
 import { label } from "./labels";
 
 function Fact({ term, children, className }: { term: string; children: React.ReactNode; className?: string }) {
@@ -63,6 +63,7 @@ export function RfpHeader({
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
   const owner = rfp.opportunity_owner_id ? actorName(rfp.opportunity_owner_id, names) : null;
   const due = countdown(rfp.submission_deadline, rfp.submission_timezone);
+  const tsiAt = tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource);
   return (
     <div className="flex flex-col gap-1 px-4 pt-4 pb-3 @xl:px-6">
       <div className="flex min-w-0 items-center gap-x-3 @max-xl:flex-wrap @max-xl:gap-y-1.5">
@@ -114,6 +115,7 @@ export function RfpHeader({
           {rfp.submission_deadline ? (
             <span className="tabular-nums">
               <span className="font-semibold text-foreground">{formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}</span>
+              {tsiAt && <span className="text-muted-foreground"> ({tsiAt})</span>}
               {due && <span className="text-muted-foreground"> · {due}</span>}
             </span>
           ) : (

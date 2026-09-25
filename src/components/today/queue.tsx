@@ -63,7 +63,7 @@ export function QueueHead({ dateLine, view, counts, facets, facet, mine }: { dat
                 aria-current={on ? "page" : undefined}
                 className={cn(
                   "inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-meta whitespace-nowrap outline-none transition-colors duration-(--dur-1) ease-out-ui focus-visible:focus-ring",
-                  on ? "border-border-strong bg-surface font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                  on ? "border-border-strong bg-surface font-medium text-foreground" : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground",
                 )}
               >
                 <span className="truncate">{f.label}</span>
