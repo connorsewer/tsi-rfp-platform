@@ -19,6 +19,8 @@ import { coverageSentence, latestCoverage, readCoverage } from "@/lib/library/co
 import { addendaToCheck, readAddendumChanges } from "@/lib/ingest/addendum-impact";
 import { readAddendumRequirements } from "@/lib/ingest/addendum-requirements";
 import { startBuyerSuggestions } from "@/lib/rfp/buyer-suggestions";
+import { readAddendumAnswers } from "@/lib/rfp/addendum-answers";
+import { addendaLog } from "@/lib/rfp/buyer-questions";
 
 /**
  * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
@@ -93,7 +95,9 @@ const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
     const read = await readAddendumChanges(db, gateway, rfp_id, correlation_id).catch(() => 0);
     // D-130: and for questions it adds. One fast read per file, once.
     const readForNew = await readAddendumRequirements(db, gateway, rfp_id, addendaToCheck(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
-    return `Inventory done: ${count(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${count(read, "addendum passage")} against the questions` : ""}${readForNew ? `; ${count(readForNew, "addendum")} read for new questions` : ""}.`;
+    // AG-14: and for the buyer's answers, which wait on The RFP › Q&A for a person to record.
+    const readForAnswers = await readAddendumAnswers(db, gateway, rfp_id, addendaLog(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
+    return `Inventory done: ${count(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${count(read, "addendum passage")} against the questions` : ""}${readForNew ? `; ${count(readForNew, "addendum")} read for new questions` : ""}${readForAnswers ? `; ${count(readForAnswers, "addendum")} read for the buyer's answers` : ""}.`;
   },
   coverage: async (db, gateway, rfp_id, correlation_id) => coverageSentence(await readCoverage(db, gateway, rfp_id, correlation_id)),
   decision_package: async (db, gateway, rfp_id, correlation_id) => {

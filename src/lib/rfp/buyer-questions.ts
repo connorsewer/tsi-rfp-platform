@@ -70,7 +70,7 @@ function event(db: Db, q: BuyerQuestion, type: "drafted" | "edited" | "sent" | "
 }
 
 /** Write a question for the buyer. It stays a draft until a person sends it and says so. */
-export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: string | null; text: string; actor_id: string; suggestion?: string }): Result {
+export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: string | null; text: string; actor_id: string; suggestion?: string; addendum_answer?: string }): Result {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "A question for the buyer needs a named person." };
   const text = clean(input.text);
@@ -82,7 +82,7 @@ export function askBuyer(db: Db, input: { rfp_id: string; requirement_id?: strin
     return { ok: false, message: "That question isn't on this RFP." };
   const row = db.insert(buyer_questions).values({ rfp_id: input.rfp_id, requirement_id, question_text: text, asked_by: actor_id }).returning().get();
   // D-120: a kept suggestion names itself, so it leaves the suggested list.
-  event(db, row, "drafted", actor_id, null, `buyer-q-${row.buyer_question_id}`, input.suggestion ? { suggestion: input.suggestion } : {});
+  event(db, row, "drafted", actor_id, null, `buyer-q-${row.buyer_question_id}`, { ...(input.suggestion ? { suggestion: input.suggestion } : {}), ...(input.addendum_answer ? { addendum_answer: input.addendum_answer } : {}) });
   return { ok: true, message: "Question saved to The RFP › Q&A, ready to send with the others.", id: row.buyer_question_id };
 }
 
@@ -127,7 +127,7 @@ export function markBuyerQuestionsSent(db: Db, input: { rfp_id: string; ids: str
  */
 export function recordBuyerAnswer(
   db: Db,
-  input: { rfp_id: string; id: string; answer: string; package_item_id?: string | null; send_back?: boolean; actor_id: string },
+  input: { rfp_id: string; id: string; answer: string; package_item_id?: string | null; send_back?: boolean; actor_id: string; addendum_answer?: { key: string; locator: string | null; quote: string } },
 ): Result {
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "Recording an answer needs a named person." };
@@ -159,7 +159,7 @@ export function recordBuyerAnswer(
       sent = sendBack(db, { response_item_id: draft.response_item_id, actor_id, reason: `The buyer answered a question about this${where}: “${answer.slice(0, 240)}${answer.length > 240 ? "…" : ""}” Read the answer against it before approving.` }).ok;
     }
   }
-  event(db, row, "answered", actor_id, q.status, correlation_id, { source: file ? (file.original_filename ?? file.normalized_display_name) : null, sent_back: sent });
+  event(db, row, "answered", actor_id, q.status, correlation_id, { source: file ? (file.original_filename ?? file.normalized_display_name) : null, sent_back: sent, ...(input.addendum_answer ? { addendum_answer: input.addendum_answer.key, locator: input.addendum_answer.locator, quote: input.addendum_answer.quote } : {}) });
   return { ok: true, message: sent ? "Answer recorded, and the drafted answer went back for another look." : "Answer recorded." };
 }
 
