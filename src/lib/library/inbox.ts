@@ -17,6 +17,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/signals";
 import { actorName } from "@/lib/shell/people";
 import { createContentItem, editContentItem } from "./edit";
+import { editProposals, lastEditSweep } from "./edit-proposals";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an SME
@@ -95,7 +96,8 @@ export function issuerNamedIn(issuer: string, text: string): string | null {
   return words.some((w) => lower.includes(` ${w} `)) ? issuer : null;
 }
 
-function decidedIds(db: Db): Set<string> {
+/** Candidate ids a person already decided: added, used for an update, or dismissed. Edit proposals (AI plan 4.3) share them. */
+export function decidedIds(db: Db): Set<string> {
   const rows = db
     .select({ c: sql<string>`json_extract(${workflow_events.metadata}, '$.candidate')` })
     .from(workflow_events)
@@ -357,19 +359,21 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
   return { read, failed, left: Math.max(0, todo.length - slice.length) + failed };
 }
 
-const counted = new WeakMap<Db, { sequence: number; n: number }>();
+const counted = new WeakMap<Db, { key: string; n: number }>();
 
 /**
  * The rail's Inbox count. Every write that can change the inbox (an approval, an SME answer,
  * a library edit or import, a decision here) appends a workflow event, so the count is kept
- * until the event log moves on instead of re-matching every answer on every page.
+ * until the event log moves on instead of re-matching every answer on every page. AI plan 4.3:
+ * repeated edits count too; a new sweep or a new day (a proposal can lapse) reads them again.
  */
-export function inboxCount(db: Db): number {
+export function inboxCount(db: Db, now: Date = new Date()): number {
   const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
+  const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${now.toISOString().slice(0, 10)}`;
   const hit = counted.get(db);
-  if (hit && hit.sequence === sequence) return hit.n;
-  const n = libraryInbox(db).open.length;
-  counted.set(db, { sequence, n });
+  if (hit && hit.key === key) return hit.n;
+  const n = libraryInbox(db).open.length + editProposals(db, now).proposals.length;
+  counted.set(db, { key, n });
   return n;
 }
 
