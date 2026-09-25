@@ -1,9 +1,9 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
 import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
-import { currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
+import { closedRefusal, currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
 import { personNote, revisionNotes } from "@/lib/draft/revise";
 import { confirmField } from "@/lib/extract/confirm";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
@@ -14,7 +14,7 @@ import { assignQuestionOwners } from "@/lib/write/owners";
 import { define, untrusted, type Op } from "./ops";
 import { agentSpendToday } from "./spend";
 import { fileRequest, requestsFor } from "./requests";
-import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
+import { AGENT_REQUEST_KIND, type SME_QUESTION_STATUS } from "@/lib/domain/enums";
 
 /**
  * Work and propose ops (agent phase 1). Each wraps the same library function the app's own
@@ -23,6 +23,15 @@ import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
  */
 
 const dryRun = z.boolean().optional().describe("Say what would happen without doing it.");
+
+/** A reply is recorded only on a question a person approved and sent: it is awaiting the expert, or overdue. */
+const TAKES_A_REPLY: ReadonlySet<(typeof SME_QUESTION_STATUS)[number]> = new Set(["approved_for_dispatch", "awaiting_response", "overdue"]);
+
+/**
+ * How an agent's own write is logged: not as a person, and under the call's correlation id. The
+ * agent kind is "integration", as for the requests it files (./requests.ts); ACTOR_TYPE has no "agent".
+ */
+const asAgent = (correlation_id: string) => ({ actor_type: "integration" as const, correlation_id });
 
 function requirementRow(db: Parameters<Op["run"]>[0]["db"], requirement_id: string) {
   return db.select().from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
@@ -188,7 +197,7 @@ export const PROPOSE_OPS: Op[] = [
       "Writes a new version of an answer; the old one stays. An approved answer goes back to review. Pass base_version so an edit made on stale text is refused.",
     kind: "propose",
     input: { response_item_id: z.string(), text: z.string().min(1), base_version: z.number().int().optional(), dry_run: dryRun },
-    run: ({ db, gateway, agent }, { response_item_id, text, base_version, dry_run }) => {
+    run: ({ db, gateway, agent, correlation_id }, { response_item_id, text, base_version, dry_run }) => {
       const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
       if (!item) return { error: `No answer ${response_item_id}.` };
       const latest = currentDraft(db, item.requirement_id);
@@ -196,7 +205,7 @@ export const PROPOSE_OPS: Op[] = [
         return { error: `The answer is at version ${latest.version} now, not ${base_version}. Read it again with get_answer.` };
       }
       if (dry_run) return { would: "edit", from_version: item.version, status_after: item.status === "approved" ? "back to review" : item.status };
-      const r = editResponse(db, { response_item_id, response_text: text, actor_id: agent.actor_id });
+      const r = editResponse(db, { response_item_id, response_text: text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
       // AI plan phase 1: an agent's words are checked like a person's, in the background.
       if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
       return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
@@ -208,11 +217,13 @@ export const PROPOSE_OPS: Op[] = [
     description: "Writes an answer to a question that has no draft, as its first version. It waits for a person to approve it.",
     kind: "propose",
     input: { requirement_id: z.string(), text: z.string().min(1), dry_run: dryRun },
-    run: ({ db, gateway, agent }, { requirement_id, text, dry_run }) => {
+    run: ({ db, gateway, agent, correlation_id }, { requirement_id, text, dry_run }) => {
       const req = requirementRow(db, requirement_id);
       if (!req) return { error: `No question ${requirement_id}.` };
+      const closed = closedRefusal(db, req.rfp_id, "written");
+      if (closed) return { error: closed };
       if (dry_run) return { would: "write", requirement_id, existing_version: currentDraft(db, requirement_id)?.version ?? null };
-      const r = writeResponse(db, { rfp_id: req.rfp_id, requirement_id, response_text: text, actor_id: agent.actor_id });
+      const r = writeResponse(db, { rfp_id: req.rfp_id, requirement_id, response_text: text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
       if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
       return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
     },
@@ -223,11 +234,15 @@ export const PROPOSE_OPS: Op[] = [
     description: "Records what a subject expert answered to an approved question, so the answer can be redrafted from it.",
     kind: "propose",
     input: { sme_question_id: z.string(), answer_text: z.string().min(1), dry_run: dryRun },
-    run: ({ db, agent }, { sme_question_id, answer_text, dry_run }) => {
+    run: ({ db, agent, correlation_id }, { sme_question_id, answer_text, dry_run }) => {
       const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
       if (!q) return { error: `No SME question ${sme_question_id}.` };
+      const closed = closedRefusal(db, q.rfp_id, "recorded");
+      if (closed) return { error: closed };
+      if (q.status === "answered" || q.answer_text?.trim()) return { error: "This question already has the expert's reply. It isn't overwritten." };
+      if (!TAKES_A_REPLY.has(q.status)) return { error: `This question is ${q.status.replace(/_/g, " ")}. Only a question a person approved and sent can take a reply.` };
       if (dry_run) return { would: "record_reply", status_before: q.status };
-      const r = recordAnswer(db, { sme_question_id, answer_text, actor_id: agent.actor_id });
+      const r = recordAnswer(db, { sme_question_id, answer_text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
       return r.ok ? { sme_question_id, status: r.question.status } : { error: r.error };
     },
   }),
@@ -237,9 +252,9 @@ export const PROPOSE_OPS: Op[] = [
     description: "Assigns questions on an RFP to a person in the roster, or clears the owner with owner_id null.",
     kind: "propose",
     input: { rfp_id: z.string(), requirement_ids: z.array(z.string()).min(1), owner_id: z.string().nullable(), dry_run: dryRun },
-    run: ({ db, agent }, { rfp_id, requirement_ids, owner_id, dry_run }) => {
+    run: ({ db, agent, correlation_id }, { rfp_id, requirement_ids, owner_id, dry_run }) => {
       if (dry_run) return { would: "assign", questions: requirement_ids.length, owner_id };
-      return assignQuestionOwners(db, { rfp_id, scope: { kind: "questions", requirement_ids }, owner_id, actor_id: agent.actor_id, reason: `Set by ${agent.actor_id} for ${agent.on_behalf_of}` });
+      return assignQuestionOwners(db, { rfp_id, scope: { kind: "questions", requirement_ids }, owner_id, actor_id: agent.actor_id, reason: `Set by ${agent.actor_id} for ${agent.on_behalf_of}`, ...asAgent(correlation_id) });
     },
   }),
   define({
@@ -249,11 +264,14 @@ export const PROPOSE_OPS: Op[] = [
       "Settles a field extraction left missing, ambiguous or conflicting (see list_open_fields). A date the schedule hangs on must read as a date. The change is recorded against the agent.",
     kind: "propose",
     input: { extracted_field_id: z.string(), value: z.string().min(1), dry_run: dryRun },
-    run: ({ db, agent }, { extracted_field_id, value, dry_run }) => {
+    run: ({ db, agent, correlation_id }, { extracted_field_id, value, dry_run }) => {
       const f = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, extracted_field_id)).get();
       if (!f) return { error: `No field ${extracted_field_id}.` };
+      const closed = closedRefusal(db, f.rfp_id, "confirmed");
+      if (closed) return { error: closed };
+      if (f.status === "human_confirmed") return { error: `${f.field_name} is already confirmed, by ${f.confirmed_by ?? "a person"}. Only a missing, ambiguous or conflicting field is settled here.` };
       if (dry_run) return { would: "confirm", field: f.field_name, from: untrusted(f.extracted_value), to: value };
-      return confirmField(db, { extracted_field_id, human_value: value, confirmed_by: agent.actor_id });
+      return confirmField(db, { extracted_field_id, human_value: value, confirmed_by: agent.actor_id, ...asAgent(correlation_id) });
     },
   }),
 ];
@@ -273,6 +291,12 @@ export const ASK_OPS: Op[] = [
       object_ids: z.array(z.string()).max(100).optional().describe("Answers (response_item_id) or library entries (content_item_id) the ask is about."),
     },
     run: ({ db, agent }, input) => {
+      // The RFP named, and for approvals the RFPs the answers are on.
+      const answers = input.kind === "approve_answers" && input.object_ids?.length ? db.select({ rfp_id: response_items.rfp_id }).from(response_items).where(inArray(response_items.response_item_id, input.object_ids)).all() : [];
+      for (const rfp_id of new Set([...(input.rfp_id ? [input.rfp_id] : []), ...answers.map((a) => a.rfp_id)])) {
+        const closed = closedRefusal(db, rfp_id, "asked");
+        if (closed) return { error: closed };
+      }
       const r = fileRequest(db, { ...input, agent_name: agent.name, on_behalf_of: agent.on_behalf_of });
       return r.ok ? { request_id: r.request.request_id, status: r.request.status, open_in_app: r.open_in_app } : { error: r.error };
     },

@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
-import { agent_requests, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { agent_requests, content_items, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { checkedVersions } from "@/lib/governance/run";
 import { approveResponse } from "@/lib/review/states";
 import { notPractice } from "@/lib/tour/practice-scope";
@@ -104,6 +104,10 @@ export function fileRequest(db: Db, input: FileRequestInput): FileRequestResult 
     const found = db.select({ id: response_items.response_item_id, rfp_id: response_items.rfp_id }).from(response_items).where(and(inArray(response_items.response_item_id, object_ids), notPractice(response_items.rfp_id))).all();
     if (found.length !== object_ids.length) return { ok: false, error: "Some of those answers don't exist." };
     if (input.rfp_id && found.some((f) => f.rfp_id !== input.rfp_id)) return { ok: false, error: "Every answer must belong to that RFP." };
+  }
+  if (input.kind === "promote_to_trusted" && object_ids.length) {
+    const found = db.select({ id: content_items.content_item_id }).from(content_items).where(inArray(content_items.content_item_id, object_ids)).all();
+    if (found.length !== object_ids.length) return { ok: false, error: "Some of those library entries don't exist." };
   }
   const row = db
     .insert(agent_requests)

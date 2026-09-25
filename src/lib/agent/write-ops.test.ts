@@ -8,6 +8,10 @@ import { runDetached } from "@/lib/extract/jobs";
 import { agentForKey, createAgentKey } from "./keys";
 import { MAX_OPEN_REQUESTS_PER_AGENT } from "./requests";
 import { localAgent, runOp } from "./registry";
+import { editResponse, writeResponse } from "@/lib/review/states";
+import { assignQuestionOwners } from "@/lib/write/owners";
+import { recordAnswer } from "@/lib/review/sme";
+import { confirmField } from "@/lib/extract/confirm";
 
 /**
  * The agent ops that change data (write_answer, record_sme_reply, confirm_field, ask_person) or
@@ -515,5 +519,190 @@ describe("ask_person", () => {
     const agent = proposeAndAskKey(db);
     expect(await runOp({ db, gateway: wire.gateway, agent }, "ask_person", { kind: "other", summary: "Please look at this" })).toMatchObject({ status: "open" });
     expect(db.select().from(S.agent_requests).get()).toMatchObject({ agent_name: "connor-claude", on_behalf_of: "nikki.parker" });
+  });
+});
+
+describe("agent writes on a closed RFP, a settled question and a confirmed field", () => {
+  function closed() {
+    const s = seed("lost_closed");
+    const q = s.question(s.rfp.rfp_id, 1);
+    return { ...s, q };
+  }
+
+  it("write_answer refuses a closed RFP, dry run too, the way draft_answer does; a person's write is unchanged", async () => {
+    const { db, ctx, rfp, q } = closed();
+    const error = "This RFP is lost closed. Nothing more is written for it.";
+    expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Late." })).toEqual({ error });
+    expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Late.", dry_run: true })).toEqual({ error });
+    expect(await runOp(ctx, "draft_answer", { requirement_id: q.requirement_id })).toEqual({ error: "This RFP is lost closed. Nothing more is drafted for it." });
+    expect(db.select().from(S.response_items).all()).toEqual([]);
+    expect(checked).not.toHaveBeenCalled();
+    expect(writeResponse(db, { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "A person's words.", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+  });
+
+  it("record_sme_reply refuses a closed RFP", async () => {
+    const { db, ctx, rfp, q } = closed();
+    const sme = db.insert(S.sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, domain: "pricing", subject: "s", body: "b", status: "awaiting_response" }).returning().get();
+    expect(await runOp(ctx, "record_sme_reply", { sme_question_id: sme.sme_question_id, answer_text: "x" })).toEqual({ error: "This RFP is lost closed. Nothing more is recorded for it." });
+    expect(eventsOf(db, "sme_question.answered")).toEqual([]);
+  });
+
+  it("confirm_field refuses a closed RFP", async () => {
+    const { db, ctx, rfp } = closed();
+    const f = db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name: "incumbent", confidence: 0.2, status: "missing" }).returning().get();
+    expect(await runOp(ctx, "confirm_field", { extracted_field_id: f.extracted_field_id, value: "Acme" })).toEqual({ error: "This RFP is lost closed. Nothing more is confirmed for it." });
+    expect(db.select().from(S.extracted_fields).get()).toMatchObject({ status: "missing", human_value: null });
+  });
+
+  it("ask_person refuses a closed RFP, named or reached through the answers", async () => {
+    const { db, ctx, rfp, q } = closed();
+    const error = "This RFP is lost closed. Nothing more is asked for it.";
+    expect(await runOp(ctx, "ask_person", { kind: "tier_assignment", summary: "Set the tier please", rfp_id: rfp.rfp_id })).toEqual({ error });
+    const a = db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "x", status: "owner_review" }).returning().get();
+    expect(await runOp(ctx, "ask_person", { kind: "approve_answers", summary: "Approve these please", object_ids: [a.response_item_id] })).toEqual({ error });
+    expect(db.select().from(S.agent_requests).all()).toEqual([]);
+  });
+
+  function withQuestion(status: (typeof S.sme_questions.$inferInsert)["status"], answer_text: string | null = null) {
+    const s = seed();
+    const sme = s.db.insert(S.sme_questions).values({ rfp_id: s.rfp.rfp_id, domain: "pricing", subject: "s", body: "b", status, answer_text }).returning().get();
+    return { ...s, sme };
+  }
+
+  it("record_sme_reply refuses a question nobody approved and sent: a draft, one awaiting approval, one withdrawn", async () => {
+    for (const status of ["draft", "pending_dispatch_approval", "withdrawn"] as const) {
+      const { db, ctx, sme } = withQuestion(status);
+      expect(await runOp(ctx, "record_sme_reply", { sme_question_id: sme.sme_question_id, answer_text: "x" })).toEqual({
+        error: `This question is ${status.replace(/_/g, " ")}. Only a question a person approved and sent can take a reply.`,
+      });
+      expect(await runOp(ctx, "record_sme_reply", { sme_question_id: sme.sme_question_id, answer_text: "x", dry_run: true })).toHaveProperty("error");
+      expect(db.select().from(S.sme_questions).get()).toMatchObject({ status, answer_text: null });
+      expect(eventsOf(db, "sme_question.answered")).toEqual([]);
+    }
+  });
+
+  it("record_sme_reply takes a reply on a question approved for dispatch, awaiting, or overdue", async () => {
+    for (const status of ["approved_for_dispatch", "awaiting_response", "overdue"] as const) {
+      const { ctx, sme } = withQuestion(status);
+      expect(await runOp(ctx, "record_sme_reply", { sme_question_id: sme.sme_question_id, answer_text: "18%." })).toEqual({ sme_question_id: sme.sme_question_id, status: "answered" });
+    }
+  });
+
+  it("record_sme_reply never overwrites a reply already recorded; a person still can", async () => {
+    const error = "This question already has the expert's reply. It isn't overwritten.";
+    const answered = withQuestion("answered", "18%.");
+    expect(await runOp(answered.ctx, "record_sme_reply", { sme_question_id: answered.sme.sme_question_id, answer_text: "20%." })).toEqual({ error });
+    // A reply on the row while the status still says awaiting is a reply all the same.
+    const stray = withQuestion("awaiting_response", "18%.");
+    expect(await runOp(stray.ctx, "record_sme_reply", { sme_question_id: stray.sme.sme_question_id, answer_text: "20%." })).toEqual({ error });
+    expect(stray.db.select().from(S.sme_questions).get()).toMatchObject({ answer_text: "18%." });
+    expect(recordAnswer(answered.db, { sme_question_id: answered.sme.sme_question_id, answer_text: "20%.", actor_id: "nikki.parker" })).toMatchObject({ ok: true, question: { answer_text: "20%." } });
+  });
+
+  it("confirm_field refuses a field already confirmed and leaves it as it was; a person can still change it", async () => {
+    const { db, ctx, rfp } = seed();
+    const f = db
+      .insert(S.extracted_fields)
+      .values({ rfp_id: rfp.rfp_id, field_name: "incumbent", confidence: 0.4, status: "human_confirmed", human_value: "Acme", confirmed_by: "nikki.parker" })
+      .returning()
+      .get();
+    const error = "incumbent is already confirmed, by nikki.parker. Only a missing, ambiguous or conflicting field is settled here.";
+    expect(await runOp(ctx, "confirm_field", { extracted_field_id: f.extracted_field_id, value: "Beta" })).toEqual({ error });
+    expect(await runOp(ctx, "confirm_field", { extracted_field_id: f.extracted_field_id, value: "Beta", dry_run: true })).toEqual({ error });
+    expect(db.select().from(S.extracted_fields).get()).toMatchObject({ human_value: "Acme", confirmed_by: "nikki.parker" });
+    expect(eventsOf(db, "extraction.field_confirmed")).toEqual([]);
+    expect(confirmField(db, { extracted_field_id: f.extracted_field_id, human_value: "Beta", confirmed_by: "nikki.parker" })).toMatchObject({ ok: true });
+  });
+
+  it("ask_person to promote refuses library entries that don't exist, and files one for entries that do", async () => {
+    const { db, ctx } = seed();
+    const entry = db
+      .insert(S.content_items)
+      .values({ content_type: "atomic_answer", content_text_or_reference: "TSI answers calls from 8 to 8.", origin: "responsive_export", title: "Hours", content_hash: "h" })
+      .returning()
+      .get();
+    expect(await runOp(ctx, "ask_person", { kind: "promote_to_trusted", summary: "Promote these entries", object_ids: [entry.content_item_id, "nope"] })).toEqual({
+      error: "Some of those library entries don't exist.",
+    });
+    expect(db.select().from(S.agent_requests).all()).toEqual([]);
+    expect(await runOp(ctx, "ask_person", { kind: "promote_to_trusted", summary: "Promote this entry", object_ids: [entry.content_item_id] })).toMatchObject({
+      status: "open",
+      open_in_app: `/content/${entry.content_item_id}`,
+    });
+  });
+});
+
+describe("the log says the agent did it, under the call's correlation id; a person's writes read as before", () => {
+  it("write_answer", async () => {
+    const { db, ctx, rfp, question } = seed();
+    const q = question(rfp.rfp_id, 1);
+    await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Agent's words." });
+    const [agentEvent] = eventsOf(db, "response_item.written");
+    expect(agentEvent).toMatchObject({ actor_type: "integration", actor_id: "agent.local" });
+    expect(agentEvent.correlation_id).toMatch(/^agent\.local:write_answer:/);
+
+    const q2 = question(rfp.rfp_id, 2);
+    const r = writeResponse(db, { rfp_id: rfp.rfp_id, requirement_id: q2.requirement_id, response_text: "A person's words.", actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.error);
+    const human = eventsOf(db, "response_item.written").find((e) => e.actor_id === "nikki.parker")!;
+    expect(human).toMatchObject({ actor_type: "user", correlation_id: `review-${r.response_item.response_item_id}` });
+  });
+
+  it("record_sme_reply", async () => {
+    const { db, ctx, rfp } = seed();
+    const [a, b] = [0, 1].map(() => db.insert(S.sme_questions).values({ rfp_id: rfp.rfp_id, domain: "pricing", subject: "s", body: "b", status: "awaiting_response" }).returning().get());
+    await runOp(ctx, "record_sme_reply", { sme_question_id: a.sme_question_id, answer_text: "18%." });
+    recordAnswer(db, { sme_question_id: b.sme_question_id, answer_text: "20%.", actor_id: "nikki.parker" });
+    const events = eventsOf(db, "sme_question.answered");
+    const agentEvent = events.find((e) => e.related_object_id === a.sme_question_id)!;
+    expect(agentEvent).toMatchObject({ actor_type: "integration", actor_id: "agent.local" });
+    expect(agentEvent.correlation_id).toMatch(/^agent\.local:record_sme_reply:/);
+    expect(events.find((e) => e.related_object_id === b.sme_question_id)).toMatchObject({ actor_type: "user", actor_id: "nikki.parker", correlation_id: `sme-${b.sme_question_id}` });
+  });
+
+  it("confirm_field", async () => {
+    const { db, ctx, rfp } = seed();
+    const [a, b] = ["incumbent", "rfp_name"].map((field_name) => db.insert(S.extracted_fields).values({ rfp_id: rfp.rfp_id, field_name, confidence: 0.2, status: "missing" }).returning().get());
+    await runOp(ctx, "confirm_field", { extracted_field_id: a.extracted_field_id, value: "Acme" });
+    confirmField(db, { extracted_field_id: b.extracted_field_id, human_value: "Collections", confirmed_by: "nikki.parker" });
+    const events = eventsOf(db, "extraction.field_confirmed");
+    const agentEvent = events.find((e) => e.related_object_id === a.extracted_field_id)!;
+    expect(agentEvent).toMatchObject({ actor_type: "integration", actor_id: "agent.local" });
+    expect(agentEvent.correlation_id).toMatch(/^agent\.local:confirm_field:/);
+    expect(events.find((e) => e.related_object_id === b.extracted_field_id)).toMatchObject({ actor_type: "user", actor_id: "nikki.parker", correlation_id: rfp.rfp_id });
+  });
+
+  it("edit_answer", async () => {
+    const { db, ctx, rfp, question } = seed();
+    const [a, b] = [1, 2].map((n) => {
+      const q = question(rfp.rfp_id, n);
+      return db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "First.", status: "drafted" }).returning().get();
+    });
+    expect(await runOp(ctx, "edit_answer", { response_item_id: a.response_item_id, text: "Agent's edit." })).toMatchObject({ version: 2 });
+    expect(editResponse(db, { response_item_id: b.response_item_id, response_text: "A person's edit.", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    const events = eventsOf(db, "response_item.edited");
+    const agentEvent = events.find((e) => e.actor_id === "agent.local")!;
+    expect(agentEvent).toMatchObject({ actor_type: "integration" });
+    expect(agentEvent.correlation_id).toMatch(/^agent\.local:edit_answer:/);
+    const human = events.find((e) => e.actor_id === "nikki.parker")!;
+    expect(human).toMatchObject({ actor_type: "user", correlation_id: `review-${human.related_object_id}` });
+  });
+
+  it("set_question_owner: the whole batch under the call's id", async () => {
+    const { db, ctx, rfp, question } = seed();
+    const maya = db.insert(S.people).values({ name: "Maya Chen" }).returning().get();
+    const [q1, q2, q3] = [1, 2, 3].map((n) => question(rfp.rfp_id, n));
+    const r = (await runOp(ctx, "set_question_owner", { rfp_id: rfp.rfp_id, requirement_ids: [q1.requirement_id, q2.requirement_id], owner_id: maya.person_id })) as { ok: true; correlation_id: string };
+    expect(r).toMatchObject({ ok: true, changed: 2 });
+    expect(r.correlation_id).toMatch(/^agent\.local:set_question_owner:/);
+    const human = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "questions", requirement_ids: [q3.requirement_id] }, owner_id: maya.person_id, actor_id: "nikki.parker" });
+    if (!human.ok) throw new Error(human.error);
+    expect(human.correlation_id).toMatch(/^owners-/);
+    const events = eventsOf(db, "requirement.owner_assigned");
+    expect(events.filter((e) => e.actor_id === "agent.local").map((e) => [e.actor_type, e.correlation_id])).toEqual([
+      ["integration", r.correlation_id],
+      ["integration", r.correlation_id],
+    ]);
+    expect(events.find((e) => e.actor_id === "nikki.parker")).toMatchObject({ actor_type: "user", correlation_id: human.correlation_id });
   });
 });

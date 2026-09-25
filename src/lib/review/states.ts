@@ -1,4 +1,4 @@
-import type { WorkflowEventType } from "@/lib/domain/enums";
+import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
@@ -17,6 +17,15 @@ export type StateResult = { ok: true; response_item: ResponseItemRow } | { ok: f
 /** Ties every write on one answer to one event stream. */
 const correlationFor = (response_item_id: string) => `review-${response_item_id}`;
 
+/**
+ * Who the event says acted, when it isn't a person at a page: an agent passes its own actor type
+ * and its call's correlation id (OpContext). Left out, the event reads as a person's, as before.
+ */
+export interface EventActor {
+  actor_type?: (typeof ACTOR_TYPE)[number];
+  correlation_id?: string;
+}
+
 function writeEvent(
   db: Db,
   item: ResponseItemRow,
@@ -26,13 +35,14 @@ function writeEvent(
   new_state: string,
   reason: string | null,
   metadata: Record<string, unknown>,
+  by: EventActor = {},
 ) {
   db.insert(workflow_events)
     .values({
-      correlation_id: correlationFor(item.response_item_id),
+      correlation_id: by.correlation_id ?? correlationFor(item.response_item_id),
       rfp_id: item.rfp_id,
       event_type,
-      actor_type: "user",
+      actor_type: by.actor_type ?? "user",
       actor_id,
       previous_state,
       new_state,
@@ -66,14 +76,14 @@ function staleVersion(db: Db, item: ResponseItemRow): string | null {
  * An edit never overwrites a draft: it writes the next version. An approved
  * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
-export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string }): StateResult {
+export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string } & EventActor): StateResult {
   const previous = load(db, input.response_item_id);
   if (!previous) return { ok: false, error: "No such answer." };
   if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return { ok: false, error: stale };
-  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id });
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
@@ -96,7 +106,7 @@ export function restoreVersion(db: Db, input: { response_item_id: string; actor_
  */
 function nextVersion(
   db: Db,
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean },
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
@@ -134,7 +144,7 @@ function nextVersion(
       version: row.version,
       characters: row.response_text.length,
       ...(input.restored ? { restored_from: from.version } : {}),
-    });
+    }, input.by);
     return row;
   });
   return written.ok ? { ok: true, response_item: written.value } : written;
@@ -145,7 +155,7 @@ function nextVersion(
  * run, no frozen set and no citations: nothing claims a source it didn't read. From here it
  * is an answer like any other, so checks, edits, review links and approval all apply.
  */
-export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: string; response_text: string; actor_id: string }): StateResult {
+export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: string; response_text: string; actor_id: string } & EventActor): StateResult {
   if (!input.actor_id.trim()) return { ok: false, error: "A person has to write the answer." };
   const text = input.response_text.replace(/\r\n/g, "\n").trim();
   if (!text) return { ok: false, error: "Write the answer first." };
@@ -176,7 +186,7 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
       requirement_id: row.requirement_id,
       version: row.version,
       characters: row.response_text.length,
-    });
+    }, { actor_type: input.actor_type, correlation_id: input.correlation_id });
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();
     return row;
   });
