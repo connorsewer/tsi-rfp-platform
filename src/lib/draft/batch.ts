@@ -9,6 +9,7 @@ import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
+import { byWeight, scoringWeights } from "./bid-context";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -91,7 +92,12 @@ export async function draftAll(
 
   try {
     const refusal = draftingRefusal(db, rfp_id);
-    const queue = requirementsNeedingDraft(db, rfp_id).filter((r) => !opts.only || opts.only.has(r.requirement_id));
+    // D-114: heaviest-scored first, so a run cut short by the cap or Stop has drafted where the points are.
+    const weights = scoringWeights(db, rfp_id);
+    const heaviest = byWeight(weights);
+    const queue = requirementsNeedingDraft(db, rfp_id)
+      .filter((r) => !opts.only || opts.only.has(r.requirement_id))
+      .sort((a, b) => heaviest(a.requirement_id, b.requirement_id));
     const batch = refusal ? [] : opts.limit ? queue.slice(0, opts.limit) : queue;
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;

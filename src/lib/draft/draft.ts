@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { writeVersion } from "@/lib/domain/latest-version";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
+import { bidContext, hasBidContext } from "./bid-context";
 import type { ConfidenceProfile } from "@/lib/ai-gateway/task-schemas";
 import { RFP_LIFECYCLE_STATE, type LineOfBusiness } from "@/lib/domain/enums";
 import {
@@ -221,6 +222,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const parent = requirement.parent_requirement_id
     ? db.select().from(requirements).where(eq(requirements.requirement_id, requirement.parent_requirement_id)).get()
     : undefined;
+  // D-114: the kick-off, win themes, buyer answers and expert replies on file for this bid.
+  const context = bidContext(db, input.rfp_id, requirement.requirement_id);
   const run = await gateway.generate(
     contentRetrievalAndResponseDraftTask,
     {
@@ -230,6 +233,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       retrieved_sources: frozen.sources,
       format_constraints: formatConstraints(requirement),
       source_standing: sourceStanding(frozen.used, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, frozen.ids)),
+      ...(hasBidContext(context) ? { bid_context: context } : {}),
     },
     {
       rfp_id: input.rfp_id,

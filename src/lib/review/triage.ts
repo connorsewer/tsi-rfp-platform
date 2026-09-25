@@ -7,6 +7,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { policy } from "@/config/policy";
 import { storedBinding } from "./binding";
 import { byRisk } from "./risk-order";
+import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 
 /**
  * WO-review item 2. What a reviewer reads first, and why. The order is the whole
@@ -108,10 +109,12 @@ export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
     ];
   });
 
+  const heaviest = byWeight(scoringWeights(db, rfp_id));
   return byRisk(
     rows,
     (r) => ({ flags: r.response_item.governance_flags, binding: r.binding, risk_score: r.risk_score, checked: r.checked }),
-    (a, b) => (a.confidence_overall ?? 1) - (b.confidence_overall ?? 1) || a.requirement.ordinal - b.requirement.ordinal,
+    // D-114: among equal risk, the heaviest-scored question first.
+    (a, b) => heaviest(a.requirement.requirement_id, b.requirement.requirement_id) || (a.confidence_overall ?? 1) - (b.confidence_overall ?? 1) || a.requirement.ordinal - b.requirement.ordinal,
   );
 }
 
