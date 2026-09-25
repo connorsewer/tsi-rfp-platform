@@ -18,11 +18,27 @@ export interface DebriefDraft {
 }
 
 /** Post-mortem notes. Either box is enough; both is better. With `initial`, it edits that debrief. */
-export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit, initial }: { rfpId: string; actorName?: string; won: boolean; submit: Submit; initial?: DebriefDraft }) {
+export function DebriefForm({
+  rfpId,
+  actorName = "Nikki Parker",
+  won,
+  submit,
+  initial,
+  suggested,
+}: {
+  rfpId: string;
+  actorName?: string;
+  won: boolean;
+  submit: Submit;
+  initial?: DebriefDraft;
+  /** D-118: a new debrief filled in from the notes a person pasted. */
+  suggested?: Omit<DebriefDraft, "debrief_id">;
+}) {
   const ids = useId();
-  const [worked, setWorked] = useState(initial?.what_worked ?? "");
-  const [change, setChange] = useState(initial?.what_to_change ?? "");
-  const [awarded, setAwarded] = useState(initial?.awarded_to ?? "");
+  const start = initial ?? suggested;
+  const [worked, setWorked] = useState(start?.what_worked ?? "");
+  const [change, setChange] = useState(start?.what_to_change ?? "");
+  const [awarded, setAwarded] = useState(start?.awarded_to ?? "");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, () => {
     if (initial) return;
@@ -49,6 +65,7 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit, in
         run(fd, setError);
       }}
     >
+      {suggested && <p className={HELP}>Filled in from the notes you pasted. Check it, then record it.</p>}
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-worked`} className={FIELD_LABEL}>
           What worked
@@ -62,7 +79,7 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit, in
         <p className={HELP}>The decision package shows this the next time the same issuer or line of business comes up.</p>
         <Textarea id={`${ids}-change`} rows={3} value={change} onChange={(e) => setChange(e.target.value)} className="min-h-16" placeholder="Price the second year separately. Start the security questionnaire in week one." />
       </div>
-      {(!won || !!initial?.awarded_to) && (
+      {(!won || !!start?.awarded_to) && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-awarded`} className={FIELD_LABEL}>
             Awarded to <Optional />
@@ -83,10 +100,23 @@ export function DebriefForm({ rfpId, actorName = "Nikki Parker", won, submit, in
 }
 
 /** One answer's mark: reuse as is, or rework first (with what to rework). */
-export function MarkAnswerForm({ rfpId, requirementId, actorName = "Nikki Parker", submit }: { rfpId: string; requirementId: string; actorName?: string; submit: Submit }) {
+export function MarkAnswerForm({
+  rfpId,
+  requirementId,
+  actorName = "Nikki Parker",
+  submit,
+  suggested,
+}: {
+  rfpId: string;
+  requirementId: string;
+  actorName?: string;
+  submit: Submit;
+  /** D-118: the mark the pasted notes suggest. */
+  suggested?: { mark: "reuse" | "rework"; note: string };
+}) {
   const ids = useId();
-  const [mark, setMark] = useState<"" | "reuse" | "rework">("");
-  const [note, setNote] = useState("");
+  const [mark, setMark] = useState<"" | "reuse" | "rework">(suggested?.mark ?? "");
+  const [note, setNote] = useState(suggested?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, () => {
     setMark("");
