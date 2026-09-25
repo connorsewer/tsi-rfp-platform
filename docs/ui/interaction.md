@@ -70,11 +70,11 @@ Focus is never left on `<body>`.
 1. **After a record that moves on** (Today, Approve and next): focus goes to the next item's heading, which settles in (`ActSettle`).
 2. **After a record that stays** (a form on a stage page): focus stays on the button; the toast says what happened.
 3. **After an item leaves a list** (approved, dismissed, merged): focus goes to the next item, or the previous one if it was last, or the list's empty state.
-4. **After an overlay closes:** focus returns to what opened it. An overlay opened by a key returns focus to where it was when the key was pressed.
+4. **After an overlay or a row's dock closes:** focus returns to what opened it. Opening a row's dock (Requirements, Fields) moves focus to the dock's heading, so Tab reaches its form next; J and K still move rows. An overlay opened by a key returns focus to where it was when the key was pressed.
 5. **After Undo:** focus returns to the first field of the act, with what was entered put back.
 6. **After an error:** focus goes to the field the error names.
 
-`focusWhenReady()` and `focusNeighbour()` in `src/components/shell/focus.ts` do 1, 3 and 5; overlays do 4 by themselves.
+`focusWhenReady()` and `focusNeighbour()` in `src/components/shell/focus.ts` do 1, 3 and 5; overlays do 4 by themselves, and `Dock` does it for rows.
 
 ## 4. Undo
 

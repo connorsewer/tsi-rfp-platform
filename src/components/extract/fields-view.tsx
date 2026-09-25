@@ -212,7 +212,7 @@ export function FieldsView({
       )}
 
       {open && (
-        <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} onClose={() => openRow(null)}>
+        <Dock label={`${fieldLabel(open.name)} detail`} title={fieldLabel(open.name)} rowId={open.id} onClose={() => openRow(null)}>
           <div className="grid gap-5 px-6 py-4 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">

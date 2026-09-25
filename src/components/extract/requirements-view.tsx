@@ -331,6 +331,7 @@ function Detail({
   return (
     <Dock
       label={`${row.label} detail`}
+      rowId={row.id}
       onClose={onClose}
       title={
         <>
