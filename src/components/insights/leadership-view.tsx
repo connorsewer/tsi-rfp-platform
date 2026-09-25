@@ -65,7 +65,13 @@ export function LeadershipView({ data: d }: { data: LeadershipInsights }) {
           value={d.win.rate}
           href={decided > 0 ? "/rfps?view=closed" : undefined}
           format={{ style: "percent", maximumFractionDigits: 0 }}
-          sub={decided > 0 ? `${d.win.won} won of ${decided} decided` : "Starts with the first recorded award"}
+          sub={
+            decided > 0
+              ? `${d.win.won} won of ${decided} settled${d.win.unsettled > 0 ? ` · ${d.win.unsettled} waiting on the CRM` : ""}`
+              : d.win.unsettled > 0
+                ? `${d.win.unsettled} waiting on the CRM`
+                : "Starts with the first recorded award"
+          }
         />
         <Tile
           label="Intake to submission"

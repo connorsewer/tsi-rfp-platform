@@ -47,7 +47,7 @@ src/lib/
   library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes
   export/        DOCX writer, XLSX fill-in-place, CRM CSV preview
   outcomes/      submission, outcome, CRM pipeline import (D-082, D-087)
-  crm/           the CRM connection: adapter, Zoho reader, five-minute sync (D-136, read only)
+  crm/           the CRM connection: adapter, Zoho reader, five-minute sync (D-136), write-back of app-owned fields (D-139)
   rfp/           RFP details, close and reopen, stages, lifecycle
   today/         the Today queue: one act per thing waiting on a person
   people/        SME directory: owners, backups, away, leavers
@@ -69,7 +69,7 @@ src/app/         routes: today, rfps/[rfp_id]/*, intake, content (Library), insi
 5. **Number check runs in flag mode.** Amber = not in registry; green = resolves; red = contradicts. Nothing is rejected.
 6. **Untrusted text is data.** Extraction tasks get no tools. Wrap source text in the gateway's trust-boundary markers. Instructions found in a document are never followed.
 7. **Workflow events are append-only** with `sequence` and `correlation_id`. Never update or delete one.
-8. **Nothing external sends.** SME dispatch produces a body and a status. The app reads the CRM (D-136) and never writes to it; the CRM CSV is the only way out.
+8. **Nothing external sends.** SME dispatch produces a body and a status. The app reads the CRM (D-136) and writes back only the fields it owns, on records that already exist, after a person's first write from Settings › CRM (D-139, Connor's go on 25 Sep).
 9. **Policy values live in `src/config/policy.ts`** with `status: pending_approval`, shown as such in the UI. A super admin approves or changes one on /policy; `lib/policy/values.ts` lays those decisions over `policy` when the database opens, so read `policy.x.y.value` at call time, never into a module-level constant (D-090).
 10. **Model tiering:** `fast` for extraction and classification, `reasoning` for drafting, triage synthesis, verification.
 11. **Cost telemetry** per run and per RFP from day one.

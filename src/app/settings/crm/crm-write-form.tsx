@@ -1,0 +1,112 @@
+"use client";
+
+import { countLocale } from "@/lib/format/count";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { CrmWritePlan } from "@/lib/crm/write-back";
+import { previewCrmWrite, runCrmWrite } from "./actions";
+
+/**
+ * D-139. See what the app would write to the CRM, field by field, then write it. The first
+ * write is a person's choice after seeing it; after that the five-minute sync writes on its own.
+ */
+export function CrmWriteForm({ started }: { started: boolean }) {
+  const router = useRouter();
+  const [plan, setPlan] = useState<CrmWritePlan | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reading, startRead] = useTransition();
+  const [writing, startWrite] = useTransition();
+
+  const read = () => {
+    setError(null);
+    setPlan(null);
+    startRead(async () => {
+      const r = await previewCrmWrite();
+      if (!r.ok) return setError(r.message);
+      setPlan(r.plan);
+    });
+  };
+
+  const write = () => {
+    startWrite(async () => {
+      const r = await runCrmWrite();
+      if (!r.ok) return setError(r.message);
+      toast(r.message);
+      setPlan(null);
+      router.refresh();
+    });
+  };
+
+  const lines = plan?.rows.flatMap((r) => [
+    ...r.changes.map((c) => ({ key: `${r.record_id}-${c.api}`, name: r.name, label: c.label, from: c.from, to: c.to, held: null as string | null })),
+    ...r.held.map((c) => ({ key: `${r.record_id}-${c.api}-held`, name: r.name, label: c.label, from: c.from, to: c.to, held: c.reason })),
+  ]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!plan && (
+        <span>
+          <Button type="button" variant={started ? "ghost" : "default"} pending={reading} onClick={read}>
+            {started ? "See what the app writes" : "Preview writing to the CRM"}
+          </Button>
+        </span>
+      )}
+      {error && (
+        <p role="alert" className="max-w-md text-table text-pretty text-gov-contradicts">
+          {error}
+        </p>
+      )}
+
+      {plan && (
+        <div className="flex flex-col gap-5" aria-live="polite">
+          <p className="text-table text-pretty">
+            {plan.counts.fields > 0
+              ? `${countLocale(plan.counts.fields, "field")} to write on ${countLocale(plan.counts.records, "record")}`
+              : "Nothing to write; the CRM already matches the app"}
+            {plan.counts.held > 0 && `, ${plan.counts.held} held for a person`}. Nothing is written until you write.
+          </p>
+          {lines && lines.length > 0 && (
+            <div className="overflow-x-auto">
+              <Table aria-label="Fields the app would write to the CRM">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>RFP</TableHead>
+                    <TableHead>Field</TableHead>
+                    <TableHead>In the CRM</TableHead>
+                    <TableHead>From the app</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {lines.map((l) => (
+                    <TableRow key={l.key}>
+                      <TableCell className="max-w-60">
+                        <span className="block truncate">{l.name}</span>
+                      </TableCell>
+                      <TableCell>{l.label}</TableCell>
+                      <TableCell className="text-muted-foreground">{l.from ?? "Blank"}</TableCell>
+                      <TableCell className="text-pretty">
+                        {l.to}
+                        {l.held && <span className="block text-meta text-gov-contradicts">Held: {l.held}</span>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+          <span className="inline-flex flex-wrap items-center gap-3">
+            <Button type="button" disabled={plan.counts.fields === 0} pending={writing} onClick={write}>
+              {plan.counts.fields > 0 ? `Write ${countLocale(plan.counts.fields, "field")}` : "Nothing to write"}
+            </Button>
+            <Button type="button" variant="ghost" disabled={writing} onClick={() => setPlan(null)}>
+              Cancel
+            </Button>
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}

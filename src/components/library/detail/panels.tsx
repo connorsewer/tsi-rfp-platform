@@ -1,4 +1,5 @@
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
+import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
@@ -576,7 +577,8 @@ export function EntryNotices({
   const alert = (item.metadata as { alert?: string } | null)?.alert;
   const limit = usageLimit(item.trust_status, conditions ?? null);
   const replaced = replacedBy || item.metadata?.superseded_by || item.trust_status === "superseded";
-  if (!gone && !alert && !limit && !replaced && !verdict) return null;
+  const mark = restrictedOf(item.metadata);
+  if (!gone && !alert && !limit && !replaced && !verdict && !mark) return null;
   return (
     <div className="-mt-2 flex max-w-[88ch] flex-col gap-2 text-table text-pretty">
       {limit && <p>{limit}</p>}
@@ -613,6 +615,11 @@ export function EntryNotices({
           Note for reuse: {alert}
         </p>
       )}
+      {mark && (
+        <p role="note" className="rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2">
+          Restricted: {restrictedWords(mark)}. Drafts can still use it where the question calls for it, and every draft that cites it says so for the reviewer.
+        </p>
+      )}
     </div>
   );
 }
@@ -633,6 +640,7 @@ export function SideFacts({
   unfold,
   recheck,
   alsoReview = [],
+  restricted,
 }: {
   item: Item;
   roster: Map<string, string>;
@@ -647,6 +655,8 @@ export function SideFacts({
   recheck?: React.ReactNode;
   /** Functions that also review this entry's topics (U3-33: moved here from the header line). */
   alsoReview?: string[];
+  /** D-141: the in-place editor for the restricted mark, for a person who can change it. */
+  restricted?: React.ReactNode;
 }) {
   // A SharePoint document's fields are on its document card.
   const fields = item.origin === "document_library" ? [] : sourceFields((item.metadata ?? {}) as Record<string, unknown>);
@@ -654,6 +664,7 @@ export function SideFacts({
   const heavy = (item.metadata as { heavy_use?: { since?: string; min_uses?: number } } | null)?.heavy_use;
   const stale = stalenessOf(item);
   const used = usageWords(item, "");
+  const mark = restrictedOf(item.metadata);
   return (
     <div className="flex flex-col gap-5 text-table">
       <section aria-labelledby="owner-h">
@@ -710,6 +721,13 @@ export function SideFacts({
             {heavy?.min_uses ? <span className="block text-muted-foreground">{`${heavy.min_uses} or more times since ${heavy.since ? dayMonthYear(heavy.since) : "last year"}`}</span> : null}
           </Fact>
           {alsoReview.length > 0 && <Fact k="Also reviewed by">{alsoReview.join(", ")}</Fact>}
+          <Fact k="Restricted">{mark ? <span className="text-pretty">Yes, {restrictedWords(mark)}</span> : missing("No")}</Fact>
+          {restricted && (
+            <>
+              <dt className="sr-only">Change restriction</dt>
+              <dd className="col-start-2 flex flex-col">{restricted}</dd>
+            </>
+          )}
         </dl>
       </section>
       {refine && <RefineFacts id={item.content_item_id} r={refine} unfold={unfold} />}

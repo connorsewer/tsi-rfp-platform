@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { conditionsForUse } from "@/lib/library/entry-acts";
 import { oneClientIds } from "@/lib/retrieve/candidates";
+import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 
 /*
  * Server-only: kept out of sources.ts, which client pages import for frozenSlice.
@@ -12,6 +13,8 @@ import { oneClientIds } from "@/lib/retrieve/candidates";
 export interface SourceNote {
   conditions?: string;
   one_client?: true;
+  /** D-141: what makes the entry restricted, in words. The drafter may use it where it fits; the draft is labeled. */
+  restricted?: string;
 }
 
 /**
@@ -32,5 +35,6 @@ export function sourceNotes(db: Db, ids: string[]): Map<string, SourceNote> {
     if (conditions) notes.set(r.content_item_id, { conditions });
   }
   for (const id of oneClientIds(db, ids)) notes.set(id, { ...notes.get(id), one_client: true });
+  for (const [id, r] of restrictedIds(db, ids)) notes.set(id, { ...notes.get(id), restricted: restrictedWords(r) });
   return notes;
 }

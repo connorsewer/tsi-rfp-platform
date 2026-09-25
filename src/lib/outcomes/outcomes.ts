@@ -405,19 +405,28 @@ export function trackRecordSummary(t: TrackRecord, lineOfBusiness: string): stri
 }
 
 export interface WinRate {
+  /** Settled wins and losses only: the app and the CRM agree, or a person resolved the mismatch. */
   won: number;
   lost: number;
+  /** A win or loss still waiting on the CRM, or with an open mismatch. Not in the rate yet. */
+  unsettled: number;
   other: number;
   debriefed: number;
-  /** won / (won + lost), or null before any decided bid. */
+  /** won / (won + lost), or null before any settled bid. */
   rate: number | null;
 }
 
-/** Portfolio-wide results from each RFP's latest outcome. D-132: practice RFPs stay out (`latestOutcomes`). */
+/**
+ * Portfolio-wide results from each RFP's latest outcome. The rate counts only settled outcomes
+ * (`countedOutcomes`, Connor 2026-09-25, audit M7), the same rule similar bids and the radar use.
+ * D-132: practice RFPs stay out (`latestOutcomes`).
+ */
 export function winRate(db: Db): WinRate {
   const outcomes = [...latestOutcomes(db).values()].filter((o) => o.final_outcome && o.final_outcome !== "unknown");
-  const won = outcomes.filter((o) => o.final_outcome === "won").length;
-  const lost = outcomes.filter((o) => o.final_outcome === "lost").length;
+  const counted = [...countedOutcomes(db).values()];
+  const won = counted.filter((o) => o.final_outcome === "won").length;
+  const lost = counted.length - won;
+  const decided = outcomes.filter((o) => o.final_outcome === "won" || o.final_outcome === "lost").length;
   const debriefed = new Set(db.select({ rfp_id: debriefs.rfp_id }).from(debriefs).where(notPractice(debriefs.rfp_id)).all().map((r) => r.rfp_id)).size;
-  return { won, lost, other: outcomes.length - won - lost, debriefed, rate: won + lost > 0 ? won / (won + lost) : null };
+  return { won, lost, unsettled: decided - counted.length, other: outcomes.length - decided, debriefed, rate: won + lost > 0 ? won / (won + lost) : null };
 }

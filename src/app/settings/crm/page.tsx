@@ -7,8 +7,10 @@ import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { CrmImportForm } from "./crm-import-form";
 import { CrmSyncForm } from "./crm-sync-form";
+import { CrmWriteForm } from "./crm-write-form";
 import { crm } from "@/lib/crm/zoho";
 import { crmSyncStarted, lastCrmSync } from "@/lib/crm/sync";
+import { crmWriteStarted } from "@/lib/crm/write-back";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -25,7 +27,8 @@ const WHAT_IT_DOES = [
  * Brings the CRM's RFP records in as RFP history and live pipeline (D-135). The CRM is Zoho today.
  * D-136: with the connection's keys set, the page reads the CRM directly, and after the first
  * sync the site reads it every five minutes. The Excel import stays for when it isn't connected.
- * Nothing is written to the CRM.
+ * D-139: after a person's first write from the preview, each sync also writes back the fields the
+ * app owns.
  */
 export default function CrmSettingsPage() {
   const db = getDb();
@@ -34,6 +37,7 @@ export default function CrmSettingsPage() {
 
   const connected = crm().configured();
   const started = connected && crmSyncStarted(db);
+  const writing = started && crmWriteStarted(db);
   const auto = lastCrmSync();
   const run = last?.metadata as { created?: number; updated?: number; unchanged?: number; skipped?: number; people_added?: number; rows?: number } | null | undefined;
 
@@ -51,8 +55,8 @@ export default function CrmSettingsPage() {
             title="Sync with the CRM"
             description={
               started
-                ? "The site reads the CRM every five minutes and brings in what changed, by the same rules as the import. Nothing is written to the CRM."
-                : "Read the CRM's RFP records and see what syncing would do. After the first sync the site reads the CRM every five minutes. Nothing is written to the CRM."
+                ? "The site reads the CRM every five minutes and brings in what changed, by the same rules as the import."
+                : "Read the CRM's RFP records and see what syncing would do. After the first sync the site reads the CRM every five minutes."
             }
           >
             <div className="grid max-w-2xl gap-3">
@@ -62,6 +66,21 @@ export default function CrmSettingsPage() {
                   Last automatic sync {monthDayTime(auto.at)}: {auto.message}
                 </p>
               )}
+            </div>
+          </SettingsGroup>
+        )}
+        {started && (
+          <SettingsGroup
+            id="write"
+            title="Write to the CRM"
+            description={
+              writing
+                ? "Each sync also writes what the app owns: the stage, the outcome a person recorded, the submission date and the bid's dates. A field changed in the CRM since the app wrote it is held."
+                : "The app can write what it owns to the CRM: the stage, the outcome a person recorded, the submission date and the bid's dates. See it field by field first; after the first write each sync keeps them in step."
+            }
+          >
+            <div className="grid max-w-2xl gap-3">
+              <CrmWriteForm started={writing} />
             </div>
           </SettingsGroup>
         )}

@@ -405,6 +405,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
               <div className="flex flex-wrap items-center gap-2">
                 <TrustChipFor status={i.trust_status} />
                 <Tag>{i.origin === "sme_reply" ? "Expert reply, not in the library yet" : "Library entry"}</Tag>
+                {i.restricted && <Tag>Restricted</Tag>}
               </div>
               <p className="text-title-sm font-semibold break-words">{i.title}</p>
               <Facts
@@ -418,6 +419,7 @@ function ItemInAnswer({ data, onSelect }: { data: ItemEvidence; onSelect: (ev: s
                         ["Used", i.usage_count ? `${i.usage_count} times before this RFP` : "Not used before"],
                       ] as Array<[string, string]>)),
                   ["Read when drafting", a.frozen_hash ? "Yes, this version" : "No"],
+                  ...(i.restricted ? ([["Restricted", `Yes, ${i.restricted}`]] as Array<[string, string]>) : []),
                 ]}
               />
             </div>

@@ -78,6 +78,7 @@ export function sourceStanding(
       ...(own.has(s.content_item_id) ? { written_for_this_requirement: true as const } : {}),
       ...(note?.conditions ? { conditions: note.conditions } : {}),
       ...(note?.one_client ? { written_for_one_client: true as const } : {}),
+      ...(note?.restricted ? { restricted: note.restricted } : {}),
     };
   });
 }

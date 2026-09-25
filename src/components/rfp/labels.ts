@@ -25,6 +25,7 @@ const OVERRIDES: Record<string, string> = {
   citation_check: "Sentence check",
   promise_expansion: "Promise",
   trust_status: "Source review",
+  restricted_source: "Restricted source",
   // L-16: the trust words match the chip everywhere (TRUST_ENCODING).
   imported_unreviewed: "Unreviewed",
   review_needed: "In review",

@@ -27,6 +27,7 @@ import {
   saveAndApprove,
   saveContentEdit,
   setEntryRecheckAction,
+  setRestrictedAction,
   setEntryTagsAction,
   setEntryTypeAction,
 } from "./actions";
@@ -34,6 +35,8 @@ import { TAG_VALUES } from "@/lib/library/bulk-choices";
 import { openSuggestions, SETTABLE_TYPES } from "@/lib/library/entry-acts";
 import { cadenceMonths, cadenceWords, ENTRY_CADENCE_MONTHS, ENTRY_CADENCES, isEntryCadence, recheckDue } from "@/lib/library/review-cadence";
 import { RecheckEditor } from "@/components/library/detail/recheck-editor";
+import { RestrictedEditor } from "@/components/library/detail/restricted-editor";
+import { RESTRICTED_OPTIONS, restrictedOf } from "@/lib/library/restricted";
 import { content_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
@@ -174,6 +177,16 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             refine={detail.refine}
             cadence={cadence}
             alsoReview={alsoReview}
+            restricted={
+              signed.role !== "viewer" && !retired ? (
+                <RestrictedEditor
+                  restricted={!!restrictedOf(item.metadata)}
+                  reasons={restrictedOf(item.metadata)?.reasons ?? []}
+                  options={RESTRICTED_OPTIONS}
+                  save={setRestrictedAction.bind(null, item.content_item_id)}
+                />
+              ) : undefined
+            }
             recheck={
               signed.role !== "viewer" && item.content_type !== "attachment" && !retired ? (
                 <RecheckEditor
