@@ -64,7 +64,7 @@ describe("review links (D-018)", () => {
     const { token } = make();
     const result = recordReview(db, { token, action: "approve_accurate", now: days(1) });
     expect(result.ok).toBe(true);
-    expect(result.ok && result.message).toBe("Thanks, Danielle. Your review is recorded for version 2.");
+    expect(result.ok && result.message).toBe("Thanks, Dani. Your review is recorded for version 2.");
     const [recorded] = eventsOf(db, "review_request.recorded");
     expect(recorded).toMatchObject({ actor_type: "user", actor_id: dani.person_id, previous_state: "open", new_state: "completed" });
     expect(recorded.metadata).toMatchObject({ via: "review_link", action: "approve_accurate", version: 2, retrieval_snapshot_id: "snap-1" });

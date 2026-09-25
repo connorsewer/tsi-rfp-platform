@@ -9,6 +9,7 @@ import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { recordAnswer } from "./sme";
 import { editResponse } from "./states";
+import { firstName } from "@/lib/text/first-name";
 
 /**
  * D-018 review links. Until Entra, a link is the credential for one review: 32 random
@@ -237,7 +238,7 @@ export function recordReview(
     holdForVerdict(db, { content_item_id: done.target_id, review_id: done.review_id, reviewer: who, reason: reason || null, at: now.toISOString() });
   }
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, reviewer)).get()?.name ?? "you";
-  const first = name.replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/)[0];
+  const first = firstName(name);
   return {
     ok: true,
     request: done,
@@ -275,7 +276,7 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   if (!done) return { ok: false, message: "Your answer is already recorded." };
   event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get()?.name ?? "you";
-  const first = /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
+  const first = firstName(name);
   return { ok: true, request: done, message: `Thanks, ${first}. Your answer is recorded.` };
 }
 

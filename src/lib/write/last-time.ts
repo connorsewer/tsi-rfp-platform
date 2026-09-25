@@ -14,6 +14,7 @@ import {
 import { writeVersion } from "@/lib/domain/latest-version";
 import { draftingRefusal } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
+import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
 
@@ -99,9 +100,8 @@ export function lastBidPhrase(b: LastBid): string {
 
 // ------------------------------------------------------------------ matching questions
 
-const STOP = new Set(["a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "your", "you", "please", "provide", "describe", "any", "all", "is", "are", "be", "with", "this", "that", "if", "how", "what", "do", "does"]);
 /** A question's words for matching, stop words dropped. Build once when one question meets many. */
-export const questionWords = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w)));
+export const questionWords = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !QUESTION_STOP_WORDS.has(w)));
 
 /** Word overlap of two questions, 0 to 1. The same question reworded a little scores high. */
 export function questionSimilarity(a: string, b: string): number {
