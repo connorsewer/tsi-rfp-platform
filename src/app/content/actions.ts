@@ -109,6 +109,8 @@ export async function decideFactEditsAction(input: { ids: string[]; as: "accept"
 
 /** AI plan 4.3: compare drafted answers with the words people left, now (free, no model). */
 export async function compareEdits(): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = await runEditProposalSweep(getDb());
   revalidatePath("/content", "layout");
   return { ok: true, message: r.message };
@@ -133,6 +135,8 @@ export async function acceptSuggestedOwners(person_id: string, content_item_ids?
 
 /** D-070 (audit A-08): the library's AI passes, capped, in the background. A person starts it after seeing the estimate. */
 export async function runLibraryCleanup(): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startCleanup(getDb());
   revalidatePath("/content");
   return r;
@@ -140,6 +144,8 @@ export async function runLibraryCleanup(): Promise<{ ok: boolean; message: strin
 
 /** Audit L-19: Jev reads the close matches word overlap can't settle (capped, stored reads reused). */
 export async function readInboxWithJev(): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const db = getDb();
   try {
     const r = await readInboxMatches(db, (state, questions, opts) => judge(state, questions, opts, db), `inbox-read-${randomUUID()}`);

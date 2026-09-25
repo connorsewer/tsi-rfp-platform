@@ -1,6 +1,6 @@
 "use server";
 
-import { acting, superAdmin } from "@/lib/shell/me";
+import { acting, superAdmin, writer } from "@/lib/shell/me";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
@@ -35,6 +35,8 @@ async function attempt(rfp_id: string, run: () => Promise<string> | string): Pro
 
 /** D-067: the package runs as a background job; the stage bar carries its progress. */
 export async function runDecisionPackage(rfp_id: string): Promise<DecideActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startStep(getDb(), gateway, rfp_id, "decision_package");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };
@@ -107,6 +109,8 @@ export async function submitPreDecisionAuthorization(rfp_id: string, formData: F
 }
 
 export async function runTierRecommendation(rfp_id: string): Promise<DecideActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startStep(getDb(), gateway, rfp_id, "tier_recommendation");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };

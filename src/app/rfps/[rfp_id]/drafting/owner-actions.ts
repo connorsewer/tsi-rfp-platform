@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import type { Me } from "@/lib/auth/accounts";
-import { acting, me } from "@/lib/shell/me";
+import { acting, me, writer } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { gateway } from "@/lib/ai-gateway/index";
 import { assignQuestionOwners, type OwnerScope } from "@/lib/write/owners";
@@ -54,6 +54,8 @@ export async function assignOwnerGroup(rfp_id: string, formData: FormData): Prom
 
 /** "Fill from domain owners". Never overwrites an owner a person chose. A background job (D-067). */
 export async function fillOwnersFromDomains(rfp_id: string): Promise<OwnerActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   const r = startStep(getDb(), gateway, rfp_id, "owner_fill");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };

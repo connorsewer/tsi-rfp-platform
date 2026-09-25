@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { writer } from "@/lib/shell/me";
 
 export interface GovernanceActionResult {
   ok: boolean;
@@ -17,6 +18,8 @@ export interface GovernanceActionResult {
  * and the page refreshes while they do, so leaving the page loses nothing and the button never holds a request open.
  */
 export async function runGovernanceChecks(rfp_id: string, response_item_id: string): Promise<GovernanceActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
   try {
     if (isChecking(getDb(), response_item_id)) return { ok: true, message: "The checks are already reading this version." };
     checkInBackground(getDb(), gateway, response_item_id);
