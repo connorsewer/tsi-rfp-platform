@@ -12,12 +12,12 @@ import { AdminPrompt } from "@/components/shell/admin-prompt";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
-import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
-import { me, READ_ONLY } from "@/lib/shell/me";
+import { signInOn } from "@/lib/shell/actor";
+import { me, myActs, myViewer, READ_ONLY } from "@/lib/shell/me";
 import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
 import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { signOutAction } from "./sign-in/actions";
-import { requestActs, shellState } from "@/lib/shell/state";
+import { shellState } from "@/lib/shell/state";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     );
   }
   const who = await me();
-  const shell = shellState(getDb(), path, TEAM_QUEUE, requestActs(TEAM_QUEUE));
+  const shell = shellState(getDb(), path, await myViewer(), await myActs());
   const name = who.name;
   const account = signInOn() ? { role: ROLE_LABEL[who.role], signOut: signOutAction } : undefined;
 

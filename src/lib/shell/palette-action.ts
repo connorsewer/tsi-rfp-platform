@@ -3,8 +3,7 @@
 import { headers } from "next/headers";
 import { getDb } from "@/lib/domain/db";
 import { openActs } from "@/lib/today/acts";
-import { TEAM_QUEUE } from "./actor";
-import { canRead } from "./me";
+import { canRead, myViewer } from "./me";
 import { hasSiteAccess } from "./site-gate";
 import { searchPalette, type PaletteResults } from "./palette";
 
@@ -16,5 +15,5 @@ import { searchPalette, type PaletteResults } from "./palette";
 export async function searchPaletteAction(query: string, rfpId: string | null): Promise<PaletteResults> {
   if (!(await canRead(hasSiteAccess((await headers()).get("authorization"))))) return { rfps: [], requirements: [], library: [] };
   const db = getDb();
-  return searchPalette(db, { query: query.slice(0, 200), rfpId, acts: openActs(db, TEAM_QUEUE) });
+  return searchPalette(db, { query: query.slice(0, 200), rfpId, acts: openActs(db, await myViewer()) });
 }

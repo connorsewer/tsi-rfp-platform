@@ -4,9 +4,7 @@ import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
-import { requestActs } from "@/lib/shell/state";
+import { me, myActs } from "@/lib/shell/me";
 
 export const metadata = { title: "RFPs · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,7 +14,7 @@ export default async function RfpsPage() {
   const signed = await me();
   const db = getDb();
   const now = new Date();
-  const rows = portfolioRows(db, now, requestActs(TEAM_QUEUE));
+  const rows = portfolioRows(db, now, await myActs());
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
   return (
     <PortfolioView

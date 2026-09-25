@@ -5,7 +5,8 @@ import { sessionPerson, type Me, type Role } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { isAdmin } from "./admin-gate";
-import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn } from "./actor";
+import { openActs, type Act, type Viewer } from "@/lib/today/acts";
+import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
 
 /**
@@ -28,6 +29,20 @@ function demoMe(): Me {
 export async function me(): Promise<Me> {
   return (await currentMe()) ?? demoMe();
 }
+
+/**
+ * Whose Today this is (D-089). With sign-in off, the team queue exactly as before. Signed in: the
+ * person's own ids, their People row first (library owners are People rows), and whether they keep
+ * the library and directory (a super admin).
+ */
+export async function myViewer(): Promise<string | Viewer> {
+  if (!signInOn()) return TEAM_QUEUE;
+  const m = await me();
+  return { ids: [m.personId, m.actorId], keeper: m.role === "super_admin" };
+}
+
+/** Audit T-07. One Today computation per request: the layout's rail count and the Today page share it. */
+export const myActs = cache(async (): Promise<Act[]> => openActs(getDb(), await myViewer()));
 
 /** The actor id for reads ("my" acts, "you" labels). */
 export const actorId = async () => (await me()).actorId;

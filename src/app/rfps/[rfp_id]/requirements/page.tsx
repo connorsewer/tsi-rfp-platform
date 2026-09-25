@@ -2,7 +2,6 @@ import { RequirementsView } from "@/components/extract/requirements-view";
 import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { me } from "@/lib/shell/me";
-import { actorName } from "@/lib/shell/people";
 import { readLibraryCoverage, recordGateDisposition, recordSuggestedPasses } from "./actions";
 
 export const metadata = { title: "Requirements · TSI RFX" };

@@ -9,9 +9,7 @@ import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrame } from "@/lib/rfp/frame";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
-import { requestActs } from "@/lib/shell/state";
+import { me, myActs, myViewer } from "@/lib/shell/me";
 import { lastBid } from "@/lib/write/last-time";
 import { zohoLine } from "@/lib/rfp/zoho-tracked";
 
@@ -28,8 +26,8 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const db = getDb();
   const frame = rfpFrame(db, rfp_id);
   if (!frame) notFound();
-  const acts = requestActs(TEAM_QUEUE).filter((a) => a.rfpId === rfp_id);
-  const status = chainStatus(db, rfp_id, TEAM_QUEUE, new Date(), acts);
+  const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
+  const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
 
   return (
     <div data-bleed className="flex h-full min-h-0 flex-col">

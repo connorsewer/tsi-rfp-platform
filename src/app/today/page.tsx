@@ -32,7 +32,7 @@ import { count } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
-import { ActQueue, DoneQueue, KeyHints, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
+import { ActQueue, DoneQueue, KeyHints, MINE, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
 import { attest } from "@/app/rfps/[rfp_id]/package/actions";
@@ -50,11 +50,9 @@ import { getDb } from "@/lib/domain/db";
 import { openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
 import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
-import { TEAM_QUEUE } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
-import { actorName } from "@/lib/shell/people";
+import { me, myActs } from "@/lib/shell/me";
+import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
-import { requestActs } from "@/lib/shell/state";
 import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 import { TSI_ZONE } from "@/lib/time/zone";
 
@@ -219,7 +217,7 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
     }
   }
   if (act.formKind === "library_review") {
-    const { items, total } = libraryReviewQueue(db, act.id, TEAM_QUEUE);
+    const { items, total } = libraryReviewQueue(db, act.id, act.id.slice(act.id.indexOf(":") + 1));
     // D-029: the recheck act also offers one link per owner, for the library holder.
     const packets =
       act.kind === "recheck_library" && act.id === "recheck_library:library"
@@ -372,7 +370,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const now = new Date();
   const signed = await me();
   const actor = signed.name;
-  const acts = requestActs(TEAM_QUEUE);
+  const acts = await myActs();
   const allNeeds = acts.filter((a) => a.group !== "waiting");
   const allWaiting = acts.filter((a) => a.group === "waiting");
   // Audit T-06: one RFP at a time, or the library's upkeep on its own.
@@ -384,7 +382,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     label: key === "library" ? "Library" : (shortNames.get(key) ?? xs[0].rfpName ?? "RFP"),
     count: xs.length,
   }));
-  const inFacet = (a: Act) => !facet || facetKey(a) === facet;
+  // "Mine" (audit T-06): what the person leads, owns or keeps. Only worth a chip when it narrows the list.
+  const mineCount = pool.filter((a) => a.mine).length;
+  const showMine = signInOn() && mineCount > 0 && mineCount < pool.length;
+  const inFacet = (a: Act) => !facet || (facet === MINE ? !!a.mine : facetKey(a) === facet);
   const needs = allNeeds.filter(inFacet);
   const waiting = allWaiting.filter(inFacet);
   const done = doneToday(db, signed.actorId, now);
@@ -421,7 +422,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   return (
     <div data-bleed className="flex h-full min-h-0">
       <section aria-label="Acts" className={cn("w-full min-w-0 shrink-0 flex-col border-border bg-surface lg:flex lg:w-[420px] lg:border-r", picked ? "hidden" : "flex")}>
-        <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} />
+        <QueueHead dateLine={dateLine} view={view} counts={counts} facets={facets} facet={facet} mine={showMine ? mineCount : null} />
         <div data-queue className="min-h-0 flex-1 overflow-y-auto">
           {view === "needs" && <SetupCard steps={setup} />}
           {/* Audit SH-10: the invitation is the queue's first row while it stands, not below the fold. */}
