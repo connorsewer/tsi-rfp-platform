@@ -13,8 +13,10 @@ import { CRM_SYNC_ACTOR, type CrmAdapter, type CrmUpdate } from "./adapter";
  * - Disposition, from an outcome or a pass a person recorded here, and "Awaiting Response" once
  *   the bid went out. A different outcome already in the CRM is never overwritten (rule 12): it
  *   is held for a person.
- * - Submission Date, from the receipt.
- * - The dates the app keeps: release, questions due, answers due, pre-bid, due.
+ * - Submission Date, from the receipt, where the CRM has none.
+ * - The dates the app keeps (release, questions due, answers due, pre-bid, due), only while the
+ *   CRM shows the bid still being worked. A bid the CRM shows as submitted or passed keeps the
+ *   CRM's dates: they record what happened.
  *
  * Only RFPs worked in the app (the import's own test: files, requirements, a stage or detail set
  * by hand, or a receipt) get their status and dates written; the rest follow the CRM already.
@@ -284,11 +286,15 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
       else want(FIELDS.disposition, disposition, "The CRM records a different outcome; a person decides which is right");
     }
 
-    if (!own) {
+    // Once the CRM shows the bid went out, its dates are the record of what happened: the app
+    // writes a submission date only where the CRM has none, and leaves the other dates alone.
+    const wentOut = crmStatus === "Submitted" || crmStatus === "Pass" || Boolean(crmOf(FIELDS.submitted)) || Boolean(crmDisposition && crmDisposition !== AWAITING);
+    const sub = submittedAt.get(l.rfp_id);
+    if (!own || wentOut) {
+      if (own && sub && !crmOf(FIELDS.submitted)) want(FIELDS.submitted, dateIn(sub, zone));
       if (row.changes.length || row.held.length) out.push(row);
       continue;
     }
-    const sub = submittedAt.get(l.rfp_id);
     if (sub) want(FIELDS.submitted, dateIn(sub, zone));
     if (l.release_datetime) want(FIELDS.release, dateIn(l.release_datetime, zone));
     // A datetime field needs a time; a bare date the app holds stays out.

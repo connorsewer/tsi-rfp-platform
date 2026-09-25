@@ -108,6 +108,18 @@ describe("CRM write-back (D-139)", () => {
     expect(plan.rows[0].held[0]).toMatchObject({ label: "Due Date", reason: expect.stringMatching(/Changed in the CRM/) });
   });
 
+  it("leaves the dates of a bid the CRM shows as submitted alone, and tells it the bid awaits a response", async () => {
+    const db = openDb(":memory:");
+    const crm = fakeCrm([{ ...LIVE, Status: "Submitted", "Submission Date": "2026-09-14", "Due Date": "2026-09-14T14:00:00-05:00" }]);
+    await runCrmSync(db, crm.adapter, "connor");
+    const rfp = rfpOf(db, "900002");
+    work(db, rfp.rfp_id);
+    // A date moved in the app after the bid went out, say for a demo.
+    db.update(rfp_opportunities).set({ submission_deadline: "2026-10-22T20:00:00.000Z" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const plan = planCrmWriteBack(db, (await crm.adapter.readRfps()).rows);
+    expect(plan.rows[0].changes).toEqual([expect.objectContaining({ label: "Disposition", to: "Awaiting Response from Client/Prospect" })]);
+  });
+
   it("writes a person's outcome, but holds one the CRM records differently", async () => {
     const db = openDb(":memory:");
     const crm = fakeCrm([{ ...LIVE, Status: "Submitted" }, WON]);
