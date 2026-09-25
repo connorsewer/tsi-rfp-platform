@@ -6,6 +6,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { sameIssuer } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * Closing an RFP by hand, and undoing it. Three reasons, each a closed state the rest of
@@ -71,7 +72,7 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
   try {
     // One transaction, so a close that fails leaves the CRM link where it was.
     db.transaction((txn) => {
-      const tx = txn as unknown as Db;
+      const tx = txDb(txn);
       if (keep && moveCrm) {
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: null, zoho_deal_id: null }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keep.zoho_deal_id ?? rfp.zoho_deal_id }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();

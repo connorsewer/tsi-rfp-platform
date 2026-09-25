@@ -4,6 +4,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { rawClient } from "@/lib/retrieve/fts";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * D-145. A super admin erases a library entry that is junk: an import artefact, a test, a copy
@@ -97,7 +98,7 @@ function erase(db: Db, ids: string[]): Array<{ stored: string }> {
       return [m.file?.stored, ...images.map((i) => (typeof i === "string" ? i : (i as { stored?: unknown } | null)?.stored))].filter((s): s is string => typeof s === "string" && s.length > 0);
     });
   db.transaction((tx) => {
-    const t = tx as unknown as Db;
+    const t = txDb(tx);
     for (const table of ["content_item_versions", "verification_ledger", "content_embeddings", "fact_links"]) t.run(sql`delete from ${sql.identifier(table)} where content_item_id in (${list})`);
     t.run(sql`delete from review_requests where target_type = 'content_item' and target_id in (${list})`);
     t.run(sql`delete from document_import_changes where target_type = 'content_item' and target_id in (${list})`);

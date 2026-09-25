@@ -20,9 +20,9 @@ export interface PeopleActionResult {
 }
 
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-const refresh = <T extends { ok: boolean }>(r: T) => {
+const refresh = <T extends { ok: boolean; message: string }>(r: T) => {
   if (r.ok) revalidatePath("/", "layout");
-  return { ok: r.ok, message: (r as unknown as PeopleActionResult).message };
+  return { ok: r.ok, message: r.message };
 };
 const person = (fd: FormData) => ({
   name: field(fd, "name"),

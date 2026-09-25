@@ -7,6 +7,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { routeToOwner, type SmeRecipient } from "@/lib/review/sme";
 import { policy } from "@/config/policy";
 import { sectionOf } from "./answers";
+import type { Tx } from "@/lib/domain/tx";
 
 /**
  * Question owners in Write (Nikki's assignment stage). `requirements.proposed_domain_owner_id`
@@ -40,7 +41,6 @@ export interface FillDefaultsResult {
 }
 
 type Question = typeof requirements.$inferSelect;
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 function questionsOf(db: Db, rfp_id: string): Question[] {
   return db

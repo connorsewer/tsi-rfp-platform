@@ -136,7 +136,7 @@ const lastRefresh = new WeakMap<object, number>();
 
 /** refreshFactLinks at most once a minute per database, for a page that shows the counts. */
 export function maybeRefreshFactLinks(db: Db): void {
-  const key = rawClient(db) as unknown as object;
+  const key = rawClient(db);
   if (Date.now() - (lastRefresh.get(key) ?? 0) < REFRESH_EVERY_MS) return;
   lastRefresh.set(key, Date.now());
   refreshFactLinks(db);
