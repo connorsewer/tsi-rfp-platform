@@ -24,12 +24,8 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
-import { desc, isNotNull } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
-import { response_items } from "@/lib/domain/schema";
-import { citationPairs } from "@/lib/draft/citation-check";
-import { answerSentences } from "@/lib/draft/sentences";
-import { frozenSourcesFor } from "@/lib/draft/sources";
+import { judgeCandidates } from "@/lib/evals/judge-candidates";
 import { readLabeledPairs, samplePairs, toLabelCsv, type CandidatePair } from "@/lib/evals/judge-labels";
 
 const args = process.argv.slice(2);
@@ -54,20 +50,7 @@ async function main() {
   src.close();
   const db = openDb(copy);
 
-  // Every version of every drafted answer, newest first: an edit is a new set of sentences.
-  const items = db.select().from(response_items).where(isNotNull(response_items.retrieval_snapshot_id)).orderBy(desc(response_items.created_at)).all();
-  const candidates: CandidatePair[] = [];
-  for (const item of items) {
-    const frozen = frozenSourcesFor(db, item.retrieval_snapshot_id!);
-    const sliceById = new Map(frozen.sources.map((s) => [s.source_object_id, s.text] as const));
-    const titleById = new Map(frozen.used.map((s) => [s.content_item_id, s.title] as const));
-    // The check's flag for a sentence is the only record of what it showed; it names one source.
-    const shown = new Map(item.governance_flags.filter((f) => f.kind === "citation_check" && f.claim_text).map((f) => [`${f.claim_text}\n${f.source_id ?? ""}`, f.verdict] as const));
-    for (const p of citationPairs(answerSentences(item.response_text), sliceById)) {
-      const verdict = shown.get(`${p.sentence}\n${p.source_id}`) ?? null;
-      candidates.push({ claim: p.sentence, passage: p.text.trim(), source: titleById.get(p.source_id) ?? p.source_id, verdict: verdict === "green" || verdict === "amber" || verdict === "red" ? verdict : null });
-    }
-  }
+  const { answers, candidates } = judgeCandidates(db);
   fs.rmSync(copy, { force: true });
   for (const suffix of ["-wal", "-shm"]) fs.rmSync(copy + suffix, { force: true });
 
@@ -75,7 +58,7 @@ async function main() {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, toLabelCsv(sample.map((s) => ({ id: s.id, claim: s.claim, passage: s.passage, source: s.source }))));
   const shownAs = (v: CandidatePair["verdict"]) => sample.filter((s) => s.verdict === v).length;
-  console.log(`${items.length} drafted answers, ${candidates.length} pairs the check reads. Sampled ${sample.length} into ${out}: the check showed ${shownAs("green")} green, ${shownAs("amber")} amber, ${shownAs("red")} red, and ${shownAs(null)} with no stored read.`);
+  console.log(`${answers} drafted answers, ${candidates.length} pairs the check reads. Sampled ${sample.length} into ${out}: the check showed ${shownAs("green")} green, ${shownAs("amber")} amber, ${shownAs("red")} red, and ${shownAs(null)} with no stored read.`);
   if (sample.length < n) console.log(`Fewer than ${n}: the database has only ${sample.length} distinct pairs. Draft more answers, then sample again with --out.`);
   console.log(`Fill "supported" with yes, no or contradicts, then run: npx tsx scripts/eval-judge.ts --pairs ${out}`);
 }

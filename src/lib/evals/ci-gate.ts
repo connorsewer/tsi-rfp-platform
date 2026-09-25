@@ -1,0 +1,63 @@
+import { z } from "zod";
+import type { CaseScore } from "./extraction-eval";
+import type { EvalScore } from "./judge-eval";
+
+/**
+ * D-116 (AI gaps item 4). The evals as a CI step. CI has no model key and spends nothing, so it
+ * scores only what is stored: extraction cases whose every window has a stored output, and the
+ * sentence check's stored reads of labeled pairs, re-coloured at today's citation line. A score
+ * under its floor in `evals/floors.json` fails the build; anything not stored is a warning, so a
+ * missing replay never blocks a merge, and a prompt change that loses its replays says so.
+ */
+
+const share = z.number().min(0).max(1);
+export const FloorsSchema = z.object({
+  extraction: z.object({ recall: share, mandatory_recall: share, form_recall: share, precision: share }).partial(),
+  judge: z.object({ agreement: share, red_recall: share, max_false_green: share, max_false_red: share }).partial(),
+});
+export type Floors = z.infer<typeof FloorsSchema>;
+
+export interface ExtractionResult {
+  slug: string;
+  windows: number;
+  windows_not_run: number;
+  score: Pick<CaseScore, "recall" | "mandatory_recall" | "form_recall" | "precision"> | null;
+}
+
+export interface GateReport {
+  failures: string[];
+  warnings: string[];
+  passes: string[];
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+export function gate(floors: Floors, extraction: ExtractionResult[], judge: EvalScore | null): GateReport {
+  const report: GateReport = { failures: [], warnings: [], passes: [] };
+  const check = (what: string, value: number | null, floor: number | undefined, most = false) => {
+    if (floor === undefined || value === null) return;
+    const ok = most ? value <= floor : value >= floor;
+    (ok ? report.passes : report.failures).push(`${what} ${pct(value)} (${most ? "at most" : "at least"} ${pct(floor)})`);
+  };
+
+  for (const c of extraction) {
+    if (!c.score) {
+      report.warnings.push(`Extraction ${c.slug}: ${c.windows_not_run} of ${c.windows} windows have no stored output, so it isn't scored. Fill them with scripts/eval-extraction.ts --live.`);
+      continue;
+    }
+    check(`Extraction ${c.slug} recall`, c.score.recall, floors.extraction.recall);
+    check(`Extraction ${c.slug} mandatory recall`, c.score.mandatory_recall, floors.extraction.mandatory_recall);
+    check(`Extraction ${c.slug} form recall`, c.score.form_recall, floors.extraction.form_recall);
+    check(`Extraction ${c.slug} precision`, c.score.precision, floors.extraction.precision);
+  }
+
+  if (!judge) report.warnings.push("Sentence check: no stored reads of labeled pairs (evals/judge/reads.json), so it isn't scored. Label pairs in Settings › System and run scripts/eval-judge.ts --pairs.");
+  else if (judge.pairs - judge.failed === 0) report.warnings.push("Sentence check: every stored read failed, so it isn't scored.");
+  else {
+    check("Sentence check agreement", judge.agreement, floors.judge.agreement);
+    check("Sentence check red on contradictions", judge.red_recall, floors.judge.red_recall);
+    check("Sentence check wrong greens", judge.false_green, floors.judge.max_false_green, true);
+    check("Sentence check wrong reds", judge.false_red, floors.judge.max_false_red, true);
+  }
+  return report;
+}

@@ -1,0 +1,4 @@
+{
+  "extraction": { "recall": 0.9, "mandatory_recall": 0.95, "form_recall": 0.9, "precision": 0.8 },
+  "judge": { "agreement": 0.8, "red_recall": 0.8, "max_false_green": 0.02, "max_false_red": 0.05 }
+}

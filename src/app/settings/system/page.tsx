@@ -25,6 +25,14 @@ import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embed
 import { healthProblems, libraryHealth } from "@/lib/retrieve/health";
 import { lastSweep } from "@/lib/retrieve/sweep";
 import { stewardCounts } from "@/lib/facts/stewardship";
+import { labelProgress, latestMeasureJob, latestMeasurement } from "@/lib/evals/label-store";
+import { isJobLive } from "@/lib/extract/jobs";
+import { ActButton } from "@/components/evals/check-accuracy-acts";
+import { buttonVariants } from "@/components/ui/button";
+import { measureAction, samplePairsAction } from "./labels/actions";
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
 
 export const metadata = { title: "System · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -60,6 +68,11 @@ export default async function SystemSettingsPage() {
   const problems = healthProblems(libraryHealth(db));
   const swept = lastSweep(db);
   const facts = stewardCounts(db);
+  // D-116: labeled pairs and the latest measurement of the sentence check.
+  const labels = labelProgress(db);
+  const measured = latestMeasurement(db);
+  const measuring = isJobLive(latestMeasureJob(db));
+  const greenLine = measured?.lines.find((l) => l.line.view === "green");
 
   return (
     <PageFrame width="split">
@@ -133,6 +146,63 @@ export default async function SystemSettingsPage() {
           </ul>
           <p className="mt-2 text-meta text-muted-foreground">An entry is read again after its text changes.</p>
           <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
+        </SettingsGroup>
+
+        <SettingsGroup id="check-accuracy" title="Check accuracy" description="How often the sentence check agrees with a person. Label real pairs from the drafts, then measure: the policy line for the check moves only on these numbers.">
+          <ul className="grid gap-x-8 @xl:grid-cols-2">
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Labeled</span>
+              <span className="text-muted-foreground tabular-nums">
+                {labels.total ? `${labels.labeled} of ${labels.total}${labels.skipped ? ` · ${labels.skipped} skipped` : ""}` : "No pairs sampled yet"}
+              </span>
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Measured</span>
+              <span className="min-w-0 truncate text-muted-foreground tabular-nums" title={measured ? "Wrong greens: unsupported sentences the check shows green. Wrong reds: sound sentences it flags red." : undefined}>
+                {measuring
+                  ? "Measuring now"
+                  : measured
+                    ? `${monthDay(measured.at)} · ${pct(measured.score.agreement)} agree · ${pct(measured.score.false_green)} wrong greens · ${pct(measured.score.false_red)} wrong reds`
+                    : "Not measured yet"}
+              </span>
+            </li>
+            {greenLine?.at_current && (
+              <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table @xl:col-span-2">
+                <span>Green line</span>
+                <span className="min-w-0 truncate text-muted-foreground tabular-nums">
+                  {greenLine.current?.toFixed(2)} today: {pctOr(greenLine.at_current.wrong_act)} wrong greens
+                  {!greenLine.at_target
+                    ? " · no line keeps them at 2% on these labels"
+                    : greenLine.at_target.line !== greenLine.current
+                      ? ` · ${greenLine.at_target.line.toFixed(2)} would keep them at ${pctOr(greenLine.at_target.wrong_act)}`
+                      : " · at or under the 2% target"}
+                </span>
+              </li>
+            )}
+          </ul>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {labels.left > 0 ? (
+              <Link href="/settings/system/labels" className={buttonVariants({ size: "sm" })}>
+                Label {labels.left} {labels.left === 1 ? "pair" : "pairs"}
+              </Link>
+            ) : (
+              <ActButton act={samplePairsAction} primary={labels.total === 0}>
+                {labels.total ? "Sample more pairs" : "Sample pairs from the drafts"}
+              </ActButton>
+            )}
+            {labels.labeled > 0 && <ActButton act={measureAction}>Measure</ActButton>}
+            {labels.labeled > 0 && (
+              <a href="/settings/system/labels/csv" download className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                Download labels
+              </a>
+            )}
+            {measured?.reads && (
+              <a href="/settings/system/labels/reads" download className="rounded-xs text-table text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                Download reads
+              </a>
+            )}
+          </div>
+          <Advanced>Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
         </SettingsGroup>
 
         <SettingsGroup id="keys" title="Keys" description="Whether each provider has a key. Keys stay on the server and are never shown.">
