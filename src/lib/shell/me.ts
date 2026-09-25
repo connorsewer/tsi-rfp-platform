@@ -4,7 +4,7 @@ import { cache } from "react";
 import { sessionPerson, type Me, type Role } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
-import { isAdmin } from "./admin-gate";
+import { adminGateOn, isAdmin } from "./admin-gate";
 import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
@@ -93,6 +93,16 @@ export async function superAdmin(): Promise<Gate> {
   if (!m) return refuse("Sign in again to make this change.");
   if (m.role !== "super_admin") return refuse("Only a super admin can make this change.");
   return { ok: true, me: m };
+}
+
+/**
+ * Whether a page shows controls that only a super admin may use. Signed in, the role decides.
+ * Signed out (demo mode), only when the admin password is set, so a shared site password alone
+ * never offers them (D-090: policy values are Nikki's and Connor's to approve).
+ */
+export async function seesSuperAdminEdits(): Promise<boolean> {
+  if (!signInOn()) return adminGateOn();
+  return (await currentMe())?.role === "super_admin";
 }
 
 /** Read paths a shell bundle can reach from anywhere (⌘K, the shell poll): a person with access. */

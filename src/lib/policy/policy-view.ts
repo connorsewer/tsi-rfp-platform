@@ -17,6 +17,12 @@ export interface PolicyViewRow {
   approvers: string[];
   note: string;
   used_on: string[];
+  /** D-090. The value itself, for the editor. */
+  raw: unknown;
+  /** "Approved by Nikki Parker, Sep 25" when a super admin approved or changed it. */
+  approved: { by: string; at: string; note: string | null } | null;
+  /** The code's proposal, formatted, when the approved value differs from it. */
+  proposed: string | null;
 }
 
 export const GROUP_LABEL: Record<string, string> = {
@@ -59,6 +65,9 @@ const SETTING: Record<string, string> = {
   "library.review_cadence_months": "Recheck interval",
   "library.review_due_window_days": "Recheck notice",
   "spend.ceilings_usd": "Spend ceilings",
+  "spend.jev_daily_calls": "Jev calls a day",
+  "library.bulk_approve_max": "Bulk approval limit",
+  "drafting.autopilot_cap_usd": "First-draft spend per RFP",
 };
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
@@ -137,9 +146,14 @@ export const approversOf = (approver: string) =>
     .map((a) => a.trim())
     .filter(Boolean);
 
-export function policyView(entries: ReadonlyArray<{ path: string; entry: PolicyValue<unknown> }>): PolicyViewRow[] {
+export function policyView(
+  entries: ReadonlyArray<{ path: string; entry: PolicyValue<unknown> }>,
+  opts: { nameOf?: (actorId: string) => string; proposedOf?: (path: string) => unknown } = {},
+): PolicyViewRow[] {
   return entries.map(({ path, entry }) => {
     const { value, items } = formatPolicyValue(path, entry.value);
+    const proposal = opts.proposedOf?.(path);
+    const changed = proposal !== undefined && JSON.stringify(proposal) !== JSON.stringify(entry.value);
     return {
       path,
       group: path.split(".")[0],
@@ -151,6 +165,9 @@ export function policyView(entries: ReadonlyArray<{ path: string; entry: PolicyV
       approvers: approversOf(entry.approver),
       note: entry.note,
       used_on: USED_ON[path] ?? [],
+      raw: entry.value,
+      approved: entry.status === "approved" && entry.approved_by ? { by: opts.nameOf?.(entry.approved_by) ?? entry.approved_by, at: entry.approved_at ?? "", note: entry.approved_note ?? null } : null,
+      proposed: changed ? formatPolicyValue(path, proposal).value : null,
     };
   });
 }

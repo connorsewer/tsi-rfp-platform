@@ -7,7 +7,7 @@ import { FacetMenu } from "@/components/tsi/facet-menu";
 import { activatable, typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
 import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
-import { CitationList, Dock } from "@/components/package/dock";
+import { CitationList, Dock, RowLink } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
@@ -276,7 +276,11 @@ export function RequirementsView({
                   }}
                   className="outline-none focus-visible:focus-ring focus-visible:-outline-offset-2"
                 >
-                  <TableCell className="max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums">{r.label}</TableCell>
+                  <TableCell className="max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums">
+                    <RowLink param="req" id={r.id} onOpen={() => openRow(r.id)}>
+                      {r.label}
+                    </RowLink>
+                  </TableCell>
                   <TableCell className="max-w-0 whitespace-nowrap" title={r.text}>
                     <span className="flex min-w-0 items-baseline gap-2">
                       <span className="min-w-0 flex-1 truncate">{r.text}</span>

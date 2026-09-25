@@ -6,6 +6,7 @@ import { POP, useChanged } from "./settle";
 import { Check, CircleX, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Avatar } from "@/components/tsi/avatar";
@@ -88,9 +89,23 @@ export function AnswerList({ rows: loaded, selectedId: shownId, basePath, header
     return `${basePath}?${p}`;
   };
 
+  // Audit W-14, IX-01: the answers either side are loaded ahead, whole, so J and K land at once
+  // instead of waiting on a server render. A record or a finished job refreshes the page, which
+  // drops these, so nothing stale shows.
+  const ids = useMemo(() => entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : [])), [entries]);
+  useEffect(() => {
+    if (moving || !shownId) return;
+    const at = ids.indexOf(shownId);
+    const t = window.setTimeout(() => {
+      for (const id of [ids[at + 1], ids[at - 1]]) if (id) router.prefetch(href(id), { kind: "full" as PrefetchKind });
+    }, 300);
+    return () => window.clearTimeout(t);
+    // href reads filter and q, which ids already follows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moving, shownId, ids, router]);
+
   // "/" focuses the filter; J and K walk the visible rows (write-answers.md Keyboard).
   const step = (by: 1 | -1) => {
-    const ids = entries.flatMap((x) => (x.kind === "row" ? [x.row.requirement_id] : []));
     const at = selectedId ? ids.indexOf(selectedId) : -1;
     const next = ids[at < 0 ? 0 : Math.min(ids.length - 1, Math.max(0, at + by))];
     if (!next || next === selectedId) return false;

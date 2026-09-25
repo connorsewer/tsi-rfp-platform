@@ -10,7 +10,7 @@ import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useKeys } from "@/components/shell/keymap";
 import { formatDateTime } from "@/components/rfp/dates";
-import { policy } from "@/config/policy";
+import { usePolicy } from "@/components/policy/policy-provider";
 import { label } from "@/components/rfp/labels";
 import { usePaletteActs } from "@/components/shell/palette-context";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
+import { Recorder } from "@/components/shell/signed-in";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -84,6 +85,7 @@ function SendSheet({
 }) {
   // Audit W-15: by default each entry goes to its own owner, one link per owner, with a note from the citing questions.
   const [reviewer, setReviewer] = useState(OWNERS);
+  const linkDays = usePolicy("review_link_expiry_days").value;
   const [fallback, setFallback] = useState("");
   const [due, setDue] = useState("");
   const [note, setNote] = useState(() => defaultNote(items));
@@ -244,13 +246,13 @@ function SendSheet({
                   Due <Optional />
                 </span>
                 <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
-                <span className="text-meta font-normal text-muted-foreground">Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
+                <span className="text-meta font-normal text-muted-foreground">Links stop working after {linkDays} days.</span>
               </label>
               <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
                 What should they check?
                 <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16 font-normal" placeholder="Cited in SGI 4.01. Confirm it's still accurate and who owns it." />
               </label>
-              <p className={HELP}>Records as Nikki Parker. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
+              <p className={HELP}>Records as <Recorder fallback="Nikki Parker" />. {toOwners ? "Each owner gets one link for all their entries." : "Each entry gets a review link to send the reviewer."} Nothing is emailed.</p>
               {error && (
                 <p role="alert" className="text-table text-gov-contradicts">
                   {error}

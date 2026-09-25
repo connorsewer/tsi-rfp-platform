@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
 import { DecisionForm } from "@/components/decide/decision-form";
+import { ReviseDecision } from "@/components/decide/revise-decision";
 import { PreDecisionForm } from "@/components/decide/predecision-form";
 import { Lines, Plain, Quiet, Section } from "@/components/decide/section";
 import { TierForm } from "@/components/decide/tier-form";
@@ -22,7 +23,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
-import { NEXT_ACTION } from "@/lib/decide/decision";
+import { canRevise, NEXT_ACTION } from "@/lib/decide/decision";
 import { decisionView, factorLines, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
@@ -31,13 +32,14 @@ import { readLossThemes } from "@/lib/outcomes/loss-judge";
 import { gateway } from "@/lib/ai-gateway/index";
 import { trackRecord } from "@/lib/outcomes/outcomes";
 import { contractTerms } from "@/lib/write/contract-positions";
+import { lastBid } from "@/lib/write/last-time";
 import { ContractTermsList } from "@/components/decide/contract-terms";
-import { me } from "@/lib/shell/me";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
-import { runDecisionPackage, runTierRecommendation, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
+import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization, submitTierAssignment } from "./actions";
 
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -83,6 +85,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const jev = await readLossThemes(db, gateway, losses.map(lossText), { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: false });
   const lessons = { lost: losses.length, themes: lossThemes(all, jev), material: winningMaterial(db, rfp_id) };
   const terms = contractTerms(db, rfp_id);
+  const last = lastBid(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
@@ -117,7 +120,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         />
         <section aria-labelledby="track-record-h" className="flex flex-col gap-3">
           <SectionHeading id="track-record-h" title="Track record" />
-          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
+          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lastBid={last} />
         </section>
       </PageFrame>
     );
@@ -157,6 +160,17 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </span>
   );
 
+  const evidence = [
+    { value: `package:${pkg.decision_package_id}:gates`, label: "Blockers and conditions" },
+    { value: `package:${pkg.decision_package_id}:attractiveness`, label: "Attractiveness" },
+    { value: `package:${pkg.decision_package_id}:feasibility`, label: "Feasibility" },
+    { value: `package:${pkg.decision_package_id}:risk`, label: "Risk" },
+    { value: `package:${pkg.decision_package_id}:tier`, label: "Support tier" },
+    { value: `package:${pkg.decision_package_id}:missing`, label: "Missing information" },
+  ];
+  // D-091: a super admin revises the decision in force until the plan starts.
+  const revisable = !!final && canRevise(rfp.lifecycle_state) && (await seesSuperAdminEdits());
+
   const rail = (
     <>
       <RailBlock id="rec-h" label="Suggested">
@@ -176,6 +190,18 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             {final.override_reason && final.override_reason !== final.rationale && <Quiet>Override reason: {final.override_reason}</Quiet>}
             {final.conditions.length > 0 && <Quiet>Conditions: {final.conditions.join("; ")}</Quiet>}
             {final.next_action && tiers.length === 0 && <Quiet>Next: {final.next_action}</Quiet>}
+            {revisable && (
+              <ReviseDecision
+                rfpId={rfp_id}
+                actorId={signed.actorId}
+                systemRecommendation={pkg.recommended_decision}
+                decisionPackageId={pkg.decision_package_id}
+                executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
+                evidence={evidence}
+                nextActions={NEXT_ACTION}
+                revise={reviseBidDecision}
+              />
+            )}
             {decisions.length > 1 && (
               <details className="text-table">
                 <summary className="w-fit cursor-pointer rounded-xs text-meta text-muted-foreground outline-none focus-visible:focus-ring">Earlier decisions ({decisions.length - 1})</summary>
@@ -218,14 +244,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             systemRecommendation={pkg.recommended_decision}
             decisionPackageId={pkg.decision_package_id}
             executives={v.roster.map((p) => ({ id: p.id, name: p.name, title: p.title }))}
-            evidence={[
-              { value: `package:${pkg.decision_package_id}:gates`, label: "Blockers and conditions" },
-              { value: `package:${pkg.decision_package_id}:attractiveness`, label: "Attractiveness" },
-              { value: `package:${pkg.decision_package_id}:feasibility`, label: "Feasibility" },
-              { value: `package:${pkg.decision_package_id}:risk`, label: "Risk" },
-              { value: `package:${pkg.decision_package_id}:tier`, label: "Support tier" },
-              { value: `package:${pkg.decision_package_id}:missing`, label: "Missing information" },
-            ]}
+            evidence={evidence}
             nextActions={NEXT_ACTION}
             submit={submitBidDecision}
           />
@@ -245,7 +264,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               rfpId={rfp_id}
               actorId={signed.actorId}
               defaultCapHours={policy.decision.pre_decision_effort_cap_hours.value}
-              capApprover={policy.decision.pre_decision_effort_cap_hours.approver}
+              capApprover={policy.decision.pre_decision_effort_cap_hours.status === "pending_approval" ? policy.decision.pre_decision_effort_cap_hours.approver : null}
               permitted={policy.decision.pre_decision_permitted_task_types.value}
               prohibited={policy.decision.pre_decision_prohibited_task_types.value}
               submit={submitPreDecisionAuthorization}
@@ -292,7 +311,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {pkg.executive_summary ? <p className="max-w-[72ch] text-body text-pretty">{pkg.executive_summary}</p> : <Quiet>The package came back without a summary.</Quiet>}
             </Section>
 
-            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={<PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" />}>
+            <Section n={2} id="s-deadline" title="Deadline and SLA" aside={sla.status === "pending_approval" ? <PendingApproval subject={`${sla.value}-hour SLA`} approver={sla.approver} href="/policy#decision.decision_sla_hours" /> : undefined}>
               <p className="text-table">
                 {pkg.decision_due_at ? `Decide by ${formatDateTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
@@ -418,7 +437,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                   ))}
                 </div>
                 <p className="mt-2 flex items-center gap-2 text-meta text-muted-foreground">
-                  Service packages are the vault&rsquo;s proposed set. <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />
+                  Service packages are the vault&rsquo;s proposed set.{" "}
+                  {policy.tiers.white_glove_min_annual_value_usd.status === "pending_approval" && <PendingApproval approver={policy.tiers.white_glove_min_annual_value_usd.approver} href="/policy#tiers.white_glove_min_annual_value_usd" />}
                 </p>
               </details>
             </Section>
@@ -437,7 +457,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
 
             <Section n={9} id="s-track-record" title="Track record">
-              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
+              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lastBid={last} />
             </Section>
 
             <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>

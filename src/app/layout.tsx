@@ -14,6 +14,9 @@ import { UndoProvider } from "@/components/shell/undo";
 import { LeaveConfirmHost } from "@/components/tsi/unsaved-guard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
+import { PolicyProvider } from "@/components/policy/policy-provider";
+import { SignedInProvider } from "@/components/shell/signed-in";
+import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { me, myActs, myViewer, READ_ONLY } from "@/lib/shell/me";
@@ -21,16 +24,17 @@ import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
 import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { signOutAction } from "./sign-in/actions";
 import { shellState } from "@/lib/shell/state";
+import { NONCE_HEADER } from "@/lib/shell/csp";
 import { isStagingCopy } from "@/lib/shell/site-env";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
 
-/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. */
-const themeHead = (
+/** Sets data-theme on <html> before first paint (DESIGN.md Themes), so no wrong-theme flash. It carries the page's nonce (D-110). */
+const themeHead = (nonce: string | undefined) => (
   <head>
-    <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
   </head>
 );
 
@@ -45,13 +49,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046, audit E-02).
-  const path = (await headers()).get("x-pathname") ?? "/";
+  const head = await headers();
+  const path = head.get("x-pathname") ?? "/";
+  const theme = themeHead(head.get(NONCE_HEADER) ?? undefined);
   const review = isReviewPath(path);
   // Sign-in pages stand alone too: nobody is signed in yet (D-089).
   if (review || isSignInPath(path)) {
     return (
       <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
-        {themeHead}
+        {theme}
         <body className="min-h-full bg-background">
           <KeymapProvider>
             <main id="main">{children}</main>
@@ -68,7 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="en" data-density={density} className={`${geist.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
-      {themeHead}
+      {theme}
       <body className="h-full overflow-hidden" data-role={signInOn() ? who.role : undefined}>
         <a
           href="#main"
@@ -79,20 +85,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <KeymapProvider>
           <UndoProvider>
             <NuqsAdapter>
-              <TooltipProvider>
-                <Suspense>
-                  <AppShell
-                    rail={{ actorName: name, account }}
-                    initialState={shell}
-                    initialCollapsed={collapsed}
-                    initialDensity={density}
-                    initialEvidenceWidth={evidenceWidth}
-                    topBar={<TopBar staging={isStagingCopy()} />}
-                  >
-                    {children}
-                  </AppShell>
-                </Suspense>
-              </TooltipProvider>
+              <PolicyProvider values={clientPolicy()}>
+                <SignedInProvider name={name}>
+                  <TooltipProvider>
+                    <Suspense>
+                      <AppShell
+                        rail={{ actorName: name, account }}
+                        initialState={shell}
+                        initialCollapsed={collapsed}
+                        initialDensity={density}
+                        initialEvidenceWidth={evidenceWidth}
+                        topBar={<TopBar staging={isStagingCopy()} />}
+                      >
+                        {children}
+                      </AppShell>
+                    </Suspense>
+                  </TooltipProvider>
+                </SignedInProvider>
+              </PolicyProvider>
             </NuqsAdapter>
           </UndoProvider>
         </KeymapProvider>

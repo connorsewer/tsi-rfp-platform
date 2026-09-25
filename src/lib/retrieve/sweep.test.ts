@@ -20,7 +20,7 @@ function seed() {
 }
 
 describe("weekly library sweep (D-101)", () => {
-  it("puts back in step what drifted without a person, and counts what needs one", () => {
+  it("puts back in step what drifted without a person, and counts what needs one", async () => {
     const { db, add, a, b } = seed();
     const client = rawClient(db);
     add("New", "Never indexed.");
@@ -28,18 +28,20 @@ describe("weekly library sweep (D-101)", () => {
     client.prepare(`INSERT INTO fact_links (content_item_id, fact_id, mention, claim_text, verdict, content_hash, created_at) VALUES (?, 'retired-fact', 'x', 'x', 'green', ?, 't')`).run(a.content_item_id, a.content_hash);
     db.delete(content_items).where(eq(content_items.content_item_id, b.content_item_id)).run();
 
-    const r = runLibrarySweep(db);
+    const r = await runLibrarySweep(db);
     expect(r.fixed).toEqual({ word_index: 2, vectors: 1, fact_links: 1 });
     expect(r.after).toMatchObject({ word_index_missing: 0, word_index_orphans: 0, vectors_orphaned: 0, fact_links_stale: 0 });
     // The one registry fact has no owner.
     expect(r.facts).toMatchObject({ total: 1, unowned: 1 });
     expect(lastSweep(db)?.report.fixed.vectors).toBe(1);
+    // Learn from edits (D-096) ran too: nothing drafted yet, so nothing to compare.
+    expect(r.edits).toEqual({ compared: 0, proposals: 0 });
   });
 
-  it("runs once a week", () => {
+  it("runs once a week", async () => {
     const { db } = seed();
-    expect(maybeSweep(db)).not.toBeNull();
-    expect(maybeSweep(db)).toBeNull();
-    expect(maybeSweep(db, Date.now() + 8 * DAY)).not.toBeNull();
+    expect(await maybeSweep(db)).not.toBeNull();
+    expect(await maybeSweep(db)).toBeNull();
+    expect(await maybeSweep(db, Date.now() + 8 * DAY)).not.toBeNull();
   });
 });

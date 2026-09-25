@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { Optional } from "@/components/tsi/form-field";
 import { Checkbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
@@ -15,7 +16,7 @@ import { FIELD_LABEL, HELP, CHECKBOX } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { policy } from "@/config/policy";
+import { usePolicy } from "@/components/policy/policy-provider";
 import { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, REVIEW_LINK_MAX, TAG_VALUES, isApproval, type BulkTrustChoice, type TagField } from "@/lib/library/bulk-choices";
 import type { LibraryRow } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
@@ -159,7 +160,8 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
   const ids = items.map((r) => r.id);
   const n = items.length;
   const people = useMemo(() => Object.entries(roster).sort((a, b) => a[1].localeCompare(b[1])), [roster]);
-  const approveMax = policy.library.bulk_approve_max.value;
+  const approveMax = usePolicy("bulk_approve_max").value;
+  const linkDays = usePolicy("review_link_expiry_days").value;
   const spec = choice ? BULK_TRUST_SPEC[choice] : null;
 
   const missing = (() => {
@@ -376,7 +378,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
                 Due <Optional />
               </span>
               <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={cn(SELECT, "w-44")} />
-              <span className={HELP}>Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
+              <span className={HELP}>Links stop working after {linkDays} days.</span>
             </label>
           </>
         )}
@@ -441,7 +443,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
 
       <SheetFooter className="border-t border-border">
         <p className="text-table text-muted-foreground">
-          Records as <span className="text-foreground">{ACTOR}</span>
+          Records as <span className="text-foreground"><Recorder fallback={ACTOR} /></span>
         </p>
         <div className="flex items-center gap-3">
           <SubmitButton missing={missing} pending={pending} primary={false}>

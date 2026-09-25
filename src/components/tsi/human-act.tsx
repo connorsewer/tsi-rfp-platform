@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useTransition } from "react";
 import { useRestore, useUndo } from "@/components/shell/undo";
@@ -179,7 +180,7 @@ export function ActFooter({
           {act}
         </SubmitButton>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
           {note}
         </span>
       </div>

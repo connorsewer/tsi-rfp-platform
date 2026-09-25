@@ -21,6 +21,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `SITE_PASSWORD` gate (`src/lib/shell/site-gate.ts`, `src/proxy.ts`) | Browser password prompt on every page when the variable is set. Any username. Off when unset, so the laptop is unaffected. Review links (`/r/<token>`, D-018) stay open because the token is their credential; they show only their own review, and ⌘K search checks the password itself (D-046). |
 | `ADMIN_PASSWORD` gate (`src/lib/shell/admin-gate.ts`) | Super-admin edits (People, RFP details, closing or reopening an RFP) ask for this second password once per browser, then stay unlocked for 12 hours. Off when unset. Stands in for a super admin role while sign-in is off. |
 | `SIGN_IN` (D-089, `src/lib/auth/accounts.ts`, `src/proxy.ts`) | Off unless set to `on`. On, each person signs in with their People email and a password; the site password is no longer asked. The first visit sets up the first super admin with the admin password (or the site password). Super admins invite everyone else from People. Turn it off again and the site is back to the shared password. |
+| `CSP` (D-110, `src/lib/shell/csp.ts`) | The page script policy: only scripts carrying the page's nonce run. Unset, browsers report what the policy would block and nothing breaks. `enforce` blocks it; `off` sends no policy. Check the browser console on a few pages before setting `enforce`. |
 | `Dockerfile` | Node 22, `npm ci`, `next build`. Data lives under `/app/data`; mount a volume there. |
 | `scripts/start-hosted.sh` | Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`. |
 | `railway.json`, `/api/health` | Railway waits for `/api/health` (it opens the database, running migrations) before it sends traffic to a new deploy; a failing deploy is marked failed (D-107). |
@@ -41,6 +42,7 @@ The spend ceiling works the same as on the laptop: the gateway refuses OpenAI ca
    | `SITE_PASSWORD` | a password to give Nikki |
    | `ADMIN_PASSWORD` | a second password for super admins only (Nikki, Connor) |
    | `SIGN_IN` | `on` when the team signs in as themselves (D-089); leave unset until then |
+   | `CSP` | `enforce` once a week of reports shows nothing blocked (D-110); leave unset until then |
    | `OPENAI_API_KEY` | the OpenAI key (a separate key for the hosted copy makes its spend easy to see) |
    | `AI_DEFAULT_PROVIDER` | `openai` |
    | `OPENAI_SPEND_CEILING_USD` | `10` |

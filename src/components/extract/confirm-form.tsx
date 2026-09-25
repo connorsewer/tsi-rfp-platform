@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -113,7 +114,7 @@ export function ConfirmForm({
           Confirm value
         </SubmitButton>
         <span className="text-xs text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
       </div>
     </form>

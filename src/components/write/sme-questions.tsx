@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-view";
 import { actorName } from "@/lib/shell/people";
+import { usePolicy } from "@/components/policy/policy-provider";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
 
@@ -71,6 +72,7 @@ export function ApproveDispatch({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [who, setWho] = useState("");
+  const due = usePolicy("question_due_days");
   const pickId = useId();
   const { pending, run } = useActSubmit(rfpId, approve, (r) => r.path && onLink?.({ id: row.id, path: r.path, expires_at: r.expires_at }), {
     // The expert's link is shown once, so approving is written at once, never held (D-100).
@@ -108,8 +110,13 @@ export function ApproveDispatch({
         </div>
       )}
       <p className={HELP}>
-        Approving starts the 3-day clock (<PendingApproval approver="Nikki Parker" href="/policy#sme.default_question_due_days" className="align-baseline" />
-        ) and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device. It doesn&rsquo;t send anything: you paste the link.
+        Approving starts the {due.value}-day clock
+        {due.status === "pending_approval" && (
+          <>
+            {" "}(<PendingApproval approver={due.approver} href="/policy#sme.default_question_due_days" className="align-baseline" />)
+          </>
+        )}{" "}
+        and makes a link {row.person ? firstName(row.person.name) : "they"} can answer from on any device. It doesn&rsquo;t send anything: you paste the link.
       </p>
       <ActFooter act="Approve and make link" actorName={actor} pending={pending} missing={missing} error={error} />
     </form>

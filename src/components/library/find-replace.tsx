@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import type { ReplacePreview } from "@/lib/library/replace";
 import { cn } from "@/lib/utils";
 import { fmt } from "./labels";
+import { Recorder } from "@/components/shell/signed-in";
 
 const entries = (n: number) => `${fmt(n)} ${n === 1 ? "entry" : "entries"}`;
 
@@ -209,7 +210,7 @@ function Body({ ids, scope, onClose }: { ids: string[]; scope: string; onClose: 
       {fresh && preview.entries > 0 && (
         <SheetFooter className="border-t border-border">
           <p className="text-table text-muted-foreground">
-            Records as <span className="text-foreground">Nikki Parker</span>
+            Records as <span className="text-foreground"><Recorder fallback="Nikki Parker" /></span>
             {backToReview > 0 && ` · ${entries(backToReview)} approved now will go back to review`}
           </p>
           <div className="flex items-center gap-3">
