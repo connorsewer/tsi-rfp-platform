@@ -19,6 +19,7 @@ import { BeforeApproveBlock } from "../before-approve";
 import { cn } from "@/lib/utils";
 import { typingIn } from "../keys";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { Optional } from "@/components/tsi/form-field";
 
 export interface TrustDecisionSheetProps {
   contentItemId: string;
@@ -209,7 +210,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
               {choice === "approve_conditions" && (
                 <div className="mt-4">
                   <label htmlFor={`${id}-conditions`} className="mb-1.5 block text-table">
-                    Conditions <span className="text-muted-foreground">(required)</span>
+                    Conditions
                   </label>
                   <Textarea id={`${id}-conditions`} value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16" />
                 </div>
@@ -219,7 +220,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
 
               <div className="mt-4">
                 <label htmlFor={`${id}-note`} className="mb-1.5 block text-table">
-                  Why (saved with your name) <span className="text-muted-foreground">{noteNeeded ? "(required)" : "(optional)"}</span>
+                  Why (saved with your name) {!noteNeeded && <Optional />}
                 </label>
                 <Textarea id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} className="min-h-20" />
               </div>
@@ -294,7 +295,7 @@ function ReplacementPicker({
   return (
     <div className="mt-4 text-table">
       <label htmlFor={id} className="mb-1.5 block">
-        Replaced by <span className="text-muted-foreground">(required)</span>
+        Replaced by
       </label>
       <input
         id={id}

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PURSUIT_DECISION } from "@/lib/domain/enums";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, choiceClass, submitOnModEnter, typingInField, useActSubmit, CHOICE_INPUT } from "@/components/tsi/human-act";
+import { Optional } from "@/components/tsi/form-field";
 
 /**
  * The vault's three decision lanes, mapped to `decision_source`. `committee_decision`
@@ -182,7 +183,7 @@ export function DecisionForm({
       {decision === "no_pursue" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-pass`} className={FIELD_LABEL}>
-            Reason for pass <span className="font-normal text-muted-foreground">(optional)</span>
+            Reason for pass <Optional />
           </label>
           <ChoiceSelect
             id={`${ids}-pass`}
@@ -250,7 +251,7 @@ export function DecisionForm({
       {evidence.length > 0 && (
         <fieldset>
           <legend className={LEGEND}>
-            Evidence considered <span className="font-normal text-muted-foreground">(optional)</span>
+            Evidence considered <Optional />
           </legend>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5">
             {evidence.map((e) => (

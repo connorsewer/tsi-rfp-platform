@@ -20,6 +20,7 @@ import type { LibraryRow } from "@/lib/library/facets";
 import { cn } from "@/lib/utils";
 import { fmt, lobLabel, topicLabel } from "./labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { Optional } from "@/components/tsi/form-field";
 
 export type BulkMode = "owner" | "topic" | "lob" | "date" | "review" | "decision";
 
@@ -382,7 +383,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
             </label>
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               <span>
-                Due <span className="font-normal text-muted-foreground">(optional)</span>
+                Due <Optional />
               </span>
               <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={cn(SELECT, "w-44")} />
               <span className={HELP}>Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>
@@ -421,7 +422,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         {mode === "decision" && choice === "approve_conditions" && (
           <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
             <span>
-              Conditions <span className="font-normal text-muted-foreground">(required)</span>
+              Conditions
             </span>
             <Textarea value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="Canada only. Not for healthcare RFPs." className="min-h-16 font-normal" />
           </label>
@@ -430,7 +431,7 @@ function Body({ mode, items, roster, onClose, onDone }: { mode: BulkMode; items:
         <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
           <span>
             {mode === "review" ? "What should they check?" : "Why (saved with your name)"}{" "}
-            <span className="font-normal text-muted-foreground">{mode === "review" || (mode === "decision" && spec?.needs === "note") ? "(required)" : "(optional)"}</span>
+            {!(mode === "review" || (mode === "decision" && spec?.needs === "note")) && <Optional />}
           </span>
           <Textarea
             value={note}

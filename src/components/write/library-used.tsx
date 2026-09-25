@@ -27,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/actions";
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used";
 import { cn } from "@/lib/utils";
+import { Optional } from "@/components/tsi/form-field";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -233,7 +234,7 @@ function SendSheet({
             )}
             <label className={cn(FIELD_LABEL, "flex flex-col gap-1.5")}>
               <span>
-                Due <span className="font-normal text-muted-foreground">(optional)</span>
+                Due <Optional />
               </span>
               <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-control w-44 rounded-sm border border-input bg-surface px-2 text-table font-normal outline-none focus-visible:focus-ring focus-visible:outline-offset-0" />
               <span className="text-meta font-normal text-muted-foreground">Links stop working after {policy.sme.review_link_expiry_days.value} days.</span>

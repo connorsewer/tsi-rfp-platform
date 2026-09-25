@@ -17,6 +17,7 @@ import { typingIn } from "../keys";
 import { CopyAnswerButton } from "../copy-answer";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { Spinner } from "@/components/ui/spinner";
+import { Optional } from "@/components/tsi/form-field";
 
 
 /** Audit IX-25. The review queue moves between entries by `?id=` on one path, so a new id counts as leaving too. */
@@ -208,7 +209,7 @@ export function ContentEditor({
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={ids.note} className="text-table">
-              What changed (optional)
+              What changed <Optional />
             </label>
             <Input id={ids.note} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Updated the SOC 2 report date." />
           </div>

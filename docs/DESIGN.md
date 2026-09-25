@@ -324,6 +324,10 @@ Policy values from `src/config/policy.ts` show the value followed by a dotted-un
 
 Every act on the always-human list (AGENTS.md rule 12) uses one pattern: a side sheet or inline form with the evidence summary at the top, the system's recommendation labelled as such and never preselected, a required rationale field, the actor's name printed above the submit button ("Records as Nikki Parker"), and a primary button that names the act ("Record pursue decision", never "Submit" or "OK"). After submit, the result lands as a solid, named chip and a toast with Undo where the domain allows it. Overrides of a recommendation reveal an override-reason field and keep both values on the record.
 
+### Form fields
+
+A field with no marker is needed. Only a field a person may leave blank carries a marker: "(optional)" after its label, in secondary text, from `Optional` or `FormField`'s `optional` prop (`src/components/tsi/form-field.tsx`). Never "(required)", and never a label that swaps its words when the need changes. Help sits under the control and is its description (`aria-describedby`).
+
 ### Buttons
 
 Primary (ink), secondary (bordered), ghost. One primary per region. Labels are verbs plus objects. A button whose act has a shortcut shows the key in a `kbd` hint. Destructive acts are secondary buttons that open a confirmation naming the consequence.
