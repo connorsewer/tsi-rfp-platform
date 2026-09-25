@@ -10,7 +10,7 @@ import { keyState } from "./keys";
 import type { DeliveryRow, HookRow, WakePayload } from "./routines";
 
 /**
- * D-102. Posts the outbox. Each post goes only to the address a person saved, follows no
+ * D-103. Posts the outbox. Each post goes only to the address a person saved, follows no
  * redirects, and connects only to a public address (the check runs at connect time, so a
  * name that later resolves somewhere private is refused too). A signed_json post carries an
  * HMAC of its timestamp and body; a Claude routine post carries the routine's own token and a

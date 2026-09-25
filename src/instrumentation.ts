@@ -1,7 +1,7 @@
 /**
  * Next calls this once when the server starts. AI plan phase 2: close the runs the previous
  * process left open and pick the interrupted ones back up (src/lib/extract/recover.ts). Then
- * start the agent routines tick (D-102).
+ * start the agent routines tick (D-103).
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -16,6 +16,6 @@ export async function register() {
       console.error("[recover]", err);
     }
   }
-  // D-102: agent routines tick once a minute, and only while AGENT_ACCESS is on.
+  // D-103: agent routines tick once a minute, and only while AGENT_ACCESS is on.
   if (process.env.AGENT_ROUTINES !== "off") (await import("@/lib/agent/ticker")).startAgentTicker(getDb);
 }

@@ -32,7 +32,7 @@ export function buildMcpServer(ctx: { db: Db; gateway: AiGateway; agent: AgentId
       },
     );
   }
-  // D-102: the playbooks a routine sends are also prompts, so an agent can run one on request.
+  // D-103: the playbooks a routine sends are also prompts, so an agent can run one on request.
   for (const p of PLAYBOOKS) {
     server.registerPrompt(p.playbook, { title: p.title, description: `${p.when}. The TSI way of doing it, step by step.` }, () => ({
       messages: [{ role: "user" as const, content: { type: "text" as const, text: p.instructions } }],

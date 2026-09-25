@@ -1,7 +1,7 @@
 import type { AGENT_PLAYBOOK, AGENT_WAKE_EVENT } from "@/lib/domain/enums";
 
 /**
- * D-102. The TSI way of doing each routine, written for an agent. The platform sends the
+ * D-103. The TSI way of doing each routine, written for an agent. The platform sends the
  * wake-up and these words; the agent does the work with its own tools, inside its lanes and
  * cap. The same texts are the MCP server's prompts, so an agent can pull one without a routine.
  * Every playbook ends at the always-human line: the agent asks, a person decides in Today.

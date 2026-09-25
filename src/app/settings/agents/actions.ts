@@ -44,7 +44,7 @@ export async function decideRequestAction(input: { request_id: string; decision:
   return { ok: true, message: `Approved ${result.approved} ${result.approved === 1 ? "answer" : "answers"}.${skipped}` };
 }
 
-// ---------------------------------------------------------------- routines (D-102)
+// ---------------------------------------------------------------- routines (D-103)
 
 type Result = { ok: boolean; message: string; secret?: string | null };
 

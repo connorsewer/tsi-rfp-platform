@@ -392,7 +392,7 @@ export const READ_OPS: Op[] = [
     name: "my_routines",
     title: "My routines",
     description:
-      "The routines a person turned on for this agent (D-102): each playbook, what wakes it, and when it last did; whether the wake address is working; and the last few wake-ups. A person sets these in Settings › Agents.",
+      "The routines a person turned on for this agent (D-103): each playbook, what wakes it, and when it last did; whether the wake address is working; and the last few wake-ups. A person sets these in Settings › Agents.",
     kind: "read",
     input: {},
     run: ({ db, agent }) => {

@@ -55,7 +55,7 @@ function recorder(...statuses: Array<number | null>) {
   return { calls, post };
 }
 
-describe("wake addresses (D-102)", () => {
+describe("wake addresses (D-103)", () => {
   it("takes https or a Claude routine trigger, and returns a signing secret once", () => {
     const { db, key } = setup();
     expect(
@@ -176,7 +176,7 @@ describe("wake addresses (D-102)", () => {
   });
 });
 
-describe("routines (D-102)", () => {
+describe("routines (D-103)", () => {
   it("fires a schedule once at its time in TSI time, and moves on", () => {
     const { db, key } = setup();
     setHook(
@@ -327,7 +327,7 @@ describe("routines (D-102)", () => {
   });
 });
 
-describe("delivery (D-102)", () => {
+describe("delivery (D-103)", () => {
   it("signs a JSON wake-up the receiver can check", async () => {
     const { db, key } = setup();
     const hook = setHook(

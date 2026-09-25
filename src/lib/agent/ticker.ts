@@ -4,7 +4,7 @@ import { agentAccessOn } from "./keys";
 import { runRoutines } from "./routines";
 
 /**
- * D-102. Once a minute: queue what's due, post it, and prune the outbox. Nothing runs while
+ * D-103. Once a minute: queue what's due, post it, and prune the outbox. Nothing runs while
  * AGENT_ACCESS is off, so the one switch closes the endpoint and the wake-ups together.
  * Deliveries wait in the outbox across a restart; a wake-up older than a day is dropped.
  */

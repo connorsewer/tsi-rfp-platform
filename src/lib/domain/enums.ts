@@ -412,7 +412,7 @@ export const AGENT_REQUEST_KIND = ["approve_answers", "pursue_decision", "tier_a
 export const AGENT_REQUEST_STATUS = ["open", "done", "declined", "withdrawn"] as const;
 
 /**
- * D-102. What a routine asks the agent to do, and what wakes it. A playbook is instructions the
+ * D-103. What a routine asks the agent to do, and what wakes it. A playbook is instructions the
  * agent follows with its own tools; the platform only sends the wake-up, never does the work.
  */
 export const AGENT_PLAYBOOK = ["morning_brief", "triage_intake", "start_drafting", "fold_in_reply", "redraft_sent_back", "carry_on", "chase_experts"] as const;

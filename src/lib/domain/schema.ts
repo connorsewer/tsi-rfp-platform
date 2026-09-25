@@ -983,7 +983,7 @@ export const agent_requests = sqliteTable(
 );
 
 /**
- * D-102. Where an agent is woken: one address per key, set by a person. The platform posts a
+ * D-103. Where an agent is woken: one address per key, set by a person. The platform posts a
  * short signed note (ids and links, never buyer or answer text) and the agent does the work
  * through its key. The signing secret and a Claude routine token are stored so each post can
  * be signed; the page shows only their first characters.
@@ -1006,7 +1006,7 @@ export const agent_hooks = sqliteTable("agent_hooks", {
 });
 
 /**
- * D-102. A playbook an agent runs when something wakes it: a time of day, or an event in the
+ * D-103. A playbook an agent runs when something wakes it: a time of day, or an event in the
  * log after `cursor_sequence`. One per key and playbook.
  */
 export const agent_routines = sqliteTable(
@@ -1029,7 +1029,7 @@ export const agent_routines = sqliteTable(
   (t) => [uniqueIndex("agent_routines_key_playbook_idx").on(t.key_id, t.playbook)],
 );
 
-/** D-102. The outbox: each wake-up waits here until its post succeeds or runs out of tries. */
+/** D-103. The outbox: each wake-up waits here until its post succeeds or runs out of tries. */
 export const agent_deliveries = sqliteTable(
   "agent_deliveries",
   {

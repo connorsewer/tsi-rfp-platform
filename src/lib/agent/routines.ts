@@ -9,7 +9,7 @@ import { keyState, type AgentKeyRow } from "./keys";
 import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
 
 /**
- * D-102. Routines wake an agent; the agent does the work. A person gives a key one wake address
+ * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
  * (a signed JSON post, or a Claude routine's API trigger) and turns on playbooks. Once a minute
  * the tick (./ticker.ts) turns due schedules and new log events into deliveries in the outbox,
  * and ./deliver.ts posts them. Deliveries carry ids, event names and links, never buyer or

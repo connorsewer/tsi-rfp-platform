@@ -541,7 +541,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Cost.** One more always-on service like the live one, about $5 a month, less with Serverless sleep on. Setup steps are Connor's (docs/DEPLOY.md).
 
 
-## D-102 · 2026-09-25 · Routines wake an agent, and the agent does the work
+## D-103 · 2026-09-25 · Routines wake an agent, and the agent does the work
 - **Why.** Connor asked for everything held until after the demo to be built now (2026-09-25 01:32Z). For the agent surface that meant routines and webhooks: the platform tells his agent when something needs doing, so he doesn't have to prompt it.
 - **What.** A person sets them up in Settings › Agents. Each live key gets one wake address and any of seven playbooks (`lib/agent/playbooks.ts`):
   - Brief me each morning: a weekday time you pick.
@@ -568,4 +568,4 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
   - A revoked key or a removed address drops what is pending.
 - **What agents can't change.** Only a person sets a wake address or a routine. Agents can read theirs with `my_routines`. Rule 8 holds: nothing goes to a buyer, an expert or Zoho. The wake-up goes only to the person's own agent and carries no content.
 - **Also.** `get_answer` takes a `response_item_id`, as a wake-up names it, and returns the last send-back note.
-- Migration 0019 (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
+- Migration `agent_routines_hooks` (`agent_hooks`, `agent_routines`, `agent_deliveries`). Event types `agent_hook.set/removed` and `agent_routine.set/removed`. Enums `AGENT_PLAYBOOK`, `AGENT_WAKE_EVENT`, `AGENT_HOOK_FORMAT` and `AGENT_DELIVERY_STATUS`. Env: `AGENT_ROUTINES=off` stops the tick; `APP_URL` or Railway's `RAILWAY_PUBLIC_DOMAIN` sets the links.
