@@ -18,6 +18,7 @@ const EVENT_LABEL: Record<string, string> = {
   "intake_event.reviewed": "Intake item reviewed",
   "intake_event.converted": "Intake item became an RFP",
   "intake_event.added_to_rfp": "Intake item added to an RFP",
+  "portal_watch.ran": "Portals read",
   "package_item.captured": "Package file added",
   "package_item.superseded": "Package file superseded",
   "package_item.text_extracted": "Package file read",

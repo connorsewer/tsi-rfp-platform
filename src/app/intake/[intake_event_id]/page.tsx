@@ -5,6 +5,7 @@ import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
 import { IntakeList } from "@/components/intake/intake-list";
 import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-form";
 import { formatDateTime } from "@/components/rfp/dates";
+import { monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { PageHeader } from "@/components/tsi/page-header";
@@ -119,6 +120,33 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
               </div>
             )}
           </div>
+
+          {detail.portal && (
+            <section aria-labelledby="why-h" className="flex flex-col gap-2 border-t border-border pt-4">
+              <h2 id="why-h" className={H2}>
+                Why this came in
+              </h2>
+              <p className="text-reading text-pretty">
+                {detail.portal.source_name} notice from {detail.portal.buyer}, posted {monthDayYear(/^\d{4}-\d{2}-\d{2}$/.test(detail.portal.posted) ? `${detail.portal.posted}T12:00:00Z` : detail.portal.posted)}
+                {detail.portal.due ? `, responses due ${formatDateTime(detail.portal.due)}` : ""}.{" "}
+                {detail.portal.url && (
+                  <a href={detail.portal.url} target="_blank" rel="noreferrer" className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+                    Open the notice
+                  </a>
+                )}
+              </p>
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-table text-pretty">
+                {detail.portal.why.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+                {/* Once the item is read, the decision form shows the live fit line; before that, the one from when it came in. */}
+                {!item.fit && detail.portal.fit_at_import && <li>Past bids like this: {detail.portal.fit_at_import}</li>}
+              </ul>
+              {detail.portal.watch.length > 0 && (
+                <Facts rows={[["Check first", <ul key="watch" className="flex flex-col gap-1">{detail.portal.watch.map((w) => <li key={w}>{w}</li>)}</ul>]]} />
+              )}
+            </section>
+          )}
 
           <section aria-labelledby="read-h" className="flex flex-col gap-2 border-t border-border pt-4">
             <h2 id="read-h" className={H2}>
