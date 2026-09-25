@@ -31,7 +31,7 @@ export function WhoIsOnIt({
         title="Who's on it"
         meta={load.questions ? `${load.questions - load.unowned} of ${load.questions} questions have a writer` : undefined}
       />
-      <dl className="grid gap-x-8 gap-y-3 text-table @min-[480px]:grid-cols-2 @min-[720px]:grid-cols-4">
+      <dl className="grid gap-x-8 gap-y-3 text-table @md:grid-cols-2 @3xl:grid-cols-4">
         <div>
           <dt className="text-meta text-muted-foreground">Opportunity owner</dt>
           <dd className="flex items-baseline gap-2">

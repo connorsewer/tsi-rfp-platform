@@ -122,7 +122,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
 
   return (
     <div className="@container">
-      <div className="grid gap-8 @min-[1000px]:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid gap-8 @5xl:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="flex min-w-0 flex-col gap-6">
           <section aria-labelledby="complete-h" className="flex flex-col gap-3">
             <SectionHeading id="complete-h" title="Completeness" />
@@ -196,7 +196,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           )}
         </aside>
 
-        <section aria-labelledby="files-h" className="order-first flex min-w-0 flex-col gap-3 @min-[1000px]:order-none">
+        <section aria-labelledby="files-h" className="order-first flex min-w-0 flex-col gap-3 @5xl:order-none">
           <SectionHeading
             id="files-h"
             title="Files"

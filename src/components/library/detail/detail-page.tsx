@@ -22,7 +22,7 @@ export function DetailPage({
 }) {
   return (
     <div className="@container">
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-8 border-t border-border @max-[52rem]:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-8 border-t border-border @max-4xl:grid-cols-1">
         <div className="flex min-w-0 flex-col gap-8 pt-5">
           <div>{content}</div>
           {sections.map((s) => (
@@ -33,7 +33,7 @@ export function DetailPage({
           ))}
           {empty && <p className="text-table text-muted-foreground">{empty}</p>}
         </div>
-        {side && <aside aria-label="About this entry" className="pt-5 @max-[52rem]:border-t @max-[52rem]:border-border">{side}</aside>}
+        {side && <aside aria-label="About this entry" className="pt-5 @max-4xl:border-t @max-4xl:border-border">{side}</aside>}
       </div>
     </div>
   );

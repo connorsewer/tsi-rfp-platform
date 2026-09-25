@@ -48,7 +48,7 @@ function GateCell({ gate }: { gate: RequirementView["gate"] }) {
   return (
     <span className="flex min-w-0 items-baseline gap-1.5">
       <span className="font-semibold">Open</span>
-      <span className="truncate text-meta text-muted-foreground @max-[40rem]:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
+      <span className="truncate text-meta text-muted-foreground @max-2xl:hidden">suggests {encode("gate_classification", gate.classification).label.toLowerCase()}</span>
     </span>
   );
 }
@@ -335,7 +335,7 @@ function Detail({
         </>
       }
     >
-      <div className="grid gap-5 px-4 py-4 sm:px-6 @min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 px-4 py-4 sm:px-6 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           <p className="max-w-measure text-reading text-pretty">{row.text}</p>
           <p className="text-meta text-muted-foreground">{meta.join(" · ")}</p>

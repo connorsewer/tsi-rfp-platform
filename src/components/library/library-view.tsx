@@ -460,9 +460,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               <FacetSheet counts={counts} selected={filters} onToggle={toggleFacet} onClear={(k) => void setP({ [k]: null })} shown={view.length} />
               <SortMenu value={sort} searching={!!hitMap} onChange={(v) => void setP({ sort: v === (hitMap ? "match" : baseSort) ? null : v })} />
               <ColumnsMenu shown={p.cols} onToggle={toggleColumn} />
-              <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-[36rem]:px-1.5">
+              <Button variant="ghost" size="sm" onClick={() => setReplacing(true)} disabled={view.length === 0} aria-label="Find and replace" className="@max-xl:px-1.5">
                 <Replace aria-hidden />
-                <span className="@max-[36rem]:hidden">Find and replace</span>
+                <span className="@max-xl:hidden">Find and replace</span>
               </Button>
             </div>
             )}
