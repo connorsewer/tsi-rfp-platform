@@ -40,8 +40,8 @@ No new table. A pure function `openActs(db, actorId)` in `src/lib/today/acts.ts`
 | `confirm_fields` | `extracted_fields.status` in (missing, ambiguous, conflicting) for the RFP | Confirm N missing fields | next milestone | Batch of `components/extract/confirm-form.tsx` rows plus "Mark not stated" |
 | `decide_gates` | `requirement_gates.final_disposition = 'unresolved'` | Decide N candidate gates | milestone whose title mentions gates, else none | Link to Package › Requirements (Gates filter); Wave 2 inline |
 | `record_decision` | latest `triage_decision_packages` exists, no `bid_decisions` row | Record the pursue decision | `decision_due_at` | Link to Decide; Wave 2 inline `HumanActForm` |
-| `assign_tier` | bid decision pursue or conditional, no `support_tier_assignments` | Assign a support tier | none | Link to Decide |
-| `approve_plan` | `lifecycle_state = 'tier_assigned'` and `project_milestones` exist (`approvePlan` in `src/lib/decide/plan.ts` runs only from tier_assigned) | Approve the plan | first milestone | Link to Decide › Plan |
+| `assign_tier` | bid decision pursue or conditional, no `support_tier_assignments` | Confirm tier and plan | none | Inline `ConfirmTierPlanForm` once the plan is drafted (AI plan 3.5) |
+| `approve_plan` | `lifecycle_state = 'tier_assigned'` and `project_milestones` exist (`approvePlan` in `src/lib/decide/plan.ts` runs only from tier_assigned) | Confirm tier and plan | first milestone | Inline `ConfirmTierPlanForm` |
 | `review_answers` | `response_items` latest version in (drafted, needs_domain_review, owner_review) | Review N answers (split: "N with no flags", "N flagged") | first drafting milestone | Link to Write with `?filter=review` |
 | `recheck_override` | latest approved version has overridden blocked or red flags (`response_item.approved` event with `overridden_flags`) | Recheck N.NN, approved over flags | "Before export" | Link to Write `?q=` |
 | `approve_dispatch` | `sme_questions.status = 'pending_dispatch_approval'` | Approve SME question to <name> | `due_at` | Link to Write › SME questions |

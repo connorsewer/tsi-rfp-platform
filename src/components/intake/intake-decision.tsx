@@ -2,6 +2,7 @@
 
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Optional } from "@/components/tsi/form-field";
+import { FitLine } from "@/components/radar/fit-line";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { useState } from "react";
 import { label } from "@/components/rfp/labels";
@@ -14,6 +15,7 @@ import type { RfpChoice } from "@/lib/intake/addenda";
 import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
 import { ADD_TO_RFP_OUTCOME, CLOSING_HELP, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
+import { RFX_TYPE_OPTIONS } from "@/lib/rfp/rfx-type";
 
 const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs font-normal whitespace-nowrap text-muted-foreground";
 
@@ -27,14 +29,17 @@ export interface IntakeDecisionActions {
  * Audit I-02: one intake decision, the same on Today and on the Intake page. Six outcomes in one
  * list; Convert asks for the record's fields, Add to an RFP asks which one (the RFP an addendum
  * names is preselected there, and the outcome carries the dashed "suggested" mark). Nothing
- * else is preselected: the person picks.
+ * else is preselected: the person picks. AI plan 3.5: Convert opens as the RFP intake drafted,
+ * each field it read carrying the same mark, for the person to keep or edit before Create.
  */
 export function useIntakeDecision(item: IntakeDecisionItem | null) {
   const [outcome, setOutcome] = useState("");
   const [reason, setReason] = useState("");
   const [name, setName] = useState(item?.convert.rfp_name ?? "");
   const [issuer, setIssuer] = useState(item?.convert.issuer_name ?? "");
-  const [solicitation, setSolicitation] = useState("");
+  const [solicitation, setSolicitation] = useState(item?.convert.solicitation_number ?? "");
+  const [rfxType, setRfxType] = useState(item?.convert.rfx_type ?? "");
+  const [due, setDue] = useState(item?.convert.due ?? "");
   const [lob, setLob] = useState(splitSuggestedLine(item?.suggestedLob).lob || (item?.lineBeside ?? ""));
   const [entity, setEntity] = useState<string>(splitSuggestedLine(item?.suggestedLob).entity);
   const [rfp, setRfp] = useState(item?.addendumFor?.rfp_id ?? "");
@@ -72,7 +77,9 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     setReason("");
     setName(next?.convert.rfp_name ?? "");
     setIssuer(next?.convert.issuer_name ?? "");
-    setSolicitation("");
+    setSolicitation(next?.convert.solicitation_number ?? "");
+    setRfxType(next?.convert.rfx_type ?? "");
+    setDue(next?.convert.due ?? "");
     const split = splitSuggestedLine(next?.suggestedLob);
     setLob(split.lob || (next?.lineBeside ?? ""));
     setEntity(split.entity);
@@ -96,6 +103,8 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
       fd.set("solicitation_number", solicitation.trim());
       fd.set("line_of_business", lob);
       fd.set("entity", entity);
+      fd.set("rfx_type", rfxType);
+      fd.set("due", due);
       return () => actions.convert(fd);
     }
     if (adding) {
@@ -107,13 +116,15 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     return () => actions.review(fd);
   }
 
-  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, lob, entity, rfp, owner });
+  const snapshot = () => ({ outcome, reason, name, issuer, solicitation, rfxType, due, lob, entity, rfp, owner });
   function restore(v: ReturnType<typeof snapshot>) {
     setOutcome(v.outcome);
     setReason(v.reason);
     setName(v.name);
     setIssuer(v.issuer);
     setSolicitation(v.solicitation);
+    setRfxType(v.rfxType);
+    setDue(v.due);
     setLob(v.lob);
     setEntity(v.entity);
     setRfp(v.rfp);
@@ -121,7 +132,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   }
 
   const outcomeLabel = INTAKE_DECISIONS.find((o) => o.value === outcome)?.label ?? "";
-  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
+  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, rfxType, setRfxType, due, setDue, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, prepare, snapshot, restore, outcomeLabel };
 }
 
 export type IntakeDecisionState = ReturnType<typeof useIntakeDecision>;
@@ -146,6 +157,7 @@ export function IntakeDecisionFields({
     <>
       <fieldset>
         <legend className={LEGEND}>Outcome</legend>
+        <FitLine fit={item.fit} className="-mt-0.5 mb-2" />
         <div className="grid gap-1.5 @xl:grid-cols-2">
           {INTAKE_DECISIONS.map((o, i) => (
             <label key={o.value} className={choiceClass(d.outcome === o.value)}>
@@ -212,10 +224,21 @@ export function IntakeDecisionFields({
             <ChoiceSelect value={d.entity} onValueChange={d.setEntity} options={ENTITY.map((x) => ({ value: x, label: label(x) }))} />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className={FIELD_LABEL}>
-              Solicitation number <Optional />
+            <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP type {tag(!!d.rfxType && d.rfxType === item.convert.rfx_type)}</span>
+            <ChoiceSelect value={d.rfxType} onValueChange={d.setRfxType} placeholder="Not known yet" options={RFX_TYPE_OPTIONS} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className={`${FIELD_LABEL} flex items-center gap-2`}>
+              Solicitation number <Optional /> {tag(!!d.solicitation && d.solicitation === item.convert.solicitation_number)}
             </span>
             <Input value={d.solicitation} onChange={(e) => d.setSolicitation(e.target.value)} className="font-mono" autoComplete="off" />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className={`${FIELD_LABEL} flex items-center gap-2`}>
+              Due date <Optional /> {tag(!!d.due && d.due === item.convert.due)}
+            </span>
+            <Input type="date" value={d.due} onChange={(e) => d.setDue(e.target.value)} className="tabular-nums" />
+            {item.convert.due_said && d.due === item.convert.due && <span className={HELP}>From &ldquo;{item.convert.due_said}&rdquo;. Extraction sets the exact time from the package.</span>}
           </label>
         </div>
       )}

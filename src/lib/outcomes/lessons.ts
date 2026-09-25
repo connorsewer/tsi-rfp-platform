@@ -48,15 +48,20 @@ export function lossText(l: Pick<TrackRecord["lines"][number], "reason" | "what_
  * D-043: themes ticked on the outcome form count as they are; only the free text is read, and
  * what it finds is added to them.
  */
-export function lossThemes(record: TrackRecord, jev?: Map<string, LossTheme[]>): Array<{ theme: LossTheme; count: number }> {
+export function lossThemes(record: { lines: Array<Pick<TrackRecord["lines"][number], "final_outcome" | "reason" | "what_to_change">> }, jev?: Map<string, LossTheme[]>): Array<{ theme: LossTheme; count: number }> {
   const counts = new Map<LossTheme, number>();
   for (const l of record.lines.filter((x) => x.final_outcome === "lost")) {
-    const text = lossText(l);
-    const read = !text ? [] : (jev?.get(text) ?? LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme));
-    const hits = [...new Set([...pickedThemes(l.reason).picked, ...read.filter((t) => t !== "other")])];
-    for (const t of hits.length ? hits : (["other"] as LossTheme[])) counts.set(t, (counts.get(t) ?? 0) + 1);
+    for (const t of themesOfLoss(l, jev)) counts.set(t, (counts.get(t) ?? 0) + 1);
   }
   return [...counts].map(([theme, count]) => ({ theme, count })).sort((a, b) => b.count - a.count || a.theme.localeCompare(b.theme));
+}
+
+/** One loss's themes, by the same rules as `lossThemes`: ticked ones, then what its text shows, else other. AI plan 6.1 shows them per bid. */
+export function themesOfLoss(l: Pick<TrackRecord["lines"][number], "reason" | "what_to_change">, jev?: Map<string, LossTheme[]>): LossTheme[] {
+  const text = lossText(l);
+  const read = !text ? [] : (jev?.get(text) ?? LOSS_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t as LossTheme));
+  const hits = [...new Set([...pickedThemes(l.reason).picked, ...read.filter((t) => t !== "other")])];
+  return hits.length ? hits : ["other"];
 }
 
 export interface WinningItem {

@@ -14,6 +14,22 @@ export const LOSS_THEME_LABEL: Record<LossTheme, string> = {
   other: "Other",
 };
 
+/** The themes inside a sentence ("lost on price"): the similar-bids list and the radar's fit line say them the same way. */
+export const LOSS_THEME_WORDS: Record<LossTheme, string> = {
+  price: "price",
+  incumbent: "the incumbent",
+  experience: "experience or references",
+  compliance: "compliance",
+  approach: "the approach",
+  other: "other reasons",
+};
+
+/**
+ * Which results count, in words. The similar-bids list and the radar's fit line both say it;
+ * the rule itself is `countedOutcomes` in outcomes.ts (D-109). Client-safe, like the words above.
+ */
+export const COUNTED_OUTCOMES = "Only wins and losses the app and Zoho agree on count, from Debrief or the Zoho import.";
+
 export const LOSS_THEME_ORDER: LossTheme[] = ["price", "incumbent", "experience", "compliance", "approach", "other"];
 
 /** "Price, Incumbent. Their rate was 2 points lower." */

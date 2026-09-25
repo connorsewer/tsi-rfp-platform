@@ -251,7 +251,7 @@ export function DecisionForm({
             setNextEdited(true);
           }}
           autoComplete="off"
-          placeholder="Assign the support tier"
+          placeholder="Confirm tier and plan"
           className="h-(--control-h) w-full rounded-sm border border-input bg-surface px-2 text-table placeholder:text-tertiary focus-visible:focus-ring"
         />
       </div>

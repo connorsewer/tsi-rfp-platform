@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { gateway } from "@/lib/ai-gateway/index";
-import { KICKOFF_QUESTIONS, approvePlan } from "@/lib/decide/plan";
+import { KICKOFF_QUESTIONS, confirmTierAndPlan } from "@/lib/decide/plan";
+import type { SupportTier } from "@/lib/decide/tier";
+import { SUPPORT_TIER } from "@/lib/domain/enums";
+import { label } from "@/components/rfp/labels";
 import { continueChain, startStep } from "@/lib/chain/steps";
 import { startAutopilot } from "@/lib/draft/autopilot";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "@/lib/decide/kickoff";
@@ -25,22 +28,40 @@ export async function runPlanGeneration(rfp_id: string): Promise<DecideActionRes
   return { ok: r.ok, message: r.message };
 }
 
-export async function submitPlanApproval(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
+/**
+ * AI plan 3.5: "Confirm tier and plan", one act. The tier is recorded (an override with its
+ * reason) and the plan approved together; a tier the plan wasn't drafted for is recorded and
+ * the plan redrawn for it, to be confirmed when it's back.
+ */
+export async function submitTierAndPlan(rfp_id: string, formData: FormData): Promise<DecideActionResult> {
+  const tier = String(formData.get("tier") ?? "") as SupportTier;
+  if (!SUPPORT_TIER.includes(tier)) return { ok: false, message: "Choose a tier." };
   // D-066: the waiver reason is optional. With kick-off answers recorded there is no waiver.
-  const reason = String(formData.get("kickoff_waiver_reason") ?? "").trim();
+  const waiver = String(formData.get("kickoff_waiver_reason") ?? "").trim();
   try {
-    const result = approvePlan(getDb(), {
+    const db = getDb();
+    const result = confirmTierAndPlan(db, {
       rfp_id,
-      approved_by: await acting(),
-      kickoff_waiver_reason: reason || undefined,
+      tier,
+      confirmed_by: await acting(),
+      override_reason: String(formData.get("override_reason") ?? ""),
+      kickoff_waiver_reason: waiver || undefined,
       correlation_id: correlation(rfp_id),
     });
-    const next = continueChain(getDb(), gateway, rfp_id, "plan_approved") ? " Question owners are being filled from the SME map." : "";
+    const over = result.tier?.override_flag ? ` over the suggested ${label(result.tier.assignment.recommended_tier).toLowerCase()}` : "";
+    const recorded = `${label(tier)} tier recorded${over}`;
+    if (result.status === "replan") {
+      const redraw = startStep(db, gateway, rfp_id, "plan", { after: "tier_assigned" });
+      refresh(rfp_id);
+      return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it's back." : redraw.message}` };
+    }
+    const next = continueChain(db, gateway, rfp_id, "plan_approved") ? " Question owners are being filled from the SME map." : "";
     // AI plan phase 3: first drafts of what the library covers start now, checked as they land.
-    const auto = await startAutopilot(getDb(), gateway, rfp_id).catch(() => null);
+    const auto = await startAutopilot(db, gateway, rfp_id).catch(() => null);
     const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
+    const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
     refresh(rfp_id);
-    return { ok: true, message: (result.kickoff_waived ? "Plan approved. The RFP moves to drafting, and the missing kick-off is on the record." : "Plan approved. The RFP moves to drafting.") + next + drafts };
+    return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${next}${drafts}` };
   } catch (err) {
     return { ok: false, message: plainError(err) };
   }

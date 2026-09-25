@@ -60,14 +60,14 @@ Decision, with the pursue form open (SGI after the fact: recorded pursue over a 
 | Form | Record pursue decision | `HumanActForm` inline | `components/decide/decision-form.tsx` | `submitBidDecision`: decision, decision_source, decision_owner_id, rationale, conditions, decision_package_id, override_reason | See always-human. New fields `next_action`, `evidence_reference_ids` map to existing `bid_decisions` columns |
 | Record | Decisions on the record | list, solid chips | decision page | `decisionHistory()` | Both values kept: "Recorded pursue. The system suggested needs diligence." |
 | Form | Authorize work before the decision | `HumanActForm` inline | `components/decide/predecision-form.tsx` | `submitPreDecisionAuthorization`: effort_cap_hours, authorized_by, escalation_owner_id | Cap default from policy shown as `PendingApproval`; add required rationale. SGI record: 8 h, decision reached |
-| Form | Assign tier | `HumanActForm` inline | `components/decide/tier-form.tsx` | `submitTierAssignment`: assigned_tier, assigned_by, override_reason | No preselected tier (today defaults to the recommendation). "What each tier covers" `Collapsible` from `TIER_DELIVERABLES` |
-| Plan | Generate the project plan | `Button` + `JobStatus` | `ActionButton` | `runPlanGeneration` | "A new run replaces this plan." |
+| Rail | Confirm tier and plan | pointer | decision page | `latestTierRecommendation()`, `planFor()` | AI plan 3.5: the tier is confirmed with the plan on Plan & assign; the rail shows the suggested tier and links there |
+| Plan | Draft the plan (again) | `Button` + `JobStatus` | `ActionButton` | `runPlanGeneration` | Drafted on its own once pursue is recorded. "A new run replaces this plan." |
 | Plan | Header facts | definition list | plan page | `issuer_name`, `submission_deadline`, `questions_deadline`, `submission_method`, tier | "Not extracted" for SGI questions deadline |
 | Plan | Kick-off questions | ordered list | plan page | `KICKOFF_QUESTIONS` | |
 | Plan | Tasks | `DataTable` | plan page | `planFor().tasks`: title, task_type, owner_role, start_at, due_at, effort range, status | SGI: 21 tasks, all not started |
 | Plan | Required forms, approvals | lists with `StatePill` | plan page | `required_artifacts`, `REQUIRED_APPROVALS` | "Not recorded" is a neutral pill (was amber) |
 | Plan | Timeline | milestone list | plan page | `project_milestones` (8 for SGI) | Deadline row: bold + `flag` icon + "Deadline", not the blocked slab. "Past the deadline" is a neutral warning with icon |
-| Plan | Approve the plan and start drafting | `HumanActForm` inline | `components/decide/approve-plan-form.tsx` | `submitPlanApproval`: approved_by, kickoff_waiver_reason | Waiver reason required when the kick-off is waived |
+| Plan | Confirm tier and plan | `HumanActForm` inline | `components/decide/confirm-tier-plan-form.tsx` | `submitTierAndPlan`: tier, confirmed_by, override_reason, kickoff_waiver_reason | AI plan 3.5: one act. No preselected tier; override reason on a differing tier; a tier other than the plan's records the tier and redraws the plan |
 
 ## States
 | State | What renders |
@@ -93,13 +93,13 @@ Decision, with the pursue form open (SGI after the fact: recorded pursue over a 
 | ? | Shortcuts |
 
 ## Always-human rule
-Pursue decision, executive override, tier override and pre-decision work authorization (rule 12). The pursue form: evidence summary is sections 1 to 8 above it; the recommendation reads "System recommendation: needs diligence (suggested)" and no `RadioGroup` option is preselected (today `useState(systemRecommendation)` preselects it; fix). Lanes are a required `RadioGroup` mapped to `decision_source`: Standard → `standard_owner_decision`, Owner pre-decided → `owner_pre_decided`, Executive override → `executive_override` (which also requires the executive's name in a `Combobox`). Required: decision, rationale, next action, decision authority (the lane). Optional: conditions accepted, evidence considered (checkboxes over sections 3 to 8). Override reason appears and is required when the pick differs from the recommendation. Actor line "Records as Nikki Parker". Button "Record pursue decision" (or "Record executive override"). Tier: same pattern, button "Assign tier", override reason on a differing tier. Pre-decision: button "Authorize pre-decision work". Plan approval isn't on rule 12 but uses the same shape.
+Pursue decision, executive override, tier override and pre-decision work authorization (rule 12). The pursue form: evidence summary is sections 1 to 8 above it; the recommendation reads "System recommendation: needs diligence (suggested)" and no `RadioGroup` option is preselected (today `useState(systemRecommendation)` preselects it; fix). Lanes are a required `RadioGroup` mapped to `decision_source`: Standard → `standard_owner_decision`, Owner pre-decided → `owner_pre_decided`, Executive override → `executive_override` (which also requires the executive's name in a `Combobox`). Required: decision, rationale, next action, decision authority (the lane). Optional: conditions accepted, evidence considered (checkboxes over sections 3 to 8). Override reason appears and is required when the pick differs from the recommendation. Actor line "Records as Nikki Parker". Button "Record pursue decision" (or "Record executive override"). Tier and plan: same pattern, one form on Plan & assign, button "Confirm tier and plan" ("Record tier and redraw the plan" when the pick differs from the plan's tier), override reason on a differing tier. Pre-decision: button "Authorize pre-decision work". Plan approval isn't on rule 12 but uses the same shape.
 
 ## Copy
 - Never "AI says no", "unwinnable" or "TSI can't comply". Use "System recommendation: …", "Final decision: not yet recorded", "Candidate blocker: …".
 - Override help: "The package suggests needs diligence. You're recording pursue. Both stay on the record."
 - Pre-decision help: "The RFP will read work started, decision pending. It never reads as decided."
-- Plan button: "Approve the plan and start drafting".
+- Plan button: "Confirm tier and plan".
 
 ## Open questions
 - `DECISION_SOURCE` has a fourth value, `committee_decision`, that the vault's three lanes don't name. Show it as a fourth lane or drop it?

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
-import { ApprovePlanForm } from "@/components/decide/approve-plan-form";
+import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
 import { KickoffAnswers } from "@/components/decide/kickoff-answers";
 import { AddTask, MilestoneRow, TaskRow } from "@/components/decide/plan-rows";
 import { TaskOwnerSelect } from "@/components/decide/task-owner-select";
@@ -12,15 +12,19 @@ import { formatDeadlineTime, dueInLabel } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { PageFrame, SectionHeading } from "@/components/tsi/page-header";
 import { EmptyState } from "@/components/tsi/empty-state";
+import { TextLink } from "@/components/tsi/text-link";
 import { StatePill, Tag } from "@/components/tsi/state-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
 import { canRemoveTask } from "@/lib/decide/task-status";
 import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { getDb } from "@/lib/domain/db";
-import { KICKOFF_QUESTIONS, planFor } from "@/lib/decide/plan";
+import { KICKOFF_QUESTIONS, planFor, planTier } from "@/lib/decide/plan";
 import { answeredCount, foundField, kickoffAnswers, kickoffPrefill } from "@/lib/decide/kickoff";
-import { TIER_DELIVERABLES, tierHistory } from "@/lib/decide/tier";
+import { TIER_DELIVERABLES, latestTierRecommendation, tierHistory } from "@/lib/decide/tier";
+import { latestPackage } from "@/lib/decide/context";
+import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
+import { formatDateTime } from "@/components/rfp/dates";
 import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpAssignments } from "@/lib/rfp/assignments";
@@ -38,11 +42,11 @@ import {
   submitMilestoneEdit,
   submitMilestoneStatus,
   submitNewTask,
-  submitPlanApproval,
   submitTaskEdit,
   submitTaskOwner,
   submitTaskRemoval,
   submitTaskStatus,
+  submitTierAndPlan,
 } from "./actions";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
@@ -60,6 +64,8 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
  * approval that starts drafting. D-066: the kick-off answers are captured here, tasks take a
  * person, and the header reads found extraction values when the RFP's own columns are empty.
  * The template's approvals table is not shown: nothing in the build records those sign-offs.
+ * AI plan 3.5: the plan is drafted for the suggested tier once the RFP is pursued, and one act
+ * at the foot of the page confirms the tier and the plan together.
  */
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/plan">) {
   const signed = await me();
@@ -70,7 +76,12 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const { milestones, tasks } = planFor(db, rfp_id);
   const tasksDone = tasks.filter((t) => t.status === "complete").length;
   const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
-  const tier = rfp.support_tier ?? tierHistory(db, rfp_id)[0]?.assigned_tier ?? null;
+  const history = tierHistory(db, rfp_id);
+  const tier = rfp.support_tier ?? history[0]?.assigned_tier ?? null;
+  const tierRec = latestTierRecommendation(db, rfp_id);
+  const suggested = tierRec?.recommendation.recommended_tier ?? latestPackage(db, rfp_id)?.recommended_support_tier ?? null;
+  const planned = planTier(db, rfp_id) ?? tier;
+  const shownTier = tier ?? planned ?? suggested;
   // The header's reading of the deadline, offset included, so the two never disagree.
   const deadlineSource = rfpFrame(db, rfp_id)?.deadlineSource ?? null;
   const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
@@ -79,9 +90,10 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
   // A viewer sees the plan without the row menus; the acts refuse them anyway.
   const canEdit = signed.role !== "viewer";
-  const canApprove = rfp.lifecycle_state === "tier_assigned";
-  const tierReady = rfp.lifecycle_state === "pursue_approved";
+  const pursued = rfp.lifecycle_state === "pursue_approved" || rfp.lifecycle_state === "tier_assigned";
   const approved = APPROVED_STATES.includes(rfp.lifecycle_state);
+  const planRunning = isJobLive(latestStepJob(db, rfp_id, "plan"));
+  const canConfirm = pursued && milestones.length > 0 && !!suggested;
   const kickoff = kickoffAnswers(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all();
   const rosterNames = new Map(roster.map((p) => [p.id, p.name] as const));
@@ -108,30 +120,28 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         title={<span className="whitespace-nowrap">Project plan</span>}
         meta={
           milestones.length
-            ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
-            : tier
-              ? "Every milestone lands at or before the submission deadline"
-              : tierReady
-                ? "Back-planned from the deadline once the support tier is assigned"
-                : "Back-planned from the deadline once the RFP is pursued and a support tier is assigned"
+            ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline${planned ? ` for ${label(planned).toLowerCase()}` : ""}`
+            : pursued
+              ? "Back-planned from the deadline for the suggested tier"
+              : "Drafted for the suggested tier once the RFP is pursued"
         }
         actions={
-          // Audit RF-14 (P2): with no tier there is nothing to back-plan, so the primary is the way to one.
-          !tier && !milestones.length ? (
-            <Link href={`/rfps/${rfp_id}/decision#${tierReady ? "tier-h" : "pursue-h"}`} className={buttonVariants({ variant: "default" })}>
-              {tierReady ? "Assign the support tier" : "Record pursue decision"}
+          // Audit RF-14 (P2): before a pursue decision there is nothing to back-plan, so the primary is the way to one.
+          !pursued && !milestones.length && !approved ? (
+            <Link href={`/rfps/${rfp_id}/decision#pursue-h`} className={buttonVariants({ variant: "default" })}>
+              Record pursue decision
             </Link>
           ) : (
-          <ActionButton
-            rfpId={rfp_id}
-            run={runPlanGeneration}
-            what="plan"
-            label={milestones.length ? "Generate the plan again" : "Generate the project plan"}
-            busyLabel="Back-planning from the deadline"
-            running={isJobLive(latestStepJob(db, rfp_id, "plan"))}
-            variant={milestones.length ? "outline" : "default"}
-            hint={milestones.length ? "Replaces this plan" : undefined}
-          />
+            <ActionButton
+              rfpId={rfp_id}
+              run={runPlanGeneration}
+              what="plan"
+              label={milestones.length ? "Draft the plan again" : "Draft the plan"}
+              busyLabel={tier || suggested ? "Back-planning from the deadline" : "Suggesting a tier and back-planning"}
+              running={planRunning}
+              variant={milestones.length ? "outline" : "default"}
+              hint={milestones.length ? "Replaces this plan" : undefined}
+            />
           )
         }
       />
@@ -165,14 +175,25 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             <span className={cn(!rfp.submission_method.length && !methodFound && "text-muted-foreground", methodFound && "underline decoration-dotted underline-offset-2")} title={methodFound ? "Found in the package, not yet confirmed" : undefined}>
               {rfp.submission_method.length ? rfp.submission_method.map((m) => label(m)).join(", ") : (methodFound ?? "Not in the package")}
             </span>
-            {tier ? <Tag>{label(tier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
+            {shownTier ? <Tag>{label(shownTier)}</Tag> : <span className="text-muted-foreground">· no tier</span>}
+            {!tier && shownTier && <span className="inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs text-muted-foreground">suggested</span>}
           </dd>
-          {tier && <dd className="text-meta text-muted-foreground">{TIER_DELIVERABLES[tier].length} deliverables at this tier</dd>}
+          {shownTier && <dd className="text-meta text-muted-foreground">{TIER_DELIVERABLES[shownTier].length} deliverables at this tier</dd>}
         </div>
       </dl>
 
       {milestones.length === 0 ? (
-        <EmptyState variant="panel" title="No plan yet" body="Generate one after the tier is assigned. The submission milestone is the deadline itself." />
+        <EmptyState
+          variant="panel"
+          title={planRunning ? "The plan is being drafted" : "No plan yet"}
+          body={
+            planRunning
+              ? "It's back-planned from the deadline for the suggested tier. You confirm the tier and the plan together when it's back."
+              : pursued
+                ? "Draft it for the suggested tier. The submission milestone is the deadline itself."
+                : "The plan is drafted for the suggested tier once the RFP is pursued."
+          }
+        />
       ) : (
         <>
           <section aria-labelledby="kickoff-h" className="flex flex-col gap-3">
@@ -297,13 +318,49 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             </ol>
           </section>
 
-          <section aria-labelledby="approve-h" className="flex max-w-measure flex-col gap-3 border-t border-border pt-5">
-            <SectionHeading id="approve-h" title="Approve the plan" />
-            {canApprove ? (
-              <ApprovePlanForm rfpId={rfp_id} actorId={signed.actorId} actorName={signed.name} held={!!kickoff} submit={submitPlanApproval} />
+          <section aria-labelledby="confirm-h" className="flex max-w-measure scroll-mt-4 flex-col gap-3 border-t border-border pt-5">
+            <SectionHeading id="confirm-h" title="Confirm tier and plan" />
+            {canConfirm && planRunning ? (
+              <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it&rsquo;s back.</p>
+            ) : canConfirm ? (
+              <>
+                <div className="flex flex-col gap-1 text-table">
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span>
+                      Suggested: <span className="font-semibold">{label(suggested)}</span>
+                    </span>
+                    {tierRec && <ConfidenceMeter value={tierRec.recommendation.confidence} />}
+                    {tierRec && (
+                      <TextLink href={`?ev=run:${tierRec.ai_run_id}`} scroll={false} className="text-meta">
+                        Show the run
+                      </TextLink>
+                    )}
+                  </p>
+                  {tierRec?.recommendation.rationale && <p className="text-pretty text-muted-foreground">{tierRec.recommendation.rationale}</p>}
+                  {history[0] && (
+                    <p className="text-muted-foreground">
+                      Recorded: {label(history[0].assigned_tier)}, {actorName(history[0].assigned_by, rosterNames)}, {formatDateTime(history[0].assigned_at)}
+                      {history[0].override_flag && ` · over the suggestion: ${history[0].override_reason}`}
+                    </p>
+                  )}
+                </div>
+                <ConfirmTierPlanForm
+                  rfpId={rfp_id}
+                  actorName={signed.name}
+                  recommendedTier={suggested!}
+                  plannedTier={planned}
+                  assignedTier={rfp.lifecycle_state === "tier_assigned" ? tier : null}
+                  held={!!kickoff}
+                  submit={submitTierAndPlan}
+                />
+              </>
             ) : (
               <p className="text-table text-muted-foreground">
-                {approved ? "Approved." : "The plan can be approved once a support tier is assigned."}
+                {approved && history[0]
+                  ? `Confirmed: ${label(history[0].assigned_tier).toLowerCase()} tier, recorded by ${actorName(history[0].assigned_by, rosterNames)}. The plan is the plan of record.`
+                  : approved
+                    ? "Confirmed. The plan is the plan of record."
+                    : "The tier and plan are confirmed once the RFP is pursued."}
               </p>
             )}
           </section>

@@ -25,7 +25,7 @@ function bid(db: Db, name: string, issuer: string, sources: string[][], lob: "AR
 }
 
 const result = (db: Db, rfp_id: string, final: "won" | "lost", reason?: string) =>
-  recordOutcome(db, { rfp_id, deal_status: null, rfp_disposition: null, final_outcome: final, outcome_reason: reason, confirmed_by: "nikki.parker" });
+  recordOutcome(db, { rfp_id, deal_status: final === "won" ? "Won" : "Lost", rfp_disposition: null, final_outcome: final, outcome_reason: reason, confirmed_by: "nikki.parker" });
 
 function seed() {
   const db = openDb(":memory:");

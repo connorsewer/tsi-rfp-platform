@@ -1,10 +1,14 @@
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { RFX_TYPE, type RfxType } from "@/lib/domain/enums";
 import { intake_events, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { peopleWhoLeft } from "@/lib/people/directory";
+import type { FitHistory, FitText } from "@/lib/radar/fit";
+import { intakeFit, loadFitHistory } from "@/lib/radar/history";
 import { RFP_LINES } from "@/lib/rfp/entity";
 import { addendumTarget, type AddendumTarget } from "./addenda";
-import { classificationFailures, routedOwners, type IntakeEventRow } from "./intake";
+import { classificationFailures, intakeDetail, intakeRfxType, routedOwners, stagedText, type IntakeEventRow } from "./intake";
+import { intakePrefill } from "./prefill";
 import { suggestedOutcome, ADD_TO_RFP_OUTCOME } from "./outcomes";
 import { DEMO_SOURCE_NAME } from "./seed";
 
@@ -32,6 +36,8 @@ export interface IntakeListRow {
   mine: boolean;
   /** No outcome recorded yet: the To review filter. */
   open: boolean;
+  /** Opportunity radar: how bids like this went, on an open item the system read. */
+  fit: FitText | null;
 }
 
 /**
@@ -53,6 +59,8 @@ export function intakeList(db: Db): IntakeListRow[] {
   const failures = classificationFailures(db);
   const rfpIds = rows.map((r) => r.converted_rfp_id).filter((x): x is string => !!x);
   const routed = routedOwners(db, rows.filter((r) => r.review_outcome === "routed").map((r) => r.intake_event_id));
+  const history = loadFitHistory(db);
+  const reads = latestReads(db, open.map((r) => r.intake_event_id));
   const names = new Map(rfpIds.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfpIds)).all().map((r) => [r.id, r.name] as const) : []);
   return rows.map((r) => ({
     id: r.intake_event_id,
@@ -72,7 +80,35 @@ export function intakeList(db: Db): IntakeListRow[] {
     routed_to: routed.get(r.intake_event_id)?.name ?? null,
     mine: r.human_review_required && !r.review_outcome,
     open: !r.review_outcome,
+    fit:
+      // The same items the decision form reads it for: open, read, not a duplicate, not an addendum to an RFP on file.
+      !r.review_outcome && r.classification !== "unclassified" && !failures.has(r.intake_event_id) && !r.duplicate_of_intake_event_id && !addendumTarget(db, r)
+        ? intakeFit(history, {
+            issuer_name: issuerFromSender(r.sender_name ?? r.source_name ?? ""),
+            suggested_line: r.recommended_line_of_business,
+            line_beside: reads.get(r.intake_event_id)?.line ?? null,
+            rfx_type: reads.get(r.intake_event_id)?.rfx_type ?? null,
+          })
+        : null,
   }));
+}
+
+/** The line and RFP type the latest read of each item settled on, in one query (the list reads them per open row). */
+function latestReads(db: Db, ids: string[]): Map<string, { line: string | null; rfx_type: RfxType | null }> {
+  const out = new Map<string, { line: string | null; rfx_type: RfxType | null }>();
+  if (!ids.length) return out;
+  const events = db
+    .select({ id: workflow_events.intake_event_id, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(inArray(workflow_events.intake_event_id, ids), eq(workflow_events.event_type, "intake_event.classified")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  for (const e of events) {
+    const m = e.metadata as ClassifiedMeta & { rfx_type?: string | null };
+    const t = m?.rfx_type;
+    out.set(e.id!, { line: lineOfRead(m), rfx_type: t && (RFX_TYPE as readonly string[]).includes(t) ? (t as RfxType) : null });
+  }
+  return out;
 }
 
 /** Set-aside M17: someone "Route to an owner" can send an item to. */
@@ -105,22 +141,57 @@ export interface IntakeDecisionItem {
   lineBeside: string | null;
   /** The open RFP this reads as an addendum to, when it does. */
   addendumFor: AddendumTarget | null;
-  /** Prefill for Convert to an RFP. */
-  convert: { rfp_name: string; issuer_name: string };
+  /** Prefill for Convert to an RFP. AI plan 3.5: everything intake read, each a suggestion the person keeps or edits. */
+  convert: {
+    rfp_name: string;
+    issuer_name: string;
+    solicitation_number: string;
+    /** The latest read's RFP type, "" when it didn't settle on one. */
+    rfx_type: string;
+    /** A bare day, "" when the notice names none. */
+    due: string;
+    /** The words the day was read from. */
+    due_said: string | null;
+  };
+  /** Opportunity radar: how bids like this went. Not on an addendum, which belongs to an RFP already. */
+  fit: FitText | null;
 }
 
-export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean): IntakeDecisionItem {
+/** `history` lets a queue load the past bids once for every item (fit.ts). */
+export function decisionItem(db: Db, row: IntakeEventRow, failed: boolean, history?: FitHistory): IntakeDecisionItem {
   const read = row.classification !== "unclassified" && !failed;
   const addendumFor = addendumTarget(db, row);
+  const beside = read && row.recommended_line_of_business === "TSI_CANADA" ? lineBeside(db, row.intake_event_id) : null;
+  const issuer_name = issuerFromSender(row.sender_name ?? row.source_name ?? "");
+  const rfx_type = read ? intakeRfxType(db, row.intake_event_id) : null;
   return {
     id: row.intake_event_id,
     subject: row.subject_line ?? "No subject",
     // A named RFP outranks the classifier: an addendum is never a new opportunity.
     suggestedOutcome: addendumFor ? ADD_TO_RFP_OUTCOME : read ? suggestedOutcome(row.recommended_action) : null,
     suggestedLob: read ? row.recommended_line_of_business : null,
-    lineBeside: read && row.recommended_line_of_business === "TSI_CANADA" ? lineBeside(db, row.intake_event_id) : null,
+    lineBeside: beside,
     addendumFor,
-    convert: { rfp_name: row.subject_line ?? "", issuer_name: issuerFromSender(row.sender_name ?? row.source_name ?? "") },
+    convert: convertPrefill(db, row, issuer_name, rfx_type),
+    fit:
+      read && !addendumFor && !row.duplicate_of_intake_event_id && !row.review_outcome
+        ? intakeFit(history ?? loadFitHistory(db), { issuer_name, suggested_line: row.recommended_line_of_business, line_beside: beside, rfx_type })
+        : null,
+  };
+}
+
+/** AI plan 3.5: the RFP intake drafts. Words the notice carries, plus the read's type when there is a read. */
+function convertPrefill(db: Db, row: IntakeEventRow, issuer_name: string, rfx_type: RfxType | null): IntakeDecisionItem["convert"] {
+  const detail = intakeDetail(db, row.intake_event_id);
+  const text = [row.subject_line, detail.notes, stagedText(detail.files, 3000)].filter(Boolean).join("\n");
+  const found = intakePrefill(text, new Date(row.received_datetime));
+  return {
+    rfp_name: row.subject_line ?? "",
+    issuer_name,
+    solicitation_number: found.solicitation_number ?? "",
+    rfx_type: rfx_type ?? "",
+    due: found.due ?? "",
+    due_said: found.due_said,
   };
 }
 
@@ -132,7 +203,12 @@ function lineBeside(db: Db, intake_event_id: string): string | null {
     .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.classified")))
     .orderBy(desc(workflow_events.sequence))
     .get();
-  const m = ev?.metadata as { jev_read?: { line_of_business?: { label?: string } | null }; written_read?: { recommended_line_of_business?: string | null } } | undefined;
+  return lineOfRead(ev?.metadata as ClassifiedMeta | undefined);
+}
+
+type ClassifiedMeta = { jev_read?: { line_of_business?: { label?: string } | null }; written_read?: { recommended_line_of_business?: string | null } } | undefined;
+
+function lineOfRead(m: ClassifiedMeta): string | null {
   const lines = RFP_LINES as readonly string[];
   return [m?.jev_read?.line_of_business?.label, m?.written_read?.recommended_line_of_business].find((l): l is string => !!l && lines.includes(l)) ?? null;
 }

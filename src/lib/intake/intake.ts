@@ -14,6 +14,7 @@ import { addPackageItems, type AddPackageItemFile } from "@/lib/ingest/store";
 import { READABLE } from "@/lib/ingest/add-files";
 import { extractText } from "@/lib/ingest/extract-text";
 import { pathInside, safeFileName } from "@/lib/ingest/file-name";
+import { endOfDayOrNull } from "@/lib/time/zone";
 
 /**
  * WO-command-center item 1. Intake is the stage before an RFP exists: something
@@ -147,7 +148,7 @@ export type ClassifyIntakeResult =
 export const CLASSIFICATION_UNAVAILABLE = "Classification unavailable, review manually";
 
 /** Plain text only. A PDF or DOCX needs ingest's extractor, which needs an RFP to hang off. */
-function stagedText(files: StagedFile[], limit: number): string {
+export function stagedText(files: StagedFile[], limit: number): string {
   let out = "";
   for (const file of files) {
     if (!/\.(txt|md|csv|json)$/i.test(file.original_filename)) continue;
@@ -553,6 +554,8 @@ export interface ConvertToRfpInput {
   /** Set-aside M15. Zoho's RFP Type; the intake read's when not given. */
   rfx_type?: E.RfxType | null;
   solicitation_number?: string | null;
+  /** AI plan 3.5: the due day the person kept from intake's read, "2026-10-14", stored as the end of that day on TSI's clock until extraction reads the exact time. */
+  submission_deadline?: string | null;
   correlation_id?: string;
 }
 
@@ -589,6 +592,7 @@ export async function convertToRfp(db: Db, input: ConvertToRfpInput): Promise<Co
       entity: input.entity ?? entityForLine(input.line_of_business),
       solicitation_number: input.solicitation_number ?? null,
       rfx_type: input.rfx_type === undefined ? intakeRfxType(db, input.intake_event_id) : input.rfx_type,
+      submission_deadline: endOfDayOrNull(input.submission_deadline),
       next_action: "Acquire the package",
     })
     .returning()

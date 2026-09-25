@@ -6,6 +6,7 @@ import { lastBid, lastBidPhrase } from "@/lib/write/last-time";
 import { emit } from "./context";
 import { KICKOFF_QUESTIONS } from "./plan";
 import { TASK_STATUS_CHOICES, type TaskStatusChoice } from "./task-status";
+import { EVALUATION, WIN_THEMES_QUESTION, latestWinThemes, winThemesAnswer } from "./win-themes";
 
 /**
  * D-066 (audit D-07, D-08). The kick-off call's answers, captured on the plan page. They are
@@ -114,7 +115,16 @@ export function kickoffPrefill(db: Db, rfp_id: string): Array<KickoffSuggestion 
     if (last.awarded_to) out[Q.competitors] = { text: `${last.awarded_to} won the ${last.year} bid.`, from: `From the ${last.year} debrief` };
   }
 
-  const weighted = asking(db, rfp_id, /evaluation criteria|evaluated (on|against|based)|scoring (criteria|matrix)|points? (will be )?award/i);
+  // AI plan 6.2: the win themes the plan drafted. With nothing to draft from, the note says so and there is no text.
+  const themes = latestWinThemes(db, rfp_id);
+  if (themes) {
+    const basis = [themes.bids && count(themes.bids, "past bid"), themes.scoring && "the scoring weights"].filter(Boolean).join(" and ");
+    out[WIN_THEMES_QUESTION] = themes.themes.length
+      ? { text: winThemesAnswer(themes.themes), from: `Drafted with the plan from ${basis}` }
+      : { text: "", from: basis ? "The plan drafted no themes from what's on file" : "No debrief, outcome note or scoring weight is on file for bids like this, so no themes were drafted" };
+  }
+
+  const weighted = asking(db, rfp_id, EVALUATION);
   if (weighted.length) out[Q.evaluation] = { text: cited(weighted.length, weighted, "or describes evaluation criteria"), from: "From the requirements" };
 
   const refs = asking(db, rfp_id, /\breferences?\b/i);

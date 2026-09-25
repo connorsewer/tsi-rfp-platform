@@ -7,6 +7,7 @@ import { lobText, originLabel, topicLabel, typeLabel } from "@/components/librar
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
 import { classificationFailures, intakeDetail } from "@/lib/intake/intake";
 import { decisionItem, type IntakeDecisionItem } from "@/lib/intake/intake-view";
+import { loadFitHistory } from "@/lib/radar/history";
 import { actorName } from "@/lib/shell/people";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { committingTsi } from "@/lib/review/triage";
@@ -106,12 +107,13 @@ export interface IntakeQueueItem extends IntakeDecisionItem {
 export function intakeQueue(db: Db): IntakeQueueItem[] {
   const rows = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
   const failures = classificationFailures(db);
+  const history = rows.length ? loadFitHistory(db) : undefined;
   return rows.map((r) => {
     const detail = intakeDetail(db, r.intake_event_id);
     const failed = failures.has(r.intake_event_id);
     const read = r.classification !== "unclassified" && !failed;
     return {
-      ...decisionItem(db, r, failed),
+      ...decisionItem(db, r, failed, history),
       received: r.received_datetime,
       channel: r.source_channel,
       sender: r.sender_name,
