@@ -113,10 +113,6 @@ export async function getPrices(db: Db = getDb()): Promise<PriceTable> {
   return { ...existing, ...DEFAULT_PRICES };
 }
 
-export async function setPrices(prices: PriceTable, db: Db = getDb()): Promise<void> {
-  await writeSetting(db, KEYS.prices, prices);
-}
-
 export function priceFor(prices: PriceTable, modelId: string): PriceEntry | null {
   return prices[modelId] ?? null;
 }

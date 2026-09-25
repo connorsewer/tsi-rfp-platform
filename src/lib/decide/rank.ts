@@ -118,12 +118,3 @@ export function weightedRecommendation(scores: DimensionScores, weights: Weights
 
   return { recommendation, weighted_score, contributions, missing, explanation, capped_by_eligibility: held };
 }
-
-/** The three weight sliders, seeded from policy. Kept here so the client component imports one thing. */
-export function weightsFrom(values: Partial<Weights> | undefined, fallback: Weights): Weights {
-  return {
-    eligibility: values?.eligibility ?? fallback.eligibility,
-    attractiveness: values?.attractiveness ?? fallback.attractiveness,
-    delivery_feasibility: values?.delivery_feasibility ?? fallback.delivery_feasibility,
-  };
-}

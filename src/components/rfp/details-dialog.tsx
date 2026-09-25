@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { FormField, Optional } from "@/components/tsi/form-field";
+import { FormField } from "@/components/tsi/form-field";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";

@@ -110,8 +110,3 @@ export function LeaveConfirmHost() {
     </AlertDialog>
   );
 }
-
-/** Audit IX-09. A shortcut on the page stays out of an open sheet, dialog or palette. */
-export function overlayOpen(own?: Element | null): boolean {
-  return [...document.querySelectorAll("[role=dialog],[role=alertdialog]")].some((d) => !own || !d.contains(own));
-}
