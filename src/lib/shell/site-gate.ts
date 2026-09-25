@@ -25,7 +25,7 @@ export function checkSiteGate(pathname: string, authorization: string | null, pa
 export const AGENT_PATH = "/api/mcp";
 export const isAgentPath = (pathname: string) => pathname === AGENT_PATH;
 
-/** D-105. Railway's deploy healthcheck carries no password; the route answers only "ok" or 503. */
+/** D-107. Railway's deploy healthcheck carries no password; the route answers only "ok" or 503. */
 export const HEALTH_PATH = "/api/health";
 
 /** The paths an outside reviewer opens without the site password. */

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * Railway's deploy healthcheck (railway.json, D-105). Opening the database runs the migrations,
+ * Railway's deploy healthcheck (railway.json, D-107). Opening the database runs the migrations,
  * so a deploy whose migration fails answers 503 and is marked failed instead of serving errors.
  * Open without the site password; it says nothing about the workspace.
  */
