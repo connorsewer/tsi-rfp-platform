@@ -8,14 +8,15 @@ import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Advanced } from "@/components/tsi/advanced";
 import { SettingsGroup } from "@/components/tsi/settings-group";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getDb } from "@/lib/domain/db";
 import { agentAccessOn, keyState, listAgentKeys } from "@/lib/agent/keys";
 import { openRequestViews } from "@/lib/agent/requests";
 import { agentSpendToday } from "@/lib/agent/spend";
 import { usd } from "@/lib/format/money";
+import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { AGENT_PATH } from "@/lib/shell/site-gate";
-import { CopyText, NewKeyForm, RevokeButton } from "./key-forms";
+import { CopyText, KeyRow, NewKeyForm } from "./key-forms";
 import { CopyBlock, RoutineList, WakeAddressForm, type RoutineRowView, type WakeAddressView } from "./routine-forms";
 import { PLAYBOOKS } from "@/lib/agent/playbooks";
 import { hookFor, routinesFor } from "@/lib/agent/routines";
@@ -96,6 +97,8 @@ export default async function AgentsPage() {
   const endpoint = `${proto}://${host}${AGENT_PATH}`;
   const liveKeys = keys.filter((k) => keyState(k) === "active");
   const live = liveKeys.length;
+  // D-113: a key is a credential, so only a super admin changes one.
+  const canEdit = await seesSuperAdminEdits();
 
   return (
     <PageFrame width="pane">
@@ -203,7 +206,7 @@ export default async function AgentsPage() {
                     <TableHead>May</TableHead>
                     <TableHead className="text-right">Today</TableHead>
                     <TableHead>Expires</TableHead>
-                    <TableHead>Last used</TableHead>
+                    <TableHead hide="xl">Last used</TableHead>
                     <TableHead>
                       <span className="sr-only">Actions</span>
                     </TableHead>
@@ -213,19 +216,22 @@ export default async function AgentsPage() {
                   {keys.map((k) => {
                     const state = keyState(k);
                     return (
-                      <TableRow key={k.key_id} className={state === "active" ? undefined : "text-muted-foreground"}>
-                        <TableCell>
-                          <span className="font-semibold whitespace-nowrap">{k.name}</span>
-                          <span className="block font-mono text-meta text-muted-foreground">{k.key_hint}…</span>
-                        </TableCell>
-                        <TableCell>{k.lanes.join(", ")}</TableCell>
-                        <TableCell className="text-right whitespace-nowrap tabular-nums">
-                          {usd(agentSpendToday(db, k.name))} of {usd(k.daily_cap_usd)}
-                        </TableCell>
-                        <TableCell>{state === "active" ? day(k.expires_at) : STATE_WORD[state]}</TableCell>
-                        <TableCell>{day(k.last_used_at)}</TableCell>
-                        <TableCell className="text-right">{state === "active" && <RevokeButton keyId={k.key_id} name={k.name} />}</TableCell>
-                      </TableRow>
+                      <KeyRow
+                        key={k.key_id}
+                        canEdit={canEdit}
+                        k={{
+                          key_id: k.key_id,
+                          name: k.name,
+                          hint: k.key_hint,
+                          lanes: k.lanes,
+                          today: `${usd(agentSpendToday(db, k.name))} of ${usd(k.daily_cap_usd)}`,
+                          cap_usd: k.daily_cap_usd,
+                          expires_at: k.expires_at,
+                          expires: state === "active" ? day(k.expires_at) : STATE_WORD[state],
+                          last_used: day(k.last_used_at),
+                          live: state === "active",
+                        }}
+                      />
                     );
                   })}
                 </TableBody>
