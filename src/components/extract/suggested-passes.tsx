@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -151,7 +152,7 @@ export function SuggestedPasses({
           Record {picked.length || ""} as pass
         </SubmitButton>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
       </div>
     </form>

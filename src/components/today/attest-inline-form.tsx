@@ -9,6 +9,7 @@ import { PORTAL_CHECK_LABELS } from "@/lib/ingest/portal-checklist-form";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import type { AttestDefaults } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Recorder } from "@/components/shell/signed-in";
 
 const LABEL = "text-table";
 
@@ -108,7 +109,7 @@ export function AttestInlineForm({
         actor={actorName}
         note={
           <>
-            Records as <span className="text-foreground">{actorName}</span>, with today&rsquo;s date
+            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>, with today&rsquo;s date
           </>
         }
       >

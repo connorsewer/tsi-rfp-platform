@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { instantOrNull } from "../time/zone";
 import * as schema from "./schema";
+import { applyPolicyValues } from "../policy/values";
 
 /**
  * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:".
@@ -50,5 +51,10 @@ export type Db = ReturnType<typeof openDb>;
 // ponytail: module-level singleton; fine for one laptop and one worker loop.
 let _db: Db | undefined;
 export function getDb(): Db {
-  return (_db ??= openDb());
+  if (!_db) {
+    _db = openDb();
+    // D-090: the policy values a super admin approved or changed, laid over the code's proposals.
+    applyPolicyValues(_db);
+  }
+  return _db;
 }

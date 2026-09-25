@@ -15,6 +15,7 @@ import { FieldValueInput, fieldKind } from "@/components/extract/field-value-inp
 import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions";
 import type { OpenField } from "@/lib/today/detail";
 import { ActBar, DetailScroll } from "./act-parts";
+import { Recorder } from "@/components/shell/signed-in";
 
 /**
  * confirm_fields inline (WO-UI-06). One row per open field; every filled row goes
@@ -173,7 +174,7 @@ export function ConfirmFieldsForm({
         actor={actorName}
         note={
           <>
-            Records as <span className="text-foreground">{actorName}</span>
+            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
             {filled.length === 0 ? ", once you type a value" : `, ${filled.length} ${filled.length === 1 ? "field" : "fields"}`}
           </>
         }

@@ -160,7 +160,7 @@ export default async function SystemSettingsPage() {
           id="spend"
           title="Spend"
           description={<>The gateway refuses a call that would cross a ceiling.{view.window_start ? ` Counted since ${monthDay(view.window_start)}.` : ""}</>}
-          aside={<PendingApproval approver={ceilings.approver} href="/policy#spend.ceilings_usd" title={ceilings.note} />}
+          aside={ceilings.status === "pending_approval" ? <PendingApproval approver={ceilings.approver} href="/policy#spend.ceilings_usd" title={ceilings.note} /> : undefined}
         >
           <Table aria-label="Spend against each provider's ceiling">
             <TableHeader>

@@ -10,6 +10,7 @@ import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit, type ActR
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { Recorder } from "@/components/shell/signed-in";
 
 export interface OwnerPerson {
   id: string;
@@ -122,7 +123,7 @@ export function OwnerSheet({
                 Fill {count(unassigned, "question")} from domain owners
               </Button>
               <span className="text-meta text-muted-foreground">
-                Records as <b className="font-semibold text-foreground">{actorName}</b>
+                Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
               </span>
             </div>
           </section>

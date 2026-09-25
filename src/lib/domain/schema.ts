@@ -50,6 +50,19 @@ export const accounts = sqliteTable("accounts", {
   last_sign_in_at: text(),
 });
 
+/**
+ * D-090. A policy value a super admin approved or changed in the app. The code's value
+ * (src/config/policy.ts) stands until a row names the path; `value_json` null means the code's
+ * value, approved as it is.
+ */
+export const policy_values = sqliteTable("policy_values", {
+  path: text().primaryKey(),
+  value_json: text({ mode: "json" }),
+  approved_by: text().notNull(),
+  approved_at: now().notNull(),
+  note: text(),
+});
+
 /** D-089. A signed-in browser. The cookie holds a random token; only its sha256 is kept. */
 export const sessions = sqliteTable(
   "sessions",

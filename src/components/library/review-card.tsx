@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { Optional } from "@/components/tsi/form-field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -162,7 +163,7 @@ export function ReviewCard({ id, title, nextHref, actorName, record, blocking = 
           </span>
         )}
         <span className="ml-auto text-table text-muted-foreground">
-          Records as <span className="text-foreground">{actorName}</span>
+          Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
         </span>
       </div>
     </form>

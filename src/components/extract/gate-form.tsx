@@ -1,5 +1,6 @@
 "use client";
 
+import { Recorder } from "@/components/shell/signed-in";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { RADIO } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
@@ -171,7 +172,7 @@ export function GateForm({
           Record gate disposition
         </SubmitButton>
         <span className="text-meta text-muted-foreground">
-          Records as <b className="font-semibold text-foreground">{actorName}</b>
+          Records as <b className="font-semibold text-foreground"><Recorder fallback={actorName} /></b>
         </span>
       </div>
     </form>

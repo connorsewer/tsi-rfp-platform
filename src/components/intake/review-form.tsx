@@ -13,6 +13,7 @@ import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view"
 import { INTAKE_DECISIONS } from "@/lib/intake/outcomes";
 import { addToRfp, classify, convert, review } from "@/app/intake/actions";
 import { IntakeDecisionFields, useIntakeDecision } from "./intake-decision";
+import { Recorder } from "@/components/shell/signed-in";
 
 /**
  * AI-TASK-001 again. New mail is read on arrival (I-01), so this shows only for an item with
@@ -113,7 +114,7 @@ export function IntakeDecisionForm({ item, rfps, people, actorName = "Nikki Park
         <span className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
           <Avatar name={actorName} size="sm" />
           <span className="min-w-0">
-            Records as <span className="text-foreground">{actorName}</span>
+            Records as <span className="text-foreground"><Recorder fallback={actorName} /></span>
           </span>
         </span>
         <span className="ml-auto flex flex-wrap items-center gap-2">
