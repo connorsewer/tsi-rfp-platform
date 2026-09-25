@@ -12,6 +12,7 @@ import { libraryItemSummarizerTask } from "./library-item-summarizer";
 import { queryExpanderTask } from "./query-expander";
 import { responseConsistencyReaderTask } from "./response-consistency-reader";
 import { buyerQuestionProposerTask } from "./buyer-question-proposer";
+import { compliancePlacementTask } from "./compliance-placement";
 
 export {
   intakeClassifierTask,
@@ -28,6 +29,7 @@ export {
   queryExpanderTask,
   responseConsistencyReaderTask,
   buyerQuestionProposerTask,
+  compliancePlacementTask,
 };
 
 export type {
@@ -47,6 +49,7 @@ export type { LibraryItemSummarizerInput, LibraryItemSummaryOutputT } from "./li
 export type { QueryExpanderInput, QueryExpansionOutputT } from "./query-expander";
 export type { ResponseConsistencyReaderInput, ResponseReadOutputT } from "./response-consistency-reader";
 export type { BuyerQuestionProposerInput, BuyerQuestionSuggestionOutputT } from "./buyer-question-proposer";
+export type { CompliancePlacementInput, CompliancePlacementOutputT } from "./compliance-placement";
 
 /** Every task, keyed by id — matches `TASK_OUTPUT_SCHEMAS` in ../task-schemas.ts. */
 export const TASKS = {
@@ -64,4 +67,5 @@ export const TASKS = {
   "AI-TASK-013": queryExpanderTask,
   "AI-TASK-015": responseConsistencyReaderTask,
   "AI-TASK-016": buyerQuestionProposerTask,
+  "AI-TASK-017": compliancePlacementTask,
 } as const;

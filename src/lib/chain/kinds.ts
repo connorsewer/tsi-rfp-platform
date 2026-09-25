@@ -8,5 +8,6 @@ import "@/lib/draft/check-answer";
 import "@/lib/library/cleanup-run";
 import "@/lib/export/response-read";
 import "@/lib/rfp/buyer-suggestions";
+import "@/lib/export/compliance-suggest";
 
 export { startWorker } from "./queue";

@@ -12,6 +12,7 @@ const EVENT_LABEL: Record<string, string> = {
   "final_qa.started": "Final QA started",
   "final_qa.signed_off": "Final QA signed off",
   "final_qa.read": "Whole response read",
+  "requirement.compliance_suggested": "Where instructions are met suggested",
   "intake_event.created": "Intake item received",
   "intake_event.classified": "Intake item classified",
   "intake_event.reviewed": "Intake item reviewed",
@@ -152,6 +153,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-014": "Meaning search",
   "AI-TASK-015": "Reading the whole response",
   "AI-TASK-016": "Suggesting questions for the buyer",
+  "AI-TASK-017": "Finding where instructions are met",
   JUDGE: "Jev reads (checks and ranking)",
 };
 

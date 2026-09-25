@@ -10,6 +10,7 @@ import { acting } from "@/lib/shell/me";
 import { gateway } from "@/lib/ai-gateway/index";
 import { readLossOnRecord } from "@/lib/outcomes/loss-judge";
 import { startResponseRead } from "@/lib/export/response-read";
+import { startPlacements } from "@/lib/export/compliance-suggest";
 
 export interface SubmissionActionResult {
   ok: boolean;
@@ -40,6 +41,8 @@ export async function submitStartFinalQa(rfp_id: string, formData: FormData): Pr
   const r = fromQa(startFinalQa(db, { rfp_id, started_by, note: text(formData, "note") }));
   // D-119: the whole response is read once as QA starts; the result shows on this step.
   if (r.ok) startResponseRead(db, gateway, rfp_id, started_by);
+  // D-121: and the open instructions on the compliance matrix get suggested places.
+  if (r.ok) startPlacements(db, gateway, rfp_id, started_by);
   return finish(rfp_id, r, () => "Final QA started. The whole response is being read for conflicts.");
 }
 
@@ -48,6 +51,13 @@ export async function readResponseAgain(rfp_id: string): Promise<SubmissionActio
   startResponseRead(getDb(), gateway, rfp_id, await acting());
   revalidatePath(`/rfps/${rfp_id}/submission`);
   return { ok: true, message: "Reading the whole response." };
+}
+
+/** D-121: suggest where each open instruction on the compliance matrix is met. */
+export async function suggestPlacementsAction(rfp_id: string): Promise<SubmissionActionResult> {
+  const r = startPlacements(getDb(), gateway, rfp_id, await acting());
+  revalidatePath(`/rfps/${rfp_id}/submission`);
+  return r;
 }
 
 /** Final QA, sign-off with a note. The RFP stays at final_qa until the submission is authorized. */

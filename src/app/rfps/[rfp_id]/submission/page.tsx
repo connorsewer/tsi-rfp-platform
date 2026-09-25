@@ -19,13 +19,14 @@ import { finalQaStatus } from "@/lib/export/final-qa";
 import { responseRead } from "@/lib/export/response-read";
 import { ResponseReadPanel } from "@/components/submission/response-read";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
+import { placementState } from "@/lib/export/compliance-suggest";
 import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
 import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
-import { confirmInstructionAction, readResponseAgain, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
+import { confirmInstructionAction, readResponseAgain, suggestPlacementsAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -74,6 +75,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
 
   const checklist = submissionChecklist(db, rfp_id);
   const matrix = complianceMatrix(db, rfp_id);
+  const placements = placementState(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
   const whole = responseRead(db, rfp_id);
   const unmet = checklist.filter((i) => i.blocking && !i.ok);
@@ -193,7 +195,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               );
             })}
           </ul>
-          <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} />
+          <ComplianceMatrix rfpId={rfp_id} rows={matrix.rows} met={matrix.met} downloadHref={`/rfps/${rfp_id}/submission/matrix`} confirm={confirmInstructionAction} placements={placements} suggest={suggestPlacementsAction} />
           {checklist.find((i) => i.key === "package_files" && !i.ok) && (
             <Quiet>
               Export the files first on <TextLink href={`/rfps/${rfp_id}/export`}>Submit › Export</TextLink>, so the authorization covers them.

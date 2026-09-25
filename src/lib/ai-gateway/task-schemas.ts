@@ -360,6 +360,23 @@ export const BuyerQuestionSuggestionSchema = z.object({
 });
 export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
 
+// ------------------------------------------ AI-TASK-017 compliance_placement (D-121)
+export const CompliancePlacementSchema = z.object({
+  placements: z
+    .array(
+      z.object({
+        /** The instruction's label, as given. */
+        about: z.string().max(40),
+        /** Where the response meets it: "Answer 3.04", "Signed cover letter", or null when nothing does. */
+        where: z.string().max(140).nullable(),
+        /** The words that meet it, from the answer, or null. */
+        passage: z.string().max(280).nullable(),
+      }),
+    )
+    .max(120),
+});
+export const CompliancePlacementOutput = taskOutput(CompliancePlacementSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -375,4 +392,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-013": QueryExpansionOutput,
   "AI-TASK-015": ResponseReadOutput,
   "AI-TASK-016": BuyerQuestionSuggestionOutput,
+  "AI-TASK-017": CompliancePlacementOutput,
 } as const;
