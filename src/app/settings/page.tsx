@@ -21,6 +21,7 @@ import { DemoDataForm, DisplayForm, ModelForm } from "./settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
 import { embeddingCoverage, maybeRefresh, meaningOn } from "@/lib/retrieve/embeddings";
+import { healthProblems, libraryHealth } from "@/lib/retrieve/health";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -49,6 +50,8 @@ export default async function SettingsPage() {
   // D-083: opening Settings also starts the meaning index's refresh when entries are waiting.
   const refreshing = meaningOn() && maybeRefresh(db, embedder) !== null;
   const meaning = embeddingCoverage(db);
+  // Audit R2: the derived copies retrieval reads, checked against the entries.
+  const problems = healthProblems(libraryHealth(db));
 
   return (
     <PageFrame width="split">
@@ -91,6 +94,19 @@ export default async function SettingsPage() {
               ) : (
                 <span className="text-muted-foreground tabular-nums">
                   {refreshing ? "Building" : "Waiting"}: {meaning.current.toLocaleString()} of {meaning.entries.toLocaleString()}
+                </span>
+              )}
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Health</span>
+              {problems.length === 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <CircleCheck aria-hidden className="size-3.5" />
+                  In step
+                </span>
+              ) : (
+                <span className="min-w-0 truncate text-muted-foreground tabular-nums" title={problems.join(" · ")}>
+                  {problems.join(" · ")}
                 </span>
               )}
             </li>
@@ -154,7 +170,7 @@ export default async function SettingsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     {s.reached ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-sm bg-gov-blocked px-1.5 py-0.5 text-meta font-semibold text-on-gov-blocked">
+                      <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
                         <OctagonX aria-hidden className="size-3.5" />
                         Ceiling reached
                       </span>
@@ -176,7 +192,7 @@ export default async function SettingsPage() {
                 </TableCell>
                 <TableCell className="text-right">
                   {view.jev.calls >= view.jev.limit ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-sm bg-gov-blocked px-1.5 py-0.5 text-meta font-semibold text-on-gov-blocked">
+                    <span className="inline-flex items-center gap-1.5 text-meta font-semibold text-attention">
                       <OctagonX aria-hidden className="size-3.5" />
                       Limit reached
                     </span>

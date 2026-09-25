@@ -17,7 +17,7 @@ const item = {
 };
 
 describe("Intake decision form (WO-UI-28, audit I-02)", () => {
-  const html = renderToStaticMarkup(createElement(IntakeDecisionForm, { item, rfps: [{ rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health" }] }));
+  const html = renderToStaticMarkup(createElement(IntakeDecisionForm, { item, rfps: [{ rfp_id: "r1", rfp_name: "Unity Health Bad Debt RFP", issuer_name: "Unity Health" }], people: [{ person_id: "p1", name: "Dana Smith", hint: "Compliance" }] }));
 
   it("offers the same six outcomes as Today, none checked", () => {
     expect(html).not.toMatch(/<input[^>]*type="radio"[^>]*\schecked/);

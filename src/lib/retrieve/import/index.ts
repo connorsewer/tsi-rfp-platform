@@ -18,6 +18,7 @@ import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { libraryHealth, type LibraryHealth } from "../health";
 
 export { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 
@@ -150,7 +151,7 @@ export function statements(db: Db) {
       `SELECT content_item_id FROM content_items WHERE origin = ? AND origin_ref = ?`,
     ),
     current: client.prepare(
-      `SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags, line_of_business_tags, next_review_due_at, content_type
+      `SELECT title, content_text_or_reference AS body, content_hash, trust_status, metadata, domain_tags, line_of_business_tags, last_reviewed_at, next_review_due_at, content_type
          FROM content_items WHERE content_item_id = ?`,
     ),
     insert: client.prepare(
@@ -175,8 +176,11 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
   const current = existingId ? (st.current.get(id) as CurrentRow) : null;
   // Words a person edited in the app (library/edit.ts) outrank the source file's; the rest still refreshes.
   const edited = current ? (JSON.parse(current.metadata || "{}") as { edited_in_app?: unknown }).edited_in_app : undefined;
-  const source = keepSetInApp(
-    edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+  const source = keepAppReview(
+    keepSetInApp(
+      edited && current ? { ...input, title: current.title, body: current.body, metadata: { ...input.metadata, edited_in_app: edited } } : keepRetitle(input, current),
+      current,
+    ),
     current,
   );
   const hash = contentHash(source.title, source.body);
@@ -224,9 +228,22 @@ type CurrentRow = {
   metadata: string;
   domain_tags: string;
   line_of_business_tags: string;
+  last_reviewed_at: string | null;
   next_review_due_at: string | null;
   content_type: string;
 };
+
+/**
+ * H6. A review recorded in the app sets the review and recheck dates; a re-import of an older
+ * source row must not wind them back or blank them. The newer review wins, and its recheck
+ * date with it; a side with no recheck date borrows the other's.
+ */
+function keepAppReview(row: ContentRow, current: CurrentRow | null): ContentRow {
+  if (!current?.last_reviewed_at) return row;
+  const sourceNewer = !!row.last_reviewed_at && row.last_reviewed_at.slice(0, 10) > current.last_reviewed_at.slice(0, 10);
+  if (sourceNewer) return { ...row, next_review_due_at: row.next_review_due_at ?? current.next_review_due_at };
+  return { ...row, last_reviewed_at: current.last_reviewed_at, next_review_due_at: current.next_review_due_at ?? row.next_review_due_at };
+}
 
 /**
  * D-045. The tagging pass gives an answer whose title isn't a question a plain one and records
@@ -314,6 +331,8 @@ export interface ImportCounts {
   not_in_export?: { archived: number; flagged: number; restored: number; refused: number | null };
   /** What the model-free refine step found (retrieve/refine.ts). */
   refine?: { clusters: number; folded: number; conflicts: number; undecided: number; quality: Record<string, number> };
+  /** Audit R2: the library health check after the import (retrieve/health.ts). */
+  health?: LibraryHealth;
 }
 
 export interface ImportOptions {
@@ -625,6 +644,8 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
     counts.by_trust_status[row.trust_status] = row.n;
   }
 
+  // Audit R2: the derived copies checked against the entries, recorded with the import.
+  counts.health = libraryHealth(db);
   db.insert(workflow_events)
     .values({
       correlation_id,

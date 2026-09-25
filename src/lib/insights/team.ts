@@ -1,7 +1,7 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, review_requests, rfp_opportunities, sme_questions, tasks } from "@/lib/domain/schema";
-import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
+import { isLive, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 import { median } from "./leadership";
 
 /**
@@ -34,7 +34,7 @@ export interface BidLoad {
   submitted_12m: number;
 }
 
-const SENT = new Set(["submitted", "awaiting_outcome", "won_closed", "lost_closed"]);
+const SENT = WENT_OUT_STATES;
 
 /**
  * Bids per analyst, from who writes each RFP (its lead when no writer is named). Most live
@@ -48,7 +48,7 @@ export function bidLoad(db: Db, now = new Date()): BidLoad[] {
   for (const r of db.select().from(rfp_opportunities).all()) {
     const holders = r.proposal_writer_ids.length ? r.proposal_writer_ids : r.rfp_lead_id ? [r.rfp_lead_id] : [];
     const due = r.submission_deadline ? new Date(r.submission_deadline).getTime() : NaN;
-    const live = !AWAITING_STATES.has(r.lifecycle_state) && !CLOSED_STATES.has(r.lifecycle_state);
+    const live = isLive(r.lifecycle_state);
     const sent = SENT.has(r.lifecycle_state) && !Number.isNaN(due) && due >= yearAgo && due <= now.getTime();
     if (!live && !sent) continue;
     for (const id of holders) {

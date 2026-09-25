@@ -13,6 +13,7 @@ import {
 } from "@/lib/domain/schema";
 import { draftingRefusal } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
+import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -22,7 +23,7 @@ import { recordEvent } from "@/lib/export/paths";
  */
 
 /** States that mean the RFP went out the door. */
-const SENT: RfpLifecycleState[] = ["submitted", "awaiting_outcome", "won_closed", "lost_closed"];
+const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
 const APPROVED = new Set(["approved", "final"]);
 export const REUSED_ACTION = "reused_from_last_bid";
 

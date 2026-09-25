@@ -9,8 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/app/intake/actions";
 import { ENTITY } from "@/lib/domain/enums";
 import type { RfpChoice } from "@/lib/intake/addenda";
-import type { IntakeDecisionItem } from "@/lib/intake/intake-view";
-import { ADD_TO_RFP_OUTCOME, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS } from "@/lib/intake/outcomes";
+import type { IntakeDecisionItem, PersonChoice } from "@/lib/intake/intake-view";
+import { ADD_TO_RFP_OUTCOME, CLOSING_OUTCOMES, CONVERT_OUTCOME, INTAKE_DECISIONS, ROUTED_OUTCOME } from "@/lib/intake/outcomes";
 import { RFP_LINES, splitSuggestedLine } from "@/lib/rfp/entity";
 
 const SUGGESTED = "inline-flex h-[18px] items-center rounded-xs border border-dashed border-border-strong bg-surface px-1 text-label-xs font-normal whitespace-nowrap text-muted-foreground";
@@ -36,10 +36,12 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
   const [lob, setLob] = useState(splitSuggestedLine(item?.suggestedLob).lob || (item?.lineBeside ?? ""));
   const [entity, setEntity] = useState<string>(splitSuggestedLine(item?.suggestedLob).entity);
   const [rfp, setRfp] = useState(item?.addendumFor?.rfp_id ?? "");
+  const [owner, setOwner] = useState("");
 
   const converting = outcome === CONVERT_OUTCOME;
   const adding = outcome === ADD_TO_RFP_OUTCOME;
   const closing = CLOSING_OUTCOMES.includes(outcome);
+  const routing = outcome === ROUTED_OUTCOME;
   const missing = !outcome
     ? "Choose an outcome"
     : converting
@@ -56,9 +58,11 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
         ? !rfp
           ? "Pick the RFP"
           : null
-        : closing && !reason.trim()
-          ? "Say why it's closed"
-          : null;
+        : routing && !owner
+          ? "Pick who it goes to"
+          : closing && !reason.trim()
+            ? "Say why it's closed"
+            : null;
 
   /** Back to a blank decision for another item. */
   function reset(next: IntakeDecisionItem | null) {
@@ -71,6 +75,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
     setLob(split.lob || (next?.lineBeside ?? ""));
     setEntity(split.entity);
     setRfp(next?.addendumFor?.rfp_id ?? "");
+    setOwner("");
   }
 
   /** Posts to the action the outcome needs, under the field names each action reads. */
@@ -91,16 +96,31 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
       return actions.addToRfp(fd);
     }
     fd.set("review_outcome", outcome);
+    if (routing) fd.set("routed_to", owner);
     return actions.review(fd);
   }
 
   const outcomeLabel = INTAKE_DECISIONS.find((o) => o.value === outcome)?.label ?? "";
-  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, converting, adding, closing, missing, reset, submit, outcomeLabel };
+  return { outcome, setOutcome, reason, setReason, name, setName, issuer, setIssuer, solicitation, setSolicitation, lob, setLob, entity, setEntity, rfp, setRfp, owner, setOwner, converting, adding, closing, routing, missing, reset, submit, outcomeLabel };
 }
 
 export type IntakeDecisionState = ReturnType<typeof useIntakeDecision>;
 
-export function IntakeDecisionFields({ id, state: d, item, rfps, keys = false }: { id: string; state: IntakeDecisionState; item: IntakeDecisionItem; rfps: RfpChoice[]; keys?: boolean }) {
+export function IntakeDecisionFields({
+  id,
+  state: d,
+  item,
+  rfps,
+  people,
+  keys = false,
+}: {
+  id: string;
+  state: IntakeDecisionState;
+  item: IntakeDecisionItem;
+  rfps: RfpChoice[];
+  people: PersonChoice[];
+  keys?: boolean;
+}) {
   const tag = (on: boolean) => on && <span className={SUGGESTED}>suggested</span>;
   return (
     <>
@@ -128,6 +148,27 @@ export function IntakeDecisionFields({ id, state: d, item, rfps, keys = false }:
           <span className={`${FIELD_LABEL} flex items-center gap-2`}>RFP {tag(!!d.rfp && d.rfp === item.addendumFor?.rfp_id)}</span>
           <ChoiceSelect value={d.rfp} onValueChange={d.setRfp} options={rfps.map((r) => ({ value: r.rfp_id, label: r.rfp_name }))} />
           <span className={HELP}>The files join that RFP&rsquo;s package, where the addenda check reads them.</span>
+        </label>
+      )}
+
+      {d.routing && (
+        <label className="flex flex-col gap-1.5">
+          <span className={FIELD_LABEL}>Who it goes to</span>
+          <ChoiceSelect
+            value={d.owner}
+            onValueChange={d.setOwner}
+            placeholder="Choose a person"
+            options={people.map((p) => ({
+              value: p.person_id,
+              label: (
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="truncate">{p.name}</span>
+                  {p.hint && <span className="truncate text-meta text-muted-foreground">{p.hint}</span>}
+                </span>
+              ),
+            }))}
+          />
+          <span className={HELP}>Their name goes on the record, so the queue shows who has it.</span>
         </label>
       )}
 

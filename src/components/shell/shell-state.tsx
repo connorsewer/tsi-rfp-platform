@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ShellState } from "@/lib/shell/state";
 
 const Ctx = createContext<ShellState | null>(null);
@@ -11,18 +11,29 @@ const JOB_POLL_MS = 4000;
 /**
  * Audit T-08. The root layout renders the shell state once and again on router.refresh();
  * a client navigation doesn't re-render it, so the shell fetches the new path's state here.
- * While a job runs, it polls so the tray clears when the job does.
+ * While a job runs, it polls so the tray clears when the job does. When one finishes, the
+ * page refreshes too: a job writes after its action returned, so the page on screen is older
+ * than its data (extraction, drafting, checks moving stages and acts).
  */
 export function ShellStateProvider({ initial, children }: { initial: ShellState; children: React.ReactNode }) {
   const [state, setState] = useState(initial);
   const [from, setFrom] = useState(initial);
   const pathname = usePathname();
+  const router = useRouter();
+  const running = useRef({ path: initial.path, count: initial.jobs.length });
 
   // A refresh after an act re-renders the layout with fresh values: take them.
   if (from !== initial) {
     setFrom(initial);
     setState(initial);
   }
+
+  useEffect(() => {
+    const was = running.current;
+    running.current = { path: state.path, count: state.jobs.length };
+    // Same page, fewer jobs: one finished. A new page lists its own jobs, which isn't a finish.
+    if (state.path === was.path && state.jobs.length < was.count) router.refresh();
+  }, [state.path, state.jobs.length, router]);
 
   useEffect(() => {
     let live = true;

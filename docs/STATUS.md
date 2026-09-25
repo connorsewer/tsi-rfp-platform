@@ -1,14 +1,25 @@
 # Build board — TSI RFX Platform demo
 
-Demo: Friday 2026-09-25 for Nikki Parker. Plan: `spec/DEMO-BUILD-PLAN-2026-09-21.md` in the Cowork project folder. This file is the board and the recovery point. Update at every hand-off. Context percentage goes in the log line.
+Demo: Friday 2026-09-25 for Nikki Parker. This file is the board and the recovery point. The work runs as a Claude project (a coordinator plus one thread per piece of work, see `AGENTS.md`); project memory carries the day-to-day, and this file carries what a fresh session needs.
 
-## State right now
+## State right now (2026-09-24 evening)
+
+- **Live** on Railway at `https://tsi-rfp-platform-production.up.railway.app`, deployed from `main` on every merge. The site password covers the whole site. The admin gate (#175) turns on once Connor sets `ADMIN_PASSWORD`.
+- **Merged:** PRs #1 to #181. CI (#130) typechecks, lints, tests and builds every PR. Migrations run through 0011, and decisions through D-087.
+- **Library v3** is loaded, with about 3,200 answers. Connor ran the fact-fix script (#135) at 19:19Z. TSI holds neither ISO 27001 nor HITRUST, so answers say "aligned" at most.
+- **Built beyond the first plan:** Today, the stage bar and RFP drawer, Intake with mailbox import and triage, the Write panel with checks on every version, autopilot, addenda, the Library (Review, Inbox, bulk changes, rechecks, cleanup), Insights, People editing, RFP details edit and close/reopen, the Zoho pipeline import (worked RFPs move forward only, D-087), embeddings and passages for retrieval, the agent endpoint at `/api/mcp`, and dark mode.
+- **Every audit finding** (430) is tracked in the audit-of-audits matrix: the project file `audit-of-audits/audit-of-audits.md` and its published artifact. Threads opened on 2026-09-24 at 23:13Z are working through what is still open.
+- **Before Friday, Connor runs or decides:** re-run the Zoho import (moves SGI 26-26), reject SGI 3.06 and 3.07 in the Library Inbox, do a full rehearsal on Friday's data, decide whether win rate counts only reconciled outcomes, set the Jev daily call cap, and optionally set `ADMIN_PASSWORD` and make his own agent key.
+- **After the demo:** per-person sign-in (Entra), the design-system codemods, one keymap with Undo everywhere, and the features listed under "After the demo" in the matrix.
+
+## History: state after the first build (2026-09-22)
+
 
 **Overnight session done (Fable, 2026-09-22, ~05:20).** Every P0 and P1 module is built, coordinator-reviewed, committed and pushed: package tab, extract, command center, decide, draft, governance, review, export (with submission, Zoho preview and outcome forms). Day-2 Opus review applied (1 blocker, 3 highs fixed). Two full rehearsals of the plan §4 script pass end to end; the second one is scripted (`scripts/_rehearse-all.sh`, 8.5 minutes from reset to exports) so it can be repeated before Friday. Talk track and OpenAI business case are in the Cowork `deliverables/`. **Not built:** content library browse + promote button (P2). **Open for Connor:** Anthropic credit (provider-switch moment stays a failure demo without it); confirm `gpt-6-astra` vs a listed reasoning model; the day-2 review's logged mediums and lows.
 
 The demo database currently holds the end state of rehearsal 2 (RFP id `5b693d30-acbe-468a-ab5b-bca094fb4b80` at drafting, one approved answer, one SME question awaiting response, exports on disk). Run `npm run demo:reset` before the demo to start clean, then follow the talk track's pre-meeting steps.
 
-## Task graph (one row per module; day order from plan §6)
+### Task graph (one row per module; day order from plan §6)
 
 | # | Module / item | Day | Depends on | Owner | State | Notes |
 |---|---|---|---|---|---|---|
@@ -38,7 +49,7 @@ The demo database currently holds the end state of rehearsal 2 (RFP id `5b693d30
 | 4.2 | `deliverables/demo-talk-track.md` | Fri | 4.1 | coordinator | done | Cowork deliverables/; pre-meeting steps include Run inventory then Run extraction (about 10 min on gpt-5-nano) |
 | 4.3 | `deliverables/openai-business-case-and-token-budget.md` (measured tokens; OpenAI price page fetched) | Fri | 4.1 | coordinator | done | measured Saskatchewan pass; priced at gpt-5.6-terra and gpt-5.5 (gpt-6-astra is unlisted); placeholders named at the end |
 
-## Blockers and open inputs
+## History: blockers and open inputs on 2026-09-22
 
 - Anthropic credit on hold (Connor, 2026-09-22). OpenAI is the working provider (D-011); the $10 ceiling in `.env` is the live limit. Watch spend on the settings page; Connor raises `OPENAI_SPEND_CEILING_USD` if the reasoning tier needs it.
 - OpenAI key is in `.env` but restricted until IT approval (plan §8b). Ceiling $10. Live two-provider test used $0.0013.

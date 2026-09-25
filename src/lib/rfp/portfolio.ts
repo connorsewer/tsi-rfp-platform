@@ -7,6 +7,7 @@ import { compareActs, type Act } from "@/lib/today/acts";
 import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/prioritize";
 import type { PortfolioRow } from "./portfolio-views";
 import { trackedOnlyRfpIds } from "./zoho-tracked";
+import { isDone } from "./lifecycle";
 
 const NO_SIGNALS = { open_gate_count: 0, at_risk_milestone_count: 0, awaiting_sme_count: 0 };
 
@@ -57,10 +58,11 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
       submission_timezone: r.submission_timezone,
       deadline_source: deadlineSource.get(r.rfp_id) ?? null,
       // A Zoho-only bid is worked outside the app until its package comes in.
-      next_action: act ? act.title : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in Zoho" : null)),
+      // A sent or closed RFP's stored next step and blocker were about getting it out: never shown.
+      next_action: act ? act.title : isDone(r.lifecycle_state) ? null : (r.next_action ?? (tracked.has(r.rfp_id) ? "Tracked in Zoho" : null)),
       next_action_due_at: act ? act.dueAt : r.next_action_due_at,
       next_action_href: act?.href ?? null,
-      blocker: r.blocker,
+      blocker: isDone(r.lifecycle_state) ? null : r.blocker,
       work_started_before_decision: r.work_started_before_decision,
       ...(signals.get(r.rfp_id) ?? NO_SIGNALS),
       spend_usd: spend.get(r.rfp_id) ?? 0,

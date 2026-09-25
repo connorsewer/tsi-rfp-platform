@@ -4,7 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, intake_events, package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, intake_events, package_items, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, JudgeResult } from "@/lib/ai-gateway/contracts";
 import {
   CLASSIFICATION_UNAVAILABLE,
@@ -15,11 +15,12 @@ import {
   findDuplicateCandidates,
   normalizeSubject,
   reviewIntake,
+  routedOwners,
 } from "./intake";
 import { seedIntakeQueue } from "./seed";
 import { addendumTarget, addIntakeToRfp } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
-import { decisionItem, issuerFromSender } from "./intake-view";
+import { decisionItem, intakeList, issuerFromSender, routeChoices } from "./intake-view";
 
 /**
  * A stub stands in for the gateway: the Anthropic key has no credit, so a live
@@ -159,6 +160,19 @@ describe("reviewIntake", () => {
     expect(event?.reason).toBe("Routed to the ARM owner.");
   });
 
+  it("routes to a named person and the list says who has it (set-aside M17)", () => {
+    const row = notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
+    const person = db.insert(people).values({ name: "Dana Smith", department: "Compliance" }).returning().get();
+    expect(routeChoices(db).map((p) => p.name)).toContain("Dana Smith");
+    expect(() => reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "routed", reviewed_by: "nikki.parker", routed_to: "nobody" })).toThrow(/no person/);
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "routed", reviewed_by: "nikki.parker", routed_to: person.person_id });
+    expect(routedOwners(db).get(row.intake_event_id)?.name).toBe("Dana Smith");
+    expect(intakeList(db).find((r) => r.id === row.intake_event_id)?.routed_to).toBe("Dana Smith");
+    // A later outcome replaces the routing.
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "parked", reviewed_by: "nikki.parker", routed_to: person.person_id });
+    expect(routedOwners(db).has(row.intake_event_id)).toBe(false);
+  });
+
   it("refuses to close without a reason and closes with one", () => {
     const row = notice("Free webinar", "Receivables Weekly", "2026-09-01T10:00:00.000Z");
     expect(() => reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "deleted_untracked", reviewed_by: "nikki.parker" })).toThrow(/close_reason_present/);
@@ -212,6 +226,16 @@ describe("convertToRfp", () => {
     const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
     expect(items.find((i) => i.original_filename === "Appendix A.xlsx")?.text_extracted_at).toBeTruthy();
     expect(chunks.some((c) => c.text === "Bid by October.")).toBe(true);
+  });
+
+  it("carries the read's RFP type onto the new RFP (set-aside M15)", async () => {
+    const row = notice("Sources sought: collections", "City", "2026-09-01T10:00:00.000Z");
+    db.insert(workflow_events)
+      .values({ correlation_id: "c", intake_event_id: row.intake_event_id, event_type: "intake_event.classified", actor_type: "system", actor_id: "intake.classifyIntake", metadata: { rfx_type: "sources_sought" } })
+      .run();
+    reviewIntake(db, { intake_event_id: row.intake_event_id, review_outcome: "converted_to_rfp_opportunity", reviewed_by: "nikki.parker", reason: "Fits ARM." });
+    const { rfp_id } = await convertToRfp(db, { intake_event_id: row.intake_event_id, converted_by: "nikki.parker", rfp_name: "City", issuer_name: "City", line_of_business: "ARM" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.rfx_type).toBe("sources_sought");
   });
 
   it("refuses to convert until reviewIntake has recorded the outcome", async () => {

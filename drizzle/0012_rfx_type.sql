@@ -1,0 +1,1 @@
+ALTER TABLE `rfp_opportunities` ADD `rfx_type` text;

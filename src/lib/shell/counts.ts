@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { inboxCount } from "@/lib/library/inbox";
 import { openActs, type Act } from "@/lib/today/acts";
-import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
+import { DONE_STATES } from "@/lib/rfp/lifecycle";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
 export interface RailCounts {
@@ -14,7 +14,7 @@ export interface RailCounts {
 }
 
 /** What the RFPs list opens on (isLive): sent bids waiting to hear aren't work, so they don't count. */
-const NOT_LIVE = [...AWAITING_STATES, ...CLOSED_STATES];
+const NOT_LIVE = [...DONE_STATES];
 
 /** `acts` is the request's own Today list when the caller already has it (audit T-07). */
 export function railCounts(db: Db, actorId: string, now: Date = new Date(), acts?: Act[]): RailCounts {

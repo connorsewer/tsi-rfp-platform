@@ -39,10 +39,13 @@ import { attest } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { addToRfp, convert, review } from "@/app/intake/actions";
 import { openRfps } from "@/lib/intake/addenda";
+import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
-import { assignOwner } from "@/app/work/actions";
+import { assignOwner, settlePastDeadlineAction } from "@/app/work/actions";
+import { PastDeadlineForm } from "@/components/today/past-deadline-form";
+import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
 import { openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
@@ -147,6 +150,31 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
       />
     );
   }
+  if (act.formKind === "freshness") {
+    return (
+      <>
+        <DetailScroll>
+          {head}
+          <ul className="mt-5 grid max-w-2xl gap-2">
+            {freshnessChecks(db).map((f) => (
+              <li key={f.id} className="flex items-baseline justify-between gap-4 border-b border-border pb-2 text-table">
+                <span>
+                  <span className="font-semibold">{f.rfp_name}</span> <span className="text-muted-foreground">{f.text}</span>
+                </span>
+                <Link href={f.href} className="shrink-0 text-activity hover:underline">
+                  Open
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </DetailScroll>
+        <ActBar actor={actor} note={<>Each one is fixed where it lives. This list clears itself when the records agree.</>} />
+      </>
+    );
+  }
+  if (act.formKind === "past_deadline" && act.rfpId) {
+    return <PastDeadlineForm rfpId={act.rfpId} actorName={actor} nextHref={nextHref} head={head} settle={settlePastDeadlineAction} />;
+  }
   if (act.formKind === "assign_owner" && act.rfpId) {
     return <OwnerInlineForm rfpId={act.rfpId} actorId={DEMO_ACTOR_ID} actorName={actor} roster={frame?.roster ?? []} nextHref={nextHref} head={head} assign={assignOwner} />;
   }
@@ -211,7 +239,7 @@ function ActDetail({ act, now, actor, nextHref }: { act: Act; now: Date; actor: 
     return <DirectoryGapsForm gaps={directoryGaps(db)} leavers={leaversWithWork(db)} people={roster} actorName={actor} head={head} name={nameDirectoryPerson} move={moveLeaverWork} />;
   }
   if (act.formKind === "classify_intake") {
-    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
+    return <IntakeInlineForm items={intakeQueue(db)} rfps={openRfps(db)} people={routeChoices(db)} actorName={actor} nextHref={nextHref} head={head} actions={{ review, convert, addToRfp }} />;
   }
   if (act.formKind === "stage_form") {
     const form = StageActDetail({ db, act, actor, nextHref, head });

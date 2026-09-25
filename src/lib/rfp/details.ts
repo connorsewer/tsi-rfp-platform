@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ENTITY, LINE_OF_BUSINESS, type Entity, type LineOfBusiness } from "@/lib/domain/enums";
+import { ENTITY, LINE_OF_BUSINESS, RFX_TYPE, type Entity, type LineOfBusiness, type RfxType } from "@/lib/domain/enums";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { dayInZone, instantOrNull, readInstant, timeInZone, validZone, zoneOr } from "@/lib/time/zone";
 
@@ -22,6 +22,8 @@ export interface RfpDetailsInput {
   submission_deadline: string;
   submission_timezone: string;
   questions_deadline: string;
+  /** Set-aside M15: Zoho's RFP Type. Blank clears it; left out, it stays as it is. */
+  rfx_type?: string;
   actor_id: string;
 }
 
@@ -55,6 +57,8 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
   const qs = input.questions_deadline.trim();
   const qsIso = qs ? instantOrNull(qs, zone) : null;
   if (qs && !qsIso) return { ok: false, message: "Enter the questions deadline as a date and time." };
+  const rfx = input.rfx_type?.trim();
+  if (rfx && !(RFX_TYPE as readonly string[]).includes(rfx)) return { ok: false, message: "Pick an RFP type from the list." };
 
   const next = {
     rfp_name,
@@ -65,6 +69,7 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
     submission_timezone: zone,
     // An unchanged wall time keeps the stored value, so opening and saving never shifts a date.
     submission_deadline: due && due === wallInput(rfp.submission_deadline, rfp.submission_timezone) && zone === rfp.submission_timezone ? rfp.submission_deadline : dueIso,
+    ...(input.rfx_type === undefined ? {} : { rfx_type: (rfx || null) as RfxType | null }),
     questions_deadline: qs && qs === wallInput(rfp.questions_deadline, rfp.submission_timezone) && zone === rfp.submission_timezone ? rfp.questions_deadline : qsIso,
   };
   const before: Record<string, unknown> = {};

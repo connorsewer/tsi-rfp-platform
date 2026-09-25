@@ -1,0 +1,58 @@
+import { eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { rfp_opportunities } from "@/lib/domain/schema";
+import { transition } from "@/lib/decide/context";
+import { closeRfp, type CloseResult } from "./close";
+import { isDone } from "./lifecycle";
+import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-choices";
+
+/**
+ * The deadline passed and the app still has the RFP as work (D-088). A person says what
+ * happened, so the RFP stops asking for fields, gates and answers nobody will write:
+ * it went out (awaiting the outcome), TSI withdrew, or TSI never bid. The last two are
+ * ordinary hand closes, so Reopen undoes them.
+ */
+export { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-choices";
+
+/** Open, with a submission deadline already behind us. */
+export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline: string | null }, now: Date): boolean {
+  if (isDone(rfp.lifecycle_state) || !rfp.submission_deadline) return false;
+  const due = new Date(rfp.submission_deadline).getTime();
+  return Number.isFinite(due) && due < now.getTime();
+}
+
+export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: string; note: string; actor_id: string }): CloseResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const choice = input.choice as PastDeadlineChoice;
+  if (!(choice in PAST_DEADLINE_CHOICES)) return { ok: false, message: "Pick what happened." };
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { ok: false, message: "That RFP doesn't exist." };
+  if (isDone(rfp.lifecycle_state)) return { ok: false, message: "This RFP is already sent or closed." };
+  const note = input.note.trim();
+  const reason = [PAST_DEADLINE_CHOICES[choice], note].filter(Boolean).join(": ");
+
+  if (choice === "withdrawn") return closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: note || "The deadline passed.", actor_id: input.actor_id });
+
+  const to: RfpLifecycleState = choice === "sent" ? "awaiting_outcome" : "no_pursue_closed";
+  try {
+    transition(db, {
+      rfp_id: rfp.rfp_id,
+      from: rfp.lifecycle_state,
+      to,
+      correlation_id: rfp.rfp_id,
+      actor_id: input.actor_id,
+      actor_type: "user",
+      reason,
+      // A no-bid is a hand close (Reopen finds it); "it went out" was sent outside the app.
+      metadata: choice === "sent" ? { past_deadline: choice, sent_outside_app: true } : { by_hand: true, past_deadline: choice, note: note || null },
+      patch: { next_action: null, blocker: null, ...(choice === "sent" ? { submission_state: "confirmed" as const } : {}) },
+    });
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+  return {
+    ok: true,
+    message: choice === "sent" ? "Marked as sent. Record the outcome from Debrief when you hear." : "Closed as not bid. Reopen it from the RFP if that was a mistake.",
+  };
+}

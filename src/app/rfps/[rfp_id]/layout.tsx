@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { handClose } from "@/lib/rfp/close";
-import { CLOSED_STATES } from "@/lib/rfp/portfolio-views";
+import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { RfpHeader } from "@/components/rfp/rfp-header";
 import { ChainLine } from "@/components/rfp/chain-line";
 import { StageBar } from "@/components/rfp/stage-bar";

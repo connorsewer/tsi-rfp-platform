@@ -27,7 +27,7 @@ type Row = Partial<Record<(typeof HEADERS)[number], string | number>>;
 
 /** A fictional export: no TSI record, only the shape of Zoho's RFP module. */
 const ROWS: Row[] = [
-  { "Record Id": "900001", "Zoho RFP Number": "RFPS - 01", "RFP Name": "Harbor County Collections", "Client / Prospect Name": "Harbor County", Entity: "TSI", "BU/Segment": "ARM", Status: "Submitted", "Disposition (Won / Lost)": "Won", "Due Date": "2026-02-10T17:00:00-05:00", "Submission Date": "2026-02-09", TCV: 1200000, "Proposal Lead": "Pat Lead", "RFP Analyst": "Avery Analyst", "Submission Method": "Portal + Hard Copy", Complexity: "Medium", "Account Type (New / Existing)": "New" },
+  { "Record Id": "900001", "Zoho RFP Number": "RFPS - 01", "RFP Name": "Harbor County Collections", "Client / Prospect Name": "Harbor County", Entity: "TSI", "BU/Segment": "ARM", Status: "Submitted", "Disposition (Won / Lost)": "Won", "Due Date": "2026-02-10T17:00:00-05:00", "Submission Date": "2026-02-09", TCV: 1200000, "Proposal Lead": "Pat Lead", "RFP Analyst": "Avery Analyst", "Submission Method": "Portal + Hard Copy", Complexity: "Medium", "Account Type (New / Existing)": "New", "RFP Type": "Sources Sought" },
   { "Record Id": "900002", "Zoho RFP Number": "RFPS - 02", "RFP Name": "Lakeview Health Billing", "Client / Prospect Name": "Lakeview Health", Entity: "VetVantage", "BU/Segment": "Healthcare", Status: "Submitted", "Disposition (Won / Lost)": "Lost", "Due Date": "2026-03-10T17:00:00-05:00", "Submission Date": "2026-03-10", TCV: 800000, "Proposal Lead": "Pat Lead", "RFP Analyst": "Avery Analyst" },
   { "Record Id": "900003", "Zoho RFP Number": "RFPS - 03", "RFP Name": "Pine State Contact Center", "Client / Prospect Name": "Pine State", Entity: "TSI", "BU/Segment": "BPO", Status: "Pass", "Disposition (Won / Lost)": "Pass", "Reason for Pass": "Financially Inviable", "Due Date": "2026-04-01T17:00:00-05:00" },
   { "Record Id": "900004", "Zoho RFP Number": "RFPS - 04", "RFP Name": "Ridge Utility Recovery", "Client / Prospect Name": "Ridge Utility", Entity: "TSI Canada", "BU/Segment": "ARM", Status: "Submitted", "Due Date": "2026-05-01T17:00:00-05:00", "Submission Date": "2026-05-01", TCV: 500000, "RFP Analyst": "Avery Analyst" },
@@ -83,7 +83,7 @@ describe("Zoho import", () => {
     // "Avery Analyst" is already in People as "Avery Q. Analyst".
     expect(plan.new_people).toEqual(["Pat Lead", "Sam Writer"]);
     expect(plan.rows.filter((r) => r.action === "skip").map((r) => r.note)).toEqual([expect.stringMatching(/Parked Forever/), "No Record Id or RFP name"]);
-    expect(plan.kept_columns).toEqual(["Record Status", "RFP Type"]);
+    expect(plan.kept_columns).toEqual(["Record Status"]);
     expect(db.select().from(rfp_opportunities).all()).toHaveLength(0);
   });
 
@@ -101,6 +101,7 @@ describe("Zoho import", () => {
       submission_method: ["portal", "hard_copy"],
       estimated_total_value_usd: 1_200_000,
       submission_deadline: "2026-02-10T22:00:00.000Z",
+      rfx_type: "sources_sought",
     });
     const valley = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900005")).get()!;
     expect(valley).toMatchObject({ lifecycle_state: "owner_review", submission_timezone: "America/Los_Angeles" });

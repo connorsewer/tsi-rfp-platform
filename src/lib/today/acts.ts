@@ -38,7 +38,9 @@ import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, fieldLabel } from "./fields";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/zoho-tracked";
-import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
+import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
+import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { freshnessChecks } from "@/lib/freshness/checks";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -50,7 +52,7 @@ import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/portfolio-views";
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "classify_intake", "start_final_qa",
-  "sign_off_final_qa", "authorize_submission", "record_receipt", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "waiting_sme",
+  "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme",
   "agent_request",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
@@ -94,7 +96,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
+export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -205,6 +207,7 @@ function subjectTail(subject: string): string {
   return i > 0 && i < 40 ? subject.slice(i + 2) : subject;
 }
 
+const FRESHNESS_WORDS = { deadline_disagrees: "deadline differs from Zoho", summary_before_files: "decision summary predates files" } as const;
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ------------------------------------------------------------------ order
@@ -268,6 +271,26 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      continue;
+    }
+
+    // confirm_sent (D-088): the deadline passed with the RFP still open. One question replaces
+    // the rest of its acts, so nothing about a bid that's over lingers.
+    if (pastDeadline(rfp, now)) {
+      drafts.push({
+        ...base,
+        id: `confirm_sent:${rfp.rfp_id}`,
+        kind: "confirm_sent",
+        title: "Did this go out?",
+        objectLabel: `${short} · deadline was ${shortDate(rfp.submission_deadline!)}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `The deadline was ${shortDate(rfp.submission_deadline!)}, and the app still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Say what happened, and its fields, gates and answers stop asking for work.`,
+        href: `${root}/submission`,
+        stage: "Submit",
+        formKind: "past_deadline",
+        priority: "deadline_risk",
+      });
       continue;
     }
 
@@ -539,7 +562,7 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
     }
 
     // addendum_review (D-032): a file added after the questions were read, not yet checked against them.
-    const addenda = rfp.lifecycle_state === "submitted" || rfp.lifecycle_state === "awaiting_outcome" ? [] : addendaToCheck(db, rfp.rfp_id);
+    const addenda = isAwaiting(rfp.lifecycle_state) ? [] : addendaToCheck(db, rfp.rfp_id);
     if (addenda.length) {
       const mentioned = new Set(addenda.flatMap((a) => a.mentions.map((m) => m.label)));
       const drafted = addenda.reduce((n, a) => n + a.drafted, 0);
@@ -721,6 +744,28 @@ export function openActs(db: Db, actorId: string, now: Date = new Date()): Act[]
   // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
   const gapsAct = actorId === DEMO_ACTOR_ID ? directoryGapsAct(db) : null;
   if (gapsAct) drafts.push(gapsAct);
+
+  // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
+  const fresh = actorId === DEMO_ACTOR_ID ? freshnessChecks(db) : [];
+  if (fresh.length) {
+    const rfpCount = new Set(fresh.map((f) => f.rfp_id)).size;
+    drafts.push({
+      id: "check_freshness:app",
+      kind: "check_freshness",
+      title: `Check ${count(fresh.length, "thing")} that may be out of date`,
+      objectLabel: `${rfpCount === 1 ? fresh[0].rfp_name : `${rfpCount} RFPs`} · ${[...new Set(fresh.map((f) => FRESHNESS_WORDS[f.kind]))].join(", ")}`,
+      rfpId: rfpCount === 1 ? fresh[0].rfp_id : null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Another record disagrees with what the app shows, or a summary was written before newer files came in. Nothing is changed for you; open each one and fix it where it lives.",
+      href: fresh[0].href,
+      stage: "RFP",
+      formKind: "freshness",
+      priority: "informational",
+    });
+  }
 
   // agent_request (D-079): each ask an agent filed for this person, for an act only a person may do.
   for (const r of openRequestViews(db).filter((x) => x.on_behalf_of === actorId)) {

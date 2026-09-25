@@ -11,6 +11,7 @@ import { label } from "@/components/rfp/labels";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { Button } from "@/components/ui/button";
 import type { RfpChoice } from "@/lib/intake/addenda";
+import type { PersonChoice } from "@/lib/intake/intake-view";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
@@ -24,6 +25,7 @@ import { Spinner } from "@/components/ui/spinner";
 export function IntakeInlineForm({
   items,
   rfps,
+  people,
   actorName,
   nextHref,
   head,
@@ -31,6 +33,7 @@ export function IntakeInlineForm({
 }: {
   items: IntakeQueueItem[];
   rfps: RfpChoice[];
+  people: PersonChoice[];
   actorName: string;
   nextHref: string;
   head: React.ReactNode;
@@ -76,7 +79,7 @@ export function IntakeInlineForm({
               action: r.rfp_id ? { label: "Open", onClick: () => router.push(`/rfps/${r.rfp_id}`) } : undefined,
             });
           } else {
-            toast(`${d.outcomeLabel} recorded as ${actorName}`, { description: item.subject });
+            toast(d.routing ? `Routed to ${people.find((p) => p.person_id === d.owner)?.name ?? "them"} as ${actorName}` : `${d.outcomeLabel} recorded as ${actorName}`, { description: item.subject });
           }
           if (rest.length === 0) {
             markRecorded();
@@ -146,7 +149,7 @@ export function IntakeInlineForm({
             )}
           </dl>
 
-          <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} />
+          <IntakeDecisionFields id={ids} state={d} item={item} rfps={rfps} people={people} />
           {error && (
             <p role="alert" className="text-table text-pretty text-gov-contradicts">
               {error}

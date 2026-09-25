@@ -12,6 +12,7 @@ export const INTAKE_OUTCOMES = [
  * Audit I-02: the one list both Today and the Intake page offer. The last two act as well as
  * record: Convert creates an RFP, and Add to an RFP moves the files into one already on file.
  */
+export const ROUTED_OUTCOME = "routed";
 export const CONVERT_OUTCOME = "converted_to_rfp_opportunity";
 export const ADD_TO_RFP_OUTCOME = "added_to_rfp";
 export const INTAKE_DECISIONS = [

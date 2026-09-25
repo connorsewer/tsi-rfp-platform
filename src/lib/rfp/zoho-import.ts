@@ -1,10 +1,12 @@
 import ExcelJS from "exceljs";
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { Entity, LineOfBusiness, RfpLifecycleState } from "@/lib/domain/enums";
+import type { Entity, LineOfBusiness, RfpLifecycleState, RfxType } from "@/lib/domain/enums";
 import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
+import { readRfxType } from "./rfx-type";
+import { isClosed, WENT_OUT_STATES } from "./lifecycle";
 
 /**
  * Settings › Import from Zoho. Reads an export of the Zoho CRM RFP module and turns each
@@ -36,6 +38,7 @@ export interface ZohoRecord {
   issuer_name: string;
   solicitation_number: string | null;
   entity: Entity | null;
+  rfx_type: RfxType | null;
   line_of_business: LineOfBusiness;
   account_type: "new_logo" | "existing_client" | "mixed" | "unknown";
   complexity: "low" | "moderate" | "high" | "unknown";
@@ -114,6 +117,7 @@ const COL = {
   issuer: "Client / Prospect Name",
   solicitation: "RFP Number (Client ID)",
   entity: "Entity",
+  rfx_type: "RFP Type",
   segment: "BU/Segment",
   account_type: "Account Type (New / Existing)",
   complexity: "Complexity",
@@ -205,6 +209,7 @@ export function toRecord(row: ZohoRow): ZohoRecord | null {
     issuer_name: c(COL.issuer) ?? rfp_name,
     solicitation_number: c(COL.solicitation) ?? null,
     entity: ENTITY_OF[c(COL.entity)?.toLowerCase() ?? ""] ?? null,
+    rfx_type: readRfxType(c(COL.rfx_type)),
     line_of_business: LINE_OF[c(COL.segment)?.toLowerCase() ?? ""] ?? "OTHER",
     account_type: account === "new" ? "new_logo" : account === "existing" ? "existing_client" : account?.includes("/") ? "mixed" : "unknown",
     complexity: complexity === "high" ? "high" : complexity === "medium" ? "moderate" : complexity === "low" ? "low" : "unknown",
@@ -288,15 +293,15 @@ const norm = (s: string | null | undefined) =>
 /** "RFP-26-26" in Zoho is "26-26" on the package: a leading solicitation type isn't part of the number. */
 const normSolicitation = (s: string | null | undefined) => norm(s).replace(/^(rfp|rfq|rfi|rfx|rfs|itb|ifb)\s+(?=\S)/, "");
 
-const ZOHO_CLOSED = new Set<string>(["no_pursue_closed", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"]);
-const FORWARD_TO = new Set<string>(["awaiting_outcome", "won_closed", "lost_closed"]);
+/** Where Zoho may move a worked RFP: it went out, and maybe heard back. */
+const FORWARD_TO = WENT_OUT_STATES;
 
 /**
  * D-087. Zoho may move an RFP worked in the app forward to submitted, won or lost, never back.
  * A closed RFP stays as it is: a hand close, or an outcome recorded in the app, is the app's word.
  */
 export function zohoMovesForward(current: string, p: Pick<ZohoPlacement, "lifecycle_state">): boolean {
-  return FORWARD_TO.has(p.lifecycle_state) && !ZOHO_CLOSED.has(current) && current !== p.lifecycle_state;
+  return FORWARD_TO.has(p.lifecycle_state) && !isClosed(current) && current !== p.lifecycle_state;
 }
 
 /** "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses. */
@@ -457,6 +462,7 @@ export function applyZohoImport(db: Db, rows: readonly ZohoRow[], actor_id: stri
         account_type: r.account_type,
         line_of_business: r.line_of_business,
         entity: r.entity,
+        rfx_type: r.rfx_type,
         opportunity_owner_id: owner,
         rfp_lead_id: lead,
         proposal_writer_ids: analyst ? [analyst] : [],
