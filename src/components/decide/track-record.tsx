@@ -2,6 +2,7 @@ import Link from "next/link";
 import { label } from "@/components/rfp/labels";
 import type { LossTheme, WinningItem } from "@/lib/outcomes/lessons";
 import type { TrackRecord } from "@/lib/outcomes/outcomes";
+import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
 
 const THEME: Record<LossTheme, string> = {
   price: "price",
@@ -31,13 +32,36 @@ const count = (c: { won: number; lost: number; other: number }) => {
 };
 
 /** Past bids with this issuer or in this line of business, from the post-mortems. The package's model reads the same record. */
-export function TrackRecordList({ record, lineOfBusiness, lessons }: { record: TrackRecord; lineOfBusiness: string; lessons?: Lessons }) {
+/** Audit IX-41: the last bid with this client, moved here from the RFP header. */
+function LastTime({ bid }: { bid: LastBid }) {
+  return (
+    <p className="text-table text-pretty">
+      <span className="text-muted-foreground">Last time: </span>
+      <Link href={`/rfps/${bid.rfp_id}`} className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link">
+        {bid.rfp_name}
+      </Link>
+      <span className="text-muted-foreground tabular-nums">
+        {" "}
+        · {lastBidPhrase(bid)}
+        {bid.awarded_to ? ` · awarded to ${bid.awarded_to}` : ""}
+      </span>
+    </p>
+  );
+}
+
+export function TrackRecordList({ record, lineOfBusiness, lessons, lastBid }: { record: TrackRecord; lineOfBusiness: string; lessons?: Lessons; lastBid?: LastBid | null }) {
   const lost = lessons?.lost ?? 0;
   if (record.lines.length === 0) {
-    return <p className="text-table text-pretty text-muted-foreground">No past outcome is on record for this issuer or {lineOfBusiness}. Outcomes and debriefs recorded at Debrief show up here for the next bid.</p>;
+    return (
+      <div className="flex flex-col gap-2">
+        {lastBid && <LastTime bid={lastBid} />}
+        <p className="text-table text-pretty text-muted-foreground">No past outcome is on record for this issuer or {lineOfBusiness}. Outcomes and debriefs recorded at Debrief show up here for the next bid.</p>
+      </div>
+    );
   }
   return (
     <div className="flex flex-col gap-2">
+      {lastBid && <LastTime bid={lastBid} />}
       <p className="text-table text-muted-foreground tabular-nums">
         This issuer: {count(record.issuer)} · {lineOfBusiness}: {count(record.line_of_business)}
       </p>

@@ -9,7 +9,6 @@ import { Tag } from "@/components/tsi/state-pill";
 import { LifecyclePill } from "./lifecycle-pill";
 import { actorName } from "@/lib/shell/people";
 import type { RfpFrame } from "@/lib/rfp/frame";
-import { lastBidPhrase, type LastBid } from "@/lib/write/last-time";
 import { daysUntil, formatDeadlineTime, isPast } from "./dates";
 import { label } from "./labels";
 
@@ -38,7 +37,7 @@ function countdown(iso: string | null, timezone: string | null): string | null {
 /** "Danielle (Dani) Smathers" goes by Dani. */
 const firstName = (name: string) => /\(([^)]+)\)/.exec(name)?.[1].trim().split(/\s+/)[0] ?? name.trim().split(/\s+/)[0];
 
-/** Audit W-17: AI cost lives on Activity and Settings, not in every stage header. */
+/** Audit W-17, IX-41: AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
 /** Where the RFP came from in Zoho, when it did: its number and Zoho's own status. */
 export interface ZohoLine {
   zoho_number: string | null;
@@ -49,14 +48,12 @@ export interface ZohoLine {
 export function RfpHeader({
   frame,
   actorId,
-  lastBid,
   theRfp,
   zoho,
   closeState = "open",
 }: {
   frame: RfpFrame;
   actorId: string;
-  lastBid?: LastBid | null;
   theRfp?: React.ReactNode;
   zoho?: ZohoLine | null;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
@@ -147,18 +144,6 @@ export function RfpHeader({
           )}
         </Fact>
         {theRfp}
-        {lastBid && (
-          <Fact term="Last time" className="@max-xl:hidden">
-            <a
-              href={`/rfps/${lastBid.rfp_id}`}
-              className="text-foreground underline-offset-2 hover:underline"
-              title={[lastBid.rfp_name, lastBid.reason && `Reason: ${lastBid.reason}`, lastBid.awarded_to && `Awarded to ${lastBid.awarded_to}`].filter(Boolean).join(" · ")}
-            >
-              {lastBidPhrase(lastBid)}
-            </a>
-            {lastBid.reason && <span className="max-w-48 truncate text-muted-foreground">{lastBid.reason}</span>}
-          </Fact>
-        )}
         {zoho && (
           <Fact term="Zoho" className="@max-xl:hidden">
             <span className="text-muted-foreground" title="Imported from Zoho's RFP module under Settings › Zoho">

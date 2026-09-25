@@ -32,6 +32,7 @@ import { readLossThemes } from "@/lib/outcomes/loss-judge";
 import { gateway } from "@/lib/ai-gateway/index";
 import { trackRecord } from "@/lib/outcomes/outcomes";
 import { contractTerms } from "@/lib/write/contract-positions";
+import { lastBid } from "@/lib/write/last-time";
 import { ContractTermsList } from "@/components/decide/contract-terms";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { latestStepJob } from "@/lib/chain/steps";
@@ -84,6 +85,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const jev = await readLossThemes(db, gateway, losses.map(lossText), { rfp_id, correlation_id: `loss-themes-${rfp_id}`, read_new: false });
   const lessons = { lost: losses.length, themes: lossThemes(all, jev), material: winningMaterial(db, rfp_id) };
   const terms = contractTerms(db, rfp_id);
+  const last = lastBid(db, rfp_id);
   const lob = label(v.rfp.line_of_business);
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
@@ -118,7 +120,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         />
         <section aria-labelledby="track-record-h" className="flex flex-col gap-3">
           <SectionHeading id="track-record-h" title="Track record" />
-          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
+          <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lastBid={last} />
         </section>
       </PageFrame>
     );
@@ -455,7 +457,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
             </Section>
 
             <Section n={9} id="s-track-record" title="Track record">
-              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} />
+              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lastBid={last} />
             </Section>
 
             <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>
