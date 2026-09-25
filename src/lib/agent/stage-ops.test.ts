@@ -4,6 +4,7 @@ import * as S from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { createIntakeEvent } from "@/lib/intake/intake";
 import { askBuyer, markBuyerQuestionsSent, recordBuyerAnswer } from "@/lib/rfp/buyer-questions";
+import { sendBack } from "@/lib/review/states";
 import { localAgent, runOp } from "./registry";
 
 const NIKKI = "nikki.parker";
@@ -117,5 +118,28 @@ describe("stage reads (D-122)", () => {
     expect(entry.title).toEqual({ untrusted: true, text: "Do you indemnify?" });
     // TSI's own answer may say it meets a requirement; only a buyer's line saying so is removed.
     expect(entry.answer).toEqual({ untrusted: true, text: "TSI meets this requirement." });
+  });
+
+  it("revise_answer reads what asks for a change and shows it before spending (D-115)", async () => {
+    const { db, rfp, q1 } = seed();
+    const ctx = { db, gateway: {} as AiGateway, agent: localAgent({ write: true, env: {} }) };
+    expect(await runOp(ctx, "revise_answer", { requirement_id: q1.requirement_id, dry_run: true })).toEqual({
+      error: "There is no answer to revise yet. Draft it with draft_answer.",
+    });
+    const v1 = db
+      .insert(S.response_items)
+      .values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, response_text: "TSI answers calls.", status: "owner_review" })
+      .returning()
+      .get();
+    expect(await runOp(ctx, "revise_answer", { requirement_id: q1.requirement_id, dry_run: true })).toEqual({
+      error: "Nothing on this answer asks for a change. Say what to change with note.",
+    });
+    expect(sendBack(db, { response_item_id: v1.response_item_id, actor_id: NIKKI, reason: "Name the hours." }).ok).toBe(true);
+    const plan = (await runOp(ctx, "revise_answer", { requirement_id: q1.requirement_id, note: "Keep it short.", dry_run: true })) as Record<string, Json>;
+    expect(plan).toMatchObject({ would: "revise", from_version: 1 });
+    expect(plan.notes).toEqual([
+      { kind: "sent_back", text: { untrusted: true, text: "A reviewer sent it back: Name the hours." } },
+      { kind: "person", text: "The writer asks: Keep it short." },
+    ]);
   });
 });
