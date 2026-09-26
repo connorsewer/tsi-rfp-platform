@@ -112,7 +112,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
           </Button>
         )}
       </div>
-      <div className="mt-4 flex gap-2.5 rounded-md border border-border bg-surface-subtle px-3 py-2.5 text-table text-muted-foreground">
+      <div className="mt-3 flex gap-2 text-table text-muted-foreground">
         <Info aria-hidden className="mt-px size-4 shrink-0" />
         <p className="min-w-0 text-pretty">
           <span className="sr-only">Why this is here: </span>

@@ -59,7 +59,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
     ? [
         typeLabel(item.content_type),
         item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : null,
-        item.line_of_business_tags.length ? `${lobText(item.line_of_business_tags)} LOB` : null,
+        item.line_of_business_tags.some((l) => l !== "OTHER") ? `${lobText(item.line_of_business_tags)} LOB` : null,
         item.usage_count ? `Used ${countGrouped(item.usage_count, "time")}` : null,
         detail!.sources.length ? countGrouped(detail!.sources.length, "source") : null,
         item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,
