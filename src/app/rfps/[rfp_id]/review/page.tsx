@@ -58,10 +58,8 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         toolbar={
-          // P1 (audit U3-20): questions and packets are tabs on the stage's one row, so only the act sits here.
-          <div className="ml-auto">
-            <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={ownedDomains(db)} draft={draftQuestion} />
-          </div>
+          // P5 (beauty pass): the act sits at the end of the stage's sub-nav row.
+          <DraftSmeSheet rfpId={rfp_id} requirements={reqs} domains={ownedDomains(db)} draft={draftQuestion} />
         }
       />
     );

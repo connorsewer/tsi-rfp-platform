@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
+import { STAGE_ACTIONS_ID } from "./stage-actions";
 import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, locate, RFP_VIEWS, stageProgress, STAGES, type StageFacts } from "./stages";
@@ -144,6 +145,7 @@ export function StageBar({ rfpId, facts, counts, status }: { rfpId: string; fact
               };
             })}
           />
+          <div id={STAGE_ACTIONS_ID} className="ml-auto flex shrink-0 items-center gap-2 pl-3 empty:hidden" />
         </div>
       )}
     </>

@@ -37,7 +37,7 @@ export function DraftSmeSheet({
 
   return (
     <>
-      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
         Draft question
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>

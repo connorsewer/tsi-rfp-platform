@@ -300,6 +300,17 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
     </>
   );
 
+  // P2 (beauty pass): a section with nothing in it folds into one quiet line at the end, so
+  // the page leads with what decides.
+  const hasMissing = pkg.missing_information.length > 0 || pkg.material_assumptions.length > 0;
+  const hasSimilar = record.lines.length > 0 || !!last;
+  const hasAudit = runs.length > 0 || events.length > 0;
+  let tailN = 7;
+  const nMissing = hasMissing ? ++tailN : undefined;
+  const nSimilar = hasSimilar ? ++tailN : undefined;
+  const nAudit = hasAudit ? ++tailN : undefined;
+  const nothing = [!hasMissing && "no missing information or assumptions", !hasSimilar && "no similar past bids yet", !hasAudit && "no runs recorded for this decision yet"].filter(Boolean) as string[];
+
   return (
     <PageFrame width="wide">
       <DecideKeys hasForm={canDecide} />
@@ -459,7 +470,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               </details>
             </Section>
 
-            <Section n={8} id="s-missing" title="Missing information and assumptions">
+            {hasMissing && (
+            <Section n={nMissing} id="s-missing" title="Missing information and assumptions">
               <div className="grid gap-3 @2xl:grid-cols-2">
                 <div className="flex flex-col gap-1">
                   <h3 className="text-meta font-semibold text-muted-foreground">Missing information</h3>
@@ -471,12 +483,16 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 </div>
               </div>
             </Section>
+            )}
 
-            <Section n={9} id="s-track-record" title="Similar past bids">
-              <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
-            </Section>
+            {hasSimilar && (
+              <Section n={nSimilar} id="s-track-record" title="Similar past bids">
+                <TrackRecordList record={record} lineOfBusiness={lob} lessons={lessons} lossThemes={themesByBid} lastBid={last} />
+              </Section>
+            )}
 
-            <Section n={10} id="s-audit" title="Evidence and audit" ev={runEv}>
+            {hasAudit && (
+            <Section n={nAudit} id="s-audit" title="Evidence and audit" ev={runEv}>
               <ul className="flex flex-col gap-1 text-table">
                 {runs.map((r) => (
                   <li key={r.id}>
@@ -500,15 +516,24 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                     </span>
                   </li>
                 ))}
-                {runs.length === 0 && events.length === 0 && <li className="text-muted-foreground">No runs or events recorded for this decision yet.</li>}
               </ul>
             </Section>
+            )}
+            {nothing.length > 0 && (
+              <p className="border-t border-border py-4 pl-7 text-table text-pretty text-muted-foreground">
+                {nothing.join(", ").replace(/^./, (c) => c.toUpperCase())}.
+              </p>
+            )}
           </div>
 
-          <section aria-labelledby="whatif-h" className="flex flex-col gap-3">
-            <SectionHeading id="whatif-h" title="What-if weights" meta="Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs" />
-            <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
-          </section>
+          {/* P2: the what-if weights are for the curious; they open on request. */}
+          <details className="group/whatif flex flex-col gap-3 border-t border-border pt-4">
+            <summary className="w-fit cursor-pointer rounded-xs text-table font-semibold outline-none focus-visible:focus-ring">What-if weights</summary>
+            <p className="mt-1 text-meta text-muted-foreground">Drag one to see how the suggestion shifts if it mattered more. Nothing is saved and no model runs.</p>
+            <div className="mt-3">
+              <WeightSliders scores={scores} initialWeights={{ ...policy.decision.dimension_weights.value }} judgeAdapter={v.judgeAdapter} systemRecommendation={pkg.recommended_decision} />
+            </div>
+          </details>
     </StageColumns>
     </PageFrame>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { StageActions } from "@/components/rfp/stage-actions";
 import { KbdHint } from "@/components/tsi/kbd-hint";
 import { monthDay } from "@/lib/format/date";
 import { Segmented } from "@/components/tsi/sub-nav";
@@ -321,7 +322,7 @@ export function SmeQuestions({
 
   return (
     <div data-page-bleed className="@container flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 @2xl:px-6">{toolbar}</div>
+      <StageActions>{toolbar}</StageActions>
       {rows.length === 0 ? (
         <p className="px-6 py-8 text-body text-muted-foreground">
           No expert questions on this RFP. Draft one from an answer&rsquo;s open questions in{" "}
