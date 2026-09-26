@@ -39,18 +39,10 @@ function countdown(iso: string | null, timezone: string | null): string | null {
 /** "Danielle (Dani) Smathers" goes by Dani. */
 
 /** Audit W-17, IX-41: AI cost lives on Activity and Settings, and "Last time" on Decide's track record, not in every stage header. */
-/** Where the RFP came from in the CRM, when it did: its number and the CRM's own status. */
-export interface CrmLine {
-  crm_number: string | null;
-  status: string | null;
-  disposition: string | null;
-}
-
 export function RfpHeader({
   frame,
   actorId,
   theRfp,
-  crm,
   closeState = "open",
   duplicates,
   remove,
@@ -58,7 +50,6 @@ export function RfpHeader({
   frame: RfpFrame;
   actorId: string;
   theRfp?: React.ReactNode;
-  crm?: CrmLine | null;
   /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
@@ -148,20 +139,14 @@ export function RfpHeader({
             >
               <span className="text-foreground">{label(decision.decision)}</span>
               <span className="text-muted-foreground"> · {firstName(actorName(decision.decision_owner_id, names))}</span>
-              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground"> · over suggestion</span>}
+              {decision.system_recommendation !== decision.decision && <span className="text-muted-foreground">, against the suggestion</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not yet recorded</span>
           )}
         </Fact>
+        {/* P1 (beauty pass): the CRM record's number and status live in The RFP's "From the CRM", so the facts fit one line. */}
         {theRfp}
-        {crm && (
-          <Fact term="CRM" className="@max-xl:hidden">
-            <span className="text-muted-foreground" title="Imported from the CRM under Settings › CRM">
-              {[crm.crm_number, crm.disposition ?? crm.status].filter(Boolean).join(" · ") || "Linked"}
-            </span>
-          </Fact>
-        )}
       </div>
     </div>
   );

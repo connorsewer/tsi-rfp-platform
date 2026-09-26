@@ -39,7 +39,7 @@ describe("DecisionForm", () => {
     expect(submitButton(html)).toMatch(/disabled/);
     expect(submitButton(html)).toContain("Record pursue decision");
     expect(html).toContain("Records as <b");
-    expect(html).toContain("Choose the lane.");
+    expect(html).toContain("Choose a decision.");
   });
 });
 

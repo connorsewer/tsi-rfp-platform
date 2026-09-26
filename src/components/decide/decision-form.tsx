@@ -99,10 +99,10 @@ export function DecisionForm({
 
   const exec = lane === "executive_override";
   const differs = decision !== "" && decision !== systemRecommendation;
-  const missing = !lane
-    ? "Choose the lane."
-    : !decision
-      ? "Choose a decision."
+  const missing = !decision
+    ? "Choose a decision."
+    : !lane
+      ? "Choose who decided."
       : exec && !executive
         ? "Name the executive."
         : !rationale.trim()
@@ -147,37 +147,7 @@ export function DecisionForm({
     >
       <input type="hidden" name="decision_package_id" value={decisionPackageId} />
 
-      <fieldset>
-        <legend className={LEGEND}>Who decided</legend>
-        <div className="grid gap-1.5 @lg:grid-cols-3">
-          {LANES.map((l, i) => (
-            <label key={l.value} className={choiceClass(lane === l.value)}>
-              <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
-              <span className="flex-1 truncate">{l.label}</span>
-              <KbdHint>{`⇧${i + 1}`}</KbdHint>
-            </label>
-          ))}
-        </div>
-        {/* Audit IX-27: the lane's help sits under the choices, not in a hover-only title. */}
-        <p className={`${HELP} mt-1.5`}>{LANES.find((l) => l.value === lane)?.help}</p>
-      </fieldset>
-
-      {exec && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${ids}-exec`} className={FIELD_LABEL}>
-            Executive who decided
-          </label>
-          <ChoiceSelect
-            id={`${ids}-exec`}
-            value={executive}
-            onValueChange={setExecutive}
-            placeholder="Choose a person"
-            options={executives.map((p) => ({ value: p.id, label: p.title ? `${p.name}, ${p.title}` : p.name }))}
-            className="max-w-sm"
-          />
-        </div>
-      )}
-
+      {/* P3 (beauty pass): the decision first, then who made it. */}
       <fieldset>
         <legend className={LEGEND}>Decision</legend>
         <div className="grid gap-1.5 @md:grid-cols-2">
@@ -207,6 +177,37 @@ export function DecisionForm({
             onValueChange={setPassReason}
             placeholder="Choose the reason the CRM records"
             options={PASS_REASONS.map((r) => ({ value: r, label: r }))}
+            className="max-w-sm"
+          />
+        </div>
+      )}
+
+      <fieldset>
+        <legend className={LEGEND}>Who decided</legend>
+        <div className="grid gap-1.5 @lg:grid-cols-3">
+          {LANES.map((l, i) => (
+            <label key={l.value} className={choiceClass(lane === l.value)}>
+              <input type="radio" name="lane" value={l.value} checked={lane === l.value} onChange={() => setLane(l.value)} className={RADIO} />
+              <span className="flex-1 truncate">{l.label}</span>
+              <KbdHint>{`⇧${i + 1}`}</KbdHint>
+            </label>
+          ))}
+        </div>
+        {/* Audit IX-27: the lane's help sits under the choices, not in a hover-only title. */}
+        <p className={`${HELP} mt-1.5`}>{LANES.find((l) => l.value === lane)?.help}</p>
+      </fieldset>
+
+      {exec && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${ids}-exec`} className={FIELD_LABEL}>
+            Executive who decided
+          </label>
+          <ChoiceSelect
+            id={`${ids}-exec`}
+            value={executive}
+            onValueChange={setExecutive}
+            placeholder="Choose a person"
+            options={executives.map((p) => ({ value: p.id, label: p.title ? `${p.name}, ${p.title}` : p.name }))}
             className="max-w-sm"
           />
         </div>

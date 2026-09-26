@@ -92,7 +92,7 @@ export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, 
     pursuit_context: `Pursue decision recorded. ${pkg ? `The decision package recommended ${pkg.recommended_support_tier.replace(/_/g, " ")}.` : "No decision package is on file."}`,
     value_and_strategic_context: [
       inputs.rfp.estimated_annual_value_usd === null
-        ? "Estimated annual value: not extracted."
+        ? "Estimated annual value: not in the package yet."
         : `Estimated annual value: ${inputs.rfp.estimated_annual_value_usd} USD (source: ${inputs.rfp.value_source ?? "unknown"}).`,
       `Strategic value: ${inputs.rfp.strategic_value}. Account type: ${inputs.rfp.account_type}. Line of business: ${inputs.rfp.line_of_business}.`,
     ].join(" "),

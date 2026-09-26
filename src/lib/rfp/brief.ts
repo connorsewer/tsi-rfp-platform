@@ -5,7 +5,7 @@ import type { Act } from "@/lib/today/acts";
 import { buyerQaCounts } from "./buyer-questions";
 import { fieldLabel } from "@/lib/today/fields";
 import { REMOVED_STATUS } from "@/lib/extract/edit";
-import { crmFacts, type CrmFact } from "./crm-tracked";
+import { crmFacts, crmLine, type CrmFact } from "./crm-tracked";
 
 /** Where the full views of The RFP live, under /rfps/[id]/. */
 const RFP_PATHS = /\/(package|extraction|requirements|qa)(?:[?#]|$)/;
@@ -65,6 +65,14 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
       mandatory: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.mandatory_level, "mandatory"), ne(requirements.status, REMOVED_STATUS))),
     },
     qa: { ...buyerQaCounts(db, rfp_id), questions_deadline: rfp?.questions_deadline ?? null },
-    crm: crmFacts(db, rfp_id),
+    crm: crmWithRecord(db, rfp_id),
   };
+}
+
+/** P1 (beauty pass): the record's own number and status lead the CRM section, since the header no longer carries them. */
+function crmWithRecord(db: Db, rfp_id: string): CrmFact[] {
+  const line = crmLine(db, rfp_id);
+  if (!line) return [];
+  const record = [line.crm_number, line.disposition ?? line.status].filter(Boolean).join(" · ");
+  return [...(record ? [{ label: "Record", value: record }] : []), ...crmFacts(db, rfp_id)];
 }

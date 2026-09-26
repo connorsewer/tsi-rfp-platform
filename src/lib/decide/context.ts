@@ -288,7 +288,7 @@ export function packageCompletenessSummary(inputs: DecisionInputs): string {
   const missing = inputs.fields.filter((f) => f.status === "missing" || f.status === "ambiguous").map((f) => f.field_name);
   return [
     `Package completeness state: ${inputs.rfp.package_completeness_state.replace(/_/g, " ")}.`,
-    `Deadline: ${inputs.rfp.submission_deadline ?? "not extracted"}.`,
+    `Deadline: ${inputs.rfp.submission_deadline ?? "not in the package yet"}.`,
     inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining}.`,
     missing.length ? `Fields still missing or ambiguous: ${missing.join(", ")}.` : "No field is missing or ambiguous.",
   ].join(" ");
