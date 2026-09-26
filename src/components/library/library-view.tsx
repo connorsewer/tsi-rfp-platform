@@ -15,6 +15,7 @@ import { FACET_KEYS, QUEUES, SORTS, defaultSort, facetCounts, filterRows, sortRo
 import type { LibraryHealth } from "@/lib/library/load";
 import type { LibrarySearch } from "@/lib/library/search";
 import { FacetColumn, FacetSheet } from "./facet-column";
+import { cn } from "@/lib/utils";
 import { HealthStrip } from "./health-strip";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, shortDate } from "./labels";
@@ -316,6 +317,30 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const lastImport = shortDate(health.lastImportAt, now);
   const total = health.total;
 
+  const searchBox = (hideNarrow: boolean) => (
+    <div role="search" className={cn("relative w-72 min-w-36 shrink", hideNarrow && "@max-xl:hidden")}>
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
+      <Input
+        ref={searchRef}
+        type="search"
+        aria-label="Search the library"
+        placeholder="Search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            if (text) setText("");
+            else e.currentTarget.blur();
+          }
+        }}
+        className="h-8 pr-8 pl-8 text-table [&::-webkit-search-cancel-button]:hidden"
+      />
+      <kbd aria-hidden className="kbd absolute top-1/2 right-2 -translate-y-1/2 @max-xl:hidden">
+        /
+      </kbd>
+    </div>
+  );
+
   return (
     <div data-bleed className="@container/library flex min-h-full flex-col">
       <div className="@container flex flex-col gap-5 px-6 pt-5 pb-4 @max-xl:gap-4 @max-xl:px-4">
@@ -342,32 +367,10 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
 
         {total > 0 && (
           <>
-            <div className="-mt-1 flex flex-col gap-1">
+            {/* Beauty pass P7: the cleanup item ends the counts line; the search sits in the table's toolbar. */}
+            <div className="-mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
               <HealthStrip health={health} />
               {cleanup}
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-              <div role="search" className="relative min-w-64 flex-1">
-                <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
-                <Input
-                  ref={searchRef}
-                  type="search"
-                  aria-label="Search the library"
-                  placeholder={`Search ${countGrouped(total, "entry", "entries")}`}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") {
-                      if (text) setText("");
-                      else e.currentTarget.blur();
-                    }
-                  }}
-                  className="h-9 pr-9 pl-8 text-body [&::-webkit-search-cancel-button]:hidden"
-                />
-                <kbd aria-hidden className="kbd absolute top-1/2 right-2.5 -translate-y-1/2 @max-xl:hidden">
-                  /
-                </kbd>
-              </div>
             </div>
           </>
         )}
@@ -383,6 +386,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
           <div className="@container min-w-0 @2xl/library:border-l @2xl/library:border-border">
             {picked.size > 0 ? (
               <div role="toolbar" aria-label="Change the picked entries" className="flex h-11 items-center gap-2 border-b border-border bg-selection/40 px-3 text-table">
+                {searchBox(true)}
                 <span aria-live="polite" className="truncate font-semibold">
                   {countGrouped(picked.size, "entry", "entries")} picked
                   {pickedHidden > 0 && <span className="font-normal text-muted-foreground"> · {fmt(pickedHidden)} not in this view</span>}
@@ -429,6 +433,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
               </div>
             ) : (
             <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground">
+              {searchBox(false)}
               <span aria-live="polite" className="truncate">
                 {failed ? (
                   <>

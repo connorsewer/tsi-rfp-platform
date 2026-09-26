@@ -138,7 +138,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   return (
     <>
       {dialog}
-      <Button onClick={() => setOpen(true)}>
+      <Button size="sm" onClick={() => setOpen(true)}>
         Record decision <KbdHint onDark>T</KbdHint>
       </Button>
       <Sheet open={sheetOpen} onOpenChange={onOpenChange}>

@@ -134,23 +134,6 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
             <span>{facts.join(" · ")}</span>
           </span>
         }
-        actions={
-          <>
-            <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
-            <TrustDecisionSheet
-              contentItemId={item.content_item_id}
-              title={item.title}
-              trustStatus={item.trust_status}
-              actorName={signed.name}
-              historyCount={ledger.length}
-              checks={beforeApprove(db, item.content_item_id)}
-              action={recordTrustDecision}
-              replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
-              find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
-              suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
-            />
-          </>
-        }
       />
       <EntryNotices item={item} conditions={detail.conditions} replacedBy={replacedBy} verdict={verdict} />
       <DetailPage
@@ -166,6 +149,23 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
               saveAndApprove={approved ? saveAndApprove.bind(null, item.content_item_id) : undefined}
               copy={item.origin === "document_library" ? undefined : { trustStatus: item.trust_status, conditions: detail.conditions }}
               wordHref={`/content/${item.content_item_id}/word`}
+              actions={
+                <>
+                  <SendEntryForReview version={item.version} people={detail.people} create={createItemReviewLink.bind(null, item.content_item_id)} />
+                  <TrustDecisionSheet
+                    contentItemId={item.content_item_id}
+                    title={item.title}
+                    trustStatus={item.trust_status}
+                    actorName={signed.name}
+                    historyCount={ledger.length}
+                    checks={beforeApprove(db, item.content_item_id)}
+                    action={recordTrustDecision}
+                    replace={retired ? undefined : replaceWith.bind(null, item.content_item_id)}
+                    find={retired ? undefined : findEntries.bind(null, item.content_item_id)}
+                    suggested={verdict ? { ...verdict.suggestion, from: verdict.reviewer } : null}
+                  />
+                </>
+              }
             >
               <ContentPanel item={item} replace={replaceFile(item)} />
             </ContentEditor>
