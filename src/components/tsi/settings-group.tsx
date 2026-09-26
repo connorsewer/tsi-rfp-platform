@@ -1,15 +1,21 @@
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { OpenOnHash } from "./open-on-hash";
 
 /**
  * One group on a settings-style page: the name and one line on what it governs on the
  * left, the controls on the right; stacked when the frame is narrow. `data-section` lets
  * J and K move between groups (SectionKeys).
+ *
+ * Beauty pass P6: with a `summary`, the group reads as one line (its name and its state) and
+ * opens in place. A link to the group's id opens it.
  */
 export function SettingsGroup({
   id,
   title,
   description,
   aside,
+  summary,
   children,
   className,
 }: {
@@ -18,9 +24,38 @@ export function SettingsGroup({
   description?: React.ReactNode;
   /** Something about the group as a whole, e.g. a pending-approval marker. */
   aside?: React.ReactNode;
+  /** The group's state in a few words; the group then starts folded to this one line. */
+  summary?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
+  if (summary !== undefined) {
+    return (
+      <details id={id} data-section tabIndex={-1} className={cn("group/sg scroll-mt-4 border-t border-border outline-none first:border-t-0 focus-visible:focus-ring", className)}>
+        <OpenOnHash id={id} />
+        <summary className="flex cursor-pointer list-none items-center gap-x-3 rounded-xs py-3.5 outline-none select-none focus-visible:focus-ring @2xl:grid @2xl:grid-cols-[13rem_minmax(0,1fr)] @2xl:gap-x-10 [&::-webkit-details-marker]:hidden">
+          <span className="flex shrink-0 items-center gap-1.5">
+            <ChevronRight aria-hidden className="size-3.5 text-tertiary transition-transform duration-(--dur-1) group-open/sg:rotate-90" />
+            <h2 id={`${id}-h`} className="text-table font-semibold">
+              {title}
+            </h2>
+          </span>
+          <span className="flex min-w-0 items-center gap-2 text-table text-muted-foreground">
+            <span className="min-w-0 truncate tabular-nums">{summary}</span>
+            {aside && <span className="shrink-0 @max-2xl:hidden">{aside}</span>}
+          </span>
+        </summary>
+        <div className="grid gap-x-10 gap-y-3 pt-1 pb-6 @2xl:grid-cols-[13rem_minmax(0,1fr)]">
+          <div className="flex flex-col gap-1 pl-5">
+            {description && <p className="text-meta text-pretty text-muted-foreground">{description}</p>}
+            {/* On a narrow frame the aside leaves the summary line and sits under the description. */}
+            {aside && <div className="mt-1 @2xl:hidden">{aside}</div>}
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">{children}</div>
+        </div>
+      </details>
+    );
+  }
   return (
     <section
       id={id}

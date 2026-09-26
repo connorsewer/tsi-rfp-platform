@@ -61,7 +61,12 @@ export default async function SettingsPage() {
             </ul>
           ) : (
             <p className="text-table text-pretty text-muted-foreground">
-              Off. Turning it on is one Railway variable, <code className="font-mono text-meta">SIGN_IN=on</code>. The first person to sign in with the admin password becomes the super admin and invites the rest from People.
+              {/* Beauty pass C3: the variable is for whoever runs the server; it sits in the tooltip. */}
+              Off.{" "}
+              <span title="Railway variable SIGN_IN=on" className="underline decoration-border decoration-dotted underline-offset-2">
+                Connor turns this on
+              </span>
+              . The first person to sign in with the admin password becomes the super admin and invites the rest from People.
             </p>
           )}
         </SettingsGroup>
@@ -82,7 +87,15 @@ export default async function SettingsPage() {
             <p className="text-table text-pretty text-muted-foreground">
               {adminGateOn()
                 ? "On. Those edits ask for the admin password, once per browser for 12 hours."
-                : "Off. Anyone with the site password can make them. Setting ADMIN_PASSWORD in Railway turns the check on."}
+                : (
+                  <>
+                    Off. Anyone with the site password can make them.{" "}
+                    <span title="Railway variable ADMIN_PASSWORD" className="underline decoration-border decoration-dotted underline-offset-2">
+                      Connor turns the check on
+                    </span>
+                    .
+                  </>
+                )}
             </p>
           </SettingsGroup>
         )}
