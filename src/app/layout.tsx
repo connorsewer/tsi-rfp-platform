@@ -21,7 +21,7 @@ import { SignedInProvider } from "@/components/shell/signed-in";
 import { clientPolicy } from "@/lib/policy/client-values";
 import { ROLE_LABEL } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
-import { me, myActs, myViewer, READ_ONLY } from "@/lib/shell/me";
+import { me, myViewer, READ_ONLY } from "@/lib/shell/me";
 import { ReadOnlyNotice } from "@/components/shell/read-only-notice";
 import { isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
 import { signOutAction } from "./sign-in/actions";
@@ -70,7 +70,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     );
   }
   const who = await me();
-  const shell = shellState(getDb(), path, await myViewer(), await myActs(), who);
+  // Audit N3: the rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
+  const shell = shellState(getDb(), path, await myViewer(), undefined, who);
   const name = who.name;
   const account = signInOn() ? { role: ROLE_LABEL[who.role], signOut: signOutAction } : undefined;
 

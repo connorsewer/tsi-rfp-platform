@@ -3,7 +3,7 @@ import { nextStagePath } from "@/components/rfp/stages";
 import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
-import { myViewer } from "@/lib/shell/me";
+import { myActs, myViewer } from "@/lib/shell/me";
 
 /**
  * WO-UI-04: lands on the stage that holds the next act. When an act waits on you in a
@@ -18,7 +18,9 @@ export default async function RfpIndex({ params, searchParams }: PageProps<"/rfp
   const query = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const one of [v].flat()) if (one !== undefined) query.append(k, one);
   const qs = query.size ? `?${query}` : "";
-  const waiting = chainStatus(db, rfp_id, await myViewer()).waiting?.href;
+  // The layout already read this request's acts (myActs is once per request), so the landing reuses them.
+  const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
+  const waiting = chainStatus(db, rfp_id, await myViewer(), new Date(), acts).waiting?.href;
   const root = `/rfps/${rfp_id}/`;
   if (waiting?.startsWith(root) && waiting.length > root.length) {
     const [path, hash = ""] = waiting.split("#");
