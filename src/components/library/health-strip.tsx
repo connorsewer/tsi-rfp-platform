@@ -11,7 +11,7 @@ const LINK = "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:
  * are framed as Insights frames them ("with no owner", not "with an owner 0 of 78"). A figure
  * the data can't support is left out rather than shown as a fake zero.
  */
-export function HealthStrip({ health: h }: { health: LibraryHealth }) {
+export function HealthStrip({ health: h, tail }: { health: LibraryHealth; tail?: React.ReactNode }) {
   const staleComputable = h.withReviewDates > 0 || h.stale > 0;
   const unowned = h.total - h.owned;
   const never = h.total - h.reviewed;
@@ -46,13 +46,15 @@ export function HealthStrip({ health: h }: { health: LibraryHealth }) {
     ) : null,
   ].filter(Boolean);
   return (
-    <p aria-label="Library health" className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-table text-muted-foreground tabular-nums">
+    <div aria-label="Library health" className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-table text-muted-foreground tabular-nums">
       {parts.map((p, i) => (
         <span key={i} className="contents">
           {i > 0 && <span aria-hidden>·</span>}
           {p}
         </span>
       ))}
-    </p>
+      {/* Beauty pass P7: the AI cleanup item ends the line (it brings its own dot, and renders nothing when there is nothing to run). */}
+      {tail}
+    </div>
   );
 }

@@ -273,7 +273,6 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
   const padTop = items?.length ? items[0].start - margin : 0;
   const padBottom = items?.length ? virtualizer.getTotalSize() - (items[items.length - 1].end - margin) : 0;
   const pickable = !!picked && !!onPick;
-  const colSpan = table.getVisibleLeafColumns().length + (pickable ? 1 : 0);
   const pickedHere = pickable ? rowModel.reduce((n, r) => n + (picked!.has(r.id) ? 1 : 0), 0) : 0;
   // Checkboxes stay out of the way until a row is hovered or something is picked.
   const quiet = pickable && picked!.size === 0;
@@ -308,9 +307,11 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
         ))}
       </TableHeader>
       <tbody ref={bodyRef}>
+        {/* One bare cell: a colSpan counting columns a narrow frame hides adds grid columns, and a
+            fixed-layout table then shares its width with them (the phone table squeezed to a third). */}
         {padTop > 0 && (
           <tr aria-hidden>
-            <td colSpan={colSpan} style={{ height: padTop }} className="p-0" />
+            <td style={{ height: padTop }} className="p-0" />
           </tr>
         )}
         {indexes.map((index) => {
@@ -389,7 +390,7 @@ export const LibraryTable = forwardRef<LibraryTableHandle, LibraryTableProps>(fu
         })}
         {padBottom > 0 && (
           <tr aria-hidden>
-            <td colSpan={colSpan} style={{ height: padBottom }} className="p-0" />
+            <td style={{ height: padBottom }} className="p-0" />
           </tr>
         )}
       </tbody>
