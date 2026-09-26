@@ -115,7 +115,7 @@ export function IntakeInlineForm({
     >
       <DetailScroll>
         {head}
-        <ol aria-label="Intake items" className="mt-5 flex flex-col gap-1.5">
+        <ol aria-label="Intake items" className="mt-5 flex flex-col divide-y divide-border overflow-hidden rounded-md border border-border">
           {items.map((it, i) => {
             const on = it.id === item.id;
             return (
@@ -125,8 +125,8 @@ export function IntakeInlineForm({
                   aria-current={on ? "true" : undefined}
                   onClick={() => pick(it)}
                   className={cn(
-                    "flex w-full items-baseline gap-3 rounded-sm border px-3 py-2 text-left text-table",
-                    on ? "border-activity bg-selection" : "border-border hover:bg-surface-hover",
+                    "flex w-full items-baseline gap-3 px-3 py-2 text-left text-table outline-none transition-colors duration-(--dur-1) focus-visible:focus-ring focus-visible:-outline-offset-2",
+                    on ? "row-selected" : "hover:bg-surface-hover",
                   )}
                 >
                   <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>

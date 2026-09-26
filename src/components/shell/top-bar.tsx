@@ -27,8 +27,9 @@ export function TopBar({ staging = false }: { staging?: boolean }) {
             <span className="max-w-[28ch] truncate">{jobs.length === 1 ? jobs[0] : `${jobs.length} jobs running`}</span>
           </span>
         )}
-        <PaletteTrigger />
+        {/* Before the search, so ⌘K sits in the same place on every page (audit U3-09). */}
         {demo && settings && <Tag>Demo data</Tag>}
+        <PaletteTrigger />
         {/* Unlike demo data, the staging copy is marked on every page: work done there never reaches the live site (D-104). */}
         {staging && (
           <Tag className="bg-surface-selected text-link">

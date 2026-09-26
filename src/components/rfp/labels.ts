@@ -32,6 +32,9 @@ const OVERRIDES: Record<string, string> = {
   approved_trusted: "Approved",
   approved_with_conditions: "Approved with conditions",
   white_glove: "White glove",
+  // Library entry types, in the words a writer uses (audit U3-29).
+  atomic_answer: "Short answer",
+  past_response_example: "Past response",
   usb: "USB",
   tsi_prior_response: "TSI prior response",
   // Proof of receipt, in the team's words rather than the vault's.
