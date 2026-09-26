@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { daysUntil, dueInLabel, formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
-import { calendarDaysBetween, dayInZone, endOfDayOrNull, instantOrNull, readInstant, validZone, zonedWallToUtc } from "./zone";
+import { dueInLabel, formatDateTime, formatDeadline, formatDeadlineTime } from "@/components/rfp/dates";
+import { calendarDaysBetween, dayInZone, daysLeft, endOfDayOrNull, instantOrNull, readInstant, validZone, zonedWallToUtc } from "./zone";
 
 describe("zones (D-052)", () => {
   it("names the IANA zone behind a buyer's label, and refuses labels it can't trust", () => {
@@ -75,7 +75,7 @@ describe("deadline display and countdowns", () => {
     // 12 hours after a 9:00 AM deadline, same day: past, not "Due today".
     expect(dueInLabel("2026-10-15T13:00:00.000Z", new Date("2026-10-16T01:00:00.000Z"))).toBe("Past due today");
     expect(dueInLabel("2026-10-15T13:00:00.000Z", new Date("2026-10-17T01:00:00.000Z"))).toBe("Overdue by 1 day");
-    expect(daysUntil(LATE_OCT_15, new Date("2026-10-13T12:00:00.000Z"), "America/Los_Angeles")).toBe(2);
+    expect(daysLeft(LATE_OCT_15, new Date("2026-10-13T12:00:00.000Z"), "America/Los_Angeles")).toBe(2);
     expect(calendarDaysBetween(new Date("2026-10-15T12:00:00Z"), new Date("2026-10-15T12:00:00Z"), "UTC")).toBe(0);
   });
 });

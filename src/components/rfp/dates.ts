@@ -1,4 +1,4 @@
-import { calendarDaysBetween, readInstant, TSI_ZONE, validZone, zoneOr } from "@/lib/time/zone";
+import { daysLeft, readInstant, TSI_ZONE, validZone, zoneOr } from "@/lib/time/zone";
 
 /** Deadline display. The timezone is part of the answer, never dropped (BR-021). The day is the deadline's own (D-052). */
 export function formatDeadline(iso: string | null, timezone: string | null): string {
@@ -9,12 +9,6 @@ export function formatDeadline(iso: string | null, timezone: string | null): str
   return timezone ? `${date} ${timezone}` : date;
 }
 
-/** Calendar days until the deadline on its own clock (D-052): 0 is today, negative has passed. */
-export function daysUntil(iso: string | null, now = new Date(), timezone?: string | null): number | null {
-  const d = readInstant(iso, timezone);
-  return d ? calendarDaysBetween(now, d, zoneOr(timezone)) : null;
-}
-
 /** True once the deadline's moment has gone by, even on the day itself. */
 export function isPast(iso: string | null, now = new Date(), timezone?: string | null): boolean {
   const d = readInstant(iso, timezone);
@@ -22,7 +16,8 @@ export function isPast(iso: string | null, now = new Date(), timezone?: string |
 }
 
 export function dueInLabel(iso: string | null, now = new Date(), timezone?: string | null): string {
-  const days = daysUntil(iso, now, timezone);
+  // Calendar days on the deadline's own clock (D-053), TSI's when it names none.
+  const days = daysLeft(iso, now, timezone);
   if (days === null) return "No deadline recorded";
   if (days < 0) return `Overdue by ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`;
   if (days === 0) return isPast(iso, now, timezone) ? "Past due today" : "Due today";

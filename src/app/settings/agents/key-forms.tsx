@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { TableCell, TableFullRow, TableRow } from "@/components/ui/table";
 import { MAX_KEY_CAP_USD as MAX_CAP, MAX_KEY_DAYS as MAX_DAYS } from "@/lib/agent/key-limits";
+import { monthDay } from "@/lib/format/date";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -185,7 +186,7 @@ export interface KeyRowView {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const dayWord = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const dayWord = (ms: number) => monthDay(new Date(ms).toISOString());
 
 /**
  * D-113 (AE-4). A key's row. A super admin changes a live key's name, lanes, daily cap and
