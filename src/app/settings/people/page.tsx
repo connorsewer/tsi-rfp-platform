@@ -113,18 +113,12 @@ export default async function PeoplePage() {
           id="areas-h"
           title="Subject areas"
           meta={areas.length}
-          actions={<AddAreaButton domains={order} lines={lines} people={picks} act={createSubjectArea} />}
+          actions={<AddAreaButton domains={order} uncovered={bare} lines={lines} people={picks} act={createSubjectArea} />}
         />
+        {/* Beauty pass P8: the gap named once; the add form lists the uncovered topics first. */}
         {bare.length > 0 && (
           <p className="text-table text-muted-foreground">
-            Nobody covers{" "}
-            {bare.map((d, i) => (
-              <span key={d}>
-                {i > 0 && (i === bare.length - 1 ? " or " : ", ")}
-                <AddAreaButton as="link" domain={d} domains={order} lines={lines} people={picks} act={createSubjectArea} />
-              </span>
-            ))}{" "}
-            yet. Pick one to add a subject area and its owner.
+            {bare.length === 1 ? "1 library topic has" : `${bare.length} library topics have`} nobody covering {bare.length === 1 ? "it" : "them"} yet. Add subject area lists {bare.length === 1 ? "it" : "them"} first.
           </p>
         )}
         {areas.length > 0 && (

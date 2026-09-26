@@ -231,30 +231,27 @@ export function AreaMenu({ area, rename, remove }: { area: AreaRef; rename: Act;
 }
 
 /** New subject area under a library topic, with its owner and an optional backup. */
-export function AddAreaButton({ domains, lines, people, act, domain: fixed, as = "button" }: { domains: string[]; lines: string[]; people: PersonChoice[]; act: Act; domain?: string; as?: "button" | "link" }) {
+/** Beauty pass P8: `uncovered` topics (nobody covers them yet) lead the topic list, marked. */
+export function AddAreaButton({ domains, lines, people, act, domain: fixed, uncovered = [] }: { domains: string[]; lines: string[]; people: PersonChoice[]; act: Act; domain?: string; uncovered?: string[] }) {
   const [open, setOpen] = useState(false);
   const [v, setV] = useState({ domain: fixed ?? "", subject: "", line_of_business: "", owner_id: "", backup_id: "" });
   const { pending, run } = useAct();
   const missing = !v.domain ? "Choose a library topic." : !v.subject.trim() ? "Name the subject area." : !v.owner_id ? "Choose an owner." : null;
   const set = (k: keyof typeof v) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const options = people.map((p) => ({ value: p.id, label: p.name }));
+  const gap = new Set(uncovered);
+  const topics = [...domains.filter((d) => gap.has(d)), ...domains.filter((d) => !gap.has(d))].map((d) => ({ value: d, label: gap.has(d) ? `${label(d)} · nobody yet` : label(d) }));
   const show = () => {
     setV({ domain: fixed ?? "", subject: "", line_of_business: "", owner_id: "", backup_id: "" });
     setOpen(true);
   };
   return (
     <>
-      {as === "link" ? (
-        <button type="button" onClick={show} className="rounded-sm text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:focus-ring">
-          {label(fixed ?? "")}
-        </button>
-      ) : (
-        <Button type="button" size={fixed ? "xs" : "sm"} variant="ghost" className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
-          <Plus aria-hidden />
-          {fixed ? "Add area" : "Add subject area"}
-          {fixed && <span className="sr-only"> under {label(fixed)}</span>}
-        </Button>
-      )}
+      <Button type="button" size={fixed ? "xs" : "sm"} variant="ghost" className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
+        <Plus aria-hidden />
+        {fixed ? "Add area" : "Add subject area"}
+        {fixed && <span className="sr-only"> under {label(fixed)}</span>}
+      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form
@@ -269,7 +266,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, as =
               <DialogTitle>Add a subject area</DialogTitle>
             </DialogHeader>
             <FormField label="Library topic">
-              <ChoiceSelect value={v.domain} onValueChange={set("domain")} placeholder="Choose a topic" options={domains.map((d) => ({ value: d, label: label(d) }))} />
+              <ChoiceSelect value={v.domain} onValueChange={set("domain")} placeholder="Choose a topic" options={topics} />
             </FormField>
             <FormField label="Subject area" hint="What the person answers for, like “Pricing: rate cards”.">
               <Input value={v.subject} onChange={(e) => set("subject")(e.target.value)} />

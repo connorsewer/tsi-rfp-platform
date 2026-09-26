@@ -50,6 +50,7 @@ export function ContentEditor({
   saveAndApprove,
   copy,
   wordHref,
+  actions,
   children,
 }: {
   title: string;
@@ -65,6 +66,8 @@ export function ContentEditor({
   copy?: { trustStatus: string; conditions: string | null };
   /** A Word copy of this entry that can be edited and uploaded back to the Library. */
   wordHref?: string;
+  /** Beauty pass P4: the entry's own acts (Send for review, Record decision) end the same row. */
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const router = useRouter();
@@ -133,7 +136,7 @@ export function ContentEditor({
   return (
     <div className="flex flex-col gap-3">
       {dialog}
-      {(editable || history.length > 1 || copy) && !editing && (
+      {(editable || history.length > 1 || copy || actions) && !editing && (
         // The acts sit on the answer's left edge, where the eye already is; the version line goes to the right.
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-table text-muted-foreground">
           {editable && (
@@ -150,23 +153,26 @@ export function ContentEditor({
               Word copy
             </a>
           )}
-          {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
-          {history.length > 1 && (
-            <span className="ml-auto flex flex-wrap items-baseline gap-x-3 pl-2 max-sm:ml-0 max-sm:pl-0">
-              <span className="tabular-nums">
-                Version {version}
-                {byline ? ` · ${byline}` : ""}
+          <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2 pl-2 max-sm:ml-0 max-sm:pl-0">
+            {/* "Version 1" on every imported entry says nothing; the line shows once there is history. */}
+            {history.length > 1 && (
+              <span className="flex flex-wrap items-baseline gap-x-3">
+                <span className="tabular-nums">
+                  Version {version}
+                  {byline ? ` · ${byline}` : ""}
+                </span>
+                <button
+                  type="button"
+                  aria-expanded={showHistory}
+                  onClick={() => setShowHistory((v) => !v)}
+                  className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring"
+                >
+                  {showHistory ? "Hide history" : `History (${history.length})`}
+                </button>
               </span>
-              <button
-                type="button"
-                aria-expanded={showHistory}
-                onClick={() => setShowHistory((v) => !v)}
-                className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link outline-none focus-visible:focus-ring"
-              >
-                {showHistory ? "Hide history" : `History (${history.length})`}
-              </button>
-            </span>
-          )}
+            )}
+            {actions && <span className="flex items-center gap-2">{actions}</span>}
+          </span>
         </div>
       )}
 
@@ -294,7 +300,7 @@ export function SendEntryForReview({
   return (
     <>
       {/* LI-09: the same height as "Record decision" beside it. */}
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Send aria-hidden />
         Send for review
       </Button>
