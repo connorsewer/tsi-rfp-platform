@@ -87,6 +87,28 @@ export default async function SystemSettingsPage() {
   const mailState = emailState(db);
   const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
+  // Beauty pass P6: each group folds to one line with its state, and opens in place.
+  const keysPresent = AI_PROVIDER.filter((p) => Boolean(process.env[KEY_ENV_VAR[p]]));
+  const summary = {
+    models: MODEL_TIER.map((t) => `${t === "fast" ? "Fast" : "Reasoning"}: ${tiers[t].model_id}`).join(" · "),
+    search: [
+      !meaningOn() ? "Meaning off" : meaning.current >= meaning.entries ? `Meaning on ${meaning.entries.toLocaleString()} entries` : `Meaning ${meaning.current.toLocaleString()} of ${meaning.entries.toLocaleString()}`,
+      problems.length === 0 ? "in step" : `${problems.length} ${problems.length === 1 ? "problem" : "problems"}`,
+      swept ? `swept ${monthDay(swept.at)}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    accuracy: measuring
+      ? "Measuring now"
+      : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null].filter(Boolean).join(" · "),
+    portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
+    email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
+    keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
+    spend: [
+      ...view.spend.filter((x) => x.spent_usd > 0 || x.reached).map((x) => `${label(x.provider)} ${usd(x.spent_usd)}${x.ceiling_usd > 0 ? ` of ${usd(x.ceiling_usd)}` : ""}${x.reached ? ", ceiling reached" : ""}`),
+      `Jev ${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} today`,
+    ].join(" · "),
+  };
   const roster = isSuperAdmin ? db.select({ id: people.person_id, name: people.name }).from(people).orderBy(people.name).all() : [];
 
   return (
@@ -108,11 +130,11 @@ export default async function SystemSettingsPage() {
       />
 
       <div className="flex flex-col">
-        <SettingsGroup id="models" title="Models" description="Which model runs each kind of work. A change applies to the next call.">
+        <SettingsGroup id="models" title="Models" summary={summary.models} description="Which model runs each kind of work. A change applies to the next call.">
           <ModelForm tiers={tiers} defaults={defaults} catalog={MODEL_CATALOG} />
         </SettingsGroup>
 
-        <SettingsGroup id="library-search" title="Library search" description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
+        <SettingsGroup id="library-search" title="Library search" summary={summary.search} description="How drafting and Search and ask find library entries. Jev, the fact checker, then reads what they find.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Related words</span>
@@ -163,7 +185,7 @@ export default async function SystemSettingsPage() {
           <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="check-accuracy" title="Check accuracy" description="How often the sentence check agrees with a person. Label real pairs from the drafts, then measure: the policy line for the check moves only on these numbers.">
+        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} description="How often the sentence check agrees with a person. Label real pairs from the drafts, then measure: the policy line for the check moves only on these numbers.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Labeled</span>
@@ -223,6 +245,7 @@ export default async function SystemSettingsPage() {
         <SettingsGroup
           id="portals"
           title="Portal watch"
+          summary={summary.portals}
           description={`Each morning, reads public buyer portals and adds notices that match a line of business to Intake, each with why it came in. A person decides every one. ${watching ? (process.env.PORTAL_WATCH === "off" ? "The morning run is off (PORTAL_WATCH)." : "Runs on its own each morning.") : "Starts once you read the portals and add what they found."}`}
         >
           <div className="flex flex-col gap-4">
@@ -254,6 +277,7 @@ export default async function SystemSettingsPage() {
         <SettingsGroup
           id="email"
           title="Email"
+          summary={summary.email}
           description={`Whether the app emails people the links it makes for them: expert questions, reviews, rechecks, and a reminder when one is overdue. ${email.owner ? `${email.owner.name} owns this` : "It has no owner yet"}; a super admin can change it too.`}
         >
           <ul className="grid gap-x-8 @xl:grid-cols-2">
@@ -275,7 +299,7 @@ export default async function SystemSettingsPage() {
           </Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="keys" title="Keys" description="Whether each provider has a key. Keys stay on the server and are never shown.">
+        <SettingsGroup id="keys" title="Keys" summary={summary.keys} description="Whether each provider has a key. Keys stay on the server and are never shown.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             {AI_PROVIDER.map((provider) => {
               const present = Boolean(process.env[KEY_ENV_VAR[provider]]);
@@ -299,6 +323,7 @@ export default async function SystemSettingsPage() {
         <SettingsGroup
           id="spend"
           title="Spend"
+          summary={summary.spend}
           description={<>The gateway refuses a call that would cross a ceiling.{view.window_start ? ` Counted since ${monthDay(view.window_start)}.` : ""}</>}
           aside={ceilings.status === "pending_approval" ? <PendingApproval approver={ceilings.approver} href="/policy#spend.ceilings_usd" title={ceilings.note} /> : undefined}
         >
@@ -410,7 +435,7 @@ export default async function SystemSettingsPage() {
         </SettingsGroup>
 
         {demo && (
-          <SettingsGroup id="demo-data" title="Demo data" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
+          <SettingsGroup id="demo-data" title="Demo data" summary="Reload the three demo packages" description="Reads the three RFP packages from the source folder. Nothing outside this app is touched.">
             <DemoDataForm packages={["Saskatchewan", "Unity Health", "Denver Health"]} />
           </SettingsGroup>
         )}
