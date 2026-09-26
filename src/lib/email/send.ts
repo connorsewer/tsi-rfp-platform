@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { accounts, people, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
+import { firstName } from "@/lib/text/first-name";
 import { mailer, siteUrl, type Env, type Mailer } from "./mailer";
 import { emailOn } from "./setting";
 
@@ -42,8 +43,6 @@ export interface EmailDeps {
   env?: Env;
   now?: Date;
 }
-
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 /** The person who made the link, for the sign-off and Reply-To. */
 function requester(db: Db, actor_id: string): { name: string; email: string | null } {

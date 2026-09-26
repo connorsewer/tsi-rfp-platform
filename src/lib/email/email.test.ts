@@ -4,7 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { people, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { createReviewRequest } from "@/lib/review/review-links";
 import { smtpMailer, siteUrl, type Mail, type Mailer } from "./mailer";
-import { emailLink, linkNote, sendReminders, sendTestEmail } from "./send";
+import { composeLinkEmail, emailLink, linkNote, sendReminders, sendTestEmail } from "./send";
 import { emailSetting, emailState, ownsEmail, setEmailOn, setEmailOwner } from "./setting";
 
 const ENV = { APP_URL: "https://rfx.example.com/" };
@@ -166,5 +166,14 @@ describe("the mailer", () => {
     expect((await sendTestEmail(s.db, { to_name: "Joana Silva", to: "joana@tsico.com", actor_id: "joana.silva" }, { mailer: m, env: ENV })).ok).toBe(true);
     expect(m.sent[0].to).toBe("joana@tsico.com");
     expect((await sendTestEmail(s.db, { to_name: "Joana Silva", to: null, actor_id: "joana.silva" }, { mailer: m, env: ENV })).ok).toBe(false);
+  });
+
+  it("greets a person by the name they go by", async () => {
+    const mail = composeLinkEmail({ kind: "answer_review", person_id: "p1", path: "/r/x", requested_by: "nikki.parker", review_ids: [], url: "https://rfx.example.com/r/x", to_name: "Danielle (Dani) Smathers", from_name: "Nikki Parker", rfp: null });
+    expect(mail.text.startsWith("Hi Dani,\n\n")).toBe(true);
+    const s = seed();
+    const m = fakeMailer();
+    await sendTestEmail(s.db, { to_name: "Danielle (Dani) Smathers", to: "dani@tsico.com", actor_id: "joana.silva" }, { mailer: m, env: ENV });
+    expect(m.sent[0].text.startsWith("Hi Dani,\n\n")).toBe(true);
   });
 });

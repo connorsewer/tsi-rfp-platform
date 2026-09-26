@@ -7,9 +7,10 @@ import { JudgeCallLimitError } from "./spend";
  * Audit A-03. What a person reads when an AI step fails: what happened and what they can do,
  * never a provider string, a spend figure or an env variable. The technical message still goes
  * to the server log and the `ai_runs` row. Anything that isn't a gateway failure is a refusal the
- * app worded itself, so it passes through.
+ * app worded itself, so it passes through. `service` names what couldn't be reached when the
+ * failure is a network one outside the AI (the CRM, a buyer portal).
  */
-export function plainError(err: unknown): string {
+export function plainError(err: unknown, service = "The AI service"): string {
   const log = () => console.error("[ai]", err);
   if (err instanceof SpendCeilingError) {
     log();
@@ -31,13 +32,13 @@ export function plainError(err: unknown): string {
   }
   if (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError" || /timed? ?out/i.test(err.message))) {
     log();
-    return "The AI took too long to answer, so nothing was saved. Try again.";
+    return `${service === "The AI service" ? "The AI" : service} took too long to answer, so nothing was saved. Try again.`;
   }
   const message = err instanceof Error ? err.message : String(err ?? "");
   // A provider or network string that got here some other way: never shown raw.
   if (/\b(api key|OPENAI_|ANTHROPIC_|TYPESAFE_|\.env\b|ECONN|ENOTFOUND|fetch failed|status code \d{3})/i.test(message)) {
     log();
-    return "The AI service couldn't be reached, so nothing was run. Try again in a minute.";
+    return `${service} couldn't be reached, so nothing was run. Try again in a minute.`;
   }
   return message || "Something went wrong, and nothing was saved. Try again.";
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 import { getDb } from "@/lib/domain/db";
 import { acting, writer } from "@/lib/shell/me";
 import { applyZohoImport, planZohoImport, readZohoExport, type CrmImportPlan } from "@/lib/rfp/zoho-import";
@@ -30,7 +31,7 @@ export async function previewCrmImport(formData: FormData): Promise<{ ok: true; 
     const plan = planZohoImport(getDb(), rows, headers);
     return { ok: true, preview: forClient(plan) };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }
 
@@ -49,7 +50,7 @@ export async function runCrmImport(formData: FormData): Promise<{ ok: boolean; m
     ].filter(Boolean);
     return { ok: true, message: `Imported from the CRM: ${parts.join(", ") || "nothing to change"}.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error ? error.message : String(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }
 
@@ -57,8 +58,6 @@ export async function runCrmImport(formData: FormData): Promise<{ ok: boolean; m
 function forClient(plan: CrmImportPlan): CrmImportPreview {
   return { ...plan, rows: plan.rows.map((r) => ({ ...r, record: undefined })) };
 }
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** D-136. Signs in to the CRM and says who the connection acts as. Reads no records. */
 export async function checkCrmConnection(): Promise<{ ok: boolean; message: string }> {
@@ -68,7 +67,7 @@ export async function checkCrmConnection(): Promise<{ ok: boolean; message: stri
     const c = await crm().check();
     return { ok: true, message: `Connected to ${c.org}${c.user ? ` as ${c.user}` : ""}.` };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }
 
@@ -79,7 +78,7 @@ export async function previewCrmSync(): Promise<{ ok: true; preview: CrmImportPr
   try {
     return { ok: true, preview: forClient(await planSync(getDb(), crm())) };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }
 
@@ -90,7 +89,7 @@ export async function runCrmSync(): Promise<{ ok: boolean; message: string }> {
     for (const path of ["/rfps", "/insights", "/today", "/settings/crm"]) revalidatePath(path);
     return { ok: true, message: summary(r) };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }
 
@@ -102,7 +101,7 @@ export async function previewCrmWrite(): Promise<{ ok: true; plan: CrmWritePlan 
     const { rows } = await crm().readRfps();
     return { ok: true, plan: planCrmWriteBack(getDb(), rows) };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }
 
@@ -117,6 +116,6 @@ export async function runCrmWrite(): Promise<{ ok: boolean; message: string }> {
     revalidatePath("/settings/crm");
     return { ok: r.failed.length === 0, message: writeSummary(r) };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The CRM") };
   }
 }

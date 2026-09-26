@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { plainError } from "@/lib/ai-gateway/plain-error";
 import { label } from "@/components/rfp/labels";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
@@ -14,8 +15,6 @@ export interface PortalPreview {
   skipped: WatchPlan["skipped"];
   add: Array<{ ref: string; title: string; buyer: string; source: string; line: string; due: string | null; why: string; url: string | null }>;
 }
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** D-143. Reads every portal and says what the watch would add to Intake; writes nothing. */
 export async function previewPortalWatch(): Promise<{ ok: true; preview: PortalPreview } | { ok: false; message: string }> {
@@ -41,7 +40,7 @@ export async function previewPortalWatch(): Promise<{ ok: true; preview: PortalP
       },
     };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The buyer portal") };
   }
 }
 
@@ -57,6 +56,6 @@ export async function runPortalWatch(): Promise<{ ok: boolean; message: string }
     for (const path of ["/intake", "/today", "/settings/system"]) revalidatePath(path);
     return { ok: true, message: watchSummary(plan.sources, ids.length) };
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: plainError(error, "The buyer portal") };
   }
 }

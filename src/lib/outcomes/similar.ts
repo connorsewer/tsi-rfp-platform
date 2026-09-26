@@ -1,3 +1,4 @@
+import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { clientKey } from "@/lib/write/last-time";
 
 /**
@@ -33,12 +34,6 @@ export const SHARED_QUESTIONS_MIN = 5;
 /** How close two questions' words must be to count as the same question (Jaccard). */
 export const SAME_QUESTION = 0.5;
 
-const STOP = new Set([
-  "a", "an", "the", "of", "to", "and", "or", "for", "in", "on", "at", "by", "as", "from", "your", "you", "our", "we", "please", "provide", "describe",
-  "explain", "any", "all", "is", "are", "be", "will", "with", "this", "that", "these", "those", "if", "how", "what", "which", "who", "do", "does", "can",
-  "have", "has", "its", "their", "such", "including", "include", "e", "g", "i",
-]);
-
 /** The words of a question that carry its meaning. */
 export function questionWords(text: string): Set<string> {
   return new Set(
@@ -46,7 +41,7 @@ export function questionWords(text: string): Set<string> {
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, " ")
       .split(/\s+/)
-      .filter((w) => w.length > 1 && !STOP.has(w)),
+      .filter((w) => w.length > 1 && !QUESTION_STOP_WORDS.has(w)),
   );
 }
 

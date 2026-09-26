@@ -38,9 +38,6 @@ export const NOT_CHECKED = "Not checked: the read of this claim against its sour
 /** Judge calls in flight at once for one draft. */
 const JUDGE_CONCURRENCY = 4;
 
-/** Sources per claim. Beyond three the judge cost stops buying confidence (spike). */
-export const MAX_SOURCES_PER_CLAIM = 3;
-
 /** Best-matching sources read per sentence. Two catches a disagreement without paying for every source. */
 export const SOURCES_PER_SENTENCE = 2;
 
