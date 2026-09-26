@@ -43,8 +43,9 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
   return (
     <>
       <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-table text-muted-foreground">
-        <span aria-hidden>·</span>
-        <span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
+        {/* The dot rides with the words, so a wrapped line never starts with it alone. */}
+        <span>
+          <span aria-hidden className="mr-1.5">·</span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
         {running ? (
           <span role="status" className="text-activity">
             Running: {s.job?.message || "starting"}

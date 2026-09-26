@@ -318,7 +318,7 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
   const total = health.total;
 
   const searchBox = (hideNarrow: boolean) => (
-    <div role="search" className={cn("relative w-72 min-w-36 shrink", hideNarrow && "@max-xl:hidden")}>
+    <div role="search" className={cn("relative w-72 min-w-36 shrink @max-xl:w-auto @max-xl:basis-full", hideNarrow && "@max-xl:hidden")}>
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-tertiary" />
       <Input
         ref={searchRef}
@@ -432,7 +432,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                 </form>
               </div>
             ) : (
-            <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground">
+            // On a narrow table the search takes the toolbar's first row and the rest wraps under it.
+            <div className="flex h-11 items-center gap-2 border-b border-border px-3 text-table text-muted-foreground @max-xl:h-auto @max-xl:flex-wrap @max-xl:gap-y-1 @max-xl:pt-2 @max-xl:pb-0.5">
               {searchBox(false)}
               <span aria-live="polite" className="truncate">
                 {failed ? (
