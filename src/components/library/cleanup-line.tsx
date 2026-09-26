@@ -42,10 +42,10 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
 
   return (
     <>
-      <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-table text-muted-foreground">
-        {/* The dot rides with the words, so a wrapped line never starts with it alone. */}
-        <span>
-          <span aria-hidden className="mr-1.5">·</span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
+      {/* A separate dot, like the health line's own, so a wrapped line ends with it rather than starting with it. */}
+      <span aria-hidden>·</span>
+      <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
+        <span>AI cleanup{facts.length ? `: ${facts.join(" · ")}` : ""}</span>
         {running ? (
           <span role="status" className="text-activity">
             Running: {s.job?.message || "starting"}
@@ -58,7 +58,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run: ()
             </button>
           )
         )}
-      </p>
+      </span>
       {!running && s.job && !confirming && (
         <p className={cn("basis-full text-meta", s.job.status === "failed" ? "text-gov-contradicts" : "text-muted-foreground")}>
           Last run {shortDate(s.job.at)}: {s.job.message}

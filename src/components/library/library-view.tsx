@@ -368,9 +368,8 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
         {total > 0 && (
           <>
             {/* Beauty pass P7: the cleanup item ends the counts line; the search sits in the table's toolbar. */}
-            <div className="-mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-              <HealthStrip health={health} />
-              {cleanup}
+            <div className="-mt-1">
+              <HealthStrip health={health} tail={cleanup} />
             </div>
           </>
         )}
