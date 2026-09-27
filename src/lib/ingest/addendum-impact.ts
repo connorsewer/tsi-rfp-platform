@@ -167,9 +167,6 @@ function namedIn(text: string, reqs: Array<typeof requirements.$inferSelect>): S
 
 /** Reads every unchecked addendum's candidates with Jev and stores the reads. Returns how many were read. */
 export async function readAddendumChanges(db: Db, gateway: Pick<AiGateway, "judge">, rfp_id: string, correlation_id: string): Promise<number> {
-  // Jev audit: only Jev reads are ever shown (impactOf reads stored Jev reads), so without a key
-  // the paid stand-in would be spent on reads nobody sees.
-  if (!process.env.TYPESAFE_API_KEY) return 0;
   const reqs = questionsOf(db, rfp_id);
   let read = 0;
   for (const a of addendaToCheck(db, rfp_id)) {
@@ -177,7 +174,9 @@ export async function readAddendumChanges(db: Db, gateway: Pick<AiGateway, "judg
     const todo = addendumCandidates(text, reqs, namedIn(text, reqs)).filter((c) => !storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]));
     await mapLimit(todo, 4, async (c) => {
       try {
-        await gateway.judge(c.state, [ADDENDUM_QUESTION], { rfp_id, correlation_id, cache: true, feature: "addendum_impact" });
+        // Jev audit: only Jev reads are ever shown (impactOf reads stored Jev reads), so the paid
+        // stand-in is never asked; without a Jev key the read fails here and nothing is spent.
+        await gateway.judge(c.state, [ADDENDUM_QUESTION], { rfp_id, correlation_id, cache: true, adapter: "typesafe", feature: "addendum_impact" });
         read++;
       } catch {
         // A failed read leaves the question to the label match and the person reading the file.
