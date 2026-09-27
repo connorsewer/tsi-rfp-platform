@@ -3,9 +3,10 @@ import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/contracts";
 import { currentJevModel, judgePromptHash } from "@/lib/ai-gateway/judge";
 import { ai_runs } from "@/lib/domain/schema";
-import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
+import { advisory, readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
 import { COVERAGE_JUDGE_QUESTION, type CoverageRead } from "@/lib/draft/coverage";
+import { CONTENT_DOMAIN_KEYWORDS, domainDescription } from "@/lib/retrieve/domains";
 
 /**
  * D-044. Jev reads whether a draft commits TSI to something the buyer could hold it to, so
@@ -46,7 +47,25 @@ export interface BindingRead {
  * each answer read together landed within 0.06 of its read alone, most within 0.02. The draft is
  * clipped at 12,000 characters for both, far inside Jev's context.
  */
-export const DRAFT_QUESTIONS: JudgeQuestion[] = [COVERAGE_JUDGE_QUESTION, BINDING_QUESTION];
+const DOMAINS = Object.keys(CONTENT_DOMAIN_KEYWORDS);
+const NO_SUBJECT = "none";
+
+/**
+ * Jev audit step 9. The drafter used to name the reviews an answer needs in its own words, and an
+ * expert's packet only found the answer when those words happened to contain their subject area.
+ * Jev now picks the area from the same list the experts are mapped to, in the same request.
+ * Measured before adding it (12 pairs, live Jev): coverage and commits-TSI moved at most 0.06 with
+ * the third question, and every pick was the right area.
+ */
+export const REVIEW_SUBJECT_QUESTION: JudgeQuestion = {
+  kind: "choice",
+  id: "review",
+  question: "Whose subject area is this answer? Its owner checks it before it goes out.",
+  options: [...DOMAINS, NO_SUBJECT],
+  descriptions: { ...Object.fromEntries(DOMAINS.map((d) => [d, domainDescription(d)])), [NO_SUBJECT]: "none of these subject areas" },
+};
+
+export const DRAFT_QUESTIONS: JudgeQuestion[] = [COVERAGE_JUDGE_QUESTION, BINDING_QUESTION, REVIEW_SUBJECT_QUESTION];
 const DRAFT_CHARS = 12_000;
 const draftState = (requirement: string, answer: string) => ({ requirement, draft: plainText(answer).slice(0, DRAFT_CHARS) });
 /** The `prompt_hash` the joint read of this pair is logged under. */
@@ -55,6 +74,8 @@ export const draftReadHash = (requirement: string, answer: string) => judgePromp
 export interface DraftRead {
   coverage: CoverageRead | null;
   binding: BindingRead | null;
+  /** The subject area whose owner checks the answer, when Jev picked one. */
+  review?: { domain: string; probability: number; calibrated: boolean } | null;
 }
 
 /** One request for both reads. Advisory: when the judge is unavailable neither read exists. */
@@ -68,7 +89,9 @@ export async function draftCheck(gateway: Pick<AiGateway, "judge">, requirement:
   // The request's usage is counted once, on the coverage read.
   const none = { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 };
   const coverage = read("coverage", result.usage);
-  return { coverage, binding: read("binding", coverage ? none : result.usage) };
+  const pick = readChoice(result, "review");
+  const review = pick && DOMAINS.includes(pick.choice) ? { domain: pick.choice, probability: pick.probability, calibrated: result.calibrated } : null;
+  return { coverage, binding: read("binding", coverage ? none : result.usage), review };
 }
 
 /** Advisory: when the judge is unavailable there is no read and the answer keeps its place. */

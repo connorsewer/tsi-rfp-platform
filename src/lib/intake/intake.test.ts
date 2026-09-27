@@ -396,6 +396,26 @@ describe("award notices (D-126)", () => {
     expect(noticeTarget(db, notice("New Bad Debt RFP", "Unity Health", "2026-10-10T10:00:00.000Z"))).toBeNull();
   });
 
+  it("goes by Jev's read of the notice's kind when Jev was sure, and the word lists otherwise (Jev audit step 9)", () => {
+    const rfp = unity("awaiting_outcome");
+    const judged = (subject: string, label: string, probability: number) => {
+      const row = notice(subject, "Unity Health", "2026-10-10T10:00:00.000Z");
+      db.insert(workflow_events)
+        .values({ correlation_id: "c", intake_event_id: row.intake_event_id, event_type: "intake_event.classified", actor_type: "system", actor_id: "intake.classifyIntake", metadata: { jev_read: { notice_kind: { label, probability } } } })
+        .run();
+      return row;
+    };
+    // "Successful proposer" isn't in the word list; Jev reads it as the decision.
+    expect(noticeTarget(db, judged("Bad Debt RFP: you are the successful proposer", "award_notice", 0.99))).toMatchObject({ rfp_id: rfp.rfp_id });
+    expect(noticeTarget(db, notice("Bad Debt RFP: you are the successful proposer", "Unity Health", "2026-10-10T10:00:00.000Z"))).toBeNull();
+    // A new RFP that mentions Q&A is new work, not an addendum.
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(addendumTarget(db, judged("Bad Debt RFP: Q&A session October 8", "new_request", 0.98))).toBeNull();
+    expect(addendumTarget(db, notice("Bad Debt RFP: Q&A session October 8", "Unity Health", "2026-10-10T10:00:00.000Z"))).toMatchObject({ rfp_id: rfp.rfp_id });
+    // Unsure: the word list decides.
+    expect(addendumTarget(db, judged("Bad Debt RFP: Q&A session October 8", "new_request", 0.5))).toMatchObject({ rfp_id: rfp.rfp_id });
+  });
+
   it("leaves RFPs still being written alone", () => {
     unity("drafting");
     expect(noticeTarget(db, notice("Notice of Award - UHT-2026-044", "Procurement desk", "2026-10-10T10:00:00.000Z"))).toBeNull();

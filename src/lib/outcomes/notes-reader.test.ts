@@ -20,7 +20,7 @@ function setup() {
   return { db, rfp_id: rfp.rfp_id, security: q(0), pricing: q(1) };
 }
 
-function reader(result: Record<string, unknown>): AiGateway & { inputs: unknown[] } {
+function reader(result: Record<string, unknown>, jev?: { choice: string; probability: number }): AiGateway & { inputs: unknown[] } {
   const inputs: unknown[] = [];
   return {
     inputs,
@@ -29,7 +29,8 @@ function reader(result: Record<string, unknown>): AiGateway & { inputs: unknown[
       return { ai_run_id: "stub", output: { status: "ok", failure: null, result } as O, provenance: { task_id: task.id } as never, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.001, latency_ms: 1 } };
     },
     async judge() {
-      throw new Error("no judge here");
+      if (!jev) throw new Error("no judge here");
+      return { adapter: "typesafe", calibrated: true, answers: [{ kind: "choice", id: "result", choice: jev.choice, probabilities: { [jev.choice]: jev.probability } }], usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "j" };
     },
   };
 }
@@ -65,6 +66,18 @@ describe("reading a notice or the debrief notes (D-118)", () => {
     const r = await readOutcomeNotes(db, reader(read({ final_outcome: "won", awarded_to: "Globex", loss_themes: ["price"] })), { rfp_id, text: NOTICE, actor_id: "nikki.parker", correlation_id: "c" });
     expect(r.ok && r.proposal).toMatchObject({ awarded_to: null, loss_themes: [] });
     expect(await readOutcomeNotes(db, reader(read()), { rfp_id, text: "too short", actor_id: "n", correlation_id: "c" })).toMatchObject({ ok: false });
+  });
+
+  it("takes the result from Jev when Jev is sure, and from the written read otherwise (Jev audit step 9)", async () => {
+    const { db, rfp_id } = setup();
+    const go = async (jev?: { choice: string; probability: number }) => {
+      const r = await readOutcomeNotes(db, reader(read({ final_outcome: "won", loss_themes: [] }), jev), { rfp_id, text: NOTICE, actor_id: "nikki.parker", correlation_id: "c" });
+      return r.ok ? r.proposal.final_outcome : r.error;
+    };
+    expect(await go({ choice: "lost", probability: 0.98 })).toBe("lost");
+    expect(await go({ choice: "unknown", probability: 0.9 })).toBeNull();
+    expect(await go({ choice: "lost", probability: 0.5 })).toBe("won");
+    expect(await go()).toBe("won");
   });
 
   it("offers each part until a person records it", async () => {

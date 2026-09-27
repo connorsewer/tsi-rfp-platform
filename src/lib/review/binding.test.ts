@@ -182,7 +182,7 @@ describe("coverage and commits-TSI in one request (Jev audit step 6)", () => {
       },
     };
     const read = await draftCheck(gateway, FEE, "14.5% of amounts collected.", { rfp_id: null, correlation_id: "c" });
-    expect(asked).toEqual([["coverage", "binding"]]);
+    expect(asked).toEqual([["coverage", "binding", "review"]]);
     expect(read.coverage?.probability).toBe(0.8);
     expect(read.binding?.probability).toBe(0.8);
     expect(read.binding?.usage.input_tokens).toBe(0);

@@ -1,17 +1,23 @@
 import fs from "node:fs";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, intake_events, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addFilesToRfp } from "@/lib/ingest/add-files";
 import { isAwaiting } from "@/lib/rfp/lifecycle";
 import { intakeDetail, reviewIntake, stagedText, type IntakeEventRow } from "./intake";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { policy } from "@/config/policy";
+import type { NoticeKind, TriageRead } from "./triage-judge";
 
 /**
  * Audit I-02. An addendum, amendment or Q&A sheet for an RFP already on file is not a new
  * opportunity: it belongs in that RFP's package, where the addenda tracker reads it. This
  * suggests which RFP an intake item names (no model: the words and numbers it carries) and
  * moves its files there when a person says so.
+ *
+ * Jev audit step 9: what kind of notice it is comes from Jev's intake read when Jev was sure
+ * (new work, an addendum, an award or regret). The word lists below decide only for items read
+ * before that, or where Jev was unsure. Picking the RFP stays with the words and numbers.
  */
 
 export interface RfpChoice {
@@ -55,7 +61,21 @@ type IntakeRowRef = Pick<IntakeEventRow, "intake_event_id" | "subject_line" | "s
  */
 export function addendumTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
   const text = itemText(db, row);
-  return ADDENDUM.test(text) ? rfpNamedIn(db, row, text, (state) => !state.endsWith("_closed")) : null;
+  const kind = judgedKind(db, row.intake_event_id);
+  const addendum = kind ? kind === "addendum" : ADDENDUM.test(text);
+  return addendum ? rfpNamedIn(db, row, text, (state) => !state.endsWith("_closed")) : null;
+}
+
+/** Jev's read of what kind of notice the item is, from its classification, when at or above the triage line. */
+export function judgedKind(db: Db, intake_event_id: string): NoticeKind | null {
+  const event = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.classified")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const kind = (event?.metadata as { jev_read?: TriageRead | null } | undefined)?.jev_read?.notice_kind;
+  return kind && kind.probability >= policy.intake.triage_accept.value ? kind.label : null;
 }
 
 /**
@@ -68,7 +88,9 @@ const NOTICE =
 
 export function noticeTarget(db: Db, row: IntakeRowRef): AddendumTarget | null {
   const text = itemText(db, row);
-  return NOTICE.test(text) && !ADDENDUM.test(text) ? rfpNamedIn(db, row, text, isAwaiting) : null;
+  const kind = judgedKind(db, row.intake_event_id);
+  const notice = kind ? kind === "award_notice" : NOTICE.test(text) && !ADDENDUM.test(text);
+  return notice ? rfpNamedIn(db, row, text, isAwaiting) : null;
 }
 
 /**

@@ -4,6 +4,7 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { requirements, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { mapLimit } from "@/lib/concurrency";
 import { draftCheck } from "@/lib/review/binding";
+import { reviewMentionsDomain } from "@/lib/review/packets";
 import { policy } from "@/config/policy";
 import { REVIEWS, routingFor } from "./confidence";
 import { staleCheck } from "./freshness";
@@ -123,7 +124,7 @@ export async function checkCitations(
 
   type Read = { sentence: string; source_id: string; verdict: GovernanceFlag["verdict"]; flag: GovernanceFlag };
   // The pairs and the coverage read are independent judge calls, so they run side by side.
-  const [reads, { coverage, binding }, stale] = await Promise.all([
+  const [reads, { coverage, binding, review }, stale] = await Promise.all([
     mapLimit(pairs, JUDGE_CONCURRENCY, async ({ sentence, source_id, text, overlap }): Promise<Read> => {
       const where = titleById.get(source_id) ?? source_id;
       const quote = bestPassage(sentence, text, 240).text.trim();
@@ -155,7 +156,7 @@ export async function checkCitations(
       };
     }),
     // D-044 and Jev audit step 6: coverage and commits-TSI in one request, so the review queue can order by it.
-    requirement ? draftCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve({ coverage: null, binding: null }),
+    requirement ? draftCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve({ coverage: null, binding: null, review: null }),
     staleCheck(db, gateway, [...new Set(pairs.map((p) => p.source_id))].flatMap((id) => (sliceById.has(id) ? [{ source_id: id, text: sliceById.get(id)! }] : [])), opts),
   ]);
 
@@ -248,6 +249,12 @@ export async function checkCitations(
   // A human may already have moved this item on; the check never pulls it back.
   const reroutable = item.status === "drafted" || item.status === "needs_domain_review";
   const routing = profile && reroutable ? routingFor(profile, policy, { claims: claims.length }) : null;
+  // Jev audit step 9: the subject area Jev picks joins the named reviews, so the area's expert
+  // finds the answer in their packet. A review that already names the area isn't repeated.
+  const named = routing ? [...item.required_domain_reviews.filter((r) => !PROFILE_REVIEWS.has(r)), ...routing.required_reviews] : item.required_domain_reviews;
+  const subject = review && review.probability >= policy.sme.review_subject_accept.value && !named.some((r) => reviewMentionsDomain(r, review.domain)) ? [review.domain] : [];
+  const reviews = [...new Set([...named, ...subject])];
+  const reviewsMoved = reviews.length !== item.required_domain_reviews.length || reviews.some((r, i) => r !== item.required_domain_reviews[i]);
 
   db.update(response_items)
     .set({
@@ -257,7 +264,8 @@ export async function checkCitations(
       claims,
       confidence_profile: profile,
       // The profile's own review labels are re-derived from the judged numbers; the drafter's domain names stay.
-      ...(routing ? { status: routing.status, required_domain_reviews: [...new Set([...item.required_domain_reviews.filter((r) => !PROFILE_REVIEWS.has(r)), ...routing.required_reviews])] } : {}),
+      ...(routing ? { status: routing.status } : {}),
+      ...(reviewsMoved ? { required_domain_reviews: reviews } : {}),
     })
     .where(eq(response_items.response_item_id, response_item_id))
     .run();

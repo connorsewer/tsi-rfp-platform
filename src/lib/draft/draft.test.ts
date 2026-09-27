@@ -86,6 +86,8 @@ interface StubScript {
   coverage?: number;
   /** The judge's likely-stale read for every cited source. Without it the drafter's freshness stands. */
   stale?: number;
+  /** The subject area Jev picks for the answer's review (Jev audit step 9). Without it there is no pick. */
+  review?: { domain: string; probability: number };
   /** The judge's commits-TSI read (D-044). Without it there is no read. */
   binding?: number;
   /** The model declines every draft (W-04). */
@@ -155,6 +157,12 @@ function stubGateway(script: StubScript = {}): AiGateway & { generateCalls: Gene
       if (questions.every((q) => q.id === "binding")) {
         const answers = script.binding === undefined ? [] : questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: script.binding! }));
         return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 5, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-binding" };
+      }
+      if (questions.some((q) => q.id === "review")) {
+        const read = (id: string, p: number | undefined) => (p === undefined ? [] : [{ kind: "noul" as const, id, probability: p }]);
+        const review = script.review === undefined ? [] : [{ kind: "choice" as const, id: "review", choice: script.review.domain, probabilities: { [script.review.domain]: script.review.probability } }];
+        const answers = [...read("coverage", script.coverage), ...read("binding", script.binding), ...review];
+        return { adapter: "typesafe", calibrated: true, answers, usage: { input_tokens: 5, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "stub-draft-read" };
       }
       if (questions.every((q) => q.kind === "noul")) {
         const answers = script.coverage === undefined ? [] : questions.map((q) => ({ kind: "noul" as const, id: q.id, probability: script.coverage! }));
@@ -479,6 +487,19 @@ describe("checkCitations", () => {
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.required_domain_reviews).not.toContain("return_to_drafting");
     expect(row.required_domain_reviews).toContain("information_security");
+  });
+
+  it("adds the subject area Jev picks to the reviews, once, and only at or above the line (Jev audit step 9)", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
+    const id = drafted.response_item!.response_item_id;
+    const reviews = () => db.select().from(response_items).where(eq(response_items.response_item_id, id)).get()!.required_domain_reviews;
+    await checkCitations(db, stubGateway({ coverage: 0.9, review: { domain: "information_security", probability: 0.9 } }), id, "c1");
+    expect(reviews().filter((r) => r.includes("security"))).toEqual(["information_security"]);
+    await checkCitations(db, stubGateway({ coverage: 0.9, review: { domain: "legal", probability: 0.3 } }), id, "c1");
+    expect(reviews()).not.toContain("legal");
+    await checkCitations(db, stubGateway({ coverage: 0.9, review: { domain: "legal", probability: 0.8 } }), id, "c1");
+    expect(reviews()).toContain("legal");
   });
 
   it("keeps the drafter's coverage when the judge gives no read", async () => {

@@ -35,7 +35,7 @@ function seed() {
   return { db, rfp_id: rfp.rfp_id, staffing, asked: asked.id, addendum, dates };
 }
 
-function reader(answers: unknown[]): AiGateway & { inputs: unknown[] } {
+function reader(answers: unknown[], answersLogged?: number): AiGateway & { inputs: unknown[] } {
   const g = {
     inputs: [] as unknown[],
     async generate<I, O>(task: AiTask<I, O>, input: I) {
@@ -43,7 +43,8 @@ function reader(answers: unknown[]): AiGateway & { inputs: unknown[] } {
       return { ai_run_id: `stub-${g.inputs.length}`, output: { status: "ok", failure: null, result: { answers } } as O, provenance: { task_id: task.id } as never, usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.001, latency_ms: 1 } };
     },
     async judge() {
-      throw new Error("no judge here");
+      if (answersLogged === undefined) throw new Error("no judge here");
+      return { adapter: "typesafe" as const, calibrated: true, answers: [{ kind: "noul" as const, id: "answers_logged", probability: answersLogged }], usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "j" };
     },
   };
   return g;
@@ -72,6 +73,15 @@ describe("answers in a Q&A addendum (AG-14)", () => {
     // Nothing is recorded until a person does it.
     expect(buyerQa(db, rfp_id).answered).toHaveLength(0);
     expect(await readAddendumAnswers(db, gateway, rfp_id, [addendum.package_item_id], "c")).toBe(0);
+  });
+
+  it("keeps the link to TSI's question only when Jev reads the answer as answering it (Jev audit step 9)", async () => {
+    const { db, rfp_id, addendum } = seed();
+    await readAddendumAnswers(db, reader([volume], 0.2), rfp_id, [addendum.package_item_id], "c");
+    expect(openAddendumAnswers(db, rfp_id).map((a) => a.buyer_question_id)).toEqual([null]);
+    const again = seed();
+    await readAddendumAnswers(again.db, reader([volume], 0.9), again.rfp_id, [again.addendum.package_item_id], "c");
+    expect(openAddendumAnswers(again.db, again.rfp_id).map((a) => a.buyer_question_id)).toEqual([again.asked]);
   });
 
   it("records an answer against TSI's question, adds another bidder's to the log, and drops what a person drops", async () => {

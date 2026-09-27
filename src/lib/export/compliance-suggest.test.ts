@@ -19,13 +19,20 @@ function seed() {
   return { db, rfp, keep, insure, font };
 }
 
-const gateway = (placements: unknown[], seen: { input?: unknown } = {}) =>
+/** `meets` is Jev's read per place, by `where`; a place it doesn't name reads 0.9. */
+const gateway = (placements: unknown[], seen: { input?: unknown; judged?: Array<Record<string, unknown>> } = {}, meets: Record<string, number | "throw"> = {}) =>
   ({
     generate: async (_task: unknown, input: unknown) => {
       seen.input = input;
       return { ai_run_id: "r", usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0.01, latency_ms: 1 }, output: { status: "ok", failure: null, result: { placements } } };
     },
-  }) as unknown as Pick<AiGateway, "generate">;
+    judge: async (state: Record<string, unknown>) => {
+      (seen.judged ??= []).push(state);
+      const p = meets[String(state.where)] ?? 0.9;
+      if (p === "throw") throw new Error("judge down");
+      return { adapter: "typesafe", calibrated: true, answers: [{ kind: "noul", id: "meets", probability: p }], usage: { input_tokens: 1, output_tokens: 1, cost_usd: 0, latency_ms: 1 }, ai_run_id: "j" };
+    },
+  }) as unknown as Pick<AiGateway, "generate" | "judge">;
 
 describe("where each instruction is met, suggested (D-121)", () => {
   it("reads the open instructions against the approved answers and documents, and keeps real places only", async () => {
@@ -65,6 +72,35 @@ describe("where each instruction is met, suggested (D-121)", () => {
     const state = placementState(db, rfp.rfp_id);
     expect(Object.keys(state.suggested)).toEqual([insure.requirement_id]);
     expect(state.open).toBe(2);
+  });
+
+  it("keeps a place only when Jev reads it as meeting the instruction, and a quote only when the answer says it (Jev audit step 9)", async () => {
+    const { db, rfp, keep, insure } = seed();
+    const seen: { judged?: Array<Record<string, unknown>> } = {};
+    const p = await suggestPlacements(
+      db,
+      gateway(
+        [
+          { about: "1.10", where: "Answer 3.04", passage: "kept for ten years" },
+          { about: "1.11", where: "Certificate of insurance", passage: null },
+        ],
+        seen,
+        { "Certificate of insurance": 0.1 },
+      ),
+      rfp.rfp_id,
+      "nikki.parker",
+      "c",
+    );
+    expect(p).toEqual([{ requirement_id: keep.requirement_id, where: "Answer 3.04", passage: null, probability: 0.9 }]);
+    // With no quote in its words, Jev reads the answer itself.
+    expect(seen.judged![0]).toMatchObject({ instruction: keep.requirement_text, passage: "All calls are recorded and kept for seven years in Canada." });
+    expect(Object.keys(placementState(db, rfp.rfp_id).suggested)).not.toContain(insure.requirement_id);
+  });
+
+  it("keeps a place Jev couldn't read, for a person to confirm as before", async () => {
+    const { db, rfp, insure } = seed();
+    const p = await suggestPlacements(db, gateway([{ about: "1.11", where: "Certificate of insurance", passage: null }], {}, { "Certificate of insurance": "throw" }), rfp.rfp_id, "nikki.parker", "c");
+    expect(p).toEqual([{ requirement_id: insure.requirement_id, where: "Certificate of insurance", passage: null }]);
   });
 
   it("calls no AI when every instruction is confirmed", async () => {
