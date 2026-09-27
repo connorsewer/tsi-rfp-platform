@@ -51,6 +51,8 @@ export const policy = {
     field_copy_accept: pending(0.8, "Nikki Parker", "Set when the read-back was built (D-031); no labelled reads yet. Without a Jev read nothing is copied; a person confirms the field."),
     /** Jev audit step 5. A file the inventory calls TSI's own earlier response or background reading is left out of extraction only when Jev agrees at or above this. */
     reference_file_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Without a Jev read the file stays in extraction."),
+    /** Jev audit step 5. Jev's read of an approved contract answer (exception, accepted, or only described) replaces the keyword guess at or above this. */
+    contract_position_accept: pending(0.7, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Below it, or without a read, the keyword guess stands and legal still decides."),
     /** Hours from decision-package publication to a recorded bid decision. */
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
     /** Default cap on pre-decision work. Nikki authorizes per RFP. */

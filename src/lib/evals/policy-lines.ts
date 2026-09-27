@@ -38,6 +38,7 @@ export const JUDGED_LINES: JudgedLine[] = [
   { path: "sme.subject_judge_accept", acts: "above", act: "routes a question by its judged subject" },
   { path: "decision.field_copy_accept", acts: "above", act: "copies an extracted field onto the RFP" },
   { path: "decision.reference_file_accept", acts: "above", act: "leaves a file out of extraction as reference" },
+  { path: "decision.contract_position_accept", acts: "above", act: "labels TSI's position on a contract term" },
   { path: "drafting.reworded_accept", acts: "above", act: "links two questions to share one answer" },
   { path: "drafting.addendum_change_accept", acts: "above", act: "flags an answer an addendum changes" },
   { path: "drafting.promise_red_below", acts: "below", act: "flags a commitment red" },

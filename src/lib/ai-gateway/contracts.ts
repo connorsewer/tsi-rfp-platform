@@ -183,6 +183,7 @@ export const JUDGE_FEATURES = [
   "intake_triage",
   "field_check",
   "file_reference",
+  "contract_position",
   "gate_check",
   "bid_scores",
   "addendum_impact",
