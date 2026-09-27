@@ -41,6 +41,7 @@ export const CASE_RULES: CaseRule[] = [
   { feature: "binding", answer: "binding", line: "drafting.binding_accept" },
   { feature: "draft_read", answer: "coverage", line: "drafting.requirement_coverage_min" },
   { feature: "draft_read", answer: "binding", line: "drafting.binding_accept" },
+  { feature: "draft_read", answer: "review", line: "sme.review_subject_accept", option: "chosen" },
   { feature: "expert_reply", answer: "answers", line: "sme.reply_answers_min" },
   { feature: "expert_reply", answer: "contradicts", line: "sme.reply_contradicts_accept" },
   { feature: "subject_route", answer: "q*", line: "sme.subject_judge_accept", option: "chosen" },

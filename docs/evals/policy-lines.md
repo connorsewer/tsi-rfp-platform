@@ -1,6 +1,6 @@
 # Policy lines against measured reads
 
-Generated 2026-09-27 05:53 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
+Generated 2026-09-27 06:11 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
 
 A *wrong act* is a read the app acted on when a person says it shouldn't have. A *missed act* is one that should have moved something and stayed under the line. The suggested line keeps wrong acts at or under 2% and misses the fewest.
 
@@ -19,6 +19,7 @@ Not measured yet (no labeled reads):
 - `sme.reply_answers_min` at 0.5: suggests a follow-up to an expert reply.
 - `sme.reply_contradicts_accept` at 0.8: asks for the answer to be revised.
 - `sme.subject_judge_accept` at 0.6: routes a question by its judged subject.
+- `sme.review_subject_accept` at 0.55: names the subject area whose owner checks a drafted answer.
 - `decision.field_copy_accept` at 0.8: copies an extracted field onto the RFP.
 - `decision.reference_file_accept` at 0.8: leaves a file out of extraction as reference.
 - `decision.contract_position_accept` at 0.7: labels TSI's position on a contract term.

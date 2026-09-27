@@ -36,6 +36,7 @@ export const JUDGED_LINES: JudgedLine[] = [
   { path: "sme.reply_answers_min", acts: "below", act: "suggests a follow-up to an expert reply" },
   { path: "sme.reply_contradicts_accept", acts: "above", act: "asks for the answer to be revised" },
   { path: "sme.subject_judge_accept", acts: "above", act: "routes a question by its judged subject" },
+  { path: "sme.review_subject_accept", acts: "above", act: "names the subject area whose owner checks a drafted answer" },
   { path: "decision.field_copy_accept", acts: "above", act: "copies an extracted field onto the RFP" },
   { path: "decision.reference_file_accept", acts: "above", act: "leaves a file out of extraction as reference" },
   { path: "decision.contract_position_accept", acts: "above", act: "labels TSI's position on a contract term" },

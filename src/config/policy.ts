@@ -125,6 +125,8 @@ export const policy = {
     reply_contradicts_accept: pending(0.8, "Nikki Parker", "The expert panel shows one line asking for the answer to be revised. Nothing is blocked."),
     /** D-026. "Fill from domain owners": Jev's subject-area read routes a question the keyword table can't place at or above this. */
     subject_judge_accept: pending(0.6, "Nikki Parker", "Checked on sample questions: clear ones read 0.8 to 1.0, an ambiguous one 0.44 (left unassigned)."),
+    /** Jev audit step 9. A drafted answer names the subject area whose owner checks it when Jev reads that subject at or above this. */
+    review_subject_accept: pending(0.55, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 12 answers: every pick right, the lowest 0.51 (an org chart as company information)."),
     default_question_due_days: pending(3, "Nikki Parker", "Silence is never approval (BR-015)."),
     /** D-018. A review link stops working this many days after it is made. */
     review_link_expiry_days: pending(14, "Connor Laughlin", "Connor confirmed 14 days with D-018 on 2026-09-23. Shown as pending until this page records approvals."),
