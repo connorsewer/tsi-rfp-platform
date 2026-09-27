@@ -152,12 +152,16 @@ export const JudgeAnswerSchema = z.discriminatedUnion("kind", [
     choice: z.string(),
     /** option -> probability, sums to about 1. */
     probabilities: z.record(z.string(), z.number().min(0).max(1)),
+    /** Jev audit step 7. TypeSafe's own measure of how far to trust this pick, apart from its probability. Absent on the fallback and on reads before 2026-09-27. */
+    confidence: z.number().min(0).max(1).optional(),
   }),
   z.object({
     kind: z.literal("score"),
     id: z.string(),
     score: z.number(),
     probabilities: z.record(z.string(), z.number().min(0).max(1)).optional(),
+    /** Jev audit step 7. As on a choice. */
+    confidence: z.number().min(0).max(1).optional(),
   }),
 ]);
 export type JudgeAnswer = z.infer<typeof JudgeAnswerSchema>;

@@ -26,6 +26,8 @@ interface CaseRule {
   answer: string;
   line: string;
   option?: string | "chosen";
+  /** What the line compares: the option's probability (default) or TypeSafe's confidence in the pick. */
+  signal?: "confidence";
 }
 
 export const CASE_RULES: CaseRule[] = [
@@ -48,6 +50,7 @@ export const CASE_RULES: CaseRule[] = [
   { feature: "reworded", answer: "same_ask", line: "drafting.reworded_accept" },
   { feature: "addendum_impact", answer: "changes", line: "drafting.addendum_change_accept" },
   { feature: "promise", answer: "promise", line: "drafting.promise_red_below" },
+  { feature: "number_check", answer: "fact", line: "governance.number_pick_confidence_min", option: "chosen", signal: "confidence" },
   { feature: "library_refine", answer: "interchangeable", line: "library.fold_accept" },
   { feature: "library_refine", answer: "contradicts", line: "library.conflict_accept" },
   { feature: "library_inbox", answer: "interchangeable", line: "library.fold_accept" },
@@ -101,7 +104,7 @@ export function casesFromRead(feature: JudgeFeature | undefined, state: Record<s
     if (answer.kind !== "choice" || q.kind !== "choice") continue;
     const option = rule.option === "chosen" ? answer.choice : rule.option;
     if (!option || NEVER_ACTS.has(option)) continue;
-    const probability = answer.probabilities?.[option];
+    const probability = rule.signal === "confidence" ? answer.confidence : answer.probabilities?.[option];
     if (typeof probability !== "number") continue;
     const described = q.descriptions?.[option] ? `${option.replace(/_/g, " ")} (${q.descriptions[option]})` : option.replace(/_/g, " ");
     out.push({ line: rule.line, question: `${q.question.replace(/ q\d+ /, " ")} Is it: ${described}?`, state: own, probability });

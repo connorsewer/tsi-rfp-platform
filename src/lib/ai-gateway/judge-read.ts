@@ -14,10 +14,10 @@ export function readNoul(r: Answers, id: string): number | null {
   return a?.kind === "noul" ? a.probability : null;
 }
 
-/** A choice read: the option picked, its probability, and every option's. */
-export function readChoice(r: Answers, id: string): { choice: string; probability: number; probabilities: Record<string, number> } | null {
+/** A choice read: the option picked, its probability, every option's, and TypeSafe's confidence when it gave one. */
+export function readChoice(r: Answers, id: string): { choice: string; probability: number; probabilities: Record<string, number>; confidence?: number } | null {
   const a = list(r).find((x) => x.id === id);
-  return a?.kind === "choice" ? { choice: a.choice, probability: a.probabilities[a.choice] ?? 0, probabilities: a.probabilities } : null;
+  return a?.kind === "choice" ? { choice: a.choice, probability: a.probabilities[a.choice] ?? 0, probabilities: a.probabilities, ...(a.confidence === undefined ? {} : { confidence: a.confidence }) } : null;
 }
 
 /** A score read on the question's own scale. */

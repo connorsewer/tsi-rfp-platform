@@ -1,6 +1,6 @@
 # Policy lines against measured reads
 
-Generated 2026-09-27 05:38 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
+Generated 2026-09-27 05:53 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
 
 A *wrong act* is a read the app acted on when a person says it shouldn't have. A *missed act* is one that should have moved something and stayed under the line. The suggested line keeps wrong acts at or under 2% and misses the fewest.
 
@@ -25,6 +25,7 @@ Not measured yet (no labeled reads):
 - `drafting.reworded_accept` at 0.8: links two questions to share one answer.
 - `drafting.addendum_change_accept` at 0.7: flags an answer an addendum changes.
 - `drafting.promise_red_below` at 0.2: flags a commitment red.
+- `governance.number_pick_confidence_min` at 0.6: holds a wrong-looking number at amber, unsure which fact it states.
 - `library.fold_accept` at 0.85: folds one library answer into another.
 - `library.conflict_accept` at 0.7: marks two library answers as in conflict.
 - `library.family_accept` at 0.8: groups two entries as one answer family.

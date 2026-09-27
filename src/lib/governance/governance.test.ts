@@ -12,7 +12,7 @@ import { riskScore, runGovernance } from "./run";
 import { registryOverlayView } from "./registry";
 
 /** Judge stub: fixed choices by option text, fixed probability for `noul`. */
-function stubGateway(script: { choices?: string[]; probabilities?: number[]; throws?: boolean } = {}): AiGateway & { questions: JudgeQuestion[][] } {
+function stubGateway(script: { choices?: string[]; probabilities?: number[]; throws?: boolean; confidence?: number } = {}): AiGateway & { questions: JudgeQuestion[][] } {
   const questions: JudgeQuestion[][] = [];
   let choiceIndex = 0;
   let noulIndex = 0;
@@ -30,7 +30,7 @@ function stubGateway(script: { choices?: string[]; probabilities?: number[]; thr
         answers: qs.map((q) => {
           if (q.kind === "choice") {
             const choice = script.choices?.[choiceIndex++] ?? q.options[0];
-            return { kind: "choice" as const, id: q.id, choice, probabilities: { [choice]: 0.9 } };
+            return { kind: "choice" as const, id: q.id, choice, probabilities: { [choice]: 0.9 }, ...(script.confidence === undefined ? {} : { confidence: script.confidence }) };
           }
           return { kind: "noul" as const, id: q.id, probability: script.probabilities?.[noulIndex++] ?? 0.95 };
         }),
@@ -126,6 +126,15 @@ describe("numberCheck", () => {
     expect(flags[0].verdict).toBe("red");
     expect(flags[0].detail).toContain("registry says 10,000+ (D1 overlay)");
     expect(flags[0].detail).toContain("4,900");
+  });
+
+  it("holds at amber, not red, when Jev isn't confident which fact the number states (Jev audit step 7)", async () => {
+    const { db } = seed();
+    const unsure = await numberCheck(db, stubGateway({ choices: ["Company headcount"], confidence: 0.4 }), "TSI employs 4,900 employees across the country.", "test");
+    expect(unsure.flags[0].verdict).toBe("amber");
+    expect(unsure.flags[0].detail).toContain("wasn't sure");
+    const sure = await numberCheck(db, stubGateway({ choices: ["Company headcount"], confidence: 0.95 }), "TSI employs 4,900 employees across the country.", "test");
+    expect(sure.flags[0].verdict).toBe("red");
   });
 
   it('is amber when the judge answers "none of these"', async () => {

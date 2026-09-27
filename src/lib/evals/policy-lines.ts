@@ -42,6 +42,7 @@ export const JUDGED_LINES: JudgedLine[] = [
   { path: "drafting.reworded_accept", acts: "above", act: "links two questions to share one answer" },
   { path: "drafting.addendum_change_accept", acts: "above", act: "flags an answer an addendum changes" },
   { path: "drafting.promise_red_below", acts: "below", act: "flags a commitment red" },
+  { path: "governance.number_pick_confidence_min", acts: "below", act: "holds a wrong-looking number at amber, unsure which fact it states" },
   { path: "library.fold_accept", acts: "above", act: "folds one library answer into another" },
   { path: "library.conflict_accept", acts: "above", act: "marks two library answers as in conflict" },
   { path: "library.family_accept", acts: "above", act: "groups two entries as one answer family" },

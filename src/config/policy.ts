@@ -107,6 +107,8 @@ export const policy = {
     autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start on their own once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
   },
   governance: {
+    /** Jev audit step 7. A number check that would go red holds at amber when TypeSafe's confidence in which registry fact the number states is below this. */
+    number_pick_confidence_min: pending(0.6, "Connor Laughlin", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads: clear picks 0.9 to 1.0, a 0.86 pick 0.73."),
     /** flag: amber/green/red shown, nothing blocked. reject is off until the registry is populated. */
     number_check_mode: pending<"flag" | "reject">("flag", "Connor Laughlin", "Plan §5b rule 4; review B1."),
     /** D3: certification claims that may never appear as asserted. */
