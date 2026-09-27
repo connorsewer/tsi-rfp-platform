@@ -199,7 +199,7 @@ function buildTypesafeQuestions(questions: JudgeQuestion[]) {
   const out: Record<string, ReturnType<typeof choice> | ReturnType<typeof noul> | ReturnType<typeof score>> = {};
   for (const q of questions) {
     if (q.kind === "noul") {
-      out[q.id] = noul(q.question);
+      out[q.id] = q.criteria ? noul(q.question, q.criteria) : noul(q.question);
     } else if (q.kind === "choice") {
       const options: Record<string, string> = {};
       for (const opt of q.options) options[opt] = q.descriptions?.[opt] ?? opt;

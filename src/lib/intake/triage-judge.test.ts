@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyTriage, type TriageRead } from "./triage-judge";
+import { applyTriage, triageRead, urgencyFromDue, type TriageRead } from "./triage-judge";
+import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
 
 const MODEL = {
   classification: "potential_fit" as const,
@@ -67,3 +68,30 @@ describe("applyTriage", () => {
     expect(applyTriage(MODEL, { ...READ, fit: { label: "obvious_non_fit", probability: 0.7 } }, 0.8).classification).toBe("potential_fit");
   });
 });
+
+describe("urgency from the notice's own due date (Jev audit step 8)", () => {
+  const today = new Date("2026-09-27T15:00:00Z");
+
+  it("counts the days in code", () => {
+    expect(urgencyFromDue("Proposals are due October 2, 2026.", today)).toBe("urgent");
+    expect(urgencyFromDue("Proposals are due October 8, 2026.", today)).toBe("high");
+    expect(urgencyFromDue("Proposals are due November 20, 2026.", today)).toBe("normal");
+    expect(urgencyFromDue("We are looking for a collections partner.", today)).toBeNull();
+  });
+
+  it("asks Jev about urgency only when the notice names no due date", async () => {
+    const asked: string[][] = [];
+    const gateway = {
+      judge: async (_s: Record<string, unknown>, qs: JudgeQuestion[]) => {
+        asked.push(qs.map((q) => q.id));
+        return { adapter: "typesafe" as const, calibrated: true, answers: [], usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: "j" };
+      },
+    };
+    const dated = await triageRead(gateway, "Collections RFP. Proposals are due October 2, 2026.", { correlation_id: "c", today });
+    expect(dated?.urgency).toEqual({ label: "urgent", probability: 1 });
+    await triageRead(gateway, "Collections RFP, no date yet.", { correlation_id: "c", today });
+    expect(asked[0]).not.toContain("urgency");
+    expect(asked[1]).toContain("urgency");
+  });
+});
+

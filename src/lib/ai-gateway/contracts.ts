@@ -125,7 +125,13 @@ export class SpendCeilingError extends Error {
  * `state` carries only the fields the questions need.
  */
 export const JudgeQuestionSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("noul"), id: z.string(), question: z.string() }),
+  z.object({
+    kind: z.literal("noul"),
+    id: z.string(),
+    question: z.string(),
+    /** Jev audit step 8. What a yes and a no mean, in words; TypeSafe reads them as the outcomes' descriptions. */
+    criteria: z.object({ true: z.string(), false: z.string() }).optional(),
+  }),
   z.object({
     kind: z.literal("choice"),
     id: z.string(),
