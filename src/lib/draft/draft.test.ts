@@ -461,8 +461,8 @@ describe("checkCitations", () => {
     const drafted = await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" });
     const result = await checkCitations(db, stubGateway({ coverage: 0.1, binding: 0.9 }), drafted.response_item!.response_item_id, "c1");
     expect(result.requirement_coverage).toBe(0.1);
-    // One sentence-source pair, one coverage read, one commits-TSI read (D-044), one stale read per source read.
-    expect(result.calls).toBe(4);
+    // One sentence-source pair, one joint coverage and commits-TSI read (Jev audit step 6), one stale read per source read.
+    expect(result.calls).toBe(3);
     const row = db.select().from(response_items).where(eq(response_items.response_item_id, drafted.response_item!.response_item_id)).get()!;
     expect(row.confidence_profile!.requirement_coverage).toBe(0.1);
     expect(row.status).toBe("needs_domain_review");

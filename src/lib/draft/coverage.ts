@@ -14,7 +14,8 @@ import { plainText } from "@/lib/text/rich";
 
 export const COVERAGE_QUESTION = "Does the draft answer every part of the requirement?";
 
-const question: JudgeQuestion = { kind: "noul", id: "coverage", question: COVERAGE_QUESTION };
+export const COVERAGE_JUDGE_QUESTION: JudgeQuestion = { kind: "noul", id: "coverage", question: COVERAGE_QUESTION };
+const question = COVERAGE_JUDGE_QUESTION;
 
 export interface CoverageRead {
   probability: number;
