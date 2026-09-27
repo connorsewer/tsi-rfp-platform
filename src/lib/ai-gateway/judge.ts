@@ -17,6 +17,7 @@ import { guardJudgeState, wrapUntrusted } from "./trust-boundary";
 import { cachedCall, callLimits } from "./gateway";
 import { JudgeCallLimitError, ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureJevAllowed, ensureSpendAllowed, estimateCostUsd, estimateInputTokens, jevCostUsd } from "./spend";
 import { policy } from "@/config/policy";
+import { captureCases } from "@/lib/evals/jev-cases";
 
 /**
  * `AiGateway.judge` (work order item 6). Two adapters:
@@ -304,6 +305,13 @@ async function judgeTypesafe(
     output: { answers, calibrated, typesafe_model: res.model, feature: opts.feature ?? null, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
     error: null,
   });
+
+  // Jev audit step 4: a few reads near each line are kept for a person to label. Never costs a call or fails the read.
+  try {
+    captureCases(db, { feature: opts.feature, state: guard.state, questions, answers, rfp_id: opts.rfp_id, jev_model: res.model || null, calibrated });
+  } catch {
+    // The sample is a nicety; the read stands without it.
+  }
 
   return {
     adapter: "typesafe",

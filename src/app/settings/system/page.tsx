@@ -30,6 +30,9 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { ActButton } from "@/components/evals/check-accuracy-acts";
 import { buttonVariants } from "@/components/ui/button";
 import { measureAction, samplePairsAction } from "./labels/actions";
+import { caseLines, caseProgress } from "@/lib/evals/jev-cases";
+import { readsFromJudgeEval } from "@/lib/evals/policy-lines";
+import { settingName } from "@/lib/policy/policy-view";
 import { PortalWatchForm } from "./portals/portal-watch-form";
 import { lastPortalWatch, portalSources, portalWatchStarted } from "@/lib/portals/watch";
 import { EmailForm } from "./email-form";
@@ -79,6 +82,9 @@ export default async function SystemSettingsPage() {
   const measured = latestMeasurement(db);
   const measuring = isJobLive(latestMeasureJob(db));
   const greenLine = measured?.lines.find((l) => l.line.view === "green");
+  // Jev audit step 4: every other judged line, measured on sampled live reads a person labelled.
+  const cases = caseProgress(db);
+  const caseRows = caseLines(db, 0.02, measured?.reads ? readsFromJudgeEval(measured.reads) : []).filter((r) => r.reads > 0 || r.open > 0);
   // D-143: the portal watch, one row per portal.
   const watched = lastPortalWatch(db);
   const watching = portalWatchStarted(db);
@@ -100,7 +106,7 @@ export default async function SystemSettingsPage() {
       .join(" · "),
     accuracy: measuring
       ? "Measuring now"
-      : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null].filter(Boolean).join(" · "),
+      : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} Jev reads to label` : null].filter(Boolean).join(" · "),
     portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
     keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
@@ -185,7 +191,7 @@ export default async function SystemSettingsPage() {
           <Advanced>Meaning uses {EMBEDDING.model_id}.</Advanced>
         </SettingsGroup>
 
-        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} description="How often the sentence check agrees with a person. Label real pairs from the drafts, then measure: the policy line for the check moves only on these numbers.">
+        <SettingsGroup id="check-accuracy" title="Check accuracy" summary={summary.accuracy} description="How often Jev agrees with a person, line by line. Label real pairs and sampled reads; a policy line moves only on these numbers.">
           <ul className="grid gap-x-8 @xl:grid-cols-2">
             <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
               <span>Labeled</span>
@@ -217,7 +223,26 @@ export default async function SystemSettingsPage() {
               </li>
             )}
           </ul>
+          {caseRows.length > 0 && (
+            <ul className="mt-3 flex flex-col">
+              {caseRows.map((r) => (
+                <li key={r.key} className="flex min-h-(--row-h) flex-wrap items-center justify-between gap-x-3 border-b border-border py-1 text-table">
+                  <span>{settingName(r.line.path)}{r.line.view ? ` (${r.line.view})` : ""}</span>
+                  <span className="min-w-0 text-muted-foreground tabular-nums">
+                    {r.reads ? `${r.reads} labelled` : `${r.open} to label`}
+                    {r.at_current ? ` · ${r.current} today: ${pctOr(r.at_current.wrong_act)} wrong` : ""}
+                    {r.reads ? (!r.at_target ? " · no line reaches 2% yet" : r.at_target.line !== r.current ? ` · ${r.at_target.line.toFixed(2)} for 2%` : " · at the 2% target") : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
+            {cases.left > 0 && (
+              <Link href="/settings/system/cases" className={buttonVariants({ size: "sm", variant: labels.left > 0 ? "secondary" : "default" })}>
+                Label {cases.left} Jev {cases.left === 1 ? "read" : "reads"}
+              </Link>
+            )}
             {labels.left > 0 ? (
               <Link href="/settings/system/labels" className={buttonVariants({ size: "sm" })}>
                 Label {labels.left} {labels.left === 1 ? "pair" : "pairs"}
@@ -239,7 +264,7 @@ export default async function SystemSettingsPage() {
               </a>
             )}
           </div>
-          <Advanced>Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
+          <Advanced>Reads are sampled as the app uses Jev, mostly ones near a line, up to 20 a line a day. Measure reads each labeled pair once with Jev, the check&rsquo;s own question; a pair read before reuses its read. The labels download is the sheet scripts/eval-judge.ts reads. Commit the reads download as evals/judge/reads.json and CI checks every change against the floors in evals/floors.json.</Advanced>
         </SettingsGroup>
 
         <SettingsGroup

@@ -815,6 +815,35 @@ export const judge_labels = sqliteTable("judge_labels", {
 });
 
 /**
+ * Jev audit step 4. Reads sampled from live Jev calls, one per policy line they would move, for a
+ * person to answer blind (Settings › System › Label reads). Each label says whether the app should
+ * have acted, so every judged line can be measured on TSI's own cases, not only the citation line.
+ */
+export const jev_cases = sqliteTable(
+  "jev_cases",
+  {
+    case_id: text().primaryKey(),
+    /** `lineKey` of the policy line, e.g. "drafting.binding_accept". */
+    line: text().notNull(),
+    feature: text().notNull(),
+    /** What the person answers: the Jev question itself, or the option it chose put as a question. */
+    question: text().notNull(),
+    /** The state Jev read, each text clipped. */
+    state: json<Record<string, unknown>>().notNull(),
+    /** Jev's probability the line compares. Never shown to the person labelling. */
+    probability: real().notNull(),
+    jev_model: text(),
+    rfp_id: text(),
+    /** "yes", "no" or "skip"; null until labelled. */
+    label: text(),
+    labeled_by: text(),
+    labeled_at: text(),
+    sampled_at: now().notNull(),
+  },
+  (t) => [index("jev_cases_line_idx").on(t.line, t.label)],
+);
+
+/**
  * D-102. Questions to the buyer, before the questions deadline, and what came back. Nothing
  * sends: a person sends them (portal or email) and marks them sent. The answer arrives in an
  * addendum or an email and a person records it, with the file it came in when there is one.
