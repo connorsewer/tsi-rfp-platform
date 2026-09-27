@@ -1,6 +1,6 @@
 # Policy lines against measured reads
 
-Generated 2026-09-27 06:11 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
+Generated 2026-09-27 06:22 UTC by `scripts/eval-policy-lines.ts`. Every value is still pending approval in `src/config/policy.ts`; nothing here changes one.
 
 A *wrong act* is a read the app acted on when a person says it shouldn't have. A *missed act* is one that should have moved something and stayed under the line. The suggested line keeps wrong acts at or under 2% and misses the fewest.
 
@@ -23,6 +23,7 @@ Not measured yet (no labeled reads):
 - `decision.field_copy_accept` at 0.8: copies an extracted field onto the RFP.
 - `decision.reference_file_accept` at 0.8: leaves a file out of extraction as reference.
 - `decision.contract_position_accept` at 0.7: labels TSI's position on a contract term.
+- `drafting.placement_accept` at 0.5: keeps a suggested place where an instruction is met.
 - `drafting.reworded_accept` at 0.8: links two questions to share one answer.
 - `drafting.addendum_change_accept` at 0.7: flags an answer an addendum changes.
 - `drafting.promise_red_below` at 0.2: flags a commitment red.

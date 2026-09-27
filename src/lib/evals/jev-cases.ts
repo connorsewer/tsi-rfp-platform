@@ -49,6 +49,7 @@ export const CASE_RULES: CaseRule[] = [
   { feature: "field_check", answer: "citation", line: "decision.field_copy_accept", option: "supports" },
   { feature: "file_reference", answer: "reference", line: "decision.reference_file_accept" },
   { feature: "contract_position", answer: "position", line: "decision.contract_position_accept", option: "chosen" },
+  { feature: "placement", answer: "meets", line: "drafting.placement_accept" },
   { feature: "reworded", answer: "same_ask", line: "drafting.reworded_accept" },
   { feature: "addendum_impact", answer: "changes", line: "drafting.addendum_change_accept" },
   { feature: "promise", answer: "promise", line: "drafting.promise_red_below" },

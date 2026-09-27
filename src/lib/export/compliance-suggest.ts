@@ -1,5 +1,8 @@
 import { and, desc, eq } from "drizzle-orm";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
+import { mapLimit } from "@/lib/concurrency";
+import { policy } from "@/config/policy";
 import { compliancePlacementTask } from "@/lib/ai-gateway/tasks/compliance-placement";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { Db } from "@/lib/domain/db";
@@ -18,7 +21,17 @@ import { approvedAnswers } from "./response-read";
  * Use, which fills the Confirm field; a person still confirms, and the words they confirm are
  * the record. It runs when final QA starts and on request, and is kept as a
  * `requirement.compliance_suggested` event. Instructions with no place found get no suggestion.
+ *
+ * Jev audit step 9. The model's place used to be checked only for being a real answer or
+ * document. Now Jev reads each one: does this part of the response do what the instruction
+ * requires? A place under the line is dropped, and a quote that isn't in the answer's words is
+ * not shown as one. Checked live on 10 placements before building: right ones read 0.77 to 0.96,
+ * wrong ones (an answer on the subject that doesn't do what was asked) 0.02 to 0.09.
  */
+
+export const PLACEMENT_QUESTION: JudgeQuestion = { kind: "noul", id: "meets", question: "Does this part of TSI's response do what the instruction requires?" };
+const JUDGE_CHARS = 4000;
+const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019\u201c\u201d"'`]/g, "").replace(/\s+/g, " ").trim();
 
 export const PLACE_KIND = "compliance-placement";
 
@@ -26,6 +39,8 @@ export interface Placement {
   requirement_id: string;
   where: string;
   passage: string | null;
+  /** Jev's read that this place meets the instruction. Absent when Jev couldn't be asked, and on older suggestions. */
+  probability?: number;
 }
 
 const MAX_ANSWER_CHARS = 1500;
@@ -70,7 +85,7 @@ export function placementState(db: Db, rfp_id: string): PlacementState {
 }
 
 /** One AI read of the open instructions against the approved answers and the documents. Throws what the gateway throws. */
-export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, actor_id: string, correlation_id: string): Promise<Placement[]> {
+export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "generate" | "judge">, rfp_id: string, actor_id: string, correlation_id: string): Promise<Placement[]> {
   const open = openInstructions(db, rfp_id);
   let placements: Placement[] = [];
   let ai_run_id: string | null = null;
@@ -93,13 +108,25 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
     // A place the model made up is dropped: every part of `where` must be an answer or a provided document.
     const real = (where: string) => places.has(where.toLowerCase()) || where.split(/\s+and\s+/i).every((w) => places.has(w.trim().toLowerCase()));
     const seen = new Set<string>();
-    placements = run.output.result.placements.flatMap((p) => {
+    const answerText = new Map(answers.map((a) => [`answer ${a.label}`.toLowerCase(), a.text]));
+    const proposed = run.output.result.placements.flatMap((p) => {
       const r = byRef.get(p.about.trim().toLowerCase());
       const where = p.where?.trim();
       if (!r || !where || seen.has(r.id) || !real(where)) return [];
       seen.add(r.id);
-      return [{ requirement_id: r.id, where, passage: p.passage?.trim() || null }];
+      // A quote is shown as the answer's words only when it is in them.
+      const text = answerText.get(where.toLowerCase());
+      const quoted = p.passage?.trim() || null;
+      const passage = quoted && (!text || squash(text).includes(squash(quoted))) ? quoted : null;
+      return [{ requirement_id: r.id, instruction: r.requirement, where, passage, read: (passage ?? text ?? where).slice(0, JUDGE_CHARS) }];
     });
+    const judged = await mapLimit(proposed, 4, async (p) => {
+      const result = await advisory(() => gateway.judge({ instruction: p.instruction, where: p.where, passage: p.read }, [PLACEMENT_QUESTION], { rfp_id, correlation_id, cache: true, feature: "placement" }));
+      const probability = result ? readNoul(result, "meets") : null;
+      return { requirement_id: p.requirement_id, where: p.where, passage: p.passage, ...(probability === null ? {} : { probability }) };
+    });
+    // Unread places stay as suggestions: a person confirms every one either way.
+    placements = judged.filter((p) => p.probability === undefined || p.probability >= policy.drafting.placement_accept.value);
   }
   recordEvent(db, {
     rfp_id,

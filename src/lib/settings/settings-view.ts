@@ -48,6 +48,7 @@ export const JEV_FEATURE_LABEL: Record<string, string> = {
   field_check: "RFP field read-back",
   file_reference: "Reference files",
   contract_position: "Contract positions",
+  placement: "Compliance placements",
   draft_read: "Coverage and commits",
   gate_check: "Gate second opinion",
   bid_scores: "Bid scores",
