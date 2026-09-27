@@ -241,7 +241,7 @@ export function fromTypesafeScore(q: Extract<JudgeQuestion, { kind: "score" }>, 
   const probabilities = a.probabilities
     ? Object.fromEntries(Object.entries(a.probabilities).map(([level, p]) => [String(q.scale.min + Number(level)), p]))
     : undefined;
-  return { kind: "score", id: q.id, score: q.scale.min + a.score, probabilities };
+  return { kind: "score", id: q.id, score: q.scale.min + a.score, probabilities, ...(typeof a.confidence === "number" ? { confidence: a.confidence } : {}) };
 }
 
 async function judgeTypesafe(
@@ -269,7 +269,8 @@ async function judgeTypesafe(
     }
     if (q.kind === "choice") {
       const a = raw as unknown as TypesafeChoiceAnswer;
-      return { kind: "choice", id: q.id, choice: a.choice, probabilities: a.probabilities };
+      // Jev audit step 7: TypeSafe's confidence is kept, not dropped.
+      return { kind: "choice", id: q.id, choice: a.choice, probabilities: a.probabilities, ...(typeof a.confidence === "number" ? { confidence: a.confidence } : {}) };
     }
     return fromTypesafeScore(q, raw as unknown as TypesafeScoreAnswer);
   });
