@@ -1,7 +1,9 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, source_references, workflow_events } from "@/lib/domain/schema";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
+import { policy } from "@/config/policy";
 import { packageInventoryAnalyzerTask, type PackageInventoryInput } from "@/lib/ai-gateway/tasks/package-inventory-analyzer";
 import { corrections } from "./corrections";
 
@@ -18,6 +20,28 @@ function firstChars(db: Db, package_item_id: string, n: number): string {
     if (out.length >= n) break;
   }
   return out.slice(0, n);
+}
+
+/**
+ * Jev audit step 5. The inventory model can call a file "reference", and a reference file is left
+ * out of extraction (extract/context.ts). A file dropped by mistake loses its questions and dates
+ * without anyone seeing it, so the model's word alone isn't enough: Jev reads the same opening
+ * text, and the file is left out only when Jev agrees at or above the policy line. Without a read,
+ * the file stays in: reading a file too many costs a little text; missing one costs answers.
+ */
+export const REFERENCE_QUESTION: JudgeQuestion = {
+  kind: "noul",
+  id: "reference",
+  question:
+    "Is this file TSI's own earlier proposal or background reading, rather than part of the buyer's request that TSI must read or answer (instructions, questions, forms, pricing sheets, terms, addenda or attachments)?",
+};
+
+async function referenceAgreed(gateway: Pick<AiGateway, "judge">, filename: string, opening: string, opts: { rfp_id: string; correlation_id: string }): Promise<boolean> {
+  const p = await advisory(async () => {
+    const r = await gateway.judge({ filename, opening_text: opening }, [REFERENCE_QUESTION], { ...opts, cache: true, feature: "file_reference" });
+    return r.calibrated ? readNoul(r, "reference") : null;
+  });
+  return typeof p === "number" && p >= policy.decision.reference_file_accept.value;
 }
 
 export interface RunInventoryResult {
@@ -77,10 +101,19 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
     }
     // A field a person corrected keeps their value; the model still sets the rest.
     const kept = corrected.get(match.package_item_id)?.fields;
+    let version_status = modelItem.version_status;
+    let rationale = modelItem.rationale;
+    if (version_status === "reference" && !kept?.has("version_status")) {
+      const name = match.original_filename ?? match.normalized_display_name;
+      if (!(await referenceAgreed(gateway, name, firstChars(db, match.package_item_id, 1500), { rfp_id, correlation_id }))) {
+        version_status = "unknown";
+        rationale = `${rationale} Kept in extraction: Jev didn't confirm it is reference only.`;
+      }
+    }
     db.update(package_items)
       .set({
         ...(kept?.has("document_type") ? {} : { document_type: modelItem.document_type }),
-        ...(kept?.has("version_status") ? {} : { version_status: modelItem.version_status }),
+        ...(kept?.has("version_status") ? {} : { version_status }),
         ...(kept?.has("required_for_response") ? {} : { required_for_response: modelItem.required_for_response }),
         capture_completeness: modelItem.capture_completeness,
         ai_run_id: run.ai_run_id,
@@ -94,7 +127,7 @@ export async function runInventory(gateway: AiGateway, db: Db, rfp_id: string, c
         source_object_id: match.package_item_id,
         locator_type: "whole_document",
         locator_value: "whole document",
-        evidence_text: modelItem.rationale.slice(0, 600),
+        evidence_text: rationale.slice(0, 600),
         captured_by: "ingest.runInventory",
       })
       .run();

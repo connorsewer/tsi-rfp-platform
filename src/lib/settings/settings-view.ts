@@ -46,6 +46,7 @@ export interface JevView {
 export const JEV_FEATURE_LABEL: Record<string, string> = {
   intake_triage: "Intake labels",
   field_check: "RFP field read-back",
+  file_reference: "Reference files",
   gate_check: "Gate second opinion",
   bid_scores: "Bid scores",
   addendum_impact: "Addendum changes",

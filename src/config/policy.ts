@@ -49,6 +49,8 @@ export const policy = {
     gate_judge_accept: pending(0.8, "Nikki Parker", "Checked on 11 gates: clear reads 0.90 to 1.00; a bare SOC 2 requirement read 0.70 and was left to the assessor."),
     /** D-031. An extracted deadline, time zone, solicitation number or issuer is copied onto the RFP when Jev reads its source as supporting it at or above this. Was AUTO_COPY_MIN_CONFIDENCE in extract/metadata.ts. */
     field_copy_accept: pending(0.8, "Nikki Parker", "Set when the read-back was built (D-031); no labelled reads yet. Without a Jev read nothing is copied; a person confirms the field."),
+    /** Jev audit step 5. A file the inventory calls TSI's own earlier response or background reading is left out of extraction only when Jev agrees at or above this. */
+    reference_file_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Without a Jev read the file stays in extraction."),
     /** Hours from decision-package publication to a recorded bid decision. */
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
     /** Default cap on pre-decision work. Nikki authorizes per RFP. */

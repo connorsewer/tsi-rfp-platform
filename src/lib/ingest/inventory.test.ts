@@ -135,4 +135,50 @@ describe("runInventory", () => {
     expect(result.updated).toBe(0); // the only item is a reference item and was never sent to the model
     expect(result.ignored_filenames).toEqual([]);
   });
+
+  describe("a file the model calls reference (Jev audit step 5)", () => {
+    function referenceGateway(read: number | null): AiGateway {
+      return {
+        async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>): Promise<AiRunResult<TOutput>> {
+          const output = {
+            status: "ok" as const,
+            failure: null,
+            result: {
+              items: [{ original_filename: "Exhibit B.pdf", normalized_display_name: "Exhibit B", document_type: "reference", version_status: "reference" as const, required_for_response: false, capture_completeness: "full" as const, rationale: "looks like background" }],
+              suspected_missing: [],
+            },
+          };
+          return {
+            ai_run_id: "r",
+            output: output as unknown as TOutput,
+            provenance: { task_id: task.id, task_version: task.version, provider: "anthropic", model_id: "test", prompt_hash: "t", schema_version: "1.0.0", retrieval_snapshot_id: null, source_reference_ids: [], generated_at: new Date().toISOString(), human_confirmed: false },
+            usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 },
+          };
+        },
+        async judge() {
+          if (read === null) throw new Error("Jev unavailable");
+          return { adapter: "typesafe", calibrated: true, answers: [{ kind: "noul", id: "reference", probability: read }], usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: "j" };
+        },
+      };
+    }
+    async function statusAfter(read: number | null) {
+      const { db, rfp_id } = setup();
+      const item = db
+        .insert(package_items)
+        .values({ rfp_id, source_type: "portal_download", original_filename: "Exhibit B.pdf", normalized_display_name: "Exhibit B", captured_by: "tester", storage_reference: "x" })
+        .returning()
+        .get();
+      await runInventory(referenceGateway(read), db, rfp_id, "c");
+      return db.select().from(package_items).where(eq(package_items.package_item_id, item.package_item_id)).get()!.version_status;
+    }
+
+    it("leaves it out of extraction only when Jev agrees", async () => {
+      expect(await statusAfter(0.95)).toBe("reference");
+    });
+
+    it("keeps it in when Jev doesn't agree, or can't read it", async () => {
+      expect(await statusAfter(0.3)).toBe("unknown");
+      expect(await statusAfter(null)).toBe("unknown");
+    });
+  });
 });
