@@ -184,6 +184,7 @@ export const JUDGE_FEATURES = [
   "field_check",
   "file_reference",
   "contract_position",
+  "draft_read",
   "gate_check",
   "bid_scores",
   "addendum_impact",

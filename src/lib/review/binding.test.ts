@@ -5,7 +5,7 @@ import type { AiGateway, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { checkCitations } from "@/lib/draft/citation-check";
 import { answersInReview } from "@/lib/today/detail";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
-import { bindingCheck, bindingPromptHash, storedBinding } from "./binding";
+import { bindingCheck, bindingPromptHash, draftCheck, draftReadHash, storedBinding } from "./binding";
 import { editResponse, writeResponse } from "./states";
 
 const FEE = "State your contingency fee.";
@@ -170,3 +170,37 @@ describe("commits-TSI read (D-044)", () => {
     ]);
   });
 });
+
+describe("coverage and commits-TSI in one request (Jev audit step 6)", () => {
+  it("asks both questions at once and counts the request once", async () => {
+    const asked: string[][] = [];
+    const gateway: Pick<AiGateway, "judge"> = {
+      async judge(state, questions, opts) {
+        asked.push(questions.map((q) => q.id));
+        expect(opts.feature).toBe("draft_read");
+        return stub(0.8).judge(state, questions, opts);
+      },
+    };
+    const read = await draftCheck(gateway, FEE, "14.5% of amounts collected.", { rfp_id: null, correlation_id: "c" });
+    expect(asked).toEqual([["coverage", "binding"]]);
+    expect(read.coverage?.probability).toBe(0.8);
+    expect(read.binding?.probability).toBe(0.8);
+    expect(read.binding?.usage.input_tokens).toBe(0);
+    expect(await draftCheck({ judge: async () => Promise.reject(new Error("down")) }, FEE, "x", { rfp_id: null, correlation_id: "c" })).toEqual({ coverage: null, binding: null });
+  });
+
+  it("finds a joint read in the log, and still finds a read made before it", () => {
+    const db = openDb(":memory:");
+    db.insert(ai_runs)
+      .values({ correlation_id: "c", task_id: "JUDGE", task_version: "1.0.0", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: draftReadHash(FEE, "14.5%."), schema_version: "1", status: "ok", output: { answers: [{ kind: "noul", id: "coverage", probability: 0.9 }, { kind: "noul", id: "binding", probability: 0.91 }] } })
+      .run();
+    logRead(db, HISTORY, "Founded in 1964.", 0.1);
+    const found = storedBinding(db, [
+      { key: "fee", requirement: FEE, answer: "14.5%." },
+      { key: "history", requirement: HISTORY, answer: "Founded in 1964." },
+    ]);
+    expect(found.get("fee")).toBe(0.91);
+    expect(found.get("history")).toBe(0.1);
+  });
+});
+

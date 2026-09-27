@@ -37,6 +37,8 @@ export const CASE_RULES: CaseRule[] = [
   { feature: "stale_read", answer: "stale", line: "drafting.stale_read_accept", option: "likely_stale" },
   { feature: "library_stale", answer: "stale", line: "drafting.stale_read_accept", option: "likely_stale" },
   { feature: "binding", answer: "binding", line: "drafting.binding_accept" },
+  { feature: "draft_read", answer: "coverage", line: "drafting.requirement_coverage_min" },
+  { feature: "draft_read", answer: "binding", line: "drafting.binding_accept" },
   { feature: "expert_reply", answer: "answers", line: "sme.reply_answers_min" },
   { feature: "expert_reply", answer: "contradicts", line: "sme.reply_contradicts_accept" },
   { feature: "subject_route", answer: "q*", line: "sme.subject_judge_accept", option: "chosen" },

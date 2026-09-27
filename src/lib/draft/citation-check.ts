@@ -3,10 +3,9 @@ import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { requirements, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { mapLimit } from "@/lib/concurrency";
-import { bindingCheck } from "@/lib/review/binding";
+import { draftCheck } from "@/lib/review/binding";
 import { policy } from "@/config/policy";
 import { REVIEWS, routingFor } from "./confidence";
-import { coverageCheck } from "./coverage";
 import { staleCheck } from "./freshness";
 import { frozenSourcesFor } from "./sources";
 import { readChoice } from "@/lib/ai-gateway/judge-read";
@@ -124,7 +123,7 @@ export async function checkCitations(
 
   type Read = { sentence: string; source_id: string; verdict: GovernanceFlag["verdict"]; flag: GovernanceFlag };
   // The pairs and the coverage read are independent judge calls, so they run side by side.
-  const [reads, coverage, stale, binding] = await Promise.all([
+  const [reads, { coverage, binding }, stale] = await Promise.all([
     mapLimit(pairs, JUDGE_CONCURRENCY, async ({ sentence, source_id, text, overlap }): Promise<Read> => {
       const where = titleById.get(source_id) ?? source_id;
       const quote = bestPassage(sentence, text, 240).text.trim();
@@ -155,10 +154,9 @@ export async function checkCitations(
         },
       };
     }),
-    requirement ? coverageCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
+    // D-044 and Jev audit step 6: coverage and commits-TSI in one request, so the review queue can order by it.
+    requirement ? draftCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve({ coverage: null, binding: null }),
     staleCheck(db, gateway, [...new Set(pairs.map((p) => p.source_id))].flatMap((id) => (sliceById.has(id) ? [{ source_id: id, text: sliceById.get(id)! }] : [])), opts),
-    // D-044: read here so the review queue can order by it without a call of its own.
-    requirement ? bindingCheck(gateway, requirement.text, item.response_text, opts) : Promise.resolve(null),
   ]);
 
   // One verdict per sentence: a source that contradicts it wins over one that supports it, so a
@@ -205,7 +203,7 @@ export async function checkCitations(
     claims.push({ claim_text: sentence, source_ids: [], support_class: "unsupported" });
   }
   if (coverage) add(coverage.usage);
-  if (binding) add(binding.usage);
+  if (binding && !coverage) add(binding.usage);
   for (const usage of stale.usages) add(usage);
   // D-034: a source Jev reads as stale gets an amber flag naming it, and lowers freshness below.
   for (const read of stale.stale) {

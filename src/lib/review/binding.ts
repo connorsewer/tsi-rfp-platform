@@ -5,6 +5,7 @@ import { currentJevModel, judgePromptHash } from "@/lib/ai-gateway/judge";
 import { ai_runs } from "@/lib/domain/schema";
 import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
+import { COVERAGE_JUDGE_QUESTION, type CoverageRead } from "@/lib/draft/coverage";
 
 /**
  * D-044. Jev reads whether a draft commits TSI to something the buyer could hold it to, so
@@ -39,6 +40,37 @@ export interface BindingRead {
   usage: TokenUsage;
 }
 
+/**
+ * Jev audit step 6. Coverage and commits-TSI read the same requirement and draft, so they are one
+ * request with two questions. Measured before switching (12 requirement and draft pairs, live Jev):
+ * each answer read together landed within 0.06 of its read alone, most within 0.02. The draft is
+ * clipped at 12,000 characters for both, far inside Jev's context.
+ */
+export const DRAFT_QUESTIONS: JudgeQuestion[] = [COVERAGE_JUDGE_QUESTION, BINDING_QUESTION];
+const DRAFT_CHARS = 12_000;
+const draftState = (requirement: string, answer: string) => ({ requirement, draft: plainText(answer).slice(0, DRAFT_CHARS) });
+/** The `prompt_hash` the joint read of this pair is logged under. */
+export const draftReadHash = (requirement: string, answer: string) => judgePromptHash(draftState(requirement, answer), DRAFT_QUESTIONS);
+
+export interface DraftRead {
+  coverage: CoverageRead | null;
+  binding: BindingRead | null;
+}
+
+/** One request for both reads. Advisory: when the judge is unavailable neither read exists. */
+export async function draftCheck(gateway: Pick<AiGateway, "judge">, requirement: string, answer: string, opts: { rfp_id: string | null; correlation_id: string }): Promise<DraftRead> {
+  const result = await advisory(() => gateway.judge(draftState(requirement, answer), DRAFT_QUESTIONS, { ...opts, cache: true, feature: "draft_read" }));
+  if (!result) return { coverage: null, binding: null };
+  const read = (id: string, usage: TokenUsage) => {
+    const probability = readNoul(result, id);
+    return probability === null ? null : { probability, calibrated: result.calibrated, usage };
+  };
+  // The request's usage is counted once, on the coverage read.
+  const none = { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 };
+  const coverage = read("coverage", result.usage);
+  return { coverage, binding: read("binding", coverage ? none : result.usage) };
+}
+
 /** Advisory: when the judge is unavailable there is no read and the answer keeps its place. */
 export async function bindingCheck(
   gateway: Pick<AiGateway, "judge">,
@@ -62,8 +94,10 @@ export async function bindingCheck(
  * restored version) keep their read, because it is theirs.
  */
 export function storedBinding(db: Db, entries: Array<{ key: string; requirement: string; answer: string }>): Map<string, number> {
-  const hashes = entries.map((e) => bindingPromptHash(e.requirement, e.answer));
-  const all = [...new Set(hashes)];
+  // Jev audit step 6: the joint read first; a read made before it (binding alone) still counts.
+  const joint = entries.map((e) => draftReadHash(e.requirement, e.answer));
+  const alone = entries.map((e) => bindingPromptHash(e.requirement, e.answer));
+  const all = [...new Set([...joint, ...alone])];
   const out = new Map<string, number>();
   if (!all.length) return out;
   const found = new Map<string, number>();
@@ -81,7 +115,8 @@ export function storedBinding(db: Db, entries: Array<{ key: string; requirement:
     if (read?.kind === "noul" && typeof read.probability === "number") found.set(row.hash, read.probability);
   }
   entries.forEach((e, i) => {
-    if (found.has(hashes[i])) out.set(e.key, found.get(hashes[i])!);
+    const p = found.get(joint[i]) ?? found.get(alone[i]);
+    if (p !== undefined) out.set(e.key, p);
   });
   return out;
 }
