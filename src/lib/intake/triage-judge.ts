@@ -50,6 +50,22 @@ const RFX: Record<Rfx, string> = {
   other: "another kind of request, such as a vendor or security questionnaire",
   unknown: "cannot tell",
 };
+/**
+ * Jev audit step 9. Whether the notice is new work, an addendum to a solicitation already issued,
+ * or the buyer's decision on one. A word list used to decide it, and "questions and answers are due
+ * October 10" in a new RFP read as an addendum. Checked live on 12 notices: every one read the
+ * right kind at 0.89 to 1.00, including two new RFPs that mention a Q&A, a "responses to vendor
+ * questions" sheet and a "successful proposer" letter the word list missed. Asked beside the
+ * other labels, it moved them at most 0.05 on four notices.
+ */
+export const NOTICE_KINDS = {
+  new_request: "a new solicitation, request for work or sources sought notice, even one that mentions questions, answers or a future amendment",
+  addendum: "changes, answers or clarifications to a solicitation already issued: an addendum, amendment, Q&A sheet or bulletin",
+  award_notice: "the buyer's decision on a solicitation already answered: an award, intent to award, regret or debrief notice",
+  other: "anything else, such as a newsletter, a registration reminder or a vendor questionnaire",
+} as const;
+export type NoticeKind = keyof typeof NOTICE_KINDS;
+
 const URGENCY: Record<Urgency, string> = {
   urgent: "due within 7 days",
   high: "due in 8 to 14 days",
@@ -77,6 +93,7 @@ function questions(today: string, askUrgency = true): JudgeQuestion[] {
     { kind: "choice", id: "lob", question: "Which TSI line of business would respond to it?", options: Object.keys(LOB), descriptions: LOB },
     { kind: "noul", id: "canada", question: "Is the buyer in Canada?" },
     { kind: "choice", id: "rfx", question: "What kind of request is it?", options: Object.keys(RFX), descriptions: RFX },
+    { kind: "choice", id: "kind", question: "What is this notice?", options: Object.keys(NOTICE_KINDS), descriptions: NOTICE_KINDS },
     ...(askUrgency ? [{ kind: "choice" as const, id: "urgency", question: `How urgent is the response, given today is ${today}?`, options: Object.keys(URGENCY), descriptions: URGENCY }] : []),
   ];
 }
@@ -93,6 +110,8 @@ export interface TriageRead {
   canada: number | null;
   rfx_type: LabelRead<Rfx> | null;
   urgency: LabelRead<Urgency> | null;
+  /** Jev audit step 9. Absent on reads made before it. */
+  notice_kind?: LabelRead<NoticeKind> | null;
   calibrated: boolean;
   /** Audit H12: the notice carried a line addressed to AI readers, taken out before the read. */
   planted?: boolean;
@@ -121,6 +140,7 @@ export async function triageRead(
       canada: readNoul(result, "canada"),
       rfx_type: choiceOf<Rfx>("rfx", Object.keys(RFX)),
       urgency: counted ? { label: counted, probability: 1 } : choiceOf<Urgency>("urgency", Object.keys(URGENCY)),
+      notice_kind: choiceOf<NoticeKind>("kind", Object.keys(NOTICE_KINDS)),
       calibrated: result.calibrated,
       ...(result.planted_removed ? { planted: true } : {}),
     };

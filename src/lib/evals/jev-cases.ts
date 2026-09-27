@@ -33,6 +33,7 @@ interface CaseRule {
 export const CASE_RULES: CaseRule[] = [
   { feature: "intake_triage", answer: "fit", line: "intake.triage_accept", option: "chosen" },
   { feature: "intake_triage", answer: "lob", line: "intake.triage_accept", option: "chosen" },
+  { feature: "intake_triage", answer: "kind", line: "intake.triage_accept", option: "chosen" },
   { feature: "gate_check", answer: "gate", line: "decision.gate_judge_accept", option: "chosen" },
   { feature: "loss_themes", answer: "*", line: "decision.loss_theme_accept" },
   { feature: "coverage", answer: "coverage", line: "drafting.requirement_coverage_min" },
