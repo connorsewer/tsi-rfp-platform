@@ -2,6 +2,8 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import type { IntakeClassificationOutputT } from "@/lib/ai-gateway/tasks/intake-classifier";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
+import { dueFrom } from "./prefill";
+import { daysLeft, endOfDayIn } from "@/lib/time/zone";
 
 /**
  * D-035. Jev reads the labels of an inbound notice (does TSI do this work, which line of
@@ -56,13 +58,26 @@ const URGENCY: Record<Urgency, string> = {
   unknown: "no date given",
 };
 
-function questions(today: string): JudgeQuestion[] {
+/**
+ * Jev audit step 8. Counting days to a date is one of Jev's known weak spots, and the notice's
+ * own due date is already read in code (prefill's `dueFrom`), so urgency comes from that date
+ * when the notice names one. Jev is asked only when it names none. Past due reads as urgent.
+ */
+export function urgencyFromDue(notice: string, today: Date): Urgency | null {
+  const due = dueFrom(notice, today);
+  if (!due) return null;
+  const days = daysLeft(endOfDayIn(due.day), today);
+  if (days === null) return null;
+  return days <= 7 ? "urgent" : days <= 14 ? "high" : "normal";
+}
+
+function questions(today: string, askUrgency = true): JudgeQuestion[] {
   return [
     { kind: "choice", id: "fit", question: "Is this inbound notice a potential fit for TSI?", options: Object.keys(FIT), descriptions: FIT },
     { kind: "choice", id: "lob", question: "Which TSI line of business would respond to it?", options: Object.keys(LOB), descriptions: LOB },
     { kind: "noul", id: "canada", question: "Is the buyer in Canada?" },
     { kind: "choice", id: "rfx", question: "What kind of request is it?", options: Object.keys(RFX), descriptions: RFX },
-    { kind: "choice", id: "urgency", question: `How urgent is the response, given today is ${today}?`, options: Object.keys(URGENCY), descriptions: URGENCY },
+    ...(askUrgency ? [{ kind: "choice" as const, id: "urgency", question: `How urgent is the response, given today is ${today}?`, options: Object.keys(URGENCY), descriptions: URGENCY }] : []),
   ];
 }
 
@@ -88,9 +103,11 @@ export async function triageRead(
   notice: string,
   opts: { correlation_id: string; today?: Date },
 ): Promise<TriageRead | null> {
-  const today = (opts.today ?? new Date()).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const now = opts.today ?? new Date();
+  const today = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const counted = urgencyFromDue(notice, now);
   try {
-    const result = await gateway.judge({ notice }, questions(today), { rfp_id: null, correlation_id: opts.correlation_id, feature: "intake_triage" });
+    const result = await gateway.judge({ notice }, questions(today, counted === null), { rfp_id: null, correlation_id: opts.correlation_id, feature: "intake_triage" });
     const choiceOf = <T extends string>(id: string, allowed: readonly string[]): LabelRead<T> | null => {
       const a = readChoice(result, id);
       return a && allowed.includes(a.choice) ? { label: a.choice as T, probability: a.probability } : null;
@@ -103,7 +120,7 @@ export async function triageRead(
       line_of_business: choiceOf<LineOfBusiness>("lob", LINE_OF_BUSINESS),
       canada: readNoul(result, "canada"),
       rfx_type: choiceOf<Rfx>("rfx", Object.keys(RFX)),
-      urgency: choiceOf<Urgency>("urgency", Object.keys(URGENCY)),
+      urgency: counted ? { label: counted, probability: 1 } : choiceOf<Urgency>("urgency", Object.keys(URGENCY)),
       calibrated: result.calibrated,
       ...(result.planted_removed ? { planted: true } : {}),
     };

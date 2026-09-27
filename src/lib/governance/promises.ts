@@ -19,6 +19,20 @@ export interface PromiseSource {
 
 export const PROMISE_QUESTION = "Does the cited source text support this commitment as stated, without extending it?";
 
+/**
+ * Jev audit step 8. What yes and no mean, written out. Measured on 12 commitments against one
+ * source (live Jev, 2026-09-27): without them, "TSI will answer calls in 42 seconds on average"
+ * read 0.87 against a source saying it did so in 2024, a past result turned into a promise; with
+ * them it reads 0.56. Commitments the source does state read 0.78 to 0.95; ones that go further
+ * 0.01 to 0.56. Splitting it into "the source states it" and "the draft goes further" separated
+ * them less well, so it stays one question.
+ */
+export const PROMISE_CRITERIA = {
+  true: "The source states this commitment, or something at least as strong, for the same scope, number and time",
+  false:
+    "The commitment promises more than the source states (a shorter time, a bigger number, a wider scope, 'every' or 'all' where the source is narrower, a past result stated as a future promise), or the source doesn't mention it",
+};
+
 /** A sentence that binds TSI to a future act, a number, or an absolute. */
 const COMMITMENT = /\b(will|shall|guarantees?|guaranteed|guarantee|ensures?|ensure|commits?|committed|always|never|100%|within \d+ (?:business )?days?)\b/i;
 
@@ -66,7 +80,7 @@ export async function promiseCheck(
   if (sentences.length === 0) return result;
 
   const sourceText = sources.map((s) => `${s.title}\n${s.text}`).join("\n\n").slice(0, 8_000);
-  const question: JudgeQuestion = { kind: "noul", id: "promise", question: PROMISE_QUESTION };
+  const question: JudgeQuestion = { kind: "noul", id: "promise", question: PROMISE_QUESTION, criteria: PROMISE_CRITERIA };
 
   // Sentences are independent reads, so up to four go to the judge at once; flags keep sentence order.
   const flags = await mapLimit(sentences, 4, async (sentence): Promise<GovernanceFlag | null> => {
