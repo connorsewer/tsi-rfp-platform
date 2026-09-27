@@ -81,19 +81,26 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
   let gates_written = 0;
 
   const seen = new Set<string>();
-  const toWrite = run.output.result.gates.filter((gate) => {
+  const assessed = run.output.result.gates.filter((gate) => {
     if (!known.has(gate.requirement_id) || seen.has(gate.requirement_id)) return false; // invented or repeated ids are dropped
     seen.add(gate.requirement_id);
-    return !(gate.confidence < 0.5 && gate.system_classification === "unresolved"); // a shrug is not a gate
+    return true;
   });
   // D-038: Jev's second opinion on each gate, against the same registered facts.
   const reads = await judgeGates(
     gateway,
-    toWrite.map((g) => ({ requirement_id: g.requirement_id, text: known.get(g.requirement_id)!.requirement_text })),
+    assessed.map((g) => ({ requirement_id: g.requirement_id, text: known.get(g.requirement_id)!.requirement_text })),
     registryFacts(db).map((f) => f.text),
     { rfp_id, correlation_id },
   );
   const accept = policy.decision.gate_judge_accept.value;
+  // A shrug is not a gate, unless Jev reads the facts as settling it: then a person sees it.
+  // Jev audit step 5: before, the assessor's own low confidence dropped it before Jev read it.
+  const toWrite = assessed.filter((gate) => {
+    if (!(gate.confidence < 0.5 && gate.system_classification === "unresolved")) return true;
+    const read = reads.get(gate.requirement_id);
+    return !!read && !read.planted && read.choice !== "not_evidenced" && read.probability >= accept;
+  });
 
   for (const assessed of toWrite) {
     const gate = { ...assessed, ...applyGateRead(assessed, reads.get(assessed.requirement_id), accept) };
