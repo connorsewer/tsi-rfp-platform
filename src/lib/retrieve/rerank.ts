@@ -107,6 +107,7 @@ export async function rerankWithJudge(
       correlation_id: opts.correlation_id,
       // The same question over the same candidates reads the same: a repeat (a page refresh, a redraft) costs nothing.
       cache: true,
+      feature: "rerank",
     });
     scores = new Map(candidates.flatMap((c) => {
       const score = readScore(result, c.candidate);

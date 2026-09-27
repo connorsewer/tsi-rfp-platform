@@ -157,7 +157,7 @@ export async function generateDecisionPackage(
   let judge_blocked_reason: string | null = null;
   let judge_cost = 0;
   try {
-    const judged = await gateway.judge(judgeState(inputs), dimensionQuestions(), { rfp_id, correlation_id });
+    const judged = await gateway.judge(judgeState(inputs), dimensionQuestions(), { rfp_id, correlation_id, feature: "bid_scores" });
     judge_adapter = judged.adapter;
     judge_cost = judged.usage.cost_usd ?? 0;
     for (const answer of judged.answers) {

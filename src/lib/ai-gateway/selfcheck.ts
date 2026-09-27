@@ -89,7 +89,7 @@ async function main() {
 
   console.log("\n=== judge: llm-fallback adapter ===");
   try {
-    const fallbackResult = await judge(CLAIM_FIXTURE, CLAIM_QUESTIONS, { rfp_id: null, correlation_id: "selfcheck-ai-gateway", adapter: "llm-fallback" }, db);
+    const fallbackResult = await judge(CLAIM_FIXTURE, CLAIM_QUESTIONS, { rfp_id: null, correlation_id: "selfcheck-ai-gateway", adapter: "llm-fallback", feature: "selfcheck" }, db);
     console.log("Answers:", JSON.stringify(fallbackResult.answers), "calibrated:", fallbackResult.calibrated);
     totalCost += fallbackResult.usage.cost_usd ?? 0;
   } catch (err) {
@@ -102,7 +102,7 @@ async function main() {
     console.log("Skipped: TYPESAFE_API_KEY not set in this environment.");
   } else {
     try {
-      const typesafeResult = await judge(CLAIM_FIXTURE, CLAIM_QUESTIONS, { rfp_id: null, correlation_id: "selfcheck-ai-gateway", adapter: "typesafe" }, db);
+      const typesafeResult = await judge(CLAIM_FIXTURE, CLAIM_QUESTIONS, { rfp_id: null, correlation_id: "selfcheck-ai-gateway", adapter: "typesafe", feature: "selfcheck" }, db);
       console.log("Answers:", JSON.stringify(typesafeResult.answers), "calibrated:", typesafeResult.calibrated);
       totalCost += typesafeResult.usage.cost_usd ?? 0;
     } catch (err) {

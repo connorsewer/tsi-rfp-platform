@@ -103,13 +103,21 @@ describe("extractMetadata", () => {
     expect(result.copied_to_rfp).toEqual([]);
   });
 
-  it("copies to the RFP row only when status is found and confidence is at least 0.8", async () => {
+  it("copies to the RFP row only when status is found and Jev's read-back is at least 0.8", async () => {
     const { db, rfp_id, package_item_id } = setup();
-    const gateway = scripted(db, [
-      field({ field_name: "submission_deadline", normalized_value: "2026-10-14T20:00:00Z", status: "found", confidence: 0.8, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
-      field({ field_name: "submission_timezone", normalized_value: "America/Regina", status: "found", confidence: 0.9 }),
-      field({ field_name: "solicitation_number", normalized_value: "RFP-26-26", status: "found", confidence: 0.79 }),
-    ]);
+    const supports = (claim: string) => (claim.includes("RFP-26-26") ? 0.79 : claim.includes("Regina") ? 0.9 : 0.8);
+    const gateway = scripted(
+      db,
+      [
+        field({ field_name: "submission_deadline", normalized_value: "2026-10-14T20:00:00Z", status: "found", confidence: 0.95, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
+        field({ field_name: "submission_timezone", normalized_value: "America/Regina", status: "found", confidence: 0.95, citations: [cite(package_item_id, "page 3", "Regina time")] }),
+        field({ field_name: "solicitation_number", normalized_value: "RFP-26-26", status: "found", confidence: 0.95, citations: [cite(package_item_id, "page 3", "RFP-26-26")] }),
+      ],
+      (state) => {
+        const p = supports(String(state.claim));
+        return { supports: p, contradicts: 0, says_nothing: 1 - p };
+      },
+    );
 
     await extractMetadata(db, gateway, rfp_id, "c1");
 
@@ -117,6 +125,14 @@ describe("extractMetadata", () => {
     expect(rfp.submission_deadline).toBe("2026-10-14T20:00:00.000Z");
     expect(rfp.submission_timezone).toBe("America/Regina");
     expect(rfp.solicitation_number).toBeNull(); // 0.79 is below the bar
+  });
+
+  it("never copies onto the RFP without a Jev read, however sure the extractor is (Jev audit)", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [field({ field_name: "submission_deadline", normalized_value: "2026-10-14T20:00:00Z", status: "found", confidence: 0.99, citations: [cite(package_item_id, "page 3", "Closing 14 October")] })]);
+    const result = await extractMetadata(db, gateway, rfp_id, "c1");
+    expect(result.copied_to_rfp).toEqual([]);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBeNull();
   });
 
   it("leaves a non-empty issuer alone and never writes human_confirmed", async () => {
@@ -289,20 +305,29 @@ describe("field check (D-031)", () => {
 });
 
 describe("deadline zones (D-052)", () => {
+  // Jev reads every cited value back as supported, so only the zone logic is under test.
+  const readBack = () => ({ supports: 0.95, contradicts: 0, says_nothing: 0.05 });
+
   it("reads a zone-less deadline on the RFP's clock, using the zone the same run found", async () => {
-    const { db, rfp_id } = setup();
-    const gateway = scripted(db, [
-      field({ field_name: "submission_deadline", normalized_value: "2026-10-14 14:00", status: "found", confidence: 0.9 }),
-      field({ field_name: "submission_timezone", normalized_value: "Central Time", status: "found", confidence: 0.9 }),
-    ]);
+    const { db, rfp_id, package_item_id } = setup();
+    const at = [cite(package_item_id, "page 3", "Closing date 14 October 2026")];
+    const gateway = scripted(
+      db,
+      [
+        field({ field_name: "submission_deadline", normalized_value: "2026-10-14 14:00", status: "found", confidence: 0.9, citations: at }),
+        field({ field_name: "submission_timezone", normalized_value: "Central Time", status: "found", confidence: 0.9, citations: at }),
+      ],
+      readBack,
+    );
     await extractMetadata(db, gateway, rfp_id, "c1");
     const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
     expect(rfp.submission_deadline).toBe("2026-10-14T19:00:00.000Z");
   });
 
   it("reads it on TSI's clock when no zone is known, and again when a person names the zone", async () => {
-    const { db, rfp_id } = setup();
-    await extractMetadata(db, scripted(db, [field({ field_name: "submission_deadline", normalized_value: "2026-10-14T14:00", status: "found", confidence: 0.9 }), field({ field_name: "submission_timezone", normalized_value: null, status: "not_found", confidence: 0.2 })]), rfp_id, "c1");
+    const { db, rfp_id, package_item_id } = setup();
+    const at = [cite(package_item_id, "page 3", "Closing date 14 October 2026")];
+    await extractMetadata(db, scripted(db, [field({ field_name: "submission_deadline", normalized_value: "2026-10-14T14:00", status: "found", confidence: 0.9, citations: at }), field({ field_name: "submission_timezone", normalized_value: null, status: "not_found", confidence: 0.2 })], readBack), rfp_id, "c1");
     const read = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
     expect(read().submission_deadline).toBe("2026-10-14T18:00:00.000Z");
 

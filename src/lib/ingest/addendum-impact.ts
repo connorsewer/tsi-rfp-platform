@@ -1,3 +1,4 @@
+import { policy } from "@/config/policy";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -123,8 +124,6 @@ export const ADDENDUM_QUESTION: JudgeQuestion = {
   id: "changes",
   question: "Does this addendum passage change, clarify or add to what the question asks, or how it must be answered?",
 };
-/** Jev's read at or above which an unnamed question counts as changed. */
-export const ADDENDUM_CHANGES_ACCEPT = 0.7;
 const CANDIDATE_OVERLAP = 0.5;
 const MAX_CANDIDATES = 30;
 const PASSAGE_CHARS = 700;
@@ -175,7 +174,9 @@ export async function readAddendumChanges(db: Db, gateway: Pick<AiGateway, "judg
     const todo = addendumCandidates(text, reqs, namedIn(text, reqs)).filter((c) => !storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]));
     await mapLimit(todo, 4, async (c) => {
       try {
-        await gateway.judge(c.state, [ADDENDUM_QUESTION], { rfp_id, correlation_id, cache: true });
+        // Jev audit: only Jev reads are ever shown (impactOf reads stored Jev reads), so the paid
+        // stand-in is never asked; without a Jev key the read fails here and nothing is spent.
+        await gateway.judge(c.state, [ADDENDUM_QUESTION], { rfp_id, correlation_id, cache: true, adapter: "typesafe", feature: "addendum_impact" });
         read++;
       } catch {
         // A failed read leaves the question to the label match and the person reading the file.
@@ -213,7 +214,7 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
   for (const c of addendumCandidates(text, reqs, named)) {
     const stored = storedJudgeRead(db, c.state, [ADDENDUM_QUESTION]);
     const p = stored ? readNoul(stored, ADDENDUM_QUESTION.id) : null;
-    if (p === null || p < ADDENDUM_CHANGES_ACCEPT) continue;
+    if (p === null || p < policy.drafting.addendum_change_accept.value) continue;
     const r = byId.get(c.requirement_id)!;
     const found = latest.get(r.requirement_id);
     const a = found && found.status !== "not_started" ? found : undefined;

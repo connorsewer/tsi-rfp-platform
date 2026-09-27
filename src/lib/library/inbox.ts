@@ -1,3 +1,4 @@
+import { policy } from "@/config/policy";
 import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
@@ -7,10 +8,10 @@ import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { domainTagsFor } from "@/lib/retrieve/domains";
-import { FOLD_JEV, FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
+import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, qualityFlags, shingles, type RefineState } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
-import type { JudgeResult } from "@/lib/ai-gateway/contracts";
+import type { JudgeFeature, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { searchContent } from "@/lib/retrieve/search";
 import { rawClient } from "@/lib/retrieve/fts";
@@ -310,7 +311,7 @@ export function libraryInbox(db: Db): Inbox {
       continue;
     }
     // In the middle band Jev's read, when there is one, says whether it is the same answer (L-19).
-    const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= FOLD_JEV);
+    const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
     if (match?.same === null) unread++;
     open.push({
       id: raw.id,
@@ -339,7 +340,7 @@ export function libraryInbox(db: Db): Inbox {
 /** At most this many close matches are read in one go (Jev only). */
 export const INBOX_READ_CAP = 100;
 
-export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<typeof interchangeableQuestion>[], opts: { rfp_id: null; correlation_id: string; cache: true }) => Promise<JudgeResult>;
+export type InboxJudge = (state: Record<string, unknown>, questions: ReturnType<typeof interchangeableQuestion>[], opts: { rfp_id: null; correlation_id: string; cache: true; feature?: JudgeFeature }) => Promise<JudgeResult>;
 
 /**
  * Audit L-19. Jev reads each close match in the middle band once (stored, so a read is never
@@ -360,7 +361,7 @@ export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id
     while (next < slice.length) {
       const { raw, match } = slice[next++];
       try {
-        const r = await judge(pairState(match!, raw), [interchangeableQuestion()], { rfp_id: null, correlation_id, cache: true });
+        const r = await judge(pairState(match!, raw), [interchangeableQuestion()], { rfp_id: null, correlation_id, cache: true, feature: "library_inbox" });
         if (readNoul(r, "interchangeable") === null) failed++;
         else read++;
       } catch {

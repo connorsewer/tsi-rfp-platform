@@ -23,14 +23,14 @@ export async function readStaleness(
   db: Db,
   gateway: Pick<AiGateway, "judge">,
   sources: Array<{ source_id: string; text: string }>,
-  opts: Pick<JudgeOptions, "rfp_id" | "correlation_id">,
+  opts: Pick<JudgeOptions, "rfp_id" | "correlation_id" | "feature">,
   now = new Date(),
 ): Promise<{ reads: StaleRead[]; usages: TokenUsage[] }> {
   const question = staleQuestion(now);
   const usages: TokenUsage[] = [];
   const reads = await mapLimit(sources, 4, async ({ source_id, text }): Promise<StaleRead | null> => {
     try {
-      const result = await gateway.judge({ text }, [question], { ...opts, cache: true });
+      const result = await gateway.judge({ text }, [question], { ...opts, cache: true, feature: opts.feature ?? "stale_read" });
       if (!result.cached) usages.push(result.usage);
       const answer = readChoice(result, "stale");
       if (!answer) return null;

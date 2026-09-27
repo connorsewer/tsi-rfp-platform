@@ -116,7 +116,7 @@ export async function runCleanup(db: Db, deps: CleanupDeps, correlation_id: stri
   if (todo.length) {
     say("Reading flagged entries again for out-of-date dates");
     const judgeFor = deps.enrich.judge;
-    const r = await readStaleness(db, { judge: (s, q, o) => judgeFor(s, q, { ...o, rfp_id: null }, db) }, todo.map((t) => ({ source_id: t.content_item_id, text: staleText(t.title, t.content_text_or_reference) })), { rfp_id: null, correlation_id });
+    const r = await readStaleness(db, { judge: (s, q, o) => judgeFor(s, q, { ...o, rfp_id: null }, db) }, todo.map((t) => ({ source_id: t.content_item_id, text: staleText(t.title, t.content_text_or_reference) })), { rfp_id: null, correlation_id, feature: "library_stale" });
     reread = r.reads.length;
   }
   const spend = tagged.spend_usd ? ` (${tagged.spend_usd < 0.01 ? "under $0.01" : usd(tagged.spend_usd)})` : "";

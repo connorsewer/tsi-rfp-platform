@@ -175,9 +175,46 @@ export interface JudgeResult {
   planted_removed?: number;
 }
 
+/**
+ * Jev audit (2026-09-27). Which feature asked, logged on every read so the day's reads can be told
+ * apart. Library batch work draws only on the part of the daily limit not kept for live RFP work.
+ */
+export const JUDGE_FEATURES = [
+  "intake_triage",
+  "field_check",
+  "gate_check",
+  "bid_scores",
+  "addendum_impact",
+  "rerank",
+  "subject_route",
+  "reworded",
+  "citation",
+  "coverage",
+  "stale_read",
+  "binding",
+  "promise",
+  "number_check",
+  "expert_reply",
+  "loss_themes",
+  "library_tagging",
+  "library_stale",
+  "library_refine",
+  "library_families",
+  "library_inbox",
+  "library_facts",
+  "eval",
+  "selfcheck",
+] as const;
+export type JudgeFeature = (typeof JUDGE_FEATURES)[number];
+
+/** Library cleanup and scripts: they stop when only the live-work reserve of the day's reads is left. */
+export const BATCH_JUDGE_FEATURES: ReadonlySet<JudgeFeature> = new Set(["library_tagging", "library_stale", "library_refine", "library_families", "library_facts", "eval"]);
+
 export interface JudgeOptions {
   rfp_id: string | null;
   correlation_id: string;
+  /** Jev audit. The feature that asked; logged on the read and used for the live-work reserve. */
+  feature?: JudgeFeature;
   /** Force an adapter (tests, the spike). Default: typesafe when a key exists. */
   adapter?: (typeof JUDGE_ADAPTER)[number];
   /**

@@ -1,3 +1,4 @@
+import { policy } from "@/config/policy";
 import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
@@ -29,8 +30,6 @@ import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
  */
 
 export const REWORDED_KIND = "reworded_questions";
-/** The judge's probability of "same question" that links a pair. */
-export const SAME_ASK = 0.8;
 /** With no judge's read, word overlap this high links on its own. */
 export const WORDS_ALONE = 0.75;
 /** A pair is worth a judge's read from this much word overlap… */
@@ -253,16 +252,19 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
 
   const question = sameAsk();
   const unread = [...candidates].filter(([key]) => verdicts[key] === undefined);
+  // Jev audit: a read from the stand-in (no Jev key) links for this pass but isn't kept, so it
+  // can't outlive the key being added.
+  const estimated: Record<string, number> = {};
   for (const [key, [a, b]] of unread) {
     if (report.judged >= MAX_JUDGE) {
       report.stopped = "cap";
       break;
     }
     try {
-      const r = await gateway.judge({ question_a: plainText(a.text).slice(0, 1_200), question_b: plainText(b.text).slice(0, 1_200) }, [question], { rfp_id, correlation_id, cache: true });
+      const r = await gateway.judge({ question_a: plainText(a.text).slice(0, 1_200), question_b: plainText(b.text).slice(0, 1_200) }, [question], { rfp_id, correlation_id, cache: true, feature: "reworded" });
       const p = readNoul(r, question.id);
       if (p === null) throw new Error("The judge returned no probability.");
-      verdicts[key] = Math.round(p * 1000) / 1000;
+      (r.calibrated ? verdicts : estimated)[key] = Math.round(p * 1000) / 1000;
       report.judged++;
     } catch (err) {
       report.stopped = `no judge: ${err instanceof Error ? err.message : String(err)}`;
@@ -271,8 +273,8 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
   }
 
   const links: Link[] = [...candidates]
-    .filter(([key]) => (verdicts[key] ?? 0) >= SAME_ASK)
-    .map(([key, [a, b]]) => ({ a: a.requirement_id, b: b.requirement_id, p: verdicts[key], via: "judge" as const }));
+    .filter(([key]) => (verdicts[key] ?? estimated[key] ?? 0) >= policy.drafting.reworded_accept.value)
+    .map(([key, [a, b]]) => ({ a: a.requirement_id, b: b.requirement_id, p: verdicts[key] ?? estimated[key], via: "judge" as const }));
   report.links = links.length;
   // A pass cut short keeps its reads but is not the answer for these questions: the next one goes on.
   store(db, rfp_id, { hash: report.stopped ? `partial:${hash}` : hash, links, verdicts }, `${links.length} reworded ${links.length === 1 ? "pair" : "pairs"}`);

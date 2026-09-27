@@ -50,7 +50,7 @@ async function main() {
     db,
     { judge: (state, questions, opts) => judge(state, questions, opts, db) },
     todo.map((r) => ({ source_id: r.content_item_id, text: staleText(r.title, r.content_text_or_reference) })),
-    { rfp_id: null, correlation_id },
+    { rfp_id: null, correlation_id, feature: "library_stale" },
   );
   const now = new Map(db.select().from(content_items).all().map((r) => [r.content_item_id, r] as const));
   const still = todo.filter((r) => stalenessOf(now.get(r.content_item_id)!)?.stale).length;

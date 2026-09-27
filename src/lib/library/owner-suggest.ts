@@ -1,9 +1,9 @@
+import { policy } from "@/config/policy";
 import { and, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners } from "@/lib/domain/schema";
 import { coverFor, type SubjectCover } from "@/lib/people/directory";
 import { assignContentOwner } from "./owner";
-import { SUBJECT_ACCEPT } from "@/lib/retrieve/enrich";
 import { RETIRED_TRUST, isRetired } from "@/lib/domain/trust-sets";
 
 /**
@@ -34,7 +34,7 @@ type Cover = (domain: string, lob: string | null, subject?: string | null) => Su
 /** D-045: the SME map subject the tagging pass read for an item, when it was sure enough. */
 export function subjectOf(metadata: unknown): string | null {
   const s = (metadata as { enrichment?: { subject_suggestion?: { value?: string; probability?: number } | null } } | null)?.enrichment?.subject_suggestion;
-  return s?.value && s.value !== "none" && (s.probability ?? 0) >= SUBJECT_ACCEPT ? s.value : null;
+  return s?.value && s.value !== "none" && (s.probability ?? 0) >= policy.library.subject_accept.value ? s.value : null;
 }
 
 /**

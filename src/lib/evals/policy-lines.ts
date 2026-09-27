@@ -36,6 +36,17 @@ export const JUDGED_LINES: JudgedLine[] = [
   { path: "sme.reply_answers_min", acts: "below", act: "suggests a follow-up to an expert reply" },
   { path: "sme.reply_contradicts_accept", acts: "above", act: "asks for the answer to be revised" },
   { path: "sme.subject_judge_accept", acts: "above", act: "routes a question by its judged subject" },
+  { path: "decision.field_copy_accept", acts: "above", act: "copies an extracted field onto the RFP" },
+  { path: "drafting.reworded_accept", acts: "above", act: "links two questions to share one answer" },
+  { path: "drafting.addendum_change_accept", acts: "above", act: "flags an answer an addendum changes" },
+  { path: "drafting.promise_red_below", acts: "below", act: "flags a commitment red" },
+  { path: "library.fold_accept", acts: "above", act: "folds one library answer into another" },
+  { path: "library.conflict_accept", acts: "above", act: "marks two library answers as in conflict" },
+  { path: "library.family_accept", acts: "above", act: "groups two entries as one answer family" },
+  { path: "library.topic_accept", acts: "above", act: "adds a subject tag to a library entry" },
+  { path: "library.client_specific_accept", acts: "above", act: "demotes an answer as written for one client" },
+  { path: "library.subject_accept", acts: "above", act: "suggests an entry's owner by its subject" },
+  { path: "library.facts_red_min", acts: "above", act: "flags a library figure as wrong" },
 ];
 
 export const lineKey = (l: Pick<JudgedLine, "path" | "view">) => (l.view ? `${l.path} (${l.view})` : l.path);

@@ -1,9 +1,10 @@
+import { policy } from "@/config/policy";
 import { randomUUID } from "node:crypto";
 import { textHash32 } from "@/lib/text/hash";
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
-import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import type { JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "./fts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
@@ -56,14 +57,14 @@ export async function keepSeparate(db: Db, input: { content_item_id: string; act
  *   against it). Drafting skips the first two.
  * - **Duplicates** fold into one canonical item: answers at `FOLD_LEXICAL` word-pair
  *   similarity or above fold on the words alone; answers between `JUDGE_BAND_MIN` and that go
- *   to TypeSafe Jev, which folds them at `FOLD_JEV` if either could stand in for the other.
+ *   to TypeSafe Jev, which folds them at `policy.library.fold_accept` if either could stand in for the other.
  *   The canonical item is the one a person approved, else the one a person edited, else the
  *   newer text (Responsive's last update), else the most used (D-047). Two answers whose numbers
  *   differ never fold: they go to the conflict check instead, so a newer figure is never hidden. It takes on its duplicates' lines of business, subject areas and question
  *   wordings, so every way the question was asked still finds it. Folded items stay in the
  *   library, marked `refine.duplicate_of`; drafting skips them.
  * - **Conflicts**: two answers to the same question whose words differ go to Jev, which flags
- *   them at `CONFLICT_FLAG` if they state different facts, so a person can say which is current.
+ *   them at `policy.library.conflict_accept` if they state different facts, so a person can say which is current.
  *
  * Trust status is never touched, and nothing is deleted. A person's "keep separate"
  * (`metadata.refine_keep_separate`, ids; `keepSeparate` below) wins over any fold. Jev verdicts are cached per pair
@@ -74,10 +75,8 @@ export async function keepSeparate(db: Db, input: { content_item_id: string; act
 
 export const FOLD_LEXICAL = 0.85;
 export const JUDGE_BAND_MIN = 0.45;
-export const FOLD_JEV = 0.85;
 export const SAME_QUESTION = 0.8;
 export const DIFFERENT_ANSWER = 0.4;
-export const CONFLICT_FLAG = 0.7;
 /** "Yes", "No", "$0": answers this short are the same words for different questions, so they fold only when the questions match too. */
 export const SHORT_ANSWER_WORDS = 15;
 
@@ -107,7 +106,7 @@ export interface RefineState {
 type Verdict = { p: number; calibrated: boolean };
 
 export interface RefineDeps {
-  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string }, db: Db) => Promise<JudgeResult>;
+  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string; feature?: JudgeFeature }, db: Db) => Promise<JudgeResult>;
 }
 
 export interface RefineOptions {
@@ -417,7 +416,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       // Close wording, different figures: one of them is out of date. A person picks; nothing folds.
       const v = cached("conflict", a, b);
       if (v) {
-        if (v.p >= CONFLICT_FLAG) conflicts.push({ a, b, probability: v.p });
+        if (v.p >= policy.library.conflict_accept.value) conflicts.push({ a, b, probability: v.p });
       } else queue.push({ kind: "conflict", a, b, similarity: sa });
       continue;
     }
@@ -426,7 +425,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
       else {
         const v = cached("same", a, b);
         if (v) {
-          if (v.p >= FOLD_JEV) folds.push({ a, b, similarity: sa, how: "jev", probability: v.p });
+          if (v.p >= policy.library.fold_accept.value) folds.push({ a, b, similarity: sa, how: "jev", probability: v.p });
         } else queue.push({ kind: "same", a, b, similarity: sa });
       }
       continue;
@@ -435,7 +434,7 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
     if (sq >= SAME_QUESTION && sa < DIFFERENT_ANSWER && !keepSeparate(a, b)) {
       const v = cached("conflict", a, b);
       if (v) {
-        if (v.p >= CONFLICT_FLAG) conflicts.push({ a, b, probability: v.p });
+        if (v.p >= policy.library.conflict_accept.value) conflicts.push({ a, b, probability: v.p });
       } else queue.push({ kind: "conflict", a, b, similarity: sa });
     }
   }
@@ -463,15 +462,15 @@ export async function refineLibrary(db: Db, deps: RefineDeps | null, opts: Refin
               answer_b: plainText(job.b.body).slice(0, JUDGE_CHARS),
             },
             [question],
-            { rfp_id: null, correlation_id },
+            { rfp_id: null, correlation_id, feature: "library_refine" },
             db,
           );
           const p = readNoul(r, question.id);
           if (p === null) throw new Error("The judge returned no probability.");
           const v: Verdict = { p: Math.round(p * 1000) / 1000, calibrated: r.calibrated };
           cacheOf(job.a).set(pairKey(job.kind, job.a, job.b), v);
-          if (job.kind === "same" && v.p >= FOLD_JEV) folds.push({ a: job.a, b: job.b, similarity: job.similarity, how: "jev", probability: v.p });
-          if (job.kind === "conflict" && v.p >= CONFLICT_FLAG) conflicts.push({ a: job.a, b: job.b, probability: v.p });
+          if (job.kind === "same" && v.p >= policy.library.fold_accept.value) folds.push({ a: job.a, b: job.b, similarity: job.similarity, how: "jev", probability: v.p });
+          if (job.kind === "conflict" && v.p >= policy.library.conflict_accept.value) conflicts.push({ a: job.a, b: job.b, probability: v.p });
         } catch {
           report.failed++;
         }

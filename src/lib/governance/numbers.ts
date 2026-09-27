@@ -1,5 +1,5 @@
 import type { Db } from "@/lib/domain/db";
-import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, JudgeFeature, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 
@@ -213,6 +213,7 @@ export async function numberCheck(
   text: string,
   correlation_id: string,
   rfp_id: string | null = null,
+  feature: JudgeFeature = "number_check",
 ): Promise<NumberCheckResult> {
   assertFlagMode();
   const facts = effectiveFacts(db.select().from(facts_registry).all());
@@ -243,7 +244,7 @@ export async function numberCheck(
     let answer;
     let calibrated = false;
     try {
-      const judged = await gateway.judge({ number: mention.text, sentence: mention.context }, [question], { rfp_id, correlation_id });
+      const judged = await gateway.judge({ number: mention.text, sentence: mention.context }, [question], { rfp_id, correlation_id, feature });
       result.calls += 1;
       result.cost_usd += judged.usage.cost_usd ?? 0;
       result.input_tokens += judged.usage.input_tokens;

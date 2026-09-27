@@ -68,6 +68,20 @@ const SETTING: Record<string, string> = {
   "spend.jev_daily_calls": "Jev calls a day",
   "library.bulk_approve_max": "Bulk approval limit",
   "drafting.autopilot_cap_usd": "First-draft spend per RFP",
+  "decision.field_copy_accept": "RFP field copy line",
+  "drafting.rerank_floor": "Weak source cut-off",
+  "drafting.reworded_accept": "Same-question link line",
+  "drafting.addendum_change_accept": "Addendum change line",
+  "drafting.promise_red_below": "Unsupported promise line",
+  "library.fold_accept": "Duplicate fold line",
+  "library.conflict_accept": "Conflict line",
+  "library.family_accept": "Answer family line",
+  "library.topic_accept": "Subject tag line",
+  "library.client_specific_accept": "One-client answer line",
+  "library.subject_accept": "Owner suggestion line",
+  "library.facts_red_min": "Wrong figure line",
+  "spend.jev_live_reserve": "Jev reads kept for live RFPs",
+  "spend.jev_model": "Jev version",
 };
 
 /** Which stages read the value, so an approver can see the effect. From the code's readers. */
@@ -100,6 +114,20 @@ const USED_ON: Record<string, string[]> = {
   "library.review_cadence_months": ["Library", "Today"],
   "library.review_due_window_days": ["Today"],
   "spend.ceilings_usd": ["Settings"],
+  "decision.field_copy_accept": ["Triage"],
+  "drafting.rerank_floor": ["Answers", "Library search"],
+  "drafting.reworded_accept": ["Answers"],
+  "drafting.addendum_change_accept": ["Answers"],
+  "drafting.promise_red_below": ["Answers"],
+  "library.fold_accept": ["Library", "Inbox"],
+  "library.conflict_accept": ["Library"],
+  "library.family_accept": ["Library"],
+  "library.topic_accept": ["Library"],
+  "library.client_specific_accept": ["Library", "Answers"],
+  "library.subject_accept": ["Library"],
+  "library.facts_red_min": ["Library"],
+  "spend.jev_live_reserve": ["Settings"],
+  "spend.jev_model": ["Settings"],
 };
 
 const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", azure: "Azure", google: "Google" };

@@ -506,8 +506,10 @@ describe("checkCitations", () => {
     const added = result.flags.find((f) => f.claim_text.startsWith("We guarantee"))!;
     expect(added.verdict).toBe("amber");
     expect(added.detail).toMatch(/New text/);
-    // An edited version has no drafter profile; one is built from the reads alone.
-    expect(row.confidence_profile!.source_support).toBe(0.5);
+    // An edited version has no drafter profile, and this stub gives no coverage read, so none is
+    // built: a read that never came isn't a coverage of 0 that sends the answer back (Jev audit).
+    expect(row.confidence_profile).toBeNull();
+    expect(row.required_domain_reviews).not.toContain("return_to_drafting");
   });
 
   it("counts a sentence one source supports and another contradicts as contradicted", async () => {

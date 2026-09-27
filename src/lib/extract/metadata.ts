@@ -23,7 +23,6 @@ const clip = (s: string | null, n: number) => (s && s.length > n ? `${s.slice(0,
 
 /** The only unconfirmed values that may reach `rfp_opportunities` (WO item 2). */
 const AUTO_COPY_FIELDS = ["submission_deadline", "submission_timezone", "solicitation_number", "issuer_name"] as const;
-export const AUTO_COPY_MIN_CONFIDENCE = 0.8;
 
 export interface ExtractMetadataResult {
   status: "ok" | "skipped" | "cannot_complete_safely";
@@ -111,12 +110,19 @@ export async function extractMetadata(
   const toCheck = run.output.result.fields.filter((f) => !confirmed.has(f.field_name) && f.status === "found" && (f.extracted_value ?? f.normalized_value));
   const reads = await checkFields(db, gateway, rfp_id, toCheck, correlation_id);
   const accept = policy.drafting.citation_check_accept.value;
+  // Jev audit: only a value Jev itself read back (calibrated, against a stored passage) copies onto
+  // the RFP. Without that read (no key, a failed read, no citation) the extractor's own
+  // self-graded confidence never writes the record; a person confirms the field.
+  const jevRead = (name: string) => {
+    const r = reads.get(name);
+    return r !== undefined && !r.no_source && r.calibrated;
+  };
 
   // The zone a zone-less deadline is read in: this run's own confident read, else the RFP's (D-052).
   const zoneRaw = run.output.result.fields.find((f) => f.field_name === "submission_timezone");
   const zoneRead = zoneRaw && applyFieldRead(zoneRaw, reads.get(zoneRaw.field_name), accept);
   const zone =
-    (zoneRead && !confirmed.has(zoneRead.field_name) && zoneRead.status === "found" && zoneRead.confidence >= AUTO_COPY_MIN_CONFIDENCE
+    (zoneRead && !confirmed.has(zoneRead.field_name) && jevRead(zoneRead.field_name) && zoneRead.status === "found" && zoneRead.confidence >= policy.decision.field_copy_accept.value
       ? validZone(zoneRead.normalized_value ?? zoneRead.extracted_value)
       : null) ?? validZone(rfpRow?.submission_timezone);
 
@@ -146,7 +152,7 @@ export async function extractMetadata(
     fields_written++;
     if (field.status === "conflicting") conflicting++;
 
-    const patch = autoCopyPatch(field.field_name, field.normalized_value ?? field.extracted_value, field.status, field.confidence, rfpRow, zone);
+    const patch = jevRead(field.field_name) ? autoCopyPatch(field.field_name, field.normalized_value ?? field.extracted_value, field.status, field.confidence, rfpRow, zone) : null;
     if (patch) {
       db.update(rfp_opportunities).set({ ...patch, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
       copied_to_rfp.push(field.field_name);
@@ -179,7 +185,7 @@ export function applyFieldRead(field: ExtractedField, read: FieldRead | undefine
   if (read.no_source) {
     // Nothing stored at the cited place: the value waits for a person instead of copying itself.
     const note = "No stored passage sits where this value is cited; confirm it against the document.";
-    return { ...field, confidence: Math.min(field.confidence, AUTO_COPY_MIN_CONFIDENCE - 0.01), notes: field.notes ? `${field.notes} ${note}` : note };
+    return { ...field, confidence: Math.min(field.confidence, policy.decision.field_copy_accept.value - 0.01), notes: field.notes ? `${field.notes} ${note}` : note };
   }
   if (read.contradicts >= accept) {
     const note = `The cited passage contradicts this value (${read.contradicts.toFixed(2)}${read.calibrated ? "" : ", estimated"}).`;
@@ -201,7 +207,7 @@ function autoCopyPatch(
   rfpRow: { issuer_name: string } | undefined,
   zone: string | null,
 ): Partial<{ submission_deadline: string; submission_timezone: string; solicitation_number: string; issuer_name: string }> | null {
-  if (status !== "found" || confidence < AUTO_COPY_MIN_CONFIDENCE) return null;
+  if (status !== "found" || confidence < policy.decision.field_copy_accept.value) return null;
   if (!value || !value.trim()) return null;
   if (!(AUTO_COPY_FIELDS as readonly string[]).includes(field_name)) return null;
 

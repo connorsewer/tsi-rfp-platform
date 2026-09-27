@@ -44,7 +44,7 @@ export async function judgeSubjects(db: Db, gateway: Pick<AiGateway, "judge">, r
       descriptions: DESCRIPTIONS,
     }));
     try {
-      const result = await gateway.judge({ questions: batch.map((q, i) => ({ id: `q${i + 1}`, text: q.requirement_text })) }, questions, { rfp_id, correlation_id });
+      const result = await gateway.judge({ questions: batch.map((q, i) => ({ id: `q${i + 1}`, text: q.requirement_text })) }, questions, { rfp_id, correlation_id, feature: "subject_route" });
       for (const answer of result.answers) {
         if (answer.kind !== "choice" || answer.choice === NONE || !DOMAINS.includes(answer.choice)) continue;
         const q = batch[Number(answer.id.slice(1)) - 1];

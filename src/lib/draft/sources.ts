@@ -1,3 +1,4 @@
+import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import type { ContentRetrievalAndResponseDraftInput } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
@@ -29,12 +30,10 @@ export interface FrozenSources {
   used: SnapshotSource[];
   /** Excluded because the content item changed or is gone. */
   stale: SnapshotSource[];
-  /** Excluded because the judge scored it at or below RELEVANCE_FLOOR. */
+  /** Excluded because the judge scored it at or below `policy.drafting.rerank_floor`. */
   irrelevant: SnapshotSource[];
 }
 
-/** Judge scores at or below this ("touches the topic but does not answer it") are not drafted from. */
-export const RELEVANCE_FLOOR = 2;
 
 /**
  * Exactly what the drafter reads of one source. The citation judge reads the same slice. D-084: of
@@ -49,7 +48,7 @@ export function frozenSourcesFor(db: Db, retrieval_snapshot_id: string): FrozenS
   const question = db.select({ query: retrieval_snapshots.query }).from(retrieval_snapshots).where(eq(retrieval_snapshots.retrieval_snapshot_id, retrieval_snapshot_id)).get()?.query ?? "";
   const stale = all.filter((s) => s.stale);
   // A judge score sits on SCORE_SCALE; an unreranked snapshot carries null or a (negative) bm25 score.
-  const irrelevant = all.filter((s) => !s.stale && s.score !== null && s.score >= SCORE_SCALE.min && s.score <= RELEVANCE_FLOOR);
+  const irrelevant = all.filter((s) => !s.stale && s.score !== null && s.score >= SCORE_SCALE.min && s.score <= policy.drafting.rerank_floor.value);
   const used = all
     .filter((s) => !s.stale && s.body.trim().length > 0 && !irrelevant.includes(s))
     .sort((a, b) => a.rank - b.rank)

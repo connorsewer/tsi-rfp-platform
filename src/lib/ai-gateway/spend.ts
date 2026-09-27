@@ -191,9 +191,29 @@ export function jevCallsToday(db: Db, now: Date = new Date()): number {
   return row?.n ?? 0;
 }
 
-/** Throws `JudgeCallLimitError` when the day's Jev reads are used up. */
-export function ensureJevAllowed(db: Db): void {
-  const limit = jevDailyLimit();
+/** Jev audit. The reads library batch work may use in 24 hours: the limit less the share kept for live RFP work. */
+export function jevBatchLimit(): number {
+  const reserve = Math.min(Math.max(policy.spend.jev_live_reserve.value, 0), 1);
+  return Math.floor(jevDailyLimit() * (1 - reserve));
+}
+
+/**
+ * Throws `JudgeCallLimitError` when the day's Jev reads are used up. Batch work (library cleanup,
+ * scripts, evals) stops earlier, at `jevBatchLimit`, so it can never leave live drafting unchecked.
+ */
+export function ensureJevAllowed(db: Db, batch = false): void {
+  const limit = batch ? jevBatchLimit() : jevDailyLimit();
   const calls = jevCallsToday(db);
   if (calls >= limit) throw new JudgeCallLimitError(calls, limit);
+}
+
+/** TypeSafe charges per input token; output is free. jev-1.13 list price, docs.typesafe.ai/models (27 Sep 2026). */
+export const JEV_USD_PER_MTOK = 0.042;
+
+/** Jev audit. What one read cost: a set price per call when configured, else its input tokens at the list price. */
+export function jevCostUsd(inputTokens: number): number {
+  const perCall = process.env.TYPESAFE_PRICE_PER_CALL_USD;
+  if (perCall) return Number(perCall);
+  const perMtok = process.env.TYPESAFE_PRICE_PER_MTOK_USD ? Number(process.env.TYPESAFE_PRICE_PER_MTOK_USD) : JEV_USD_PER_MTOK;
+  return (inputTokens * perMtok) / 1_000_000;
 }
