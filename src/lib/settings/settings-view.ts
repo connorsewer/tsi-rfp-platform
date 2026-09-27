@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { ceilingFor, ceilingSource, jevCallsToday, jevDailyLimit } from "@/lib/ai-gateway/spend";
+import { ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
 import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
@@ -29,7 +29,59 @@ export interface SettingsView {
   window_start: string | null;
   by_rfp: RfpSpendRow[];
   /** AI plan phase 1: Jev reads in the last 24 hours against the daily limit. */
-  jev: { calls: number; limit: number };
+  jev: JevView;
+}
+
+/** Jev audit: the day's reads by the feature that asked, what they cost, and the share batch work may use. */
+export interface JevView {
+  calls: number;
+  limit: number;
+  /** Library cleanup and scripts stop here; the rest is kept for live RFP work. */
+  batch_limit: number;
+  usd: number;
+  by_feature: Array<{ feature: string; calls: number }>;
+}
+
+/** What each feature's reads are called on Settings › System. */
+export const JEV_FEATURE_LABEL: Record<string, string> = {
+  intake_triage: "Intake labels",
+  field_check: "RFP field read-back",
+  gate_check: "Gate second opinion",
+  bid_scores: "Bid scores",
+  addendum_impact: "Addendum changes",
+  rerank: "Source ranking",
+  subject_route: "Expert routing",
+  reworded: "Same-question links",
+  citation: "Sentence checks",
+  coverage: "Coverage",
+  stale_read: "Out-of-date sources",
+  binding: "Commits TSI",
+  promise: "Promise checks",
+  number_check: "Number checks",
+  expert_reply: "Expert replies",
+  loss_themes: "Loss reasons",
+  library_tagging: "Library tagging",
+  library_stale: "Library out-of-date reads",
+  library_refine: "Library duplicates",
+  library_families: "Answer families",
+  library_inbox: "Library Inbox",
+  library_facts: "Library facts check",
+  eval: "Evals",
+  selfcheck: "Self-check",
+  unlabelled: "Before labels",
+};
+
+/** Jev reads in the last 24 hours, by the feature that asked (reads before the audit have none). */
+export function jevView(db: Db, now: Date = new Date()): JevView {
+  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const rows = db
+    .select({ feature: sql<string | null>`json_extract(${ai_runs.output}, '$.feature')`, calls: sql<number>`count(*)`, usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
+    .from(ai_runs)
+    .where(and(eq(ai_runs.judge_adapter, "typesafe"), eq(ai_runs.status, "ok"), gte(ai_runs.generated_at, since)))
+    .groupBy(sql`json_extract(${ai_runs.output}, '$.feature')`)
+    .all();
+  const by_feature = rows.map((r) => ({ feature: r.feature ?? "unlabelled", calls: r.calls })).sort((a, b) => b.calls - a.calls || a.feature.localeCompare(b.feature));
+  return { calls: jevCallsToday(db, now), limit: jevDailyLimit(), batch_limit: jevBatchLimit(), usd: rows.reduce((s, r) => s + r.usd, 0), by_feature };
 }
 
 /**
@@ -70,5 +122,5 @@ export async function settingsView(db: Db): Promise<SettingsView> {
     .orderBy(desc(sql`sum(${ai_runs.cost_usd})`))
     .all();
 
-  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp, jev: { calls: jevCallsToday(db), limit: jevDailyLimit() } };
+  return { spend, total_usd: total?.total ?? 0, window_start, by_rfp, jev: jevView(db) };
 }

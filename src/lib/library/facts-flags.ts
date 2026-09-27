@@ -1,3 +1,4 @@
+import { policy } from "@/config/policy";
 import type { GovernanceFlag } from "@/lib/domain/schema";
 
 /**
@@ -7,8 +8,6 @@ import type { GovernanceFlag } from "@/lib/domain/schema";
 
 /** Bumped when the rules below change, so a rerun re-filters without asking Jev again. */
 export const FACTS_CHECK_RULES = 3;
-/** Jev's match between a number and a registry fact has to be this sure before a figure is flagged. */
-export const RED_MIN = 0.85;
 /** The number a flag is about: the detail opens with it in quotes. */
 const mentionOf = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
 /** "2020", "2023, TSI": a year is when something happened, never a count. */
@@ -35,7 +34,7 @@ const isScopedHeadcount = (f: GovernanceFlag) => /for Company headcount:/.test(f
 export function keptFlags(flags: GovernanceFlag[]): GovernanceFlag[] {
   return flags.filter(
     (f) =>
-      (f.verdict === "red" && !isYear(mentionOf(f)) && !isScopedHeadcount(f) && (f.probability === undefined || f.probability >= RED_MIN)) ||
+      (f.verdict === "red" && !isYear(mentionOf(f)) && !isScopedHeadcount(f) && (f.probability === undefined || f.probability >= policy.library.facts_red_min.value)) ||
       f.verdict === "blocked" ||
       (f.kind === "d3_certification" && f.verdict === "amber"),
   );

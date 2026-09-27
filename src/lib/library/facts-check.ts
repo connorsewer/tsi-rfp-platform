@@ -45,7 +45,7 @@ export interface FactsCheckReport {
   blocked: number;
   amber: number;
   judge_calls: number;
-  stopped: null | "judge_cap";
+  stopped: null | "judge_cap" | "judge_unavailable";
   fallback: boolean;
 }
 
@@ -96,7 +96,7 @@ export function certificationsRow(db: Db): string | undefined {
   return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
-export { FACTS_CHECK_RULES, keptFlags, RED_MIN } from "./facts-flags";
+export { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
 import { isRetired } from "@/lib/domain/trust-sets";
 
@@ -166,9 +166,15 @@ export async function checkLibraryFacts(
         return;
       }
       const certs = certificationCheck(body, row);
-      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id);
+      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, null, "library_facts");
       report.judge_calls += numbers.calls;
-      if (numbers.fallback && gateway) report.fallback = true;
+      if (numbers.fallback && gateway) {
+        // Jev audit: Jev stopped answering (often the day's limit). Nothing is stamped, so the next
+        // run reads this entry with Jev instead of skipping it as checked by value only (D-096).
+        report.fallback = true;
+        report.stopped = "judge_unavailable";
+        return;
+      }
       const all = [...certs, ...numbers.flags];
       const flags = keptFlags(all);
       const links = linksFromFlags(numbers.flags, undefined);

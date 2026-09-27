@@ -90,7 +90,7 @@ export async function triageRead(
 ): Promise<TriageRead | null> {
   const today = (opts.today ?? new Date()).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   try {
-    const result = await gateway.judge({ notice }, questions(today), { rfp_id: null, correlation_id: opts.correlation_id });
+    const result = await gateway.judge({ notice }, questions(today), { rfp_id: null, correlation_id: opts.correlation_id, feature: "intake_triage" });
     const choiceOf = <T extends string>(id: string, allowed: readonly string[]): LabelRead<T> | null => {
       const a = readChoice(result, id);
       return a && allowed.includes(a.choice) ? { label: a.choice as T, probability: a.probability } : null;

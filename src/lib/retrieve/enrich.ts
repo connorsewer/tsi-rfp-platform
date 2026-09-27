@@ -3,7 +3,7 @@ import { and, desc, eq, isNotNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { ai_runs, content_items, domain_owners, workflow_events } from "@/lib/domain/schema";
-import type { AiGateway, AiRunResult, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, AiRunResult, JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { readChoice, readNoul } from "@/lib/ai-gateway/judge-read";
 import { policy } from "@/config/policy";
 import { readStaleness } from "@/lib/library/stale-read";
@@ -23,7 +23,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
  * asks the library's one out-of-date question (A-05, library/staleness.ts); one AI-TASK-012 call on the fast tier writes a summary line and reads the
  * issuer and dates in a document. Results go to `metadata.enrichment`.
  *
- * What it changes: a topic at `TOPIC_ACCEPT` or above joins the item's tags; a document with
+ * What it changes: a topic at `policy.library.topic_accept` or above joins the item's tags; a document with
  * no date in its filename gets its review date from a date the text states. Nothing else is
  * applied, and trust status is never touched.
  *
@@ -32,11 +32,6 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
  * current content hash is skipped, so a capped run picks up where it stopped. Most-used first.
  */
 
-export const TOPIC_ACCEPT = 0.8;
-/** At or above this an answer reads as written for one client: it ranks lower in drafting (D-027). */
-export const CLIENT_SPECIFIC_FLAG = 0.7;
-/** D-045: at or above this, the SME map subject Jev picks routes the owner suggestion. */
-export const SUBJECT_ACCEPT = 0.6;
 const TEXT_CHARS = 4_000;
 
 export interface Enrichment {
@@ -66,7 +61,7 @@ export interface Enrichment {
 }
 
 export interface EnrichDeps {
-  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string; cache?: boolean }, db: Db) => Promise<JudgeResult>;
+  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string; cache?: boolean; feature?: JudgeFeature }, db: Db) => Promise<JudgeResult>;
   summarize: (input: LibraryItemSummarizerInput, opts: { rfp_id: null; correlation_id: string }, db: Db) => Promise<AiRunResult<LibraryItemSummaryOutputT>>;
 }
 
@@ -270,7 +265,7 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       report.judge_calls++;
       const isAnswer = item.content_type === "atomic_answer" || item.content_type === "past_response_example";
       const writtenFor = Array.isArray(meta.written_for) ? (meta.written_for as string[]) : [];
-      const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents", isAnswer, { writtenFor, subjects }), ctx, db);
+      const r = await deps.judge({ title: item.title, text, shelf }, judgeQuestions(isDoc && shelf === "documents", isAnswer, { writtenFor, subjects }), { ...ctx, feature: "library_tagging" }, db);
       e.judge_run_id = r.ai_run_id;
       e.judge_calibrated = r.calibrated;
       e.topic_suggestion = best(r, "topic");
@@ -280,10 +275,10 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       const cs = readNoul(r, "client_specific");
       if (cs !== null) {
         e.client_specific_probability = cs;
-        e.client_specific = cs >= CLIENT_SPECIFIC_FLAG;
+        e.client_specific = cs >= policy.library.client_specific_accept.value;
       }
       const t = e.topic_suggestion;
-      if (t && t.value !== "none" && t.probability >= TOPIC_ACCEPT && !item.domain_tags.includes(t.value)) e.topics_added = [t.value];
+      if (t && t.value !== "none" && t.probability >= policy.library.topic_accept.value && !item.domain_tags.includes(t.value)) e.topics_added = [t.value];
     }
 
     if (!opts.skipSummary) {
@@ -360,8 +355,8 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
     // A-05: after the retitle, so the read is kept against the text the entry now has.
     if (!opts.skipJudge) {
       report.judge_calls++;
-      const judge: Pick<AiGateway, "judge"> = { judge: (state, questions, o) => deps.judge(state, questions, { ...ctx, cache: o.cache }, db) };
-      const { reads } = await readStaleness(db, judge, [{ source_id: item.content_item_id, text: staleText(title, item.content_text_or_reference) }], ctx);
+      const judge: Pick<AiGateway, "judge"> = { judge: (state, questions, o) => deps.judge(state, questions, { ...ctx, cache: o.cache, feature: o.feature }, db) };
+      const { reads } = await readStaleness(db, judge, [{ source_id: item.content_item_id, text: staleText(title, item.content_text_or_reference) }], { ...ctx, feature: "library_stale" });
       if (reads.some((r) => r.probability >= policy.drafting.stale_read_accept.value)) report.out_of_date++;
     }
     report.topics_added += e.topics_added.length;
@@ -371,7 +366,8 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
   async function worker() {
     while (!report.stopped) {
       if (opts.limit !== undefined && next >= opts.limit) return stop("limit");
-      if (!opts.skipJudge && next >= maxJudge) return stop("judge_cap");
+      // Jev audit: each entry makes two reads (tags, then the stale read), so the cap counts reads, not entries.
+      if (!opts.skipJudge && report.judge_calls >= maxJudge) return stop("judge_cap");
       report.spend_usd = await runSpend(db, correlation_id);
       if (report.spend_usd >= maxUsd) return stop("spend_cap");
       const item = todo[next++];

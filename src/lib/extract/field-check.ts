@@ -93,7 +93,7 @@ export async function checkFields(
 
   await mapLimit(pairs, 4, async ({ field_name, claim, passage }) => {
     try {
-      const result = await gateway.judge({ claim, source_passage: passage }, [question], { rfp_id, correlation_id, cache: true });
+      const result = await gateway.judge({ claim, source_passage: passage }, [question], { rfp_id, correlation_id, cache: true, feature: "field_check" });
       const answer = readChoice(result, "citation");
       if (!answer) return;
       const prev = reads.get(field_name);

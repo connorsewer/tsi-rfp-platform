@@ -60,7 +60,7 @@ export async function readLossThemes(
   if (!opts.read_new) return out;
   await mapLimit(unread.slice(0, READS_PER_VIEW), 4, async (text) => {
     try {
-      const result = await gateway.judge({ loss_reason: text }, LOSS_QUESTIONS, { rfp_id: opts.rfp_id, correlation_id: opts.correlation_id });
+      const result = await gateway.judge({ loss_reason: text }, LOSS_QUESTIONS, { rfp_id: opts.rfp_id, correlation_id: opts.correlation_id, feature: "loss_themes" });
       if (result.answers.length) out.set(text, themesFrom(result.answers, accept));
     } catch {
       // Judge unavailable. The keyword themes stand for this loss.

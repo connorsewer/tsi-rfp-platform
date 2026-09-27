@@ -50,7 +50,7 @@ export async function readSmeReply(
     ...(draft ? { draft_answer: plainText(draft).slice(0, TEXT_CHARS) } : {}),
   };
   try {
-    const result = await gateway.judge(state, questions, { rfp_id: question.rfp_id, correlation_id, cache: true });
+    const result = await gateway.judge(state, questions, { rfp_id: question.rfp_id, correlation_id, cache: true, feature: "expert_reply" });
     const read = { answers: readNoul(result, "answers"), contradicts: readNoul(result, "contradicts"), calibrated: result.calibrated };
     return read.answers === null && read.contradicts === null ? null : read;
   } catch {

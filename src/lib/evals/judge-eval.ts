@@ -93,7 +93,7 @@ export async function readPairs(
       const i = next++;
       const p = pairs[i];
       try {
-        const result = await gateway.judge({ claim: p.claim, source_passage: p.source_passage }, [CITATION_JUDGE_QUESTION], { rfp_id: null, correlation_id: opts.correlation_id, cache: true });
+        const result = await gateway.judge({ claim: p.claim, source_passage: p.source_passage }, [CITATION_JUDGE_QUESTION], { rfp_id: null, correlation_id: opts.correlation_id, cache: true, feature: "eval" });
         const answer = readChoice(result, CITATION_JUDGE_QUESTION.id);
         out[i] = {
           ...p,

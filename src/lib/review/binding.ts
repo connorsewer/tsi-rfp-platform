@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, TokenUsage } from "@/lib/ai-gateway/contracts";
-import { judgePromptHash } from "@/lib/ai-gateway/judge";
+import { currentJevModel, judgePromptHash } from "@/lib/ai-gateway/judge";
 import { ai_runs } from "@/lib/domain/schema";
 import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
 import { plainText } from "@/lib/text/rich";
@@ -48,7 +48,7 @@ export async function bindingCheck(
 ): Promise<BindingRead | null> {
   return (
     (await advisory(async () => {
-      const result = await gateway.judge(bindingState(requirement, answer), [BINDING_QUESTION], { ...opts, cache: true });
+      const result = await gateway.judge(bindingState(requirement, answer), [BINDING_QUESTION], { ...opts, cache: true, feature: "binding" });
       const probability = readNoul(result, "binding");
       return probability === null ? null : { probability, calibrated: result.calibrated, usage: result.usage };
     })) ?? null
@@ -67,10 +67,12 @@ export function storedBinding(db: Db, entries: Array<{ key: string; requirement:
   const out = new Map<string, number>();
   if (!all.length) return out;
   const found = new Map<string, number>();
+  const current = currentJevModel(db);
   const rows = db
     .select({ hash: ai_runs.prompt_hash, output: ai_runs.output })
     .from(ai_runs)
-    .where(and(inArray(ai_runs.prompt_hash, all), eq(ai_runs.status, "ok")))
+    // Jev audit: like storedJudgeRead, a read from an older Jev doesn't count once a newer one answers.
+    .where(and(inArray(ai_runs.prompt_hash, all), eq(ai_runs.status, "ok"), ...(current ? [eq(ai_runs.model_id, current)] : [])))
     .orderBy(desc(ai_runs.generated_at))
     .all();
   for (const row of rows) {

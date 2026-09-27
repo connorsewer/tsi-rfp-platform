@@ -65,7 +65,7 @@ export async function judgeGates(
   const reads = new Map<string, GateRead>();
   await mapLimit(gates, 4, async ({ requirement_id, text }) => {
     try {
-      const result = await gateway.judge({ requirement: text, tsi_facts: facts }, [question], { ...opts, cache: true });
+      const result = await gateway.judge({ requirement: text, tsi_facts: facts }, [question], { ...opts, cache: true, feature: "gate_check" });
       const a = readChoice(result, "gate");
       if (!a || !(a.choice in OPTIONS)) return;
       reads.set(requirement_id, { choice: a.choice, probability: a.probability, calibrated: result.calibrated, ...(result.planted_removed ? { planted: true } : {}) });

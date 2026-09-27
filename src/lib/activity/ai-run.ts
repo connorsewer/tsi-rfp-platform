@@ -76,7 +76,7 @@ export function runOutcome(r: Pick<Run, "kind" | "status">): { ok: boolean; text
     case "ok":
       return { ok: true, text: "Finished." };
     case "refused_ceiling":
-      return { ok: false, text: "Not run: the AI spend limit was reached." };
+      return { ok: false, text: r.kind === "judge" ? "Not checked: today's limit on Jev reads was reached." : "Not run: the AI spend limit was reached." };
     case "schema_invalid":
       return { ok: false, text: "The answer came back in a form the app couldn't use, so nothing was saved." };
     case "cannot_complete_safely":

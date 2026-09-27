@@ -30,7 +30,7 @@ export async function coverageCheck(
 ): Promise<CoverageRead | null> {
   return (
     (await advisory(async () => {
-      const result = await gateway.judge({ requirement: requirement_text, draft: plainText(response_text) }, [question], { ...opts, cache: true });
+      const result = await gateway.judge({ requirement: requirement_text, draft: plainText(response_text) }, [question], { ...opts, cache: true, feature: "coverage" });
       const probability = readNoul(result, "coverage");
       return probability === null ? null : { probability, calibrated: result.calibrated, usage: result.usage };
     })) ?? null

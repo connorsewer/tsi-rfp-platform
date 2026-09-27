@@ -8,14 +8,15 @@ import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
-import { JudgeAnswerSchema, SpendCeilingError, type JudgeAnswer, type JudgeOptions, type JudgeQuestion, type JudgeResult } from "./contracts";
+import { BATCH_JUDGE_FEATURES, JudgeAnswerSchema, SpendCeilingError, type JudgeAnswer, type JudgeOptions, type JudgeQuestion, type JudgeResult } from "./contracts";
 import type { JUDGE_ADAPTER } from "@/lib/domain/enums";
 import { TASK_SCHEMA_VERSION } from "./task-schemas";
 import { resolveModel } from "./providers";
 import { getPrices, getTiers, priceFor } from "./settings";
 import { guardJudgeState, wrapUntrusted } from "./trust-boundary";
 import { cachedCall, callLimits } from "./gateway";
-import { JudgeCallLimitError, ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureJevAllowed, ensureSpendAllowed, estimateCostUsd, estimateInputTokens } from "./spend";
+import { JudgeCallLimitError, ROUGH_MAX_OUTPUT_TOKENS, actualCostUsd, ensureJevAllowed, ensureSpendAllowed, estimateCostUsd, estimateInputTokens, jevCostUsd } from "./spend";
+import { policy } from "@/config/policy";
 
 /**
  * `AiGateway.judge` (work order item 6). Two adapters:
@@ -36,9 +37,49 @@ export async function judge(state: Record<string, unknown>, questions: JudgeQues
     return guard.removed.length ? { ...result, planted_removed: guard.removed.length } : result;
   } catch (err) {
     // Audit A-04: a failed or timed-out read leaves a row too. The ceiling refusal already wrote its own.
-    if (!(err instanceof SpendCeilingError) && !(err instanceof JudgeCallLimitError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
+    if (err instanceof JudgeCallLimitError) await logJevRefusal(db, state, questions, opts, err).catch(() => {});
+    else if (!(err instanceof SpendCeilingError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
     throw err;
   }
+}
+
+const refusalLogged = new Map<string, number>();
+
+/**
+ * Jev audit. A read the daily limit refused leaves one row per feature every ten minutes, so the
+ * log shows what went unchecked without a batch run writing a row per item it skipped.
+ */
+async function logJevRefusal(db: Db, state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, err: JudgeCallLimitError): Promise<void> {
+  const key = opts.feature ?? "unlabelled";
+  const last = refusalLogged.get(key);
+  if (last !== undefined && Date.now() - last < 10 * 60_000) return;
+  refusalLogged.set(key, Date.now());
+  const tiers = await getTiers(db);
+  await db.insert(ai_runs).values({
+    ai_run_id: randomUUID(),
+    rfp_id: opts.rfp_id,
+    correlation_id: opts.correlation_id,
+    task_id: "JUDGE",
+    task_version: "1.0.0",
+    kind: "judge",
+    provider: tiers.fast.provider,
+    model_id: jevModel(),
+    tier: null,
+    judge_adapter: "typesafe",
+    prompt_hash: judgePromptHash(state, questions),
+    schema_version: TASK_SCHEMA_VERSION,
+    retrieval_snapshot_id: null,
+    source_reference_ids: [],
+    cost_usd: 0,
+    status: "refused_ceiling",
+    output: { feature: opts.feature ?? null },
+    error: err.message.slice(0, 500),
+  });
+}
+
+/** Jev audit. The pinned Jev version every read asks for (policy `spend.jev_model`; env TYPESAFE_MODEL overrides). */
+export function jevModel(): string {
+  return process.env.TYPESAFE_MODEL || policy.spend.jev_model.value;
 }
 
 async function logJudgeError(db: Db, adapter: JudgeAdapter, state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, err: unknown): Promise<void> {
@@ -60,7 +101,7 @@ async function logJudgeError(db: Db, adapter: JudgeAdapter, state: Record<string
     source_reference_ids: [],
     cost_usd: 0,
     status: "error",
-    output: null,
+    output: { feature: opts.feature ?? null },
     error: String(err instanceof Error ? `${err.name}: ${err.message}` : err).slice(0, 500),
   });
 }
@@ -210,8 +251,9 @@ async function judgeTypesafe(
   db: Db,
 ): Promise<JudgeResult> {
   // AI plan phase 1: past the day's limit the read is refused, never sent to the uncalibrated fallback.
-  ensureJevAllowed(db);
-  const client = new TypeSafeClient({ timeout: 30_000 }); // apiKey from env TYPESAFE_API_KEY
+  ensureJevAllowed(db, opts.feature !== undefined && BATCH_JUDGE_FEATURES.has(opts.feature));
+  // Jev audit: pinned, so a TypeSafe release can't move every line without anyone deciding to.
+  const client = new TypeSafeClient({ timeout: 30_000, defaultModel: jevModel() }); // apiKey from env TYPESAFE_API_KEY
   const tsQuestions = buildTypesafeQuestions(questions);
 
   const t0 = performance.now();
@@ -234,7 +276,7 @@ async function judgeTypesafe(
   const calibrated = jevCalibrated(questions, answers);
 
   const tiers = await getTiers(db);
-  const costPerCall = process.env.TYPESAFE_PRICE_PER_CALL_USD ? Number(process.env.TYPESAFE_PRICE_PER_CALL_USD) : null;
+  const costPerCall = jevCostUsd(res.usage.input_tokens);
   const ai_run_id = randomUUID();
 
   await db.insert(ai_runs).values({
@@ -259,7 +301,7 @@ async function judgeTypesafe(
     cost_usd: costPerCall,
     latency_ms: latencyMs,
     status: "ok",
-    output: { answers, calibrated, typesafe_model: res.model, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
+    output: { answers, calibrated, typesafe_model: res.model, feature: opts.feature ?? null, ...(guard.removed.length ? { planted_removed: guard.removed.map((l) => l.slice(0, 300)) } : {}) },
     error: null,
   });
 
@@ -347,7 +389,7 @@ async function judgeFallback(state: Record<string, unknown>, questions: JudgeQue
     cost_usd: costUsd,
     latency_ms: latencyMs,
     status: "ok",
-    output: { answers, calibrated: false },
+    output: { answers, calibrated: false, feature: opts.feature ?? null },
     error: null,
   });
 

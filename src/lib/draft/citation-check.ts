@@ -132,7 +132,7 @@ export async function checkCitations(
       // One state, one question (spike: `noul` added nothing next to the choice).
       let result;
       try {
-        result = await gateway.judge({ claim: sentence, source_passage: text }, [CITATION_JUDGE_QUESTION], { ...opts, cache: true });
+        result = await gateway.judge({ claim: sentence, source_passage: text }, [CITATION_JUDGE_QUESTION], { ...opts, cache: true, feature: "citation" });
       } catch {
         // Audit A-04: one failed read marks that sentence, never the whole draft (which is already saved).
         return { sentence, source_id, verdict: "amber", flag: { ...base, verdict: "amber", detail: NOT_CHECKED } };
@@ -235,13 +235,17 @@ export async function checkCitations(
       }
     : // An edited or hand-written version has no drafter profile: build one from the reads alone.
       // Promise risk waits for the governance checks, which run right after this one.
-      {
-        source_support,
-        requirement_coverage: requirement_coverage ?? 0,
-        freshness: 1 - staleness,
-        promise_risk: 1,
-        overall: Math.min(source_support, requirement_coverage ?? 0, 1 - staleness),
-      };
+      // Jev audit: without a coverage read there is nothing to build it from, so none is built and
+      // the answer isn't sent back to drafting on a read that never came (it used to count as 0).
+      requirement_coverage === null
+      ? null
+      : {
+          source_support,
+          requirement_coverage,
+          freshness: 1 - staleness,
+          promise_risk: 1,
+          overall: Math.min(source_support, requirement_coverage, 1 - staleness),
+        };
   // Source support and coverage just moved, so the routing moves with it (WO item 4).
   // A human may already have moved this item on; the check never pulls it back.
   const reroutable = item.status === "drafted" || item.status === "needs_domain_review";

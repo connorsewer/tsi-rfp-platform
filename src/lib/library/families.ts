@@ -1,8 +1,9 @@
+import { policy } from "@/config/policy";
 import { createHash, randomUUID } from "node:crypto";
 import { inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
-import type { JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
+import type { JudgeFeature, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { rawClient } from "@/lib/retrieve/fts";
 import { candidatePairs, jaccard, normalize, shingles } from "@/lib/retrieve/refine";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
@@ -21,7 +22,6 @@ import { isRetired } from "@/lib/domain/trust-sets";
  * then "ownership". Verdicts are cached on the pair's text in `metadata.family_judged`.
  */
 
-export const FAMILY_SAME = 0.8;
 /** Below these, a pair is not worth a Jev call. */
 const QUESTION_FLOOR = 0.34;
 const ANSWER_FLOOR = 0.3;
@@ -48,7 +48,7 @@ export interface FamilyMark {
 type Verdict = { p: number; calibrated: boolean };
 
 export interface FamilyDeps {
-  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string }, db: Db) => Promise<JudgeResult>;
+  judge: (state: Record<string, unknown>, questions: JudgeQuestion[], opts: { rfp_id: null; correlation_id: string; feature?: JudgeFeature }, db: Db) => Promise<JudgeResult>;
 }
 
 export interface FamilyOptions {
@@ -177,7 +177,7 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
 
   const edges = new Map<string, Map<string, number>>();
   const edge = (a: Item, b: Item, p: number) => {
-    if (p < FAMILY_SAME) return;
+    if (p < policy.library.family_accept.value) return;
     for (const [x, y] of [[a, b], [b, a]]) {
       const m = edges.get(x.id) ?? new Map<string, number>();
       m.set(y.id, p);
@@ -221,7 +221,7 @@ export async function groupFamilies(db: Db, deps: FamilyDeps | null, opts: Famil
               answer_b: plainText(job.b.body).slice(0, JUDGE_CHARS),
             },
             [question],
-            { rfp_id: null, correlation_id },
+            { rfp_id: null, correlation_id, feature: "library_families" },
             db,
           );
           const p = readNoul(r, question.id);

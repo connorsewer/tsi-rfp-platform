@@ -17,7 +17,7 @@ import { policy } from "@/config/policy";
 import { MODEL_CATALOG, defaultModelFor, getTiers } from "@/lib/ai-gateway/settings";
 import { getDb } from "@/lib/domain/db";
 import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/domain/enums";
-import { settingsView } from "@/lib/settings/settings-view";
+import { JEV_FEATURE_LABEL, settingsView } from "@/lib/settings/settings-view";
 import { DemoDataForm, ModelForm } from "../settings-forms";
 import { isDemoMode } from "@/lib/shell/demo";
 import { EMBEDDING, embedder } from "@/lib/ai-gateway/embed";
@@ -374,6 +374,10 @@ export default async function SystemSettingsPage() {
                 </TableRowHead>
                 <TableCell>
                   <Meter value={view.jev.calls} max={view.jev.limit} label="Jev checks against the daily limit" valueText={`${view.jev.calls.toLocaleString()} of ${view.jev.limit.toLocaleString()} reads`} />
+                  <p className="mt-1.5 text-meta text-muted-foreground">
+                    {view.jev.by_feature.length > 0 ? `Most: ${view.jev.by_feature.slice(0, 3).map((f) => `${JEV_FEATURE_LABEL[f.feature] ?? f.feature} ${f.calls.toLocaleString()}`).join(", ")}. ` : ""}
+                    Library work stops at {view.jev.batch_limit.toLocaleString()}, so live RFPs keep the rest.
+                  </p>
                 </TableCell>
                 <TableCell hide="xl" numeric>
                   {view.jev.calls >= view.jev.limit ? (

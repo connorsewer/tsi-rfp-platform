@@ -26,7 +26,8 @@ const COMMITMENT = /\b(will|shall|guarantees?|guaranteed|guarantee|ensures?|ensu
 const OUTCOME = /\b(recover\w*|collection rate|lift|improvement|increase|result\w*|outcome\w*|liquidation|yield)\b/i;
 const QUALIFIER = /\b(not a guarantee|no guarantee|depends?|vary|varies|historical|illustrative|estimate[sd]?|subject to|typical|may|could)\b/i;
 
-export const GUARANTEE_DETAIL =
+export const PROMISE_NOT_CHECKED = "Not checked: the read of this commitment against its sources didn't come back. Check it by hand, or run the checks again.";
+const GUARANTEE_DETAIL =
   "A recovery or outcome guarantee. Compliance does not allow a guaranteed rate or result without a qualifier; this cannot go out as written.";
 
 /** Sentences, keeping the terminator. Good enough for prose; a list item is one sentence. */
@@ -73,22 +74,30 @@ export async function promiseCheck(
     if (sources.length === 0) {
       return { kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: "No source was frozen for this draft, so nothing supports this commitment." };
     }
-    const judged = await gateway.judge({ commitment: sentence, source_text: sourceText }, [question], { rfp_id, correlation_id });
+    // Jev audit: one read that fails, or comes back empty, marks that sentence "not checked" (amber,
+    // so it still goes to review) instead of failing the whole run or reading as unsupported.
+    let judged: Awaited<ReturnType<typeof gateway.judge>>;
+    try {
+      judged = await gateway.judge({ commitment: sentence, source_text: sourceText }, [question], { rfp_id, correlation_id, feature: "promise" });
+    } catch {
+      return { kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: PROMISE_NOT_CHECKED };
+    }
     result.calls += 1;
     result.cost_usd += judged.usage.cost_usd ?? 0;
     result.input_tokens += judged.usage.input_tokens;
     result.output_tokens += judged.usage.output_tokens;
 
-    const probability = readNoul(judged, "promise") ?? 0;
+    const probability = readNoul(judged, "promise");
+    if (probability === null) return { kind: "promise_expansion", verdict: "amber", claim_text: sentence, detail: PROMISE_NOT_CHECKED };
     if (probability >= min) return null;
     return {
       kind: "promise_expansion",
-      verdict: probability < 0.2 ? "red" : "amber",
+      verdict: probability < policy.drafting.promise_red_below.value ? "red" : "amber",
       claim_text: sentence,
       probability,
       calibrated: judged.calibrated,
       detail:
-        probability < 0.2
+        probability < policy.drafting.promise_red_below.value
           ? `The sources contradict this commitment or say nothing like it (${probability.toFixed(2)}).`
           : `The sources support this commitment at ${probability.toFixed(2)}, below the ${min.toFixed(2)} line. It may be promising more than the source does.`,
     };

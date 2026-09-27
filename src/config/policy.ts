@@ -47,6 +47,8 @@ export const policy = {
     loss_theme_accept: pending(0.7, "Nikki Parker", "Checked on 12 loss reasons: right themes read 0.87 to 0.98, wrong ones at most 0.60."),
     /** D-038. Jev's read of a mandatory gate against the registered facts counts at or above this. */
     gate_judge_accept: pending(0.8, "Nikki Parker", "Checked on 11 gates: clear reads 0.90 to 1.00; a bare SOC 2 requirement read 0.70 and was left to the assessor."),
+    /** D-031. An extracted deadline, time zone, solicitation number or issuer is copied onto the RFP when Jev reads its source as supporting it at or above this. Was AUTO_COPY_MIN_CONFIDENCE in extract/metadata.ts. */
+    field_copy_accept: pending(0.8, "Nikki Parker", "Set when the read-back was built (D-031); no labelled reads yet. Without a Jev read nothing is copied; a person confirms the field."),
     /** Hours from decision-package publication to a recorded bid decision. */
     decision_sla_hours: pending(48, "Nikki Parker / CRO", "Nikki asked for a deadline; no number is approved."),
     /** Default cap on pre-decision work. Nikki authorizes per RFP. */
@@ -89,6 +91,14 @@ export const policy = {
     stale_read_accept: pending(0.9, "Nikki Parker", "At or above this a cited source counts as out of date: freshness drops and the content owner reviews."),
     /** D-044: Jev's read that a draft commits TSI; committing drafts read 0.89 to 0.95, the rest at most 0.49. */
     binding_accept: pending(0.8, "Nikki Parker", "At or above this a draft counts as committing TSI (a price, a deadline, a service level, a legal term) and is reviewed first."),
+    /** D-014. Library sources Jev scores at or below this (1 to 5) are left out of the drafter's sources. Was RELEVANCE_FLOOR in draft/sources.ts. */
+    rerank_floor: pending(2, "Nikki Parker", "2 is \"touches the topic but does not answer it\". Set by hand; no labelled reads yet."),
+    /** D-124. Jev's read that two questions in one RFP ask for the same thing links them to share an answer at or above this. Was SAME_ASK in write/reworded.ts. */
+    reworded_accept: pending(0.8, "Nikki Parker", "Checked on one sample RFP; no labelled reads yet."),
+    /** D-130. Jev's read that an addendum passage changes a question flags the answer for another look at or above this. Was ADDENDUM_CHANGES_ACCEPT in ingest/addendum-impact.ts. */
+    addendum_change_accept: pending(0.7, "Nikki Parker", "Set by hand; no labelled reads yet. It only flags; nothing is blocked."),
+    /** Promise check: below this Jev read, a commitment is flagged red (not supported at all) instead of amber. Was a literal 0.2 in governance/promises.ts. */
+    promise_red_below: pending(0.2, "Nikki Parker / Legal", "Set by hand; no labelled reads yet."),
     /** AI plan phase 3. What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
     autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start on their own once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
   },
@@ -131,6 +141,20 @@ export const policy = {
      * Entries a check flags (out of date, in conflict, folded, no usable answer) never go in bulk.
      */
     bulk_approve_max: pending(100, "Connor Laughlin", "Connor chose bulk with a note (2026-09-24). Each entry still gets its own ledger row under the person who approved it, with their note."),
+    /** D-027. Jev's read that one library answer can stand in for another folds them at or above this. Was FOLD_JEV in retrieve/refine.ts; the Inbox uses it too. */
+    fold_accept: pending(0.85, "Nikki Parker", "Set with the refine pass (D-027); no labelled reads yet."),
+    /** D-027. Jev's read that two answers to one question state different facts marks a conflict at or above this. Was CONFLICT_FLAG in retrieve/refine.ts. */
+    conflict_accept: pending(0.7, "Nikki Parker", "Set with the refine pass (D-027); no labelled reads yet."),
+    /** D-051. Jev's read that two entries answer the same buyer question groups them as one family at or above this. Was FAMILY_SAME in library/families.ts. */
+    family_accept: pending(0.8, "Nikki Parker", "Set with answer families (D-051); no labelled reads yet."),
+    /** D-020. Jev's subject-area read on a library entry adds the tag at or above this. Was TOPIC_ACCEPT in retrieve/enrich.ts. */
+    topic_accept: pending(0.8, "Nikki Parker", "Set with the tagging pass (D-020); no labelled reads yet."),
+    /** D-020. Jev's read that an answer was written for one client demotes it in search at or above this. Was CLIENT_SPECIFIC_FLAG in retrieve/enrich.ts. */
+    client_specific_accept: pending(0.7, "Nikki Parker", "Set with the tagging pass; no labelled reads yet."),
+    /** D-045. Jev's expert-map subject read on a library entry suggests its owner at or above this. Was SUBJECT_ACCEPT in retrieve/enrich.ts. */
+    subject_accept: pending(0.6, "Nikki Parker", "Matches the expert routing line; no labelled reads yet."),
+    /** D-051. A library facts-check red flag shows only when Jev picked the fact at or above this. Was RED_MIN in library/facts-flags.ts. */
+    facts_red_min: pending(0.85, "Nikki Parker", "Set with the facts check (D-051); no labelled reads yet."),
   },
   spend: {
     /** USD per provider for the week. Enforced by the gateway; only Connor edits (plan §8b). */
@@ -141,6 +165,10 @@ export const policy = {
     ),
     /** AI plan phase 1: Jev had no meter and no cap. Reads past this in 24 hours are refused and show as "not checked". */
     jev_daily_calls: approved(20000, "Connor Laughlin", "2026-09-25T17:45:00Z", "About five 150-question RFPs of drafting and checks a day. Connor approved it on 25 Sep (audit H13, S4). Env TYPESAFE_DAILY_CALL_LIMIT overrides."),
+    /** Jev audit. Share of the daily Jev reads kept for live RFP work: library cleanup and scripts stop when only this share is left. */
+    jev_live_reserve: pending(0.25, "Connor Laughlin", "So a library run can never leave drafting and RFP checks unchecked for the day."),
+    /** Jev audit. The Jev version every read asks for. Pinned so a TypeSafe release can't move the lines above without anyone deciding to. Env TYPESAFE_MODEL overrides. */
+    jev_model: pending("jev-1.13.0", "Connor Laughlin", "Every line was set on jev-1.13. Change it in code after re-running the labelled reads on the new version."),
   },
 } as const;
 
