@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { advisory, readNoul } from "@/lib/ai-gateway/judge-read";
+import { policy } from "@/config/policy";
 import { addendumAnswerReaderTask } from "@/lib/ai-gateway/tasks/addendum-answer-reader";
 import { emit } from "@/lib/decide/context";
 import type { Db } from "@/lib/domain/db";
@@ -22,6 +24,20 @@ import { askBuyer, recordBuyerAnswer } from "./buyer-questions";
  */
 
 export const READ_EVENT = "package_item.addendum_answers_read";
+
+/**
+ * Jev audit step 9. The model says which logged question an answer is for, and nothing checked
+ * it; a wrong link records the buyer's answer against the wrong question. Jev reads each link.
+ * Checked live on 8 pairs before building: answers to TSI's own question (reworded) 0.74 to
+ * 0.97, answers to a nearby question (total value for volume, meetings in person for on-site)
+ * 0.09 to 0.39. The dedupe question used for reworded RFP questions read a reworded match 0.20,
+ * so this one sees the buyer's answer too.
+ */
+export const ANSWERS_LOGGED_QUESTION: JudgeQuestion = {
+  kind: "noul",
+  id: "answers_logged",
+  question: "Does the buyer's answer in this addendum answer the question TSI asked, even if the addendum words the question differently?",
+};
 const DROP_EVENT = "buyer_question.addendum_answer_dropped";
 
 /** Worth a read only when the file talks about questions and answers at all. */
@@ -82,7 +98,7 @@ const hasRead = (db: Db, package_item_id: string) =>
  * Reads each addendum not read yet for the buyer's answers (one fast call per window) and
  * stores them, checked against the file, as one event per addendum. Returns how many it read.
  */
-export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "generate">, rfp_id: string, package_item_ids: string[], correlation_id: string): Promise<number> {
+export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "generate" | "judge">, rfp_id: string, package_item_ids: string[], correlation_id: string): Promise<number> {
   let read = 0;
   for (const package_item_id of package_item_ids) {
     if (hasRead(db, package_item_id)) continue;
@@ -146,6 +162,16 @@ export async function readAddendumAnswers(db: Db, gateway: Pick<AiGateway, "gene
     }
     // A read that failed outright is tried again with the next inventory; a partial one stands.
     if (failed && !answers.length) continue;
+    const loggedText = new Map(logged.map((q) => [q.buyer_question_id, q.question]));
+    for (const a of answers) {
+      if (!a.buyer_question_id) continue;
+      const r = await advisory(() =>
+        gateway.judge({ tsi_question: loggedText.get(a.buyer_question_id!) ?? "", addendum_question: a.question, addendum_answer: a.answer.slice(0, 1_200) }, [ANSWERS_LOGGED_QUESTION], { rfp_id, correlation_id, cache: true, feature: "addendum_answer" }),
+      );
+      const p = r ? readNoul(r, ANSWERS_LOGGED_QUESTION.id) : null;
+      // Unread, the model's link stands: a person records every answer either way.
+      if (p !== null && p < policy.drafting.addendum_answer_accept.value) a.buyer_question_id = null;
+    }
     emit(db, {
       rfp_id,
       correlation_id,

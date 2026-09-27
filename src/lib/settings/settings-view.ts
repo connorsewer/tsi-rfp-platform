@@ -50,6 +50,7 @@ export const JEV_FEATURE_LABEL: Record<string, string> = {
   contract_position: "Contract positions",
   placement: "Compliance placements",
   outcome_result: "Outcome notes",
+  addendum_answer: "Addendum answers",
   draft_read: "Coverage and commits",
   gate_check: "Gate second opinion",
   bid_scores: "Bid scores",

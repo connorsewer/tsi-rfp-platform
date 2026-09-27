@@ -109,6 +109,8 @@ export const policy = {
     autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start on their own once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
     /** Jev audit step 9. A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
     placement_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 10 placements: the five right ones 0.77 to 0.96, the five wrong ones 0.02 to 0.09."),
+    /** Jev audit step 9. An addendum's answer is recorded against a question TSI logged only when Jev reads it as answering that question at or above this. */
+    addendum_answer_accept: pending(0.5, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 8 pairs: answers to TSI's question 0.74 to 0.97, answers to a nearby question 0.09 to 0.39."),
   },
   governance: {
     /** Jev audit step 7. A number check that would go red holds at amber when TypeSafe's confidence in which registry fact the number states is below this. */
