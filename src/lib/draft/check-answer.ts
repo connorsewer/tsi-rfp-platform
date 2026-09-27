@@ -6,6 +6,7 @@ import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { withExpiry } from "@/lib/extract/jobs";
 import { runGovernance, type GovernanceRunResult } from "@/lib/governance/run";
 import { checkCitations, type CitationCheckResult } from "./citation-check";
+import { readContractPosition } from "@/lib/write/contract-positions";
 
 /**
  * AI plan phase 1 (Connor, 2026-09-24: "checks running automatically after each draft and edit").
@@ -21,6 +22,8 @@ export async function checkAnswer(
 ): Promise<{ citations: CitationCheckResult; governance: GovernanceRunResult }> {
   const citations = await checkCitations(db, gateway, response_item_id, correlation_id);
   const governance = await runGovernance(db, gateway, response_item_id, correlation_id);
+  // Jev audit step 5: an answer to a contract term gets Jev's read of its position, stored for the pages.
+  await readContractPosition(db, gateway, response_item_id, correlation_id);
   return { citations, governance };
 }
 

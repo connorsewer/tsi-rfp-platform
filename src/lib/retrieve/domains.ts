@@ -47,6 +47,19 @@ export const splitCollections = (raw: string) =>
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
 
+const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Jev audit step 5. A keyword matches at the start of a word, never inside one: "rate" no longer
+ * tags "accurate" as pricing, nor "api" "capital", nor "tax" "syntax". A short keyword (four
+ * letters or fewer) must be the whole word, plural allowed, so "fee" doesn't tag "feedback";
+ * a longer one still matches its forms ("recruit" in "recruiting", "indemnif" in "indemnify").
+ */
+const KEYWORD_RE: Array<[string, RegExp]> = Object.entries(CONTENT_DOMAIN_KEYWORDS).map(([domain, words]) => [
+  domain,
+  new RegExp(words.map((w) => (w.replace(/[^a-z0-9]/g, "").length <= 4 ? `\\b${escape(w)}(?:e?s)?\\b` : `\\b${escape(w)}`)).join("|"), "i"),
+]);
+
 export function domainTagsFor(...texts: string[]): string[] {
   const text = texts.join(" ").toLowerCase();
   const out = new Set<string>();
@@ -54,8 +67,8 @@ export function domainTagsFor(...texts: string[]): string[] {
     const domain = COLLECTION_TO_DOMAIN[c];
     if (domain) out.add(domain);
   }
-  for (const [domain, words] of Object.entries(CONTENT_DOMAIN_KEYWORDS)) {
-    if (words.some((w) => text.includes(w))) out.add(domain);
+  for (const [domain, re] of KEYWORD_RE) {
+    if (re.test(text)) out.add(domain);
   }
   return [...out];
 }

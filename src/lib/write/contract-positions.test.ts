@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { recordOutcome } from "@/lib/export/submission";
-import { clauseOf, contractTermFor, contractTerms, positionOf } from "./contract-positions";
+import { clauseOf, contractTermFor, contractTerms, positionOf, readContractPosition } from "./contract-positions";
 
 function bid(db: Db, name: string, due: string, qs: Array<{ text: string; category: string; answer?: string; approved_at?: string }>) {
   const rfp = db.insert(rfp_opportunities).values({ rfp_name: name, issuer_name: "Saskatchewan Government Insurance", solicitation_number: "26-26", submission_deadline: due }).returning().get();
@@ -67,5 +67,49 @@ describe("contract terms", () => {
     expect(terms[3].last).toBeNull();
     expect(contractTermFor(db, now.rfp_id, now.ids[4])).toBeNull();
     expect(contractTermFor(db, now.rfp_id, now.ids[0])?.last?.excerpt).toBe("TSI requests to negotiate section 14 (limitation of liability) before signing.");
+  });
+});
+
+describe("Jev's read of a contract position (Jev audit step 5)", () => {
+  const MIXED = "TSI maintains cyber cover and would amend the limits on request.";
+  function readBy(p: number, choice = "accepted") {
+    const reads: Array<{ state: Record<string, unknown> }> = [];
+    const gateway = {
+      judge: async (state: Record<string, unknown>, questions: import("@/lib/ai-gateway/contracts").JudgeQuestion[]) => {
+        reads.push({ state });
+        const { judgePromptHash } = await import("@/lib/ai-gateway/judge");
+        const { ai_runs } = await import("@/lib/domain/schema");
+        dbRef.db!.insert(ai_runs)
+          .values({ correlation_id: "t", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev-1.13.0", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { calibrated: true, answers: [{ id: "position", kind: "choice", choice, probabilities: { [choice]: p } }] } })
+          .run();
+        return {} as never;
+      },
+    };
+    return { gateway, reads };
+  }
+  const dbRef: { db: Db | null } = { db: null };
+
+  it("replaces the keyword guess once Jev's stored read clears the line", async () => {
+    const { db, now } = seed();
+    dbRef.db = db;
+    const r = db.insert(response_items).values({ rfp_id: now.rfp_id, requirement_id: now.ids[1], response_text: MIXED, status: "drafted" }).returning().get();
+    expect(positionOf(MIXED, db)).toBe("exception");
+    const { gateway } = readBy(0.9);
+    expect(await readContractPosition(db, gateway, r.response_item_id, "t")).toBe(true);
+    expect(positionOf(MIXED, db)).toBe("accepted");
+    expect(positionOf(MIXED)).toBe("exception");
+  });
+
+  it("keeps the guess when Jev isn't sure, and never reads an answer that isn't on a contract term", async () => {
+    const { db, now } = seed();
+    dbRef.db = db;
+    const r = db.insert(response_items).values({ rfp_id: now.rfp_id, requirement_id: now.ids[1], response_text: MIXED, status: "drafted" }).returning().get();
+    const unsure = readBy(0.5);
+    await readContractPosition(db, unsure.gateway, r.response_item_id, "t");
+    expect(positionOf(MIXED, db)).toBe("exception");
+    const w = db.insert(response_items).values({ rfp_id: now.rfp_id, requirement_id: now.ids[4], response_text: "We amend workflows daily.", status: "drafted" }).returning().get();
+    const other = readBy(0.9);
+    expect(await readContractPosition(db, other.gateway, w.response_item_id, "t")).toBe(false);
+    expect(other.reads).toHaveLength(0);
   });
 });

@@ -7,6 +7,12 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { proseText } from "@/lib/text/rich";
 import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { storedJudgeRead } from "@/lib/ai-gateway/judge";
+import { advisory, readChoice } from "@/lib/ai-gateway/judge-read";
+import { withoutMarkers } from "@/lib/export/word-tags";
+import { response_items } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
 
 /**
  * D-036. The contract exceptions library, read from answers TSI already approved: a contract
@@ -51,11 +57,63 @@ export type Position = "exception" | "accepted" | "stated";
 const EXCEPTION = /\b(takes? (an )?exceptions?|exceptions? to|propos\w+ (to|that|the following)|requests? (that|to)|subject to (negotiation|mutual)|reserves? the right|cannot accept|does not accept|not able to accept|would (need|require)|amend\w*|modif\w*|negotiat\w*|redline\w*|mutual(ly)? agreed?)\b/i;
 const ACCEPTED = /\b(accepts?|agrees?|will comply|complies|confirms?|acknowledges?|maintains?|carries|currently holds?|is insured)\b/i;
 
-/** Took an exception, accepted the term, or only described what it does. */
-export function positionOf(text: string): Position {
+/** The keyword guess: took an exception, accepted the term, or only described what it does. */
+export function keywordPosition(text: string): Position {
   if (EXCEPTION.test(text)) return "exception";
   if (ACCEPTED.test(text)) return "accepted";
   return "stated";
+}
+
+/**
+ * Jev audit step 5. The keyword guess reads "maintains" as accepting and any "amend" as an
+ * exception, so a sentence like "TSI maintains cyber cover and would amend limits on request"
+ * lands wherever the first word matched. Jev reads the answer once, when its checks run (a
+ * version is always checked before it can be approved), and the stored read replaces the guess
+ * at or above the policy line. Pages only look the read up, so opening one never spends.
+ */
+const POSITIONS: Position[] = ["exception", "accepted", "stated"];
+
+export const POSITION_QUESTION: JudgeQuestion = {
+  kind: "choice",
+  id: "position",
+  question: "This is TSI's answer to a contract term in an RFP. What position does it take on the term?",
+  options: [...POSITIONS],
+  descriptions: {
+    exception: "TSI takes an exception: it asks to change, limit, negotiate or not accept the term",
+    accepted: "TSI accepts the term as written, or confirms it already meets it",
+    stated: "TSI only describes what it does, without accepting or objecting to the term",
+  },
+};
+
+const ANSWER_CHARS = 3_000;
+const positionState = (text: string) => ({ answer: proseText(withoutMarkers(text)).replace(/\s+/g, " ").trim().slice(0, ANSWER_CHARS) });
+
+/** Jev's stored read of these words, when it clears the line; else null. */
+export function storedPosition(db: Db, text: string): Position | null {
+  const read = storedJudgeRead(db, positionState(text), [POSITION_QUESTION]);
+  if (!read?.calibrated) return null;
+  const a = readChoice(read, "position");
+  return a && POSITIONS.includes(a.choice as Position) && a.probability >= policy.decision.contract_position_accept.value ? (a.choice as Position) : null;
+}
+
+/** Jev's stored read when there is one that clears the line, else the keyword guess. */
+export function positionOf(text: string, db?: Db): Position {
+  return (db && storedPosition(db, text)) || keywordPosition(text);
+}
+
+/** Reads one version's position, when it answers a contract term. Advisory: without Jev the guess stands. */
+export async function readContractPosition(db: Db, gateway: Pick<AiGateway, "judge">, response_item_id: string, correlation_id: string): Promise<boolean> {
+  const row = db
+    .select({ rfp_id: response_items.rfp_id, text: response_items.response_text, requirement: requirements.requirement_text, category: requirements.category })
+    .from(response_items)
+    .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
+    .where(eq(response_items.response_item_id, response_item_id))
+    .get();
+  if (!row || !row.text.trim() || !clauseOf(row.requirement, row.category)) return false;
+  const state = positionState(row.text);
+  if (!state.answer) return false;
+  const read = await advisory(() => gateway.judge(state, [POSITION_QUESTION], { rfp_id: row.rfp_id, correlation_id, cache: true, feature: "contract_position" }));
+  return read !== null;
 }
 
 export interface PriorPosition {
@@ -96,7 +154,7 @@ function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition
         rfp_label: `${rfpShortName(rfp)} (${(rfp.submission_deadline ?? a.owner_approved_at ?? rfp.created_at).slice(0, 4)})`,
         requirement_id: r.requirement_id,
         label: fix(r.source_label),
-        position: positionOf(a.response_text),
+        position: positionOf(a.response_text, db),
         excerpt: excerpt(proseText(a.response_text)),
         approved_by: a.owner_approved_by ? (names.get(a.owner_approved_by) ?? a.owner_approved_by) : null,
         approved_at: a.owner_approved_at,

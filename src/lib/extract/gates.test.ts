@@ -62,6 +62,33 @@ describe("assessGates", () => {
   });
 });
 
+describe("assessGates: a gate the assessor shrugged at (Jev audit step 5)", () => {
+  async function written(read: { choice: string; p: number } | null) {
+    const { db, rfp_id } = setup();
+    const id = addRequirement(db, rfp_id, { text: "The proponent must hold a Texas collection agency license.", category: "licensing" });
+    const gateway = createExtractStubGateway({
+      outputs: {
+        "AI-TASK-005": { status: "ok", failure: null, result: { gates: [{ requirement_id: id, gate_category: "licensing", system_classification: "unresolved", system_rationale: "Not sure.", confidence: 0.3, citations: [] }] } },
+      },
+      judge: async () => {
+        if (!read) throw new Error("Jev unavailable");
+        return { adapter: "typesafe", calibrated: true, answers: [{ kind: "choice", id: "gate", choice: read.choice, probabilities: { [read.choice]: read.p } }], usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: 0 }, ai_run_id: "j" };
+      },
+    });
+    return (await assessGates(db, gateway, rfp_id, "c")).gates_written;
+  }
+
+  it("is kept for a person when Jev reads the facts as settling it", async () => {
+    expect(await written({ choice: "not_met", p: 0.95 })).toBe(1);
+  });
+
+  it("is dropped when Jev can't settle it either, or can't read it", async () => {
+    expect(await written({ choice: "not_evidenced", p: 0.95 })).toBe(0);
+    expect(await written({ choice: "met", p: 0.4 })).toBe(0);
+    expect(await written(null)).toBe(0);
+  });
+});
+
 describe("assessGates re-run", () => {
   it("skips requirements that already carry a gate, so a decided gate survives a second run", async () => {
     const { db, rfp_id } = setup();

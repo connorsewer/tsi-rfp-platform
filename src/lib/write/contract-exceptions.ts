@@ -41,7 +41,7 @@ export function exceptionRows(db: Db, rfp_id: string): ExceptionRow[] {
     const ownText = own ? proseText(withoutMarkers(own.response_text)).trim() : "";
     if (ownText) {
       const approved = own!.status === "approved" || own!.status === "final";
-      return { ...base, proposed: positionOf(ownText), position: ownText, basis: approved ? "This response, approved" : "This response, not approved yet" };
+      return { ...base, proposed: positionOf(ownText, db), position: ownText, basis: approved ? "This response, approved" : "This response, not approved yet" };
     }
     if (t.last) {
       const past = answersOf(t.last.rfp_id).get(t.last.requirement_id);
