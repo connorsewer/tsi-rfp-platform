@@ -74,6 +74,8 @@ export const policy = {
       "Nikki Parker / CRO",
       "Equal weights until leadership sets priorities.",
     ),
+    /** Jev audit step 9. Jev's read of the result pasted notes state (won, lost, cancelled, no decision) fills the outcome form at or above this; below it the written read's result stands. */
+    outcome_read_accept: pending(0.8, "Nikki Parker", "Set in the Jev audit (2026-09-27); no labelled reads yet. Live reads of 8 notices and notes: every stated result right at 0.92 to 1.00; call notes that state no result read no decision 0.82."),
   },
   tiers: {
     /** Estimated annual value thresholds, USD. Above white_glove_min -> White Glove candidate. */

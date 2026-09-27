@@ -1,7 +1,9 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { answer_outcome_marks, debriefs, outcome_records, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
+import { advisory, readChoice } from "@/lib/ai-gateway/judge-read";
+import { policy } from "@/config/policy";
 import { outcomeNotesReaderTask } from "@/lib/ai-gateway/tasks/outcome-notes-reader";
 import { recordEvent } from "@/lib/export/paths";
 import { LOSS_THEME_LABEL, LOSS_THEME_ORDER } from "./loss-themes";
@@ -14,7 +16,28 @@ import { debriefAnswers } from "./outcomes";
  * carried a winner, a reason or a mark. A person pastes either into Debrief, one fast call reads
  * it, and the outcome form, the debrief form and the answers' marks open filled in. Nothing is
  * recorded until the person records it, and the CRM check (BR-010) still decides what counts.
+ *
+ * Jev audit step 9. The result itself (won, lost, cancelled, no decision) is Jev's read of the
+ * text when Jev is sure, asked beside the written read; the written read still fills everything
+ * else. Checked live on 8 notices and notes: every stated result read right at 0.92 to 1.00,
+ * including "not awarded" and a debrief note naming only the winner.
  */
+
+const RESULTS = {
+  won: "TSI was awarded the contract or selected",
+  lost: "another firm was selected, or TSI was not selected",
+  cancelled: "the buyer cancelled the solicitation",
+  no_decision: "the text says the buyer has not decided yet, or made no award",
+  unknown: "the text does not say what happened",
+} as const;
+export const RESULT_QUESTION: JudgeQuestion = { kind: "choice", id: "result", question: "What result for TSI's proposal does this text state?", options: Object.keys(RESULTS), descriptions: RESULTS };
+
+/** Jev's read of the result, when at or above the line. `unknown` is a read too: the text states none. */
+async function readResult(gateway: Pick<AiGateway, "judge">, rfp_name: string, text: string, opts: { rfp_id: string; correlation_id: string }) {
+  const result = await advisory(() => gateway.judge({ rfp: rfp_name, text }, [RESULT_QUESTION], { ...opts, cache: true, feature: "outcome_result" }));
+  const pick = result ? readChoice(result, "result") : null;
+  return pick && pick.choice in RESULTS ? { result: pick.choice as keyof typeof RESULTS, probability: pick.probability, calibrated: result!.calibrated } : null;
+}
 
 export const NOTES_MIN = 20;
 export const NOTES_MAX = 20_000;
@@ -49,6 +72,7 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
   if (text.length > NOTES_MAX) return { ok: false, error: `That's more than ${NOTES_MAX.toLocaleString("en-US")} characters. Paste the notice or the part of the notes about the result.` };
 
   const answers = debriefAnswers(db, input.rfp_id);
+  const jev = readResult(gateway, rfp.rfp_name, text, { rfp_id: input.rfp_id, correlation_id: input.correlation_id });
   const run = await gateway.generate(
     outcomeNotesReaderTask,
     {
@@ -64,7 +88,8 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
   const out = run.output;
   if (out.status !== "ok" || !out.result) return { ok: false, error: out.failure?.summary ?? "The notes couldn't be read. Fill the forms in by hand." };
 
-  const proposal = keepProposal(out.result, text, new Set(answers.map((a) => a.requirement_id)));
+  const read = await jev;
+  const proposal = keepProposal(out.result, text, new Set(answers.map((a) => a.requirement_id)), read);
   recordEvent(db, {
     rfp_id: input.rfp_id,
     event_type: "outcome.notes_read",
@@ -75,7 +100,7 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
     related_object_type: "rfp_opportunity",
     related_object_id: input.rfp_id,
     // The proposal, not the pasted text: the notes may hold what shouldn't sit on the event log.
-    metadata: { proposal, ai_run_id: run.ai_run_id, chars: text.length },
+    metadata: { proposal, ai_run_id: run.ai_run_id, chars: text.length, jev_result: read },
   });
   return { ok: true, proposal, cost_usd };
 }
@@ -83,10 +108,16 @@ export async function readOutcomeNotes(db: Db, gateway: AiGateway, input: { rfp_
 type Raw = (typeof outcomeNotesReaderTask)["outputSchema"]["_output"]["result"] & object;
 
 /** What the app keeps of a read: a winner the text names, known themes, answers on this RFP, clipped words. */
-export function keepProposal(raw: NonNullable<Raw>, text: string, answerIds: ReadonlySet<string>): NotesProposal {
+export function keepProposal(
+  raw: NonNullable<Raw>,
+  text: string,
+  answerIds: ReadonlySet<string>,
+  jev: { result: keyof typeof RESULTS; probability: number } | null = null,
+): NotesProposal {
   const haystack = squash(text);
   const awarded = clip(raw.awarded_to, 120).replace(/[.,;:]+$/, "");
-  const final_outcome = raw.final_outcome === "unknown" ? null : raw.final_outcome;
+  const result = jev && jev.probability >= policy.decision.outcome_read_accept.value ? jev.result : raw.final_outcome;
+  const final_outcome = result === "unknown" ? null : result;
   const themes = final_outcome === "won" ? [] : LOSS_THEME_ORDER.filter((t) => raw.loss_themes.includes(t));
   const seen = new Set<string>();
   const marks = raw.answer_marks

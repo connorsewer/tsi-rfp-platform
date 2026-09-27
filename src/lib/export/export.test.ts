@@ -340,6 +340,12 @@ describe("submission", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("won_closed");
   });
 
+  it("reads \"Not awarded\" as lost, not won (Jev audit step 9)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const r = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Closed Lost", rfp_disposition: "Not awarded", confirmed_by: "nikki.parker" });
+    expect(r.ok === true && r.value).toMatchObject({ reconciliation_status: "aligned", final_outcome: "lost" });
+  });
+
   it("reads the CRM's Pass as TSI withdrawing, so the RFP closes (adversarial M7)", () => {
     const { db, rfp } = seed([{ text: "Approved." }]);
     const pass = recordOutcome(db, { rfp_id: rfp.rfp_id, deal_status: "Pass", final_outcome: "withdrawn", confirmed_by: "nikki.parker" });

@@ -430,8 +430,9 @@ const CLOSED_STATE: Partial<Record<(typeof E.FINAL_OUTCOME)[number], (typeof E.R
 function normalizeOutcome(value: string | null): (typeof E.FINAL_OUTCOME)[number] | null {
   if (!value) return null;
   const v = value.toLowerCase();
+  // Jev audit step 9: "not awarded" holds "awarded", so the losing words are read first.
+  if (/\blost\b|\bloss\b|not (been )?award|unsuccessful/.test(v)) return "lost";
   if (/\bwon\b|\bwin\b|awarded/.test(v)) return "won";
-  if (/\blost\b|\bloss\b|not award|unsuccessful/.test(v)) return "lost";
   // The CRM's "Pass" is TSI stepping back from the bid (adversarial M7).
   if (/withdraw|\bpass(ed)?\b/.test(v)) return "withdrawn";
   if (/cancel/.test(v)) return "cancelled";
