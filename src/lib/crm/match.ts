@@ -51,13 +51,45 @@ const GENERIC_BUYER = new Set(
   "the and for of city county state department dept government services service health community college university district authority office commission agency board public national inc llc corp corporation company group division purchasing shared administration facilities".split(" "),
 );
 
+/** State codes a buyer name may use for the state ("WV Department of Health"). */
+const STATES: Record<string, string> = {
+  al: "alabama", ak: "alaska", az: "arizona", ar: "arkansas", ca: "california", co: "colorado", ct: "connecticut", de: "delaware", dc: "district columbia",
+  fl: "florida", ga: "georgia", hi: "hawaii", id: "idaho", il: "illinois", in: "indiana", ia: "iowa", ks: "kansas", ky: "kentucky", la: "louisiana",
+  me: "maine", md: "maryland", ma: "massachusetts", mi: "michigan", mn: "minnesota", ms: "mississippi", mo: "missouri", mt: "montana", ne: "nebraska",
+  nv: "nevada", nh: "hampshire", nj: "jersey", nm: "mexico", ny: "york", nc: "north carolina", nd: "north dakota", oh: "ohio", ok: "oklahoma",
+  or: "oregon", pa: "pennsylvania", ri: "rhode island", sc: "south carolina", sd: "south dakota", tn: "tennessee", tx: "texas", ut: "utah",
+  vt: "vermont", va: "virginia", wa: "washington", wv: "west virginia", wi: "wisconsin", wy: "wyoming",
+};
+
+/** A buyer name's words, with a two-letter state code spelled out. Only codes written in capitals count, so "in" and "or" stay words. */
+function buyerWords(s: string | null): string[] {
+  return (s ?? "")
+    .replace(/\b([A-Z]{2})\b/g, (code) => STATES[code.toLowerCase()] ?? code)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter((w) => w.length >= 4);
+}
+
 /** Distinctive words two buyer names share ("west", "virginia"). */
 function buyerWordsShared(a: string | null, b: string | null): number {
-  const ws = (s: string | null) => new Set((s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length >= 4 && !GENERIC_BUYER.has(w)));
+  const ws = (s: string | null) => new Set(buyerWords(s).filter((w) => !GENERIC_BUYER.has(w)));
   const wa = ws(a);
   let n = 0;
   for (const w of ws(b)) if (wa.has(w)) n++;
   return n;
+}
+
+/** Share of the shorter buyer name's words, common ones included, that the other has ("Department of Health Facilities"). */
+function buyerOverlap(a: string | null, b: string | null): number {
+  const wa = new Set(buyerWords(a));
+  const wb = new Set(buyerWords(b));
+  const small = wa.size <= wb.size ? wa : wb;
+  const big = small === wa ? wb : wa;
+  if (small.size < 2) return 0;
+  let n = 0;
+  for (const w of small) if (big.has(w)) n++;
+  return n / small.size;
 }
 
 /**
@@ -67,12 +99,15 @@ function buyerWordsShared(a: string | null, b: string | null): number {
  */
 export function looksLikeSameBid(a: MatchSide, b: MatchSide): boolean {
   const shared = buyerWordsShared(a.issuer_name, b.issuer_name);
-  if (shared === 0) return false;
   const named = nameOverlap(a.rfp_name, b.rfp_name) >= 0.3;
-  if (shared === 1) return named;
   const ta = a.submission_deadline ? new Date(a.submission_deadline).getTime() : NaN;
   const tb = b.submission_deadline ? new Date(b.submission_deadline).getTime() : NaN;
-  return named || (Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta - tb) <= 14 * DAY);
+  const close = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta - tb) <= 14 * DAY;
+  // A buyer named only in common words ("Department of Health Facilities") still counts when
+  // nearly all of it matches, but then both the name and the date have to agree.
+  if (shared === 0) return buyerOverlap(a.issuer_name, b.issuer_name) >= 0.75 && named && close;
+  if (shared === 1) return named;
+  return named || close;
 }
 
 export interface MatchDecision {

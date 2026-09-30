@@ -53,7 +53,9 @@ export function CrmSyncForm({ started }: { started: boolean }) {
     });
   };
 
-  const writes = preview ? preview.counts.new + preview.counts.update : 0;
+  // D-148: a new "same RFP?" question is written too, so it counts as something to sync.
+  const writes = preview ? preview.counts.new + preview.counts.update + preview.suggestions : 0;
+  const lookalikes = preview ? preview.rows.filter((r) => r.maybe_same) : [];
   const read_count = preview ? preview.rows.length : 0;
 
   return (
@@ -87,6 +89,19 @@ export function CrmSyncForm({ started }: { started: boolean }) {
             {preview.counts.unchanged > 0 && `, ${preview.counts.unchanged} unchanged`}
             {preview.counts.skip > 0 && `, ${preview.counts.skip} skipped`}. Nothing is written until you sync.
           </p>
+          {lookalikes.length > 0 && (
+            <div className="flex max-w-2xl flex-col gap-1.5">
+              <p className="text-table font-semibold">Waiting on a person: same RFP?</p>
+              <ul className="flex flex-col gap-1 text-table text-pretty">
+                {lookalikes.map((r) => (
+                  <li key={r.record_id}>
+                    {r.crm_number ?? r.record_id} &ldquo;{r.name}&rdquo; looks like &ldquo;{r.maybe_same!.rfp_name}&rdquo;, started in the app.{" "}
+                    <span className="text-muted-foreground">{r.maybe_same!.ask ? "Syncing asks in Today." : "Asked in Today."}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <PlanView preview={preview} />
           <span className="inline-flex flex-wrap items-center gap-3">
             {/* The first sync starts the five-minute timer, so it runs even when nothing changes. */}

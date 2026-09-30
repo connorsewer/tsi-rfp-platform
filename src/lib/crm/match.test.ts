@@ -70,6 +70,18 @@ describe("Same RFP? (D-148)", () => {
     expect(looksLikeSameBid(here, { rfp_name: "Claims Coding Services", issuer_name: "Harbor County", submission_deadline: "2026-10-01T00:00:00Z" })).toBe(false);
   });
 
+  it("spells out a state code and accepts a buyer named in common words when the name and date agree too", () => {
+    const crm = { rfp_name: "Claims Coding, Billing and Collection Services", issuer_name: "West Virginia Department of Health Facilities", submission_deadline: "2026-10-08T15:30:00Z" };
+    expect(looksLikeSameBid({ rfp_name: "Claims Coding and Collection", issuer_name: "WV Department of Health Facilities", submission_deadline: null }, crm)).toBe(true);
+    const plain = { rfp_name: "Inpatient Claims Coding and Billing Services", issuer_name: "Department of Health Facilities", submission_deadline: "2026-10-02T03:59:00Z" };
+    expect(looksLikeSameBid(plain, crm)).toBe(true);
+    // Common words alone, without a like name and a close date, are not enough.
+    expect(looksLikeSameBid({ ...plain, rfp_name: "Janitorial Services" }, crm)).toBe(false);
+    expect(looksLikeSameBid({ ...plain, submission_deadline: "2026-12-01T00:00:00Z" }, crm)).toBe(false);
+    // "IN" and "OR" in ordinary words stay words.
+    expect(looksLikeSameBid({ rfp_name: "Claims Coding", issuer_name: "Office in the City", submission_deadline: null }, { rfp_name: "Claims Coding", issuer_name: "Indiana City", submission_deadline: null })).toBe(false);
+  });
+
   it("holds a CRM record back instead of adding a copy, asks once in Today, and ties them together on yes", async () => {
     const db = openDb(":memory:");
     db.insert(people).values({ name: "Jo Writer" }).run();
