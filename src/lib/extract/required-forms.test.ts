@@ -288,6 +288,7 @@ describe("required forms: the submission checklist", () => {
 describe("required forms: words", () => {
   it("says when each is due", () => {
     expect(whenDue({ kind: "form", timing: "only_if", condition: "If bidding an alternate brand" })).toBe("Only if bidding an alternate brand");
+    expect(whenDue({ kind: "form", timing: "only_if", condition: "the contract value exceeds $100,000" })).toBe("Only if the contract value exceeds $100,000");
     expect(whenDue({ kind: "requirement", timing: "on_award", condition: null })).toBe("A requirement, not a form");
     expect(whenDue({ kind: null, timing: null, condition: null })).toBeNull();
   });
