@@ -415,6 +415,14 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   provided_by: text(),
   provided_at: text(),
   ai_run_id: text(),
+  /** D-150: what AI-TASK-033 read it as. Null until it is sorted. */
+  kind: text({ enum: E.REQUIRED_FORM_KIND }),
+  timing: text({ enum: E.REQUIRED_FORM_TIMING }),
+  /** Plain words when timing is only_if ("if bidding an alternate brand"). */
+  condition: text(),
+  /** The row this one repeats. A merged row never shows or counts. */
+  merged_into: text(),
+  sorted_ai_run_id: text(),
 });
 
 export const requirement_gates = sqliteTable(

@@ -2,6 +2,7 @@ import type { AiGateway, AiRunResult, AiTask, AiTaskId, GenerateOptions, JudgeRe
 import type { MetadataExtractorInput } from "@/lib/ai-gateway/tasks/metadata-extractor";
 import type { RequirementDecomposerInput } from "@/lib/ai-gateway/tasks/requirement-decomposer";
 import type { GateAssessorInput } from "@/lib/ai-gateway/tasks/gate-assessor";
+import type { RequiredFormsReaderInput } from "@/lib/ai-gateway/tasks/required-forms-reader";
 
 /**
  * Deterministic stand-in for AI-TASK-003/004/005. Tests script exact outputs;
@@ -60,6 +61,7 @@ function defaultOutput(task_id: AiTaskId, input: unknown): unknown {
   if (task_id === "AI-TASK-003") return stubMetadata(input as MetadataExtractorInput);
   if (task_id === "AI-TASK-004") return stubRequirements(input as RequirementDecomposerInput);
   if (task_id === "AI-TASK-005") return stubGates(input as GateAssessorInput);
+  if (task_id === "AI-TASK-033") return stubFormsSort(input as RequiredFormsReaderInput);
   throw new Error(`extract stub gateway: no stub for ${task_id}`);
 }
 
@@ -158,5 +160,14 @@ function stubGates(input: GateAssessorInput) {
         citations: [],
       })),
     },
+  };
+}
+
+/** D-150: every form a form due with the bid, none the same as another. Tests script the rest. */
+function stubFormsSort(input: RequiredFormsReaderInput) {
+  return {
+    status: "ok" as const,
+    failure: null,
+    result: { forms: input.forms.map((f) => ({ id: f.id, kind: "form" as const, timing: "with_bid" as const, condition: null, same_as: null })) },
   };
 }
