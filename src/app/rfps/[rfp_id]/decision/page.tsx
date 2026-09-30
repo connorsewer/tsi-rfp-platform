@@ -41,6 +41,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
+import { triageAttested } from "@/lib/ingest/stage-checks";
 import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
 
 export const metadata = { title: "Decision · TSI RFX" };
@@ -245,6 +246,11 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <h2 id="pursue-h" className="text-title-sm font-semibold">
             Record pursue decision
           </h2>
+          {!triageAttested(db, rfp_id) && (
+            <Quiet>
+              A pursue waits on the Triage checks. Confirm them on <TextLink href={`/rfps/${rfp_id}/package`}>The RFP › Files</TextLink>; a no-pursue doesn&rsquo;t.
+            </Quiet>
+          )}
           <DecisionForm
             rfpId={rfp_id}
             actorId={signed.actorId}

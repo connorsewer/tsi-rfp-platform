@@ -173,7 +173,8 @@ export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; te
 
 /** Where `/rfps/[id]` lands when no act waits on you: the first stage still open. */
 export function nextStagePath(f: StageFacts): string {
-  if (!f.attested || !f.extracted) return "package";
+  // D-151: the files are read before anyone attests; the Triage checks wait on Files until a decision.
+  if (!f.extracted || (!f.attested && !f.hasDecision)) return "package";
   if (!f.hasDecision || !f.hasTier) return "decision";
   if (f.questions === 0 || f.drafted < f.questions) return "drafting";
   if (f.approved < f.questions) return "drafting?filter=review";

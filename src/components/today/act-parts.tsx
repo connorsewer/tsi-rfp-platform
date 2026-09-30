@@ -43,6 +43,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   recheck_override: OctagonX,
   approve_dispatch: MessageCircleQuestion,
   attest_package: FolderOpen,
+  stage_checks: ListChecks,
   addendum_review: FileSearch,
   send_buyer_questions: MessageSquareShare,
   classify_intake: Inbox,

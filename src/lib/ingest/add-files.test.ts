@@ -88,11 +88,12 @@ describe("addFilesToRfp", () => {
   it("leaves an attested package's lifecycle and completeness alone and says it was attested first", async () => {
     await attestPackage(db, rfp_id, ALL_CHECKS, "nikki.parker", { correlation_id: "attest" });
     const before = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
-    expect(before.lifecycle_state).toBe("package_ready");
+    // D-151: attesting no longer moves the lifecycle; reading the files does.
+    expect(before.lifecycle_state).toBe("package_acquisition");
 
     const result = await addFilesToRfp(db, rfp_id, { files: [file("Addendum 1.txt", "late addendum")], note: "Addendum 1", added_by: "nikki.parker" });
     expect(result.attested_before?.attested_by).toBe("nikki.parker");
-    expect(result.lifecycle_state).toBe("package_ready");
+    expect(result.lifecycle_state).toBe("package_acquisition");
 
     const after = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
     expect(after.lifecycle_state).toBe(before.lifecycle_state);

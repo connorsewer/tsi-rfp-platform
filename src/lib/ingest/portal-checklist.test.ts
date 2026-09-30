@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { eq } from "drizzle-orm";
-import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { attestPackage, canStartExtraction, type PortalChecklistInput } from "./portal-checklist";
+import { confirmStageChecks, latestChecklist } from "./stage-checks";
 
 function setup() {
   const db = openDb(":memory:");
@@ -10,101 +11,101 @@ function setup() {
   return { db, rfp_id: rfp.rfp_id };
 }
 
-function baseChecklist(overrides: Partial<PortalChecklistInput> = {}): PortalChecklistInput {
-  return {
-    downloadable_files_checked: true,
-    questionnaire_sections_checked: true,
-    upload_sections_checked: true,
-    q_and_a_checked: true,
-    addenda_checked: true,
-    submission_instructions_checked: true,
-    non_downloadable_content_captured: true,
-    hidden_tabs_or_sections_checked: true,
-    character_limits_checked: true,
-    package_complete: true,
-    known_gaps: [],
-    access_blockers: [],
-    ...overrides,
-  };
+/** D-151: the Triage attestation is the portal and the downloadable files. */
+function triage(overrides: Partial<PortalChecklistInput> = {}): PortalChecklistInput {
+  return { portal_name: "SaskTenders", portal_url: "https://sasktenders.ca", downloadable_files_checked: true, known_gaps: [], access_blockers: [], ...overrides };
 }
 
-describe("attestPackage lifecycle transition", () => {
-  it("moves package_acquisition -> package_ready with an rfp.state_changed event when extraction may start", async () => {
+describe("attestPackage no longer moves the lifecycle (D-151)", () => {
+  it("records the attestation and leaves package_acquisition alone: reading the files is what makes the package ready", async () => {
     const { db, rfp_id } = setup();
-    const result = await attestPackage(db, rfp_id, baseChecklist({ package_complete: false, known_gaps: ["addendum 2 not posted"] }), "nikki", { correlation_id: "t1" });
-    expect(result.lifecycle_advanced).toBe(true);
-    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
-    expect(rfp.lifecycle_state).toBe("package_ready");
-    expect(rfp.next_action).toBe("Run extraction");
-    const moved = db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.state_changed")).all();
-    expect(moved).toHaveLength(1);
-    expect(moved[0].previous_state).toBe("package_acquisition");
-    expect(moved[0].new_state).toBe("package_ready");
+    await attestPackage(db, rfp_id, triage(), "nikki", { correlation_id: "t1" });
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.state_changed")).all()).toHaveLength(0);
+    const attested = db.select().from(workflow_events).where(eq(workflow_events.event_type, "portal_checklist.attested")).get()!;
+    expect(attested.metadata).toMatchObject({ stage: "triage", confirmed: ["portal_named", "downloadable_files_checked"] });
   });
 
-  it("does not advance on incomplete_unknown, and never moves an RFP that is already past acquisition", async () => {
+  it("refuses a closed RFP", async () => {
     const { db, rfp_id } = setup();
-    const first = await attestPackage(db, rfp_id, baseChecklist({ package_complete: false }), "nikki", { correlation_id: "t2" });
-    expect(first.lifecycle_advanced).toBe(false);
-    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
-
-    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-    const second = await attestPackage(db, rfp_id, baseChecklist(), "nikki", { correlation_id: "t3" });
-    expect(second.lifecycle_advanced).toBe(false);
-    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("drafting");
+    db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    await expect(attestPackage(db, rfp_id, triage(), "nikki", { correlation_id: "t2" })).rejects.toThrow("closed");
   });
 });
 
 describe("attestPackage state rule", () => {
   it("any access_blockers -> blocked_access, even when everything else is checked", async () => {
     const { db, rfp_id } = setup();
-    const { state } = await attestPackage(db, rfp_id, baseChecklist({ access_blockers: ["portal login is broken"] }), "nikki", { correlation_id: "c1" });
+    const { state } = await attestPackage(db, rfp_id, triage({ access_blockers: ["portal login is broken"] }), "nikki", { correlation_id: "c1" });
     expect(state).toBe("blocked_access");
   });
 
-  it("package_complete + all nine checks + attested_by -> complete_attested", async () => {
+  it("the Triage checks + no known gaps + attested_by -> complete_attested", async () => {
     const { db, rfp_id } = setup();
-    const { state } = await attestPackage(db, rfp_id, baseChecklist(), "nikki", { correlation_id: "c2" });
+    const { state } = await attestPackage(db, rfp_id, triage(), "nikki", { correlation_id: "c2" });
+    expect(state).toBe("complete_attested");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.package_completeness_state).toBe("complete_attested");
+  });
+
+  it("a portal RFP with no portal named isn't complete", async () => {
+    const { db, rfp_id } = setup();
+    const { state } = await attestPackage(db, rfp_id, triage({ portal_name: null, portal_url: null }), "nikki", { correlation_id: "c2b" });
+    expect(state).toBe("incomplete_unknown");
+  });
+
+  it("an email RFP is complete without a portal", async () => {
+    const { db, rfp_id } = setup();
+    db.update(rfp_opportunities).set({ submission_method: ["email"] }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const { state } = await attestPackage(db, rfp_id, triage({ portal_name: null, portal_url: null }), "nikki", { correlation_id: "c2c" });
     expect(state).toBe("complete_attested");
   });
 
   it("refuses an attestation without a named person (BR-008)", async () => {
     const { db, rfp_id } = setup();
-    await expect(attestPackage(db, rfp_id, baseChecklist(), "  ", { correlation_id: "c3" })).rejects.toThrow("Name the person");
-    expect(canStartExtraction(db, rfp_id)).toBe(false);
+    await expect(attestPackage(db, rfp_id, triage(), "  ", { correlation_id: "c3" })).rejects.toThrow("Name the person");
+    expect(db.select().from(portal_checklists).all()).toHaveLength(0);
   });
 
   it("known_gaps non-empty -> incomplete_known", async () => {
     const { db, rfp_id } = setup();
-    const { state } = await attestPackage(
-      db,
-      rfp_id,
-      baseChecklist({ package_complete: false, known_gaps: ["missing addendum 2"] }),
-      "nikki",
-      { correlation_id: "c4" },
-    );
+    const { state } = await attestPackage(db, rfp_id, triage({ known_gaps: ["missing addendum 2"] }), "nikki", { correlation_id: "c4" });
     expect(state).toBe("incomplete_known");
   });
 
   it("else -> incomplete_unknown", async () => {
     const { db, rfp_id } = setup();
-    const { state } = await attestPackage(db, rfp_id, baseChecklist({ package_complete: false }), "nikki", { correlation_id: "c5" });
+    const { state } = await attestPackage(db, rfp_id, triage({ downloadable_files_checked: false }), "nikki", { correlation_id: "c5" });
     expect(state).toBe("incomplete_unknown");
+  });
+
+  it("a corrected submission method lands on the RFP as a details edit", async () => {
+    const { db, rfp_id } = setup();
+    db.update(rfp_opportunities).set({ submission_method: ["portal"] }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const { state } = await attestPackage(db, rfp_id, triage({ portal_name: null, portal_url: null, submission_method: ["hard_copy"] }), "nikki", { correlation_id: "c6" });
+    expect(state).toBe("complete_attested");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_method).toEqual(["hard_copy"]);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.details_edited")).get()?.reason).toContain("Triage");
+  });
+
+  it("attesting again keeps the later stages' checks: each row carries them forward", async () => {
+    const { db, rfp_id } = setup();
+    db.update(rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    await attestPackage(db, rfp_id, triage(), "nikki", { correlation_id: "c7" });
+    confirmStageChecks(db, { rfp_id, stage: "review", keys: ["q_and_a_checked"], actor_id: "nikki" });
+    await attestPackage(db, rfp_id, triage({ known_gaps: ["pricing tab"] }), "nikki", { correlation_id: "c8" });
+    const row = latestChecklist(db, rfp_id)!;
+    expect(row.q_and_a_checked).toBe(true);
+    expect(row.known_gaps).toEqual(["pricing tab"]);
+    expect(db.select().from(portal_checklists).all()).toHaveLength(3);
   });
 });
 
-describe("canStartExtraction", () => {
-  it("is false for not_started and incomplete_unknown", async () => {
+describe("canStartExtraction (D-151)", () => {
+  it("is true for any open RFP, attested or not, and false once it is closed", () => {
     const { db, rfp_id } = setup();
-    expect(canStartExtraction(db, rfp_id)).toBe(false); // default state: not_started
-
-    await attestPackage(db, rfp_id, baseChecklist({ package_complete: false }), "nikki", { correlation_id: "c6" });
-    expect(canStartExtraction(db, rfp_id)).toBe(false); // incomplete_unknown
-  });
-
-  it("is true for complete_attested, incomplete_known, and blocked_access", async () => {
-    const { db, rfp_id } = setup();
-    await attestPackage(db, rfp_id, baseChecklist(), "nikki", { correlation_id: "c7" });
     expect(canStartExtraction(db, rfp_id)).toBe(true);
+    db.update(rfp_opportunities).set({ lifecycle_state: "no_pursue_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(canStartExtraction(db, rfp_id)).toBe(false);
+    expect(canStartExtraction(db, "no-such-rfp")).toBe(false);
   });
 });

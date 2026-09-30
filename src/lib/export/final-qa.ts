@@ -6,6 +6,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { complianceMatrix } from "./compliance-matrix";
 import { recordEvent } from "./paths";
+import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
 /**
  * Final QA (Nikki's "draft completion" stage). Once every question is approved, a person
@@ -83,6 +84,9 @@ export function startFinalQa(db: Db, input: { rfp_id: string; started_by: string
   const status = finalQaStatus(db, input.rfp_id);
   if (status.state === "in_qa" || status.state === "signed_off") return { ok: false, error: status.state === "in_qa" ? "Final QA has already started." : "Final QA is already signed off." };
   if (status.state === "not_ready") return { ok: false, error: `${status.reason} Final QA starts when every question is approved.` };
+  // D-151: the portal's questionnaire and upload sections were read against the draft.
+  const draftChecks = stageRefusal(stageStatus(db, input.rfp_id, "draft"));
+  if (draftChecks) return { ok: false, error: draftChecks };
 
   db.update(rfp_opportunities).set({ lifecycle_state: "final_qa", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
@@ -120,6 +124,9 @@ export function signOffFinalQa(db: Db, input: { rfp_id: string; signed_off_by: s
   if (unapproved > 0) {
     return { ok: false, error: `${unapproved} of ${count(questions, "question")} lost ${unapproved === 1 ? "its" : "their"} approval during final QA. Approve ${unapproved === 1 ? "it" : "them"} again, then sign off.` };
   }
+  // D-151: Q&A, addenda and the portal's own limits were checked before the sign-off.
+  const reviewChecks = stageRefusal(stageStatus(db, input.rfp_id, "review"));
+  if (reviewChecks) return { ok: false, error: reviewChecks };
   // D-030: every mandatory requirement has to show where the response meets it.
   const { blocking } = complianceMatrix(db, input.rfp_id);
   if (blocking.length > 0) {

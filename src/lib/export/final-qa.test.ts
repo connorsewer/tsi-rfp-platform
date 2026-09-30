@@ -4,14 +4,33 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, questionApproval, signOffFinalQa, startFinalQa } from "./final-qa";
 import { authorizeSubmission, confirmNoArtifacts, submissionChecklist } from "./submission";
+import { confirmStageChecks, stageStatus } from "@/lib/ingest/stage-checks";
 
 const NIKKI = "nikki.parker";
 const NOTE = "Read every answer against the questionnaire and the pricing appendix.";
 
+/** D-151: every stage's portal checks confirmed, so the gates under test are the only ones in the way. */
+const ALL_CHECKS = {
+  portal_name: "Testing portal",
+  downloadable_files_checked: true,
+  questionnaire_sections_checked: true,
+  upload_sections_checked: true,
+  q_and_a_checked: true,
+  addenda_checked: true,
+  submission_instructions_checked: true,
+  non_downloadable_content_captured: true,
+  hidden_tabs_or_sections_checked: true,
+  character_limits_checked: true,
+  package_complete: true,
+  attested_by: "nikki.parker",
+  attested_at: "2026-09-01T00:00:00.000Z",
+};
+
 /** An RFP in drafting with two questions: the first approved, the second drafted. */
-function seed() {
+function seed(opts: { checks?: boolean } = {}) {
   const db = openDb(":memory:");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "QA RFP", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
+  if (opts.checks !== false) db.insert(S.portal_checklists).values({ rfp_id: rfp.rfp_id, ...ALL_CHECKS }).run();
   const [q1, q2] = ["1.01", "1.02"].map((label, i) =>
     db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: i, source_label: label, category: "security", requirement_text: label, normalized_requirement: label }).returning().get(),
   );
@@ -144,5 +163,49 @@ describe("the checklist's final QA item", () => {
     expect(state(db, rfp.rfp_id)).toBe("submission_ready");
     // Still signed off after authorization moves the RFP on.
     expect(finalQaStatus(db, rfp.rfp_id).state).toBe("signed_off");
+  });
+});
+
+describe("the stage checks as gates (D-151)", () => {
+  it("refuses to start final QA until the Draft checks are confirmed, and to sign off until the Review checks are", () => {
+    const { db, rfp, open } = seed({ checks: false });
+    approve(db, open.response_item_id);
+    const start = startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
+    expect(start.ok === false && start.error).toBe("Confirm the Draft checks before starting final QA: Questionnaire sections reviewed, Upload sections reviewed.");
+    expect(state(db, rfp.rfp_id)).toBe("drafting");
+
+    const draft = confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "draft", keys: ["questionnaire_sections_checked", "upload_sections_checked"], notes: { upload_sections_checked: "Three upload slots, all PDFs." }, actor_id: NIKKI });
+    expect(draft.ok && draft.status.met).toBe(true);
+    expect(draft.ok && draft.status.checks.find((c) => c.key === "upload_sections_checked")).toMatchObject({ done: true, by: NIKKI, note: "Three upload slots, all PDFs." });
+    expect(startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI }).ok).toBe(true);
+
+    const refused = signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE });
+    expect(refused.ok === false && refused.error).toMatch(/^Confirm the Review checks before signing off final QA: Q&A reviewed, Addenda reviewed/);
+    confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "review", keys: ["q_and_a_checked", "addenda_checked", "non_downloadable_content_captured", "hidden_tabs_or_sections_checked", "character_limits_checked"], notes: { q_and_a_checked: "No Q&A posted yet" }, actor_id: NIKKI });
+    expect(signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE }).ok).toBe(true);
+  });
+
+  it("skips the portal-only checks, as not applicable, when the RFP is submitted by email", () => {
+    const { db, rfp, open } = seed({ checks: false });
+    db.update(S.rfp_opportunities).set({ submission_method: ["email"] }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    approve(db, open.response_item_id);
+    expect(stageStatus(db, rfp.rfp_id, "draft")).toMatchObject({ portal: false, met: true });
+    expect(startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI }).ok).toBe(true);
+
+    const review = stageStatus(db, rfp.rfp_id, "review");
+    expect(review.open.map((c) => c.key)).toEqual(["q_and_a_checked", "addenda_checked"]);
+    expect(review.checks.filter((c) => c.not_applicable).map((c) => c.key)).toEqual(["non_downloadable_content_captured", "hidden_tabs_or_sections_checked", "character_limits_checked"]);
+    confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "review", keys: ["q_and_a_checked", "addenda_checked"], actor_id: NIKKI });
+    expect(signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE }).ok).toBe(true);
+  });
+
+  it("records a check only for its own stage, by a named person, on an open RFP", () => {
+    const { db, rfp } = seed({ checks: false });
+    expect(confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "triage", keys: ["downloadable_files_checked"], actor_id: NIKKI }).ok).toBe(false);
+    expect(confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "draft", keys: ["q_and_a_checked"], actor_id: NIKKI }).ok).toBe(false);
+    expect(confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "draft", keys: ["upload_sections_checked"], actor_id: " " }).ok).toBe(false);
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "draft", keys: ["upload_sections_checked"], actor_id: NIKKI }).ok).toBe(false);
+    expect(db.select().from(S.portal_checklists).all()).toHaveLength(0);
   });
 });

@@ -17,6 +17,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { recordEvent } from "./paths";
+import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -43,6 +44,7 @@ export interface ChecklistItem {
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   const { questions, unapproved } = questionApproval(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
+  const submitChecks = stageStatus(db, rfp_id, "submit");
 
   const artifacts = artifactLibraryStates(db, rfp_id, now);
   const missingArtifacts = artifacts.filter((a) => !a.provided);
@@ -126,6 +128,16 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             : qa.state === "ready"
               ? "Every question is approved. Final QA hasn't started."
               : `Final QA can't start yet. ${qa.reason}`,
+    },
+    {
+      // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
+      key: "submit_checks",
+      label: "The Submit checks are confirmed",
+      ok: submitChecks.met,
+      blocking: true,
+      detail: submitChecks.met
+        ? submitChecks.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${c.by})` : ""}`)).join("; ") + "."
+        : `Still to confirm: ${submitChecks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`,
     },
     {
       key: "required_artifacts",
@@ -307,6 +319,10 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
       error: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. A submission can be authorized once drafting has started and before it is submitted.`,
     };
   }
+
+  // D-151: the Submit checks are a person's act, not something a condition writes around.
+  const submitChecks = stageRefusal(stageStatus(db, input.rfp_id, "submit"));
+  if (submitChecks) return { ok: false, error: submitChecks };
 
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const rationale = input.rationale?.trim() || null;

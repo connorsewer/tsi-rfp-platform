@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { package_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
 import { safeFilename } from "./filename";
 import { addPackageItems } from "./store";
+import { lastTriageEvent } from "./stage-checks";
 import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./upload-limits";
 
 /**
@@ -75,12 +76,8 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
 
   const note = input.note?.trim().slice(0, ADD_FILES_NOTE_MAX) || null;
   const correlation_id = input.correlation_id ?? `add-files-${rfp_id}-${crypto.randomUUID()}`;
-  const checklist = db
-    .select({ attested_by: portal_checklists.attested_by, attested_at: portal_checklists.attested_at })
-    .from(portal_checklists)
-    .where(eq(portal_checklists.rfp_id, rfp_id))
-    .orderBy(desc(portal_checklists.attested_at))
-    .get();
+  const triage = lastTriageEvent(db, rfp_id);
+  const checklist = triage ? { attested_by: triage.actor_id, attested_at: triage.event_at } : undefined;
 
   const rows = await addPackageItems(
     db,
@@ -178,7 +175,8 @@ export function packageChanges(db: Db, rfp_id: string): PackageChanges {
       .orderBy(desc(workflow_events.sequence))
       .get()?.sequence ?? null;
   const inventoryAt = last("package.inventory_recorded");
-  const attestedAt = last("portal_checklist.attested");
+  // D-151: files after the Triage attestation, not after a later stage's check.
+  const attestedAt = lastTriageEvent(db, rfp_id)?.sequence ?? null;
 
   const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const byId = new Map(items.map((i) => [i.package_item_id, i] as const));

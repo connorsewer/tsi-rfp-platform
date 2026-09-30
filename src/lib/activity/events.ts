@@ -26,6 +26,8 @@ const EVENT_LABEL: Record<string, string> = {
   "package.inventory_recorded": "Package inventory recorded",
   "package.completeness_changed": "Package completeness changed",
   "portal_checklist.attested": "Portal checklist attested",
+  "package.missing_handled": "Suspected missing item handled",
+  "package.missing_reopened": "Suspected missing item reopened",
   "extraction.run_started": "Extraction started",
   "extraction.field_recorded": "Field extracted",
   "extraction.field_confirmed": "Field confirmed",
