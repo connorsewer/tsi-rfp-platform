@@ -10,6 +10,8 @@ import {
   LINE_OF_BUSINESS,
   MANDATORY_LEVEL,
   PURSUIT_DECISION,
+  REQUIRED_FORM_KIND,
+  REQUIRED_FORM_TIMING,
   RESPONSE_TYPE,
   SUPPORT_TIER,
   VERSION_STATUS,
@@ -435,6 +437,26 @@ export const AddendumAnswersSchema = z.object({
 });
 export const AddendumAnswersOutput = taskOutput(AddendumAnswersSchema);
 
+// ------------------------------------------ AI-TASK-033 required_forms_reader (D-150)
+export const RequiredFormsSortSchema = z.object({
+  forms: z
+    .array(
+      z.object({
+        /** The form's id as given ("F3"). */
+        id: z.string().max(12),
+        /** form = filled in or signed and submitted; document = supplied by the bidder; requirement = no file at all. */
+        kind: z.enum(REQUIRED_FORM_KIND),
+        timing: z.enum(REQUIRED_FORM_TIMING),
+        /** Plain words when timing is only_if ("if bidding an alternate brand"), else null. */
+        condition: z.string().max(160).nullable(),
+        /** The id of an earlier form in the list that is the same document, else null. */
+        same_as: z.string().max(12).nullable(),
+      }),
+    )
+    .max(200),
+});
+export const RequiredFormsSortOutput = taskOutput(RequiredFormsSortSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -454,4 +476,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-029": CompliancePlacementOutput,
   "AI-TASK-030": HelpAnswerOutput,
   "AI-TASK-032": AddendumAnswersOutput,
+  "AI-TASK-033": RequiredFormsSortOutput,
 } as const;

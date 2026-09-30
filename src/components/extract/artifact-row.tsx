@@ -9,6 +9,7 @@ import { CitationList } from "@/components/package/dock";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
 import { plural } from "@/lib/format/count";
+import { whenDue } from "@/lib/extract/listed-forms";
 import type { ArtifactFileView, ArtifactView } from "@/lib/extract/requirements-view";
 import type { PersonnelFile, PersonnelState } from "@/lib/library/key-personnel";
 
@@ -74,8 +75,12 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     </Button>
   );
 
+  const due = whenDue(a);
   let line: React.ReactNode = null;
-  if (team && choosing) {
+  if (a.kind === "requirement") {
+    // Nothing to attach or mark: the row says what it is, and Take off list is there.
+    line = null;
+  } else if (team && choosing) {
     line = <PersonnelPicker team={team} pending={pending} onAttach={(ids) => run(attachKeyPersonnelAction, { content_item_id: ids })} onCancel={() => setChoosing(false)} />;
   } else if (teamStale.length) {
     line = (
@@ -160,7 +165,9 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     <li className="flex flex-col gap-1.5 border-b border-border px-6 py-3">
       <span className="flex items-center gap-2 text-table">
         <span className="font-semibold">{a.name}</span>
-        {a.provided && !outdated ? (
+        {/* D-150: when it is due, once the forms are sorted. */}
+        {due && <span className="text-meta text-muted-foreground">{due}</span>}
+        {a.kind === "requirement" ? null : a.provided && !outdated ? (
           <GovernanceChip family="supports" label="Provided" icon="circle-check" />
         ) : (
           <GovernanceChip family="unverified" label={outdated ? "Out of date" : "Not provided"} icon="circle-dashed" />

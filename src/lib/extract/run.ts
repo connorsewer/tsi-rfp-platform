@@ -5,6 +5,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
+import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { failJobIfOpen, startJob, withExpiry } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
@@ -21,6 +22,8 @@ export interface RunExtractionResult {
   metadata?: ExtractMetadataResult;
   requirements?: DecomposeResult;
   gates?: AssessGatesResult;
+  /** D-150: the required forms read, when any were unsorted. Its failure never fails extraction. */
+  forms?: SortResult;
   cost_usd: number;
 }
 
@@ -83,6 +86,9 @@ export async function runExtraction(
       .where(eq(jobs.job_id, job.job_id))
       .run();
 
+    // D-150: sort the forms it found. Never throws; a failed read leaves them "Not sorted yet".
+    const forms = unsortedForms(db, rfp_id).length ? await sortRequiredForms(db, gateway, rfp_id, correlation_id) : undefined;
+
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
 
     if (rfp.lifecycle_state === "package_ready") {
@@ -114,8 +120,8 @@ export async function runExtraction(
       gates: gates.gates_written,
       cost_usd,
     };
-    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates`, result });
-    return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, cost_usd };
+    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${forms?.status === "failed" ? "; the required forms weren't sorted" : ""}`, result });
+    return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
     const plain = plainError(err);
     const message = kept ? `${plain.split(/,? (?:so|and) nothing was saved/)[0]}. What was read before it stopped is kept; run extraction again to finish.` : plain;

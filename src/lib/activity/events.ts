@@ -40,6 +40,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.reworded_unlinked": "Questions marked as not the same",
   "required_artifact.added": "Required form or attachment added",
   "required_artifact.removed": "Required form or attachment removed",
+  "required_artifact.sorted": "Required forms sorted",
   "package_item.corrected": "Package file details corrected",
   "decision_package.generated": "Decision package generated",
   "bid_decision.recorded": "Bid decision recorded",
@@ -173,6 +174,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-029": "Finding where instructions are met",
   "AI-TASK-030": "Answering a how-do-I question",
   "AI-TASK-032": "Reading answers in an addendum",
+  "AI-TASK-033": "Sorting the required forms",
   JUDGE: "Jev reads (checks and ranking)",
 };
 

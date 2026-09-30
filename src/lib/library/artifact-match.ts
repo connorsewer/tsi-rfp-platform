@@ -4,6 +4,7 @@ import { content_items, required_artifacts, rfp_opportunities } from "@/lib/doma
 import { DOC_TYPE_LABELS, classifyDocument, versionDate, type DocType, type Entity } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { isListedForm, type RequiredFormTiming } from "@/lib/extract/listed-forms";
 
 /**
  * D-021. Matches an RFP's required artifacts ("Certificate of Insurance", "W-9") to the
@@ -125,16 +126,22 @@ export interface ArtifactLibraryState {
   suggestion: AttachedDoc | null;
   /** What kind of file would satisfy it ("TSI Canada W-9"), or null when it isn't a library kind. */
   wanted: string | null;
+  /** D-150: when it is due, and the case for only_if. Null timing: not sorted yet. */
+  timing: RequiredFormTiming | null;
+  condition: string | null;
 }
 
-/** Each required artifact with its attached file and, when useful, the file to attach. */
+/**
+ * Each required artifact with its attached file and, when useful, the file to attach.
+ * D-150: a row merged into another, or read as a requirement rather than a file, isn't one.
+ */
 export function artifactLibraryStates(db: Db, rfp_id: string, now: Date = new Date()): ArtifactLibraryState[] {
   const today = isoDay(now);
   const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.lob;
   const entity = entityForLob(lob);
   const docs = libraryDocuments(db);
   const byId = new Map(docs.map((d) => [d.content_item_id, d]));
-  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
+  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter(isListedForm);
   return artifacts.map((a) => {
     const linked = a.content_item_id ? byId.get(a.content_item_id) : undefined;
     const attached = linked ? { ...linked, state: docState(linked, today) } : null;
@@ -150,6 +157,8 @@ export function artifactLibraryStates(db: Db, rfp_id: string, now: Date = new Da
       attached,
       suggestion,
       wanted: wantedFile(a.name, entity),
+      timing: a.timing,
+      condition: a.condition,
     };
   });
 }
