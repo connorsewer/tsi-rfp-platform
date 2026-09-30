@@ -10,7 +10,7 @@ import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";
 import { deletedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
-import { looksLikeSameBid, matchDecisions, suggestedPairs } from "@/lib/crm/match";
+import { sameBidScore, matchDecisions, suggestedPairs } from "@/lib/crm/match";
 import { linkDisagreements } from "@/lib/crm/write-back";
 
 /**
@@ -513,7 +513,12 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
         existing = target;
       }
     } else if (!decided && !unlinked && (!existing || !worked.has(existing.rfp_id))) {
-      const like = [...startedHere.values()].find((r) => !claimed.has(r.rfp_id) && looksLikeSameBid(r, record));
+      // The likeliest RFP started here, when several look like this record.
+      const like = [...startedHere.values()]
+        .filter((r) => !claimed.has(r.rfp_id))
+        .map((r) => ({ r, score: sameBidScore(r, record) }))
+        .filter((x) => x.score > 0)
+        .sort((x, y) => y.score - x.score)[0]?.r;
       if (like) maybe_same = { rfp_id: like.rfp_id, rfp_name: like.rfp_name, copy_rfp_id: existing?.rfp_id ?? null, ask: !asked.has(`${record.record_id}|${like.rfp_id}`) };
     }
     if (!existing && maybe_same) {

@@ -186,6 +186,12 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
   return "later";
 }
 
+/** D-148: a "same RFP?" question is due a day after it was asked, or at the bid's deadline if sooner. */
+function matchDue(asked: string, ...deadlines: Array<string | null>): string {
+  const times = [new Date(asked).getTime() + 86_400_000, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
+  return new Date(Math.min(...times)).toISOString();
+}
+
 function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean } {
   if (dueLabel) return { dueText: dueLabel, dueNow: false };
   if (!dueAt) return { dueText: "No deadline", dueNow: false };
@@ -901,14 +907,15 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       objectLabel: `${rfpShortName(rfp)} · CRM: ${m.crm_name}`,
       rfpId: rfp.rfp_id,
       rfpName: rfp.rfp_name,
-      dueAt: null,
+      // Until it's answered the RFP shows twice and its CRM dates can't sync, so it's due the day
+      // after the sync asked, or the bid's own deadline if that comes first.
+      dueAt: matchDue(m.suggested_at, rfp.submission_deadline, m.crm_due),
       dueLabel: null,
-      group: "anytime",
       evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it's the same RFP, the CRM sync holds it back rather than adding a second copy.",
       href: `/rfps/${rfp.rfp_id}`,
       stage: "RFP",
       formKind: "crm_match",
-      priority: "informational",
+      priority: "package_blocker",
     });
   }
 
