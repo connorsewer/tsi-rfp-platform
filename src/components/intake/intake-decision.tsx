@@ -59,9 +59,7 @@ export function useIntakeDecision(item: IntakeDecisionItem | null) {
           ? "Name the issuer"
           : !lob
             ? "Pick a line of business"
-            : !reason.trim()
-              ? "Say why this needs a record"
-              : null
+            : null
       : adding
         ? !rfp
           ? "Pick the RFP"
@@ -254,7 +252,7 @@ export function IntakeDecisionFields({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-reason`} className={FIELD_LABEL}>
-          {d.converting ? "Why this needs a record" : "Reason"} {!d.converting && !d.closing && <Optional />}
+          {d.converting ? "Note" : "Reason"} {!d.closing && <Optional />}
         </label>
         <p className={HELP}>{d.converting ? "Goes on the audit trail with the new RFP." : d.closing ? "Required when you close an item." : "Kept on the record with your name."}</p>
         <Textarea
@@ -263,7 +261,7 @@ export function IntakeDecisionFields({
           onChange={(e) => d.setReason(e.target.value)}
           rows={2}
           className="min-h-14"
-          placeholder={d.converting ? "Inside ARM's footprint and the questions deadline is next week" : d.closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
+          placeholder={d.converting ? "Anything the team should know" : d.closing ? "Why this isn't worth tracking" : "Anything the next person should know"}
         />
       </div>
     </>

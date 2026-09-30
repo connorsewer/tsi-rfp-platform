@@ -38,7 +38,10 @@ describe("stages", () => {
     expect(stageProgress("triage", F).done).toBe(true);
     expect(nextStagePath(F)).toBe("drafting?filter=review");
     expect(nextStage(F)).toBe("review");
-    expect(nextStagePath({ ...F, attested: false })).toBe("package");
+    // D-151: the Triage checks hold the landing on Files only until a bid decision; unread files always do.
+    expect(nextStagePath({ ...F, attested: false, hasDecision: false })).toBe("package");
+    expect(nextStagePath({ ...F, attested: false })).toBe("drafting?filter=review");
+    expect(nextStagePath({ ...F, extracted: false })).toBe("package");
     expect(nextStagePath({ ...F, hasTier: false })).toBe("decision");
     expect(nextStagePath({ ...F, drafted: 3 })).toBe("drafting");
     expect(nextStagePath({ ...F, approved: 83 })).toBe("submission");

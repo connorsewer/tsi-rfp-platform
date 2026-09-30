@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, workflow_events } from "@/lib/domain/schema";
+import { people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { EventActor } from "@/lib/review/states";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { domainTagsFor } from "@/lib/retrieve/domains";
@@ -30,8 +30,10 @@ export type AssignOwnersResult =
 export interface FillDefaultsResult {
   ok: true;
   assigned: number;
-  /** Unassigned questions whose domain has nobody on file. They stay unassigned. */
+  /** Unassigned questions whose domain has nobody on file and the RFP has no writer. They stay unassigned. */
   no_owner: number;
+  /** D-149: of `assigned`, how many went to the RFP's writer because no expert owns their subject. */
+  to_writer: number;
   /** Questions that already had an owner, left as they were. */
   already_assigned: number;
   /** Assigned count per domain. */
@@ -202,6 +204,9 @@ export function fillDefaultOwners(
   const lob = rfpLob(db, input.rfp_id);
   const plan = open.map((q) => ({ q, route: defaultOwnerFor(db, q, { lob }) ?? judgedOwnerFor(db, input.judged?.get(q.requirement_id), lob) }));
   const routed = plan.filter((p): p is { q: Question; route: NonNullable<typeof p.route> } => p.route !== null);
+  // D-149: what no expert owns goes to the RFP's writer (the CRM's analyst, or who Plan names).
+  const writer = db.select({ ids: rfp_opportunities.proposal_writer_ids }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get()?.ids[0] ?? null;
+  const toWriter = writer ? plan.filter((p) => p.route === null).map((p) => p.q) : [];
 
   const correlation_id = correlationId();
   const by_domain: Record<string, number> = {};
@@ -222,9 +227,19 @@ export function fillDefaultOwners(
         },
       });
     }
+    for (const q of toWriter) {
+      writeChange(tx, q, writer!, {
+        actor_id,
+        reason: "No expert owns this subject, so it goes to the RFP's writer.",
+        correlation_id,
+        batch_size: routed.length + toWriter.length,
+        metadata: { rule: "rfp_writer", category: q.category },
+      });
+    }
   });
   const judged = routed.filter((p) => p.route.judged).length;
-  return { ok: true, assigned: routed.length, no_owner: open.length - routed.length, already_assigned: all.length - open.length, by_domain, judged, correlation_id };
+  const assigned = routed.length + toWriter.length;
+  return { ok: true, assigned, no_owner: open.length - assigned, to_writer: toWriter.length, already_assigned: all.length - open.length, by_domain, judged, correlation_id };
 }
 
 /** The owner-assignment events of one batch, for tests and the timeline. */

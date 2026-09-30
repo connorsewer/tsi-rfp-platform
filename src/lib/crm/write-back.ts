@@ -165,6 +165,51 @@ function same(kind: Kind, crm: string | null, value: string): boolean {
   return crm.trim() === value;
 }
 
+type DateFields = Pick<Linked, "release_datetime" | "questions_deadline" | "q_and_a_release_datetime" | "pre_bid_datetime" | "submission_deadline" | "submission_timezone">;
+
+/** The app's dates, each as the CRM field it writes, in the form write-back sends. */
+function appDates(l: DateFields): Array<[Field, string | null]> {
+  const zone = l.submission_timezone || DEFAULT_ZONE;
+  // A datetime field needs a time; a bare date the app holds stays out.
+  const instant = (v: string | null) => (v && !/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v).getTime()) ? v : null);
+  return [
+    [FIELDS.release, l.release_datetime ? dateIn(l.release_datetime, zone) || null : null],
+    [FIELDS.questions, instant(l.questions_deadline)],
+    [FIELDS.answers, instant(l.q_and_a_release_datetime)],
+    [FIELDS.pre_bid, instant(l.pre_bid_datetime)],
+    [FIELDS.due, instant(l.submission_deadline)],
+  ];
+}
+
+/**
+ * D-148. The dates an RFP and a CRM record disagree on, both set, at the moment they're tied
+ * together: field api name -> the app's value then. Write-back holds these for a person while the
+ * app's value is still that one; once someone changes it, the app's newer value goes as usual.
+ */
+export function linkDisagreements(rfp: DateFields, cells: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [f, value] of appDates(rfp)) {
+    const crm = cells[f.label]?.trim() || null;
+    if (value && crm && !same(f.kind, crm, value)) out[f.api] = value;
+  }
+  return out;
+}
+
+/** The disagreements recorded when each record was last tied to an RFP, by record id. */
+function disagreedAtLink(db: Db): Map<string, Record<string, string>> {
+  const out = new Map<string, Record<string, string>>();
+  for (const e of db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(eq(workflow_events.event_type, "crm.record_linked"))
+    .orderBy(workflow_events.sequence)
+    .all()) {
+    const m = e.metadata as { zoho_record_id?: string; disagreed?: Record<string, string> } | null;
+    if (m?.zoho_record_id) out.set(m.zoho_record_id, m.disagreed ?? {});
+  }
+  return out;
+}
+
 /** What the app wrote last, per record and field: the latest write event for each. */
 function lastWritten(db: Db): Map<string, Record<string, string>> {
   const out = new Map<string, Record<string, string>>();
@@ -236,6 +281,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
     if (!submittedAt.has(r.rfp_id)) submittedAt.set(r.rfp_id, r.submitted_at);
   }
   const written = lastWritten(db);
+  const atLink = disagreedAtLink(db);
   const worked = workedRfpIds(db);
 
   const out: CrmWriteRow[] = [];
@@ -248,6 +294,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
     if (!own && !outcome && !pass) continue;
     const zone = l.submission_timezone || DEFAULT_ZONE;
     const wrote = written.get(l.record_id) ?? {};
+    const disagreed = atLink.get(l.record_id) ?? {};
     const row: CrmWriteRow = { record_id: l.record_id, rfp_id: l.rfp_id, name: l.rfp_name, changes: [], held: [] };
     const crmOf = (f: Field) => cells[f.label]?.trim() || null;
 
@@ -263,8 +310,11 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
         value: f.kind === "datetime" ? zohoDatetime(value) : value,
       };
       const last = wrote[f.api];
+      const atLinkValue = disagreed[f.api];
       if (heldReason) row.held.push({ ...change, reason: heldReason });
       else if (last !== undefined && !same(f.kind, crm, last)) row.held.push({ ...change, reason: "Changed in the CRM since the app wrote it" });
+      else if (last === undefined && atLinkValue !== undefined && atLinkValue === value)
+        row.held.push({ ...change, reason: "The CRM had its own date when this RFP was tied to it; a person decides which is right" });
       else row.changes.push(change);
     };
 
@@ -296,13 +346,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
       continue;
     }
     if (sub) want(FIELDS.submitted, dateIn(sub, zone));
-    if (l.release_datetime) want(FIELDS.release, dateIn(l.release_datetime, zone));
-    // A datetime field needs a time; a bare date the app holds stays out.
-    const instant = (v: string | null) => (v && !/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(v).getTime()) ? v : null);
-    want(FIELDS.questions, instant(l.questions_deadline));
-    want(FIELDS.answers, instant(l.q_and_a_release_datetime));
-    want(FIELDS.pre_bid, instant(l.pre_bid_datetime));
-    want(FIELDS.due, instant(l.submission_deadline));
+    for (const [f, value] of appDates(l)) want(f, value);
 
     if (row.changes.length || row.held.length) out.push(row);
   }

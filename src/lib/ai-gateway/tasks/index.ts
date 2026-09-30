@@ -16,6 +16,7 @@ import { buyerQuestionProposerTask } from "./buyer-question-proposer";
 import { compliancePlacementTask } from "./compliance-placement";
 import { helpAnswererTask } from "./help-answerer";
 import { addendumAnswerReaderTask } from "./addendum-answer-reader";
+import { requiredFormsReaderTask } from "./required-forms-reader";
 
 export {
   intakeClassifierTask,
@@ -36,6 +37,7 @@ export {
   compliancePlacementTask,
   helpAnswererTask,
   addendumAnswerReaderTask,
+  requiredFormsReaderTask,
 };
 
 export type {
@@ -78,4 +80,5 @@ export const TASKS = {
   "AI-TASK-029": compliancePlacementTask,
   "AI-TASK-030": helpAnswererTask,
   "AI-TASK-032": addendumAnswerReaderTask,
+  "AI-TASK-033": requiredFormsReaderTask,
 } as const;

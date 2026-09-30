@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
   extracted_fields,
+  portal_checklists,
   practice_rfps,
   requirement_gates,
   requirements,
@@ -99,6 +100,10 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
       })
       .run();
     tx.insert(practice_rfps).values({ rfp_id, actor_id: actorId, created_at: at }).run();
+    // D-151: the Triage checks are on the record, so the practice pursue isn't refused.
+    tx.insert(portal_checklists)
+      .values({ rfp_id, portal_name: "Fairview supplier portal", downloadable_files_checked: true, attested_by: actorId, attested_at: at, last_checked_at: at })
+      .run();
 
     const reqIds = SEEDS.map((s, i) => {
       const requirement_id = crypto.randomUUID();

@@ -190,13 +190,26 @@ function convertPrefill(db: Db, row: IntakeEventRow, issuer_name: string, rfx_ty
   const text = [row.subject_line, detail.notes, stagedText(detail.files, 3000)].filter(Boolean).join("\n");
   const found = intakePrefill(text, new Date(row.received_datetime));
   return {
-    rfp_name: row.subject_line ?? "",
+    // D-149: the bid's own title the read found; the email subject is often the buyer's name.
+    rfp_name: readTitle(db, row.intake_event_id) ?? row.subject_line ?? "",
     issuer_name,
     solicitation_number: found.solicitation_number ?? "",
     rfx_type: rfx_type ?? "",
     due: found.due ?? "",
     due_said: found.due_said,
   };
+}
+
+/** The title the latest read found in the notice or its files. */
+function readTitle(db: Db, intake_event_id: string): string | null {
+  const ev = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.intake_event_id, intake_event_id), eq(workflow_events.event_type, "intake_event.classified")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  const title = (ev?.metadata as { rfp_title?: string | null } | undefined)?.rfp_title;
+  return title?.trim() || null;
 }
 
 /** A Canada read replaces the line on the row (D-041); the line Jev or the written read named is still in the read. */

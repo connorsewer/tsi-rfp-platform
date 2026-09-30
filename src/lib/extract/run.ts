@@ -1,10 +1,11 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, jobs, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
+import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { failJobIfOpen, startJob, withExpiry } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 
@@ -21,6 +22,8 @@ export interface RunExtractionResult {
   metadata?: ExtractMetadataResult;
   requirements?: DecomposeResult;
   gates?: AssessGatesResult;
+  /** D-150: the required forms read, when any were unsorted. Its failure never fails extraction. */
+  forms?: SortResult;
   cost_usd: number;
 }
 
@@ -33,13 +36,44 @@ export interface RunExtractionOptions {
   job_id?: string;
 }
 
+/** Whether any package file has text stored: what extraction reads. */
+export function hasReadFiles(db: Db, rfp_id: string): boolean {
+  return !!db.select({ id: document_chunks.chunk_id }).from(document_chunks).where(eq(document_chunks.rfp_id, rfp_id)).limit(1).get();
+}
+
 /** Why extraction cannot run for this RFP, or null when it can. The page asks before it starts a job. */
 export function extractionRefusal(db: Db, rfp_id: string): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
-  if (rfp.lifecycle_state === "package_acquisition") return "Extraction starts once the package is attested.";
+  // D-151: the package is read as soon as its files are in; no attestation first.
+  if (rfp.lifecycle_state === "package_acquisition") return hasReadFiles(db, rfp_id) ? null : "Extraction starts once the package files are in and read.";
   return rfp.lifecycle_state.endsWith("_closed") ? "This RFP is closed." : "Extraction already ran for this RFP.";
+}
+
+/**
+ * D-151. The package is ready once its files are in and read: package_acquisition -> package_ready,
+ * from the inventory that follows Intake's convert or Add files (or a person's Run extraction).
+ * Returns whether it moved.
+ */
+export function markPackageReady(db: Db, rfp_id: string, correlation_id: string, actor_id: string): boolean {
+  const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (rfp?.s !== "package_acquisition" || !hasReadFiles(db, rfp_id)) return false;
+  db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", next_action: "Read the package", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+  db.insert(workflow_events)
+    .values({
+      correlation_id,
+      rfp_id,
+      event_type: "rfp.state_changed",
+      actor_type: "system",
+      actor_id,
+      previous_state: "package_acquisition",
+      new_state: "package_ready",
+      reason: "The package files are in and read",
+      metadata: {},
+    })
+    .run();
+  return true;
 }
 
 export async function runExtraction(
@@ -60,6 +94,7 @@ export async function runExtraction(
   let kept = false;
   try {
     const refusal = extractionRefusal(db, rfp_id);
+    if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
       finish({ status: "failed", progress: 0, progress_message: refusal, error: refusal });
       return { ok: false, job_id: job.job_id, reason: refusal, cost_usd: 0 };
@@ -82,6 +117,9 @@ export async function runExtraction(
       .set({ progress: 0.75, progress_message: `${requirementsResult.requirements_written} requirements. Assessing gates` })
       .where(eq(jobs.job_id, job.job_id))
       .run();
+
+    // D-150: sort the forms it found. Never throws; a failed read leaves them "Not sorted yet".
+    const forms = unsortedForms(db, rfp_id).length ? await sortRequiredForms(db, gateway, rfp_id, correlation_id) : undefined;
 
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
 
@@ -114,8 +152,8 @@ export async function runExtraction(
       gates: gates.gates_written,
       cost_usd,
     };
-    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates`, result });
-    return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, cost_usd };
+    finish({ status: "succeeded", progress: 1, progress_message: `${result.requirements} requirements, ${result.gates} gates${forms?.status === "failed" ? "; the required forms weren't sorted" : ""}`, result });
+    return { ok: true, job_id: job.job_id, metadata, requirements: requirementsResult, gates, forms, cost_usd };
   } catch (err) {
     const plain = plainError(err);
     const message = kept ? `${plain.split(/,? (?:so|and) nothing was saved/)[0]}. What was read before it stopped is kept; run extraction again to finish.` : plain;

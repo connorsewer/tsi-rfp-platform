@@ -9,12 +9,20 @@ import { checkAddendum, type AddendumDate } from "@/lib/ingest/addendum-impact";
 import { correctPackageItem } from "@/lib/ingest/corrections";
 import { attestPackage } from "@/lib/ingest/portal-checklist";
 import { parseChecklistForm } from "@/lib/ingest/portal-checklist-form";
-import { acting } from "@/lib/shell/me";
-import { continueChain, startStep } from "@/lib/chain/steps";
+import { acting, writer } from "@/lib/shell/me";
+import { continueChain, latestStepJob, startStep, STEP_PATH, STEP_WORKING } from "@/lib/chain/steps";
+import type { Db } from "@/lib/domain/db";
+import { latestPackage } from "@/lib/decide/context";
+import { decisionHistory } from "@/lib/decide/decision";
+import { isJobLive } from "@/lib/extract/jobs";
+import { handleMissing, reopenMissing } from "@/lib/ingest/missing";
+import { confirmStageChecks, STAGE_CHECKS, STAGE_NAME, type CheckStage } from "@/lib/ingest/stage-checks";
 
 export interface PackageActionResult {
   ok: boolean;
   message: string;
+  /** Where the person goes next, when the act opens another page (D-151: the bid decision). */
+  nextHref?: string;
 }
 
 function refresh(rfp_id: string): void {
@@ -24,8 +32,9 @@ function refresh(rfp_id: string): void {
 }
 
 /**
- * The only path to a `portal_checklists` row. `attestPackage` owns the
- * completeness state and the lifecycle move; nothing here writes either.
+ * D-151. The Triage attestation: the record of what the portal held. `attestPackage` owns the
+ * completeness state. It no longer unlocks extraction, so the next place is the bid decision
+ * when its package is there or on its way, else wherever the chain is.
  */
 export async function attest(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
   formData.set("attested_by", await acting());
@@ -33,18 +42,60 @@ export async function attest(rfp_id: string, formData: FormData): Promise<Packag
   if (error) return { ok: false, message: error };
 
   try {
-    const result = await attestPackage(getDb(), rfp_id, input, attested_by, { correlation_id: `attest-${rfp_id}-${Date.now()}` });
-    const extracting = result.lifecycle_advanced && continueChain(getDb(), gateway, rfp_id, "attested");
+    const db = getDb();
+    const result = await attestPackage(db, rfp_id, input, attested_by, { correlation_id: `attest-${rfp_id}-${Date.now()}` });
+    // A package that came in before D-151 and was never read starts reading now.
+    continueChain(db, gateway, rfp_id, "attested");
     refresh(rfp_id);
-    return {
-      ok: true,
-      message: `Package completeness is now ${label(result.state).toLowerCase()}.${
-        result.lifecycle_advanced ? (extracting ? " The RFP moved to package ready, and extraction has started." : " The RFP moved to package ready. Extraction can start.") : ""
-      }`,
-    };
+    revalidatePath("/today");
+    const where = afterTriage(db, rfp_id);
+    const state = result.state === "complete_attested" ? "" : ` The package is ${label(result.state).toLowerCase()}.`;
+    return { ok: true, message: `Triage checks recorded.${state} ${where.next}`.trim(), nextHref: where.href };
   } catch (err) {
     return { ok: false, message: `The attestation was not recorded: ${(err as Error).message}` };
   }
+}
+
+/** Where a person goes once the Triage checks are on the record, and what's next in words. */
+function afterTriage(db: Db, rfp_id: string): { href?: string; next: string } {
+  const root = `/rfps/${rfp_id}`;
+  if (decisionHistory(db, rfp_id).length > 0) return { next: "" };
+  if (latestPackage(db, rfp_id)) return { href: `${root}/decision`, next: "Next: the bid decision." };
+  if (isJobLive(latestStepJob(db, rfp_id, "decision_package"))) return { href: `${root}/decision`, next: "The decision package is being written; the bid decision comes next." };
+  for (const kind of ["coverage", "extraction", "inventory"] as const) {
+    if (isJobLive(latestStepJob(db, rfp_id, kind))) return { href: `${root}/${STEP_PATH[kind]}`, next: `${STEP_WORKING[kind]}; the decision package follows.` };
+  }
+  return { next: "" };
+}
+
+/** D-151. A person confirms one Draft, Review or Submit check where that stage's work happens. */
+export async function confirmChecks(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const stage = String(formData.get("stage") ?? "") as CheckStage;
+  const key = String(formData.get("key") ?? "");
+  const note = String(formData.get("note") ?? "");
+  const r = confirmStageChecks(getDb(), { rfp_id, stage, keys: [key], notes: { [key]: note }, actor_id: gate.me.actorId });
+  if (!r.ok) return { ok: false, message: r.error };
+  refresh(rfp_id);
+  revalidatePath(`/rfps/${rfp_id}/submission`);
+  revalidatePath("/today");
+  const what = STAGE_CHECKS[stage]?.find((c) => c.key === key)?.label.split(":")[0] ?? "Check";
+  return { ok: true, message: r.status.met ? `${what} recorded. The ${STAGE_NAME[stage]} checks are done.` : `${what} recorded.` };
+}
+
+/** D-151. A suspected-missing item is handled: off the list, kept on the record. */
+export async function handleMissingAction(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
+  const r = handleMissing(getDb(), { rfp_id, item: String(formData.get("item") ?? ""), note: String(formData.get("note") ?? ""), actor_id: await acting() });
+  if (r.ok) refresh(rfp_id);
+  return r;
+}
+
+/** Undo: the item is back on the Suspected missing list. */
+export async function reopenMissingAction(rfp_id: string, formData: FormData): Promise<PackageActionResult> {
+  const r = reopenMissing(getDb(), { rfp_id, item: String(formData.get("item") ?? ""), actor_id: await acting() });
+  if (r.ok) refresh(rfp_id);
+  return r;
 }
 
 /**

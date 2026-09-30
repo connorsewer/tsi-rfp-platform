@@ -16,6 +16,8 @@ export interface OwnerFormProps {
   actor_id: string;
   owner_id: string | null;
   lead_id: string | null;
+  /** D-149: who drafts the answers (the RFP's first proposal writer; the CRM's analyst when it came from there). */
+  writer_id?: string | null;
   /** From `people`. Empty until the SME list has been imported, so the form falls back to typing a name. */
   roster: Array<{ person_id: string; name: string }>;
   /** Renders the trigger as a small link ("Assign", "Change") for one-line headers. */
@@ -29,7 +31,7 @@ export interface OwnerFormProps {
  * WO item 5. Sits on the handoff header, because "who owns it" is one of the four
  * questions the header exists to answer.
  */
-export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact, open: controlledOpen, onOpenChange }: OwnerFormProps) {
+export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, writer_id, roster, compact, open: controlledOpen, onOpenChange }: OwnerFormProps) {
   const [ownOpen, setOwnOpen] = useState(false);
   // `?assign=1` opens the header's dialog, so "Assign an owner and lead" in the stage bar opens it in place.
   const [assignParam, setAssignParam] = useQueryState("assign");
@@ -44,9 +46,10 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
   const [pending, setPending] = useState(false);
   const router = useRouter();
   // Audit RF-39: the picks start on who holds each role now, and Save waits for a change.
-  const [picks, setPicks] = useState({ opportunity_owner_id: owner_id ?? "", rfp_lead_id: lead_id ?? "" });
-  const current = { opportunity_owner_id: owner_id ?? "", rfp_lead_id: lead_id ?? "" };
-  const changed = (["opportunity_owner_id", "rfp_lead_id"] as const).filter((k) => picks[k].trim() !== current[k]);
+  const [picks, setPicks] = useState({ opportunity_owner_id: owner_id ?? "", rfp_lead_id: lead_id ?? "", writer_id: writer_id ?? "" });
+  const current = { opportunity_owner_id: owner_id ?? "", rfp_lead_id: lead_id ?? "", writer_id: writer_id ?? "" };
+  const roles = writer_id === undefined ? (["opportunity_owner_id", "rfp_lead_id"] as const) : (["opportunity_owner_id", "rfp_lead_id", "writer_id"] as const);
+  const changed = roles.filter((k) => picks[k].trim() !== current[k]);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -76,7 +79,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
     router.refresh();
   }
 
-  function field(id: "opportunity_owner_id" | "rfp_lead_id", text: string) {
+  function field(id: "opportunity_owner_id" | "rfp_lead_id" | "writer_id", text: string) {
     const held = current[id];
     if (roster.length === 0) {
       return (
@@ -106,14 +109,17 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Owner and lead</DialogTitle>
+          <DialogTitle>{writer_id === undefined ? "Owner and lead" : "Who's on it"}</DialogTitle>
           <DialogDescription>
-            Who is accountable, and who runs the response. Recorded with your name on the audit trail.
+            {writer_id === undefined
+              ? "Who is accountable, and who runs the response. Recorded with your name on the audit trail."
+              : "Who is accountable, who runs the response, and who drafts it. Questions no expert owns go to the writer. Recorded with your name on the audit trail."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="grid gap-4">
           {field("opportunity_owner_id", "Opportunity owner")}
           {field("rfp_lead_id", "RFP lead")}
+          {writer_id !== undefined && field("writer_id", "Writer")}
           {roster.length === 0 && (
             <p className="text-meta text-muted-foreground">
               No people have been imported yet, so type a name as first.last. Import the SME list from Settings to pick from the roster.
@@ -125,7 +131,7 @@ export function OwnerForm({ rfp_id, actor_id, owner_id, lead_id, roster, compact
           <DialogFooter className="items-center">
             <p className="mr-auto text-meta text-muted-foreground">Records as <Recorder fallback="Nikki Parker" /></p>
             <Button type="submit" disabled={changed.length === 0} pending={pending}>
-              Save owner and lead
+              {writer_id === undefined ? "Save owner and lead" : "Save"}
             </Button>
           </DialogFooter>
         </form>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { PersonLoad } from "@/lib/rfp/assignments";
 
 /**
- * Flow review Phase 2 (FX-03). Nikki's assignment stage in one place: the owner and lead, then
+ * Flow review Phase 2 (FX-03). Nikki's assignment stage in one place: the owner, lead and writer, then
  * everyone writing or answering on this RFP with where they stand. Task owners stay on the
  * plan's task table below.
  */
@@ -14,12 +14,15 @@ export function WhoIsOnIt({
   rfpId,
   ownerId,
   leadId,
+  writerIds,
   names,
   load,
 }: {
   rfpId: string;
   ownerId: string | null;
   leadId: string | null;
+  /** D-149: who drafts; the first is the one questions with no expert go to. */
+  writerIds: string[];
   names: Map<string, string>;
   load: { people: PersonLoad[]; unowned: number; questions: number };
 }) {
@@ -48,6 +51,15 @@ export function WhoIsOnIt({
             <span className={leadId ? "font-semibold" : "text-muted-foreground"}>{name(leadId) ?? "Unassigned"}</span>
             <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
               {leadId ? "Change" : "Assign"}
+            </Link>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-meta text-muted-foreground">Writer</dt>
+          <dd className="flex items-baseline gap-2">
+            <span className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</span>
+            <Link href="?assign=1" scroll={false} className="rounded-xs text-link underline-offset-2 outline-none hover:underline focus-visible:focus-ring">
+              {writerIds.length ? "Change" : "Assign"}
             </Link>
           </dd>
         </div>

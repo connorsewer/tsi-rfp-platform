@@ -9,6 +9,7 @@ import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { latestStepJob } from "@/lib/chain/steps";
 import { REMOVED_STATUS } from "./edit";
+import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 
 /**
  * WO-UI-23 Package › Requirements. One read for the table, the gate sheet and the artifacts,
@@ -78,6 +79,10 @@ export interface ArtifactView {
   wanted: string | null;
   /** D-024: resumes or bios, chosen per person rather than as one file. */
   personnel: PersonnelState | null;
+  /** D-150: what it is and when it is due, once sorted; null while not sorted yet. */
+  kind: RequiredFormKind | null;
+  timing: RequiredFormTiming | null;
+  condition: string | null;
   citations: CitationRef[];
 }
 
@@ -94,16 +99,12 @@ const NATURAL = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 
-export function requirementsView(db: Db, rfp_id: string): RequirementsData {
-  // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
-  const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all().filter((r) => r.status !== REMOVED_STATUS);
-  const live = new Set(reqs.map((r) => r.requirement_id));
-  const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id));
-  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
-  const libraryStates = new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l]));
-  const personnel = personnelStates(db, rfp_id);
-
-  const refIds = [...new Set([...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids))];
+/**
+ * Loads the source references behind `ids` (and their files) once, and returns a lookup that
+ * turns a row's reference ids into citations: "Solicitation.pdf · page 7" with the excerpt.
+ */
+export function citer(db: Db, ids: string[]): (ids: string[]) => CitationRef[] {
+  const refIds = [...new Set(ids)];
   const refs = refIds.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, refIds)).all() : [];
   const itemIds = [...new Set(refs.filter((r) => r.source_object_type === "package_item").map((r) => r.source_object_id))];
   const files = new Map(
@@ -112,7 +113,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       : [],
   );
   const refById = new Map(refs.map((r) => [r.source_reference_id, r] as const));
-  const cite = (ids: string[]): CitationRef[] =>
+  return (ids) =>
     ids
       .map((id) => refById.get(id))
       .filter((r) => r !== undefined)
@@ -123,6 +124,19 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         label: [files.get(r.source_object_id), r.locator_value ? readableLocator(r.locator_value) : null].filter(Boolean).join(" · "),
         excerpt: r.evidence_text,
       }));
+}
+
+export function requirementsView(db: Db, rfp_id: string): RequirementsData {
+  // A question a person removed (src/lib/extract/edit.ts) leaves the list, and its gate with it.
+  const reqs = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all().filter((r) => r.status !== REMOVED_STATUS);
+  const live = new Set(reqs.map((r) => r.requirement_id));
+  const gates = db.select().from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().filter((g) => live.has(g.requirement_id));
+  // D-150: a row merged into another never shows.
+  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().filter((a) => !a.merged_into);
+  const libraryStates = new Map(artifactLibraryStates(db, rfp_id).map((l) => [l.required_artifact_id, l]));
+  const personnel = personnelStates(db, rfp_id);
+
+  const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
 
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
@@ -185,6 +199,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         suggestion: lib?.suggestion ? fileView(lib.suggestion) : null,
         wanted: lib?.wanted ?? null,
         personnel: personnel.get(a.required_artifact_id) ?? null,
+        kind: a.kind,
+        timing: a.timing,
+        condition: a.condition,
         citations: cite(a.source_reference_ids),
       };
     }),

@@ -10,6 +10,7 @@ import {
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { personnelStates } from "@/lib/library/key-personnel";
+import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -17,6 +18,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { recordEvent } from "./paths";
+import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -43,13 +45,23 @@ export interface ChecklistItem {
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   const { questions, unapproved } = questionApproval(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
+  const submitChecks = stageStatus(db, rfp_id, "submit");
 
   const artifacts = artifactLibraryStates(db, rfp_id, now);
-  const missingArtifacts = artifacts.filter((a) => !a.provided);
+  // D-150: only what goes in with the bid blocks (an unsorted one counts); on-award and only-if ones are named, not blocking.
+  const dueNow = artifacts.filter((a) => a.timing === null || a.timing === "with_bid");
+  const dueLater = artifacts.filter((a) => a.timing === "on_award" || a.timing === "only_if");
+  const dueIds = new Set(dueNow.map((a) => a.required_artifact_id));
+  const missingArtifacts = dueNow.filter((a) => !a.provided);
   // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
-  const outdatedArtifacts = artifacts.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
+  const outdatedArtifacts = dueNow.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
   // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
-  const staleTeam = [...personnelStates(db, rfp_id).values()].flatMap((p) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
+  const staleTeam = [...personnelStates(db, rfp_id)]
+    .filter(([id]) => dueIds.has(id))
+    .flatMap(([, p]) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
+  const laterNote = dueLater.length
+    ? `Not needed with the bid: ${dueLater.map((a) => (a.timing === "on_award" ? `${a.name} (on award)` : `${a.name} (${onlyWhen(a.condition)})`)).join(", ")}.`
+    : "";
 
   const matrix = complianceMatrix(db, rfp_id, now);
   const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
@@ -128,6 +140,16 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               : `Final QA can't start yet. ${qa.reason}`,
     },
     {
+      // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
+      key: "submit_checks",
+      label: "The Submit checks are confirmed",
+      ok: submitChecks.met,
+      blocking: true,
+      detail: submitChecks.met
+        ? submitChecks.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${c.by})` : ""}`)).join("; ") + "."
+        : `Still to confirm: ${submitChecks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`,
+    },
+    {
       key: "required_artifacts",
       label: "Required artifacts are provided",
       ok: artifacts.length === 0 ? noneConfirmed !== undefined : missingArtifacts.length === 0 && outdatedArtifacts.length === 0 && staleTeam.length === 0,
@@ -147,9 +169,11 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               staleTeam.length
                 ? `Choose the team again: ${staleTeam.map(({ f, kind }) => (f.state === "left" ? `${f.person} has left` : `${f.person}'s ${kind} was replaced`)).join(", ")}.`
                 : "",
+              missingArtifacts.length || outdatedArtifacts.length || staleTeam.length ? "" : dueNow.length ? `All ${dueNow.length} due with the bid are provided.` : "None are due with the bid.",
+              laterNote,
             ]
               .filter(Boolean)
-              .join(" ") || `All ${artifacts.length} artifacts are provided.`,
+              .join(" "),
     },
     {
       key: "compliance_matrix",
@@ -307,6 +331,10 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
       error: `This RFP is at ${rfp.lifecycle_state.replace(/_/g, " ")}. A submission can be authorized once drafting has started and before it is submitted.`,
     };
   }
+
+  // D-151: the Submit checks are a person's act, not something a condition writes around.
+  const submitChecks = stageRefusal(stageStatus(db, input.rfp_id, "submit"));
+  if (submitChecks) return { ok: false, error: submitChecks };
 
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const rationale = input.rationale?.trim() || null;

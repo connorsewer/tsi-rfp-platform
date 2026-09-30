@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { triageAttested } from "@/lib/ingest/stage-checks";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import {
@@ -44,7 +45,8 @@ export function rfpFrame(db: Db, rfpId: string) {
       and exists (select 1 from response_items x where x.requirement_id = r.requirement_id)`);
   const stageIndex = STAGES.findIndex((s) => s.key === stageOfState(rfp.lifecycle_state));
   const facts: StageFacts = {
-    attested: rfp.package_completeness_state === "complete_attested",
+    // D-151: the Triage checks are on the record (gaps or not); that, not extraction, is what the attestation means now.
+    attested: triageAttested(db, rfpId),
     extracted,
     hasDecision: !!decision,
     hasTier: !!tier || !!rfp.support_tier,

@@ -42,6 +42,7 @@ import {
   Gaps,
 } from "@/components/write/answer-sections";
 import { getDb } from "@/lib/domain/db";
+import { hasReadFiles } from "@/lib/extract/run";
 import { addendumMentionsFor } from "@/lib/ingest/addendum-impact";
 import { buyerQuestionsFor } from "@/lib/rfp/buyer-questions";
 import { AskBuyer } from "@/components/write/ask-buyer";
@@ -114,8 +115,8 @@ export default async function WriteAnswersPage({
 
   const rows = answerRows(db, rfp_id, signed.actorId, reviewRanks(db, rfp_id));
   if (rows.length === 0) {
-    // Audit RF-16: the link goes where the next step is. Questions come from Requirements, which wait on the attestation.
-    const attested = db.select({ s: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s === "complete_attested";
+    // Audit RF-16: the link goes where the next step is. Questions come from Requirements, read from the package's files (D-151).
+    const attested = hasReadFiles(db, rfp_id);
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="text-reading font-semibold">No questions yet</p>
@@ -127,7 +128,7 @@ export default async function WriteAnswersPage({
           href={attested ? `/rfps/${rfp_id}/requirements` : `/rfps/${rfp_id}/package`}
           className="mt-3 inline-block text-table text-link underline underline-offset-2 outline-none focus-visible:focus-ring rounded-xs"
         >
-          {attested ? "Open Requirements" : "Attest the package to extract questions"}
+          {attested ? "Open Requirements" : "Add the package files to extract questions"}
         </Link>
       </div>
     );

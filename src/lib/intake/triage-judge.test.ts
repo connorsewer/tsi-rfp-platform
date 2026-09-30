@@ -12,6 +12,7 @@ const MODEL = {
   recommendation_rationale: "A collections solicitation.",
   human_review_required: true,
   duplicate_candidate_note: null,
+  rfp_title: null,
   citations: [],
 };
 const READ: TriageRead = { fit: null, line_of_business: null, canada: null, rfx_type: null, urgency: null, calibrated: true };

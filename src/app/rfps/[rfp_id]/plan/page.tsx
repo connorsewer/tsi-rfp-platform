@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { ConfirmTierPlanForm } from "@/components/decide/confirm-tier-plan-form";
@@ -27,7 +28,10 @@ import { TIER_DELIVERABLES, latestTierRecommendation, tierHistory } from "@/lib/
 import { latestPackage } from "@/lib/decide/context";
 import { ConfidenceMeter } from "@/components/tsi/confidence-meter";
 import { formatDateTime } from "@/components/rfp/dates";
-import { people, required_artifacts, rfp_opportunities } from "@/lib/domain/schema";
+import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { requiredFormsView } from "@/lib/extract/required-forms-view";
+import type { CitationRef } from "@/lib/extract/requirements-view";
+import { Citation } from "@/components/rfp/citation";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpAssignments } from "@/lib/rfp/assignments";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
@@ -40,6 +44,7 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import {
   runPlanGeneration,
+  sortFormsAction,
   submitKickoffAnswers,
   submitKickoffQuestions,
   submitMilestoneEdit,
@@ -79,7 +84,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   if (!rfp) notFound();
   const { milestones, tasks } = planFor(db, rfp_id);
   const tasksDone = tasks.filter((t) => t.status === "complete").length;
-  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all();
+  const forms = requiredFormsView(db, rfp_id);
   const history = tierHistory(db, rfp_id);
   const tier = rfp.support_tier ?? history[0]?.assigned_tier ?? null;
   const tierRec = latestTierRecommendation(db, rfp_id);
@@ -119,6 +124,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         rfpId={rfp_id}
         ownerId={rfp.opportunity_owner_id}
         leadId={rfp.rfp_lead_id}
+        writerIds={rfp.proposal_writer_ids}
         names={names}
         load={load}
       />
@@ -288,18 +294,56 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           </section>
 
           <section aria-labelledby="forms-h" className="flex max-w-measure flex-col gap-3">
-            <SectionHeading id="forms-h" title="Required forms" meta={artifacts.length || undefined} />
-            {artifacts.length === 0 ? (
+            <SectionHeading id="forms-h" title="Required forms" meta={forms.count || undefined} />
+            {forms.count === 0 && !forms.requirements.length ? (
               <p className="text-table text-pretty text-muted-foreground">Extraction found no named forms. The kick-off call is where signature, copy count and seal requirements get written down.</p>
             ) : (
-              <ul className="flex flex-col text-table">
-                {artifacts.map((a) => (
-                  <li key={a.required_artifact_id} className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-0">
-                    <span className="min-w-0 truncate">{a.name}</span>
-                    <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
-                  </li>
+              <>
+                {/* D-150: grouped by when each is due, each with the file and page it came from. */}
+                {forms.groups.map((g) => (
+                  <div key={g.key} className="flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                      <h3 className="text-meta font-semibold text-muted-foreground">
+                        {g.title} <span className="font-normal tabular-nums">{g.forms.length}</span>
+                      </h3>
+                      {g.key === "unsorted" && canEdit && (
+                        <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms weren't sorted" />
+                      )}
+                    </div>
+                    <ul className="flex flex-col text-table">
+                      {g.forms.map((a) => (
+                        <li key={a.id} className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
+                          <span className="flex min-w-0 flex-col gap-0.5">
+                            <span className="text-pretty">{a.name}</span>
+                            {a.condition && <span className="text-meta text-muted-foreground">{a.condition.charAt(0).toUpperCase() + a.condition.slice(1)}</span>}
+                            <FormSource refs={a.citations} />
+                          </span>
+                          <StatePill done={a.provided}>{a.provided ? "In the package" : "Not provided"}</StatePill>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+                {forms.requirements.length > 0 && (
+                  <details className="text-meta text-muted-foreground">
+                    <summary className="w-fit cursor-pointer rounded-xs outline-none select-none focus-visible:focus-ring">
+                      {forms.requirements.length === 1 ? "1 is a requirement, not a form" : `${forms.requirements.length} are requirements, not forms`}
+                    </summary>
+                    <ul className="mt-1.5 flex flex-col gap-1.5 text-table">
+                      {forms.requirements.map((a) => (
+                        <li key={a.id} className="flex min-w-0 flex-col gap-0.5">
+                          <span className="text-pretty text-foreground">{a.name}</span>
+                          <FormSource refs={a.citations} />
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-1.5">
+                      Nothing to send for these. They stay under{" "}
+                      <TextLink href={`/rfps/${rfp_id}/requirements?filter=artifacts`}>Forms and attachments</TextLink>, where you can take one off the list.
+                    </p>
+                  </details>
+                )}
+              </>
             )}
           </section>
 
@@ -377,5 +421,25 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         </>
       )}
     </PageFrame>
+  );
+}
+
+/** D-150: where a form is asked for, "From Solicitation.pdf · page 7", each opening in the evidence panel. */
+function FormSource({ refs }: { refs: CitationRef[] }) {
+  const seen = new Set<string>();
+  const shown = refs.filter((r) => !seen.has(r.label) && seen.add(r.label)).slice(0, 3);
+  if (!shown.length) return <span className="text-meta text-tertiary">No source cited</span>;
+  return (
+    <span className="text-meta text-muted-foreground">
+      From{" "}
+      {shown.map((r, i) => (
+        <Fragment key={r.id}>
+          {i > 0 && ", "}
+          <Citation packageItemId={r.package_item_id} locator={r.locator}>
+            {r.label}
+          </Citation>
+        </Fragment>
+      ))}
+    </span>
   );
 }

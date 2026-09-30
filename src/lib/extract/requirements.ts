@@ -46,7 +46,7 @@ export async function decomposeRequirements(
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, duplicates_dropped: 0, noise_dropped: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0 };
   if (!canStartExtraction(db, rfp_id)) {
-    return { status: "skipped", reason: "The package is not attested: extraction needs a portal checklist first.", ...empty };
+    return { status: "skipped", reason: "This RFP is closed, so its package isn't read again.", ...empty };
   }
 
   // Same budget as metadata (D-012): the fast tier reads about 40 pages a minute,

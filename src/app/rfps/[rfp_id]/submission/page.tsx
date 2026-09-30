@@ -26,6 +26,9 @@ import { cn } from "@/lib/utils";
 import { latestAuthorization, latestOutcome, latestReceipt, mismatchResolution, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
+import { confirmChecks } from "../package/actions";
+import { StageChecks } from "@/components/package/stage-checks";
+import { stageCard } from "@/lib/ingest/stage-checks";
 import { confirmInstructionAction, readResponseAgain, suggestPlacementsAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
 
 export const metadata = { title: "Checklist · TSI RFX" };
@@ -77,6 +80,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const matrix = complianceMatrix(db, rfp_id);
   const placements = placementState(db, rfp_id);
   const qa = finalQaStatus(db, rfp_id);
+  // D-151: each stage's portal checks sit where its act is: Draft before starting final QA, Review before the sign-off, Submit under Readiness.
+  const draftCard = qa.state === "ready" ? stageCard(db, rfp_id, "draft") : null;
+  const reviewCard = qa.state === "in_qa" ? stageCard(db, rfp_id, "review") : null;
+  const submitCard = stageCard(db, rfp_id, "submit");
   const whole = responseRead(db, rfp_id);
   const unmet = checklist.filter((i) => i.blocking && !i.ok);
   const authorization = latestAuthorization(db, rfp_id);
@@ -95,9 +102,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const met = counted.filter((i) => i.ok).length;
   const next: { label: string; href: string } | null =
     qa.state === "ready"
-      ? { label: "Start final QA", href: "#s-final-qa" }
+      ? { label: draftCard ? "Confirm the Draft checks" : "Start final QA", href: "#s-final-qa" }
       : qa.state === "in_qa"
-        ? { label: "Sign off final QA", href: "#s-final-qa" }
+        ? { label: reviewCard ? "Confirm the Review checks" : "Sign off final QA", href: "#s-final-qa" }
         : !authorization && unmet.length > 0
           ? { label: `Clear ${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"}`, href: "#s-ready" }
           : !authorization
@@ -152,7 +159,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
     <PageFrame width="wide">
       <SectionKeys
         acts={[
-          ...(qa.state === "ready" || qa.state === "in_qa" ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []),
+          ...((qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []),
           { key: "a", label: "Authorize the submission", target: "#authorize-form" },
         ]}
       />
@@ -190,6 +197,11 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                                 : item.detail}
                     </span>
                     {item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
+                    {item.key === "submit_checks" && submitCard && !authorization && (
+                      <span className="mt-2 block">
+                        <StageChecks rfpId={rfp_id} {...submitCard} confirm={confirmChecks} />
+                      </span>
+                    )}
                   </span>
                 </li>
               );
@@ -223,7 +235,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               )}
             </Quiet>
           )}
-          {qa.state === "ready" && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
+          {draftCard && <StageChecks rfpId={rfp_id} {...draftCard} confirm={confirmChecks} />}
+          {qa.state === "ready" && !draftCard && <StartFinalQaForm rfpId={rfp_id} actorName={me} questions={qa.questions} submit={submitStartFinalQa} />}
           {(qa.state === "in_qa" || qa.state === "signed_off") && (
             <Facts
               rows={[
@@ -240,7 +253,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           {(qa.state === "in_qa" || qa.state === "signed_off") && (
             <ResponseReadPanel rfpId={rfp_id} read={whole} when={whole.read ? formatDateTime(whole.read.at) : null} readAgain={readResponseAgain} />
           )}
-          {qa.state === "in_qa" && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
+          {reviewCard && <StageChecks rfpId={rfp_id} {...reviewCard} confirm={confirmChecks} />}
+          {qa.state === "in_qa" && !reviewCard && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
         </Section>
 
         <Section n={3} id="s-authorize" title="Authorize the submission" ev={ev("submission.authorized")} aside={authorization ? <span className="text-meta text-muted-foreground">Authorized</span> : null}>

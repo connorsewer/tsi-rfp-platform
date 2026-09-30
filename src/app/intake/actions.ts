@@ -161,7 +161,6 @@ export async function convert(formData: FormData): Promise<ActionResult> {
   if (!rfp_name) return { ok: false, error: "Name the RFP." };
   if (!issuer_name) return { ok: false, error: "Name the issuer." };
   if (!LINE_OF_BUSINESS.includes(lob as LineOfBusiness)) return { ok: false, error: "Pick a line of business." };
-  if (!reason) return { ok: false, error: "Say why this one is worth a record. It goes on the audit trail." };
   if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return { ok: false, error: "Enter the due date as a day, or leave it blank." };
 
   const db = getDb();

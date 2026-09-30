@@ -371,6 +371,13 @@ export const RECONCILIATION_STATUS = ["aligned", "mismatch", "pending_confirmati
 export const FINAL_OUTCOME = ["won", "lost", "withdrawn", "cancelled", "no_decision", "unknown"] as const;
 /** Post-mortem mark on one answer: carry it into the next RFP as is, or rework it first. */
 export const ANSWER_OUTCOME_MARK = ["reuse", "rework"] as const;
+/**
+ * D-150. What a required form is, as AI-TASK-033 reads it: a form the bidder fills in or signs,
+ * a supporting document the bidder supplies, or a requirement that is no file at all.
+ */
+export const REQUIRED_FORM_KIND = ["form", "document", "requirement"] as const;
+/** D-150. When it is due: in the bid, on award, or only if a condition holds. */
+export const REQUIRED_FORM_TIMING = ["with_bid", "on_award", "only_if"] as const;
 
 // AI gateway
 export const AI_PROVIDER = ["anthropic", "openai", "azure", "google"] as const;
@@ -385,10 +392,10 @@ export const JOB_STATUS = ["queued", "running", "succeeded", "failed", "cancelle
 export const WORKFLOW_EVENT_TYPES = [
   "rfp.created", "intake_event.created", "intake_event.classified", "intake_event.reviewed", "intake_event.converted", "intake_event.added_to_rfp",
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package.inventory_recorded",
-  "portal_checklist.attested", "package.completeness_changed",
+  "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
   "requirement_gate.disposition_recorded", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
-  "requirement.added", "requirement.edited", "requirement.removed", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "package_item.corrected",
+  "requirement.added", "requirement.edited", "requirement.removed", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
@@ -409,7 +416,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.deleted",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
-  "zoho.rfps_imported", "crm.fields_written", "portal_watch.ran",
+  "zoho.rfps_imported", "crm.fields_written", "crm.record_linked", "crm.match_suggested", "crm.match_decided", "portal_watch.ran",
   "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
   "policy.approved", "policy.changed", "policy.reset",
   "email.sent", "email.failed", "email.setting_changed",

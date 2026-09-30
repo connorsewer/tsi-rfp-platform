@@ -24,6 +24,7 @@ import {
   Stamp,
   UserRound,
   UsersRound,
+  Link2,
   type LucideIcon,
 } from "lucide-react";
 import { Avatar } from "@/components/tsi/avatar";
@@ -43,6 +44,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   recheck_override: OctagonX,
   approve_dispatch: MessageCircleQuestion,
   attest_package: FolderOpen,
+  stage_checks: ListChecks,
   addendum_review: FileSearch,
   send_buyer_questions: MessageSquareShare,
   classify_intake: Inbox,
@@ -61,6 +63,7 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   waiting_sme: UserRound,
   waiting_buyer: MessagesSquare,
   agent_request: Bot,
+  crm_match: Link2,
 };
 
 /**

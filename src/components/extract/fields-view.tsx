@@ -120,7 +120,7 @@ export function FieldsView({
       </div>
       {fields.length === 0 ? (
         <div className="min-h-0 flex-1 overflow-auto border-t border-border">
-          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing extracted yet" body="Attest the package, then run extraction." />
+          <EmptyState variant="panel" className="px-4 @2xl:px-6" title="Nothing extracted yet" body="Extraction runs once the package files are in and read." />
         </div>
       ) : (
         <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" className="tabular-nums" aria-label="Extracted fields">

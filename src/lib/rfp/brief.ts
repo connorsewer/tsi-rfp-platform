@@ -1,4 +1,5 @@
 import { and, asc, eq, ne, sql } from "drizzle-orm";
+import { triageAttested } from "@/lib/ingest/stage-checks";
 import type { Db } from "@/lib/domain/db";
 import { extracted_fields, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act } from "@/lib/today/acts";
@@ -35,7 +36,7 @@ export interface RfpBrief {
  * person and keeps the rest to a glance; the full views stay one click away.
  */
 export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
-  const rfp = db.select({ state: rfp_opportunities.package_completeness_state, questions_deadline: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  const rfp = db.select({ questions_deadline: rfp_opportunities.questions_deadline }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
   const byName = new Map(rows.map((r) => [r.field_name, r] as const));
   const fields = KEY_FIELDS.flatMap((name) => {
@@ -58,7 +59,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
     fields,
     fieldsOpen: rows.filter((r) => !SETTLED.has(r.status) && r.status !== "not_applicable").length,
     files,
-    attested: rfp?.state === "complete_attested",
+    attested: triageAttested(db, rfp_id),
     requirements: {
       questions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))),
       instructions: count(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "instruction"))),
