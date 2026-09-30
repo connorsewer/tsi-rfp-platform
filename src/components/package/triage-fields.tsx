@@ -82,7 +82,7 @@ export function TriageFields({ idPrefix, defaults, gap, wide = false }: { idPref
           <span className="text-pretty">
             Downloadable files reviewed
             <span className="block text-meta text-muted-foreground tabular-nums">
-              {defaults.files === 0 ? "No files here yet." : `${defaults.files} ${defaults.files === 1 ? "file" : "files"} here. `}
+              {defaults.files === 0 ? "No files here yet. " : `${defaults.files} ${defaults.files === 1 ? "file" : "files"} here. `}
               {portal ? "Every file the portal offers is among them." : "Every file the buyer sent is among them."}
             </span>
           </span>

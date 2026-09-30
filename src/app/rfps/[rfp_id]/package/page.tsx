@@ -136,7 +136,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               </div>
             ) : (
               <p className="text-table text-pretty text-muted-foreground">
-                Not attested yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
+                Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
               </p>
             )}
             <div>
