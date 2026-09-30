@@ -4,6 +4,7 @@ import type { EventActor } from "@/lib/review/states";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { validZone } from "@/lib/time/zone";
 import { isoOrNull } from "./metadata";
+import { submissionMethodsIn } from "./submission-method";
 
 /**
  * WO-extract item 3. The human gate on an extracted field. This is the only
@@ -78,6 +79,12 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
       .where(eq(rfp_opportunities.rfp_id, row.rfp_id))
       .run();
     applied_column = column;
+  }
+  // D-151: a confirmed submission method lands on the RFP when its words name one.
+  const methods = row.field_name === "submission_method" ? submissionMethodsIn(human_value) : [];
+  if (methods.length > 0) {
+    db.update(rfp_opportunities).set({ submission_method: methods, updated_at: now }).where(eq(rfp_opportunities.rfp_id, row.rfp_id)).run();
+    applied_column = "submission_method";
   }
 
   db.insert(workflow_events)
