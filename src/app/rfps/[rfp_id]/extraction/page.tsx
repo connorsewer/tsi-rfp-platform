@@ -1,10 +1,8 @@
-import { eq } from "drizzle-orm";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
 import { FieldsView } from "@/components/extract/fields-view";
 import { JobStatus } from "@/components/extract/job-status";
 import { RunExtraction } from "@/components/extract/run-extraction";
 import { getDb } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
 import { fieldsView } from "@/lib/extract/fields-view";
 import { isJobLive } from "@/lib/extract/jobs";
 import { extractionRefusal, latestExtractionJob } from "@/lib/extract/run";
@@ -22,11 +20,10 @@ export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/e
   const fields = fieldsView(db, rfp_id);
   const job = latestExtractionJob(db, rfp_id);
   const running = isJobLive(job);
-  const rfp = db.select({ state: rfp_opportunities.package_completeness_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  const refusal = extractionRefusal(db, rfp_id);
-  const locked = rfp?.state !== "complete_attested" ? "Extraction starts after a person attests the package." : refusal;
+  // D-151: extraction reads the files as soon as they are in; the attestation doesn't gate it.
+  const locked = extractionRefusal(db, rfp_id);
   // Audit U3-27: with its fields on the page, "already ran" says nothing the fields don't (Activity has the run).
-  const said = locked && !(fields.length > 0 && refusal?.startsWith("Extraction already ran")) ? locked : null;
+  const said = locked && !(fields.length > 0 && locked.startsWith("Extraction already ran")) ? locked : null;
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-3">

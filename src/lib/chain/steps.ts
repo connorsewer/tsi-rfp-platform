@@ -5,7 +5,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, type JobContext } from "./queue";
-import { extractionRefusal, runExtraction } from "@/lib/extract/run";
+import { extractionRefusal, markPackageReady, runExtraction } from "@/lib/extract/run";
 import { runInventory } from "@/lib/ingest/inventory";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { latestPackage } from "@/lib/decide/context";
@@ -25,8 +25,8 @@ import { addendaLog } from "@/lib/rfp/buyer-questions";
 /**
  * D-067 (audit D-01, D-03). The AI steps between the human acts, as background jobs. Each
  * step is a `jobs` row: it runs without the request, survives leaving the page, and says
- * what it is doing. A human act that opens the next step starts it (attesting starts
- * extraction, extraction starts the decision package, the pursue decision starts the tier
+ * what it is doing. A human act that opens the next step starts it (the inventory of files that
+ * came in starts extraction (D-151), extraction starts the decision package, the pursue decision starts the tier
  * suggestion, assigning the tier starts the plan, approving the plan fills question owners,
  * adding files re-runs the inventory). The chain stops at every always-human act, and before
  * drafting, which has its own cost estimate and a person's start.
@@ -97,6 +97,8 @@ const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
     const readForNew = await readAddendumRequirements(db, gateway, rfp_id, addendaToCheck(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
     // AG-14: and for the buyer's answers, which wait on The RFP › Q&A for a person to record.
     const readForAnswers = await readAddendumAnswers(db, gateway, rfp_id, addendaLog(db, rfp_id).map((a) => a.package_item_id), correlation_id).catch(() => 0);
+    // D-151: files in and read make the package ready; extraction follows without waiting for an attestation.
+    markPackageReady(db, rfp_id, correlation_id, "chain.inventory");
     return `Inventory done: ${count(r.updated, "file")} classified${r.suspected_missing.length ? `, ${r.suspected_missing.length} suspected missing` : ""}${read ? `; Jev read ${count(read, "addendum passage")} against the questions` : ""}${readForNew ? `; ${count(readForNew, "addendum")} read for new questions` : ""}${readForAnswers ? `; ${count(readForAnswers, "addendum")} read for the buyer's answers` : ""}.`;
   },
   coverage: async (db, gateway, rfp_id, correlation_id) => coverageSentence(await readCoverage(db, gateway, rfp_id, correlation_id)),
@@ -213,8 +215,12 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
   }
 }
 
-/** What each step or human act opens next. Acts: attest, pursue, tier, plan approval, files added. */
+/**
+ * What each step or human act opens next. Acts: attest, pursue, tier, plan approval, files added.
+ * D-151: the inventory opens extraction; `attested` still does, for a package that sat unread.
+ */
 export const NEXT_STEP: Partial<Record<StepKind | "attested" | "pursued" | "tier_assigned" | "plan_approved" | "files_added", StepKind>> = {
+  inventory: "extraction",
   attested: "extraction",
   extraction: "coverage",
   coverage: "decision_package",

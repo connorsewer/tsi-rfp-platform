@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { bid_decisions, pre_decision_work_authorizations, rfp_opportunities } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { emit, latestPackage, loadRfp, packageById, requireState, transition } from "./context";
+import { stageRefusal, stageStatus, triageAttested } from "@/lib/ingest/stage-checks";
 
 /**
  * WO-decide item 3. The pursue decision. AGENTS.md rule 12 and vault BR-002:
@@ -103,6 +104,11 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
     if (!canRevise(rfp.lifecycle_state)) throw new Error("The plan has started, so the decision can't be revised here. Close the RFP, or reopen it, from its details.");
   } else {
     requireState(rfp, DECIDABLE_STATES, "A bid decision");
+  }
+
+  // D-151: pursuing rests on a record of what the portal held. A no-pursue or a wait doesn't.
+  if ((input.decision === "pursue" || input.decision === "conditional_pursue") && !triageAttested(db, input.rfp_id)) {
+    throw new Error(`${stageRefusal(stageStatus(db, input.rfp_id, "triage")) ?? "Confirm the Triage checks before recording a pursue decision."} They're on The RFP › Files.`);
   }
 
   const pkg = input.decision_package_id ? packageById(db, input.decision_package_id) : latestPackage(db, input.rfp_id);

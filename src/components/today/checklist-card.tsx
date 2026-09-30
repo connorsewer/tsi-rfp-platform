@@ -9,16 +9,20 @@ import { cn } from "@/lib/utils";
 export interface ChecklistStep {
   key: string;
   label: string;
-  href: string;
+  /** Where the step happens. Without one the row isn't a link, and `act` does the step in place. */
+  href?: string;
   done: boolean;
   /** What is there now, or what to do: "3,216 entries", "Upload from Word". */
   detail?: string;
+  /** D-151: the step's own control (a stage check's Done), shown while the step is open. */
+  act?: React.ReactNode;
 }
 
 /**
  * Audit CS3-19. The one checklist card on Today: the workspace setup (FX-05) and a person's
  * getting-started acts (D-133) both use it. Each row opens where the step happens; the card
- * records nothing, and goes away once every step is done or the person hides it.
+ * records nothing, and goes away once every step is done or the person hides it. D-151: a stage's
+ * portal checks use it too, each row with its own Done in place of a link.
  */
 export function ChecklistCard({
   title,
@@ -64,9 +68,9 @@ export function ChecklistCard({
         )}
       </div>
       <ol className="mt-3 flex flex-col">
-        {steps.map((s, i) => (
-          <li key={s.key}>
-            <Link href={s.href} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
+        {steps.map((s, i) => {
+          const row = (
+            <>
               <span
                 aria-hidden
                 className={cn("inline-grid size-4.5 shrink-0 place-items-center rounded-full border text-[10px] tabular-nums", s.done ? "border-foreground bg-foreground text-background" : "border-border-strong text-muted-foreground")}
@@ -78,9 +82,23 @@ export function ChecklistCard({
                 <span className="sr-only">{s.done ? ", done" : ", to do"}</span>
               </span>
               {s.detail && <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{s.detail}</span>}
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={s.key} className={cn(!s.href && "@container")}>
+              {s.href ? (
+                <Link href={s.href} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
+                  {row}
+                </Link>
+              ) : (
+                <div className="-mx-2 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-2 py-1.5 text-table">
+                  {row}
+                  {!s.done && s.act && <div className="basis-full pl-7 @md:basis-auto @md:pl-0">{s.act}</div>}
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

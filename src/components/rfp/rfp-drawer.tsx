@@ -110,7 +110,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
 
           <Section title="Key facts" href={`${root}/extraction`} more={brief.fieldsOpen ? `All fields · ${brief.fieldsOpen} open` : "All fields"}>
             {brief.fields.length === 0 ? (
-              <p className="text-table text-muted-foreground">{brief.attested ? "Not read yet." : "Read once the package is attested."}</p>
+              <p className="text-table text-muted-foreground">Not read yet. The files are read as soon as they are in.</p>
             ) : (
               <dl className="grid grid-cols-[minmax(0,9rem)_1fr] gap-x-3 gap-y-1.5 text-table max-sm:grid-cols-1 max-sm:gap-y-0">
                 {brief.fields.map((f) => (
@@ -145,7 +145,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
             })()}
           </Section>
 
-          <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and attestation"}>
+          <Section title="Files" href={`${root}/package`} more={brief.attested ? "All files" : "Files and Triage checks"}>
             {brief.files.length === 0 ? (
               <p className="text-table text-muted-foreground">No files yet.</p>
             ) : (
@@ -161,7 +161,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
                 {brief.files.length > 8 && <li className="text-meta text-muted-foreground">and {brief.files.length - 8} more</li>}
               </ul>
             )}
-            {!brief.attested && <p className="text-meta text-muted-foreground">Not attested yet.</p>}
+            {!brief.attested && <p className="text-meta text-muted-foreground">Triage checks not recorded yet.</p>}
           </Section>
 
           {/* D-138: what the CRM record adds that the app doesn't keep as fields. */}

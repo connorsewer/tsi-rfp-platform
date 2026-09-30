@@ -4,6 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import {
   bid_decisions,
   extracted_fields,
+  portal_checklists,
   pre_decision_work_authorizations,
   project_milestones,
   requirement_gates,
@@ -28,7 +29,7 @@ import { UNTRUSTED_INSTRUCTION } from "@/lib/ai-gateway/trust-boundary";
 
 const DEADLINE = "2026-11-20T17:00:00.000Z";
 
-function setup(state: RfpLifecycleState = "analysis_in_progress") {
+function setup(state: RfpLifecycleState = "analysis_in_progress", opts: { triage?: boolean } = {}) {
   const db = openDb(":memory:");
   const rfp = db
     .insert(rfp_opportunities)
@@ -57,6 +58,10 @@ function setup(state: RfpLifecycleState = "analysis_in_progress") {
   db.insert(extracted_fields)
     .values({ rfp_id: rfp.rfp_id, field_name: "submission_deadline", extracted_value: DEADLINE, normalized_value: DEADLINE, confidence: 0.9, status: "found", confirmed_by: "nikki.parker", confirmed_at: new Date().toISOString() })
     .run();
+  // D-151: the Triage checks are on the record, so a pursue isn't refused for want of them.
+  if (opts.triage !== false) {
+    db.insert(portal_checklists).values({ rfp_id: rfp.rfp_id, portal_name: "Testing portal", downloadable_files_checked: true, attested_by: "nikki.parker", attested_at: new Date().toISOString() }).run();
+  }
   return { db, rfp_id: rfp.rfp_id };
 }
 
@@ -136,6 +141,20 @@ describe("recordBidDecision", () => {
     expect(() => recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "  ", rationale: "Strong fit." })).toThrow(/person who made it/);
     expect(() => recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "   " })).toThrow(/rationale/);
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("decision_pending");
+  });
+
+  it("refuses a pursue until the Triage checks are on the record; a no-pursue doesn't wait (D-151)", async () => {
+    const { db, rfp_id } = setup("analysis_in_progress", { triage: false });
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() }, scores: { eligibility: 4, attractiveness: 4, delivery_feasibility: 4 } });
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    for (const decision of ["pursue", "conditional_pursue"] as const) {
+      expect(() =>
+        recordBidDecision(db, { rfp_id, decision, decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Strong fit.", override_reason: "Conditions." }),
+      ).toThrow(/Confirm the Triage checks before recording a pursue decision: Portal name and link, Downloadable files reviewed/);
+    }
+    expect(db.select().from(bid_decisions).all()).toHaveLength(0);
+    const no = recordBidDecision(db, { rfp_id, decision: "no_pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Off-strategy.", override_reason: "Not for us." });
+    expect(no.new_state).toBe("no_pursue_closed");
   });
 
   it("keeps the system recommendation, flags the override, and demands a reason for it", async () => {

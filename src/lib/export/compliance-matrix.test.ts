@@ -9,9 +9,27 @@ import { submissionChecklist } from "./submission";
 
 const NIKKI = "nikki.parker";
 
+/** D-151: every stage's portal checks confirmed, so the gates under test are the only ones in the way. */
+const ALL_CHECKS = {
+  portal_name: "Testing portal",
+  downloadable_files_checked: true,
+  questionnaire_sections_checked: true,
+  upload_sections_checked: true,
+  q_and_a_checked: true,
+  addenda_checked: true,
+  submission_instructions_checked: true,
+  non_downloadable_content_captured: true,
+  hidden_tabs_or_sections_checked: true,
+  character_limits_checked: true,
+  package_complete: true,
+  attested_by: "nikki.parker",
+  attested_at: "2026-09-01T00:00:00.000Z",
+};
+
 function seed() {
   const db = openDb(":memory:");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Matrix RFP", issuer_name: "I", lifecycle_state: "final_qa" }).returning().get();
+  db.insert(S.portal_checklists).values({ rfp_id: rfp.rfp_id, ...ALL_CHECKS }).run();
   const req = (label: string, over: Partial<typeof S.requirements.$inferInsert> = {}) =>
     db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, ordinal: Number(label.replace(".", "")), source_label: label, requirement_text: `Requirement ${label}`, normalized_requirement: label, category: "general", mandatory_level: "mandatory", ...over }).returning().get();
   const q1 = req("1.01", { answer_slot: { sheet: "Appendix E", cell: "F12" } });

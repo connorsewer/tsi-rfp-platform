@@ -161,9 +161,9 @@ describe("extractMetadata", () => {
     expect(rows[0].extracted_value!.length).toBeLessThanOrEqual(600);
   });
 
-  it("refuses to run before the package is attested", async () => {
+  it("refuses a closed RFP; an attestation is no longer needed (D-151)", async () => {
     const { db, rfp_id } = setup();
-    db.update(rfp_opportunities).set({ package_completeness_state: "not_started" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
 
     const result = await extractMetadata(db, scripted(db, []), rfp_id, "c1");
 

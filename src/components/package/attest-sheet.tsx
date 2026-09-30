@@ -4,16 +4,18 @@ import { useState } from "react";
 import type { PackageActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { AttestForm, type ChecklistDefaults } from "./attest-form";
+import type { TriageDefaults } from "@/lib/ingest/stage-checks";
+import { AttestForm } from "./attest-form";
 
 /**
- * Package › Files. The attestation as one button that opens the form in a sheet, so the
+ * Package › Files. The Triage attestation as one button that opens the form in a sheet, so the
  * page reads as its state, not as a long form. It opens on its own when a gap is being noted.
  */
 export function AttestSheet({
   rfpId,
   actorId,
   defaults,
+  gap,
   submit,
   title,
   description,
@@ -22,7 +24,8 @@ export function AttestSheet({
 }: {
   rfpId: string;
   actorId: string;
-  defaults: ChecklistDefaults | null;
+  defaults: TriageDefaults;
+  gap?: string | null;
   submit: (rfp_id: string, formData: FormData) => Promise<PackageActionResult>;
   title: string;
   description: string;
@@ -39,7 +42,7 @@ export function AttestSheet({
           <SheetDescription className="text-table">{description}</SheetDescription>
         </SheetHeader>
         <div className="px-5 py-4">
-          <AttestForm rfpId={rfpId} actorId={actorId} defaults={defaults} submit={submit} onDone={() => setOpen(false)} />
+          <AttestForm rfpId={rfpId} actorId={actorId} defaults={defaults} gap={gap} submit={submit} onDone={() => setOpen(false)} />
         </div>
       </SheetContent>
     </Sheet>

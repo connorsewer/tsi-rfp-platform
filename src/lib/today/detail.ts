@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { beforeApproveMany, type BeforeApprove } from "@/lib/library/before-approve";
-import { content_items, extracted_fields, intake_events, people, portal_checklists, requirements, response_items } from "@/lib/domain/schema";
+import { content_items, extracted_fields, intake_events, people, requirements, response_items } from "@/lib/domain/schema";
 import { encodeFlag, type GovEncoding } from "@/components/tsi/governance-map";
 import { lobText, originLabel, topicLabel, typeLabel } from "@/components/library/labels";
 import { requirementsView, type RequirementView } from "@/lib/extract/requirements-view";
@@ -51,39 +51,6 @@ export function confirmFieldsDetail(db: Db, rfpId: string): FieldsDetail {
     }
   }
   return { open, settled, confirmedBy };
-}
-
-export interface AttestDefaults {
-  portal_name: string | null;
-  portal_url: string | null;
-  checks: Record<string, boolean>;
-  package_complete: boolean;
-  known_gaps: string[];
-  access_blockers: string[];
-}
-
-/** The last checklist on file, so a second attestation starts from the first. */
-export function attestDefaults(db: Db, rfpId: string): AttestDefaults | null {
-  const row = db.select().from(portal_checklists).where(and(eq(portal_checklists.rfp_id, rfpId))).orderBy(desc(portal_checklists.attested_at)).get();
-  if (!row) return null;
-  return {
-    portal_name: row.portal_name,
-    portal_url: row.portal_url,
-    checks: {
-      downloadable_files_checked: row.downloadable_files_checked,
-      questionnaire_sections_checked: row.questionnaire_sections_checked,
-      upload_sections_checked: row.upload_sections_checked,
-      q_and_a_checked: row.q_and_a_checked,
-      addenda_checked: row.addenda_checked,
-      submission_instructions_checked: row.submission_instructions_checked,
-      non_downloadable_content_captured: row.non_downloadable_content_captured,
-      hidden_tabs_or_sections_checked: row.hidden_tabs_or_sections_checked,
-      character_limits_checked: row.character_limits_checked,
-    },
-    package_complete: row.package_complete,
-    known_gaps: row.known_gaps,
-    access_blockers: row.access_blockers,
-  };
 }
 
 export interface IntakeQueueItem extends IntakeDecisionItem {

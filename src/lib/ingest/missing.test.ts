@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { openDb, type Db } from "@/lib/domain/db";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { handleMissing, missingState, reopenMissing } from "./missing";
+
+function setup() {
+  const db = openDb(":memory:");
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Missing test", issuer_name: "Issuer" }).returning().get();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+const inventory = (db: Db, rfp_id: string, suspected_missing: string[]) =>
+  db.insert(workflow_events).values({ correlation_id: "inv", rfp_id, event_type: "package.inventory_recorded", actor_type: "system", actor_id: "ingest.runInventory", metadata: { suspected_missing } }).run();
+
+describe("suspected missing: Handled (D-151)", () => {
+  it("takes a handled item off the list, keeps who, when and the note, and Undo brings it back", () => {
+    const { db, rfp_id } = setup();
+    inventory(db, rfp_id, ["Appendix C pricing form", "Addendum 2"]);
+    expect(missingState(db, rfp_id)).toEqual({ open: ["Appendix C pricing form", "Addendum 2"], handled: [] });
+
+    expect(handleMissing(db, { rfp_id, item: "Addendum 2", note: "Buyer says there is no addendum 2.", actor_id: "nikki.parker" }).ok).toBe(true);
+    const after = missingState(db, rfp_id);
+    expect(after.open).toEqual(["Appendix C pricing form"]);
+    expect(after.handled).toMatchObject([{ item: "Addendum 2", by: "nikki.parker", note: "Buyer says there is no addendum 2." }]);
+
+    expect(reopenMissing(db, { rfp_id, item: "Addendum 2", actor_id: "nikki.parker" }).ok).toBe(true);
+    expect(missingState(db, rfp_id)).toEqual({ open: ["Appendix C pricing form", "Addendum 2"], handled: [] });
+    // Both acts stay on the record.
+    const types = db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp_id)).all().map((e) => e.event_type);
+    expect(types).toEqual(["package.inventory_recorded", "package.missing_handled", "package.missing_reopened"]);
+  });
+
+  it("a new inventory doesn't bring back an item handled under the same words", () => {
+    const { db, rfp_id } = setup();
+    inventory(db, rfp_id, ["Addendum 2"]);
+    handleMissing(db, { rfp_id, item: "Addendum 2", actor_id: "nikki.parker" });
+    inventory(db, rfp_id, ["  addendum   2 ", "Form W-9"]);
+    const state = missingState(db, rfp_id);
+    expect(state.open).toEqual(["Form W-9"]);
+    expect(state.handled.map((h) => h.item)).toEqual(["  addendum   2 "]);
+    expect(state.handled[0].note).toBeNull();
+  });
+
+  it("needs a person and an open RFP", () => {
+    const { db, rfp_id } = setup();
+    expect(handleMissing(db, { rfp_id, item: "Addendum 2", actor_id: " " }).ok).toBe(false);
+    expect(handleMissing(db, { rfp_id, item: " ", actor_id: "nikki.parker" }).ok).toBe(false);
+    db.update(rfp_opportunities).set({ lifecycle_state: "won_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(handleMissing(db, { rfp_id, item: "Addendum 2", actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+});

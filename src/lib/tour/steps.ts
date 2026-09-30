@@ -55,7 +55,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/decision",
     title: "Triage",
-    body: "The AI weighs fit, risk and effort, then suggests whether to pursue and at what tier, meaning how much support the bid gets. Gates are requirements that could rule TSI out. A person makes every call.",
+    body: "The AI weighs fit, risk and effort, then suggests whether to pursue and at what tier. Gates are requirements that could rule TSI out. A pursue waits on the Triage checks of the portal and its files. A person makes every call.",
     anchor: "[data-stage='triage']",
   },
   {
@@ -67,19 +67,19 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/drafting",
     title: "Draft",
-    body: "Each answer is drafted from the approved library and cites its sources. Draft one at a time or all at once. What the library can't answer goes to an expert.",
+    body: "Each answer is drafted from the approved library and cites its sources. Draft one at a time or all at once. What the library can't answer goes to an expert. Final QA waits on the Draft checks of the portal's sections.",
     anchor: "[data-stage='draft']",
   },
   {
     path: "/rfps/{rfp}/drafting?filter=review",
     title: "Review",
-    body: "Drafts wait here for approval. Checks flag any claim its sources don't support. Questions sent to experts, and their replies, sit next door under Expert questions.",
+    body: "Drafts wait here for approval. Checks flag any claim its sources don't support. Expert questions and their replies sit next door. The sign-off waits on the Review checks: Q&A, addenda, and what the portal shows that the files don't.",
     anchor: "[data-stage='review']",
   },
   {
     path: "/rfps/{rfp}/submission",
     title: "Submit",
-    body: "Final checks, the export in the buyer's own format, sign-off and the receipt, in one checklist.",
+    body: "Final checks, the export in the buyer's own format, sign-off and the receipt, in one checklist. The Submit checks, the buyer's instructions and a complete package, come before authorizing.",
     anchor: "[data-stage='submit']",
   },
   {

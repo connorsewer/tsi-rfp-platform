@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PORTAL_CHECK_LABELS, parseChecklistForm } from "./portal-checklist-form";
+import { parseChecklistForm } from "./portal-checklist-form";
 
 function form(entries: Record<string, string>): FormData {
   const fd = new FormData();
@@ -8,14 +8,18 @@ function form(entries: Record<string, string>): FormData {
 }
 
 describe("parseChecklistForm", () => {
-  it("reads an absent checkbox as false and a present one as true", () => {
-    const { input } = parseChecklistForm(form({ attested_by: "nikki.parker", addenda_checked: "on", package_complete: "on" }));
-    expect(input.addenda_checked).toBe(true);
-    expect(input.package_complete).toBe(true);
-    expect(input.q_and_a_checked).toBe(false);
-    for (const [key] of PORTAL_CHECK_LABELS) {
-      expect(typeof input[key]).toBe("boolean");
-    }
+  it("reads the Triage fields only: the downloadable files box, its note, and a corrected method", () => {
+    const { input } = parseChecklistForm(
+      form({ attested_by: "nikki.parker", downloadable_files_checked: "on", note_downloadable_files_checked: " Two files behind a login ", submission_method: "email", addenda_checked: "on" }),
+    );
+    expect(input.downloadable_files_checked).toBe(true);
+    expect(input.notes?.downloadable_files_checked).toBe("Two files behind a login");
+    expect(input.submission_method).toEqual(["email"]);
+    // The later stages' checks are left out, so the last row's values carry forward.
+    expect(input.addenda_checked).toBeUndefined();
+    expect(input.package_complete).toBeUndefined();
+    expect(parseChecklistForm(form({ attested_by: "nikki.parker" })).input.downloadable_files_checked).toBe(false);
+    expect(parseChecklistForm(form({ attested_by: "nikki.parker", submission_method: "fax" })).input.submission_method).toBeNull();
   });
 
   it("splits textareas into trimmed, non-empty lines", () => {

@@ -32,6 +32,7 @@ import { label } from "@/components/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/components/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
+import { STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { documentsToRenew } from "@/lib/library/artifact-match";
@@ -59,7 +60,7 @@ import { emailOn } from "@/lib/email/setting";
 
 export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
-  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "send_buyer_questions", "classify_intake", "start_final_qa",
+  "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match",
 ] as const;
@@ -104,7 +105,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "link" | "readonly";
+export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -156,6 +157,15 @@ export interface DoneAct {
 const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
 /** Where a final QA act can come from: the states it starts from, and final QA itself. */
 const QA_STATES = new Set(["drafting", "owner_review", "domain_review", "final_qa"]);
+/** Before the bid decision: where the Triage checks are the next thing a pursue waits on (D-151). */
+const TRIAGE_STATES = new Set(["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"]);
+
+const hasAuthorization = (db: Db, rfp_id: string) =>
+  !!db
+    .select({ id: submission_authorizations.submission_authorization_id })
+    .from(submission_authorizations)
+    .where(and(eq(submission_authorizations.rfp_id, rfp_id), eq(submission_authorizations.status, "authorized")))
+    .get();
 const DAY = 86_400_000;
 
 // ------------------------------------------------------------------ dates
@@ -571,17 +581,21 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       });
     }
 
-    // attest_package
-    if (rfp.package_completeness_state !== "complete_attested") {
+    // attest_package (D-151: the Triage checks). Before the bid decision only: a pursue waits on them.
+    if (TRIAGE_STATES.has(rfp.lifecycle_state) && !triageAttested(db, rfp.rfp_id)) {
+      const triage = stageStatus(db, rfp.rfp_id, "triage");
+      const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
       drafts.push({
         ...base,
         id: `attest_package:${rfp.rfp_id}`,
         kind: "attest_package",
-        title: "Attest the package",
-        objectLabel: `${short} · portal checklist`,
+        title: "Confirm the Triage checks",
+        objectLabel: `${short} · ${triage.portal ? "portal and downloadable files" : "downloadable files"}`,
         dueAt: blockerDue,
         dueLabel: null,
-        evidenceSummary: `Package completeness is ${label(rfp.package_completeness_state).toLowerCase()}. Extraction stays locked until a person works through the portal checklist and attests the package by name.`,
+        evidenceSummary: triage.portal
+          ? "Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here. A pursue decision waits on it."
+          : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here. A pursue decision waits on it.`,
         href: `${root}/package`,
         stage: "The RFP › Files",
         formKind: "attest_package",
@@ -674,7 +688,28 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
     // start_final_qa, sign_off_final_qa: every question approved, then a person checks the whole package.
     const qa = QA_STATES.has(rfp.lifecycle_state) ? finalQaStatus(db, rfp.rfp_id) : null;
-    if (qa?.state === "ready") {
+    // D-151: when a stage's portal checks are what stands before its act, the checks are the act (one at a time).
+    const authorizable = (rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready";
+    const checkStage: CheckStage | null = qa?.state === "ready" ? "draft" : qa?.state === "in_qa" ? "review" : authorizable ? "submit" : null;
+    const checks = checkStage ? stageStatus(db, rfp.rfp_id, checkStage) : null;
+    const checksOpen = !!checks && !checks.met && !(checkStage === "submit" && hasAuthorization(db, rfp.rfp_id));
+    if (checks && checksOpen) {
+      drafts.push({
+        ...base,
+        id: `stage_checks:${rfp.rfp_id}`,
+        kind: "stage_checks",
+        title: `Confirm the ${STAGE_NAME[checks.stage]} checks`,
+        objectLabel: `${short} · ${count(checks.open.length, "check")} before ${STAGE_GATE[checks.stage]}`,
+        dueAt: rfp.submission_deadline,
+        dueLabel: null,
+        evidenceSummary: `Before ${STAGE_GATE[checks.stage]}, confirm each of these with what you found: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.${checks.checks.some((c) => c.not_applicable) ? " The portal checks don't apply: this isn't submitted through a portal." : ""}`,
+        href: `${root}/submission#${checks.stage === "submit" ? "s-ready" : "s-final-qa"}`,
+        stage: "Submit › Checklist",
+        formKind: "stage_checks",
+        priority: "authorization",
+      });
+    }
+    if (qa?.state === "ready" && !checksOpen) {
       drafts.push({
         ...base,
         id: `start_final_qa:${rfp.rfp_id}`,
@@ -690,7 +725,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         priority: "authorization",
       });
     }
-    if (qa?.state === "in_qa") {
+    if (qa?.state === "in_qa" && !checksOpen) {
       drafts.push({
         ...base,
         id: `sign_off_final_qa:${rfp.rfp_id}`,
@@ -708,13 +743,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     }
 
     // authorize_submission, record_receipt. In final QA, authorizing waits for the sign-off.
-    if ((rfp.lifecycle_state === "final_qa" && qa?.state === "signed_off") || rfp.lifecycle_state === "submission_ready") {
-      const auth = db
-        .select({ id: submission_authorizations.submission_authorization_id })
-        .from(submission_authorizations)
-        .where(and(eq(submission_authorizations.rfp_id, rfp.rfp_id), eq(submission_authorizations.status, "authorized")))
-        .get();
-      if (!auth) {
+    if (authorizable && !checksOpen) {
+      if (!hasAuthorization(db, rfp.rfp_id)) {
         drafts.push({
           ...base,
           id: `authorize_submission:${rfp.rfp_id}`,

@@ -6,6 +6,7 @@ import { metadataExtractorTask } from "@/lib/ai-gateway/tasks/metadata-extractor
 import type { z } from "zod";
 import { isContextField, METADATA_FIELD_NAMES, type ExtractedFieldSchema } from "@/lib/ai-gateway/task-schemas";
 import { canStartExtraction } from "@/lib/ingest/portal-checklist";
+import { submissionMethodsIn, type SubmissionMethod } from "./submission-method";
 import { policy } from "@/config/policy";
 import { buildDocumentContext, writeSourceReferences, type DocumentContext } from "./context";
 import { checkFields, type FieldRead } from "./field-check";
@@ -22,7 +23,7 @@ export const CAPTURED_BY = "extract.metadata";
 const clip = (s: string | null, n: number) => (s && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 /** The only unconfirmed values that may reach `rfp_opportunities` (WO item 2). */
-const AUTO_COPY_FIELDS = ["submission_deadline", "submission_timezone", "solicitation_number", "issuer_name"] as const;
+const AUTO_COPY_FIELDS = ["submission_deadline", "submission_timezone", "solicitation_number", "issuer_name", "submission_method"] as const;
 
 export interface ExtractMetadataResult {
   status: "ok" | "skipped" | "cannot_complete_safely";
@@ -44,7 +45,7 @@ export async function extractMetadata(
 ): Promise<ExtractMetadataResult> {
   const empty = { fields_written: 0, conflicting: 0, copied_to_rfp: [], context: null, cost_usd: null };
   if (!canStartExtraction(db, rfp_id)) {
-    return { status: "skipped", reason: "The package is not attested: extraction needs a portal checklist first.", ...empty };
+    return { status: "skipped", reason: "This RFP is closed, so its package isn't read again.", ...empty };
   }
 
   const context = buildDocumentContext(db, rfp_id, { maxChars: opts.maxChars });
@@ -152,7 +153,8 @@ export async function extractMetadata(
     fields_written++;
     if (field.status === "conflicting") conflicting++;
 
-    const patch = jevRead(field.field_name) ? autoCopyPatch(field.field_name, field.normalized_value ?? field.extracted_value, field.status, field.confidence, rfpRow, zone) : null;
+    const copyValue = field.field_name === "submission_method" ? [field.normalized_value, field.extracted_value].filter(Boolean).join(" ") || null : (field.normalized_value ?? field.extracted_value);
+    const patch = jevRead(field.field_name) ? autoCopyPatch(field.field_name, copyValue, field.status, field.confidence, rfpRow, zone) : null;
     if (patch) {
       db.update(rfp_opportunities).set({ ...patch, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
       copied_to_rfp.push(field.field_name);
@@ -204,9 +206,9 @@ function autoCopyPatch(
   value: string | null,
   status: string,
   confidence: number,
-  rfpRow: { issuer_name: string } | undefined,
+  rfpRow: { issuer_name: string; submission_method: string[] } | undefined,
   zone: string | null,
-): Partial<{ submission_deadline: string; submission_timezone: string; solicitation_number: string; issuer_name: string }> | null {
+): Partial<{ submission_deadline: string; submission_timezone: string; solicitation_number: string; issuer_name: string; submission_method: SubmissionMethod[] }> | null {
   if (status !== "found" || confidence < policy.decision.field_copy_accept.value) return null;
   if (!value || !value.trim()) return null;
   if (!(AUTO_COPY_FIELDS as readonly string[]).includes(field_name)) return null;
@@ -221,6 +223,12 @@ function autoCopyPatch(
   if (field_name === "issuer_name") {
     const current = rfpRow?.issuer_name?.trim() ?? "";
     return current.length === 0 ? { issuer_name: value.trim() } : null;
+  }
+  // D-151: how it is submitted fills an empty column only, and only when the words say it plainly.
+  if (field_name === "submission_method") {
+    if ((rfpRow?.submission_method ?? []).length > 0) return null;
+    const methods = submissionMethodsIn(value);
+    return methods.length > 0 ? { submission_method: methods } : null;
   }
   return null;
 }

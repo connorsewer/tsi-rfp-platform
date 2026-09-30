@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { debriefs, extracted_fields, outcome_records, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { debriefs, extracted_fields, outcome_records, portal_checklists, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { UNTRUSTED_INSTRUCTION } from "@/lib/ai-gateway/trust-boundary";
 import { generateDecisionPackage } from "./package";
 import { recordBidDecision } from "./decision";
@@ -32,6 +32,7 @@ async function pursued(db: Db, rfp_id: string, plan?: (input: unknown) => unknow
   const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": { ...base, result: { ...base.result, recommended_decision: "pursue" as const } }, ...(plan ? { "AI-TASK-008": plan } : {}) } });
   db.update(rfp_opportunities).set({ lifecycle_state: "analysis_in_progress" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
   await generateDecisionPackage(db, gateway, rfp_id, "c1");
+  db.insert(portal_checklists).values({ rfp_id, portal_name: "Testing portal", downloadable_files_checked: true, attested_by: "nikki.parker", attested_at: new Date().toISOString() }).run();
   recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Good fit." });
   return gateway;
 }

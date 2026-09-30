@@ -6,7 +6,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, package_items, required_artifacts, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, package_items, portal_checklists, required_artifacts, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
@@ -15,6 +15,24 @@ import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutc
 import { exportDir, lastEvent } from "./paths";
 import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
+import { confirmStageChecks } from "@/lib/ingest/stage-checks";
+
+/** D-151: every stage's portal checks confirmed, so the gates under test are the only ones in the way. */
+const ALL_CHECKS = {
+  portal_name: "Testing portal",
+  downloadable_files_checked: true,
+  questionnaire_sections_checked: true,
+  upload_sections_checked: true,
+  q_and_a_checked: true,
+  addenda_checked: true,
+  submission_instructions_checked: true,
+  non_downloadable_content_captured: true,
+  hidden_tabs_or_sections_checked: true,
+  character_limits_checked: true,
+  package_complete: true,
+  attested_by: "nikki.parker",
+  attested_at: "2026-09-01T00:00:00.000Z",
+};
 
 const PROFILE = { source_support: 0.9, requirement_coverage: 0.9, freshness: 0.9, promise_risk: 0.9, overall: 0.9 };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-export-"));
@@ -42,6 +60,12 @@ async function questionnaireFile(name: string): Promise<string> {
   return file;
 }
 
+/** D-151: with no checks seeded, the Review checks come first, then the sign-off. */
+function signOffFinalQaAfterReview(db: Db, rfp_id: string) {
+  confirmStageChecks(db, { rfp_id, stage: "review", keys: ["q_and_a_checked", "addenda_checked", "non_downloadable_content_captured", "hidden_tabs_or_sections_checked", "character_limits_checked"], actor_id: "nikki.parker" });
+  signOff(db, rfp_id);
+}
+
 /** The seeded RFP sits at final_qa with every question approved, so a sign-off is all it needs. */
 function signOff(db: Db, rfp_id: string) {
   const r = signOffFinalQa(db, { rfp_id, signed_off_by: "nikki.parker", note: "Read every answer against the questionnaire." });
@@ -62,13 +86,14 @@ function markChecked(db: Db, rfp_id: string, response_item_id: string) {
     .run();
 }
 
-function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolean; artifacts?: Array<{ name: string; provided: boolean }> } = {}) {
+function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolean; artifacts?: Array<{ name: string; provided: boolean }>; checks?: boolean } = {}) {
   const db: Db = openDb(":memory:");
   const rfp = db
     .insert(rfp_opportunities)
     .values({ rfp_name: "Export test RFP", issuer_name: "Province of Testing", lifecycle_state: "final_qa", support_tier: "white_glove", submission_deadline: "2099-01-01T00:00:00.000Z" })
     .returning()
     .get();
+  if (extra.checks !== false) db.insert(portal_checklists).values({ rfp_id: rfp.rfp_id, ...ALL_CHECKS }).run();
   const source = db
     .insert(content_items)
     .values({ title: "Access control policy", content_type: "policy_or_control", content_text_or_reference: "RBAC everywhere.", content_hash: "h1", trust_status: "approved_trusted", origin: "library_doc" })
@@ -256,6 +281,7 @@ describe("submission", () => {
       answers_checked: true,
       no_blanks: true,
       final_qa: false,
+      submit_checks: true,
       required_artifacts: false,
       compliance_matrix: true,
       pricing_form: true,
@@ -266,6 +292,21 @@ describe("submission", () => {
     });
     expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
+  });
+
+  it("holds the Submit checks as a blocking item that no condition writes around (D-151)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true, checks: false });
+    signOffFinalQaAfterReview(db, rfp.rfp_id);
+    const item = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "submit_checks")!;
+    expect(item).toMatchObject({ ok: false, blocking: true });
+    expect(item.detail).toBe("Still to confirm: submission instructions reviewed, package complete.");
+    const refused = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["Going anyway."] });
+    expect(refused.ok === false && refused.error).toBe("Confirm the Submit checks before authorizing the submission: Submission instructions reviewed, Package complete: every file the response needs is here.");
+
+    confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "submit", keys: ["submission_instructions_checked"], notes: { submission_instructions_checked: "One PDF, portal upload, by 2 pm." }, actor_id: "nikki.parker" });
+    confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "submit", keys: ["package_complete"], actor_id: "nikki.parker" });
+    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "submit_checks")!.ok).toBe(true);
+    expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["Artifacts noted."] }).ok).toBe(true);
   });
 
   it("names answers that still carry a blank or an unfilled client name (audit L-07)", () => {

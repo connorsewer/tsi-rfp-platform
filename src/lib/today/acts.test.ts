@@ -7,16 +7,36 @@ import { ACT_KINDS, compareActs, doneToday, openActs, type Act } from "./acts";
 import { confirmFieldsDetail } from "./detail";
 import { handClose } from "@/lib/rfp/close";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
+import { confirmStageChecks } from "@/lib/ingest/stage-checks";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
 const NOW = new Date("2026-09-23T12:00:00.000Z");
 const at = (days: number, hour = 12) => new Date(Date.UTC(2026, 8, 23 + days, hour)).toISOString();
+const ALL_CHECKS = {
+  portal_name: "Testing portal",
+  downloadable_files_checked: true,
+  questionnaire_sections_checked: true,
+  upload_sections_checked: true,
+  q_and_a_checked: true,
+  addenda_checked: true,
+  submission_instructions_checked: true,
+  non_downloadable_content_captured: true,
+  hidden_tabs_or_sections_checked: true,
+  character_limits_checked: true,
+  package_complete: true,
+  attested_by: NIKKI,
+  attested_at: "2026-09-01T00:00:00.000Z",
+};
 
 function seed() {
   const db = openDb(":memory:");
-  const rfp = (values: Partial<typeof S.rfp_opportunities.$inferInsert>) =>
-    db.insert(S.rfp_opportunities).values({ rfp_name: "Test RFP", issuer_name: "Issuer", opportunity_owner_id: "someone", package_completeness_state: "complete_attested", ...values }).returning().get();
+  const rfp = (values: Partial<typeof S.rfp_opportunities.$inferInsert>, opts: { checks?: boolean } = {}) => {
+    const row = db.insert(S.rfp_opportunities).values({ rfp_name: "Test RFP", issuer_name: "Issuer", opportunity_owner_id: "someone", package_completeness_state: "complete_attested", ...values }).returning().get();
+    // D-151: an attested package has its stage checks on the record too, unless a test is about them.
+    if (row.package_completeness_state !== "not_started" && opts.checks !== false) db.insert(S.portal_checklists).values({ rfp_id: row.rfp_id, ...ALL_CHECKS }).run();
+    return row;
+  };
 
   const dani = db.insert(S.people).values({ name: "Danielle (Dani) Smathers" }).returning().get();
 
@@ -78,13 +98,15 @@ function seed() {
   rfp({ rfp_name: "Unattested", lifecycle_state: "package_acquisition", package_completeness_state: "not_started", opportunity_owner_id: null });
   rfp({ rfp_name: "Ready to submit", lifecycle_state: "submission_ready", submission_deadline: at(3) });
   // Final QA: one RFP with every question approved, one in QA without a sign-off.
-  const approvedRfp = (name: string, lifecycle_state: "drafting" | "final_qa") => {
-    const r = rfp({ rfp_name: name, lifecycle_state, submission_deadline: at(10) });
+  const approvedRfp = (name: string, lifecycle_state: "drafting" | "final_qa", checks = true) => {
+    const r = rfp({ rfp_name: name, lifecycle_state, submission_deadline: at(10) }, { checks });
     const q = db.insert(S.requirements).values({ rfp_id: r.rfp_id, requirement_text: "q", normalized_requirement: "q", category: "security", source_label: "1.01" }).returning().get();
     db.insert(S.response_items).values({ rfp_id: r.rfp_id, requirement_id: q.requirement_id, response_text: "t", status: "approved" }).run();
     return r;
   };
   const qaReady = approvedRfp("QA ready", "drafting");
+  // D-151: every question approved, but the Draft checks aren't on the record yet.
+  const checksDue = approvedRfp("Checks due", "drafting", false);
   const inQa = approvedRfp("In QA", "final_qa");
   db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: inQa.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: NIKKI, previous_state: "drafting", new_state: "final_qa", event_at: at(-1) }).run();
   rfp({ rfp_name: "Submitted", lifecycle_state: "submitted", submission_deadline: at(-3) });
@@ -101,7 +123,7 @@ function seed() {
     { title: "b", content_type: "fact", content_text_or_reference: "b", content_hash: "b", origin: "kb_wiki", trust_status: "approved_trusted", usage_count: 5 },
   ]).run();
 
-  return { db, sgi, deciding, qaReady, inQa };
+  return { db, sgi, deciding, qaReady, inQa , checksDue };
 }
 
 describe("openActs", () => {
@@ -320,6 +342,34 @@ describe("owners and final QA", () => {
     const ev = (correlation_id: string) => ({ correlation_id, rfp_id: sgi.rfp_id, event_type: "requirement.owner_assigned" as const, actor_type: "user" as const, actor_id: NIKKI, event_at: at(0, 10) });
     db.insert(S.workflow_events).values([ev("owners-a"), ev("owners-a"), ev("owners-a"), ev("owners-b")]).run();
     expect(doneToday(db, NIKKI, NOW).map((d) => d.title)).toEqual(["Assigned a question owner", "Assigned owners to 3 questions"]);
+  });
+
+  it("makes a stage's checks the act when they are what stands next, one per RFP (D-151)", () => {
+    const { db, checksDue } = seed();
+    const mine = () => openActs(db, NIKKI, NOW).filter((a) => a.rfpId === checksDue.rfp_id);
+    const act = mine().find((a) => a.kind === "stage_checks")!;
+    expect(act).toMatchObject({ title: "Confirm the Draft checks", objectLabel: "Checks due · 2 checks before starting final QA", formKind: "stage_checks" });
+    expect(act.href).toMatch(/\/submission#s-final-qa$/);
+    expect(mine().some((a) => a.kind === "start_final_qa")).toBe(false);
+
+    confirmStageChecks(db, { rfp_id: checksDue.rfp_id, stage: "draft", keys: ["questionnaire_sections_checked", "upload_sections_checked"], actor_id: NIKKI });
+    expect(mine().some((a) => a.kind === "stage_checks")).toBe(false);
+    expect(mine().some((a) => a.kind === "start_final_qa")).toBe(true);
+
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "final_qa" }).where(eq(S.rfp_opportunities.rfp_id, checksDue.rfp_id)).run();
+    db.insert(S.workflow_events).values({ correlation_id: "c", rfp_id: checksDue.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: NIKKI, event_at: at(0, 1) }).run();
+    expect(mine().filter((a) => a.kind === "stage_checks").map((a) => a.title)).toEqual(["Confirm the Review checks"]);
+    expect(mine().some((a) => a.kind === "sign_off_final_qa")).toBe(false);
+  });
+
+  it("asks for the Triage checks before the decision only, and says when there is no portal (D-151)", () => {
+    const { db } = seed();
+    const fresh = db.insert(S.rfp_opportunities).values({ rfp_name: "By email", issuer_name: "Issuer", lifecycle_state: "decision_pending", submission_method: ["email"] }).returning().get();
+    const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
+    expect(act).toMatchObject({ title: "Confirm the Triage checks", objectLabel: "By email · downloadable files" });
+    expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, fresh.rfp_id)).run();
+    expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)).toBe(false);
   });
 
   it("holds the authorize act in final QA until the sign-off", () => {

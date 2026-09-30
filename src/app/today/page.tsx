@@ -41,7 +41,7 @@ import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
 import { ActQueue, DoneQueue, KeyHints, MINE, OrderRule, QueueHead, todayHref, type TodayView } from "@/components/today/queue";
 import { TodayKeys } from "@/components/today/today-keys";
 import { confirmExtractedField } from "@/app/rfps/[rfp_id]/extraction/actions";
-import { attest } from "@/app/rfps/[rfp_id]/package/actions";
+import { attest, confirmChecks } from "@/app/rfps/[rfp_id]/package/actions";
 import { recordTrustDecision } from "@/app/content/[id]/actions";
 import { addToRfp, convert, review } from "@/app/intake/actions";
 import { openRfps } from "@/lib/intake/addenda";
@@ -55,6 +55,9 @@ import { openMatchSuggestions } from "@/lib/crm/match";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
+import { stageCard, triageDefaults } from "@/lib/ingest/stage-checks";
+import { finalQaStatus } from "@/lib/export/final-qa";
+import { StageChecks } from "@/components/package/stage-checks";
 import { emailOn } from "@/lib/email/setting";
 import { openRequestViews } from "@/lib/agent/requests";
 import { AgentRequestCard } from "@/components/agents/agent-request-card";
@@ -62,7 +65,7 @@ import { rfpFrame, type RfpFrame } from "@/lib/rfp/frame";
 import { me, myActs } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
-import { answersInReview, attestDefaults, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
+import { answersInReview, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
 import { daysLeft, TSI_ZONE } from "@/lib/time/zone";
 import { firstName } from "@/lib/text/first-name";
 
@@ -210,7 +213,29 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
     return <OwnerInlineForm rfpId={act.rfpId} actorId={actorId} actorName={actor} roster={frame?.roster ?? []} nextHref={nextHref} head={head} assign={assignOwner} />;
   }
   if (act.formKind === "attest_package" && act.rfpId) {
-    return <AttestInlineForm rfpId={act.rfpId} actorId={actorId} actorName={actor} defaults={attestDefaults(db, act.rfpId)} nextHref={nextHref} head={head} submit={attest} />;
+    return <AttestInlineForm rfpId={act.rfpId} actorId={actorId} actorName={actor} defaults={triageDefaults(db, act.rfpId)} nextHref={nextHref} head={head} submit={attest} />;
+  }
+  if (act.formKind === "stage_checks" && act.rfpId) {
+    // D-151: each check is its own Done, right here; the act clears once the stage's checks are met.
+    const qa = finalQaStatus(db, act.rfpId);
+    const card = stageCard(db, act.rfpId, qa.state === "ready" ? "draft" : qa.state === "in_qa" ? "review" : "submit");
+    return (
+      <>
+        <DetailScroll>
+          {head}
+          {card && (
+            <div className="mt-4 px-4">
+              <StageChecks rfpId={act.rfpId} {...card} confirm={confirmChecks} />
+            </div>
+          )}
+        </DetailScroll>
+        <ActBar actor={actor} note={<>Each check records as <span className="text-foreground">{actor}</span>, with today&rsquo;s date</>}>
+          <Button variant="outline" render={<Link href={act.href} />} nativeButton={false}>
+            Open in {act.stage}
+          </Button>
+        </ActBar>
+      </>
+    );
   }
   if (act.formKind === "decide_gates" && act.rfpId) {
     return (
