@@ -40,6 +40,8 @@ const KEYS = {
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
+ *   GPT-6.1 Sol keeps GPT-6 Sol's $2 / $10 (fetched 2026-09-30). It is in the picker only: the reasoning
+ *   tier stays on GPT-6 Sol until a person switches it. There is no GPT-6.1 Luna on our key yet.
  * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
 export interface CatalogModel extends PriceEntry {
@@ -56,6 +58,7 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
   openai: [
     { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5 },
     { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10 },
+    { model_id: "gpt-6.1-sol", label: "GPT-6.1 Sol", input_per_million_usd: 2, output_per_million_usd: 10 },
     { model_id: "gpt-5-nano", label: "GPT-5 nano", input_per_million_usd: 0.05, output_per_million_usd: 0.4 },
   ],
   azure: [],
