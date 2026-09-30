@@ -127,7 +127,7 @@ export function RfpHeader({
         {/* Audit RF-28: phones keep one fact line; Plan's Who's on it and "Waiting on you" carry the owner. */}
         <Fact term="Owner" className="@max-xl:hidden">
           <span className="text-foreground">{owner ?? "Unassigned"}</span>
-          <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} roster={roster} compact />
+          <OwnerForm rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} compact />
         </Fact>
         {/* Phones keep the two facts that ask something of you; the Decide tab carries the decision. */}
         <Fact term="Decision" className="@max-xl:hidden">

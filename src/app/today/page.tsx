@@ -34,7 +34,7 @@ import { tourSampleRfp } from "@/lib/tour/sample";
 import { onboardingFor } from "@/lib/tour/onboarding";
 import { chapter, chapterStart, chaptersFor, parseTour, tourResume, walksSample, type ChapterKey } from "@/lib/tour/steps";
 import type { Me } from "@/lib/auth/accounts";
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { LinkPreview, StageActDetail } from "@/components/today/stage-acts";
@@ -49,7 +49,9 @@ import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
 import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
-import { assignOwner, settlePastDeadlineAction } from "@/app/work/actions";
+import { assignOwner, decideCrmMatchAction, settlePastDeadlineAction } from "@/app/work/actions";
+import { CrmMatchForm } from "@/components/today/crm-match-form";
+import { openMatchSuggestions } from "@/lib/crm/match";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
@@ -183,6 +185,23 @@ function ActDetail({ act, now, actor, actorId, nextHref }: { act: Act; now: Date
         <ActBar actor={actor} note={<>Each one is fixed where it lives. This list clears itself when the records agree.</>} />
       </>
     );
+  }
+  if (act.formKind === "crm_match" && act.rfpId) {
+    const m = openMatchSuggestions(db).find((x) => `crm_match:${x.zoho_record_id}` === act.id);
+    const rfp = m ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, m.rfp_id)).get() : undefined;
+    if (m && rfp) {
+      return (
+        <CrmMatchForm
+          rfpId={rfp.rfp_id}
+          recordId={m.zoho_record_id}
+          actorName={actor}
+          here={{ name: rfp.rfp_name, issuer: rfp.issuer_name, due: formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone) }}
+          crm={{ name: m.crm_name, issuer: m.crm_issuer, due: formatDeadlineTime(m.crm_due, null), extra: m.copy_rfp_id ? "The CRM sync already added it as a separate RFP" : null }}
+          head={head}
+          decide={decideCrmMatchAction}
+        />
+      );
+    }
   }
   if (act.formKind === "past_deadline" && act.rfpId) {
     return <PastDeadlineForm rfpId={act.rfpId} actorName={actor} nextHref={nextHref} head={head} settle={settlePastDeadlineAction} />;

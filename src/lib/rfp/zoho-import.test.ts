@@ -287,9 +287,10 @@ describe("Zoho import", () => {
   it("links a Zoho record to the worked RFP and closes the copy an earlier import added", async () => {
     const sub = { "Record Id": "900202", "RFP Name": "Prairie Insurance - Collections Services", "RFP Number (Client ID)": "RFP-26-26", Status: "Submitted", "Submission Date": "2026-09-14" };
     const { db, file } = await imported([sub]);
+    // The CRM's record came in first; the team started its own RFP in the app later.
+    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
     const mine = db.insert(rfp_opportunities).values({ rfp_name: "Prairie RFP", issuer_name: "Prairie Insurance", lifecycle_state: "drafting" }).returning().get();
     db.insert(package_items).values({ rfp_id: mine.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "nikki.parker", storage_reference: "x" }).run();
-    applyZohoImport(db, file.rows, "nikki.parker", file.headers);
     const copy = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.zoho_rfp_record_id, "900202")).get()!;
     expect(copy.rfp_id).not.toBe(mine.rfp_id);
     // The package's number is read later; the next import finds the worked RFP.

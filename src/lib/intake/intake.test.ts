@@ -26,7 +26,7 @@ import { decisionItem, intakeList, issuerFromSender, routeChoices } from "./inta
  * A stub stands in for the gateway: the Anthropic key has no credit, so a live
  * `generate` would fail. The failing provider is itself a case under test.
  */
-function stubGateway(behaviour: "ok" | "decline" | "throw", jev?: JudgeResult["answers"]): AiGateway {
+function stubGateway(behaviour: "ok" | "decline" | "throw", jev?: JudgeResult["answers"], rfp_title: string | null = null): AiGateway {
   return {
     async generate<TInput, TOutput>(task: AiTask<TInput, TOutput>): Promise<AiRunResult<TOutput>> {
       if (behaviour === "throw") throw new Error("401 insufficient credit balance");
@@ -46,6 +46,7 @@ function stubGateway(behaviour: "ok" | "decline" | "throw", jev?: JudgeResult["a
                 recommendation_rationale: "A public collections solicitation with a named buyer.",
                 human_review_required: false,
                 duplicate_candidate_note: null,
+                rfp_title,
                 citations: [],
               },
             };
@@ -258,6 +259,17 @@ describe("classifyIntake", () => {
     expect(result.row.recommendation_confidence).toBeCloseTo(0.82);
     // The model said false; the app does not accept that.
     expect(result.row.human_review_required).toBe(true);
+  });
+
+  it("prefills the convert name with the bid's own title, else the subject (D-149)", async () => {
+    const row = notice("West Virginia Department of Health Facilities", "SGI", "2026-09-01T10:00:00.000Z");
+    const result = await classifyIntake(db, stubGateway("ok", undefined, "  Claims Coding, Billing and Collection Services "), row.intake_event_id, "corr-t");
+    if (result.status !== "ok") throw new Error(result.status);
+    expect(decisionItem(db, result.row, false).convert.rfp_name).toBe("Claims Coding, Billing and Collection Services");
+    const plain = notice("Collections RFP", "SGI", "2026-09-02T10:00:00.000Z");
+    const r2 = await classifyIntake(db, stubGateway("ok"), plain.intake_event_id, "corr-u");
+    if (r2.status !== "ok") throw new Error(r2.status);
+    expect(decisionItem(db, r2.row, false).convert.rfp_name).toBe("Collections RFP");
   });
 
   it("surfaces a provider failure as a reviewable state and keeps the row manual", async () => {

@@ -124,7 +124,13 @@ const WORK: Record<Exclude<StepKind, "extraction">, Work> = {
     const r = fillDefaultOwners(db, { rfp_id, actor_id: DEMO_ACTOR_ID, judged });
     if (!r.ok) throw new Error(r.error);
     if (r.assigned === 0) return r.no_owner ? `No domain owner on file for the ${count(r.no_owner, "question")} without one.` : "Every question already has an owner.";
-    return `${count(r.assigned, "question")} matched to ${r.assigned === 1 ? "its owner" : "their owners"}${r.no_owner ? `; ${r.no_owner} ${r.no_owner === 1 ? "has" : "have"} no owner on file` : ""}.`;
+    const experts = r.assigned - r.to_writer;
+    const parts = [
+      experts && `${count(experts, "question")} matched to ${experts === 1 ? "its owner" : "their owners"}`,
+      r.to_writer && `${count(r.to_writer, "question")} no expert owns went to the RFP's writer`,
+      r.no_owner && `${r.no_owner} ${r.no_owner === 1 ? "has" : "have"} no owner on file`,
+    ].filter(Boolean);
+    return `${parts.join("; ")}.`.replace(/^./, (c) => c.toUpperCase());
   },
 };
 

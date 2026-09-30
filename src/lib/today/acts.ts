@@ -47,6 +47,7 @@ import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
+import { openMatchSuggestions } from "@/lib/crm/match";
 import { emailOn } from "@/lib/email/setting";
 
 /**
@@ -60,7 +61,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "addendum_review", "send_buyer_questions", "classify_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request",
+  "agent_request", "crm_match",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -103,7 +104,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "link" | "readonly";
+export type ActFormKind = "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -855,6 +856,28 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       href: fresh[0].href,
       stage: "RFP",
       formKind: "freshness",
+      priority: "informational",
+    });
+  }
+
+  // crm_match (D-148): a CRM record that looks like an RFP started here waits for a person to say.
+  for (const m of openMatchSuggestions(db)) {
+    const rfp = rfps.find((r) => r.rfp_id === m.rfp_id);
+    if (!rfp) continue;
+    drafts.push({
+      id: `crm_match:${m.zoho_record_id}`,
+      kind: "crm_match",
+      title: "Say whether a CRM record is this RFP",
+      objectLabel: `${rfpShortName(rfp)} · CRM: ${m.crm_name}`,
+      rfpId: rfp.rfp_id,
+      rfpName: rfp.rfp_name,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: "Someone added this bid to the CRM under another name. Until a person says whether it's the same RFP, the CRM sync holds it back rather than adding a second copy.",
+      href: `/rfps/${rfp.rfp_id}`,
+      stage: "RFP",
+      formKind: "crm_match",
       priority: "informational",
     });
   }

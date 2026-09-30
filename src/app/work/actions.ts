@@ -9,6 +9,7 @@ import { DEMO_ACTOR_TYPE } from "@/lib/shell/actor";
 import { acting, superAdmin } from "@/lib/shell/me";
 import { entityForLine, isEntity } from "@/lib/rfp/entity";
 import { closeRfp, reopenRfp } from "@/lib/rfp/close";
+import { decideMatch } from "@/lib/crm/match";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { updateRfpDetails } from "@/lib/rfp/details";
 import { cleanLine } from "@/lib/shell/clean-text";
@@ -90,9 +91,10 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
   const rfp_id = String(formData.get("rfp_id") ?? "");
   const owner = String(formData.get("opportunity_owner_id") ?? "").trim();
   const lead = String(formData.get("rfp_lead_id") ?? "").trim();
+  const writer = String(formData.get("writer_id") ?? "").trim();
   const actor_id = await acting();
   if (!rfp_id) return { ok: false, error: "No RFP." };
-  if (!owner && !lead) return { ok: false, error: "Name an owner, a lead, or both." };
+  if (!owner && !lead && !writer) return { ok: false, error: "Name an owner, a lead or a writer." };
 
   const db = getDb();
   const before = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -103,6 +105,8 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
     .set({
       opportunity_owner_id: pick(owner, before.opportunity_owner_id),
       rfp_lead_id: pick(lead, before.rfp_lead_id),
+      // D-149: the writer is the first proposal writer; any others stay after it.
+      ...(writer ? { proposal_writer_ids: writer === "none" ? before.proposal_writer_ids.slice(1) : [writer, ...before.proposal_writer_ids.filter((w) => w !== writer)] } : {}),
       updated_at: new Date().toISOString(),
     })
     .where(eq(rfp_opportunities.rfp_id, rfp_id));
@@ -122,6 +126,7 @@ export async function assignOwner(formData: FormData): Promise<AssignOwnerResult
       previous_lead_id: before.rfp_lead_id,
       opportunity_owner_id: pick(owner, before.opportunity_owner_id),
       rfp_lead_id: pick(lead, before.rfp_lead_id),
+      ...(writer ? { previous_writer_ids: before.proposal_writer_ids, writer_id: writer === "none" ? null : writer } : {}),
     },
   });
 
@@ -182,6 +187,18 @@ export async function settlePastDeadlineAction(formData: FormData): Promise<{ ok
   if (!gate.ok) return gate;
   const f = (k: string) => String(formData.get(k) ?? "");
   const r = settlePastDeadline(getDb(), { rfp_id: f("rfp_id"), choice: f("choice"), note: f("note"), actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+/** D-148: a person says whether a CRM record is an RFP started in the app. Same gate as closing a duplicate by hand. */
+export async function decideCrmMatchAction(formData: FormData): Promise<{ ok: boolean; message: string; admin?: true }> {
+  const gate = await superAdmin();
+  if (!gate.ok) return gate;
+  const f = (k: string) => String(formData.get(k) ?? "");
+  const choice = f("choice");
+  if (choice !== "same" && choice !== "different") return { ok: false, message: "Pick whether they're the same RFP." };
+  const r = decideMatch(getDb(), { zoho_record_id: f("zoho_record_id"), rfp_id: f("rfp_id"), same: choice === "same", actor_id: gate.me.actorId });
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }

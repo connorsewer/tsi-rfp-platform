@@ -1,9 +1,9 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { sameIssuer } from "./zoho-import";
+import { blanksFrom, crmFields, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
 import { txDb } from "@/lib/domain/tx";
@@ -77,6 +77,17 @@ export function closeRfp(db: Db, input: { rfp_id: string; reason: string; note: 
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: null, zoho_deal_id: null }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
         tx.update(rfp_opportunities).set({ zoho_rfp_record_id: rfp.zoho_rfp_record_id, zoho_deal_id: keep.zoho_deal_id ?? rfp.zoho_deal_id }).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
         tx.update(zoho_rfp_records).set({ rfp_id: keep.rfp_id }).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).run();
+        // D-148: the kept RFP takes what the CRM knows that it left blank (the writer, the owner), and
+        // dates the two disagree on wait for a person rather than being written over in the CRM.
+        const stored = tx.select().from(zoho_rfp_records).where(eq(zoho_rfp_records.zoho_record_id, rfp.zoho_rfp_record_id!)).get();
+        const record = stored ? toRecord({ cells: stored.row as Record<string, string>, line: 0 }) : null;
+        if (record) {
+          const match = personMatcher(tx.select({ person_id: people.person_id, name: people.name }).from(people).all());
+          const { zoho_rfp_record_id: _id, ...fields } = crmFields(record, match);
+          const patch = blanksFrom(keep, fields);
+          if (Object.keys(patch).length) tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, keep.rfp_id)).run();
+          recordCrmLink(tx, keep, rfp.zoho_rfp_record_id!, record.row, input.actor_id, "user");
+        }
       }
       transition(tx, {
         rfp_id: rfp.rfp_id,

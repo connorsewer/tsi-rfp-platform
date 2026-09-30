@@ -73,7 +73,8 @@ export async function autoCrmSync(db: Db, adapter: CrmAdapter, opts: { write?: b
   try {
     const { rows, headers } = await adapter.readRfps();
     const plan = planZohoImport(db, rows, headers);
-    if (plan.counts.new + plan.counts.update === 0) {
+    // D-148: a first "same RFP?" question is written too, so Today can ask it.
+    if (plan.counts.new + plan.counts.update + plan.suggestions === 0) {
       lastRun = { at, ok: true, message: `No changes in the CRM (${rows.length} records read).` };
     } else {
       const result = applyZohoImport(db, rows, CRM_SYNC_ACTOR, headers, { actor_type: "integration", source: "crm" });

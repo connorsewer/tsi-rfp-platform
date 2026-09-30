@@ -409,7 +409,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.deleted",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
   "agent_hook.set", "agent_hook.removed", "agent_routine.set", "agent_routine.removed",
-  "zoho.rfps_imported", "crm.fields_written", "portal_watch.ran",
+  "zoho.rfps_imported", "crm.fields_written", "crm.record_linked", "crm.match_suggested", "crm.match_decided", "portal_watch.ran",
   "account.invited", "account.activated", "account.role_changed", "account.turned_off", "account.signed_out_everywhere",
   "policy.approved", "policy.changed", "policy.reset",
   "email.sent", "email.failed", "email.setting_changed",

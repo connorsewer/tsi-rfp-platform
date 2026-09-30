@@ -6,10 +6,12 @@ import { bid_decisions, outcome_records, people, rfp_opportunities, workflow_eve
 import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
-import { isClosed, WENT_OUT_STATES } from "./lifecycle";
+import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";
 import { deletedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
+import { looksLikeSameBid, matchDecisions, suggestedPairs } from "@/lib/crm/match";
+import { linkDisagreements } from "@/lib/crm/write-back";
 
 /**
  * Settings › CRM, the Zoho side (D-135). The app says "CRM" everywhere a person reads it; this
@@ -104,6 +106,8 @@ export interface CrmImportPlanRow {
   moves_forward?: boolean;
   /** A Zoho-only copy an earlier import added for an RFP worked in the app; closed as a duplicate. */
   duplicate_rfp_id?: string | null;
+  /** D-148: an RFP started in the app that looks like this record's bid; a person says whether it is. */
+  maybe_same?: { rfp_id: string; rfp_name: string; copy_rfp_id: string | null; ask: boolean } | null;
   record: ZohoRecord | null;
 }
 
@@ -118,6 +122,8 @@ export interface CrmImportPlan {
   mapped_columns: string[];
   kept_columns: string[];
   missing_columns: string[];
+  /** D-148: "same RFP?" questions this run would ask for the first time. */
+  suggestions: number;
 }
 
 /** The columns the importer reads, as Zoho heads them. */
@@ -334,6 +340,67 @@ export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: s
   };
 }
 
+type RfpRow = typeof rfp_opportunities.$inferSelect;
+
+/** The RFP fields a CRM record fills, people matched to People. */
+export function crmFields(r: ZohoRecord, match: (name: string | null | undefined) => string | null) {
+  const analyst = match(r.analyst);
+  return {
+    zoho_rfp_record_id: r.record_id,
+    rfp_name: r.rfp_name,
+    solicitation_number: r.solicitation_number,
+    issuer_name: r.issuer_name,
+    account_type: r.account_type,
+    line_of_business: r.line_of_business,
+    entity: r.entity,
+    rfx_type: r.rfx_type,
+    opportunity_owner_id: r.record_owner && !NOT_A_PERSON.test(r.record_owner) ? match(r.record_owner) : null,
+    rfp_lead_id: match(r.proposal_lead),
+    proposal_writer_ids: analyst ? [analyst] : [],
+    release_datetime: r.release_datetime,
+    questions_deadline: r.questions_deadline,
+    q_and_a_release_datetime: r.q_and_a_release_datetime,
+    pre_bid_datetime: r.pre_bid_datetime,
+    submission_deadline: r.submission_deadline,
+    submission_timezone: r.submission_timezone,
+    submission_method: r.submission_method,
+    estimated_total_value_usd: r.tcv_usd,
+    value_source: r.tcv_usd === null ? null : "CRM TCV",
+    complexity_candidate: r.complexity,
+  };
+}
+
+/** The CRM's values for fields the RFP left blank: what an RFP worked in the app takes from it. */
+export function blanksFrom(current: RfpRow, fields: Partial<Record<keyof RfpRow, unknown>>): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(fields)) {
+    const cur = current[k as keyof RfpRow];
+    const blank = cur === null || cur === "" || cur === "unknown" || cur === "OTHER" || (Array.isArray(cur) && cur.length === 0);
+    if (blank) patch[k] = v;
+  }
+  return patch;
+}
+
+/**
+ * D-148. A CRM record is now tied to an RFP worked in the app (the import found it, a person said
+ * "same RFP", or a duplicate closed and its link moved). One event says so and names the dates the
+ * two disagreed on at that moment, so write-back holds them for a person instead of overwriting
+ * the CRM's (an extension typed into the CRM would otherwise lose to the app's older date).
+ */
+export function recordCrmLink(db: Db, rfp: RfpRow, zoho_record_id: string, cells: Record<string, string>, actor_id: string, actor_type: "user" | "integration") {
+  db.insert(workflow_events)
+    .values({
+      correlation_id: rfp.rfp_id,
+      rfp_id: rfp.rfp_id,
+      event_type: "crm.record_linked",
+      actor_type,
+      actor_id,
+      reason: "Tied to its CRM record",
+      metadata: { zoho_record_id, disagreed: linkDisagreements(rfp, cells) },
+    })
+    .run();
+}
+
 /** Words too common in buyer names to tie two records together. */
 const GENERIC_ISSUER_WORDS = new Set(
   "the and for of city county state department dept government services service health community college university district authority office commission agency board public national county inc llc corp corporation company group".split(" "),
@@ -392,6 +459,10 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
   const deleted = deletedCrmRecordIds(db);
   const imported = new Map(db.select().from(zoho_rfp_records).all().map((z) => [z.zoho_record_id, z] as const));
   const match = personMatcher(db.select({ person_id: people.person_id, name: people.name }).from(people).all());
+  // D-148: RFPs started in the app and not yet tied to a CRM record, and what people said about pairs.
+  const startedHere = new Map(rfps.filter((r) => !r.zoho_rfp_record_id && isLive(r.lifecycle_state)).map((r) => [r.rfp_id, r] as const));
+  const decisions = matchDecisions(db);
+  const asked = suggestedPairs(db);
 
   const seen = new Set<string>();
   const claimed = new Set<string>();
@@ -431,13 +502,39 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       duplicate_rfp_id = existing.rfp_id;
       existing = unlinked;
     }
+    // D-148: a record that looks like an RFP started in the app waits until a person says whether it is.
+    const decided = decisions.get(record.record_id);
+    let maybe_same: CrmImportPlanRow["maybe_same"] = null;
+    if (decided?.same) {
+      const target = startedHere.get(decided.rfp_id);
+      if (target && !claimed.has(target.rfp_id)) {
+        claimed.add(target.rfp_id);
+        if (existing && existing.rfp_id !== target.rfp_id) duplicate_rfp_id = existing.rfp_id;
+        existing = target;
+      }
+    } else if (!decided && !unlinked && (!existing || !worked.has(existing.rfp_id))) {
+      const like = [...startedHere.values()].find((r) => !claimed.has(r.rfp_id) && looksLikeSameBid(r, record));
+      if (like) maybe_same = { rfp_id: like.rfp_id, rfp_name: like.rfp_name, copy_rfp_id: existing?.rfp_id ?? null, ask: !asked.has(`${record.record_id}|${like.rfp_id}`) };
+    }
+    if (!existing && maybe_same) {
+      return {
+        ...base,
+        action: "skip",
+        note: `Looks like "${maybe_same.rfp_name}", started in the app. Waits for a person to say whether it's the same RFP`,
+        placement,
+        rfp_id: null,
+        app_owned: false,
+        maybe_same,
+        record,
+      };
+    }
     if (!existing) return { ...base, action: "new", note: null, placement, rfp_id: null, app_owned: false, record };
 
     const app_owned = worked.has(existing.rfp_id);
     const moves_forward = app_owned && crmMovesForward(existing.lifecycle_state, placement);
     const prev = imported.get(record.record_id);
     const same = prev && prev.rfp_id === existing.rfp_id && sameRow(prev.row as Record<string, string>, record.row);
-    if (same && !moves_forward) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, record };
+    if (same && !moves_forward && !duplicate_rfp_id) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, maybe_same, record };
     const note = [
       duplicate_rfp_id ? `Links to "${existing.rfp_name}", worked in the app; the copy an earlier import added closes as a duplicate` : null,
       moves_forward
@@ -452,7 +549,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     ]
       .filter(Boolean)
       .join(". ") || null;
-    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, record };
+    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, maybe_same, record };
   });
 
   const counts: Record<CrmImportAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
@@ -470,6 +567,7 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     mapped_columns: headers.filter((h) => mapped.has(h)),
     kept_columns: headers.filter((h) => !mapped.has(h)),
     missing_columns: Object.values(COL).filter((h) => headers.length > 0 && !headers.includes(h)),
+    suggestions: out.filter((r) => r.maybe_same?.ask).length,
   };
 }
 
@@ -507,35 +605,33 @@ export function applyZohoImport(
     let created = 0;
     let updated = 0;
     for (const row of plan.rows) {
+      if (row.maybe_same?.ask && row.record) {
+        const r = row.record;
+        tx.insert(workflow_events)
+          .values({
+            correlation_id: row.maybe_same.rfp_id,
+            rfp_id: row.maybe_same.rfp_id,
+            event_type: "crm.match_suggested",
+            actor_type: opts.actor_type ?? "user",
+            actor_id,
+            reason: `The CRM record "${r.rfp_name}" looks like this RFP`,
+            metadata: {
+              zoho_record_id: r.record_id,
+              crm_name: r.rfp_name,
+              crm_issuer: r.issuer_name,
+              crm_due: r.submission_deadline,
+              crm_number: r.zoho_number,
+              copy_rfp_id: row.maybe_same.copy_rfp_id,
+            },
+          })
+          .run();
+      }
       if ((row.action !== "new" && row.action !== "update") || !row.record || !row.placement) continue;
       const r = row.record;
       const p = row.placement;
       const lead = match(r.proposal_lead);
-      const analyst = match(r.analyst);
       const owner = r.record_owner && !NOT_A_PERSON.test(r.record_owner) ? match(r.record_owner) : null;
-      const zohoFields = {
-        zoho_rfp_record_id: r.record_id,
-        rfp_name: r.rfp_name,
-        solicitation_number: r.solicitation_number,
-        issuer_name: r.issuer_name,
-        account_type: r.account_type,
-        line_of_business: r.line_of_business,
-        entity: r.entity,
-        rfx_type: r.rfx_type,
-        opportunity_owner_id: owner,
-        rfp_lead_id: lead,
-        proposal_writer_ids: analyst ? [analyst] : [],
-        release_datetime: r.release_datetime,
-        questions_deadline: r.questions_deadline,
-        q_and_a_release_datetime: r.q_and_a_release_datetime,
-        pre_bid_datetime: r.pre_bid_datetime,
-        submission_deadline: r.submission_deadline,
-        submission_timezone: r.submission_timezone,
-        submission_method: r.submission_method,
-        estimated_total_value_usd: r.tcv_usd,
-        value_source: r.tcv_usd === null ? null : "CRM TCV",
-        complexity_candidate: r.complexity,
-      };
+      const zohoFields = crmFields(r, match);
       const state = {
         lifecycle_state: p.lifecycle_state,
         decision_state: p.decision_state,
@@ -555,12 +651,9 @@ export function applyZohoImport(
         const current = tx.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
         if (!current) continue;
         // App-owned: fill what the app left blank, and nothing else.
-        const patch: Record<string, unknown> = { zoho_rfp_record_id: r.record_id, updated_at: at };
-        for (const [k, v] of Object.entries(zohoFields)) {
-          const cur = current[k as keyof typeof current];
-          const blank = cur === null || cur === "" || cur === "unknown" || cur === "OTHER" || (Array.isArray(cur) && cur.length === 0);
-          if (!row.app_owned || blank) patch[k] = v;
-        }
+        const patch: Record<string, unknown> = { ...(row.app_owned ? blanksFrom(current, zohoFields) : zohoFields), zoho_rfp_record_id: r.record_id, updated_at: at };
+        // D-148: a record newly tied to an RFP worked here. Dates the two disagree on wait for a person.
+        if (row.app_owned && current.zoho_rfp_record_id !== r.record_id) recordCrmLink(txDb(tx), current, r.record_id, r.row, actor_id, opts.actor_type ?? "user");
         if (!row.app_owned) Object.assign(patch, state);
         // D-087: the bid went out, won or lost in Zoho. The stored next step was about getting it out.
         if (row.moves_forward) Object.assign(patch, { lifecycle_state: p.lifecycle_state, submission_state: p.submission_state, next_action: null, blocker: null });

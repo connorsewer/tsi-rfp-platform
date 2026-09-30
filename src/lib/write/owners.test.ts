@@ -154,6 +154,17 @@ describe("fillDefaultOwners", () => {
     expect(db.select().from(S.workflow_events).all()).toHaveLength(3);
   });
 
+  it("sends questions no expert owns to the RFP's writer (D-149)", () => {
+    const { db, rfp, exp, offices, dani } = seed();
+    db.update(S.rfp_opportunities).set({ proposal_writer_ids: [dani.person_id] }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const r = fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI });
+    expect(r).toMatchObject({ ok: true, assigned: 5, to_writer: 2, no_owner: 0 });
+    expect(ownerOf(db, exp.requirement_id)).toBe(dani.person_id);
+    expect(ownerOf(db, offices.requirement_id)).toBe(dani.person_id);
+    const events = r.ok ? ownerEvents(db, r.correlation_id) : [];
+    expect(events.filter((e) => e.metadata.rule === "rfp_writer").map((e) => e.related_object_id).sort()).toEqual([exp.requirement_id, offices.requirement_id].sort());
+  });
+
   it("needs a person and an RFP with questions", () => {
     const { db, rfp } = seed();
     expect(fillDefaultOwners(db, { rfp_id: rfp.rfp_id, actor_id: "" }).ok).toBe(false);

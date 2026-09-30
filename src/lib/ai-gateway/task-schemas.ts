@@ -68,6 +68,8 @@ export const IntakeClassificationSchema = z.object({
   /** Always true in the demo. Present so a reviewer sees the field. */
   human_review_required: z.boolean(),
   duplicate_candidate_note: z.string().nullable(),
+  /** D-149. The bid's own title as the notice or its files state it, not the sender or the buyer. Null when none is stated. */
+  rfp_title: z.string().nullable(),
   citations,
 });
 export const IntakeClassificationOutput = taskOutput(IntakeClassificationSchema);

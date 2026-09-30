@@ -119,6 +119,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         rfpId={rfp_id}
         ownerId={rfp.opportunity_owner_id}
         leadId={rfp.rfp_lead_id}
+        writerIds={rfp.proposal_writer_ids}
         names={names}
         load={load}
       />

@@ -289,6 +289,7 @@ export async function classifyIntake(db: Db, gateway: AiGateway, intake_event_id
         jev_read: read,
         citations: groundCitations(body, r.citations, intake_event_id),
         duplicate_candidate_note: r.duplicate_candidate_note,
+        rfp_title: r.rfp_title?.trim() || null,
       },
     })
     .run();
