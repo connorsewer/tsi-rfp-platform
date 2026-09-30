@@ -14,9 +14,17 @@ import { closeRfp } from "@/lib/rfp/close";
  */
 
 const DAY = 86_400_000;
-/** Words that say nothing about which bid it is. */
+/**
+ * Words that say nothing about which bid it is. TSI's own line of work is in here too: nearly
+ * every bid it sees is for "tertiary debt collection services", so those words can't tell two
+ * apart (the first live run matched one collections RFP to four universities' records).
+ */
 const FILLER = new Set(
-  "the and for of to a an in on with by services service rfp rfq rfi rfx request proposal proposals bid solicitation n a na".split(" "),
+  (
+    "the and for of to a an in on with by services service rfp rfq rfi rfx ifb itb request proposal proposals bid solicitation n a na " +
+    "debt debts collection collections recovery receivable receivables accounts account agency agencies primary secondary tertiary outsourcing outsourced management " +
+    "program programs contract contracts support solutions"
+  ).split(" "),
 );
 
 const words = (s: string | null | undefined) =>
@@ -98,16 +106,24 @@ function buyerOverlap(a: string | null, b: string | null): number {
  * states, so a single shared word also needs the names to agree.
  */
 export function looksLikeSameBid(a: MatchSide, b: MatchSide): boolean {
+  return sameBidScore(a, b) > 0;
+}
+
+/**
+ * How alike two records are, 0 when they don't look like the same bid. Used to ask about the
+ * likeliest CRM record first when several look like one RFP.
+ */
+export function sameBidScore(a: MatchSide, b: MatchSide): number {
   const shared = buyerWordsShared(a.issuer_name, b.issuer_name);
-  const named = nameOverlap(a.rfp_name, b.rfp_name) >= 0.3;
+  const overlap = nameOverlap(a.rfp_name, b.rfp_name);
+  const named = overlap >= 0.3;
   const ta = a.submission_deadline ? new Date(a.submission_deadline).getTime() : NaN;
   const tb = b.submission_deadline ? new Date(b.submission_deadline).getTime() : NaN;
   const close = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(ta - tb) <= 14 * DAY;
   // A buyer named only in common words ("Department of Health Facilities") still counts when
   // nearly all of it matches, but then both the name and the date have to agree.
-  if (shared === 0) return buyerOverlap(a.issuer_name, b.issuer_name) >= 0.75 && named && close;
-  if (shared === 1) return named;
-  return named || close;
+  const same = shared === 0 ? buyerOverlap(a.issuer_name, b.issuer_name) >= 0.75 && named && close : shared === 1 ? named : named || close;
+  return same ? shared + overlap * 2 + (close ? 1 : 0) + 0.01 : 0;
 }
 
 export interface MatchDecision {
@@ -140,6 +156,8 @@ export interface MatchSuggestion {
   crm_number: string | null;
   /** The RFP an earlier sync already added for the record, when there is one. */
   copy_rfp_id: string | null;
+  /** When the sync first asked. */
+  suggested_at: string;
 }
 
 /** Suggestions the sync recorded, by "record|rfp", so each pair is asked about once. */
@@ -159,7 +177,7 @@ export function openMatchSuggestions(db: Db): MatchSuggestion[] {
   const decided = matchDecisions(db);
   const latest = new Map<string, MatchSuggestion>();
   for (const e of db
-    .select({ metadata: workflow_events.metadata, rfp_id: workflow_events.rfp_id })
+    .select({ metadata: workflow_events.metadata, rfp_id: workflow_events.rfp_id, event_at: workflow_events.event_at })
     .from(workflow_events)
     .where(eq(workflow_events.event_type, "crm.match_suggested"))
     .orderBy(desc(workflow_events.sequence))
@@ -175,25 +193,38 @@ export function openMatchSuggestions(db: Db): MatchSuggestion[] {
       crm_due: m.crm_due ?? null,
       crm_number: m.crm_number ?? null,
       copy_rfp_id: m.copy_rfp_id ?? null,
+      suggested_at: e.event_at,
     });
   }
   if (!latest.size) return [];
   const rfps = new Map(
     db
-      .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state, zoho: rfp_opportunities.zoho_rfp_record_id })
+      .select({
+        rfp_id: rfp_opportunities.rfp_id,
+        rfp_name: rfp_opportunities.rfp_name,
+        issuer_name: rfp_opportunities.issuer_name,
+        submission_deadline: rfp_opportunities.submission_deadline,
+        state: rfp_opportunities.lifecycle_state,
+        zoho: rfp_opportunities.zoho_rfp_record_id,
+      })
       .from(rfp_opportunities)
       .where(inArray(rfp_opportunities.rfp_id, [...latest.values()].map((s) => s.rfp_id)))
       .all()
       .map((r) => [r.rfp_id, r] as const),
   );
-  const out: MatchSuggestion[] = [];
+  // One question per RFP: the likeliest record first. Answering "different" brings up the next.
+  const best = new Map<string, { s: MatchSuggestion; score: number }>();
   for (const s of latest.values()) {
     const rfp = rfps.get(s.rfp_id);
     // Linked another way meanwhile (a hand close as duplicate, D-144), or no longer live: nothing to ask.
     if (!rfp || !isLive(rfp.state) || rfp.zoho) continue;
-    out.push({ ...s, rfp_name: rfp.rfp_name });
+    // Asked under an earlier, looser rule and no longer alike: not asked.
+    const score = sameBidScore(rfp, { rfp_name: s.crm_name, issuer_name: s.crm_issuer, submission_deadline: s.crm_due });
+    if (!score) continue;
+    const had = best.get(rfp.rfp_id);
+    if (!had || score > had.score) best.set(rfp.rfp_id, { s: { ...s, rfp_name: rfp.rfp_name }, score });
   }
-  return out;
+  return [...best.values()].map((b) => b.s);
 }
 
 /** The copy an earlier sync added for this record, while it still holds the record. */

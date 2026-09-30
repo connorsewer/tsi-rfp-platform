@@ -70,6 +70,32 @@ describe("Same RFP? (D-148)", () => {
     expect(looksLikeSameBid(here, { rfp_name: "Claims Coding Services", issuer_name: "Harbor County", submission_deadline: "2026-10-01T00:00:00Z" })).toBe(false);
   });
 
+  it("doesn't tie two collections bids together on the words every collections bid uses", () => {
+    const here = { rfp_name: "Tertiary Debt Collection Services for Student Accounts", issuer_name: "City University of New York", submission_deadline: "2026-10-20T00:00:00Z" };
+    expect(looksLikeSameBid(here, { rfp_name: "SUNY - Tertiary Debt Collection Services", issuer_name: "State University of New York", submission_deadline: "2026-12-01T00:00:00Z" })).toBe(false);
+    expect(looksLikeSameBid(here, { rfp_name: "NYC Department of Finance - Tertiary Debt Collection Services", issuer_name: "New York City Department of Finance", submission_deadline: null })).toBe(false);
+    expect(looksLikeSameBid(here, { rfp_name: "CUNY Student Accounts Tertiary Collections", issuer_name: "City University of New York", submission_deadline: null })).toBe(true);
+  });
+
+  it("asks one question per RFP, the likeliest record first, and gives it a due date near the top of Today", async () => {
+    const db = openDb(":memory:");
+    const mine = startedHere(db);
+    const crm = fakeCrm([
+      { ...TYPED_IN_CRM, "Record Id": "700400", "RFP Name": "Mountain State - Claims Coding Services", "Due Date": "" },
+      TYPED_IN_CRM,
+    ]);
+    await runCrmSync(db, crm.adapter, "connor");
+    // Both look alike and both are held, but only the likelier one is asked about.
+    expect(openMatchSuggestions(db)).toEqual([expect.objectContaining({ zoho_record_id: "700216" })]);
+    const act = openActs(db, TEAM_QUEUE, new Date("2026-09-30T12:00:00Z")).find((a) => a.kind === "crm_match")!;
+    expect(act).toMatchObject({ priority: "package_blocker" });
+    expect(act.dueAt).not.toBeNull();
+    expect(act.group).not.toBe("anytime");
+    // "Different" brings up the next one.
+    decideMatch(db, { zoho_record_id: "700216", rfp_id: mine.rfp_id, same: false, actor_id: "nikki.parker" });
+    expect(openMatchSuggestions(db)).toEqual([expect.objectContaining({ zoho_record_id: "700400" })]);
+  });
+
   it("spells out a state code and accepts a buyer named in common words when the name and date agree too", () => {
     const crm = { rfp_name: "Claims Coding, Billing and Collection Services", issuer_name: "West Virginia Department of Health Facilities", submission_deadline: "2026-10-08T15:30:00Z" };
     expect(looksLikeSameBid({ rfp_name: "Claims Coding and Collection", issuer_name: "WV Department of Health Facilities", submission_deadline: null }, crm)).toBe(true);
