@@ -7,6 +7,7 @@ import { classifyDocument } from "@/lib/retrieve/import/document-classify";
 import { questionDomains } from "@/lib/write/owners";
 import { libraryDocuments, type LibraryDoc } from "./artifact-match";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { isListedForm } from "@/lib/extract/listed-forms";
 
 /**
  * D-024. Key personnel packs. When an RFP asks for resumes or bios, the app proposes the
@@ -118,7 +119,7 @@ function attachedFiles(db: Db, a: typeof required_artifacts.$inferSelect): Perso
 /** The key-personnel state of every resume or bio artifact on an RFP, by artifact id. */
 export function personnelStates(db: Db, rfp_id: string): Map<string, PersonnelState> {
   const out = new Map<string, PersonnelState>();
-  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).orderBy(asc(required_artifacts.name)).all();
+  const artifacts = db.select().from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).orderBy(asc(required_artifacts.name)).all().filter(isListedForm);
   const wanted = artifacts.map((a) => ({ a, kind: personnelKind(a.name) })).filter((x): x is { a: typeof x.a; kind: PersonnelKind } => x.kind !== null);
   if (!wanted.length) return out;
   const coverage = rfpCoverage(db, rfp_id);

@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { people, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
+import { onlyWhen } from "@/lib/extract/listed-forms";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 import { plainText } from "@/lib/text/rich";
@@ -109,7 +110,8 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
       where,
       limit: null,
       state,
-      note: state === "open" ? "Not provided" : state === "issue" ? "Out of date" : a.provided_by ? `Provided by ${actorName(a.provided_by, roster)}` : "Provided",
+      // D-150: one due on award or only in some case isn't missing from the bid.
+      note: state === "open" ? (a.timing === "on_award" ? "Due on award, not with the bid" : a.timing === "only_if" ? `O${onlyWhen(a.condition).slice(1)}` : "Not provided") :state === "issue" ? "Out of date" : a.provided_by ? `Provided by ${actorName(a.provided_by, roster)}` : "Provided",
     });
   }
 

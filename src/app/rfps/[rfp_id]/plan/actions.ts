@@ -15,6 +15,7 @@ import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from
 import { acting, superAdmin, writer } from "@/lib/shell/me";
 import type { DecideActionResult } from "../decision/actions";
 import { plainError } from "@/lib/ai-gateway/plain-error";
+import { sortRequiredForms } from "@/lib/extract/required-forms";
 
 const correlation = (rfp_id: string) => `decide-${rfp_id}-${Date.now()}`;
 
@@ -29,6 +30,15 @@ export async function runPlanGeneration(rfp_id: string): Promise<DecideActionRes
   const r = startStep(getDb(), gateway, rfp_id, "plan");
   refresh(rfp_id);
   return { ok: r.ok, message: r.message };
+}
+
+/** D-150: "Sort these forms". One fast read while the person waits; a failure leaves them unsorted. */
+export async function sortFormsAction(rfp_id: string): Promise<DecideActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = await sortRequiredForms(getDb(), gateway, rfp_id, `forms-${rfp_id}-${Date.now()}`, { type: "user", id: gate.me.actorId });
+  refresh(rfp_id);
+  return { ok: r.status !== "failed", message: r.message };
 }
 
 /**
