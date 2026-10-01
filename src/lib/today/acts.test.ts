@@ -8,6 +8,7 @@ import { confirmFieldsDetail } from "./detail";
 import { handClose } from "@/lib/rfp/close";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
+import { recordBackgroundRun } from "@/lib/shell/background-health";
 
 const NIKKI = "nikki.parker";
 // Noon UTC keeps "today" the same calendar day in every zone from UTC-11 to UTC+11.
@@ -165,6 +166,8 @@ describe("openActs", () => {
     const overdue = db.insert(S.rfp_opportunities).values({ rfp_name: "Overdue bid", issuer_name: "Issuer", opportunity_owner_id: "someone", lifecycle_state: "drafting", submission_deadline: at(-2) }).returning().get();
     // crm_match needs a CRM record the sync held back as looking like an RFP here (D-148).
     db.insert(S.workflow_events).values({ correlation_id: overdue.rfp_id, rfp_id: overdue.rfp_id, event_type: "crm.match_suggested", actor_type: "system", actor_id: "crm.sync", metadata: { zoho_record_id: "z9", crm_name: "Overdue bid", crm_issuer: "Issuer" } }).run();
+    // background_stalled needs a timer that keeps failing (D-162).
+    recordBackgroundRun(db, "portal_watch", false, new Error("SAM.gov: request failed with status code 401"));
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
     for (const k of ACT_KINDS) expect(kinds, k).toContain(k);
   });

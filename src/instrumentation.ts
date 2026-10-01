@@ -40,12 +40,15 @@ export async function register() {
 /** D-142. Reminds a person once when a link the app emailed them is overdue and still open. */
 function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
   const tick = async () => {
+    const { recordBackgroundRun } = await import("@/lib/shell/background-health");
     try {
       const { sendReminders } = await import("@/lib/email/send");
       const n = await sendReminders(getDb());
       if (n) console.log(`[email] sent ${n} reminder(s)`);
+      recordBackgroundRun(getDb(), "email_reminders", true);
     } catch (err) {
       console.error("[email]", err);
+      recordBackgroundRun(getDb(), "email_reminders", false, err);
     }
   };
   setTimeout(tick, 60_000).unref();
@@ -54,11 +57,13 @@ function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
 
 /** D-136. Reads the CRM every five minutes; each run writes only when the CRM changed something. */
 async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
-  const [{ crm }, { autoCrmSync, SYNC_EVERY_MS }] = await Promise.all([import("@/lib/crm/zoho"), import("@/lib/crm/sync")]);
+  const [{ crm }, { autoCrmSync, SYNC_EVERY_MS }, { recordBackgroundRun }] = await Promise.all([import("@/lib/crm/zoho"), import("@/lib/crm/sync"), import("@/lib/shell/background-health")]);
   if (!crm().configured()) return;
   const tick = async () => {
     const r = await autoCrmSync(getDb(), crm());
     if (r && !r.ok) console.error("[crm]", r.message);
+    // D-162. A run that didn't start (not set up, already running) says nothing either way.
+    if (r) recordBackgroundRun(getDb(), "crm_sync", r.ok, r.ok ? null : r.message);
   };
   setTimeout(tick, 30_000).unref();
   setInterval(tick, SYNC_EVERY_MS).unref();
@@ -67,12 +72,18 @@ async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
 /** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
 function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").SweepReport | null>) {
   if (process.env.LIBRARY_SWEEP === "off") return;
+  const record = async (ok: boolean, err: unknown = null) => {
+    const [{ recordBackgroundRun }, { getDb }] = await Promise.all([import("@/lib/shell/background-health"), import("@/lib/domain/db")]);
+    recordBackgroundRun(getDb(), "library_sweep", ok, err);
+  };
   const tick = async () => {
     try {
       const r = await maybeSweep();
+      if (r) await record(true);
       if (r) console.log(`[sweep] fixed ${r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links}; ${r.facts.due} facts due, ${r.facts.proposed} proposed; ${r.edits?.proposals ?? 0} repeated edits`);
     } catch (err) {
       console.error("[sweep]", err);
+      await record(false, err).catch(() => {});
     }
   };
   setTimeout(tick, 5_000).unref();

@@ -50,6 +50,7 @@ import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { emailOn } from "@/lib/email/setting";
+import { stalledTasks } from "@/lib/shell/background-health";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -62,7 +63,7 @@ export const ACT_KINDS = [
   "assign_owner", "confirm_fields", "decide_gates", "record_decision", "assign_tier", "approve_plan", "review_answers",
   "draft_assigned", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "classify_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
-  "agent_request", "crm_match",
+  "agent_request", "crm_match", "background_stalled",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -873,6 +874,28 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   // directory_gaps (D-022): the directory's keeper gets one act for every hole in the SME list.
   const gapsAct = viewer.keeper ? directoryGapsAct(db) : null;
   if (gapsAct) drafts.push(gapsAct);
+
+  // background_stalled (D-162): a timer that keeps failing, for the app's keeper, until a run works.
+  const stalled = viewer.keeper ? stalledTasks(db) : [];
+  if (stalled.length) {
+    const first = stalled[0];
+    drafts.push({
+      id: "background_stalled:app",
+      kind: "background_stalled",
+      title: stalled.length === 1 ? `Fix the ${first.noun}, which keeps failing` : `Fix ${count(stalled.length, "background task")} that keep failing`,
+      objectLabel: stalled.map((t) => `${t.label} since ${shortDate(t.failing_since ?? t.last_run_at)}`).join(" · "),
+      rfpId: null,
+      rfpName: null,
+      dueAt: null,
+      dueLabel: null,
+      group: "anytime",
+      evidenceSummary: `${stalled.map((t) => `${t.label}: ${t.reason}`).join(" ")} This clears itself the next time it works.`,
+      href: first.href,
+      stage: "Settings",
+      formKind: "link",
+      priority: "package_blocker",
+    });
+  }
 
   // check_freshness (D-088): what other records say is out of date here, for the app's keeper.
   const fresh = viewer.keeper ? freshnessChecks(db) : [];
