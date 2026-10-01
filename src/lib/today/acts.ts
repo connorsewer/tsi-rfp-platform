@@ -1037,7 +1037,30 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
   }
   const owners = sql.join(viewer.ids.map((id) => sql`${id}`), sql`, `);
   const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id in (${owners})`);
-  if (mine === 0) return null;
+  if (mine === 0) {
+    // D-155: an owner's unreviewed entries that already went out in shipped bids are the batch worth confirming.
+    const sent = n(
+      sql`select count(distinct c.content_item_id) as n from content_items c join shipped_answers s on s.content_item_id = c.content_item_id
+          where c.owner_id in (${owners}) and c.trust_status in ('imported_unreviewed', 'stale') and s.match in ('same', 'newer', 'older')`,
+    );
+    if (sent === 0) return null;
+    return {
+      id: `library_review:sent:${viewer.ids[0]}`,
+      kind: "library_review",
+      title: `Confirm ${count(sent, "library item")} TSI already sent`,
+      objectLabel: `Library · you own ${sent === 1 ? "it" : "them"}`,
+      rfpId: null,
+      rfpName: null,
+      dueAt: target,
+      dueLabel: "Weekly",
+      group: "anytime",
+      evidenceSummary: `${count(sent, "library item")} you own went out in shipped proposals but ${sent === 1 ? "hasn't" : "haven't"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
+      href: `/content/review?v=sent&owner=${encodeURIComponent(viewer.ids[0])}`,
+      stage: "Library › To review",
+      formKind: "library_review",
+      priority: "content",
+    };
+  }
   return {
     id: `library_review:${viewer.ids[0]}`,
     kind: "library_review",
