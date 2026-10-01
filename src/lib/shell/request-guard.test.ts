@@ -1,9 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, formRefusal, sizeRefusal } from "./request-guard";
+import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, crossSiteRefusal, formRefusal, sizeRefusal } from "./request-guard";
 import { cleanLine } from "./clean-text";
 import { xmlSafe } from "@/lib/export/word";
 
 const h = (o: Record<string, string>) => new Headers(o);
+
+describe("crossSiteRefusal (D-157)", () => {
+  const site = "tsi-rfp.example.app";
+  it("lets reads, same-site writes and writes with no origin through", () => {
+    expect(crossSiteRefusal("GET", h({ host: site, origin: "https://evil.example" }), false)).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site, origin: `https://${site}` }), false)).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: "internal:8080", "x-forwarded-host": site, origin: `https://${site}` }), false)).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site }), false)).toBeNull();
+  });
+
+  it("refuses a write from another site's page", () => {
+    expect(crossSiteRefusal("POST", h({ host: site, origin: "https://evil.example" }), false)?.status).toBe(403);
+    expect(crossSiteRefusal("DELETE", h({ host: site, origin: `https://${site}.evil.example` }), false)?.status).toBe(403);
+    expect(crossSiteRefusal("POST", h({ host: site, origin: "null" }), false)?.status).toBe(403);
+  });
+
+  it("leaves the agent endpoint to its key", () => {
+    expect(crossSiteRefusal("POST", h({ host: site, origin: "https://claude.ai" }), true)).toBeNull();
+  });
+});
 
 describe("sizeRefusal", () => {
   it("lets reads and small posts through", () => {

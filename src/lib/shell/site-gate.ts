@@ -31,6 +31,15 @@ export const isSignInPath = (pathname: string) => pathname === "/sign-in" || pat
 /** D-107. Railway's deploy healthcheck carries no password; the route answers only "ok" or 503. */
 export const HEALTH_PATH = "/api/health";
 
+/**
+ * D-157. With sign-in on, the only paths a request without a session reaches. Each carries its
+ * own credential (a review or invite token, an agent key) or none worth having (the healthcheck).
+ * Everything else is closed by default; route-gates.test.ts holds every page and route to this.
+ */
+export function openWithoutSession(pathname: string): boolean {
+  return isReviewPath(pathname) || isAgentPath(pathname) || isSignInPath(pathname) || pathname === HEALTH_PATH;
+}
+
 /** The paths an outside reviewer opens without the site password. */
 export function isReviewPath(pathname: string): boolean {
   return OPEN_PREFIXES.some((p) => pathname.startsWith(p));
