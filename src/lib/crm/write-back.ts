@@ -245,6 +245,7 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
       pre_bid_datetime: rfp_opportunities.pre_bid_datetime,
       submission_deadline: rfp_opportunities.submission_deadline,
       submission_timezone: rfp_opportunities.submission_timezone,
+      rfp_record_id: rfp_opportunities.zoho_rfp_record_id,
     })
     .from(zoho_rfp_records)
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, zoho_rfp_records.rfp_id))
@@ -296,6 +297,19 @@ export function planCrmWriteBack(db: Db, rows: readonly ZohoRow[]): CrmWritePlan
     const wrote = written.get(l.record_id) ?? {};
     const disagreed = atLink.get(l.record_id) ?? {};
     const row: CrmWriteRow = { record_id: l.record_id, rfp_id: l.rfp_id, name: l.rfp_name, changes: [], held: [] };
+    // D-161. The link is stored twice; when the two copies disagree, nothing goes to this record until a person relinks it.
+    if (l.rfp_record_id !== l.record_id) {
+      row.held.push({
+        api: "_link",
+        label: "CRM link",
+        from: l.rfp_record_id ? `The RFP names record ${l.rfp_record_id}` : "The RFP names no CRM record",
+        to: `record ${l.record_id}`,
+        value: "",
+        reason: "The RFP and the app's copy of the CRM disagree on which record this is. Nothing is written to it until a person relinks the RFP",
+      });
+      out.push(row);
+      continue;
+    }
     const crmOf = (f: Field) => cells[f.label]?.trim() || null;
 
     const want = (f: Field, value: string | null, heldReason?: string) => {
