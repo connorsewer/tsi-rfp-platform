@@ -364,9 +364,9 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
                   <ChevronDown aria-hidden className="text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem render={<a href={exportHref} download />}>CSV of this view</DropdownMenuItem>
+                  <DropdownMenuItem render={<a href={exportHref} download />}>CSV, this view</DropdownMenuItem>
                   {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
-                  <DropdownMenuItem render={<a href="/content/export/markdown" download />}>Markdown files of the whole library</DropdownMenuItem>
+                  <DropdownMenuItem render={<a href="/content/export/markdown" download />}>Markdown, whole library</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
