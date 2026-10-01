@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
-import { ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit } from "@/lib/ai-gateway/spend";
+import { ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendWindowStart } from "@/lib/ai-gateway/spend";
 import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
 import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
@@ -95,8 +95,8 @@ export function jevView(db: Db, now: Date = new Date()): JevView {
  * side effect of pinning the window start, so the page never writes on render.
  */
 export async function settingsView(db: Db): Promise<SettingsView> {
-  const window_start = (await getSpendWindowStart(db)) ?? null;
-  const since = window_start ? gte(ai_runs.generated_at, window_start) : undefined;
+  const window_start = spendWindowStart(await getSpendWindowStart(db));
+  const since = gte(ai_runs.generated_at, window_start);
   const counted = db
     .select({ provider: ai_runs.provider, total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)

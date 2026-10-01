@@ -15,7 +15,7 @@ export function plainError(err: unknown, service = "The AI service"): string {
   const log = () => console.error("[ai]", err);
   if (err instanceof SpendCeilingError) {
     log();
-    return "The AI spend limit for this site has been reached, so nothing was run. An admin can raise it in Settings. You can still write this yourself.";
+    return "This week's AI spend limit for this site has been reached, so nothing was run. It starts again on Monday, or an admin can raise it in Settings. You can still write this yourself.";
   }
   if (err instanceof JudgeCallLimitError) {
     log();

@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiProvider, ModelTier } from "@/lib/domain/enums";
@@ -6,7 +6,8 @@ import { JUDGE_ADAPTER } from "@/lib/domain/enums";
 import { ai_runs } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { SpendCeilingError } from "./contracts";
-import { getSpendWindowStart, setSpendWindowStart } from "./settings";
+import { getSpendWindowStart } from "./settings";
+import { dayInZone, startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
 
 type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
@@ -81,18 +82,25 @@ export function actualCostUsd(
   );
 }
 
+/**
+ * D-158 (Connor, 1 Oct). The ceiling is a weekly allowance: spend counts from Monday 00:00 on
+ * TSI's clock. A later stored start still wins, so a data pack (scripts/pack-hosted-data.ts)
+ * restarts the count from the moment it was packed. Before this the count ran from the first
+ * ai_runs row ever, so a ceiling once reached stayed reached.
+ */
+export function weekStart(now: Date = new Date()): Date {
+  const weekday = new Date(`${dayInZone(now, TSI_ZONE)}T00:00:00Z`).getUTCDay();
+  return startOfDayIn(now, TSI_ZONE, -((weekday + 6) % 7));
+}
+
+/** Where the ceiling's count starts now: this week's Monday, or the stored start when that is later. */
+export function spendWindowStart(stored: string | null | undefined, now: Date = new Date()): string {
+  const week = weekStart(now).toISOString();
+  return stored && stored > week ? stored : week;
+}
+
 async function windowStart(db: Db): Promise<string> {
-  const stored = await getSpendWindowStart(db);
-  if (stored) return stored;
-  const first = await db
-    .select({ generated_at: ai_runs.generated_at })
-    .from(ai_runs)
-    .orderBy(asc(ai_runs.generated_at))
-    .limit(1)
-    .get();
-  const start = first?.generated_at ?? new Date().toISOString();
-  await setSpendWindowStart(start, db);
-  return start;
+  return spendWindowStart(await getSpendWindowStart(db));
 }
 
 async function spentSince(db: Db, provider: AiProvider, since: string): Promise<number> {

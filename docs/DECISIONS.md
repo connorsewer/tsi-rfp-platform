@@ -1085,6 +1085,12 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - **Tests over every path.** `route-gates.test.ts` walks every page and route under `src/app` and fails unless it needs the password (and a session with sign-in on) or is on a short open list with the credential it checks itself (`/r/`, `/welcome/`, `/sign-in`, `/api/health`, `/api/mcp`). `lane-gates.test.ts` holds every agent op to the lane check in `runOp`. `action-gates.test.ts` already holds every server action to a gate.
 - **Also.** A live agent key no longer clears the address's wrong-password count. Next.js 16.3.5 to 16.3.8 (GHSA-vcvr-r3jv-pc5j; the app doesn't use `next/og`, so this was hygiene).
 
+## D-158 · 2026-10-01 · The spend ceiling resets weekly
+- **Why.** The architecture map found that the OpenAI ceiling counted every dollar since the first `ai_runs` row, moved only when a data pack was built. Once reached, every draft, extraction and embedding would be refused until someone raised `OPENAI_SPEND_CEILING_USD`. Connor chose a weekly reset.
+- **What.** `ensureSpendAllowed` counts spend from Monday 00:00 in America/New York (`weekStart`, `spendWindowStart` in `src/lib/ai-gateway/spend.ts`). A stored window start later in the week still wins, so a restored pack starts the count from when it was packed. The ceiling's value and where it comes from (the variable, else `policy.spend.ceilings_usd`) are unchanged; it now means a weekly allowance. Jev reads stay out of the sum and keep their own 24-hour cap.
+- **Where it shows.** Settings › System › Spend counts the same week and says it starts again on Monday. The limit-reached message says the same.
+- No schema or policy change.
+
 ## D-159 · 2026-10-01 · No Jev key on a hosted copy reads "not checked", never a stand-in verdict
 - **Why.** The architecture map's review (Atlas item 4) found that a missing `TYPESAFE_API_KEY` silently swapped in an uncalibrated model as the judge. That breaks the rule that a Jev failure reads "not checked". Connor asked for the fix on 2026-10-01.
 - **Rule** (`judgeAdapter` in `ai-gateway/judge.ts`). With the key, Jev. Without it, the fast-tier stand-in runs only off Railway (local work and tests) or when `JUDGE_FALLBACK=on`; on any Railway copy the read throws `JudgeUnavailableError`, which every caller already treats like the daily limit: the check is left as not checked. Settings › System says so under Jev checks when the key is missing.
