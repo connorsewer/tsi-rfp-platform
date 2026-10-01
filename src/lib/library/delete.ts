@@ -103,6 +103,8 @@ function erase(db: Db, ids: string[]): Array<{ stored: string }> {
     t.run(sql`delete from review_requests where target_type = 'content_item' and target_id in (${list})`);
     t.run(sql`delete from document_import_changes where target_type = 'content_item' and target_id in (${list})`);
     t.run(sql`update required_artifacts set content_item_id = null, provided = 0, provided_by = null, provided_at = null where content_item_id in (${list})`);
+    // D-152: what TSI sent stays; it just stops counting for an entry that is gone.
+    t.run(sql`update shipped_answers set content_item_id = null, match = null, match_score = null where content_item_id in (${list})`);
     t.run(sql`delete from content_items where content_item_id in (${list})`);
   });
   const client = rawClient(db);

@@ -1,0 +1,295 @@
+import { randomUUID } from "node:crypto";
+import { and, desc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import type { Entity, LineOfBusiness } from "@/lib/domain/enums";
+import { content_item_versions, content_items, outcome_records, response_items, rfp_opportunities, shipped_answers, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { isRetired } from "@/lib/domain/trust-sets";
+import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
+import { sha256Hex } from "@/lib/text/hash";
+import { plainText } from "@/lib/text/rich";
+import { notPractice } from "@/lib/tour/practice-scope";
+import { clientKey } from "@/lib/write/last-time";
+
+/**
+ * D-152. What TSI sent, and what it says about the Library (library-intake/standard.md, KB plan
+ * steps 3 and 4). Three things live here:
+ *  - an entry's true-as-of date: when its words were last really written, not when they were imported;
+ *  - its shipped evidence: how many bids it went out in, how many of those TSI won, and when it last went;
+ *  - the import of a shipped proposal's pieces (`retrieve/import/proposals.ts`) into `shipped_answers`,
+ *    each matched to the CRM's record of its bid and to the Library entry it repeats or rewords.
+ * Nothing here changes an entry. A rewording is only marked; the Inbox offers it to a person.
+ */
+
+/** Nikki's team stopped editing in Responsive in July 2026 (Connor, 2026-10-01). Later "updated" dates there are not edits. */
+export const RESPONSIVE_FROZEN_ON = "2026-06-30";
+
+/** When an entry's words were last really written (YYYY-MM-DD). */
+export function trueAsOf(item: { created_at: string; metadata: unknown }, lastAppEdit: string | null): string {
+  const m = (item.metadata ?? {}) as { responsive_updated?: unknown; created_date?: unknown };
+  const fromExport = typeof m.responsive_updated === "string" && /^\d{4}-\d{2}-\d{2}/.test(m.responsive_updated) ? m.responsive_updated.slice(0, 10) : null;
+  const capped = fromExport && fromExport > RESPONSIVE_FROZEN_ON ? RESPONSIVE_FROZEN_ON : fromExport;
+  const dates = [capped, lastAppEdit?.slice(0, 10) ?? null].filter((d): d is string => !!d);
+  return dates.length ? dates.sort().at(-1)! : item.created_at.slice(0, 10);
+}
+
+/** The latest in-app edit per entry (versions a person wrote, not ones an import wrote). */
+export function lastAppEdits(db: Db, ids?: readonly string[]): Map<string, string> {
+  const rows = db
+    .select({ id: content_item_versions.content_item_id, at: sql<string>`max(${content_item_versions.created_at})` })
+    .from(content_item_versions)
+    .where(and(ne(content_item_versions.via, "import"), ids ? inArray(content_item_versions.content_item_id, [...ids]) : undefined))
+    .groupBy(content_item_versions.content_item_id)
+    .all();
+  return new Map(rows.map((r) => [r.id, r.at]));
+}
+
+// ------------------------------------------------------------- evidence
+
+export interface ShippedEvidence {
+  /** Distinct bids it went out in: shipped proposals that repeat or reword it, and RFPs in the app that cited it. */
+  bids: number;
+  /** Of those, bids TSI won. */
+  won: number;
+  /** When it last went out (YYYY-MM-DD). */
+  last_shipped: string | null;
+}
+
+/** Shipped evidence for each entry that has any. */
+export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
+  const won = new Set(
+    db
+      .select({ rfp_id: outcome_records.rfp_id })
+      .from(outcome_records)
+      .where(eq(outcome_records.final_outcome, "won"))
+      .all()
+      .map((r) => r.rfp_id),
+  );
+  // Per entry: bid -> { date, won }.
+  const per = new Map<string, Map<string, { at: string; won: boolean }>>();
+  const add = (item: string, bid: string, at: string, w: boolean) => {
+    const bids = per.get(item) ?? new Map<string, { at: string; won: boolean }>();
+    const prev = bids.get(bid);
+    bids.set(bid, { at: prev && prev.at > at ? prev.at : at, won: w || !!prev?.won });
+    per.set(item, bids);
+  };
+
+  for (const r of db
+    .select({ item: shipped_answers.content_item_id, bid: shipped_answers.bid_key, rfp: shipped_answers.rfp_id, at: shipped_answers.shipped_on })
+    .from(shipped_answers)
+    .where(and(isNotNull(shipped_answers.content_item_id), inArray(shipped_answers.match, ["same", "newer", "older"])))
+    .all()) {
+    // A matched bid counts once, whether it came from the download or the app.
+    add(r.item!, r.rfp ?? `download:${r.bid}`, r.at, !!r.rfp && won.has(r.rfp));
+  }
+
+  const sent = states(WENT_OUT_STATES);
+  const inApp = db
+    .select({ rfp: rfp_opportunities.rfp_id, due: rfp_opportunities.submission_deadline, created: rfp_opportunities.created_at, sources: response_items.source_content_item_ids, status: response_items.status })
+    .from(response_items)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
+    .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
+    .all();
+  for (const r of inApp) {
+    if (r.status !== "approved" && r.status !== "final") continue;
+    for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
+  }
+
+  const out = new Map<string, ShippedEvidence>();
+  for (const [item, bids] of per) {
+    const list = [...bids.values()];
+    out.set(item, { bids: list.length, won: list.filter((b) => b.won).length, last_shipped: list.map((b) => b.at).sort().at(-1) ?? null });
+  }
+  return out;
+}
+
+// ------------------------------------------------------------- matching
+
+/** Word five-grams: long enough that two answers sharing many of them share wording, not just topic. */
+const K = 5;
+const words = (text: string) => plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? [];
+export function grams(text: string): Set<string> {
+  const w = words(text);
+  const out = new Set<string>();
+  for (let i = 0; i + K <= w.length; i++) out.add(w.slice(i, i + K).join(" "));
+  return out;
+}
+
+/** Share of the piece's wording found in the entry, at which the piece just repeats the entry. */
+export const SAME_SHARE = 0.8;
+/** Below this, the piece is not a rewording of the entry. */
+export const REWORD_SHARE = 0.3;
+
+export interface EntryMatch {
+  content_item_id: string;
+  /** Share of the piece's five-grams that the entry also has. */
+  share: number;
+}
+
+/** An index of the Library's wording, built once per import. */
+export class WordingIndex {
+  private byGram = new Map<string, string[]>();
+  constructor(entries: Iterable<{ content_item_id: string; text: string }>) {
+    for (const e of entries) {
+      for (const g of grams(e.text)) {
+        const list = this.byGram.get(g);
+        if (list) list.push(e.content_item_id);
+        else this.byGram.set(g, [e.content_item_id]);
+      }
+    }
+  }
+  /** The entry sharing the most of this text's wording, or null. */
+  best(text: string): EntryMatch | null {
+    const g = grams(text);
+    if (!g.size) return null;
+    const counts = new Map<string, number>();
+    for (const x of g) for (const id of this.byGram.get(x) ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
+    let top: EntryMatch | null = null;
+    for (const [id, n] of counts) if (!top || n > top.share * g.size) top = { content_item_id: id, share: n / g.size };
+    return top;
+  }
+}
+
+/** How a piece stands against the Library: the entry's words, a rewording sent after or before them, or new. */
+export function matchKind(share: number, shippedOn: string, entryAsOf: string): "same" | "newer" | "older" | "new" {
+  if (share >= SAME_SHARE) return "same";
+  if (share >= REWORD_SHARE) return shippedOn > entryAsOf ? "newer" : "older";
+  return "new";
+}
+
+// ------------------------------------------------------------- the bid
+
+/** How far a bid's date may sit from the CRM record's submission date and still be that bid. */
+export const BID_DATE_WINDOW_DAYS = 120;
+const days = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / 86_400_000;
+
+/** The CRM's record of a shipped bid: same buyer, the closest submission date within the window. */
+export function matchBid(db: Db, buyer: string, shippedOn: string): string | null {
+  const key = clientKey(buyer);
+  if (!key) return null;
+  const crmDates = new Map(
+    db
+      .select({ rfp_id: zoho_rfp_records.rfp_id, at: zoho_rfp_records.submission_date })
+      .from(zoho_rfp_records)
+      .all()
+      .filter((r) => r.at)
+      .map((r) => [r.rfp_id, r.at!] as const),
+  );
+  const rows = db
+    .select({ rfp_id: rfp_opportunities.rfp_id, issuer: rfp_opportunities.issuer_name, due: rfp_opportunities.submission_deadline })
+    .from(rfp_opportunities)
+    .where(notPractice(rfp_opportunities.rfp_id))
+    .all()
+    .filter((r) => {
+      const k = clientKey(r.issuer);
+      return k === key || (k.length > 4 && key.length > 4 && (k.includes(key) || key.includes(k)));
+    })
+    .map((r) => ({ id: r.rfp_id, at: crmDates.get(r.rfp_id) ?? r.due }))
+    .filter((r): r is { id: string; at: string } => !!r.at && days(r.at, shippedOn) <= BID_DATE_WINDOW_DAYS)
+    .sort((a, b) => days(a.at, shippedOn) - days(b.at, shippedOn));
+  return rows[0]?.id ?? null;
+}
+
+// ------------------------------------------------------------- import
+
+export interface ShippedPiece {
+  bid_key: string;
+  buyer: string;
+  entity: Entity | null;
+  line_of_business: LineOfBusiness | null;
+  shipped_on: string;
+  kind: "question" | "section";
+  question: string;
+  section: string;
+  answer: string;
+  file: string;
+  ordinal: number;
+}
+
+export interface ShippedImportReport {
+  pieces: number;
+  added: number;
+  updated: number;
+  bids: number;
+  bids_matched: number;
+  by_match: Record<"same" | "newer" | "older" | "new", number>;
+  /** Library entries with a newer rewording, the strongest next-version candidates. */
+  entries_with_newer: number;
+}
+
+/**
+ * Writes shipped pieces to `shipped_answers`, matched to their bid and to the Library. Safe to rerun:
+ * a piece is keyed by its bid, kind, question and answer, so a rerun refreshes the matches in place.
+ */
+export function importShipped(db: Db, pieces: readonly ShippedPiece[], actor_id = "retrieve.importShipped"): ShippedImportReport {
+  const entries = db
+    .select({ content_item_id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, type: content_items.content_type, trust: content_items.trust_status, created_at: content_items.created_at, metadata: content_items.metadata })
+    .from(content_items)
+    .all()
+    .filter((e) => e.type !== "source_document" && e.type !== "attachment" && !isRetired(e.trust));
+  const edits = lastAppEdits(db);
+  const asOf = new Map(entries.map((e) => [e.content_item_id, trueAsOf(e, edits.get(e.content_item_id) ?? null)]));
+  const index = new WordingIndex(entries.map((e) => ({ content_item_id: e.content_item_id, text: e.body })));
+
+  const bidRfp = new Map<string, string | null>();
+  const report: ShippedImportReport = { pieces: pieces.length, added: 0, updated: 0, bids: 0, bids_matched: 0, by_match: { same: 0, newer: 0, older: 0, new: 0 }, entries_with_newer: 0 };
+  const newer = new Set<string>();
+
+  db.transaction((tx) => {
+    for (const p of pieces) {
+      if (!bidRfp.has(p.bid_key)) bidRfp.set(p.bid_key, matchBid(db, p.buyer, p.shipped_on));
+      const best = index.best(p.answer);
+      const kind = best ? matchKind(best.share, p.shipped_on, asOf.get(best.content_item_id) ?? "") : "new";
+      if (kind === "newer" && best) newer.add(best.content_item_id);
+      report.by_match[kind]++;
+      const piece_hash = sha256Hex(`${p.question}\n${p.answer}`);
+      const values = {
+        rfp_id: bidRfp.get(p.bid_key) ?? null,
+        bid_key: p.bid_key,
+        buyer: p.buyer,
+        entity: p.entity,
+        line_of_business: p.line_of_business,
+        shipped_on: p.shipped_on,
+        kind: p.kind,
+        question: p.question,
+        section: p.section,
+        answer_text: p.answer,
+        piece_hash,
+        source_file: p.file,
+        ordinal: p.ordinal,
+        content_item_id: kind === "new" ? null : best!.content_item_id,
+        match: kind,
+        match_score: best ? Math.round(best.share * 1000) / 1000 : null,
+      };
+      const existing = tx
+        .select({ id: shipped_answers.shipped_answer_id })
+        .from(shipped_answers)
+        .where(and(eq(shipped_answers.bid_key, p.bid_key), eq(shipped_answers.kind, p.kind), eq(shipped_answers.piece_hash, piece_hash)))
+        .get();
+      if (existing) {
+        tx.update(shipped_answers).set(values).where(eq(shipped_answers.shipped_answer_id, existing.id)).run();
+        report.updated++;
+      } else {
+        tx.insert(shipped_answers).values(values).run();
+        report.added++;
+      }
+    }
+    report.bids = bidRfp.size;
+    report.bids_matched = [...bidRfp.values()].filter(Boolean).length;
+    report.entries_with_newer = newer.size;
+    tx.insert(workflow_events)
+      .values({ correlation_id: randomUUID(), event_type: "content.shipped_imported", actor_type: "system", actor_id, metadata: { ...report } })
+      .run();
+  });
+  return report;
+}
+
+/** Every piece TSI sent one buyer, newest first: the "everything we told Denver Health" read. */
+export function shippedToBuyer(db: Db, buyer: string) {
+  const key = clientKey(buyer);
+  return db
+    .select()
+    .from(shipped_answers)
+    .orderBy(desc(shipped_answers.shipped_on), shipped_answers.ordinal)
+    .all()
+    .filter((r) => clientKey(r.buyer) === key);
+}

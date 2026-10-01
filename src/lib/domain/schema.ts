@@ -1078,6 +1078,46 @@ export const answer_outcome_marks = sqliteTable(
   (t) => [index("answer_outcome_marks_rfp_idx").on(t.rfp_id, t.requirement_id)],
 );
 
+/**
+ * D-152. What TSI actually sent: one row per question (or section) of a shipped proposal read by the
+ * library intake gate (`retrieve/import/proposals.ts`). Kept beside the bid, never as Library content.
+ * It is the evidence an entry earns ("sent in 6 bids, 2 won") and the history "everything we told a
+ * buyer" reads. `rfp_id` is the CRM's record of the bid once matched; `content_item_id` is the Library
+ * entry it matches, with how (`match`). Pricing is never read in.
+ */
+export const shipped_answers = sqliteTable(
+  "shipped_answers",
+  {
+    shipped_answer_id: uuid().primaryKey(),
+    rfp_id: text().references(() => rfp_opportunities.rfp_id),
+    /** The bid's folder in the download it came from, e.g. "Healthcare 1/Denver Health". */
+    bid_key: text().notNull(),
+    buyer: text().notNull(),
+    entity: text({ enum: E.ENTITY }),
+    line_of_business: text({ enum: E.LINE_OF_BUSINESS }),
+    /** When TSI sent it (YYYY-MM-DD): the bid's submission date, or its files' last save when that is all there is. */
+    shipped_on: text().notNull(),
+    kind: text({ enum: ["question", "section"] }).notNull(),
+    question: text().notNull(),
+    section: text().notNull().default(""),
+    answer_text: text().notNull(),
+    /** Hash of the question and answer together, so one answer given to two questions is two rows. */
+    piece_hash: text().notNull(),
+    source_file: text().notNull(),
+    ordinal: integer().notNull(),
+    content_item_id: text().references(() => content_items.content_item_id),
+    /** same: the entry's words; newer / older: a rewording, sent after or before the entry's true-as-of date; new: no entry. */
+    match: text({ enum: ["same", "newer", "older", "new"] }),
+    match_score: real(),
+    imported_at: now().notNull(),
+  },
+  (t) => [
+    uniqueIndex("shipped_answers_piece_idx").on(t.bid_key, t.kind, t.piece_hash),
+    index("shipped_answers_item_idx").on(t.content_item_id),
+    index("shipped_answers_rfp_idx").on(t.rfp_id),
+  ],
+);
+
 // ---------------------------------------------------------------- events
 
 /** Append-only (plan §5b rule 6; review M6). Never update or delete a row. */
