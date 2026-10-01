@@ -69,10 +69,14 @@ function rows(db: Db, f: PastBidFilters): Row[] {
     where.push(`(instr(lower(s.question), ?) > 0 OR instr(lower(s.answer_text), ?) > 0)`);
     params.push(t, t);
   }
-  if (f.entity) (where.push(`s.entity = ?`), params.push(f.entity));
-  if (f.line_of_business) (where.push(`s.line_of_business = ?`), params.push(f.line_of_business));
-  if (f.since) (where.push(`s.shipped_on >= ?`), params.push(f.since));
-  if (f.until) (where.push(`s.shipped_on <= ?`), params.push(f.until));
+  const add = (clause: string, value: unknown) => {
+    where.push(clause);
+    params.push(value);
+  };
+  if (f.entity) add(`s.entity = ?`, f.entity);
+  if (f.line_of_business) add(`s.line_of_business = ?`, f.line_of_business);
+  if (f.since) add(`s.shipped_on >= ?`, f.since);
+  if (f.until) add(`s.shipped_on <= ?`, f.until);
   const all = rawClient(db)
     .prepare(
       `SELECT s.bid_key, s.buyer, s.entity, s.line_of_business, s.shipped_on, s.question, s.answer_text,
