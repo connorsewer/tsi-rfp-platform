@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { sessionPerson } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
-import { checkSiteGate, HEALTH_PATH, isAgentPath, isReviewPath, isSignInPath } from "@/lib/shell/site-gate";
+import { checkSiteGate, isAgentPath, isReviewPath, openWithoutSession } from "@/lib/shell/site-gate";
 import { cspHeaderName, cspMode, cspPolicy, newNonce, NONCE_HEADER } from "@/lib/shell/csp";
-import { clientAddress, counters, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
+import { clientAddress, counters, crossSiteRefusal, formRefusal, rateRefusal, sizeRefusal, type Refusal } from "@/lib/shell/request-guard";
 
 /**
  * The top bar is rendered by the root layout, which cannot see a nested route's params.
@@ -24,8 +24,7 @@ export default async function proxy(request: NextRequest) {
   }
   if (signInOn()) {
     // D-089. Each person signs in; the site password is no longer asked for.
-    const open = review || isAgentPath(pathname) || isSignInPath(pathname) || pathname === HEALTH_PATH;
-    if (!open && !sessionPerson(getDb(), request.cookies.get(SESSION_COOKIE)?.value)) {
+    if (!openWithoutSession(pathname) && !sessionPerson(getDb(), request.cookies.get(SESSION_COOKIE)?.value)) {
       if (request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html")) {
         const to = new URL("/sign-in", request.url);
         if (pathname !== "/") to.searchParams.set("next", pathname + request.nextUrl.search);
@@ -51,7 +50,10 @@ export default async function proxy(request: NextRequest) {
 }
 
 async function next(request: NextRequest, pathname: string, address: string, review: boolean) {
-  const refusal = rateRefusal(request.method, address, review) ?? sizeRefusal(request.method, pathname, request.headers, review) ?? (await formCheck(request));
+  const refusal =
+    crossSiteRefusal(request.method, request.headers, isAgentPath(pathname)) ??
+    rateRefusal(request.method, address, review) ??
+    sizeRefusal(request.method, pathname, request.headers, review) ?? (await formCheck(request));
   if (refusal) return refuse(refusal);
 
   const headers = new Headers(request.headers);
