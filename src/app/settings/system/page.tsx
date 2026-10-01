@@ -2,7 +2,7 @@ import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { CircleCheck, Gauge } from "lucide-react";
 import Link from "next/link";
-import { monthDayYear } from "@/lib/format/date";
+import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { PendingApproval } from "@/components/tsi/pending-approval";
@@ -37,6 +37,9 @@ import { settingName } from "@/lib/policy/policy-view";
 import { PortalWatchForm } from "./portals/portal-watch-form";
 import { lastPortalWatch, portalSources, portalWatchStarted } from "@/lib/portals/watch";
 import { EmailForm } from "./email-form";
+import { BackupForm } from "./backup-form";
+import { backupOn, backupState } from "@/lib/backup/backup";
+import { bucketConfig } from "@/lib/backup/s3";
 import { people } from "@/lib/domain/schema";
 import { emailSetting, emailState } from "@/lib/email/setting";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
@@ -95,6 +98,9 @@ export default async function SystemSettingsPage() {
   const email = emailSetting(db);
   const mailState = emailState(db);
   const [viewer, isSuperAdmin] = await Promise.all([me(), seesSuperAdminEdits()]);
+  const backup = backupState(db);
+  const bucketSet = bucketConfig() !== null;
+  const backingUp = backupOn();
   const mayEmail = isSuperAdmin || (email.owner?.person_id === viewer.personId && viewer.role !== "viewer");
   // Beauty pass P6: each group folds to one line with its state, and opens in place.
   const keysPresent = AI_PROVIDER.filter((p) => Boolean(process.env[KEY_ENV_VAR[p]]));
@@ -112,6 +118,7 @@ export default async function SystemSettingsPage() {
       : [labels.total ? `${labels.labeled} of ${labels.total} labeled` : "No pairs sampled yet", measured ? `${pct(measured.score.agreement)} agree on ${monthDay(measured.at)}` : null, cases.left ? `${cases.left} Jev reads to label` : null].filter(Boolean).join(" · "),
     portals: !watching ? "Not started" : watched ? `Last read ${monthDay(watched.at)}, ${watched.added === 0 ? "nothing new" : `${watched.added} added`}` : "Not read yet",
     email: `${mailState === "on" ? "On" : mailState === "off" ? "Off" : "On, no relay yet"} · ${email.owner ? `${email.owner.name} owns it` : "no owner yet"}`,
+    backups: !bucketSet ? "No bucket set up" : !backingUp ? "Off on this copy" : backup.last ? `Last ${monthDay(backup.last.at)}${backup.check ? (backup.check.ok ? ` · tested ${monthDay(backup.check.at)}` : " · last test failed") : " · not tested yet"}` : "Not run yet",
     keys: keysPresent.length ? `${keysPresent.map((p) => label(p)).join(", ")} ${keysPresent.length === 1 ? "has a key" : "have keys"}` : "No keys",
     spend: [
       ...view.spend.filter((x) => x.spent_usd > 0 || x.reached).map((x) => `${label(x.provider)} ${usd(x.spent_usd)}${x.ceiling_usd > 0 ? ` of ${usd(x.ceiling_usd)}` : ""}${x.reached ? ", ceiling reached" : ""}`),
@@ -324,6 +331,37 @@ export default async function SystemSettingsPage() {
           {mayEmail && <EmailForm on={email.on} ownerId={email.owner?.person_id ?? null} people={roster} canPickOwner={isSuperAdmin} />}
           <Advanced>
             Only people on People are emailed, at the address on their row; a buyer never is. Mail goes through the relay named by the Railway variables SMTP_URL and EMAIL_FROM (any SMTP service: a Microsoft 365 mailbox, SendGrid, Resend); links open at APP_URL, or the site&rsquo;s Railway address. EMAIL=off stops every send. Each email is recorded on Activity without its link. Microsoft Graph replaces the relay once Entra is set up.
+          </Advanced>
+        </SettingsGroup>
+
+        <SettingsGroup
+          id="backups"
+          title="Backups"
+          summary={summary.backups}
+          description={`Each night after 3 a.m., a copy of the database and every file people added goes to a storage bucket off the volume. Two weeks of nights are kept, then one a week for two months. ${!bucketSet ? "Nothing is backed up until the bucket's variables are on the web service." : !backingUp ? "Backups are off on this copy (BACKUP=off, or a staging copy)." : "Runs on its own each night."}`}
+        >
+          <ul className="grid gap-x-8 @xl:grid-cols-2">
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Last backup</span>
+              <span className={backup.last ? "inline-flex items-center gap-1.5 text-foreground" : "text-muted-foreground"}>
+                {backup.last && <CircleCheck aria-hidden className="size-3.5" />}
+                {backup.last ? `${monthDayTime(backup.last.at)}, ${backup.last.kept} kept` : bucketSet ? "None yet" : "No bucket"}
+              </span>
+            </li>
+            <li className="flex h-(--row-h) items-center justify-between gap-3 border-b border-border text-table">
+              <span>Restore test</span>
+              <span className={backup.check && !backup.check.ok ? "font-semibold text-attention" : "text-muted-foreground"} title={backup.check?.problem ?? undefined}>
+                {!backup.check
+                  ? "Not tested yet"
+                  : backup.check.ok
+                    ? `Opened ${monthDay(backup.check.at)}: ${backup.check.rfps.toLocaleString()} RFPs, ${backup.check.files.toLocaleString()} files`
+                    : `Failed ${monthDay(backup.check.at)}`}
+              </span>
+            </li>
+          </ul>
+          {isSuperAdmin && backingUp && <BackupForm hasBackup={Boolean(backup.last)} />}
+          <Advanced>
+            The bucket comes from Railway: add a bucket to the project, then on the web service add its credentials (BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION) and BUCKET_URL_STYLE=path when its URLs are path style. The test downloads the newest backup, opens the database to the side and counts what it holds; the site is never touched. A real restore is scripts/restore-backup.ts, run from a Mac with railway ssh; docs/DEPLOY.md has the steps. BACKUP=off stops it; a staging copy never backs up unless BACKUP=on, so it can&rsquo;t write over the live backups.
           </Advanced>
         </SettingsGroup>
 

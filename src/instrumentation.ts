@@ -4,7 +4,7 @@
  * interrupted ones it can resume back in line. RECOVER_JOBS=off leaves every row from before this
  * start alone; the worker then starts with the first new run. Then schedule the weekly library
  * sweep (D-101), start the agent routines tick (D-103), the hourly email reminders (D-142),
- * the CRM sync (D-136) and the morning portal watch (D-143).
+ * the CRM sync (D-136), the morning portal watch (D-143) and the nightly backup (D-165).
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -35,6 +35,26 @@ export async function register() {
   }
   // D-142: once an hour, a reminder for each emailed link now past due. Nothing runs while email is off.
   scheduleEmailReminders(getDb);
+  // D-165: the nightly backup to the storage bucket. Checks every half hour, runs once after 3 a.m.
+  // on the team's clock. Off until the bucket's variables are set; BACKUP=off stops it. Imported
+  // here, inside the Node-only branch, so the edge build never traces better-sqlite3.
+  scheduleBackup(await import("@/lib/backup/backup"), getDb);
+}
+
+function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/backup"), getDb: () => import("@/lib/domain/db").Db) {
+  const tick = async () => {
+    if (!backupOn()) return;
+    const { recordBackgroundRun } = await import("@/lib/shell/background-health");
+    try {
+      const r = await maybeBackup(getDb());
+      if (r) recordBackgroundRun(getDb(), "backup", true);
+    } catch (err) {
+      console.error("[backup]", err);
+      recordBackgroundRun(getDb(), "backup", false, err);
+    }
+  };
+  setTimeout(() => void tick(), 120_000).unref();
+  setInterval(() => void tick(), 30 * 60_000).unref();
 }
 
 /** D-142. Reminds a person once when a link the app emailed them is overdue and still open. */

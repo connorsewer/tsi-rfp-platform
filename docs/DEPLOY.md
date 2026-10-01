@@ -77,6 +77,30 @@ Both put TSI RFP content on Railway's servers.
 
   On boot the start script unpacks it over the hosted data and deletes the pack once it has loaded (the volume is only 500 MB, so keep your own copy). Uploading a new snapshot later replaces everything on the hosted copy, including anything Nikki changed there. The database it replaces is moved to `data/backups/hosted.sqlite.pre-restore-<time>` (with its `-wal` and `-shm` files) rather than deleted (D-050); to go back, move those three files back over `data/hosted.sqlite` and restart.
 
+## Backups (D-165)
+
+Railway's Hobby plan has no volume backups, so the app makes its own. Each night after 3 a.m. Central it packs a consistent copy of the database and the packages, intake, library, uploads and exports folders (the same pack `start-hosted.sh` restores) and puts it in a Railway storage bucket, off the volume. It keeps every night for two weeks, then one a week (Mondays) for two months. A failed night becomes an act on Today (D-162). Only the live site backs up: a staging copy stays off unless `BACKUP=on`. `BACKUP=off` stops it.
+
+### One-time setup (Connor)
+
+1. Railway › TSI RFX Platform › production › **Create › Bucket**. Any name and region.
+2. Open the bucket › **Credentials**. Under the presets, pick the one that adds its variables to the **tsi-rfp-platform** service (`BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `REGION`). If the tab says the bucket uses path-style URLs, also add `BUCKET_URL_STYLE` = `path` to the service.
+3. Deploy the staged changes. Then in the app, Settings › System › Backups › **Back up now**, then **Test the latest backup**. The test downloads the newest backup, opens it to the side and counts its RFPs, library entries and files; the site is never touched.
+
+### Restoring
+
+From the Mac, in the repo, linked to the project (`railway link`):
+
+```sh
+railway ssh -- npx tsx scripts/restore-backup.ts list              # what the bucket holds
+railway ssh -- npx tsx scripts/restore-backup.ts restore           # the newest, or: restore 2026-10-01
+railway redeploy
+```
+
+`restore` only downloads the backup to `data/hosted-data.tar.gz` and checks it reads whole; the site keeps its data until the restart. On boot `start-hosted.sh` sets the current database aside in `data/backups` (never deleted) and unpacks the backup, as for a laptop snapshot above. Files added since the backup stay on the volume. The volume needs room for the download: check the backup's size in `list` against the space left.
+
+If the volume itself is gone, attach a new one at `/app/data`, then run the same steps.
+
 ## Staging copy (D-104)
 
 Merges no longer restart the live site. `main` deploys to a **staging** copy; the live site deploys the `production` branch, which moves only when someone runs **Actions › Promote to live**.
