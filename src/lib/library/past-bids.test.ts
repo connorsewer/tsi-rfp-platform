@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
 import { importShipped, type ShippedPiece } from "./shipped";
 import { countPastBids, toldBuyer } from "./past-bids";
 
@@ -37,5 +39,13 @@ describe("Past bids, counted in full (D-154)", () => {
     const r = toldBuyer(seed(), "Duke Energy");
     expect(r.pieces).toBe(2);
     expect(r.bids).toBe(1);
+  });
+
+  it("takes the line of business from the bid's CRM record when the download lacks it", () => {
+    const db = seed();
+    const [rfp] = db.insert(S.rfp_opportunities).values({ rfp_name: "Water billing", issuer_name: "Springfield Water", line_of_business: "ARM" }).returning().all();
+    db.update(S.shipped_answers).set({ rfp_id: rfp.rfp_id }).where(eq(S.shipped_answers.buyer, "Springfield Water")).run();
+    const r = countPastBids(db, { line_of_business: "ARM" });
+    expect(r.list.map((b) => [b.buyer, b.line_of_business])).toEqual([["Springfield Water", "ARM"]]);
   });
 });

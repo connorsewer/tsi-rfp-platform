@@ -62,6 +62,10 @@ const terms = (words?: string) =>
     .map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
     .filter(Boolean);
 
+/** The download's folder often lacks the line of business; a bid matched to its CRM record takes the record's. */
+const LOB_OF = `coalesce(s.line_of_business, nullif(r.line_of_business, 'OTHER'))`;
+const ENTITY_OF = `coalesce(s.entity, r.entity)`;
+
 function rows(db: Db, f: PastBidFilters): Row[] {
   const where: string[] = [];
   const params: unknown[] = [];
@@ -73,15 +77,15 @@ function rows(db: Db, f: PastBidFilters): Row[] {
     where.push(clause);
     params.push(value);
   };
-  if (f.entity) add(`s.entity = ?`, f.entity);
-  if (f.line_of_business) add(`s.line_of_business = ?`, f.line_of_business);
+  if (f.entity) add(`${ENTITY_OF} = ?`, f.entity);
+  if (f.line_of_business) add(`${LOB_OF} = ?`, f.line_of_business);
   if (f.since) add(`s.shipped_on >= ?`, f.since);
   if (f.until) add(`s.shipped_on <= ?`, f.until);
   const all = rawClient(db)
     .prepare(
-      `SELECT s.bid_key, s.buyer, s.entity, s.line_of_business, s.shipped_on, s.question, s.answer_text,
+      `SELECT s.bid_key, s.buyer, ${ENTITY_OF} AS entity, ${LOB_OF} AS line_of_business, s.shipped_on, s.question, s.answer_text,
               (SELECT o.final_outcome FROM outcome_records o WHERE o.rfp_id = s.rfp_id AND o.final_outcome IS NOT NULL ORDER BY o.rowid DESC LIMIT 1) AS outcome
-       FROM shipped_answers s ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
+       FROM shipped_answers s LEFT JOIN rfp_opportunities r ON r.rfp_id = s.rfp_id ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
        ORDER BY s.shipped_on DESC, s.bid_key, s.ordinal`,
     )
     .all(...params) as Row[];
