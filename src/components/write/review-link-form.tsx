@@ -8,6 +8,7 @@ import { usePolicy } from "@/components/policy/policy-provider";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useZone } from "@/components/shell/zone";
 
 const DUE_CHOICES = [
   { label: "No date", days: null },
@@ -48,6 +49,7 @@ export function ReviewLinkForm({
   noun?: "answer" | "entry";
   create: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<Result>;
 }) {
+  const zone = useZone();
   const [reviewer, setReviewer] = useState("");
   const linkDays = usePolicy("review_link_expiry_days").value;
   const [ask, setAsk] = useState("");
@@ -84,7 +86,7 @@ export function ReviewLinkForm({
           </Button>
         </div>
         <p role="status" className="text-meta text-muted-foreground">
-          {result.emailed_to ? `Emailed to ${result.emailed_to}.` : "You send it: paste it into your own email."} It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null)} or once they record a review. This is the only time the link is shown.
+          {result.emailed_to ? `Emailed to ${result.emailed_to}.` : "You send it: paste it into your own email."} It opens this {noun} only, records the reviewer by name, and stops working on {formatDateTime(result.expires_at ?? null, zone)} or once they record a review. This is the only time the link is shown.
         </p>
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => (setResult(null), setReviewer(""), setAsk(""), setDue(""), setCopied(false))}>
           Make another

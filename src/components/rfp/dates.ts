@@ -1,4 +1,5 @@
-import { daysLeft, readInstant, TSI_ZONE, validZone, zoneOr } from "@/lib/time/zone";
+import { daysLeft, readInstant, validZone, zoneOr } from "@/lib/time/zone";
+import { shownZone } from "@/lib/time/request-zone";
 
 /** Deadline display. The timezone is part of the answer, never dropped (BR-021). The day is the deadline's own (D-052). */
 export function formatDeadline(iso: string | null, timezone: string | null): string {
@@ -24,29 +25,29 @@ export function dueInLabel(iso: string | null, now = new Date(), timezone?: stri
   return `Due in ${days} ${days === 1 ? "day" : "days"}`;
 }
 
-/** A moment on TSI's clock, the same on the server and in any browser (D-052). */
-export function formatDateTime(iso: string | null): string {
+/** A moment on the viewer's clock (the team's unless given), the same on the server and in any browser (D-052, D-164). */
+export function formatDateTime(iso: string | null, zone: string = shownZone()): string {
   if (!iso) return "—";
   const d = readInstant(iso);
   if (!d) return iso;
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
+  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: zone });
 }
 
 /**
  * "Oct 22, 2:00 PM CST" for the RFP header (shell.md). Uses the RFP's IANA timezone when set; otherwise
  * the wall time and offset the source text carried ("2026-10-22T14:00:00-06:00" reads "2:00 PM UTC−6");
- * otherwise TSI's zone, said out loud. The timezone is never dropped (BR-021).
+ * otherwise the viewer's zone (the team's unless given), said out loud. The timezone is never dropped (BR-021).
  */
-export function formatDeadlineTime(iso: string | null, timezone: string | null, source?: string | null): string {
+export function formatDeadlineTime(iso: string | null, timezone: string | null, source?: string | null, zone: string = shownZone()): string {
   if (!iso) return "No deadline yet";
   const d = readInstant(iso, timezone);
   if (!d) return iso;
   const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
   if (timezone) {
-    const zone = validZone(timezone);
-    if (zone) return d.toLocaleString("en-US", { ...opts, timeZone: zone, timeZoneName: "short" });
-    // A label no clock can read ("local time"): TSI's clock, with the label as the buyer wrote it.
-    return `${d.toLocaleString("en-US", { ...opts, timeZone: TSI_ZONE, timeZoneName: "short" })}, given as ${timezone}`;
+    const own = validZone(timezone);
+    if (own) return d.toLocaleString("en-US", { ...opts, timeZone: own, timeZoneName: "short" });
+    // A label no clock can read ("local time"): the viewer's clock, with the label as the buyer wrote it.
+    return `${d.toLocaleString("en-US", { ...opts, timeZone: zone, timeZoneName: "short" })}, given as ${timezone}`;
   }
   const m = source ? /([+-])(\d{2}):?(\d{2})$/.exec(source.trim()) : null;
   // The offset still holds when only the day moved (an addendum, D-032): same time of day as the source.
@@ -58,20 +59,21 @@ export function formatDeadlineTime(iso: string | null, timezone: string | null, 
     const label = `UTC${hours < 0 ? "−" : "+"}${Math.abs(hours)}`;
     return `${wall.toLocaleString("en-US", { ...opts, timeZone: "UTC" })} ${label}`;
   }
-  // No zone named: TSI's clock, said out loud (D-052).
-  return d.toLocaleString("en-US", { ...opts, timeZone: TSI_ZONE, timeZoneName: "short" });
+  // No zone named: the viewer's clock, said out loud (D-052, D-164).
+  return d.toLocaleString("en-US", { ...opts, timeZone: zone, timeZoneName: "short" });
 }
 
 /**
- * Audit U3-08: the deadline on TSI's clock ("4:00 PM EDT") when the header shows it on the buyer's
- * clock at a different hour, so one deadline never reads as two. Null when both clocks agree.
+ * Audit U3-08: the deadline on the viewer's clock ("3:00 PM CDT", the team's unless given) when the
+ * header shows it on the buyer's clock at a different hour, so one deadline never reads as two.
+ * Null when both clocks agree.
  */
-export function tsiDeadlineTime(iso: string | null, timezone: string | null, source?: string | null): string | null {
+export function tsiDeadlineTime(iso: string | null, timezone: string | null, source?: string | null, zone: string = shownZone()): string | null {
   if (!iso) return null;
   const d = readInstant(iso, timezone);
   if (!d) return null;
-  const shown = formatDeadlineTime(iso, timezone, source);
-  const opts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE, timeZoneName: "short" };
+  const shown = formatDeadlineTime(iso, timezone, source, zone);
+  const opts: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", timeZone: zone, timeZoneName: "short" };
   const tsi = d.toLocaleString("en-US", opts);
   const tsiFull = d.toLocaleString("en-US", { ...opts, month: "short", day: "numeric" });
   return shown === tsiFull || shown.startsWith(`${tsiFull},`) ? null : tsi;

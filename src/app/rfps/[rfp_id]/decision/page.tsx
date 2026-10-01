@@ -43,6 +43,7 @@ import { monthDay } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { triageAttested } from "@/lib/ingest/stage-checks";
 import { runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Decision · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -75,6 +76,7 @@ interface Summary {
  * act that is open now (design plan: the act never sits below the reading).
  */
 export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]/decision">) {
+  await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();

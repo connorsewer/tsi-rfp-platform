@@ -30,6 +30,7 @@ import { confirmChecks } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { confirmInstructionAction, readResponseAgain, suggestPlacementsAction, submitAuthorization, submitMismatchResolution, submitNoArtifacts, submitOutcome, submitReceipt, submitSignOffFinalQa, submitStartFinalQa } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Checklist · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -66,6 +67,7 @@ function Later({ open, summary, children }: { open: boolean; summary: string; ch
  * This app never submits (rule 8).
  */
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
+  await showViewerTimes();
   const signed = await signedIn();
   const { rfp_id } = await params;
   const db = getDb();

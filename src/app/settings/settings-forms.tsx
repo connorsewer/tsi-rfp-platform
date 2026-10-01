@@ -16,6 +16,8 @@ import { AI_PROVIDER, MODEL_TIER, type AiProvider, type ModelTier } from "@/lib/
 import type { CatalogModel, Tiers } from "@/lib/ai-gateway/settings";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { loadDemoPackages, saveTiers, type ActionResult } from "./actions";
+import { saveMyZoneAction, saveTeamZoneAction } from "./zone-actions";
+import { ZONE_CHOICES, zoneLabel } from "@/lib/time/zone";
 
 const TIER_NOTE: Record<string, string> = {
   fast: "Extraction and classification",
@@ -260,6 +262,79 @@ export function DisplayForm() {
       </span>
       <Segmented label="Row density" options={DENSITY} value={density} onValueChange={applyDensity} />
       <KbdHint>⌘⇧D</KbdHint>
+    </div>
+  );
+}
+
+/**
+ * D-164. Time zones: the person's own (any role, for them alone) and, for a super admin, the
+ * team's. Each saves when picked, like Row density.
+ */
+export function ZoneForm({ mine, team, canSetTeam }: { mine: string | null; team: string; canSetTeam: boolean }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const teamLabel = zoneLabel(team);
+  const save = (act: (zone: string) => Promise<ActionResult>, zone: string) =>
+    start(async () => {
+      const r = await act(zone);
+      toast(r.message);
+      if (r.ok) router.refresh();
+    });
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label htmlFor="my_zone" className="text-table">
+          Your time zone
+        </label>
+        <Select
+          name="my_zone"
+          value={mine ?? "team"}
+          disabled={pending}
+          items={[{ value: "team", label: `The team's (${teamLabel})` }, ...ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))]}
+          onValueChange={(v) => v && v !== (mine ?? "team") && save(saveMyZoneAction, v)}
+        >
+          <SelectTrigger id="my_zone" className="w-56">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="team">The team&rsquo;s ({teamLabel})</SelectItem>
+            {ZONE_CHOICES.map((c) => (
+              <SelectItem key={c.zone} value={c.zone}>
+                {c.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label htmlFor="team_zone" className="text-table">
+          The team&rsquo;s time zone
+          <span className="block text-meta text-muted-foreground">For anyone who hasn&rsquo;t picked their own, and when &ldquo;today&rdquo; turns over.</span>
+        </label>
+        {canSetTeam ? (
+          <Select
+            name="team_zone"
+            value={team}
+            disabled={pending}
+            items={ZONE_CHOICES.map((c) => ({ value: c.zone, label: c.label }))}
+            onValueChange={(v) => v && v !== team && save(withAdmin(saveTeamZoneAction), v)}
+          >
+            <SelectTrigger id="team_zone" className="w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {ZONE_CHOICES.map((c) => (
+                <SelectItem key={c.zone} value={c.zone}>
+                  {c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : (
+          <span className="text-table text-muted-foreground">{teamLabel}. A super admin changes it.</span>
+        )}
+      </div>
     </div>
   );
 }

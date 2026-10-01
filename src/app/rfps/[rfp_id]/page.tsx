@@ -4,6 +4,7 @@ import { chainStatus } from "@/lib/chain/status";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { myActs, myViewer } from "@/lib/shell/me";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 /**
  * WO-UI-04: lands on the stage that holds the next act. When an act waits on you in a
@@ -11,6 +12,7 @@ import { myActs, myViewer } from "@/lib/shell/me";
  * stage facts do. The query string carries over, so `?assign=1` still opens Assign.
  */
 export default async function RfpIndex({ params, searchParams }: PageProps<"/rfps/[rfp_id]">) {
+  await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
   const frame = rfpFrameForPage(db, rfp_id);

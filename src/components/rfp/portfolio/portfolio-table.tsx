@@ -16,6 +16,7 @@ import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
+import { useZone } from "@/components/shell/zone";
 
 export const OPTIONAL_COLUMNS = ["package", "milestones", "spend"] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
@@ -92,6 +93,7 @@ function RowMenu({ row, acts }: { row: PortfolioRow; acts: RowActs }) {
 }
 
 function useColumns(nowIso: string, acts: RowActs) {
+  const zone = useZone();
   return useMemo(() => {
     const now = new Date(nowIso);
     return helper.columns([
@@ -189,9 +191,9 @@ function useColumns(nowIso: string, acts: RowActs) {
               {/* Audit P-02: an unconfirmed time zone is said in the tooltip and to screen readers, not by truncating the cell. */}
               <span
                 className={cn("block truncate", !r.submission_timezone && "underline decoration-dotted underline-offset-4")}
-                title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on Eastern time until someone confirms it."}
+                title={r.submission_timezone ? undefined : "The package didn't name a time zone. The time shows on your clock until someone confirms it."}
               >
-                {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source)}
+                {formatDeadlineTime(r.submission_deadline, r.submission_timezone, r.deadline_source, zone)}
                 {!r.submission_timezone && <span className="sr-only">, time zone not confirmed</span>}
               </span>
               <Second>{dueInLabel(r.submission_deadline, now, r.submission_timezone)}</Second>
@@ -239,7 +241,7 @@ function useColumns(nowIso: string, acts: RowActs) {
       }),
       helper.display({ id: "menu", header: () => <span className="sr-only">Actions</span>, cell: (c) => <RowMenu row={c.row.original} acts={acts} /> }),
     ]);
-  }, [nowIso, acts]);
+  }, [nowIso, acts, zone]);
 }
 
 /** rfps-portfolio.md DataTable. One line per RFP plus a quiet second line; a row click opens the RFP. */

@@ -21,6 +21,7 @@ import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { crmPreview } from "@/lib/export/crm";
 import { uploadEditedCopy } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Export · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -64,6 +65,7 @@ const n = (v: unknown) => Number(v ?? 0);
  * unchanged; nothing is written to the CRM (rule 8).
  */
 export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
+  await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
   // Dates in the CRM preview read on the RFP header's clock, zone named (audit 2 RF-03).

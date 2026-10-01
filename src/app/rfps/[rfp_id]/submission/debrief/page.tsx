@@ -22,6 +22,7 @@ import { editDebriefAction, readNotesAction, submitAnswerMark, submitDebrief } f
 import { ReadNotes } from "@/components/submission/read-notes";
 import { pendingNotes } from "@/lib/outcomes/notes-reader";
 import { noticeText } from "@/lib/intake/addenda";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Debrief · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -48,6 +49,7 @@ function Facts({ rows }: { rows: Array<[string, React.ReactNode]> }) {
  * next decision package; the marks feed library ranking.
  */
 export default async function DebriefPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/submission/debrief">) {
+  await showViewerTimes();
   const signed = await signedIn();
   const { rfp_id } = await params;
   const { notice } = await searchParams;

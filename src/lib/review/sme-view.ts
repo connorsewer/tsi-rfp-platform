@@ -5,7 +5,7 @@ import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
 import type { SmeRow } from "./sme-rows";
-import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
+import { dayInZone, teamZone } from "@/lib/time/zone";
 
 /**
  * write-sme.md (WO-UI-25). One row per expert question on the RFP with what the list
@@ -58,7 +58,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
 
   let everyone: NonNullable<SmeRow["candidates"]> | null = null;
   const candidates = (): NonNullable<SmeRow["candidates"]> => {
-    const today = dayInZone(new Date(), TSI_ZONE);
+    const today = dayInZone(new Date(), teamZone());
     everyone ??= [...roster.values()]
       .filter((x) => !x.away_until || x.away_until < today)
       .map((x) => ({ id: x.person_id, name: x.name, department: x.department }))

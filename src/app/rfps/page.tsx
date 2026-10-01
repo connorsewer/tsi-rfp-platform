@@ -5,12 +5,14 @@ import { people } from "@/lib/domain/schema";
 import { winRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { me, myActs } from "@/lib/shell/me";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "RFPs · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/rfps-portfolio.md (WO-UI-22). Every RFP in priority order; leadership lands here. */
 export default async function RfpsPage() {
+  await showViewerTimes();
   const signed = await me();
   const db = getDb();
   const now = new Date();

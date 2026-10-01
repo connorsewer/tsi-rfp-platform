@@ -6,12 +6,14 @@ import { PageHeader } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { changesView } from "@/lib/export/changes-view";
 import { decideLibraryChange } from "../../actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Changes from Word · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** The changes an edited copy of library entries proposes, each accepted or rejected on its own. */
 export default async function LibraryChangesPage({ params }: PageProps<"/content/changes/[import_id]">) {
+  await showViewerTimes();
   const { import_id } = await params;
   const view = changesView(getDb(), import_id);
   if (!view || view.import.rfp_id) notFound();

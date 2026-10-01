@@ -9,7 +9,7 @@ import { policy } from "@/config/policy";
 import { coverFor, rfpLob } from "@/lib/people/directory";
 import type { SmeReplyRead } from "./sme-check";
 import { plainText } from "@/lib/text/rich";
-import { TSI_ZONE, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
+import { teamZone, dayInZone, endOfDayOrNull } from "@/lib/time/zone";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -238,7 +238,7 @@ export function setQuestionDue(db: Db, input: { sme_question_id: string; due: st
   const due_at = endOfDayOrNull(input.due);
   if (!due_at) return { ok: false, error: "Pick a due date." };
   const now = input.now ?? new Date();
-  if (input.due.trim() < dayInZone(now, TSI_ZONE)) return { ok: false, error: "Pick today or a later day." };
+  if (input.due.trim() < dayInZone(now, teamZone())) return { ok: false, error: "Pick today or a later day." };
   if (existing.due_at === due_at) return { ok: true, question: existing, changed: false, links: [] };
 
   const waiting = existing.status === "overdue" && Date.parse(due_at) > now.getTime();

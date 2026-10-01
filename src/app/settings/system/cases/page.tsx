@@ -8,6 +8,7 @@ import { getDb } from "@/lib/domain/db";
 import { caseProgress, lastLabeledCase, nextCase } from "@/lib/evals/jev-cases";
 import { JUDGED_LINES, lineKey } from "@/lib/evals/policy-lines";
 import { labelCaseAction, undoCaseAction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Label reads · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -21,7 +22,8 @@ const actWords = (key: string) => {
  * Jev audit step 4. One sampled read at a time, from the line with the fewest labels. The page
  * never says what Jev answered, so each label is the person's own.
  */
-export default function LabelCasesPage() {
+export default async function LabelCasesPage() {
+  await showViewerTimes();
   const db = getDb();
   const progress = caseProgress(db);
   const item = nextCase(db);

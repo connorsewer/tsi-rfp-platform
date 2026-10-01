@@ -10,6 +10,7 @@ import { editProposals } from "@/lib/library/edit-proposals";
 import { factEdits } from "@/lib/facts/edits";
 import { libraryInbox } from "@/lib/library/inbox";
 import { compareEdits, decideFactEditsAction, decideInboxCandidate, decideRepeatedEdit, readInboxWithJev } from "../actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "From RFPs · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -20,7 +21,8 @@ export const dynamic = "force-dynamic";
  * AI plan 4.3: above them, the edits people made to an entry's words on more than one RFP.
  * D-123: first, answers that state a registry fact differently, with the edit that fixes each.
  */
-export default function LibraryInboxPage() {
+export default async function LibraryInboxPage() {
+  await showViewerTimes();
   const db = getDb();
   const { open, unread, in_library } = libraryInbox(db);
   const { proposals, swept_at } = editProposals(db);

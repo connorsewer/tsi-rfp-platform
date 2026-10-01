@@ -86,6 +86,7 @@ import {
   sendAnswerBack,
   writeAnswer,
 } from "../review/actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 const EMPTY_FILTER: Record<AnswerFilter, string> = {
   all: "No questions yet",
@@ -107,6 +108,7 @@ export default async function WriteAnswersPage({
   params,
   searchParams,
 }: PageProps<"/rfps/[rfp_id]/drafting">) {
+  await showViewerTimes();
   const signed = await signedIn();
   const { rfp_id } = await params;
   const query = (await searchParams) as Record<string, string | undefined>;

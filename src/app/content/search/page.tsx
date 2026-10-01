@@ -11,6 +11,7 @@ import { gateway } from "@/lib/ai-gateway";
 import { askLibrary, estimatedAskCostUsd } from "@/lib/library/ask";
 import { snippetText } from "@/lib/text/rich";
 import { composeLibraryAnswer } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Draft an answer · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export const dynamic = "force-dynamic";
  * from these", and with no question it says what it does and offers questions to start from.
  */
 export default async function SearchAndAskPage({ searchParams }: PageProps<"/content/search">) {
+  await showViewerTimes();
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1_000) : "";
   return (

@@ -8,6 +8,47 @@
 
 export const TSI_ZONE = "America/New_York";
 
+/**
+ * D-164. Two clocks. `TSI_ZONE` stays the one stored, zone-less values were written in, so a
+ * deadline or a picked day means what it meant when it was entered. The team's zone is the one
+ * times are shown in and "today" turns over in, chosen in Settings › Team (Central until someone
+ * changes it). A person can pick their own zone for display (`viewerZone`, server only).
+ */
+export const DEFAULT_TEAM_ZONE = "America/Chicago";
+let team = DEFAULT_TEAM_ZONE;
+
+/** The team's zone: where times are shown and the day turns over, unless a person picked their own. */
+export const teamZone = (): string => team;
+
+/** Set once the database opens (server) or by the shell (browser); every viewer shares it. */
+export function setTeamZone(zone: string | null | undefined): void {
+  team = (zone && zone.includes("/") ? validZone(zone) : null) ?? DEFAULT_TEAM_ZONE;
+}
+
+/** The zones a person can pick, in the words they'd use. */
+export const ZONE_CHOICES: ReadonlyArray<{ zone: string; label: string }> = [
+  { zone: "America/New_York", label: "Eastern" },
+  { zone: "America/Chicago", label: "Central" },
+  { zone: "America/Regina", label: "Saskatchewan" },
+  { zone: "America/Denver", label: "Mountain" },
+  { zone: "America/Phoenix", label: "Arizona" },
+  { zone: "America/Los_Angeles", label: "Pacific" },
+  { zone: "America/Anchorage", label: "Alaska" },
+  { zone: "Pacific/Honolulu", label: "Hawaii" },
+  { zone: "America/Halifax", label: "Atlantic" },
+  { zone: "America/St_Johns", label: "Newfoundland" },
+  { zone: "Europe/London", label: "UK" },
+  { zone: "Asia/Kolkata", label: "India" },
+  { zone: "Asia/Manila", label: "Philippines" },
+  { zone: "UTC", label: "UTC" },
+];
+
+/** "Central" for a zone in the list, else the zone's own name. */
+export const zoneLabel = (zone: string): string => ZONE_CHOICES.find((c) => c.zone === zone)?.label ?? zone.replace(/_/g, " ");
+
+/** A zone a person may pick: one from the list. */
+export const pickableZone = (zone: string | null | undefined): string | null => (zone && ZONE_CHOICES.some((c) => c.zone === zone) ? zone : null);
+
 /** Words buyers write for a zone, mapped to the IANA zone that keeps daylight time right. */
 const LABELS: [RegExp, string][] = [
   [/^(e[sd]?t|eastern( (standard|daylight))?( time)?|us\/eastern)$/i, "America/New_York"],
@@ -137,8 +178,8 @@ export function calendarDaysBetween(from: Date, to: Date, zone: string): number 
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 }
 
-/** Midnight that starts the day `at` falls on in `zone` (TSI's unless given), moved `days` whole days. */
-export function startOfDayIn(at: Date, zone: string = TSI_ZONE, days = 0): Date {
+/** Midnight that starts the day `at` falls on in `zone` (the team's unless given), moved `days` whole days. */
+export function startOfDayIn(at: Date, zone: string = teamZone(), days = 0): Date {
   const day = new Date(`${dayInZone(at, zone)}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() + days);
   return zonedWallToUtc(day.toISOString().slice(0, 10), "00:00", zone);
@@ -190,6 +231,6 @@ export function readInstant(value: string | null | undefined, zone?: string | nu
   return Number.isNaN(at.getTime()) ? null : at;
 }
 
-/** A picked day ("2026-10-01") as the end of that day on TSI's clock; null for anything else. */
+/** A picked day ("2026-10-01") as the end of that day on TSI's Eastern clock, so it reads as that day on every US clock (D-164); null for anything else. */
 export const endOfDayOrNull = (date: string | null | undefined): string | null =>
   date && /^\d{4}-\d{2}-\d{2}$/.test(date.trim()) && instantOrNull(`${date.trim()}T23:59`) ? endOfDayIn(date.trim()) : null;

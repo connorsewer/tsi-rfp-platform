@@ -9,6 +9,7 @@ import { openAddendumAnswers } from "@/lib/rfp/addendum-answers";
 import { actorName } from "@/lib/shell/people";
 import { askBuyerAction, dropAddendumAnswerAction, dropSuggestionAction, editBuyerQuestionAction, keepSuggestionAction, markSentAction, recordAddendumAnswerAction, recordAnswerAction, suggestAction, withdrawAction } from "./actions";
 import { clip } from "@/lib/text/clip";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Q&A · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 
 /** D-102. The RFP › Q&A: questions to the buyer, the answers, and the addenda. */
 export default async function QaPage({ params }: PageProps<"/rfps/[rfp_id]/qa">) {
+  await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
   const rfp = db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();

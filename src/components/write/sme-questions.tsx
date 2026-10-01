@@ -25,11 +25,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { SME_FILTERS, inFilter, isOverdue, type SmeFilter, type SmeRow } from "@/lib/review/sme-rows";
 import { actorName } from "@/lib/shell/people";
 import { usePolicy } from "@/components/policy/policy-provider";
-import { TSI_ZONE, dayInZone } from "@/lib/time/zone";
+import { dayInZone, teamZone } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { LinkBox } from "./link-box";
 import { useEmailOn } from "@/components/shell/email-provider";
 import { firstName } from "@/lib/text/first-name";
+import { useZone } from "@/components/shell/zone";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
 
@@ -176,7 +177,7 @@ export function RecordAnswer({ rfpId, row, actorName: actor, record, focusRef }:
  * day picked means the end of that day; an open link on the question shows the new date too.
  */
 export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: SmeRow; now: Date; setDue: (rfp_id: string, fd: FormData) => Promise<ActResult> }) {
-  const today = dayInZone(now, TSI_ZONE);
+  const today = dayInZone(now, teamZone());
   const [editing, setEditing] = useState(false);
   const [day, setDay] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +191,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
       <button
         type="button"
         onClick={() => {
-          setDay(row.due_at ? dayInZone(new Date(row.due_at), TSI_ZONE) : today);
+          setDay(row.due_at ? dayInZone(new Date(row.due_at), teamZone()) : today);
           setError(null);
           setEditing(true);
         }}
@@ -240,7 +241,7 @@ export function DueEditor({ rfpId, row, now, setDue }: { rfpId: string; row: Sme
  * copy, and the two acts. Nothing here sends anything (rule 8).
  */
 /** D-022. The person asked is away today. */
-const awayNow = (r: SmeRow, now: Date) => !!r.person?.away_until && r.person.away_until >= dayInZone(now, TSI_ZONE);
+const awayNow = (r: SmeRow, now: Date) => !!r.person?.away_until && r.person.away_until >= dayInZone(now, teamZone());
 
 export function SmeQuestions({
   rfpId,
@@ -264,6 +265,7 @@ export function SmeQuestions({
   setDue?: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   toolbar: React.ReactNode;
 }) {
+  const zone = useZone();
   const now = new Date(nowIso);
   const [p, setP] = useQueryStates({ status: parseAsStringLiteral(FILTER_KEYS).withDefault("all"), q: parseAsString }, { history: "replace" });
   const router = useRouter();
@@ -369,7 +371,7 @@ export function SmeQuestions({
                         <RowState row={r} now={now} />
                       </span>
                       <span className="truncate text-meta text-muted-foreground">
-                        {[r.requirement_label, r.person?.name ?? "No owner", r.due_at ? `due ${monthDay(r.due_at)}` : null].filter(Boolean).join(" · ")}
+                        {[r.requirement_label, r.person?.name ?? "No owner", r.due_at ? `due ${monthDay(r.due_at, zone)}` : null].filter(Boolean).join(" · ")}
                       </span>
                     </button>
                   </li>
@@ -390,12 +392,12 @@ export function SmeQuestions({
                     {isOverdue(open, now) && open.due_at ? (
                       <span className="inline-flex items-center gap-1">
                         <ClockAlert aria-hidden className="size-3.5" />
-                        Due {monthDay(open.due_at)}, no answer. The question stays open.
+                        Due {monthDay(open.due_at, zone)}, no answer. The question stays open.
                       </span>
                     ) : open.answer?.at ? (
-                      <span>Answered {formatDateTime(open.answer.at)}</span>
+                      <span>Answered {formatDateTime(open.answer.at, zone)}</span>
                     ) : open.due_at ? (
-                      <span>Due {formatDateTime(open.due_at)}</span>
+                      <span>Due {formatDateTime(open.due_at, zone)}</span>
                     ) : (
                       <span>No due date yet. The clock starts at dispatch approval.</span>
                     )}
@@ -418,7 +420,7 @@ export function SmeQuestions({
                   </p>
                   {open.alternate && !open.answer && (isOverdue(open, now) || awayNow(open, now)) && (
                     <p className="text-table text-muted-foreground">
-                      {awayNow(open, now) ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`)}. ` : "No answer yet. "}
+                      {awayNow(open, now) ? `${open.person!.name} is away until ${monthDay(`${open.person!.away_until!}T12:00:00Z`, zone)}. ` : "No answer yet. "}
                       {open.alternate.role === "backup" ? "Their backup" : "The subject owner"} is <span className="text-foreground">{open.alternate.name}</span>
                       {[open.alternate.phone, open.alternate.email].filter(Boolean).length ? `, ${[open.alternate.phone, open.alternate.email].filter(Boolean).join(", ")}` : ""}.
                     </p>
@@ -451,7 +453,7 @@ export function SmeQuestions({
                       <p className="flex flex-wrap items-center gap-2 text-table">
                         <GovernanceChip family="neutral" icon="user-check" label="Dispatch approved" by={actorName(open.dispatch.by, names)} />
                         <span className="text-muted-foreground">
-                          {formatDateTime(open.dispatch.at)}.{emailOn ? "" : " You send it from your own email."}
+                          {formatDateTime(open.dispatch.at, zone)}.{emailOn ? "" : " You send it from your own email."}
                         </span>
                       </p>
                       {made?.id === open.id ? (
@@ -497,7 +499,7 @@ export function SmeQuestions({
                         <p className="text-reading whitespace-pre-wrap text-pretty">{open.answer.text}</p>
                         <p className="text-meta text-muted-foreground">
                           Recorded by {actorName(open.answer.by, names)}
-                          {open.answer.at ? `, ${formatDateTime(open.answer.at)}` : ""}
+                          {open.answer.at ? `, ${formatDateTime(open.answer.at, zone)}` : ""}
                         </p>
                         {open.answer.note && (
                           <p className={cn("text-table text-pretty", open.answer.note.tone === "contradicts" ? "text-gov-contradicts" : "text-gov-unverified")}>{open.answer.note.text}</p>

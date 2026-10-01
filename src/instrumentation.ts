@@ -25,8 +25,8 @@ export async function register() {
   // D-136: the CRM sync, every five minutes once a person has run the first one.
   if (process.env.CRM_SYNC !== "off") void scheduleCrmSync(getDb);
   // D-143: the portal watch, each morning once a person has run the first one. Checks every half
-  // hour and runs once a day, after 10:00 UTC. Imported here, inside the Node-only branch, so the
-  // edge build never traces the database.
+  // hour and runs once a day, after 6 a.m. on the team's clock (D-164). Imported here, inside the
+  // Node-only branch, so the edge build never traces the database.
   if (process.env.PORTAL_WATCH !== "off") {
     const [{ tickPortalWatch }, { gateway }] = await Promise.all([import("@/lib/portals/watch"), import("@/lib/ai-gateway/index")]);
     const tick = () => void tickPortalWatch(getDb(), gateway);

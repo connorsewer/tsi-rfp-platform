@@ -3,6 +3,8 @@ export const PREF_COOKIES = {
   rail: "tsi_rail",
   density: "tsi_density",
   evidenceWidth: "tsi_ev_width",
+  /** D-164. The time zone picked in this browser while sign-in is off. */
+  zone: "tsi_zone",
 } as const;
 
 export type Density = "comfortable" | "compact";

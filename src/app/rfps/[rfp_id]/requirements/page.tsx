@@ -3,12 +3,14 @@ import { getDb } from "@/lib/domain/db";
 import { requirementsView } from "@/lib/extract/requirements-view";
 import { me } from "@/lib/shell/me";
 import { addArtifactAction, addRequirementAction, editRequirementAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Requirements · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/package.md Requirements (WO-UI-23): the table, the Gates filter and the gate sheet. */
 export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp_id]/requirements">) {
+  await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
   return (

@@ -7,6 +7,7 @@ import { getDb } from "@/lib/domain/db";
 import { signInOn } from "@/lib/shell/actor";
 import { currentMe } from "@/lib/shell/me";
 import { firstAdminAction, signInAction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sign in · TSI RFX", robots: { index: false, follow: false } };
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Sign in · TSI RFX", robots: { index
  * first super admin instead. With sign-in off there is nothing to do here.
  */
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
+  await showViewerTimes();
   const next = (await searchParams).next;
   const to = typeof next === "string" ? next : null;
   if (!signInOn() || (await currentMe())) redirect(safeNext(to));

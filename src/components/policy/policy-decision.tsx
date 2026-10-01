@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { monthDay } from "@/lib/format/date";
 import type { PolicyViewRow } from "@/lib/policy/policy-view";
 import type { PolicyEditor } from "@/lib/policy/values";
+import { useZone } from "@/components/shell/zone";
 
 /**
  * D-090. Under an open policy row, for a super admin: approve the value as it is, or change it
@@ -31,6 +32,7 @@ const label = (k: string) => {
 const CHOICE_LABEL: Record<string, string> = { flag: "Flag", reject: "Reject" };
 
 export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: PolicyActs }) {
+  const zone = useZone();
   const router = useRouter();
   const [pending, start] = useTransition();
   const [editing, setEditing] = useState(false);
@@ -128,7 +130,7 @@ export function PolicyDecision({ row, acts }: { row: PolicyViewRow; acts: Policy
       {row.approved ? (
         <p className="text-meta text-muted-foreground">
           Approved by {row.approved.by}
-          {row.approved.at && `, ${monthDay(row.approved.at)}`}.{row.approved.note && ` ${row.approved.note}`}
+          {row.approved.at && `, ${monthDay(row.approved.at, zone)}`}.{row.approved.note && ` ${row.approved.note}`}
         </p>
       ) : (
         <Button size="xs" variant="outline" disabled={pending} onClick={() => run(() => acts.approve(row.path, null))}>

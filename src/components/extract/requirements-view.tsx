@@ -28,6 +28,7 @@ import { LibraryCoverage, LibraryMark, LibraryDetail } from "./library-coverage"
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { AddArtifact, RemoveRequirement, RequirementDialog } from "./requirement-edit";
+import { useZone } from "@/components/shell/zone";
 
 const VIEWS = ["all", "gates", "artifacts"] as const;
 
@@ -353,6 +354,7 @@ function Detail({
   edit?: EditActs;
   onClose: () => void;
 }) {
+  const zone = useZone();
   const g = row.gate;
   const meta = [label(row.kind), label(row.mandatory), label(row.response), row.character_limit ? `${row.character_limit.toLocaleString()} character limit` : null, row.slot ? `Answer slot ${row.slot}` : null, row.parent_label ? `Part of ${row.parent_label}` : null].filter(Boolean);
   return (
@@ -400,7 +402,7 @@ function Detail({
             {g.decided_by && (
               <p className="border-l-2 border-border pl-3 text-table">
                 <b className={cn("font-semibold", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}
-                {g.decided_at ? `, ${formatDateTime(g.decided_at)}` : ""}
+                {g.decided_at ? `, ${formatDateTime(g.decided_at, zone)}` : ""}
                 {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
               </p>
             )}

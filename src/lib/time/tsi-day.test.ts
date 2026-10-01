@@ -9,12 +9,12 @@ import { doneToday } from "@/lib/today/acts";
 import { daysLeft, startOfDayIn } from "./zone";
 
 /**
- * N4. Every day the app reasons about is TSI's, so the answers can't move with the server's zone.
- * Each check runs with the process in UTC, Tokyo and Eastern and must print the same thing.
- * 11:30 PM Eastern on Sep 24 is already Sep 25 in UTC and mid-morning Sep 25 in Tokyo.
+ * N4. Every day the app reasons about is the team's (Central by default, D-164), so the answers can't
+ * move with the server's zone. Each check runs with the process in UTC, Tokyo and Eastern and must
+ * print the same thing. 11:30 PM Central on Sep 24 is already Sep 25 in UTC and Eastern.
  */
-const LATE = new Date("2026-09-25T03:30:00.000Z"); // 11:30 PM EDT, Thu Sep 24
-const AFTER_MIDNIGHT = new Date("2026-09-25T04:30:00.000Z"); // 12:30 AM EDT, Fri Sep 25
+const LATE = new Date("2026-09-25T04:30:00.000Z"); // 11:30 PM CDT, Thu Sep 24
+const AFTER_MIDNIGHT = new Date("2026-09-25T05:30:00.000Z"); // 12:30 AM CDT, Fri Sep 25
 const SERVER_ZONES = ["UTC", "Asia/Tokyo", "America/New_York"];
 
 const saved = process.env.TZ;
@@ -39,20 +39,21 @@ describe("TSI's day, whatever the server's zone (N4)", () => {
 
   it("starts the day and names it on TSI's clock", () => {
     for (const r of inEveryZone(() => ({ start: startOfDayIn(LATE).toISOString(), next: startOfDayIn(LATE, undefined, 1).toISOString(), day: monthDay(LATE.toISOString()) }))) {
-      expect(r).toEqual({ start: "2026-09-24T04:00:00.000Z", next: "2026-09-25T04:00:00.000Z", day: "Sep 24" });
+      expect(r).toEqual({ start: "2026-09-24T05:00:00.000Z", next: "2026-09-25T05:00:00.000Z", day: "Sep 24" });
     }
   });
 
   it("counts days left in whole TSI days: today 0, tomorrow 1, yesterday -1", () => {
-    const endOf = (day: string) => new Date(`${day}T03:59:00.000Z`); // 11:59 PM EDT the day before
+    const endOf = (day: string) => new Date(`${day}T04:59:00.000Z`); // 11:59 PM CDT the day before
     for (const r of inEveryZone(() => ({
       today: daysLeft(endOf("2026-09-25"), LATE),
       tomorrow: daysLeft(endOf("2026-09-26"), LATE),
       yesterday: daysLeft(endOf("2026-09-24"), LATE),
-      // A deadline read as a string, as the RFP header, Today and the portfolio read one.
+      // A deadline read as a string, as the RFP header, Today and the portfolio read one. A deadline
+      // naming no zone counts on TSI's Eastern clock (D-053), where it is already Sep 25.
       label: dueInLabel("2026-09-25T13:00:00.000Z", LATE),
     }))) {
-      expect(r).toEqual({ today: 0, tomorrow: 1, yesterday: -1, label: "Due in 1 day" });
+      expect(r).toEqual({ today: 0, tomorrow: 1, yesterday: -1, label: "Due today" });
     }
   });
 
@@ -69,18 +70,20 @@ describe("TSI's day, whatever the server's zone (N4)", () => {
       const rfp = db.insert(rfp_opportunities).values({ rfp_name: "SGI", issuer_name: "SGI" }).returning().get();
       const q = db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, domain: "security", subject: "MFA", body: "Is MFA enforced?", status: "awaiting_response", due_at: "2026-09-20T16:00:00.000Z" }).returning().get();
       db.insert(people).values({ name: "Away Through Thursday", away_until: "2026-09-24" }).run();
-      // At 11:30 PM Eastern, Thursday is still today: it may be picked, and it isn't overdue yet.
-      const moved = setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "2026-09-24", actor_id: "nikki.parker", now: LATE });
-      vi.useFakeTimers({ now: LATE, toFake: ["Date"] });
+      // At 10:30 PM Central, Thursday is still today: it may be picked, and it isn't overdue yet. A
+      // picked day still ends at 11:59 PM Eastern (D-164), so it reads as the same day on every US clock.
+      const EVENING = new Date("2026-09-25T03:30:00.000Z");
+      const moved = setQuestionDue(db, { sme_question_id: q.sme_question_id, due: "2026-09-24", actor_id: "nikki.parker", now: EVENING });
+      vi.useFakeTimers({ now: EVENING, toFake: ["Date"] });
       const [late] = smeView(db, rfp.rfp_id);
       vi.setSystemTime(AFTER_MIDNIGHT);
       const [next] = smeView(db, rfp.rfp_id);
       vi.useRealTimers();
       return {
         moved: moved.ok,
-        overdueLate: isOverdue(late, LATE),
+        overdueLate: isOverdue(late, EVENING),
         overdueAfterMidnight: isOverdue(next, AFTER_MIDNIGHT),
-        // Away through Thursday means not offered until Friday on TSI's clock.
+        // Away through Thursday means not offered until Friday on the team's clock.
         offeredLate: late.candidates?.length ?? 0,
         offeredAfterMidnight: next.candidates?.length ?? 0,
       };

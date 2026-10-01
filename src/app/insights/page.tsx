@@ -7,6 +7,7 @@ import { getDb } from "@/lib/domain/db";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { libraryInsights } from "@/lib/insights/library";
 import { teamInsights } from "@/lib/insights/team";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Insights · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ type ViewKey = (typeof VIEWS)[number]["key"];
 
 /** Insights: three read-only views over the records the app already keeps. */
 export default async function InsightsPage({ searchParams }: PageProps<"/insights">) {
+  await showViewerTimes();
   const raw = (await searchParams).view;
   const view = VIEWS.find((v) => v.key === raw) ?? VIEWS[0];
   const db = getDb();

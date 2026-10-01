@@ -6,6 +6,7 @@ import { reviewPacketFor } from "@/lib/review/review-packet";
 import { RECHECK_ASK, packetEntries, packetEntryPath, type PacketEntry } from "@/lib/library/recheck-packets";
 import { Frame, Notice } from "./frame";
 import { ReviewEntry } from "./entry-view";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 // The token is the credential: keep it out of search indexes and out of Referer headers.
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: "Review request · TSI", description:
  * `/r/<packet>?entry=<i>` opens entry i with the way back to the list and on to the next (D-125).
  */
 export default async function ReviewLinkPage({ params, searchParams }: PageProps<"/r/[token]">) {
+  await showViewerTimes();
   const { token } = await params;
   const { entry } = await searchParams;
   const db = getDb();

@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { project_milestones, rfp_opportunities, tasks } from "@/lib/domain/schema";
 import { plannedDate as dayOf, plannedDay } from "@/lib/format/date";
-import { TSI_ZONE, dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
+import { teamZone, dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { emit } from "./context";
 import type { MilestoneRow, TaskRow } from "./plan";
 import { MILESTONE_STATUS_CHOICES, canRemoveTask, type MilestoneStatusChoice } from "./task-status";
@@ -78,7 +78,7 @@ export function addTask(
   if (!due_at) return { ok: false, error: "Pick a due date." };
   const late = pastDeadline(db, input.rfp_id, due_at);
   if (late) return { ok: false, error: late };
-  const today = planDay(dayInZone(input.now ?? new Date(), TSI_ZONE))!;
+  const today = planDay(dayInZone(input.now ?? new Date(), teamZone()))!;
   const task = db
     .insert(tasks)
     .values({ rfp_id: input.rfp_id, task_type: HAND_TASK_TYPE, title, start_at: today < due_at ? today : due_at, due_at })

@@ -8,12 +8,14 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { extractionRefusal, latestExtractionJob } from "@/lib/extract/run";
 import { me } from "@/lib/shell/me";
 import { confirmExtractedField, startExtraction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Fields · TSI RFX" };
 export const dynamic = "force-dynamic";
 
 /** docs/ui/pages/package.md Fields (WO-UI-23). */
 export default async function FieldsPage({ params }: PageProps<"/rfps/[rfp_id]/extraction">) {
+  await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();

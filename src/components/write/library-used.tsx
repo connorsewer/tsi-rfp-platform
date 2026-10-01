@@ -31,6 +31,7 @@ import type { SendForReviewResult } from "@/app/rfps/[rfp_id]/drafting/library/a
 import { APPROVED_TRUST, OUT_OF_CIRCULATION, needsReview, type LibraryUsedRow } from "@/lib/draft/library-used-rows";
 import { cn } from "@/lib/utils";
 import { Recorder } from "@/components/shell/signed-in";
+import { useZone } from "@/components/shell/zone";
 
 const trustWord = (t: string) => encode("trust", t).label;
 
@@ -292,6 +293,7 @@ export function LibraryUsedView({
   send: (rfp_id: string, input: { content_item_ids: string[]; reviewer_person_id: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
   sendOwners: (rfp_id: string, input: { content_item_ids: string[]; fallback_person_id?: string; due_at?: string; note: string }) => Promise<SendForReviewResult>;
 }) {
+  const zone = useZone();
   const [p, setP] = useQueryStates({ trust: parseAsString, topic: parseAsString, q: parseAsString, ev: parseAsString }, { history: "replace" });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [cursor, setCursor] = useState<string | null>(null);
@@ -491,7 +493,7 @@ export function LibraryUsedView({
                   )}
                   {r.review && (
                     <span className="mt-0.5 block">
-                      <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at)}` : "Review requested"}</StatePill>
+                      <StatePill>{r.review.due_at ? `Review requested, due ${monthDay(r.review.due_at, zone)}` : "Review requested"}</StatePill>
                     </span>
                   )}
                 </TableCell>
@@ -511,7 +513,7 @@ export function LibraryUsedView({
                 )}
                 {anyReviewed && (
                   <TableCell top hide="5xl" className={cn("tabular-nums", !r.last_reviewed_at && "text-tertiary")}>
-                    {r.last_reviewed_at ? formatDateTime(r.last_reviewed_at) : "Never"}
+                    {r.last_reviewed_at ? formatDateTime(r.last_reviewed_at, zone) : "Never"}
                   </TableCell>
                 )}
               </TableRow>

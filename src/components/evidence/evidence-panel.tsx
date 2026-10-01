@@ -18,8 +18,8 @@ import { CopyAnswerButton } from "@/components/library/copy-answer";
 import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
-import { TSI_ZONE } from "@/lib/time/zone";
 import { Spinner } from "@/components/ui/spinner";
+import { useZone } from "@/components/shell/zone";
 
 const cache = new Map<string, Evidence>();
 // Bumped by clearEvidenceCache so an open panel refetches after a write.
@@ -127,6 +127,7 @@ const lobText = (lob: string[]) => (lob.length === 0 ? "Not tagged" : lob.length
 const list = (ns: number[]) => (ns.length <= 1 ? ns.join("") : `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}`);
 
 function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: string) => void }) {
+  const zone = useZone();
   switch (data.kind) {
     case "missing":
       return <p className="p-4 text-body text-muted-foreground">{data.message}</p>;
@@ -188,7 +189,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
           <Facts
             rows={[
               ["Actor", data.event.actor_type === "user" ? data.actor : <span key="a" className="font-mono text-meta">{data.actor}</span>],
-              ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: TSI_ZONE })],
+              ["When", new Date(data.event.event_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone })],
               ...(data.event.previous_state || data.event.new_state ? ([["State", `${data.event.previous_state ? label(data.event.previous_state) : "None"} → ${label(data.event.new_state)}`]] as Array<[string, React.ReactNode]>) : []),
               ["Type", <span key="t" className="font-mono text-meta">{data.event.event_type}</span>],
             ]}
@@ -226,6 +227,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
 }
 
 function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) {
+  const zone = useZone();
   if (!run) return <p className="text-body text-muted-foreground">No AI run recorded for this version.</p>;
   return (
     <Facts
@@ -237,7 +239,7 @@ function RunFacts({ run }: { run: NonNullable<ItemEvidence["answer"]>["run"] }) 
         ["Cost", run.cost_usd === null ? "Not priced" : <span key="c" className="tabular-nums">{usd(run.cost_usd, 4)}</span>],
         ["Time", <span key="l" className="tabular-nums">{(run.latency_ms / 1000).toFixed(1)} s</span>],
         ["Status", label(run.status)],
-        ["When", new Date(run.generated_at).toLocaleString("en-US")],
+        ["When", new Date(run.generated_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone })],
         ["Prompt", <span key="p" className="font-mono text-meta break-all">{run.prompt_hash.slice(0, 16)}</span>],
       ]}
     />
@@ -248,6 +250,7 @@ const TEXT_LINK = "rounded-xs text-link underline decoration-link/40 underline-o
 
 /** AI plan phase 2. One run from Activity: what ran, on what, how it ended, and what people did with it after. */
 function RunCard({ data }: { data: RunEvidence }) {
+  const zone = useZone();
   const { detail: d, run } = data;
   return (
     <div className="flex flex-col gap-4 p-4">
@@ -275,7 +278,7 @@ function RunCard({ data }: { data: RunEvidence }) {
           ["Tier", d.tier],
           ["Cost", run.cost_usd === null ? "Not priced" : <span key="c" className="tabular-nums">{usd(run.cost_usd, 4)}</span>],
           ["Time", <span key="l" className="tabular-nums">{(run.latency_ms / 1000).toFixed(1)} s</span>],
-          ["When", monthDayTime(run.generated_at)],
+          ["When", monthDayTime(run.generated_at, zone)],
         ]}
       />
       {d.on.length > 0 && (
@@ -290,7 +293,7 @@ function RunCard({ data }: { data: RunEvidence }) {
                   <span className="min-w-0 truncate">
                     {a.what} <span className="text-muted-foreground">· {a.who}</span>
                   </span>
-                  <span className="text-muted-foreground tabular-nums">{monthDayTime(a.at)}</span>
+                  <span className="text-muted-foreground tabular-nums">{monthDayTime(a.at, zone)}</span>
                 </li>
               ))}
               {d.after_more > 0 && <li className="text-muted-foreground">and {d.after_more} more</li>}

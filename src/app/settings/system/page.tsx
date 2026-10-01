@@ -40,6 +40,7 @@ import { EmailForm } from "./email-form";
 import { people } from "@/lib/domain/schema";
 import { emailSetting, emailState } from "@/lib/email/setting";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const pctOr = (x: number | null) => (x === null ? "–" : pct(x));
@@ -64,6 +65,7 @@ const KEY_ENV_VAR: Record<string, string> = {
  * only the exceptions called out (a ceiling from .env, a ceiling reached, no ceiling).
  */
 export default async function SystemSettingsPage() {
+  await showViewerTimes();
   const db = getDb();
   const [tiers, view] = await Promise.all([getTiers(db), settingsView(db)]);
   const defaults = Object.fromEntries(AI_PROVIDER.map((p) => [p, Object.fromEntries(MODEL_TIER.map((t) => [t, defaultModelFor(p, t) ?? ""]))])) as Record<AiProvider, Record<ModelTier, string>>;

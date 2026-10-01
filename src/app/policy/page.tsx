@@ -8,6 +8,7 @@ import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { eq } from "drizzle-orm";
 import { approvePolicyAction, changePolicyAction, resetPolicyAction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Policy · TSI RFX" };
 // The table reads its filters from the URL.
@@ -18,6 +19,7 @@ export const dynamic = "force-dynamic";
  * super admin approves or changes it here (D-090).
  */
 export default async function PolicyPage() {
+  await showViewerTimes();
   const db = getDb();
   const roster = new Map(
     db

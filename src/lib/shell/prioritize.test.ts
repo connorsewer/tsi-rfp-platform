@@ -133,9 +133,9 @@ describe("handoffCard", () => {
     expect(card.text.split("\n")).toHaveLength(4);
   });
 
-  it("falls back to TSI's clock when the deadline zone is a label it cannot convert", () => {
+  it("falls back to the team's clock when the deadline zone is a label it cannot convert", () => {
     const card = handoffCard(subject({ submission_timezone: "Eastern-ish" }), NOW);
-    expect(card.where).toMatch(/E[DS]T, given as Eastern-ish/);
+    expect(card.where).toMatch(/C[DS]T, given as Eastern-ish/);
   });
 
   it("reads a buyer's zone label as the zone it names", () => {

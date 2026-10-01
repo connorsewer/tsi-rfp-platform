@@ -4,6 +4,7 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { getDb } from "@/lib/domain/db";
 import { comparePair, type Comparison } from "@/lib/library/compare";
 import { resolvePairAction } from "../../actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ function relationWords(c: Comparison): string {
 
 /** D-072 (audit L-04). */
 export default async function ComparePage({ params }: PageProps<"/content/[id]/compare/[other]">) {
+  await showViewerTimes();
   const { id, other } = await params;
   const c = comparePair(getDb(), id, other);
   if (!c) notFound();
