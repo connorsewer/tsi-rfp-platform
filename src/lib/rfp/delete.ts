@@ -54,8 +54,8 @@ function rfpTables(db: Db): string[] {
   return ordered;
 }
 
-/** Kept on purpose: the spend ledger. */
-const KEEP = ["ai_runs"];
+/** Kept on purpose: the spend ledger, and what TSI sent (D-152), which came from a download, not the RFP; it is only unlinked. */
+const KEEP = ["ai_runs", "shipped_answers"];
 
 const COUNTED: Array<{ table: string; one: string; many: string }> = [
   { table: "package_items", one: "package file", many: "package files" },
@@ -126,6 +126,7 @@ export function deleteRfp(
     t.run(sql`delete from document_import_changes where document_import_id in (select document_import_id from document_imports where rfp_id = ${id})`);
     for (const table of tables) t.run(sql`delete from ${sql.identifier(table)} where rfp_id = ${id}`);
     tx.update(intake_events).set({ converted_rfp_id: null }).where(eq(intake_events.converted_rfp_id, id)).run();
+    t.run(sql`update shipped_answers set rfp_id = null where rfp_id = ${id}`);
     tx.delete(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).run();
     tx.insert(workflow_events)
       .values({

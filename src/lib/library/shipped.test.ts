@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { deleteRfp } from "@/lib/rfp/delete";
+import { deleteContentItem } from "./delete";
+import { importShipped, matchBid, matchKind, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
+
+const LICENSES =
+  "TSI maintains collection agency licenses and registrations in every state that requires them, tracked by a dedicated licensing team that renews each one before it lapses and reports status to compliance every month.";
+const SECURITY =
+  "Client data is encrypted at rest and in transit, access is granted by role and reviewed every quarter, and the security team monitors the environment around the clock with alerts routed to an on call analyst.";
+
+function entry(db: Db, title: string, body: string, updated = "2026-03-01") {
+  return db
+    .insert(S.content_items)
+    .values({ title, content_type: "atomic_answer", content_text_or_reference: body, content_hash: `h-${title}`, origin: "responsive_export", origin_ref: `R-${title}`, metadata: { responsive_updated: updated } })
+    .returning()
+    .get();
+}
+
+function piece(bid: string, answer: string, extra: Partial<ShippedPiece> = {}): ShippedPiece {
+  return { bid_key: `Government/${bid}`, buyer: bid, entity: "TSI", line_of_business: null, shipped_on: "2026-08-01", kind: "question", question: `Q for ${bid}`, section: "", answer, file: `${bid}/Final/TSI Response.docx`, ordinal: 1, ...extra };
+}
+
+describe("an entry's true-as-of date", () => {
+  it("reads the export's date, but never past the day Responsive stopped being edited", () => {
+    expect(trueAsOf({ created_at: "2026-09-24T00:00:00Z", metadata: { responsive_updated: "2026-03-14T10:00:00" } }, null)).toBe("2026-03-14");
+    expect(trueAsOf({ created_at: "2026-09-24T00:00:00Z", metadata: { responsive_updated: "2026-08-20" } }, null)).toBe(RESPONSIVE_FROZEN_ON);
+  });
+  it("takes a later edit in the app, and falls back to when the entry was made", () => {
+    expect(trueAsOf({ created_at: "2026-09-24T00:00:00Z", metadata: { responsive_updated: "2026-03-14" } }, "2026-09-28T12:00:00Z")).toBe("2026-09-28");
+    expect(trueAsOf({ created_at: "2026-09-24T00:00:00Z", metadata: {} }, null)).toBe("2026-09-24");
+  });
+});
+
+describe("matching a piece to the Library", () => {
+  it("finds the entry sharing the most wording", () => {
+    const index = new WordingIndex([
+      { content_item_id: "lic", text: LICENSES },
+      { content_item_id: "sec", text: SECURITY },
+    ]);
+    expect(index.best(LICENSES)).toEqual({ content_item_id: "lic", share: 1 });
+    const reworded = "Every state that needs it: TSI maintains collection agency licenses and registrations in every state that requires them, with renewals handled by our licensing staff.";
+    const m = index.best(reworded)!;
+    expect(m.content_item_id).toBe("lic");
+    expect(m.share).toBeGreaterThan(0.3);
+    expect(m.share).toBeLessThan(0.8);
+    expect(index.best("Nothing in common with any answer at all here today.")).toBeNull();
+  });
+  it("calls a rewording newer only when it was sent after the entry was written", () => {
+    expect(matchKind(0.9, "2026-08-01", "2026-03-01")).toBe("same");
+    expect(matchKind(0.5, "2026-08-01", "2026-03-01")).toBe("newer");
+    expect(matchKind(0.5, "2026-02-01", "2026-03-01")).toBe("older");
+    expect(matchKind(0.1, "2026-08-01", "2026-03-01")).toBe("new");
+  });
+});
+
+describe("importing shipped pieces (D-152)", () => {
+  it("matches bids to the CRM's record and pieces to entries, counts evidence, and reruns in place", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    const won = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "won_closed", submission_deadline: "2026-07-20" }).returning().get();
+    db.insert(S.outcome_records).values({ rfp_id: won.rfp_id, final_outcome: "won" }).run();
+    // A record for the same buyer two years earlier is a different bid.
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Old", issuer_name: "City of Springfield", lifecycle_state: "lost_closed", submission_deadline: "2024-07-20" }).run();
+
+    const pieces = [
+      piece("City of Springfield", LICENSES),
+      piece("Springfield Water", LICENSES, { shipped_on: "2026-05-01" }),
+      piece("Springfield Water", "TSI will meet with Springfield Water every Tuesday to review the inventory, the escalations and the next week's plan."),
+    ];
+    const r = importShipped(db, pieces);
+    expect(r).toMatchObject({ added: 3, bids: 2, bids_matched: 1, by_match: { same: 2, newer: 0, older: 0, new: 1 } });
+    expect(matchBid(db, "City of Springfield", "2026-08-01")).toBe(won.rfp_id);
+
+    const ev = shippedEvidence(db).get(lic.content_item_id);
+    expect(ev).toEqual({ bids: 2, won: 1, last_shipped: "2026-08-01" });
+    // The entry itself is untouched.
+    expect(db.select().from(S.content_items).all()[0].content_text_or_reference).toBe(LICENSES);
+
+    const again = importShipped(db, pieces);
+    expect(again).toMatchObject({ added: 0, updated: 3 });
+    expect(db.select().from(S.workflow_events).all().filter((e) => e.event_type === "content.shipped_imported")).toHaveLength(2);
+  });
+
+  it("keeps what was sent when its entry is deleted, and stops counting it", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    importShipped(db, [piece("City of Springfield", LICENSES)]);
+    expect(deleteContentItem(db, { content_item_id: lic.content_item_id, confirm: "delete", actor_id: "nikki.parker" }, null).ok).toBe(true);
+    const rows = db.select().from(S.shipped_answers).all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ content_item_id: null, match: null });
+    expect(shippedEvidence(db).size).toBe(0);
+  });
+
+  it("keeps what was sent when its bid's RFP is deleted, unlinked", () => {
+    const db = openDb(":memory:");
+    entry(db, "Licenses", LICENSES);
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Collections", issuer_name: "City of Springfield", lifecycle_state: "won_closed", submission_deadline: "2026-07-20" }).returning().get();
+    importShipped(db, [piece("City of Springfield", LICENSES)]);
+    expect(db.select().from(S.shipped_answers).all()[0].rfp_id).toBe(rfp.rfp_id);
+    expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: "nikki.parker" }, null)).toMatchObject({ ok: true });
+    expect(db.select().from(S.shipped_answers).all()).toMatchObject([{ rfp_id: null }]);
+  });
+});

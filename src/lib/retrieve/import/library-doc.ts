@@ -614,7 +614,7 @@ const isMetadataTable = (child: BodyChild) => child.kind === "tbl" && child.rows
  * Answer text for one paragraph: list items keep their number or bullet so lists still read as
  * lists. Each image becomes `[image N]`, numbered through `images`, which collects the ids for the record.
  */
-function paragraphText(child: Extract<BodyChild, { kind: "p" }>, images: string[]): string | null {
+export function paragraphText(child: Extract<BodyChild, { kind: "p" }>, images: string[]): string | null {
   const text = child.text.trim();
   const marks = child.images.map((id) => `[image ${images.push(id)}]`).join(" ");
   if (!text) return marks || (child.image ? "[image]" : null);
@@ -625,7 +625,7 @@ function paragraphText(child: Extract<BodyChild, { kind: "p" }>, images: string[
 }
 
 /** A table's rows, one line each, with each cell's `[image]` numbered in order. */
-function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, images: string[]): string {
+export function tableAnswerText(child: Extract<BodyChild, { kind: "tbl" }>, images: string[]): string {
   const ids = [...(child.images ?? [])];
   const rows = child.cells ?? child.rows.map((r) => r.map((c) => cellLine([c])));
   return tableText(rows).replace(/\[image\]/g, () => {
