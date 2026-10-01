@@ -6,6 +6,7 @@ import { expandQuery, expansionText } from "./expand";
 import { appMeaningSearch } from "./embeddings";
 import { searchContent, type SearchHit, type SearchOptions } from "./search";
 import { rawClient } from "./fts";
+import { rareSearch } from "./rare";
 
 /**
  * D-080. The candidates Jev reads, pooled from more than one way of finding them. The word search
@@ -25,7 +26,7 @@ export const ONE_CLIENT_DEMOTION = 5;
 /** Reciprocal rank fusion constant (Cormack et al. 2009). Only orders the pool when Jev can't read. */
 const RRF_K = 60;
 
-export type CandidateArm = "words" | "expanded" | "meaning";
+export type CandidateArm = "words" | "expanded" | "meaning" | "rare";
 
 export interface PoolHit extends SearchHit {
   /** Which ways of finding returned it, with its 1-based place in each. */
@@ -47,7 +48,12 @@ export interface PoolInput {
   depth?: number;
   pool?: number;
   signals?: Map<string, OutcomeSignal>;
+  /** D-153: also pool the exact-phrase search for the question's rare terms (rare.ts). Defaults to RARE_TERMS=on. */
+  rare?: boolean;
 }
+
+/** D-153: the rare-term search joins the pool only when asked, until the retrieval test says it helps. */
+export const rareTermsOn = () => process.env.RARE_TERMS === "on";
 
 /** Pure pooling over already-found lists; the unit tests and the retrieval test call this directly. */
 export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {
@@ -99,6 +105,14 @@ export function poolCandidates(db: Db, input: PoolInput): PoolHit[] {
     const rows = missing.length ? meaningRows(db, missing) : new Map<string, SearchHit>();
     add("meaning", meaningIds, (id) => known.get(id) ?? rows.get(id));
   }
+  if (input.rare ?? rareTermsOn()) {
+    const rareIds = rareSearch(db, input.question, input.filters, depth);
+    const known = new Map([...byId.values()].map((h) => [h.content_item_id, h as SearchHit] as const));
+    for (const h of [...words, ...expanded]) if (!known.has(h.content_item_id)) known.set(h.content_item_id, h);
+    const missing = rareIds.filter((id) => !known.has(id));
+    const rows = missing.length ? meaningRows(db, missing) : new Map<string, SearchHit>();
+    add("rare", rareIds, (id) => known.get(id) ?? rows.get(id));
+  }
   add("words", words.map((h) => h.content_item_id), hitIn(words));
   return [...byId.values()]
     .sort((a, b) => (score.get(b.content_item_id) ?? 0) - (score.get(a.content_item_id) ?? 0))
@@ -116,6 +130,8 @@ export interface FindInput {
   signals?: Map<string, OutcomeSignal>;
   /** False skips the expansion call (the library's type-ahead never expands). */
   expand?: boolean;
+  /** D-153: pool the rare-term search too (defaults to RARE_TERMS=on). */
+  rare?: boolean;
 }
 
 export interface FindDeps {
@@ -134,7 +150,7 @@ export async function findCandidates(db: Db, deps: FindDeps, input: FindInput): 
     input.expand === false ? Promise.resolve([] as string[]) : expandQuery(db, deps.gateway, input.question, { rfp_id: input.rfp_id, correlation_id: input.correlation_id }),
     meaningSearch ? meaningSearch(input.question, input.filters, depth).catch(() => [] as string[]) : Promise.resolve([] as string[]),
   ]);
-  return poolCandidates(db, { question: input.question, filters: input.filters, expansion, meaning, depth, pool: input.pool, signals: input.signals });
+  return poolCandidates(db, { question: input.question, filters: input.filters, expansion, meaning, depth, pool: input.pool, signals: input.signals, rare: input.rare });
 }
 
 /** Of these ids, the entries the tagging pass marked as about one client, on their current text (as search.ts reads it). */
