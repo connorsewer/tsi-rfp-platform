@@ -77,7 +77,7 @@ src/app/         routes: today, rfps/[rfp_id]/*, intake, content (Library), insi
 
 ## Provider usage (plan §8b, amended by D-011)
 
-OpenAI is the working provider for build, test, rehearsal and the demo while the Anthropic key has no credit; the tiers in Settings follow `AI_DEFAULT_PROVIDER`. The gateway refuses OpenAI calls past the ceiling in `.env` (`OPENAI_SPEND_CEILING_USD`, $10; the overnight kickoff allows raising it to $40 with a DECISIONS entry, never beyond without Connor). Bulk work (library import, dedup) never calls a model. Self-checks that spend money say so and cap themselves.
+OpenAI is the working provider for build, test, rehearsal and the demo while the Anthropic key has no credit; the tiers in Settings follow `AI_DEFAULT_PROVIDER`. The gateway refuses OpenAI calls past the ceiling in `.env` (`OPENAI_SPEND_CEILING_USD`, $10; the overnight kickoff allows raising it to $40 with a DECISIONS entry, never beyond without Connor). The ceiling is a weekly allowance: spend counts from Monday 00:00 on TSI's clock (D-158). Bulk work (library import, dedup) never calls a model. Self-checks that spend money say so and cap themselves.
 
 ## Keys
 

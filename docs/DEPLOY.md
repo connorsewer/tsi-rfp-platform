@@ -27,7 +27,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `railway.json`, `/api/health` | Railway waits for `/api/health` (it opens the database, running migrations) before it sends traffic to a new deploy; a failing deploy is marked failed (D-107). |
 | `scripts/pack-hosted-data.ts` | On the laptop: packs a consistent copy of the db plus `data/packages` and `data/intake` into `data/hosted-data.tar.gz`. In the copy the spend window starts now, so laptop spend doesn't count against the hosted ceiling. |
 
-The spend ceiling works the same as on the laptop: the gateway refuses OpenAI calls once the hosted db's `ai_runs` total passes `OPENAI_SPEND_CEILING_USD`. The hosted db only sees hosted spend.
+The spend ceiling works the same as on the laptop: the gateway refuses OpenAI calls once the hosted db's `ai_runs` total for the week passes `OPENAI_SPEND_CEILING_USD`. The week starts Monday 00:00 on TSI's clock, or when the last restored pack was made if that is later (D-158). The hosted db only sees hosted spend.
 
 ## Railway setup (about 15 minutes, Connor)
 
