@@ -118,7 +118,7 @@ describe("reviewQueue", () => {
     const db = seed();
     const q = reviewQueue(db);
     expect(titles(q.rows)).toEqual(["Sent back", "Heavy", "Busy"]);
-    expect(q.counts).toEqual({ all: 3, returned: 1, first: 2 });
+    expect(q.counts).toEqual({ all: 3, returned: 1, first: 2, sent: 0 });
     expect(titles(reviewQueue(db, "first").rows)).toEqual(["Heavy", "Busy"]);
   });
 

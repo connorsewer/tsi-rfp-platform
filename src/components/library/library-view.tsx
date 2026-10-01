@@ -357,10 +357,18 @@ export function LibraryView({ rows, health, origins, roster, nowIso, initialSear
             <>
               {newEntry}
               {/* LI-04: with the preview open the header narrows; the labels fold to icons rather than the buttons dropping a row. */}
-              <a href={exportHref} download title="Export CSV" className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
-                <FileOutput aria-hidden className="size-3.5" />
-                <span className="@max-3xl:sr-only">Export CSV</span>
-              </a>
+              <DropdownMenu>
+                <DropdownMenuTrigger title="Export" className={buttonVariants({ variant: "ghost", className: "@max-xl:hidden" })}>
+                  <FileOutput aria-hidden className="size-3.5" />
+                  <span className="@max-3xl:sr-only">Export</span>
+                  <ChevronDown aria-hidden className="text-muted-foreground" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem render={<a href={exportHref} download />}>CSV, this view</DropdownMenuItem>
+                  {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
+                  <DropdownMenuItem render={<a href="/content/export/markdown" download />}>Markdown, whole library</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           }
         />
