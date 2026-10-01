@@ -3,6 +3,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { deleteRfp } from "@/lib/rfp/delete";
 import { deleteContentItem } from "./delete";
+import { decideCandidate, libraryInbox } from "./inbox";
 import { importShipped, matchBid, matchKind, RESPONSIVE_FROZEN_ON, shippedEvidence, trueAsOf, WordingIndex, type ShippedPiece } from "./shipped";
 
 const LICENSES =
@@ -102,5 +103,44 @@ describe("importing shipped pieces (D-152)", () => {
     expect(db.select().from(S.shipped_answers).all()[0].rfp_id).toBe(rfp.rfp_id);
     expect(deleteRfp(db, { rfp_id: rfp.rfp_id, confirm: "delete", actor_id: "nikki.parker" }, null)).toMatchObject({ ok: true });
     expect(db.select().from(S.shipped_answers).all()).toMatchObject([{ rfp_id: null }]);
+  });
+});
+
+describe("shipped rewordings in the Inbox (D-156)", () => {
+  const REWORDED = "TSI maintains collection agency licenses and registrations in every state that requires them, and our licensing staff renew each one at least sixty days before it lapses.";
+
+  it("offers the latest rewording sent after the entry was last true, as its next version", () => {
+    const db = openDb(":memory:");
+    const lic = entry(db, "Licenses", LICENSES);
+    importShipped(db, [
+      piece("Springfield Water", REWORDED, { shipped_on: "2026-05-01" }),
+      piece("Shelbyville", REWORDED + " Status goes to compliance monthly.", { shipped_on: "2026-08-01" }),
+      // Sent before the entry was written: older, never offered.
+      piece("Ogdenville", REWORDED, { shipped_on: "2026-01-15" }),
+    ]);
+    const open = libraryInbox(db).open.filter((c) => c.source === "shipped_answer");
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({ kind: "revise", rfp_id: null, rfp_name: "Shelbyville", at: "2026-08-01", match: { content_item_id: lic.content_item_id } });
+    expect(open[0].parts?.some((p) => p.kind === "add")).toBe(true);
+
+    const r = decideCandidate(db, { candidate_id: open[0].id, decision: { as: "update" }, actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true });
+    // The entry is now newer than every bid, so nothing else is offered for it.
+    expect(libraryInbox(db).open.filter((c) => c.source === "shipped_answer")).toHaveLength(0);
+  });
+
+  it("drops a rewording once it is dismissed, and never offers a retired entry's", () => {
+    const db = openDb(":memory:");
+    entry(db, "Licenses", LICENSES);
+    importShipped(db, [piece("Shelbyville", REWORDED)]);
+    const [c] = libraryInbox(db).open.filter((x) => x.source === "shipped_answer");
+    expect(decideCandidate(db, { candidate_id: c.id, decision: { as: "dismiss", note: "Written for this client only" }, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    expect(libraryInbox(db).open.filter((x) => x.source === "shipped_answer")).toHaveLength(0);
+
+    const db2 = openDb(":memory:");
+    entry(db2, "Licenses", LICENSES);
+    importShipped(db2, [piece("Shelbyville", REWORDED)]);
+    db2.update(S.content_items).set({ trust_status: "archived" }).run();
+    expect(libraryInbox(db2).open.filter((x) => x.source === "shipped_answer")).toHaveLength(0);
   });
 });
