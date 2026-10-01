@@ -43,6 +43,7 @@ import { RESTRICTED_OPTIONS, restrictedOf } from "@/lib/library/restricted";
 import { content_items } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { outcomeSignals, type OutcomeSignal } from "@/lib/outcomes/outcomes";
+import { shippedEvidence, type ShippedEvidence } from "@/lib/library/shipped";
 import { AddDocument } from "@/components/library/add-document";
 import { addDocument } from "../actions";
 import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
@@ -76,6 +77,12 @@ function outcomeFact(s: OutcomeSignal): string | null {
   return parts.length ? parts.join(", ") : null;
 }
 
+/** D-156: the bids it went out in (D-152), e.g. "Sent in 6 bids, 2 won, last Aug 2026". */
+function shippedFact(e: ShippedEvidence): string {
+  const last = e.last_shipped ? new Date(e.last_shipped).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : null;
+  return [`Sent in ${e.bids} ${e.bids === 1 ? "bid" : "bids"}`, e.won ? `${e.won} won` : null, last ? `last ${last}` : null].filter(Boolean).join(", ");
+}
+
 /** P5: what the entry has none of yet, said once under the answer instead of three empty tabs. */
 function emptyLine(sources: number, usage: number, reviews: number): string | null {
   const none = [!sources && "sources", !reviews && "trust decisions"].filter(Boolean) as string[];
@@ -91,6 +98,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const detail = loadContentDetail(db, id);
   if (!detail) notFound();
   const outcomes = outcomeSignals(db).get(id);
+  const shipped = shippedEvidence(db).get(id);
   const { item, ledger, sources, usage, roster } = detail;
   const decided = item.trust_status !== "imported_unreviewed" && item.approver_id;
   const history = versionLines(db, item, roster);
@@ -117,6 +125,7 @@ export default async function ContentDetailPage({ params }: PageProps<"/content/
   const facts = [
     item.owner_id ? `Owned by ${actorName(item.owner_id, roster)}` : "No owner yet",
     outcomes ? outcomeFact(outcomes) : null,
+    shipped ? shippedFact(shipped) : null,
     item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}` : null,
   ].filter(Boolean);
 

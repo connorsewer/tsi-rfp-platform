@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
@@ -23,6 +23,7 @@ import { factEditCount } from "@/lib/facts/edits";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { lastAppEdits, trueAsOf } from "./shipped";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -33,9 +34,11 @@ import { isRetired } from "@/lib/domain/trust-sets";
  * dismissing writes `content.candidate_dismissed`, so the inbox is derived from what exists
  * and needs no table. Nothing here raises trust: a new entry starts unreviewed, and new words
  * on an approved entry send it back to review, the same as any edit.
+ * D-156: a third source is a shipped proposal's rewording of an entry, sent after the entry was
+ * last true (D-152), offered as that entry's next version.
  */
 
-export type CandidateSource = "approved_answer" | "sme_answer";
+export type CandidateSource = "approved_answer" | "sme_answer" | "shipped_answer";
 
 export interface InboxMatch {
   content_item_id: string;
@@ -53,10 +56,12 @@ export interface InboxMatch {
 }
 
 export interface InboxCandidate {
-  /** `response_item:<id>` or `sme_question:<id>`. */
+  /** `response_item:<id>`, `sme_question:<id>` or `shipped_answer:<id>`. */
   id: string;
   source: CandidateSource;
-  rfp_id: string;
+  /** A shipped proposal's bid has an RFP only when the CRM's record of it was found. */
+  rfp_id: string | null;
+  /** For a shipped proposal, the buyer it went to. */
   rfp_name: string;
   requirement_id: string | null;
   label: string | null;
@@ -215,6 +220,51 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
     }));
 }
 
+/**
+ * D-156. Shipped proposals that reworded an entry after it was last true: one per entry, the
+ * latest bid's words. The entry's date is worked out now, so an edit since the import (or
+ * taking these words) drops it. Once a person decides an entry's latest rewording, older bids'
+ * words for it aren't offered; a later bid's are.
+ */
+function shippedRewordings(db: Db, decided: Set<string>): Array<{ raw: Raw; match: InboxMatch }> {
+  const rows = db
+    .select({ s: shipped_answers, e: content_items })
+    .from(shipped_answers)
+    .innerJoin(content_items, eq(content_items.content_item_id, shipped_answers.content_item_id))
+    .where(eq(shipped_answers.match, "newer"))
+    .all();
+  if (!rows.length) return [];
+  const edits = lastAppEdits(db, [...new Set(rows.map((r) => r.e.content_item_id))]);
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) {
+    if (r.e.content_type === "attachment" || isRetired(r.e.trust_status)) continue;
+    if (r.s.shipped_on <= trueAsOf(r.e, edits.get(r.e.content_item_id) ?? null)) continue;
+    const prev = latest.get(r.e.content_item_id);
+    if (!prev || r.s.shipped_on > prev.s.shipped_on || (r.s.shipped_on === prev.s.shipped_on && (r.s.match_score ?? 0) > (prev.s.match_score ?? 0))) latest.set(r.e.content_item_id, r);
+  }
+  return [...latest.values()]
+    .filter(({ s }) => !decided.has(`shipped_answer:${s.shipped_answer_id}`))
+    .map(({ s, e }) => ({
+      raw: {
+        id: `shipped_answer:${s.shipped_answer_id}`,
+        source: "shipped_answer" as const,
+        rfp_id: s.rfp_id,
+        rfp_name: s.buyer,
+        requirement_id: null,
+        label: s.section || null,
+        question: s.question,
+        text: s.answer_text,
+        by: null,
+        at: s.shipped_on,
+        lob: s.line_of_business ?? e.line_of_business_tags[0] ?? "OTHER",
+        cited: [],
+        issuer: s.buyer,
+        stored: [],
+      },
+      match: { content_item_id: e.content_item_id, title: e.title, body: e.content_text_or_reference, version: e.version, trust_status: e.trust_status, similarity: s.match_score ?? 0 },
+    }));
+}
+
 /** The closest usable entry: the answer's own sources first, then what the question finds. */
 function closestNow(db: Db, raw: Raw, signals: Map<string, OutcomeSignal>): InboxMatch | null {
   const ids = new Set(raw.cited);
@@ -293,6 +343,9 @@ function diffParts(from: string, to: string): DiffPart[] {
   return diffWords(from, to).map((p) => ({ kind: p.added ? "add" : p.removed ? "del" : "same", text: p.value }));
 }
 
+/** A raw candidate's shown fields. */
+const pick = ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob }: Raw) => ({ id, source, rfp_id, rfp_name, requirement_id, label, question, text, by, at, lob });
+
 /** Everything waiting for a decision, newest first. */
 export function libraryInbox(db: Db): Inbox {
   const decided = decidedIds(db);
@@ -314,23 +367,25 @@ export function libraryInbox(db: Db): Inbox {
     const revise = match !== null && match.similarity >= JUDGE_BAND_MIN && (match.same == null || match.same >= policy.library.fold_accept.value);
     if (match?.same === null) unread++;
     open.push({
-      id: raw.id,
-      source: raw.source,
-      rfp_id: raw.rfp_id,
-      rfp_name: raw.rfp_name,
-      requirement_id: raw.requirement_id,
-      label: raw.label,
-      question: raw.question,
-      text: raw.text,
-      by: raw.by,
-      at: raw.at,
-      lob: raw.lob,
+      ...pick(raw),
       kind: revise ? "revise" : "create",
       match: match && match.similarity >= JUDGE_BAND_MIN ? match : null,
       parts: revise ? diffParts(match.body, raw.text) : null,
       names_client: issuerNamedIn(raw.issuer, raw.text),
       domains: domainTagsFor("", `${raw.question} ${raw.text}`),
       flags: openClaimFlags(raw.text, raw.stored, certifications),
+    });
+  }
+  for (const { raw, match } of shippedRewordings(db, decided)) {
+    if (qualityFlags(raw.text).length) continue;
+    open.push({
+      ...pick(raw),
+      kind: "revise",
+      match,
+      parts: diffParts(match.body, raw.text),
+      names_client: issuerNamedIn(raw.issuer, raw.text),
+      domains: domainTagsFor("", `${raw.question} ${raw.text}`),
+      flags: openClaimFlags(raw.text, [], certifications),
     });
   }
   open.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "") || a.question.localeCompare(b.question));
@@ -407,7 +462,12 @@ export function decideCandidate(
   const c = libraryInbox(db).open.find((x) => x.id === input.candidate_id);
   if (!c) return { ok: false, message: "That answer was already decided, or it is no longer approved." };
   const [type, source_id] = c.id.split(":");
-  const from = c.source === "approved_answer" ? `the approved answer to ${c.label} in ${c.rfp_name}` : `${c.by ?? "an expert"}'s answer for ${c.rfp_name}`;
+  const from =
+    c.source === "approved_answer"
+      ? `the approved answer to ${c.label} in ${c.rfp_name}`
+      : c.source === "shipped_answer"
+        ? `the proposal sent to ${c.rfp_name} (${c.at})`
+        : `${c.by ?? "an expert"}'s answer for ${c.rfp_name}`;
 
   if (input.decision.as === "dismiss") {
     db.insert(workflow_events)
@@ -459,7 +519,7 @@ export function decideCandidate(
     line_of_business_tags: c.lob && c.lob !== "OTHER" ? [c.lob] : [],
     actor_id: input.actor_id,
     note: `From ${from}.`,
-    origin: c.source === "approved_answer" ? "rfp_answer" : "sme_answer",
+    origin: c.source === "approved_answer" ? "rfp_answer" : c.source === "shipped_answer" ? "shipped_proposal" : "sme_answer",
     origin_ref: source_id,
     candidate: c.id,
   });

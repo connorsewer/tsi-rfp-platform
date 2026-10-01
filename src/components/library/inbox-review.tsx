@@ -26,6 +26,8 @@ function TrustChip({ status }: { status: string }) {
 }
 
 const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : null);
+/** A shipped proposal's date is inferred from its files, so it reads to the month. */
+const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; onDone: (id: string) => void }) {
   const router = useRouter();
@@ -58,18 +60,27 @@ function Candidate({ c, decide, onDone }: { c: InboxCandidate; decide: Decide; o
   const from =
     c.source === "approved_answer"
       ? `Approved${c.by ? ` by ${c.by}` : ""}${c.at ? ` ${shortDate(c.at)}` : ""}`
-      : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
-  const where = c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
+      : c.source === "shipped_answer"
+        ? `Sent to ${c.rfp_name}${c.at ? ` ${monthYear(c.at)}` : ""}`
+        : `Answered by ${c.by ?? "an expert"}${c.at ? ` ${shortDate(c.at)}` : ""}`;
+  const where = !c.rfp_id ? null : c.requirement_id ? `/rfps/${c.rfp_id}/drafting?requirement=${c.requirement_id}` : `/rfps/${c.rfp_id}`;
 
   return (
     <li data-candidate={c.id} tabIndex={-1} className="flex flex-col gap-2 border-t border-border py-4 outline-none first:border-t-0 focus-visible:focus-ring">
       <div className="flex flex-col gap-0.5">
         <p className="text-table font-semibold text-pretty">{c.question}</p>
         <p className="text-meta text-muted-foreground">
-          {from} ·{" "}
-          <Link href={where} className="hover:underline focus-visible:focus-ring">
-            {c.label ?? "Open the question"}
-          </Link>
+          {from}
+          {where ? (
+            <>
+              {" · "}
+              <Link href={where} className="hover:underline focus-visible:focus-ring">
+                {c.label ?? "Open the question"}
+              </Link>
+            </>
+          ) : c.label ? (
+            ` · ${c.label}`
+          ) : null}
         </p>
       </div>
 
@@ -253,12 +264,14 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
     if (leaving?.contains(document.activeElement)) focusNeighbour(rows, leaving, document.querySelector<HTMLElement>("main h1"));
     setGone((g) => new Set(g).add(id));
   };
-  const byRfp = new Map<string, { rfp_id: string; rfp_name: string; items: InboxCandidate[] }>();
+  // D-156: rewordings from shipped proposals sit together, since each comes from a different bid.
+  const byRfp = new Map<string, { key: string; rfp_id: string | null; rfp_name: string; items: InboxCandidate[] }>();
   for (const c of candidates) {
     if (gone.has(c.id)) continue;
-    const g = byRfp.get(c.rfp_id) ?? { rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] };
+    const key = c.source === "shipped_answer" ? "shipped" : (c.rfp_id ?? c.id);
+    const g = byRfp.get(key) ?? (c.source === "shipped_answer" ? { key, rfp_id: null, rfp_name: "Reworded in proposals TSI sent", items: [] } : { key, rfp_id: c.rfp_id, rfp_name: c.rfp_name, items: [] });
     g.items.push(c);
-    byRfp.set(c.rfp_id, g);
+    byRfp.set(key, g);
   }
   const groups = [...byRfp.values()];
   return (
@@ -269,11 +282,15 @@ export function InboxReview({ candidates, decide }: { candidates: InboxCandidate
           { key: "create", title: "New answers", items: g.items.filter((c) => c.kind === "create") },
         ].filter((p) => p.items.length);
         return (
-          <section key={g.rfp_id} aria-labelledby={`rfp-${g.rfp_id}`} className="flex flex-col gap-2">
-            <h2 id={`rfp-${g.rfp_id}`} className="text-table font-semibold">
-              <Link href={`/rfps/${g.rfp_id}`} className="hover:underline focus-visible:focus-ring">
-                {g.rfp_name}
-              </Link>{" "}
+          <section key={g.key} aria-labelledby={`rfp-${g.key}`} className="flex flex-col gap-2">
+            <h2 id={`rfp-${g.key}`} className="text-table font-semibold">
+              {g.rfp_id ? (
+                <Link href={`/rfps/${g.rfp_id}`} className="hover:underline focus-visible:focus-ring">
+                  {g.rfp_name}
+                </Link>
+              ) : (
+                g.rfp_name
+              )}{" "}
               <span className="font-normal text-muted-foreground tabular-nums">{g.items.length}</span>
             </h2>
             {parts.map((p) => (
