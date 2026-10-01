@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { sessionPerson, type Me, type Role } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
@@ -8,14 +8,19 @@ import { adminGateOn, isAdmin } from "./admin-gate";
 import { openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
+import { hasSiteAccess } from "./site-gate";
 
 /**
  * D-089. The person behind this request, for pages, acts and routes. Server only. With sign-in
- * off it is the demo actor, as before; with it on, the session cookie's person (src/proxy.ts has
- * already turned away a request without one). Once per request.
+ * off it is the demo actor, as before; with it on, the session cookie's person. Once per request.
+ *
+ * Deny by default (D-157): nobody without credentials is anybody. A server action runs under
+ * whatever path it is posted to, so one the shell bundles can be posted to an open path (/r/,
+ * /welcome/, /sign-in) that the proxy lets through without the site password. Every gate below
+ * starts here, so with sign-in off the request itself must carry the site password too.
  */
 export const currentMe = cache(async (): Promise<Me | null> => {
-  if (!signInOn()) return demoMe();
+  if (!signInOn()) return hasSiteAccess((await headers()).get("authorization")) ? demoMe() : null;
   return sessionPerson(getDb(), (await cookies()).get(SESSION_COOKIE)?.value);
 });
 
@@ -88,9 +93,9 @@ export async function writer(): Promise<Gate> {
 
 /** Super-admin edits (People, roles, RFP details, closing, policy values, bid revisions). */
 export async function superAdmin(): Promise<Gate> {
-  if (!signInOn()) return (await isAdmin()) ? { ok: true, me: demoMe() } : refuse("Only a super admin can make this change.", true);
   const m = await currentMe();
   if (!m) return refuse("Sign in again to make this change.");
+  if (!signInOn()) return (await isAdmin()) ? { ok: true, me: m } : refuse("Only a super admin can make this change.", true);
   if (m.role !== "super_admin") return refuse("Only a super admin can make this change.");
   return { ok: true, me: m };
 }
