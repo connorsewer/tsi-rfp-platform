@@ -24,6 +24,7 @@ import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ const Suggested = () => <SuggestedTag className="ml-1.5" />;
  * it; the detail reads the system's suggestion, then records a person's outcome.
  */
 export default async function IntakeDetailPage({ params, searchParams }: PageProps<"/intake/[intake_event_id]">) {
+  await showViewerTimes();
   const signed = await me();
   const { intake_event_id } = await params;
   const tab = ((await searchParams) as Record<string, string | undefined>).tab ?? "source";

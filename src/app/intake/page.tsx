@@ -12,6 +12,7 @@ import { configuredMailboxSource } from "@/lib/intake/mailbox/sources";
 import { seedIntakeQueue } from "@/lib/intake/seed";
 import { checkMailbox, importEmailFiles } from "./actions";
 import { isDemoMode } from "@/lib/shell/demo";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Intake · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export const dynamic = "force-dynamic";
  * who routed it. The classifier suggests; a person records every outcome.
  */
 export default async function IntakePage() {
+  await showViewerTimes();
   const db = getDb();
   // On the laptop demo the queue seeds itself once, so it never opens on a blank page. Idempotent.
   // Never on a hosted copy: sample mail must not land among TSI's real intake (audit T-09).

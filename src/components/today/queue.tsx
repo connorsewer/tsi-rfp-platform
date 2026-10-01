@@ -9,7 +9,7 @@ import { ACT_GROUPS, PRIORITIES, PRIORITY_LABEL, type Act, type DoneAct } from "
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/tsi/avatar";
 import { ACT_ICON } from "./act-parts";
-import { TSI_ZONE } from "@/lib/time/zone";
+import { shownZone } from "@/lib/time/request-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { HideWhileHeld } from "@/components/shell/undo";
 
@@ -106,7 +106,7 @@ export function QueueItem({ act, href, selected }: { act: Act; href: string; sel
               Running
             </span>
           ) : (
-            <span className={cn(act.dueNow && "font-semibold text-foreground")} title={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: TSI_ZONE }) : undefined}>
+            <span className={cn(act.dueNow && "font-semibold text-foreground")} title={act.dueAt ? new Date(act.dueAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: shownZone() }) : undefined}>
               {act.dueText}
             </span>
           )}

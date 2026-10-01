@@ -15,12 +15,13 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { IntakeListRow } from "@/lib/intake/intake-view";
 import { outcomeLabel } from "@/lib/intake/outcomes";
-import { readInstant, TSI_ZONE } from "@/lib/time/zone";
+import { readInstant } from "@/lib/time/zone";
+import { useZone } from "@/components/shell/zone";
 import { cn } from "@/lib/utils";
 import { ClassificationChip, DuplicateFlag } from "./chips";
 
 // TSI's clock, the same one the detail page shows (D-052), not the browser's.
-const day = (iso: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TSI_ZONE }) ?? iso;
+const day = (iso: string, zone: string) => readInstant(iso)?.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone }) ?? iso;
 
 function State({ r }: { r: IntakeListRow }) {
   if (r.converted)
@@ -44,6 +45,7 @@ const SHOW = ["open", "all"] as const;
  * All one click away; in All the open ones stay above the decided ones. Newest first within each.
  */
 export function IntakeList({ rows, selectedId, compact = false }: { rows: IntakeListRow[]; selectedId?: string; compact?: boolean }) {
+  const zone = useZone();
   const router = useRouter();
   const [q, setQ] = useState("");
   const [show, setShow] = useQueryState("show", parseAsStringLiteral(SHOW).withDefault("open"));
@@ -148,7 +150,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
                   <span className="flex items-center gap-1.5">
                     {r.mine && <span aria-label="Needs a person" className="size-1.5 shrink-0 rounded-full bg-activity" />}
                     <span className={cn("min-w-0 flex-1 truncate", r.mine && "font-semibold")}>{r.subject}</span>
-                    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received)}</span>
+                    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{day(r.received, zone)}</span>
                   </span>
                   <span className="truncate text-meta text-muted-foreground">
                     {r.sender ?? label(r.channel)} · {r.converted ? "Converted" : r.review_outcome ? (r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome)) : r.failed ? "Not read" : r.classification === "unclassified" ? "Not read yet" : label(r.classification)}
@@ -201,7 +203,7 @@ export function IntakeList({ rows, selectedId, compact = false }: { rows: Intake
           {shown.map((r) => (
             <TableRow key={r.id} data-row={r.id} selected={r.id === cursor} onOpen={() => router.push(href(r.id))}>
               <TableCell top className="text-muted-foreground tabular-nums">
-                {day(r.received)}
+                {day(r.received, zone)}
               </TableCell>
               <TableRowHead top className="max-w-0">
                 <Link href={href(r.id)} className={cn("flex min-w-0 items-center gap-1.5 rounded-xs outline-none hover:underline focus-visible:focus-ring", r.mine && "font-semibold")}>

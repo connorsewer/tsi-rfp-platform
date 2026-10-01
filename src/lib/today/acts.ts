@@ -1,6 +1,6 @@
 import { count } from "@/lib/format/count";
 import { monthDay, weekdayMonthDay } from "@/lib/format/date";
-import { daysLeft, startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
+import { daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
@@ -172,13 +172,13 @@ const DAY = 86_400_000;
 // ------------------------------------------------------------------ dates
 
 // Every day here is TSI's (D-053), so the queue reads the same whatever zone the server runs in.
-const startOfDay = (d: Date): Date => startOfDayIn(d, TSI_ZONE);
+const startOfDay = (d: Date): Date => startOfDayIn(d, teamZone());
 const shortDate = monthDay;
 const weekdayDate = weekdayMonthDay;
 
 function groupFor(dueAt: string | null, now: Date): ActGroup {
   if (!dueAt) return "anytime";
-  const days = daysLeft(new Date(dueAt), now, TSI_ZONE);
+  const days = daysLeft(new Date(dueAt), now, teamZone());
   if (days === null) return "anytime";
   // Audit SH-17: overdue work is its own group, above today's.
   if (days < 0) return "overdue";
@@ -196,7 +196,7 @@ function matchDue(asked: string, ...deadlines: Array<string | null>): string {
 function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean } {
   if (dueLabel) return { dueText: dueLabel, dueNow: false };
   if (!dueAt) return { dueText: "No deadline", dueNow: false };
-  const days = daysLeft(new Date(dueAt), now, TSI_ZONE);
+  const days = daysLeft(new Date(dueAt), now, teamZone());
   if (days === null) return { dueText: weekdayDate(dueAt), dueNow: false };
   if (days < 0) return { dueText: "Overdue", dueNow: true };
   if (days === 0) return { dueText: "Today", dueNow: true };
@@ -334,7 +334,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
-      const when = next ? (new Date(next.planned_at).getTime() < startOfDayIn(now, TSI_ZONE, 1).getTime() ? "today" : shortDate(next.planned_at)) : null;
+      const when = next ? (new Date(next.planned_at).getTime() < startOfDayIn(now, teamZone(), 1).getTime() ? "today" : shortDate(next.planned_at)) : null;
       drafts.push({
         ...base,
         id: `assign_owner:${rfp.rfp_id}`,
@@ -1308,7 +1308,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
 /** Acts the actor recorded since midnight, newest first, from the append-only event log. */
 export function doneToday(db: Db, actorId: string, now: Date = new Date()): DoneAct[] {
   const since = startOfDay(now).toISOString();
-  const until = startOfDayIn(now, TSI_ZONE, 1).toISOString();
+  const until = startOfDayIn(now, teamZone(), 1).toISOString();
   const events = db
     .select()
     .from(workflow_events)

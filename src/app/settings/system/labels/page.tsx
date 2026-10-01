@@ -7,6 +7,7 @@ import { LabelPair } from "@/components/evals/label-pair";
 import { getDb } from "@/lib/domain/db";
 import { lastLabeled, labelProgress, nextPair } from "@/lib/evals/label-store";
 import { labelPairAction, undoLabelAction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Label pairs · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
  * check reads it against. One key labels it and the next one shows. The page never says what the
  * check read, so each label is the person's own.
  */
-export default function LabelPairsPage() {
+export default async function LabelPairsPage() {
+  await showViewerTimes();
   const db = getDb();
   const progress = labelProgress(db);
   const pair = nextPair(db);

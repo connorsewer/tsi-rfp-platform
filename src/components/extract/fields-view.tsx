@@ -18,6 +18,7 @@ import type { ExtractActionResult } from "@/app/rfps/[rfp_id]/extraction/actions
 import type { FieldView } from "@/lib/extract/fields-view";
 import { cn } from "@/lib/utils";
 import { ConfirmForm } from "./confirm-form";
+import { useZone } from "@/components/shell/zone";
 
 function StatusChip({ f }: { f: FieldView }) {
   const e = encode("extracted_field", f.status);
@@ -32,9 +33,9 @@ function StatusChip({ f }: { f: FieldView }) {
 }
 
 /** The value as it reads; a date-time a source gave with its offset reads as a date with that offset. */
-const shown = (f: FieldView) => {
+const shown = (f: FieldView, zone: string) => {
   const v = f.confirmed ?? f.normalized ?? f.extracted;
-  return v && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v) ? formatDeadlineTime(v, null, v) : v;
+  return v && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v) ? formatDeadlineTime(v, null, v, zone) : v;
 };
 
 /** package.md Fields. One row per field; the open row docks its citations and the confirm form under the table. */
@@ -55,6 +56,7 @@ export function FieldsView({
   /** Run extraction and its status, drawn on the server. */
   toolbar: React.ReactNode;
 }) {
+  const zone = useZone();
   const fields = [...given].sort((a, b) => (ORDER[a.status] ?? 2) - (ORDER[b.status] ?? 2));
   const [p, setP] = useQueryStates({ field: parseAsString, ev: parseAsString }, { history: "replace" });
   const [cursor, setCursor] = useState<string | null>(p.field);
@@ -142,7 +144,7 @@ export function FieldsView({
           <TableBody>
             {listed.map((f, i) => {
               const on = f.id === active;
-              const value = shown(f);
+              const value = shown(f, zone);
               const firstMissing = f.status === "missing" && listed[i - 1]?.status !== "missing";
               return (
                 <Fragment key={f.id}>
@@ -240,7 +242,7 @@ export function FieldsView({
                       <span className="text-muted-foreground">
                         {" "}
                         by {open.confirmed_by}
-                        {open.confirmed_at ? `, ${formatDateTime(open.confirmed_at)}` : ""}
+                        {open.confirmed_at ? `, ${formatDateTime(open.confirmed_at, zone)}` : ""}
                       </span>
                     </dd>
                   </>
@@ -262,7 +264,7 @@ export function FieldsView({
                   </Button>
                 </div>
               ) : (
-                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={shown(open) ?? ""} actorId={actorId} confirm={confirm} keys />
+                <ConfirmForm key={open.id} rfpId={rfpId} fieldId={open.id} name={open.name} fieldName={fieldLabel(open.name)} suggested={shown(open, zone) ?? ""} actorId={actorId} confirm={confirm} keys />
               )}
             </div>
           </div>

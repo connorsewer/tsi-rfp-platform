@@ -14,6 +14,7 @@ import { seaoSource } from "./sources/seao";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSourceId } from "./types";
 import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 
 /**
  * D-143. The portal watch: once a day, read each public portal, keep the notices that match a
@@ -31,8 +32,8 @@ export const MAX_PER_RUN = 25;
 /** The first run looks back this far; later runs read from the last run, a day of overlap included. */
 export const FIRST_LOOK_BACK_DAYS = 3;
 export const MAX_LOOK_BACK_DAYS = 7;
-/** The daily run goes at or after this hour UTC (6 a.m. Eastern in summer, 5 a.m. in winter), before Nikki's morning. */
-export const RUN_AT_UTC_HOUR = 10;
+/** The daily run goes at or after this time on the team's clock (D-164), before Nikki's morning. */
+export const RUN_AT = "06:00";
 
 const DAY = 86_400_000;
 
@@ -99,7 +100,8 @@ export function readSince(db: Db, now: Date): Date {
 /** Whether the daily run is due: started, past the morning hour, and not yet run since it. */
 export function watchDue(db: Db, now: Date): boolean {
   if (!portalWatchStarted(db)) return false;
-  const mark = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), RUN_AT_UTC_HOUR));
+  const zone = teamZone();
+  const mark = zonedWallToUtc(dayInZone(now, zone), RUN_AT, zone);
   if (now < mark) return false;
   const last = lastPortalWatch(db);
   return !last || Date.parse(last.at) < mark.getTime();

@@ -5,7 +5,7 @@ import type { RfpLifecycleState, WorkflowEventType } from "@/lib/domain/enums";
 import { domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
-import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
+import { dayInZone, teamZone } from "@/lib/time/zone";
 
 /**
  * D-022. The SME directory as the subject-area-first list reads it: subject area, then
@@ -40,7 +40,7 @@ type OwnerRow = typeof domain_owners.$inferSelect;
 type PersonRow = typeof people.$inferSelect;
 
 /** The day on TSI's clock, the same one the expert-question list and due dates use. */
-const isoDay = (d: Date) => dayInZone(d, TSI_ZONE);
+const isoDay = (d: Date) => dayInZone(d, teamZone());
 
 /** Away through `away_until`, inclusive. */
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;

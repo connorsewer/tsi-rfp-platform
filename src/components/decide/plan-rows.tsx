@@ -35,6 +35,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS } from "@/lib/decide/task-status";
 import { plannedDate, plannedDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
+import { useZone } from "@/components/shell/zone";
 
 /**
  * AE-2 (admin-editing gaps 4 and 9). The plan's rows, editable where they sit: a row menu opens
@@ -106,14 +107,15 @@ export function TaskRow({
   edit: (task_id: string, title: string, due: string) => Promise<DecideActionResult>;
   remove: (task_id: string) => Promise<DecideActionResult>;
 }) {
+  const zone = useZone();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(task.title);
-  const [due, setDue] = useState(plannedDate(task.due_at));
+  const [due, setDue] = useState(plannedDate(task.due_at, zone));
   const [asking, setAsking] = useState(false);
   const { pending, save } = useSave();
   const open = () => {
     setTitle(task.title);
-    setDue(plannedDate(task.due_at));
+    setDue(plannedDate(task.due_at, zone));
     setEditing(true);
   };
   const cancel = () => setEditing(false);
@@ -150,7 +152,7 @@ export function TaskRow({
       )}
       {cells.middle}
       {/* While the row is edited its date is in the form, under the name. */}
-      <TableCell className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at)}</TableCell>
+      <TableCell className="whitespace-nowrap">{editing ? null : plannedDay(task.due_at, zone)}</TableCell>
       {cells.after}
       <TableCell className="w-9 py-0 text-right">
         {canEdit && !editing && (
@@ -264,15 +266,16 @@ export function MilestoneRow({
   edit: (milestone_id: string, title: string, date: string) => Promise<DecideActionResult>;
   setStatus: (milestone_id: string, status: string) => Promise<DecideActionResult>;
 }) {
+  const zone = useZone();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(m.title);
-  const [date, setDate] = useState(plannedDate(m.planned_at));
+  const [date, setDate] = useState(plannedDate(m.planned_at, zone));
   const { pending, save } = useSave();
   const formId = useId();
 
   const open = () => {
     setTitle(m.title);
-    setDate(plannedDate(m.planned_at));
+    setDate(plannedDate(m.planned_at, zone));
     setEditing(true);
   };
   const rowRef = useEscToCancel<HTMLLIElement>(editing, () => setEditing(false));
@@ -285,7 +288,7 @@ export function MilestoneRow({
       {editing && !m.source_deadline ? (
         <input type="date" form={formId} aria-label="Milestone date" value={date} max={lastDay ?? undefined} onChange={(e) => setDate(e.target.value)} className={cn(DATE, "-my-1 font-normal")} />
       ) : (
-        <span className="tabular-nums text-muted-foreground">{plannedDay(m.planned_at)}</span>
+        <span className="tabular-nums text-muted-foreground">{plannedDay(m.planned_at, zone)}</span>
       )}
       {editing ? (
         <form

@@ -28,6 +28,9 @@ import { signOutAction } from "./sign-in/actions";
 import { shellState } from "@/lib/shell/state";
 import { NONCE_HEADER } from "@/lib/shell/csp";
 import { isStagingCopy } from "@/lib/shell/site-env";
+import { ZoneProvider } from "@/components/shell/zone";
+import { viewerZone } from "@/lib/shell/viewer-zone";
+import { teamZone } from "@/lib/time/zone";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
@@ -57,12 +60,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const review = isReviewPath(path);
   // Sign-in pages stand alone too: nobody is signed in yet (D-089).
   if (review || isSignInPath(path)) {
+    getDb(); // the team's zone is read when the database opens (D-164)
     return (
       <html lang="en" className={`${geist.variable} ${geistMono.variable} antialiased`} suppressHydrationWarning>
         {theme}
         <body className="min-h-full bg-background">
           <KeymapProvider>
-            <main id="main">{children}</main>
+            {/* An outside reviewer sees the team's times (D-164). */}
+            <ZoneProvider zone={teamZone()} team={teamZone()}>
+              <main id="main">{children}</main>
+            </ZoneProvider>
           </KeymapProvider>
           <Toaster />
         </body>
@@ -86,6 +93,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <KeymapProvider>
+          <ZoneProvider zone={await viewerZone()} team={teamZone()}>
           <UndoProvider>
             <NuqsAdapter>
               <PolicyProvider values={clientPolicy()}>
@@ -110,6 +118,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </PolicyProvider>
             </NuqsAdapter>
           </UndoProvider>
+          </ZoneProvider>
         </KeymapProvider>
         <AdminPrompt />
         <LeaveConfirmHost />

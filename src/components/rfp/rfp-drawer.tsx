@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import type { RfpBrief } from "@/lib/rfp/brief";
 import { SPRING } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
+import { useZone } from "@/components/shell/zone";
 
 function Section({ title, href, more, children }: { title: string; href?: string; more?: string; children: React.ReactNode }) {
   return (
@@ -37,6 +38,7 @@ function Section({ title, href, more, children }: { title: string; href?: string
  * full views one click away. `?rfp=1` opens it, so any page can link here.
  */
 export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) {
+  const zone = useZone();
   const [param, setParam] = useQueryState("rfp");
   const open = param === "1";
   const root = `/rfps/${rfpId}`;
@@ -140,7 +142,7 @@ export function RfpDrawer({ rfpId, brief }: { rfpId: string; brief: RfpBrief }) 
             {(() => {
               const q = brief.qa;
               const parts = [q.drafts && `${q.drafts} to send`, q.sent && `${q.sent} waiting on the buyer`, q.answered && `${q.answered} answered`].filter(Boolean);
-              const due = q.questions_deadline ? `Questions are due ${weekdayMonthDay(q.questions_deadline)}.` : null;
+              const due = q.questions_deadline ? `Questions are due ${weekdayMonthDay(q.questions_deadline, zone)}.` : null;
               return <p className="text-table">{parts.length ? <>{parts.join(" · ")}{due && <span className="text-muted-foreground"> · {due}</span>}</> : <span className="text-muted-foreground">None asked yet.{due && ` ${due}`}</span>}</p>;
             })()}
           </Section>

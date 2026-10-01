@@ -7,6 +7,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Suggested owners · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic";
  * D-042. Entries with no owner, grouped by the expert the subject-area map names for their topic
  * and line of business. A person assigns each group; an entry can also be assigned on its own page.
  */
-export default function SuggestedOwnersPage() {
+export default async function SuggestedOwnersPage() {
+  await showViewerTimes();
   const s = ownerSuggestions(getDb());
   const uncovered = Object.entries(s.uncovered).sort((a, b) => b[1] - a[1]);
   return (

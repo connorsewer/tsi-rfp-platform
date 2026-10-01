@@ -8,8 +8,11 @@ import { getDb } from "@/lib/domain/db";
 import { ACCOUNT_ROLE } from "@/lib/domain/enums";
 import { adminGateOn } from "@/lib/shell/admin-gate";
 import { signInOn } from "@/lib/shell/actor";
-import { me } from "@/lib/shell/me";
-import { DisplayForm } from "./settings-forms";
+import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { DisplayForm, ZoneForm } from "./settings-forms";
+import { myZoneChoice } from "@/lib/shell/viewer-zone";
+import { teamZone } from "@/lib/time/zone";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -23,6 +26,7 @@ const ROW = "flex min-h-(--row-h) items-center justify-between gap-3 border-b bo
  * running sit in System, the last view.
  */
 export default async function SettingsPage() {
+  await showViewerTimes();
   const signedIn = signInOn();
   const viewer = await me();
   const accounts = signedIn ? [...accountsByPerson(getDb()).values()] : [];
@@ -99,6 +103,14 @@ export default async function SettingsPage() {
             </p>
           </SettingsGroup>
         )}
+
+        <SettingsGroup
+          id="time-zone"
+          title="Time zone"
+          description={signedIn ? "Yours follows you to any computer you sign in on." : "Yours is kept in this browser while sign-in is off."}
+        >
+          <ZoneForm mine={await myZoneChoice()} team={teamZone()} canSetTeam={await seesSuperAdminEdits()} />
+        </SettingsGroup>
 
         <SettingsGroup id="display" title="Display" description="Yours only, kept in this browser.">
           <DisplayForm />

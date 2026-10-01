@@ -15,6 +15,7 @@ import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
+import { useZone } from "@/components/shell/zone";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -26,6 +27,7 @@ const NOBODY = "__none";
  * is, and the acts that keep it so. A fact added in the app also takes a new value here.
  */
 export function FactSteward({ data }: { data: FactEvidence }) {
+  const zone = useZone();
   const { steward, fact } = data;
   const [editing, setEditing] = useState<"owner" | "value" | null>(null);
   const [pending, start] = useTransition();
@@ -40,8 +42,8 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       router.refresh();
     });
 
-  const checked = steward.checked_at ? `${monthDayYear(steward.checked_at)}${steward.checked_by ? ` by ${actorName(steward.checked_by)}` : ""}` : "Never";
-  const due = steward.due_at ? monthDayYear(steward.due_at) : "Now";
+  const checked = steward.checked_at ? `${monthDayYear(steward.checked_at, zone)}${steward.checked_by ? ` by ${actorName(steward.checked_by)}` : ""}` : "Never";
+  const due = steward.due_at ? monthDayYear(steward.due_at, zone) : "Now";
   const overdue = steward.state === "due";
 
   return (

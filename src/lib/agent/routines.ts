@@ -5,7 +5,7 @@ import type { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
 import { agent_deliveries, agent_hooks, agent_keys, agent_requests, agent_routines, requirements, workflow_events } from "@/lib/domain/schema";
 import { questionApproval } from "@/lib/export/final-qa";
 import { eventLabel } from "@/lib/activity/events";
-import { dayInZone, TSI_ZONE, zonedWallToUtc } from "@/lib/time/zone";
+import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
 import { playbookSpec, type Playbook, type WakeEvent } from "./playbooks";
 import { practiceIds } from "@/lib/tour/practice-scope";
@@ -162,13 +162,13 @@ const isoWeekday = (date: string) => {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7;
 };
 
-/** The next time after `after` that the wall clock in the TSI zone reads `at_time` on one of `days`. */
+/** The next time after `after` that the wall clock in the team's zone (D-164) reads `at_time` on one of `days`. */
 export function nextFireAt(at_time: string, days: readonly number[], after: Date): Date | null {
   if (!days.length) return null;
   for (let i = 0; i <= 8; i++) {
-    const date = dayInZone(new Date(after.getTime() + i * 86_400_000), TSI_ZONE);
+    const date = dayInZone(new Date(after.getTime() + i * 86_400_000), teamZone());
     if (!days.includes(isoWeekday(date))) continue;
-    const at = zonedWallToUtc(date, at_time, TSI_ZONE);
+    const at = zonedWallToUtc(date, at_time, teamZone());
     if (at > after) return at;
   }
   return null;

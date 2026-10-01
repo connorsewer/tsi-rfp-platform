@@ -12,6 +12,7 @@ import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB, formatBytes } 
 import { actorName } from "@/lib/shell/people";
 import type { AddFilesActionResult } from "@/app/rfps/[rfp_id]/package/actions";
 import { Recorder } from "@/components/shell/signed-in";
+import { useZone } from "@/components/shell/zone";
 
 const TEXT_LINE: Record<string, string> = {
   read: "Text read",
@@ -40,6 +41,7 @@ export function AddFilesDialog({
   /** A quiet text trigger for a line of a list, instead of the toolbar button. */
   asLink?: boolean;
 }) {
+  const zone = useZone();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<{ count: number; bytes: number }>({ count: 0, bytes: 0 });
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
@@ -85,8 +87,8 @@ export function AddFilesDialog({
                   <span className="text-muted-foreground">
                     {f.replaces
                       ? f.identical
-                        ? `Same bytes as the copy added ${formatDateTime(f.replaces)}. Kept as a resend.`
-                        : `Replaces the copy added ${formatDateTime(f.replaces)}.`
+                        ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
+                        : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
                     {TEXT_LINE[f.text]}.
                   </span>
@@ -96,7 +98,7 @@ export function AddFilesDialog({
             </ul>
             {result.attested && (
               <p className="rounded-sm bg-surface-subtle px-3 py-2 text-pretty">
-                {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at)}, before these arrived, so they aren&rsquo;t part of that attestation and they aren&rsquo;t inventoried yet. Attest
+                {actorName(result.attested.by)} attested this package on {formatDateTime(result.attested.at, zone)}, before these arrived, so they aren&rsquo;t part of that attestation and they aren&rsquo;t inventoried yet. Attest
                 again once you&rsquo;ve checked them.
               </p>
             )}

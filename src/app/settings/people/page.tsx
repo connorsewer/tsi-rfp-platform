@@ -11,7 +11,7 @@ import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { getDb } from "@/lib/domain/db";
 import { directoryView, isAway } from "@/lib/people/directory";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { TSI_ZONE } from "@/lib/time/zone";
+import { teamZone } from "@/lib/time/zone";
 import { SignInCell } from "@/components/people/sign-in-cell";
 import { accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
@@ -20,6 +20,7 @@ import { inviteAction, setRoleAction, signOutEverywhereAction, turnOffAction } f
 import { addPersonFile, createSubjectArea, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft } from "./actions";
 import { filesByPerson } from "@/lib/people/files";
 import { onboardingProgress } from "@/lib/tour/checklist";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 const SIGN_IN_ACTS = { invite: inviteAction, setRole: setRoleAction, signOutEverywhere: signOutEverywhereAction, turnOff: turnOffAction };
 
@@ -46,7 +47,7 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
   );
 }
 
-const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZONE });
+const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: teamZone() });
 
 /**
  * Audit T-10. The SME directory in one place (D-022): who answers each subject area and who
@@ -55,6 +56,7 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: TSI_ZO
  * an area. The SME import still seeds it; gaps are named here and on Today.
  */
 export default async function PeoplePage() {
+  await showViewerTimes();
   const db = getDb();
   const { areas, people, domains } = directoryView(db);
   const files = filesByPerson(db, people);

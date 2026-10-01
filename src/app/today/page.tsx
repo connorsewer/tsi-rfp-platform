@@ -66,8 +66,10 @@ import { me, myActs } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { doneToday, nextDueDate, type Act, type DoneAct } from "@/lib/today/acts";
 import { answersInReview, confirmFieldsDetail, gatesToDecide, intakeQueue, libraryReviewQueue } from "@/lib/today/detail";
-import { daysLeft, TSI_ZONE } from "@/lib/time/zone";
+import { daysLeft } from "@/lib/time/zone";
+import { shownZone } from "@/lib/time/request-zone";
 import { firstName } from "@/lib/text/first-name";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Today · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -463,6 +465,7 @@ function GettingStarted({
 }
 
 export default async function TodayPage({ searchParams }: PageProps<"/today">) {
+  await showViewerTimes();
   const query = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const view: TodayView = VIEWS.includes(one(query.view) as TodayView) ? (one(query.view) as TodayView) : "needs";
@@ -529,7 +532,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const nextHref = todayHref(view, nextId, facet);
 
   const dateLine = [
-    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: TSI_ZONE }),
+    now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: shownZone() }),
     // Audit T-06: a sense of progress through the day.
     done.length ? `${done.length} done of ${done.length + allNeeds.length}` : `${allNeeds.length} need${allNeeds.length === 1 ? "s" : ""} you`,
     `${allWaiting.length} waiting on others`,

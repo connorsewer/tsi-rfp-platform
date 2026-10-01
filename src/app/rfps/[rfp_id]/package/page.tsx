@@ -28,6 +28,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, reopenMissingAction } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Files · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ function fileList(files: { original_filename: string; note: string | null }[]): 
  * the file table on the right; a file's text opens in the evidence panel.
  */
 export default async function FilesPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/package">) {
+  await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
   // "Note as a gap" on a suspected-missing line: the attestation opens with that name in its known gaps.

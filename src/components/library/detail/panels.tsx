@@ -20,7 +20,7 @@ import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { countGrouped } from "@/lib/format/count";
 import { cadenceWords, isEntryCadence } from "@/lib/library/review-cadence";
 import { fmt, originLabel, shelfLabel, shortDate } from "../labels";
-import { TSI_ZONE } from "@/lib/time/zone";
+import { shownZone } from "@/lib/time/request-zone";
 
 type Item = ContentDetail["item"];
 
@@ -32,7 +32,7 @@ export function TrustChip({ status, by }: { status: string; by?: string | null }
 function dateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TSI_ZONE });
+  return d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: shownZone() });
 }
 
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);

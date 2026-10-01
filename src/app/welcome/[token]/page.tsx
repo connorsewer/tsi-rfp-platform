@@ -5,6 +5,7 @@ import { inviteFor, ROLE_HINT, ROLE_LABEL } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { TextLink } from "@/components/tsi/text-link";
 import { acceptInviteAction } from "@/app/sign-in/actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 // The token is the credential: keep it out of search indexes and out of Referer headers.
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Welcome · TSI RFX", robots: { index
 
 /** D-089. The one-time link a super admin sends: it names the person and lets them set a password. */
 export default async function WelcomePage({ params }: PageProps<"/welcome/[token]">) {
+  await showViewerTimes();
   const { token } = await params;
   const who = inviteFor(getDb(), token);
   if (!who) {

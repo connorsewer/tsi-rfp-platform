@@ -290,6 +290,9 @@ describe("the watch (D-143)", () => {
     expect(readSince(db, now).toISOString()).toBe("2026-09-22T12:00:00.000Z");
     applyPortalWatch(db, await planPortalWatch(db, [source([])], now), { id: "nikki.parker", type: "user" }, new Date("2026-09-24T15:00:00Z"));
     expect(watchDue(db, new Date("2026-09-25T09:00:00Z"))).toBe(false);
+    // 6 a.m. Chicago (D-164): 11:00 UTC in daylight time, so 10:30 UTC is still too early.
+    expect(watchDue(db, new Date("2026-09-25T10:30:00Z"))).toBe(false);
+    expect(watchDue(db, new Date("2026-09-25T11:00:00Z"))).toBe(true);
     expect(watchDue(db, now)).toBe(true);
     expect(readSince(db, now).toISOString()).toBe("2026-09-23T15:00:00.000Z");
     applyPortalWatch(db, await planPortalWatch(db, [source([])], now), { id: "portals.watch", type: "system" }, now);

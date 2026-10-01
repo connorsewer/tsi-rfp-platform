@@ -57,6 +57,7 @@ import {
   submitTierAndPlan,
 } from "./actions";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Plan & assign · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -77,6 +78,7 @@ const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review"
  * at the foot of the page confirms the tier and the plan together.
  */
 export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/plan">) {
+  await showViewerTimes();
   const signed = await me();
   const { rfp_id } = await params;
   const db = getDb();

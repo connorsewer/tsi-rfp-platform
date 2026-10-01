@@ -48,6 +48,7 @@ import { AddDocument } from "@/components/library/add-document";
 import { addDocument } from "../actions";
 import { DOC_TYPES, type DocType } from "@/lib/retrieve/import/document-classify";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,7 @@ function emptyLine(sources: number, usage: number, reviews: number): string | nu
 
 /** WO-UI-11, docs/ui/pages/content-detail.md; one scrolling page since audit 2 P5. */
 export default async function ContentDetailPage({ params }: PageProps<"/content/[id]">) {
+  await showViewerTimes();
   const signed = await me();
   const { id } = await params;
   const db = getDb();

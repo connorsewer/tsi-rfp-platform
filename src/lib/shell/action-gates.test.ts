@@ -25,6 +25,7 @@ const OPEN: Record<string, string> = {
   "app/settings/crm/actions.ts previewCrmImport": "read-only preview",
   "app/rfps/[rfp_id]/package/actions.ts inventory": "read-only",
   "lib/shell/palette-action.ts searchPaletteAction": "read-only search",
+  "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
 };
 // D-131: getting started records only where each person is in it, for them alone (who() checks site access).
 const OPEN_FILES: Record<string, string> = { "app/onboarding-actions.ts": "per-person onboarding state (D-131)" };

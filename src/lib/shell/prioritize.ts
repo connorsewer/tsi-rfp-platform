@@ -1,5 +1,6 @@
 import { RFP_LIFECYCLE_STATE } from "@/lib/domain/enums";
-import { readInstant, TSI_ZONE, validZone } from "@/lib/time/zone";
+import { readInstant, validZone } from "@/lib/time/zone";
+import { shownZone } from "@/lib/time/request-zone";
 import { DONE_STATES, isAwaiting, isClosed } from "@/lib/rfp/lifecycle";
 
 /**
@@ -139,7 +140,7 @@ function stateWords(state: string): string {
 
 /**
  * The deadline's own zone is often a label a human typed ("CST", "MT"), not an
- * IANA name. When it names a zone, convert; when it does not, show TSI's clock
+ * IANA name. When it names a zone, convert; when it does not, show the viewer's clock
  * and say which label the source used rather than printing one clock under another's label.
  */
 function dayAndTime(iso: string | null, timezone?: string | null): string {
@@ -149,7 +150,7 @@ function dayAndTime(iso: string | null, timezone?: string | null): string {
   const parts = { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" } as const;
   const zone = validZone(timezone);
   if (zone) return `${d.toLocaleString("en-US", { ...parts, timeZone: zone })} (${timezone})`;
-  const tsi = d.toLocaleString("en-US", { ...parts, timeZone: TSI_ZONE });
+  const tsi = d.toLocaleString("en-US", { ...parts, timeZone: shownZone() });
   return timezone ? `${tsi}, given as ${timezone}` : tsi;
 }
 

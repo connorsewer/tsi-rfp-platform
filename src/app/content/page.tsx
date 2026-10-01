@@ -12,6 +12,7 @@ import { libraryHealth, loadLibraryRows } from "@/lib/library/load";
 import { stewardCounts } from "@/lib/facts/stewardship";
 import { ownerSuggestions } from "@/lib/library/owner-suggest";
 import { librarySearch } from "@/lib/library/search";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export const dynamic = "force-dynamic";
  * Search runs FTS5 on the server (`/content/hits`), debounced.
  */
 export default async function LibraryPage({ searchParams }: PageProps<"/content">) {
+  await showViewerTimes();
   const db = getDb();
   const { q } = parseLibraryParams(await searchParams);
   const now = new Date();

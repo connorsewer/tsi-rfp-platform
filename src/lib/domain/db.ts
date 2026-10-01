@@ -6,6 +6,7 @@ import path from "node:path";
 import { instantOrNull } from "../time/zone";
 import * as schema from "./schema";
 import { applyPolicyValues } from "../policy/values";
+import { loadTeamZone } from "../time/team-zone";
 
 /**
  * One SQLite file, WAL mode, migrations applied at open. Tests pass ":memory:".
@@ -61,6 +62,8 @@ export function getDb(): Db {
     _db = openDb();
     // D-090: the policy values a super admin approved or changed, laid over the code's proposals.
     applyPolicyValues(_db);
+    // D-164: the team's time zone, for every time shown and every "today".
+    loadTeamZone(_db);
   }
   return _db;
 }

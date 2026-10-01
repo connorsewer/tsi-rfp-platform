@@ -11,6 +11,7 @@ import { CrmWriteForm } from "./crm-write-form";
 import { crm } from "@/lib/crm/zoho";
 import { crmSyncStarted, lastCrmSync } from "@/lib/crm/sync";
 import { crmWriteStarted } from "@/lib/crm/write-back";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "CRM · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -30,7 +31,8 @@ const WHAT_IT_DOES = [
  * D-139: after a person's first write from the preview, each sync also writes back the fields the
  * app owns.
  */
-export default function CrmSettingsPage() {
+export default async function CrmSettingsPage() {
+  await showViewerTimes();
   const db = getDb();
   const linked = db.select({ n: sql<number>`count(*)` }).from(rfp_opportunities).where(isNotNull(rfp_opportunities.zoho_rfp_record_id)).get()?.n ?? 0;
   const last = db.select().from(workflow_events).where(eq(workflow_events.event_type, "zoho.rfps_imported")).orderBy(desc(workflow_events.sequence)).limit(1).get();

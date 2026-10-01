@@ -7,6 +7,7 @@ import { factStewardship } from "@/lib/facts/stewardship";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Facts · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
  * last said to hold, and the facts the library states that the registry doesn't hold yet. The
  * RFP's Write › Facts registry tab is the same table, opened on that RFP's facts.
  */
-export default function LibraryFactsPage() {
+export default async function LibraryFactsPage() {
+  await showViewerTimes();
   const db = getDb();
   maybeRefreshFactLinks(db);
   const library = factLinkCounts(db);

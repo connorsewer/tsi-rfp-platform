@@ -22,6 +22,8 @@ import { PLAYBOOKS } from "@/lib/agent/playbooks";
 import { hookFor, routinesFor } from "@/lib/agent/routines";
 import type { AgentKeyRow } from "@/lib/agent/keys";
 import type { Db } from "@/lib/domain/db";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { teamZone, zoneLabel } from "@/lib/time/zone";
 
 export const metadata = { title: "Agents · Settings · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -71,7 +73,7 @@ function routineRows(db: Db, key: AgentKeyRow): RoutineRowView[] {
     return {
       playbook: p.playbook,
       title: p.title,
-      when: scheduled && r ? "TSI time" : p.when,
+      when: scheduled && r ? `${zoneLabel(teamZone())} time` : p.when,
       scheduled,
       on: !!r,
       at_time: r?.at_time ?? p.at_time ?? "07:30",
@@ -87,6 +89,7 @@ function routineRows(db: Db, key: AgentKeyRow): RoutineRowView[] {
  * The endpoint answers only while AGENT_ACCESS is "on" on the server.
  */
 export default async function AgentsPage() {
+  await showViewerTimes();
   const db = getDb();
   const keys = listAgentKeys(db);
   const requests = openRequestViews(db);

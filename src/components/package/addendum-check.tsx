@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { formatDateTime } from "@/components/rfp/dates";
 import { Button } from "@/components/ui/button";
 import type { AddendumImpact } from "@/lib/ingest/addendum-impact";
+import { useZone } from "@/components/shell/zone";
 
 
 const FIELD: Record<string, string> = { submission_deadline: "Submission deadline", questions_deadline: "Questions deadline" };
@@ -28,6 +29,7 @@ export function AddendumCheck({
   impacts: AddendumImpact[];
   check: (package_item_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
 }) {
+  const zone = useZone();
   const [pending, start] = useTransition();
   // The file being marked, so only its button shows the Spinner.
   const [marking, setMarking] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function AddendumCheck({
           }}
         >
           <p className="text-pretty">
-            <b className="font-semibold break-all">{a.name}</b> <span className="text-muted-foreground">arrived {formatDateTime(a.added_at)}, after the questions were read.</span>{" "}
+            <b className="font-semibold break-all">{a.name}</b> <span className="text-muted-foreground">arrived {formatDateTime(a.added_at, zone)}, after the questions were read.</span>{" "}
             {a.mentions.length === 0 && a.dates.length === 0 && a.added.length === 0 && a.rechecks.length === 0 && <span className="text-muted-foreground">It names no question and moves no date. Read it, then mark it checked.</span>}
           </p>
           {a.dates.length > 0 && (

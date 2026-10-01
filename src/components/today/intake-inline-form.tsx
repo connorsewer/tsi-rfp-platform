@@ -16,6 +16,7 @@ import type { PersonChoice } from "@/lib/intake/intake-view";
 import type { IntakeQueueItem } from "@/lib/today/detail";
 import { cn } from "@/lib/utils";
 import { ActBar, DetailScroll } from "./act-parts";
+import { useZone } from "@/components/shell/zone";
 
 /**
  * classify_intake inline. Today walks the whole queue in place, oldest first, with the same
@@ -39,6 +40,7 @@ export function IntakeInlineForm({
   head: React.ReactNode;
   actions: IntakeDecisionActions;
 }) {
+  const zone = useZone();
   const ids = useId();
   const [currentId, setCurrentId] = useState(all[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +133,7 @@ export function IntakeInlineForm({
                 >
                   <span className="w-4 shrink-0 text-meta text-muted-foreground tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex-1 truncate">{it.subject}</span>
-                  <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDayTime(it.received)}</span>
+                  <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{monthDayTime(it.received, zone)}</span>
                 </button>
               </li>
             );
@@ -144,7 +146,7 @@ export function IntakeInlineForm({
               {label(item.channel)}
               {item.sender ? ` · ${item.sender}` : ""}
               {item.senderEmail ? ` <${item.senderEmail}>` : ""}
-              {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received)}
+              {item.portal ? ` · ${item.portal}` : ""} · received {monthDayTime(item.received, zone)}
             </p>
             {item.duplicateOf && <p className="text-table text-gov-unverified">Looks like a duplicate of an earlier item. Check before converting.</p>}
           </div>

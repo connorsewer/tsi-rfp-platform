@@ -22,6 +22,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 import { saveContentEdit } from "../[id]/actions";
 import { recordReview } from "./actions";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Review · Library · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ const WINDOW = 60;
  * went out in shipped bids says so, and `owner` narrows the queue to one owner's batch.
  */
 export default async function ReviewPage({ searchParams }: PageProps<"/content/review">) {
+  await showViewerTimes();
   const signed = await me();
   const sp = await searchParams;
   const view = isReviewView(sp.v) ? sp.v : "all";

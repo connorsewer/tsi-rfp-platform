@@ -6,6 +6,7 @@ import { factStewardship } from "@/lib/facts/stewardship";
 import { factUsage, proofOf, registryOverlayView } from "@/lib/governance/registry";
 import { factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
+import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
 export const metadata = { title: "Facts registry · TSI RFX" };
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
  * to hold, and the library proposes the facts it states that the registry doesn't hold yet.
  */
 export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rfp_id]/drafting/registry">) {
+  await showViewerTimes();
   const { rfp_id } = await params;
   const db = getDb();
   const used = factUsage(db, rfp_id);

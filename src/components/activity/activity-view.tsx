@@ -21,21 +21,22 @@ import { TimelineExport, type ExportRow } from "@/app/rfps/[rfp_id]/timeline/exp
 import type { ActivityRow, AiWorkRow } from "@/lib/activity/activity-view";
 import { ACTOR_KIND_LABEL, familyLabel } from "@/lib/activity/events";
 import { cn } from "@/lib/utils";
-import { dayInZone, TSI_ZONE } from "@/lib/time/zone";
+import { dayInZone } from "@/lib/time/zone";
+import { useZone } from "@/components/shell/zone";
 
 const LINK = "rounded-xs text-link outline-none hover:underline focus-visible:focus-ring";
 
-// Days on TSI's clock, so an evening event groups under the same day in every browser.
-const dayKey = (iso: string) => dayInZone(new Date(iso), TSI_ZONE);
-function dayLabel(iso: string): string {
-  const key = dayKey(iso);
+// Days on the viewer's clock (D-164), so an evening event groups under the same day in every browser.
+const dayKey = (iso: string, zone: string) => dayInZone(new Date(iso), zone);
+function dayLabel(iso: string, zone: string): string {
+  const key = dayKey(iso, zone);
   const now = new Date();
-  if (key === dayInZone(now, TSI_ZONE)) return "Today";
-  if (key === dayInZone(new Date(now.getTime() - 86_400_000), TSI_ZONE)) return "Yesterday";
-  const sameYear = key.slice(0, 4) === dayInZone(now, TSI_ZONE).slice(0, 4);
-  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: TSI_ZONE });
+  if (key === dayInZone(now, zone)) return "Today";
+  if (key === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Yesterday";
+  const sameYear = key.slice(0, 4) === dayInZone(now, zone).slice(0, 4);
+  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: zone });
 }
-const whenFull = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: TSI_ZONE });
+const whenFull = (iso: string, zone: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone });
 
 function toExport(r: ActivityRow): ExportRow {
   return {
@@ -51,6 +52,7 @@ function toExport(r: ActivityRow): ExportRow {
  * event family and run; each row opens its event in the evidence panel. Read-only (rule 7).
  */
 export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: string; rows: ActivityRow[]; runs: number; spend: number; work?: AiWorkRow[] }) {
+  const zone = useZone();
   const [p, setP] = useQueryStates(
     { actor_type: parseAsString, family: parseAsString, correlation_id: parseAsString, ai: parseAsString, q: parseAsString, order: parseAsString, ev: parseAsString },
     { history: "replace" },
@@ -216,15 +218,15 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
           )}
           {shown.map((r, i) => {
             const on = r.sequence === cursor || p.ev === `event:${r.sequence}` || (!!r.run && p.ev === `run:${r.run.ai_run_id}`);
-            const newDay = i === 0 || dayKey(shown[i - 1].event_at) !== dayKey(r.event_at);
+            const newDay = i === 0 || dayKey(shown[i - 1].event_at, zone) !== dayKey(r.event_at, zone);
             return (
               <Fragment key={r.sequence}>
                 {newDay && (
-                  <TableGroupRow colSpan={cols}>{dayLabel(r.event_at)}</TableGroupRow>
+                  <TableGroupRow colSpan={cols}>{dayLabel(r.event_at, zone)}</TableGroupRow>
                 )}
                 <TableRow data-row={r.sequence} selected={on} onOpen={() => open(r.sequence)}>
-                  <TableCell top className="whitespace-nowrap text-muted-foreground" title={whenFull(r.event_at)}>
-                    {timeOfDay(r.event_at)}
+                  <TableCell top className="whitespace-nowrap text-muted-foreground" title={whenFull(r.event_at, zone)}>
+                    {timeOfDay(r.event_at, zone)}
                   </TableCell>
                   <TableCell top className="max-w-0">
                     {r.person ? (
@@ -313,6 +315,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
  * time and cost. A kind of work opens to its newest runs, and a run opens in the evidence panel.
  */
 function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: string) => void; openId: string | null }) {
+  const zone = useZone();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [shown, setShown] = useState(RUNS_SHOWN);
   const standIn = work.reduce((n, w) => n + w.stand_in, 0);
@@ -380,7 +383,7 @@ function AiWork({ work, openRun, openId }: { work: AiWorkRow[]; openRun: (id: st
                                   on ? "bg-surface-selected" : "hover:bg-surface-hover",
                                 )}
                               >
-                                <span className="text-muted-foreground">{monthDayTime(r.at)}</span>
+                                <span className="text-muted-foreground">{monthDayTime(r.at, zone)}</span>
                                 <span className="truncate">{r.on}</span>
                                 <span className={r.ok ? "text-muted-foreground" : "text-gov-contradicts"}>{r.ok ? `${r.seconds.toFixed(1)} s` : "Failed"}</span>
                                 <span className="text-right">{r.cost_usd === null ? <span className="text-muted-foreground">Unpriced</span> : usd(r.cost_usd, r.cost_usd > 0 && r.cost_usd < 0.1 ? 3 : 2)}</span>

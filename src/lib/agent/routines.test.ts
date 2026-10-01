@@ -179,7 +179,7 @@ describe("wake addresses (D-103)", () => {
 });
 
 describe("routines (D-103)", () => {
-  it("fires a schedule once at its time in TSI time, and moves on", () => {
+  it("fires a schedule once at its time on the team's clock, and moves on", () => {
     const { db, key } = setup();
     setHook(
       db,
@@ -191,8 +191,8 @@ describe("routines (D-103)", () => {
       },
       env,
     );
-    // Friday 2026-09-25 at 06:00 in New York.
-    const friday6 = new Date("2026-09-25T10:00:00Z");
+    // Friday 2026-09-25 at 06:00 in Chicago, the team's clock by default (D-164).
+    const friday6 = new Date("2026-09-25T11:00:00Z");
     const set = setRoutine(
       db,
       {
@@ -205,14 +205,14 @@ describe("routines (D-103)", () => {
       friday6,
     );
     if (!set.ok) throw new Error(set.error);
-    expect(set.routine.next_fire_at).toBe("2026-09-25T11:30:00.000Z");
+    expect(set.routine.next_fire_at).toBe("2026-09-25T12:30:00.000Z");
     expect(runRoutines(db, friday6, env).queued).toBe(0);
-    const at = new Date("2026-09-25T11:30:30Z");
+    const at = new Date("2026-09-25T12:30:30Z");
     expect(runRoutines(db, at, env).queued).toBe(1);
     expect(runRoutines(db, at, env).queued).toBe(0);
     const row = db.select().from(S.agent_routines).get()!;
     // The weekend is skipped: next is Monday 07:30.
-    expect(row.next_fire_at).toBe("2026-09-28T11:30:00.000Z");
+    expect(row.next_fire_at).toBe("2026-09-28T12:30:00.000Z");
     const d = db.select().from(S.agent_deliveries).get()!;
     const p = d.payload as WakePayload;
     expect(p).toMatchObject({
@@ -226,8 +226,8 @@ describe("routines (D-103)", () => {
   });
 
   it("reads the wall clock across the fall change", () => {
-    // 1 November 2026: New York falls back. 07:30 that Sunday is 12:30Z.
-    expect(nextFireAt("07:30", [7], new Date("2026-10-31T12:00:00Z"))?.toISOString()).toBe("2026-11-01T12:30:00.000Z");
+    // 1 November 2026: Chicago falls back. 07:30 that Sunday is 13:30Z.
+    expect(nextFireAt("07:30", [7], new Date("2026-10-31T12:00:00Z"))?.toISOString()).toBe("2026-11-01T13:30:00.000Z");
     expect(nextFireAt("07:30", [], new Date())).toBeNull();
   });
 

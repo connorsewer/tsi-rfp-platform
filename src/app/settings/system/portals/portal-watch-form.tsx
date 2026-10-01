@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { monthDay } from "@/lib/format/date";
 import { countLocale } from "@/lib/format/count";
 import { previewPortalWatch, runPortalWatch, type PortalPreview } from "./actions";
+import { useZone } from "@/components/shell/zone";
 
 /**
  * D-143. Read the portals and see what the watch would add, then add them. The first run is a
  * person's choice after seeing it, and it starts the morning watch, as the CRM sync does (D-136).
  */
 export function PortalWatchForm({ started }: { started: boolean }) {
+  const zone = useZone();
   const router = useRouter();
   const [preview, setPreview] = useState<PortalPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +87,7 @@ export function PortalWatchForm({ started }: { started: boolean }) {
                   )}
                   <span className="text-meta text-muted-foreground">
                     {a.buyer} · {a.source} · {a.line}
-                    {a.due ? ` · due ${monthDay(a.due)}` : ""}
+                    {a.due ? ` · due ${monthDay(a.due, zone)}` : ""}
                   </span>
                 </li>
               ))}

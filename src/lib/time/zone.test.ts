@@ -61,10 +61,12 @@ describe("deadline display and countdowns", () => {
   it("shows the deadline's own day, not UTC's", () => {
     expect(formatDeadline(LATE_OCT_15, null)).toBe("Oct 15, 2026");
     expect(formatDeadline(LATE_OCT_15, "America/New_York")).toBe("Oct 15, 2026 America/New_York");
-    expect(formatDeadlineTime(LATE_OCT_15, null)).toBe("Oct 15, 11:59 PM EDT");
+    // No zone named: the team's clock, Central by default (D-164).
+    expect(formatDeadlineTime(LATE_OCT_15, null)).toBe("Oct 15, 10:59 PM CDT");
     expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "CST")).toBe("Oct 3, 2:00 PM CDT");
-    expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "local time")).toBe("Oct 3, 3:00 PM EDT, given as local time");
-    expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 2026, 11:59 PM");
+    expect(formatDeadlineTime("2026-10-03T19:00:00.000Z", "local time")).toBe("Oct 3, 2:00 PM CDT, given as local time");
+    expect(formatDateTime(LATE_OCT_15)).toBe("Oct 15, 2026, 10:59 PM");
+    expect(formatDateTime(LATE_OCT_15, "America/New_York")).toBe("Oct 15, 2026, 11:59 PM");
   });
 
   it("counts calendar days on the deadline's clock", () => {
