@@ -132,6 +132,8 @@ interface Linked {
   pre_bid_datetime: string | null;
   submission_deadline: string | null;
   submission_timezone: string | null;
+  /** D-161. The record the RFP itself names; the RFP's field is the one that counts. */
+  rfp_record_id: string | null;
 }
 
 /** The date of an instant where the bid is due, as the CRM's date fields hold it. */
