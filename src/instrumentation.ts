@@ -9,7 +9,7 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const [{ getDb }, { maybeSweep }] = await Promise.all([import("@/lib/domain/db"), import("@/lib/retrieve/sweep")]);
-  scheduleSweep(() => maybeSweep(getDb()));
+  scheduleSweep(() => maybeSweep(getDb()), getDb);
   if (process.env.RECOVER_JOBS !== "off") {
     const bootAt = new Date();
     const [{ gateway }, { startWorker }] = await Promise.all([import("@/lib/ai-gateway/index"), import("@/lib/chain/kinds")]);
@@ -70,10 +70,10 @@ async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
 }
 
 /** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
-function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").SweepReport | null>) {
+function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").SweepReport | null>, getDb: () => import("@/lib/domain/db").Db) {
   if (process.env.LIBRARY_SWEEP === "off") return;
   const record = async (ok: boolean, err: unknown = null) => {
-    const [{ recordBackgroundRun }, { getDb }] = await Promise.all([import("@/lib/shell/background-health"), import("@/lib/domain/db")]);
+    const { recordBackgroundRun } = await import("@/lib/shell/background-health");
     recordBackgroundRun(getDb(), "library_sweep", ok, err);
   };
   const tick = async () => {
