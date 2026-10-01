@@ -24,9 +24,12 @@ import { captureCases } from "@/lib/evals/jev-cases";
  * - `typesafe`: TypeSafe Jev, the SDK shape the spike found (docs/spikes/typesafe-citation-check-2026-09-22.md).
  * - `llm-fallback`: one `generateObject` call on the fast tier, `calibrated: false`.
  * Adapter choice: `opts.adapter` > `TYPESAFE_API_KEY` present ? typesafe : fallback.
+ * D-159: on a hosted copy (Railway) a missing key never swaps in the fallback; the read throws
+ * `JudgeUnavailableError`, which callers show as "not checked", like the daily limit.
  */
 export async function judge(state: Record<string, unknown>, questions: JudgeQuestion[], opts: JudgeOptions, db: Db = getDb()): Promise<JudgeResult> {
-  const adapter = opts.adapter ?? (process.env.TYPESAFE_API_KEY ? "typesafe" : "llm-fallback");
+  const adapter = opts.adapter ?? judgeAdapter();
+  if (!adapter) throw new JudgeUnavailableError();
   if (opts.cache && opts.adapter !== "llm-fallback") {
     const stored = storedJudgeRead(db, state, questions);
     if (stored) return stored;
@@ -41,6 +44,21 @@ export async function judge(state: Record<string, unknown>, questions: JudgeQues
     if (err instanceof JudgeCallLimitError) await logJevRefusal(db, state, questions, opts, err).catch(() => {});
     else if (!(err instanceof SpendCeilingError)) await logJudgeError(db, adapter, state, questions, opts, err).catch(() => {});
     throw err;
+  }
+}
+
+/** D-159. The judge a read gets when the caller names none: Jev with a key, the fallback only off Railway (or JUDGE_FALLBACK=on), else none. */
+export function judgeAdapter(env: Record<string, string | undefined> = process.env): (typeof JUDGE_ADAPTER)[number] | null {
+  if (env.TYPESAFE_API_KEY) return "typesafe";
+  if (!env.RAILWAY_ENVIRONMENT_NAME || env.JUDGE_FALLBACK === "on") return "llm-fallback";
+  return null;
+}
+
+/** D-159. No Jev key on a hosted copy: the read is "not checked", never a stand-in verdict. */
+export class JudgeUnavailableError extends Error {
+  constructor() {
+    super("Jev isn't set up on this site (no TYPESAFE_API_KEY), so nothing was checked");
+    this.name = "JudgeUnavailableError";
   }
 }
 
