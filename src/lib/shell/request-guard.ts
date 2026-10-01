@@ -97,7 +97,7 @@ export function clientAddress(headers: Headers): string {
   return forwarded || "local";
 }
 
-export type Refusal = { status: 413 | 429; message: string; retryAfter?: number };
+export type Refusal = { status: 403 | 413 | 429; message: string; retryAfter?: number };
 
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -113,6 +113,27 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
 }
 
 /** Field and file checks on a form post, after the size check passed. */
+/**
+ * D-157. A write from another site's page. A browser sends the site password (and a lax cookie on
+ * a top-level form post) with it, so a page elsewhere could post to a route here. Server actions
+ * check this themselves; route handlers (Word downloads, Library snippets) get it here. Browsers
+ * always name the origin of a cross-site write; a request without one is not from a browser page.
+ * The agent endpoint takes a key in a header no other site can set, so it is left alone.
+ */
+export function crossSiteRefusal(method: string, headers: Headers, agentPath: boolean): Refusal | null {
+  if (!WRITE_METHODS.has(method) || agentPath) return null;
+  const origin = headers.get("origin");
+  if (!origin) return null;
+  const host = (headers.get("x-forwarded-host") ?? headers.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  let from: string;
+  try {
+    from = new URL(origin).host.toLowerCase();
+  } catch {
+    from = "";
+  }
+  return from && from === host ? null : { status: 403, message: "Not saved. That came from another site." };
+}
+
 export function formRefusal(form: FormData): Refusal | null {
   let files = 0;
   for (const value of form.values()) {

@@ -30,7 +30,7 @@ export async function POST(request: Request): Promise<Response> {
       { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="TSI RFX agents"' } },
     );
   }
-  counters.failedSignIns.reset(address);
+  // A live key doesn't clear the count: a leaked key mustn't buy more guesses at the site password.
   const limited = agentCallRefusal(agent.key_id ?? agent.name);
   if (limited) {
     return Response.json(
