@@ -6,11 +6,13 @@ import { countGrouped } from "@/lib/format/count";
 import { fmt, lobText, shortDate, topicLabel, typeLabel } from "@/components/library/labels";
 import { ReviewCard, ReviewKeys } from "@/components/library/review-card";
 import { getDb } from "@/lib/domain/db";
+import { people } from "@/lib/domain/schema";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { loadContentDetail, mustAlsoReview } from "@/lib/library/detail";
 import { beforeApprove } from "@/lib/library/before-approve";
 import { BeforeApproveBlock } from "@/components/library/before-approve";
 import { REVIEW_VIEWS, REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "@/lib/library/review-queue";
+import type { ShippedEvidence } from "@/lib/library/shipped";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -30,14 +32,18 @@ const WINDOW = 60;
 /**
  * D-049 (audit L-01, L-02), docs/ui/pages/content-review.md. The queue on the left, one entry
  * on the right with the decision under it. Record and next opens the following entry; the
- * toast carries Undo. J and K move through the queue; 1 to 6 pick a decision.
+ * toast carries Undo. J and K move through the queue; 1 to 6 pick a decision. D-155: an entry that
+ * went out in shipped bids says so, and `owner` narrows the queue to one owner's batch.
  */
 export default async function ReviewPage({ searchParams }: PageProps<"/content/review">) {
   const signed = await me();
   const sp = await searchParams;
   const view = isReviewView(sp.v) ? sp.v : "all";
+  const owner = typeof sp.owner === "string" && sp.owner ? sp.owner : null;
   const db = getDb();
-  const queue = reviewQueue(db, view);
+  const queue = reviewQueue(db, view, undefined, { owner });
+  const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
+  const scope = (v: string, id?: string) => new URLSearchParams({ ...(v !== "all" ? { v } : {}), ...(owner ? { owner } : {}), ...(id ? { id } : {}) }).toString();
   const ids = queue.rows.map((r) => r.id);
   const requested = typeof sp.id === "string" ? sp.id : null;
   const at = requested ? ids.indexOf(requested) : 0;
@@ -45,7 +51,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
   const detail = currentId ? loadContentDetail(db, currentId) : null;
   const start = Math.max(0, (at < 0 ? 0 : at) - 10);
   const shown = queue.rows.slice(start, start + WINDOW);
-  const href = (id: string) => `/content/review?${new URLSearchParams({ ...(view !== "all" ? { v: view } : {}), id }).toString()}`;
+  const href = (id: string) => `/content/review?${scope(view, id)}`;
   const next = at >= 0 ? (ids[at + 1] ?? null) : (ids[0] ?? null);
   const prev = at > 0 ? ids[at - 1] : null;
 
@@ -61,6 +67,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         item.domain_tags.length ? item.domain_tags.map(topicLabel).join(", ") : null,
         item.line_of_business_tags.some((l) => l !== "OTHER") ? `${lobText(item.line_of_business_tags)} LOB` : null,
         item.usage_count ? `Used ${countGrouped(item.usage_count, "time")}` : null,
+        sentLine(queue.evidence.get(item.content_item_id)),
         detail!.sources.length ? countGrouped(detail!.sources.length, "source") : null,
         item.last_reviewed_at ? `Checked ${shortDate(item.last_reviewed_at)}${item.approver_id ? ` by ${actorName(item.approver_id, detail!.roster)}` : ""}` : null,
         detail!.conditions ? "Conditions apply" : null,
@@ -75,12 +82,38 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         <PageHeader
           className="px-4 pt-5 pb-3"
           title="To review"
-          meta={queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
+          meta={
+            <>
+              {view === "sent" ? (
+                <>
+                  {`${fmt(queue.counts.sent)} sent in bids, most bids first · `}
+                  <TextLink href={`/content/review${scope("all") ? `?${scope("all")}` : ""}`}>All {fmt(queue.counts.all)} waiting</TextLink>
+                </>
+              ) : (
+                <>
+                  {queue.counts.all ? `${fmt(queue.counts.all)} waiting` : "Nothing waiting"}
+                  {queue.counts.sent > 0 && (
+                    <>
+                      {" · "}
+                      <TextLink href={`/content/review?${scope("sent")}`}>{fmt(queue.counts.sent)} sent in bids</TextLink>
+                    </>
+                  )}
+                </>
+              )}
+              {owner && (
+                <>
+                  {` · owned by ${actorName(owner, names)} · `}
+                  <TextLink href={`/content/review${view !== "all" ? `?v=${view}` : ""}`}>Everyone&rsquo;s</TextLink>
+                </>
+              )}
+            </>
+          }
           nav={
             <SubNav
               label="Views"
-              items={REVIEW_VIEWS.map((v) => ({
-                href: v === "all" ? "/content/review" : `/content/review?v=${v}`,
+              // D-155: "Sent in bids" is reached from the count above, so the tabs still fit the column.
+              items={REVIEW_VIEWS.filter((v) => v !== "sent").map((v) => ({
+                href: `/content/review${scope(v) ? `?${scope(v)}` : ""}`,
                 label: REVIEW_VIEW_LABELS[v],
                 count: queue.counts[v],
                 active: v === view,
@@ -102,6 +135,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
                   {r.trust === "review_needed" ? "In review" : r.trust === "stale" ? "Stale" : "Unreviewed"}
                   {r.used ? ` · used ${fmt(r.used)}` : ""}
                   {r.heavy ? " · on the used-3x list" : ""}
+                  {queue.evidence.has(r.id) ? ` · sent in ${countGrouped(queue.evidence.get(r.id)!.bids, "bid")}` : ""}
                 </span>
               </Link>
             </li>
@@ -167,4 +201,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
       <ReviewKeys prevHref={prev ? href(prev) : null} nextHref={next ? href(next) : null} />
     </div>
   );
+}
+
+/** "Sent in 6 bids, 2 won, last Jul 14, 2026": what shipped proposals say about the entry (D-152). */
+function sentLine(e: ShippedEvidence | undefined): string | null {
+  if (!e) return null;
+  return [`Sent in ${countGrouped(e.bids, "bid")}`, e.won ? `${fmt(e.won)} won` : null, e.last_shipped ? `last ${shortDate(e.last_shipped)}` : null].filter(Boolean).join(", ");
 }
